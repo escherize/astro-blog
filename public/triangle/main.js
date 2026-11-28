@@ -45067,7 +45067,21 @@ addEventListener("drop", (e) => {
   if (url) fetch(url).then((r) => r.json()).then((f) => openRunFile(f, q2.get("run") == null ? void 0 : Number(q2.get("run")))).catch(() => watchSay("Could not load that replay."));
 }
 window.game.watch = () => watch && { step: watch.step, end: watch.end, depth: world.depth, scene: !!watch.scene, notes: watch.notes, speed: watch.speed, paused: watch.paused };
+var shownError = false;
 function frame(now) {
+  try {
+    frameBody(now);
+  } catch (err) {
+    console.error(err);
+    if (!shownError) {
+      shownError = true;
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "692f25b62e9e" : "dev"}]`);
+    }
+    requestAnimationFrame(frame);
+  }
+}
+__name(frame, "frame");
+function frameBody(now) {
   const frameDt = Math.min((now - last3) / 1e3, 0.1);
   const speedUp = watch?.speed ?? 1;
   acc = Math.min(acc + (now - last3) / 1e3 * (death ? death.idle ? 0 : DEATH.slow : levelSlow > 0 ? LEVEL_UP.slow : 1) * speedUp, 0.1 * speedUp);
@@ -45503,7 +45517,7 @@ function frame(now) {
   treeScreen.draw();
   requestAnimationFrame(frame);
 }
-__name(frame, "frame");
+__name(frameBody, "frameBody");
 requestAnimationFrame(frame);
 /**
  * @license
