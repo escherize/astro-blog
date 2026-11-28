@@ -217,7 +217,9 @@
         if (!e.message && !(e.target && e.target.tagName === 'SCRIPT')) return;
         // "Script error." with no file is another origin's script (a browser's built-in ad
         // blocker on iPad Brave, an extension): the game's own errors always carry a file
-        if (/^script error\.?$/i.test(e.message || '') && !e.filename) { console.warn('ignored a script error from another origin'); return; }
+        // only the game's own code (main.js) counts: a browser's own scripts also land here (iPad Brave's
+        // "Script error." with no file, and its wallet setting window.ethereum, filed under the page's address)
+        if (e.message && !/\/main\.js(\?|$)/.test(e.filename || '')) { console.warn('ignored an error from outside the game:', e.message); return; }
         const at = e.filename ? ` (${e.filename.split('/').pop()}:${e.lineno})` : '';
         fatal(e.message ? e.message + at : 'A script was blocked or failed to load. An ad blocker or a strict privacy setting can cause this.');
       }, true);
