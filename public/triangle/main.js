@@ -22811,7 +22811,7 @@ var sky = /* @__PURE__ */ new Chunk(
 );
 var tries = 40;
 function has_chunks(zone) {
-  return zone === 0;
+  return zone === 0 || zone === 2;
 }
 __name(has_chunks, "has_chunks");
 function grid(zone) {
@@ -25249,10 +25249,10 @@ function walk_up(cols, rows, seed) {
           "Pattern match failed, no pattern matched the value.",
           {
             value: path,
-            start: 5848,
-            end: 5879,
-            pattern_start: 5859,
-            pattern_end: 5872
+            start: 5861,
+            end: 5892,
+            pattern_start: 5872,
+            pattern_end: 5885
           }
         );
       } else {
@@ -47456,7 +47456,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "ac754e104260" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "1247443279de" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -47925,7 +47925,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "ac754e104260" : "dev";
+var BUILD = true ? "1247443279de" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -48317,7 +48317,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "ac754e104260" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "1247443279de" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
