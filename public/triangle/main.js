@@ -5365,10 +5365,10 @@ function Tl(t2, e, n, i, r, s, a) {
       const t3 = pa[b];
       E2 = t3.vertexShader, A2 = t3.fragmentShader;
     } else E2 = s2.vertexShader, A2 = s2.fragmentShader, l.update(s2), R3 = l.getVertexShaderID(s2), C2 = l.getFragmentShaderID(s2);
-    const P2 = t2.getRenderTarget(), L2 = t2.state.buffers.depth.getReversed(), U2 = true === v2.isInstancedMesh, D2 = true === v2.isBatchedMesh, N2 = !!s2.map, O2 = !!s2.matcap, F3 = !!M2, B2 = !!s2.aoMap, z2 = !!s2.lightMap, k2 = !!s2.bumpMap, V2 = !!s2.normalMap, H3 = !!s2.displacementMap, G2 = !!s2.emissiveMap, W3 = !!s2.metalnessMap, X2 = !!s2.roughnessMap, j2 = s2.anisotropy > 0, q2 = s2.clearcoat > 0, Y = s2.dispersion > 0, Z = s2.iridescence > 0, J = s2.sheen > 0, K = s2.transmission > 0, $ = j2 && !!s2.anisotropyMap, Q = q2 && !!s2.clearcoatMap, tt = q2 && !!s2.clearcoatNormalMap, et = q2 && !!s2.clearcoatRoughnessMap, nt = Z && !!s2.iridescenceMap, it = Z && !!s2.iridescenceThicknessMap, rt = J && !!s2.sheenColorMap, st = J && !!s2.sheenRoughnessMap, at = !!s2.specularMap, ot2 = !!s2.specularColorMap, lt2 = !!s2.specularIntensityMap, ct2 = K && !!s2.transmissionMap, ht2 = K && !!s2.thicknessMap, ut2 = !!s2.gradientMap, pt2 = !!s2.alphaMap, mt2 = s2.alphaTest > 0, ft2 = !!s2.alphaHash, gt2 = !!s2.extensions;
+    const P2 = t2.getRenderTarget(), L2 = t2.state.buffers.depth.getReversed(), U2 = true === v2.isInstancedMesh, D2 = true === v2.isBatchedMesh, N2 = !!s2.map, O2 = !!s2.matcap, F3 = !!M2, B2 = !!s2.aoMap, z2 = !!s2.lightMap, k2 = !!s2.bumpMap, V2 = !!s2.normalMap, H3 = !!s2.displacementMap, G2 = !!s2.emissiveMap, W3 = !!s2.metalnessMap, X2 = !!s2.roughnessMap, j2 = s2.anisotropy > 0, q2 = s2.clearcoat > 0, Y = s2.dispersion > 0, Z = s2.iridescence > 0, J = s2.sheen > 0, K = s2.transmission > 0, $ = j2 && !!s2.anisotropyMap, Q = q2 && !!s2.clearcoatMap, tt = q2 && !!s2.clearcoatNormalMap, et = q2 && !!s2.clearcoatRoughnessMap, nt = Z && !!s2.iridescenceMap, it = Z && !!s2.iridescenceThicknessMap, rt = J && !!s2.sheenColorMap, st = J && !!s2.sheenRoughnessMap, at2 = !!s2.specularMap, ot2 = !!s2.specularColorMap, lt2 = !!s2.specularIntensityMap, ct2 = K && !!s2.transmissionMap, ht2 = K && !!s2.thicknessMap, ut2 = !!s2.gradientMap, pt2 = !!s2.alphaMap, mt2 = s2.alphaTest > 0, ft2 = !!s2.alphaHash, gt2 = !!s2.extensions;
     let vt2 = 0;
     s2.toneMapped && (null !== P2 && true !== P2.isXRRenderTarget || (vt2 = t2.toneMapping));
-    const _t = { shaderID: b, shaderType: s2.type, shaderName: s2.name, vertexShader: E2, fragmentShader: A2, defines: s2.defines, customVertexShaderID: R3, customFragmentShaderID: C2, isRawShaderMaterial: true === s2.isRawShaderMaterial, glslVersion: s2.glslVersion, precision: p2, batching: D2, batchingColor: D2 && null !== v2._colorsTexture, instancing: U2, instancingColor: U2 && null !== v2.instanceColor, instancingMorph: U2 && null !== v2.morphTexture, supportsVertexTextures: d2, outputColorSpace: null === P2 ? t2.outputColorSpace : true === P2.isXRRenderTarget ? P2.texture.colorSpace : Ke, alphaToCoverage: !!s2.alphaToCoverage, map: N2, matcap: O2, envMap: F3, envMapMode: F3 && M2.mapping, envMapCubeUVHeight: S2, aoMap: B2, lightMap: z2, bumpMap: k2, normalMap: V2, displacementMap: d2 && H3, emissiveMap: G2, normalMapObjectSpace: V2 && 1 === s2.normalMapType, normalMapTangentSpace: V2 && 0 === s2.normalMapType, metalnessMap: W3, roughnessMap: X2, anisotropy: j2, anisotropyMap: $, clearcoat: q2, clearcoatMap: Q, clearcoatNormalMap: tt, clearcoatRoughnessMap: et, dispersion: Y, iridescence: Z, iridescenceMap: nt, iridescenceThicknessMap: it, sheen: J, sheenColorMap: rt, sheenRoughnessMap: st, specularMap: at, specularColorMap: ot2, specularIntensityMap: lt2, transmission: K, transmissionMap: ct2, thicknessMap: ht2, gradientMap: ut2, opaque: false === s2.transparent && 1 === s2.blending && false === s2.alphaToCoverage, alphaMap: pt2, alphaTest: mt2, alphaHash: ft2, combine: s2.combine, mapUv: N2 && f(s2.map.channel), aoMapUv: B2 && f(s2.aoMap.channel), lightMapUv: z2 && f(s2.lightMap.channel), bumpMapUv: k2 && f(s2.bumpMap.channel), normalMapUv: V2 && f(s2.normalMap.channel), displacementMapUv: H3 && f(s2.displacementMap.channel), emissiveMapUv: G2 && f(s2.emissiveMap.channel), metalnessMapUv: W3 && f(s2.metalnessMap.channel), roughnessMapUv: X2 && f(s2.roughnessMap.channel), anisotropyMapUv: $ && f(s2.anisotropyMap.channel), clearcoatMapUv: Q && f(s2.clearcoatMap.channel), clearcoatNormalMapUv: tt && f(s2.clearcoatNormalMap.channel), clearcoatRoughnessMapUv: et && f(s2.clearcoatRoughnessMap.channel), iridescenceMapUv: nt && f(s2.iridescenceMap.channel), iridescenceThicknessMapUv: it && f(s2.iridescenceThicknessMap.channel), sheenColorMapUv: rt && f(s2.sheenColorMap.channel), sheenRoughnessMapUv: st && f(s2.sheenRoughnessMap.channel), specularMapUv: at && f(s2.specularMap.channel), specularColorMapUv: ot2 && f(s2.specularColorMap.channel), specularIntensityMapUv: lt2 && f(s2.specularIntensityMap.channel), transmissionMapUv: ct2 && f(s2.transmissionMap.channel), thicknessMapUv: ht2 && f(s2.thicknessMap.channel), alphaMapUv: pt2 && f(s2.alphaMap.channel), vertexTangents: !!x.attributes.tangent && (V2 || j2), vertexColors: s2.vertexColors, vertexAlphas: true === s2.vertexColors && !!x.attributes.color && 4 === x.attributes.color.itemSize, pointsUvs: true === v2.isPoints && !!x.attributes.uv && (N2 || pt2), fog: !!_, useFog: true === s2.fog, fogExp2: !!_ && _.isFogExp2, flatShading: true === s2.flatShading, sizeAttenuation: true === s2.sizeAttenuation, logarithmicDepthBuffer: u2, reverseDepthBuffer: L2, skinning: true === v2.isSkinnedMesh, morphTargets: void 0 !== x.morphAttributes.position, morphNormals: void 0 !== x.morphAttributes.normal, morphColors: void 0 !== x.morphAttributes.color, morphTargetsCount: w2, morphTextureStride: I2, numDirLights: o2.directional.length, numPointLights: o2.point.length, numSpotLights: o2.spot.length, numSpotLightMaps: o2.spotLightMap.length, numRectAreaLights: o2.rectArea.length, numHemiLights: o2.hemi.length, numDirLightShadows: o2.directionalShadowMap.length, numPointLightShadows: o2.pointShadowMap.length, numSpotLightShadows: o2.spotShadowMap.length, numSpotLightShadowsWithMaps: o2.numSpotLightShadowsWithMaps, numLightProbes: o2.numLightProbes, numClippingPlanes: a.numPlanes, numClipIntersection: a.numIntersection, dithering: s2.dithering, shadowMapEnabled: t2.shadowMap.enabled && h2.length > 0, shadowMapType: t2.shadowMap.type, toneMapping: vt2, decodeVideoTexture: N2 && true === s2.map.isVideoTexture && ai.getTransfer(s2.map.colorSpace) === Qe, decodeVideoTextureEmissive: G2 && true === s2.emissiveMap.isVideoTexture && ai.getTransfer(s2.emissiveMap.colorSpace) === Qe, premultipliedAlpha: s2.premultipliedAlpha, doubleSided: 2 === s2.side, flipSided: 1 === s2.side, useDepthPacking: s2.depthPacking >= 0, depthPacking: s2.depthPacking || 0, index0AttributeName: s2.index0AttributeName, extensionClipCullDistance: gt2 && true === s2.extensions.clipCullDistance && i.has("WEBGL_clip_cull_distance"), extensionMultiDraw: (gt2 && true === s2.extensions.multiDraw || D2) && i.has("WEBGL_multi_draw"), rendererExtensionParallelShaderCompile: i.has("KHR_parallel_shader_compile"), customProgramCacheKey: s2.customProgramCacheKey() };
+    const _t = { shaderID: b, shaderType: s2.type, shaderName: s2.name, vertexShader: E2, fragmentShader: A2, defines: s2.defines, customVertexShaderID: R3, customFragmentShaderID: C2, isRawShaderMaterial: true === s2.isRawShaderMaterial, glslVersion: s2.glslVersion, precision: p2, batching: D2, batchingColor: D2 && null !== v2._colorsTexture, instancing: U2, instancingColor: U2 && null !== v2.instanceColor, instancingMorph: U2 && null !== v2.morphTexture, supportsVertexTextures: d2, outputColorSpace: null === P2 ? t2.outputColorSpace : true === P2.isXRRenderTarget ? P2.texture.colorSpace : Ke, alphaToCoverage: !!s2.alphaToCoverage, map: N2, matcap: O2, envMap: F3, envMapMode: F3 && M2.mapping, envMapCubeUVHeight: S2, aoMap: B2, lightMap: z2, bumpMap: k2, normalMap: V2, displacementMap: d2 && H3, emissiveMap: G2, normalMapObjectSpace: V2 && 1 === s2.normalMapType, normalMapTangentSpace: V2 && 0 === s2.normalMapType, metalnessMap: W3, roughnessMap: X2, anisotropy: j2, anisotropyMap: $, clearcoat: q2, clearcoatMap: Q, clearcoatNormalMap: tt, clearcoatRoughnessMap: et, dispersion: Y, iridescence: Z, iridescenceMap: nt, iridescenceThicknessMap: it, sheen: J, sheenColorMap: rt, sheenRoughnessMap: st, specularMap: at2, specularColorMap: ot2, specularIntensityMap: lt2, transmission: K, transmissionMap: ct2, thicknessMap: ht2, gradientMap: ut2, opaque: false === s2.transparent && 1 === s2.blending && false === s2.alphaToCoverage, alphaMap: pt2, alphaTest: mt2, alphaHash: ft2, combine: s2.combine, mapUv: N2 && f(s2.map.channel), aoMapUv: B2 && f(s2.aoMap.channel), lightMapUv: z2 && f(s2.lightMap.channel), bumpMapUv: k2 && f(s2.bumpMap.channel), normalMapUv: V2 && f(s2.normalMap.channel), displacementMapUv: H3 && f(s2.displacementMap.channel), emissiveMapUv: G2 && f(s2.emissiveMap.channel), metalnessMapUv: W3 && f(s2.metalnessMap.channel), roughnessMapUv: X2 && f(s2.roughnessMap.channel), anisotropyMapUv: $ && f(s2.anisotropyMap.channel), clearcoatMapUv: Q && f(s2.clearcoatMap.channel), clearcoatNormalMapUv: tt && f(s2.clearcoatNormalMap.channel), clearcoatRoughnessMapUv: et && f(s2.clearcoatRoughnessMap.channel), iridescenceMapUv: nt && f(s2.iridescenceMap.channel), iridescenceThicknessMapUv: it && f(s2.iridescenceThicknessMap.channel), sheenColorMapUv: rt && f(s2.sheenColorMap.channel), sheenRoughnessMapUv: st && f(s2.sheenRoughnessMap.channel), specularMapUv: at2 && f(s2.specularMap.channel), specularColorMapUv: ot2 && f(s2.specularColorMap.channel), specularIntensityMapUv: lt2 && f(s2.specularIntensityMap.channel), transmissionMapUv: ct2 && f(s2.transmissionMap.channel), thicknessMapUv: ht2 && f(s2.thicknessMap.channel), alphaMapUv: pt2 && f(s2.alphaMap.channel), vertexTangents: !!x.attributes.tangent && (V2 || j2), vertexColors: s2.vertexColors, vertexAlphas: true === s2.vertexColors && !!x.attributes.color && 4 === x.attributes.color.itemSize, pointsUvs: true === v2.isPoints && !!x.attributes.uv && (N2 || pt2), fog: !!_, useFog: true === s2.fog, fogExp2: !!_ && _.isFogExp2, flatShading: true === s2.flatShading, sizeAttenuation: true === s2.sizeAttenuation, logarithmicDepthBuffer: u2, reverseDepthBuffer: L2, skinning: true === v2.isSkinnedMesh, morphTargets: void 0 !== x.morphAttributes.position, morphNormals: void 0 !== x.morphAttributes.normal, morphColors: void 0 !== x.morphAttributes.color, morphTargetsCount: w2, morphTextureStride: I2, numDirLights: o2.directional.length, numPointLights: o2.point.length, numSpotLights: o2.spot.length, numSpotLightMaps: o2.spotLightMap.length, numRectAreaLights: o2.rectArea.length, numHemiLights: o2.hemi.length, numDirLightShadows: o2.directionalShadowMap.length, numPointLightShadows: o2.pointShadowMap.length, numSpotLightShadows: o2.spotShadowMap.length, numSpotLightShadowsWithMaps: o2.numSpotLightShadowsWithMaps, numLightProbes: o2.numLightProbes, numClippingPlanes: a.numPlanes, numClipIntersection: a.numIntersection, dithering: s2.dithering, shadowMapEnabled: t2.shadowMap.enabled && h2.length > 0, shadowMapType: t2.shadowMap.type, toneMapping: vt2, decodeVideoTexture: N2 && true === s2.map.isVideoTexture && ai.getTransfer(s2.map.colorSpace) === Qe, decodeVideoTextureEmissive: G2 && true === s2.emissiveMap.isVideoTexture && ai.getTransfer(s2.emissiveMap.colorSpace) === Qe, premultipliedAlpha: s2.premultipliedAlpha, doubleSided: 2 === s2.side, flipSided: 1 === s2.side, useDepthPacking: s2.depthPacking >= 0, depthPacking: s2.depthPacking || 0, index0AttributeName: s2.index0AttributeName, extensionClipCullDistance: gt2 && true === s2.extensions.clipCullDistance && i.has("WEBGL_clip_cull_distance"), extensionMultiDraw: (gt2 && true === s2.extensions.multiDraw || D2) && i.has("WEBGL_multi_draw"), rendererExtensionParallelShaderCompile: i.has("KHR_parallel_shader_compile"), customProgramCacheKey: s2.customProgramCacheKey() };
     return _t.vertexUv1s = c.has(1), _t.vertexUv2s = c.has(2), _t.vertexUv3s = c.has(3), c.clear(), _t;
   }, "getParameters"), getProgramCacheKey: /* @__PURE__ */ __name(function(e2) {
     const n2 = [];
@@ -5896,12 +5896,12 @@ function kl(t2, e) {
   }
   __name(st, "st");
   it[t2.TEXTURE_2D] = nt(t2.TEXTURE_2D, t2.TEXTURE_2D, 1), it[t2.TEXTURE_CUBE_MAP] = nt(t2.TEXTURE_CUBE_MAP, t2.TEXTURE_CUBE_MAP_POSITIVE_X, 6), it[t2.TEXTURE_2D_ARRAY] = nt(t2.TEXTURE_2D_ARRAY, t2.TEXTURE_2D_ARRAY, 1, 1), it[t2.TEXTURE_3D] = nt(t2.TEXTURE_3D, t2.TEXTURE_3D, 1, 1), n.setClear(0, 0, 0, 1), i.setClear(1), r.setClear(0), rt(t2.DEPTH_TEST), i.setFunc(3), ct2(false), ht2(1), rt(t2.CULL_FACE), lt2(0);
-  const at = { [y]: t2.FUNC_ADD, [M]: t2.FUNC_SUBTRACT, [S]: t2.FUNC_REVERSE_SUBTRACT };
-  at[103] = t2.MIN, at[104] = t2.MAX;
+  const at2 = { [y]: t2.FUNC_ADD, [M]: t2.FUNC_SUBTRACT, [S]: t2.FUNC_REVERSE_SUBTRACT };
+  at2[103] = t2.MIN, at2[104] = t2.MAX;
   const ot2 = { [w]: t2.ZERO, [E]: t2.ONE, [A]: t2.SRC_COLOR, [C]: t2.SRC_ALPHA, [N]: t2.SRC_ALPHA_SATURATE, [U]: t2.DST_COLOR, [P]: t2.DST_ALPHA, [R]: t2.ONE_MINUS_SRC_COLOR, [I]: t2.ONE_MINUS_SRC_ALPHA, [D]: t2.ONE_MINUS_DST_COLOR, [L]: t2.ONE_MINUS_DST_ALPHA, [O]: t2.CONSTANT_COLOR, [F]: t2.ONE_MINUS_CONSTANT_COLOR, [B]: t2.CONSTANT_ALPHA, [z]: t2.ONE_MINUS_CONSTANT_ALPHA };
   function lt2(e2, n2, i2, r2, s2, a2, o2, l2, c2, h2) {
     if (0 !== e2) {
-      if (false === d2 && (rt(t2.BLEND), d2 = true), 5 === e2) s2 = s2 || n2, a2 = a2 || i2, o2 = o2 || r2, n2 === m && s2 === v2 || (t2.blendEquationSeparate(at[n2], at[s2]), m = n2, v2 = s2), i2 === f && r2 === g && a2 === _ && o2 === x || (t2.blendFuncSeparate(ot2[i2], ot2[r2], ot2[a2], ot2[o2]), f = i2, g = r2, _ = a2, x = o2), false !== l2.equals(b) && c2 === T || (t2.blendColor(l2.r, l2.g, l2.b, c2), b.copy(l2), T = c2), p2 = e2, k2 = false;
+      if (false === d2 && (rt(t2.BLEND), d2 = true), 5 === e2) s2 = s2 || n2, a2 = a2 || i2, o2 = o2 || r2, n2 === m && s2 === v2 || (t2.blendEquationSeparate(at2[n2], at2[s2]), m = n2, v2 = s2), i2 === f && r2 === g && a2 === _ && o2 === x || (t2.blendFuncSeparate(ot2[i2], ot2[r2], ot2[a2], ot2[o2]), f = i2, g = r2, _ = a2, x = o2), false !== l2.equals(b) && c2 === T || (t2.blendColor(l2.r, l2.g, l2.b, c2), b.copy(l2), T = c2), p2 = e2, k2 = false;
       else if (e2 !== p2 || h2 !== k2) {
         if (m === y && v2 === y || (t2.blendEquation(t2.FUNC_ADD), m = y, v2 = y), h2) switch (e2) {
           case 1:
@@ -7155,7 +7155,7 @@ var ec = class {
       return null === T ? D2 : 1;
     }
     __name(Z, "Z");
-    let J, K, $, Q, tt, et, nt, it, rt, st, at, ot2, lt2, ct2, ht2, ut2, dt2, pt2, mt2, ft2, gt2, vt2, _t, xt2, yt = i;
+    let J, K, $, Q, tt, et, nt, it, rt, st, at2, ot2, lt2, ct2, ht2, ut2, dt2, pt2, mt2, ft2, gt2, vt2, _t, xt2, yt = i;
     function Mt2(t2, e2) {
       return n.getContext(t2, e2);
     }
@@ -7170,7 +7170,7 @@ var ec = class {
       throw console.error("THREE.WebGLRenderer: " + t2.message), t2;
     }
     function St2() {
-      J = new Ha(yt), J.init(), vt2 = new Wl(yt, J), K = new ya(yt, J, e, vt2), $ = new kl(yt, J), K.reverseDepthBuffer && d2 && $.buffers.depth.setReversed(true), Q = new Xa(yt), tt = new wl(), et = new Gl(yt, J, $, tt, K, vt2, Q), nt = new Sa(y2), it = new Va(y2), rt = new ca(yt), _t = new _a(yt, rt), st = new Ga(yt, rt, Q, _t), at = new qa(yt, st, rt, Q), mt2 = new ja(yt, K, et), ut2 = new Ma(tt), ot2 = new Tl(y2, nt, it, J, K, _t, ut2), lt2 = new Ql(y2, tt), ct2 = new Cl(), ht2 = new Nl(J), pt2 = new va(y2, nt, it, $, at, p2, l), dt2 = new Bl(y2, at, K), xt2 = new tc(yt, Q, K, $), ft2 = new xa(yt, J, Q), gt2 = new Wa(yt, J, Q), Q.programs = ot2.programs, y2.capabilities = K, y2.extensions = J, y2.properties = tt, y2.renderLists = ct2, y2.shadowMap = dt2, y2.state = $, y2.info = Q;
+      J = new Ha(yt), J.init(), vt2 = new Wl(yt, J), K = new ya(yt, J, e, vt2), $ = new kl(yt, J), K.reverseDepthBuffer && d2 && $.buffers.depth.setReversed(true), Q = new Xa(yt), tt = new wl(), et = new Gl(yt, J, $, tt, K, vt2, Q), nt = new Sa(y2), it = new Va(y2), rt = new ca(yt), _t = new _a(yt, rt), st = new Ga(yt, rt, Q, _t), at2 = new qa(yt, st, rt, Q), mt2 = new ja(yt, K, et), ut2 = new Ma(tt), ot2 = new Tl(y2, nt, it, J, K, _t, ut2), lt2 = new Ql(y2, tt), ct2 = new Cl(), ht2 = new Nl(J), pt2 = new va(y2, nt, it, $, at2, p2, l), dt2 = new Bl(y2, at2, K), xt2 = new tc(yt, Q, K, $), ft2 = new xa(yt, J, Q), gt2 = new Wa(yt, J, Q), Q.programs = ot2.programs, y2.capabilities = K, y2.extensions = J, y2.properties = tt, y2.renderLists = ct2, y2.shadowMap = dt2, y2.state = $, y2.info = Q;
     }
     __name(St2, "St");
     St2();
@@ -7274,7 +7274,7 @@ var ec = class {
     }, this.clearStencil = function() {
       this.clear(false, false, true);
     }, this.dispose = function() {
-      n.removeEventListener("webglcontextlost", wt, false), n.removeEventListener("webglcontextrestored", At2, false), n.removeEventListener("webglcontextcreationerror", Rt2, false), ct2.dispose(), ht2.dispose(), tt.dispose(), nt.dispose(), it.dispose(), at.dispose(), _t.dispose(), xt2.dispose(), ot2.dispose(), bt.dispose(), bt.removeEventListener("sessionstart", Bt2), bt.removeEventListener("sessionend", zt2), kt2.stop();
+      n.removeEventListener("webglcontextlost", wt, false), n.removeEventListener("webglcontextrestored", At2, false), n.removeEventListener("webglcontextcreationerror", Rt2, false), ct2.dispose(), ht2.dispose(), tt.dispose(), nt.dispose(), it.dispose(), at2.dispose(), _t.dispose(), xt2.dispose(), ot2.dispose(), bt.dispose(), bt.removeEventListener("sessionstart", Bt2), bt.removeEventListener("sessionend", zt2), kt2.stop();
     }, this.renderBufferDirect = function(t2, e2, n2, i2, r2, s2) {
       null === e2 && (e2 = q2);
       const a2 = r2.isMesh && r2.matrixWorld.determinant() < 0, o2 = function(t3, e3, n3, i3, r3) {
@@ -7408,11 +7408,11 @@ var ec = class {
         else if (t2.isSprite) {
           if (!t2.frustumCulled || k2.intersectsSprite(t2)) {
             i2 && j2.setFromMatrixPosition(t2.matrixWorld).applyMatrix4(W3);
-            const e3 = at.update(t2), r3 = t2.material;
+            const e3 = at2.update(t2), r3 = t2.material;
             r3.visible && g.push(t2, e3, r3, n2, j2.z, null);
           }
         } else if ((t2.isMesh || t2.isLine || t2.isPoints) && (!t2.frustumCulled || k2.intersectsObject(t2))) {
-          const e3 = at.update(t2), r3 = t2.material;
+          const e3 = at2.update(t2), r3 = t2.material;
           if (i2 && (void 0 !== t2.boundingSphere ? (null === t2.boundingSphere && t2.computeBoundingSphere(), j2.copy(t2.boundingSphere.center)) : (null === e3.boundingSphere && e3.computeBoundingSphere(), j2.copy(e3.boundingSphere.center)), j2.applyMatrix4(t2.matrixWorld).applyMatrix4(W3)), Array.isArray(r3)) {
             const i3 = e3.groups;
             for (let s2 = 0, a2 = i3.length; s2 < a2; s2++) {
@@ -10395,6 +10395,7 @@ var Empty = class extends List {
   }
 };
 var List$Empty$const = new Empty();
+var List$Empty = /* @__PURE__ */ __name(() => List$Empty$const, "List$Empty");
 var NonEmpty = class extends List {
   static {
     __name(this, "NonEmpty");
@@ -10405,6 +10406,7 @@ var NonEmpty = class extends List {
     this.tail = tail;
   }
 };
+var List$NonEmpty = /* @__PURE__ */ __name((head, tail) => new NonEmpty(head, tail), "List$NonEmpty");
 var BitArray = class {
   static {
     __name(this, "BitArray");
@@ -10634,9 +10636,9 @@ function isEqual(x, y2) {
       } catch {
       }
     }
-    let [keys2, get2] = getters(a);
-    const ka2 = keys2(a);
-    const kb = keys2(b);
+    let [keys3, get2] = getters(a);
+    const ka2 = keys3(a);
+    const kb = keys3(b);
     if (ka2.length !== kb.length) return false;
     for (let k2 of ka2) {
       values3.push(get2(a, k2), get2(b, k2));
@@ -10800,9 +10802,9 @@ function hashObject(o) {
       h = h + hashMerge(getHash(v2), getHash(k2)) | 0;
     });
   } else {
-    const keys2 = Object.keys(o);
-    for (let i = 0; i < keys2.length; i++) {
-      const k2 = keys2[i];
+    const keys3 = Object.keys(o);
+    for (let i = 0; i < keys3.length; i++) {
+      const k2 = keys3[i];
       const v2 = o[k2];
       h = h + hashMerge(getHash(v2), hashString(k2)) | 0;
     }
@@ -10911,65 +10913,69 @@ function newNode(generation) {
   return new Node(generation, 0, 0, []);
 }
 __name(newNode, "newNode");
-function copyNode(node, generation) {
-  if (node.generation === generation) {
-    return node;
+function copyNode(node2, generation) {
+  if (node2.generation === generation) {
+    return node2;
   }
-  const newData = node.data.slice(0);
-  return new Node(generation, node.datamap, node.nodemap, newData);
+  const newData = node2.data.slice(0);
+  return new Node(generation, node2.datamap, node2.nodemap, newData);
 }
 __name(copyNode, "copyNode");
-function copyAndSet(node, generation, idx, val) {
-  if (node.data[idx] === val) {
-    return node;
+function copyAndSet(node2, generation, idx, val) {
+  if (node2.data[idx] === val) {
+    return node2;
   }
-  node = copyNode(node, generation);
-  node.data[idx] = val;
-  return node;
+  node2 = copyNode(node2, generation);
+  node2.data[idx] = val;
+  return node2;
 }
 __name(copyAndSet, "copyAndSet");
-function copyAndInsertPair(node, generation, bit, idx, key2, val) {
-  const data = node.data;
+function copyAndInsertPair(node2, generation, bit, idx, key3, val) {
+  const data = node2.data;
   const length3 = data.length;
   const newData = new Array(length3 + 2);
   let readIndex = 0;
   let writeIndex = 0;
   while (readIndex < idx) newData[writeIndex++] = data[readIndex++];
-  newData[writeIndex++] = key2;
+  newData[writeIndex++] = key3;
   newData[writeIndex++] = val;
   while (readIndex < length3) newData[writeIndex++] = data[readIndex++];
-  return new Node(generation, node.datamap | bit, node.nodemap, newData);
+  return new Node(generation, node2.datamap | bit, node2.nodemap, newData);
 }
 __name(copyAndInsertPair, "copyAndInsertPair");
 function make() {
   return emptyDict;
 }
 __name(make, "make");
-function get(dict, key2) {
-  const result = lookup(dict.root, key2, getHash(key2));
+function size(dict) {
+  return dict.size;
+}
+__name(size, "size");
+function get(dict, key3) {
+  const result = lookup(dict.root, key3, getHash(key3));
   return result !== noElementMarker ? Result$Ok(result) : errorNil;
 }
 __name(get, "get");
-function has(dict, key2) {
-  return lookup(dict.root, key2, getHash(key2)) !== noElementMarker;
+function has(dict, key3) {
+  return lookup(dict.root, key3, getHash(key3)) !== noElementMarker;
 }
 __name(has, "has");
-function lookup(node, key2, hash2) {
+function lookup(node2, key3, hash2) {
   for (let shift = 0; shift < 32; shift += bits) {
-    const data = node.data;
+    const data = node2.data;
     const bit = hashbit(hash2, shift);
-    if (node.nodemap & bit) {
-      node = data[data.length - 1 - index(node.nodemap, bit)];
-    } else if (node.datamap & bit) {
-      const dataidx = Math.imul(index(node.datamap, bit), 2);
-      return isEqual(key2, data[dataidx]) ? data[dataidx + 1] : noElementMarker;
+    if (node2.nodemap & bit) {
+      node2 = data[data.length - 1 - index(node2.nodemap, bit)];
+    } else if (node2.datamap & bit) {
+      const dataidx = Math.imul(index(node2.datamap, bit), 2);
+      return isEqual(key3, data[dataidx]) ? data[dataidx + 1] : noElementMarker;
     } else {
       return noElementMarker;
     }
   }
-  const overflow = node.data;
+  const overflow = node2.data;
   for (let i = 0; i < overflow.length; i += 2) {
-    if (isEqual(key2, overflow[i])) {
+    if (isEqual(key3, overflow[i])) {
       return overflow[i + 1];
     }
   }
@@ -10999,71 +11005,71 @@ function nextGeneration(dict) {
   }
   const queue = [root];
   while (queue.length) {
-    const node = queue.pop();
-    node.generation = 0;
-    const nodeStart = node.data.length - popcount(node.nodemap);
-    for (let i = nodeStart; i < node.data.length; ++i) {
-      queue.push(node.data[i]);
+    const node2 = queue.pop();
+    node2.generation = 0;
+    const nodeStart = node2.data.length - popcount(node2.nodemap);
+    for (let i = nodeStart; i < node2.data.length; ++i) {
+      queue.push(node2.data[i]);
     }
   }
   return 1;
 }
 __name(nextGeneration, "nextGeneration");
 var globalTransient = /* @__PURE__ */ toTransient(emptyDict);
-function insert(dict, key2, value) {
+function insert(dict, key3, value) {
   globalTransient.generation = nextGeneration(dict);
   globalTransient.size = dict.size;
-  const hash2 = getHash(key2);
-  const root = insertIntoNode(globalTransient, dict.root, key2, value, hash2, 0);
+  const hash2 = getHash(key3);
+  const root = insertIntoNode(globalTransient, dict.root, key3, value, hash2, 0);
   if (root === dict.root) {
     return dict;
   }
   return new Dict(globalTransient.size, root);
 }
 __name(insert, "insert");
-function destructiveTransientInsert(key2, value, transient) {
-  const hash2 = getHash(key2);
-  transient.root = insertIntoNode(transient, transient.root, key2, value, hash2, 0);
+function destructiveTransientInsert(key3, value, transient) {
+  const hash2 = getHash(key3);
+  transient.root = insertIntoNode(transient, transient.root, key3, value, hash2, 0);
   return transient;
 }
 __name(destructiveTransientInsert, "destructiveTransientInsert");
-function insertIntoNode(transient, node, key2, value, hash2, shift) {
-  const data = node.data;
+function insertIntoNode(transient, node2, key3, value, hash2, shift) {
+  const data = node2.data;
   const generation = transient.generation;
   if (shift > 32) {
     for (let i = 0; i < data.length; i += 2) {
-      if (isEqual(key2, data[i])) {
-        return copyAndSet(node, generation, i + 1, value);
+      if (isEqual(key3, data[i])) {
+        return copyAndSet(node2, generation, i + 1, value);
       }
     }
     transient.size += 1;
-    return copyAndInsertPair(node, generation, 0, data.length, key2, value);
+    return copyAndInsertPair(node2, generation, 0, data.length, key3, value);
   }
   const bit = hashbit(hash2, shift);
-  if (node.nodemap & bit) {
-    const nodeidx2 = data.length - 1 - index(node.nodemap, bit);
+  if (node2.nodemap & bit) {
+    const nodeidx2 = data.length - 1 - index(node2.nodemap, bit);
     let child2 = data[nodeidx2];
-    child2 = insertIntoNode(transient, child2, key2, value, hash2, shift + bits);
-    return copyAndSet(node, generation, nodeidx2, child2);
+    child2 = insertIntoNode(transient, child2, key3, value, hash2, shift + bits);
+    return copyAndSet(node2, generation, nodeidx2, child2);
   }
-  const dataidx = Math.imul(index(node.datamap, bit), 2);
-  if ((node.datamap & bit) === 0) {
+  const dataidx = Math.imul(index(node2.datamap, bit), 2);
+  if ((node2.datamap & bit) === 0) {
     transient.size += 1;
-    return copyAndInsertPair(node, generation, bit, dataidx, key2, value);
+    return copyAndInsertPair(node2, generation, bit, dataidx, key3, value);
   }
-  if (isEqual(key2, data[dataidx])) {
-    return copyAndSet(node, generation, dataidx + 1, value);
+  if (isEqual(key3, data[dataidx])) {
+    return copyAndSet(node2, generation, dataidx + 1, value);
   }
   const childShift = shift + bits;
   let child = emptyNode;
-  child = insertIntoNode(transient, child, key2, value, hash2, childShift);
+  child = insertIntoNode(transient, child, key3, value, hash2, childShift);
   const key22 = data[dataidx];
   const value2 = data[dataidx + 1];
   const hash22 = getHash(key22);
   child = insertIntoNode(transient, child, key22, value2, hash22, childShift);
   transient.size -= 1;
   const length3 = data.length;
-  const nodeidx = length3 - 1 - index(node.nodemap, bit);
+  const nodeidx = length3 - 1 - index(node2.nodemap, bit);
   const newData = new Array(length3 - 1);
   let readIndex = 0;
   let writeIndex = 0;
@@ -11072,15 +11078,15 @@ function insertIntoNode(transient, node, key2, value, hash2, shift) {
   while (readIndex <= nodeidx) newData[writeIndex++] = data[readIndex++];
   newData[writeIndex++] = child;
   while (readIndex < length3) newData[writeIndex++] = data[readIndex++];
-  return new Node(generation, node.datamap ^ bit, node.nodemap | bit, newData);
+  return new Node(generation, node2.datamap ^ bit, node2.nodemap | bit, newData);
 }
 __name(insertIntoNode, "insertIntoNode");
 function fold(dict, state, fun) {
   const queue = [dict.root];
   while (queue.length) {
-    const node = queue.pop();
-    const data = node.data;
-    const edgesStart = data.length - popcount(node.nodemap);
+    const node2 = queue.pop();
+    const data = node2.data;
+    const edgesStart = data.length - popcount(node2.nodemap);
     for (let i = 0; i < edgesStart; i += 2) {
       state = fun(state, data[i], data[i + 1]);
     }
@@ -11218,8 +11224,8 @@ function to_list(dict) {
   return fold(
     dict,
     List$Empty$const,
-    (acc2, key2, value) => {
-      return prepend([key2, value], acc2);
+    (acc2, key3, value) => {
+      return prepend([key3, value], acc2);
     }
   );
 }
@@ -11232,9 +11238,9 @@ function from_list_loop(loop$transient, loop$list) {
       return fromTransient(transient);
     } else {
       let rest = list.tail;
-      let key2 = list.head[0];
+      let key3 = list.head[0];
       let value = list.head[1];
-      loop$transient = destructiveTransientInsert(key2, value, transient);
+      loop$transient = destructiveTransientInsert(key3, value, transient);
       loop$list = rest;
     }
   }
@@ -11244,6 +11250,16 @@ function from_list(list) {
   return from_list_loop(toTransient(make()), list);
 }
 __name(from_list, "from_list");
+function keys(dict) {
+  return fold(
+    dict,
+    List$Empty$const,
+    (acc2, key3, _) => {
+      return prepend(key3, acc2);
+    }
+  );
+}
+__name(keys, "keys");
 function values2(dict) {
   return fold(
     dict,
@@ -11254,13 +11270,46 @@ function values2(dict) {
   );
 }
 __name(values2, "values");
-function upsert(dict, key2, fun) {
-  let $ = get(dict, key2);
+function do_take_loop(loop$dict, loop$desired_keys, loop$acc) {
+  while (true) {
+    let dict = loop$dict;
+    let desired_keys = loop$desired_keys;
+    let acc2 = loop$acc;
+    if (desired_keys instanceof Empty) {
+      return fromTransient(acc2);
+    } else {
+      let key3 = desired_keys.head;
+      let rest = desired_keys.tail;
+      let $ = get(dict, key3);
+      if ($ instanceof Ok) {
+        let value = $[0];
+        loop$dict = dict;
+        loop$desired_keys = rest;
+        loop$acc = destructiveTransientInsert(key3, value, acc2);
+      } else {
+        loop$dict = dict;
+        loop$desired_keys = rest;
+        loop$acc = acc2;
+      }
+    }
+  }
+}
+__name(do_take_loop, "do_take_loop");
+function do_take(desired_keys, dict) {
+  return do_take_loop(dict, desired_keys, toTransient(make()));
+}
+__name(do_take, "do_take");
+function take(dict, desired_keys) {
+  return do_take(desired_keys, dict);
+}
+__name(take, "take");
+function upsert(dict, key3, fun) {
+  let $ = get(dict, key3);
   if ($ instanceof Ok) {
     let value = $[0];
-    return insert(dict, key2, fun(new Some(value)));
+    return insert(dict, key3, fun(new Some(value)));
   } else {
-    return insert(dict, key2, fun(Option$None$const));
+    return insert(dict, key3, fun(Option$None$const));
   }
 }
 __name(upsert, "upsert");
@@ -11689,10 +11738,10 @@ function take_loop(loop$list, loop$n, loop$acc) {
   }
 }
 __name(take_loop, "take_loop");
-function take(list, n) {
+function take2(list, n) {
   return take_loop(list, n, List$Empty$const);
 }
-__name(take, "take");
+__name(take2, "take");
 function append_loop(loop$first, loop$second) {
   while (true) {
     let first2 = loop$first;
@@ -11712,6 +11761,10 @@ function append(first2, second) {
   return append_loop(reverse2(first2), second);
 }
 __name(append, "append");
+function prepend2(list, item) {
+  return prepend(item, list);
+}
+__name(prepend2, "prepend");
 function flatten_loop(loop$lists, loop$acc) {
   while (true) {
     let lists = loop$lists;
@@ -12353,6 +12406,10 @@ function partition(list, categorise) {
   return partition_loop(list, categorise, List$Empty$const, List$Empty$const);
 }
 __name(partition, "partition");
+function window_by_2(list) {
+  return zip(list, drop(list, 1));
+}
+__name(window_by_2, "window_by_2");
 function reduce(list, fun) {
   if (list instanceof Empty) {
     return new Error2(void 0);
@@ -12427,6 +12484,14 @@ var All = class extends CustomType {
   }
 };
 var Direction$All$const = new All();
+function reverse3(tree) {
+  let _pipe = tree;
+  let _pipe$1 = identity(_pipe);
+  let _pipe$2 = graphemes(_pipe$1);
+  let _pipe$3 = reverse2(_pipe$2);
+  return concat(_pipe$3);
+}
+__name(reverse3, "reverse");
 
 // build/dev/javascript/gleam_stdlib/gleam/string.mjs
 var Leading = class extends CustomType {
@@ -12441,6 +12506,13 @@ var Trailing = class extends CustomType {
   }
 };
 var Direction$Trailing$const = new Trailing();
+function reverse4(string) {
+  let _pipe = string;
+  let _pipe$1 = identity(_pipe);
+  let _pipe$2 = reverse3(_pipe$1);
+  return identity(_pipe$2);
+}
+__name(reverse4, "reverse");
 function replace(string, pattern, substitute) {
   let _pipe = string;
   let _pipe$1 = identity(_pipe);
@@ -12448,6 +12520,25 @@ function replace(string, pattern, substitute) {
   return identity(_pipe$2);
 }
 __name(replace, "replace");
+function concat_loop(loop$strings, loop$accumulator) {
+  while (true) {
+    let strings = loop$strings;
+    let accumulator = loop$accumulator;
+    if (strings instanceof Empty) {
+      return accumulator;
+    } else {
+      let string = strings.head;
+      let strings$1 = strings.tail;
+      loop$strings = strings$1;
+      loop$accumulator = accumulator + string;
+    }
+  }
+}
+__name(concat_loop, "concat_loop");
+function concat2(strings) {
+  return concat_loop(strings, "");
+}
+__name(concat2, "concat");
 
 // build/dev/javascript/gleam_stdlib/gleam/dynamic/decode.mjs
 var Missing = class extends CustomType {
@@ -12483,6 +12574,35 @@ function string_replace(string, target, substitute) {
   return string.replaceAll(target, substitute);
 }
 __name(string_replace, "string_replace");
+function graphemes(string) {
+  const iterator = graphemes_iterator(string);
+  if (iterator) {
+    return arrayToList(Array.from(iterator).map((item) => item.segment));
+  } else {
+    return arrayToList(string.match(/./gsu));
+  }
+}
+__name(graphemes, "graphemes");
+var segmenter = void 0;
+function graphemes_iterator(string) {
+  if (globalThis.Intl && Intl.Segmenter) {
+    segmenter ||= new Intl.Segmenter();
+    return segmenter.segment(string)[Symbol.iterator]();
+  }
+}
+__name(graphemes_iterator, "graphemes_iterator");
+function concat(xs2) {
+  let result = "";
+  for (const x of xs2) {
+    result = result + x;
+  }
+  return result;
+}
+__name(concat, "concat");
+function contains_string(haystack, needle) {
+  return haystack.indexOf(needle) >= 0;
+}
+__name(contains_string, "contains_string");
 function split_once(haystack, needle) {
   const index2 = haystack.indexOf(needle);
   if (index2 >= 0) {
@@ -12563,6 +12683,15 @@ function float_to_string(float) {
   }
 }
 __name(float_to_string, "float_to_string");
+function arrayToList(array) {
+  let list = List$Empty();
+  let i = array.length;
+  while (i--) {
+    list = List$NonEmpty(array[i], list);
+  }
+  return list;
+}
+__name(arrayToList, "arrayToList");
 
 // build/dev/javascript/gleam_stdlib/gleam/float.mjs
 function max3(a, b) {
@@ -12670,6 +12799,116 @@ function sum2(numbers2) {
   return sum_loop2(numbers2, 0);
 }
 __name(sum2, "sum");
+
+// build/dev/javascript/gleam_stdlib/gleam/result.mjs
+function is_ok(result) {
+  if (result instanceof Ok) {
+    return true;
+  } else {
+    return false;
+  }
+}
+__name(is_ok, "is_ok");
+function map4(result, fun) {
+  if (result instanceof Ok) {
+    let x = result[0];
+    return new Ok(fun(x));
+  } else {
+    return result;
+  }
+}
+__name(map4, "map");
+function try$(result, fun) {
+  if (result instanceof Ok) {
+    let x = result[0];
+    return fun(x);
+  } else {
+    return result;
+  }
+}
+__name(try$, "try$");
+function unwrap2(result, default$) {
+  if (result instanceof Ok) {
+    let v2 = result[0];
+    return v2;
+  } else {
+    return default$;
+  }
+}
+__name(unwrap2, "unwrap");
+function lazy_or(first2, second) {
+  if (first2 instanceof Ok) {
+    return first2;
+  } else {
+    return second();
+  }
+}
+__name(lazy_or, "lazy_or");
+
+// build/dev/javascript/gleam_stdlib/gleam/set.mjs
+var Set2 = class extends CustomType {
+  static {
+    __name(this, "Set");
+  }
+  constructor(dict) {
+    super();
+    this.dict = dict;
+  }
+};
+var token = void 0;
+function new$() {
+  return new Set2(make());
+}
+__name(new$, "new$");
+function insert2(set, member) {
+  return new Set2(insert(set.dict, member, token));
+}
+__name(insert2, "insert");
+function contains2(set, member) {
+  let _pipe = set.dict;
+  let _pipe$1 = get(_pipe, member);
+  return is_ok(_pipe$1);
+}
+__name(contains2, "contains");
+function to_list2(set) {
+  return keys(set.dict);
+}
+__name(to_list2, "to_list");
+function from_list2(members) {
+  let dict = fold2(
+    members,
+    make(),
+    (m, k2) => {
+      return insert(m, k2, token);
+    }
+  );
+  return new Set2(dict);
+}
+__name(from_list2, "from_list");
+function take3(set, desired) {
+  return new Set2(take(set.dict, desired));
+}
+__name(take3, "take");
+function order(first2, second) {
+  let $ = size(first2.dict) > size(second.dict);
+  if ($) {
+    return [first2, second];
+  } else {
+    return [second, first2];
+  }
+}
+__name(order, "order");
+function intersection(first2, second) {
+  let $ = order(first2, second);
+  let larger = $[0];
+  let smaller = $[1];
+  return take3(larger, to_list2(smaller));
+}
+__name(intersection, "intersection");
+function is_subset(first2, second) {
+  return isEqual(intersection(first2, second), first2);
+}
+__name(is_subset, "is_subset");
 
 // build/dev/javascript/triangle_platformer/physics.mjs
 var Rect = class extends CustomType {
@@ -13175,10 +13414,10 @@ var Enemy = class extends CustomType {
   static {
     __name(this, "Enemy");
   }
-  constructor(id2, kind, x, y2, vx, vy, home_x, home_y, facing, grounded, wall, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll, seed, tether, mend3, dead2, grace, linked, guard2, risen, halved, elite) {
+  constructor(id2, kind2, x, y2, vx, vy, home_x, home_y, facing, grounded, wall, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll, seed, tether, mend3, dead2, grace, linked, guard2, risen, halved, elite) {
     super();
     this.id = id2;
-    this.kind = kind;
+    this.kind = kind2;
     this.x = x;
     this.y = y2;
     this.vx = vx;
@@ -13435,16 +13674,16 @@ function is_elite(e) {
   }
 }
 __name(is_elite, "is_elite");
-function can_be_elite(kind) {
-  if (kind instanceof Charger) {
+function can_be_elite(kind2) {
+  if (kind2 instanceof Charger) {
     return true;
-  } else if (kind instanceof Shooter) {
+  } else if (kind2 instanceof Shooter) {
     return true;
-  } else if (kind instanceof Flyer) {
+  } else if (kind2 instanceof Flyer) {
     return true;
-  } else if (kind instanceof Wisp) {
+  } else if (kind2 instanceof Wisp) {
     return true;
-  } else if (kind instanceof Hexer) {
+  } else if (kind2 instanceof Hexer) {
     return true;
   } else {
     return false;
@@ -13482,36 +13721,36 @@ function thorns(e) {
   }
 }
 __name(thorns, "thorns");
-function max_hp(kind) {
-  if (kind instanceof Dummy) {
+function max_hp(kind2) {
+  if (kind2 instanceof Dummy) {
     return 40;
-  } else if (kind instanceof Charger) {
+  } else if (kind2 instanceof Charger) {
     return 30;
-  } else if (kind instanceof Shooter) {
+  } else if (kind2 instanceof Shooter) {
     return 20;
-  } else if (kind instanceof Flyer) {
+  } else if (kind2 instanceof Flyer) {
     return 18;
-  } else if (kind instanceof Wisp) {
+  } else if (kind2 instanceof Wisp) {
     return 9;
-  } else if (kind instanceof Bouncer) {
+  } else if (kind2 instanceof Bouncer) {
     return 25;
-  } else if (kind instanceof Hexer) {
+  } else if (kind2 instanceof Hexer) {
     return 22;
-  } else if (kind instanceof Mender) {
+  } else if (kind2 instanceof Mender) {
     return 16;
-  } else if (kind instanceof Linker) {
+  } else if (kind2 instanceof Linker) {
     return 16;
-  } else if (kind instanceof Totem) {
+  } else if (kind2 instanceof Totem) {
     return 30;
-  } else if (kind instanceof Gravedigger) {
+  } else if (kind2 instanceof Gravedigger) {
     return 20;
   } else {
     return 1e3;
   }
 }
 __name(max_hp, "max_hp");
-function spawn(id2, kind, x, y2) {
-  let hp2 = max_hp(kind);
+function spawn(id2, kind2, x, y2) {
+  let hp2 = max_hp(kind2);
   let seed = absolute_value(
     id2 * 7919 + round(x * 13 + y2 * 7)
   ) % 2147483646 + 1;
@@ -13520,7 +13759,7 @@ function spawn(id2, kind, x, y2) {
   let pause = $[1];
   return new Enemy(
     id2,
-    kind,
+    kind2,
     x,
     y2,
     0,
@@ -13537,7 +13776,7 @@ function spawn(id2, kind, x, y2) {
     Mode$Idle$const,
     1,
     0,
-    kind instanceof Flyer || kind instanceof Wisp || kind instanceof Bouncer || kind instanceof Dummy || kind instanceof Totem,
+    kind2 instanceof Flyer || kind2 instanceof Wisp || kind2 instanceof Bouncer || kind2 instanceof Dummy || kind2 instanceof Totem,
     1,
     new Ailments(0, 0, 0, 0, 0, 0, 0),
     false,
@@ -13813,28 +14052,28 @@ function shot_hit(e) {
   return hits(e, shot_damage);
 }
 __name(shot_hit, "shot_hit");
-function xp_value(kind) {
-  if (kind instanceof Dummy) {
+function xp_value(kind2) {
+  if (kind2 instanceof Dummy) {
     return 0;
-  } else if (kind instanceof Charger) {
+  } else if (kind2 instanceof Charger) {
     return 20;
-  } else if (kind instanceof Shooter) {
+  } else if (kind2 instanceof Shooter) {
     return 15;
-  } else if (kind instanceof Flyer) {
+  } else if (kind2 instanceof Flyer) {
     return 15;
-  } else if (kind instanceof Wisp) {
+  } else if (kind2 instanceof Wisp) {
     return 15;
-  } else if (kind instanceof Bouncer) {
+  } else if (kind2 instanceof Bouncer) {
     return 15;
-  } else if (kind instanceof Hexer) {
+  } else if (kind2 instanceof Hexer) {
     return 20;
-  } else if (kind instanceof Mender) {
+  } else if (kind2 instanceof Mender) {
     return 20;
-  } else if (kind instanceof Linker) {
+  } else if (kind2 instanceof Linker) {
     return 20;
-  } else if (kind instanceof Totem) {
+  } else if (kind2 instanceof Totem) {
     return 15;
-  } else if (kind instanceof Gravedigger) {
+  } else if (kind2 instanceof Gravedigger) {
     return 20;
   } else {
     return 150;
@@ -13857,36 +14096,36 @@ function xp(e) {
   }
 }
 __name(xp, "xp");
-function respawn_delay(kind) {
-  if (kind instanceof Dummy) {
+function respawn_delay(kind2) {
+  if (kind2 instanceof Dummy) {
     return 1.5;
   } else {
     return 5;
   }
 }
 __name(respawn_delay, "respawn_delay");
-function size2(kind) {
-  if (kind instanceof Dummy) {
+function size2(kind2) {
+  if (kind2 instanceof Dummy) {
     return [0.9, 1.6];
-  } else if (kind instanceof Charger) {
+  } else if (kind2 instanceof Charger) {
     return [1.1, 1.1];
-  } else if (kind instanceof Shooter) {
+  } else if (kind2 instanceof Shooter) {
     return [0.8, 1.4];
-  } else if (kind instanceof Flyer) {
+  } else if (kind2 instanceof Flyer) {
     return [0.9, 0.7];
-  } else if (kind instanceof Wisp) {
+  } else if (kind2 instanceof Wisp) {
     return [0.9, 0.7];
-  } else if (kind instanceof Bouncer) {
+  } else if (kind2 instanceof Bouncer) {
     return [1, 1];
-  } else if (kind instanceof Hexer) {
+  } else if (kind2 instanceof Hexer) {
     return [0.8, 1.4];
-  } else if (kind instanceof Mender) {
+  } else if (kind2 instanceof Mender) {
     return [0.8, 1.4];
-  } else if (kind instanceof Linker) {
+  } else if (kind2 instanceof Linker) {
     return [0.8, 1.4];
-  } else if (kind instanceof Totem) {
+  } else if (kind2 instanceof Totem) {
     return [0.9, 1.5];
-  } else if (kind instanceof Gravedigger) {
+  } else if (kind2 instanceof Gravedigger) {
     return [0.8, 1.4];
   } else {
     return [2.4, 2.4];
@@ -14080,12 +14319,12 @@ function fall(e, level, dt2) {
   );
 }
 __name(fall, "fall");
-function fan(e, y2, nx, ny, speed3, ttl, spread2, angles) {
+function fan(e, y2, nx, ny, speed3, ttl, spread3, angles) {
   return map3(
     angles,
     (k2) => {
-      let c = cos(k2 * spread2);
-      let sn = sin(k2 * spread2);
+      let c = cos(k2 * spread3);
+      let sn = sin(k2 * spread3);
       return new Projectile(
         e.x,
         y2,
@@ -14313,14 +14552,14 @@ function boss(e, level, px, py, dt2) {
           shots
         ];
       } else {
-        let reach3 = min2(absolute_value2(dx), 9);
+        let reach4 = min2(absolute_value2(dx), 9);
         return [
           new Enemy(
             e.id,
             e.kind,
             e.x,
             e.y,
-            toward * reach3 / 0.6,
+            toward * reach4 / 0.6,
             17,
             e.home_x,
             e.home_y,
@@ -15855,17 +16094,19 @@ function keep_away(e, level, px, py, dt2) {
 }
 __name(keep_away, "keep_away");
 function on_one_way(level, e) {
-  let top = /* @__PURE__ */ __name((r) => {
-    return e.x >= r.x && e.x <= r.x + r.w && absolute_value2(
-      r.y + r.h - e.y
-    ) < 0.05;
-  }, "top");
-  return e.grounded && any(level, (r) => {
-    return r.one_way && top(r);
-  }) && !any(
+  let half = size2(e.kind)[0] / 2;
+  let at2 = /* @__PURE__ */ __name((r) => {
+    return absolute_value2(r.y + r.h - e.y) < 0.05;
+  }, "at");
+  return e.grounded && any(
     level,
     (r) => {
-      return !r.one_way && top(r);
+      return r.one_way && at2(r) && e.x >= r.x && e.x <= r.x + r.w;
+    }
+  ) && !any(
+    level,
+    (r) => {
+      return !r.one_way && at2(r) && e.x + half > r.x && e.x - half < r.x + r.w;
     }
   );
 }
@@ -19037,14 +19278,14 @@ function mend(enemies, level, dt2) {
         } else {
           _block = Option$None$const;
         }
-        let pick = _block;
+        let pick2 = _block;
         let _block$1;
-        if (pick instanceof Some) {
-          let t2 = pick[0];
+        if (pick2 instanceof Some) {
+          let t2 = pick2[0];
           if (t2.id === m.tether) {
             _block$1 = [t2.id, m.mend, sign(t2.x - m.x)];
           } else {
-            let t$1 = pick[0];
+            let t$1 = pick2[0];
             _block$1 = [t$1.id, 0, sign(t$1.x - m.x)];
           }
         } else {
@@ -19754,9 +19995,9 @@ function dig(enemies, level, dt2) {
             }
           );
         }
-        let pick = _block$1;
-        if (pick instanceof Some) {
-          let c = pick[0];
+        let pick2 = _block$1;
+        if (pick2 instanceof Some) {
+          let c = pick2[0];
           let dx = c.x - g.x;
           let _block$2;
           let $1 = c.id === g.tether;
@@ -19982,7 +20223,7 @@ function bury(enemies) {
         return compare2(b.dead, a.dead);
       }
     );
-    let _pipe$2 = take(_pipe$1, length(bodies) - corpse_cap);
+    let _pipe$2 = take2(_pipe$1, length(bodies) - corpse_cap);
     _block = map3(_pipe$2, (e) => {
       return e.id;
     });
@@ -20749,15 +20990,35 @@ var Template = class extends CustomType {
   static {
     __name(this, "Template");
   }
-  constructor(level, entry, spawns, doors, npcs, air, tier) {
+  constructor(level, entry, spawns, doors, npcs, air2, tier, prizes2, extras) {
     super();
     this.level = level;
     this.entry = entry;
     this.spawns = spawns;
     this.doors = doors;
     this.npcs = npcs;
-    this.air = air;
+    this.air = air2;
     this.tier = tier;
+    this.prizes = prizes2;
+    this.extras = extras;
+  }
+};
+var Hearts = class extends CustomType {
+  static {
+    __name(this, "Hearts");
+  }
+  constructor($0) {
+    super();
+    this[0] = $0;
+  }
+};
+var Cache = class extends CustomType {
+  static {
+    __name(this, "Cache");
+  }
+  constructor(xp2) {
+    super();
+    this.xp = xp2;
   }
 };
 var Npc = class extends CustomType {
@@ -21037,7 +21298,9 @@ function hub() {
     ),
     prepend(new Npc(1, 0, Role$Mentor$const), statues),
     [0, 0],
-    0
+    0,
+    List$Empty$const,
+    false
   );
 }
 __name(hub, "hub");
@@ -21065,7 +21328,9 @@ function boss_room() {
     ),
     List$Empty$const,
     [0, 0],
-    0
+    0,
+    List$Empty$const,
+    false
   );
 }
 __name(boss_room, "boss_room");
@@ -21085,15 +21350,17 @@ function plat(x, top, w2) {
   return new Rect(x, top - 0.3, w2, 0.3, true);
 }
 __name(plat, "plat");
-function room(level, spawns, doors, air, tier) {
+function room(level, spawns, doors, air2, tier) {
   return new Template(
     level,
     [2, 0],
     spawns,
     doors,
     List$Empty$const,
-    air,
-    tier
+    air2,
+    tier,
+    List$Empty$const,
+    true
   );
 }
 __name(room, "room");
@@ -21783,7 +22050,7 @@ function door_fits(level, x, y2) {
       return loosely_equals(r.y + r.h, y2, 0.01) && r.x <= x - 0.6 && r.x + r.w >= x + 0.6;
     }
   );
-  let clear = !any(
+  let clear2 = !any(
     level,
     (r) => {
       return !r.one_way && overlaps(
@@ -21792,7 +22059,7 @@ function door_fits(level, x, y2) {
       );
     }
   );
-  return on_ground && clear && x - 0.6 >= tunnel_end + 1;
+  return on_ground && clear2 && (x - 0.6 >= tunnel_end + 1 || y2 > 4.2);
 }
 __name(door_fits, "door_fits");
 function doors_on_right(level, right, n) {
@@ -21847,7 +22114,7 @@ function mirror(t2) {
       }
     }
   );
-  let flip = /* @__PURE__ */ __name((x) => {
+  let flip2 = /* @__PURE__ */ __name((x) => {
     let $2 = x >= tunnel_end;
     if ($2) {
       return tunnel_end + right - x;
@@ -21876,7 +22143,7 @@ function mirror(t2) {
     map3(t2.level, rect),
     t2.entry,
     map3(t2.spawns, (s) => {
-      return [flip(s[0]), s[1], s[2]];
+      return [flip2(s[0]), s[1], s[2]];
     }),
     (() => {
       let $1 = doors_on_right(
@@ -21890,14 +22157,16 @@ function mirror(t2) {
       } else {
         return reverse2(
           map3(t2.doors, (d2) => {
-            return [flip(d2[0]), d2[1]];
+            return [flip2(d2[0]), d2[1]];
           })
         );
       }
     })(),
     t2.npcs,
-    [flip(ax) - 4, ay],
-    t2.tier
+    [flip2(ax) - 4, ay],
+    t2.tier,
+    t2.prizes,
+    t2.extras
   );
 }
 __name(mirror, "mirror");
@@ -21955,12 +22224,14 @@ function rest_room() {
       prepend(new Npc(24, 0, Role$Reroll$const), List$Empty$const)
     ),
     [0, 0],
-    0
+    0,
+    List$Empty$const,
+    false
   );
 }
 __name(rest_room, "rest_room");
 function spare_door(t2) {
-  let fits = /* @__PURE__ */ __name((d2) => {
+  let fits2 = /* @__PURE__ */ __name((d2) => {
     return door_fits(t2.level, d2[0], d2[1]);
   }, "fits");
   let _block;
@@ -21987,7 +22258,7 @@ function spare_door(t2) {
     _block = List$Empty$const;
   }
   let candidates = _block;
-  let $2 = find(candidates, fits);
+  let $2 = find(candidates, fits2);
   if ($2 instanceof Ok) {
     let d2 = $2[0];
     return d2;
@@ -22023,13 +22294,13 @@ function has_room(shelf, level, doors) {
   );
 }
 __name(has_room, "has_room");
-function wide_pick(rects, u2, left, right) {
+function wide_pick(rects2, u2, left, right) {
   let span = /* @__PURE__ */ __name((r) => {
     return max3(0, min2(right, r.x + r.w) - max3(left, r.x));
   }, "span");
-  let total = sum2(map3(rects, span));
+  let total = sum2(map3(rects2, span));
   return fold_until(
-    rects,
+    rects2,
     [u2 * total, new Error2(void 0)],
     (acc2, r) => {
       let $ = acc2[0] < span(r);
@@ -22058,15 +22329,15 @@ function climbable(loop$level, loop$from, loop$seen) {
     } else {
       let a = from.head;
       let rest = from.tail;
-      let new$ = filter(
+      let new$2 = filter(
         level,
         (b) => {
           return !contains(seen2, b) && hop(a, b);
         }
       );
       loop$level = level;
-      loop$from = append(rest, new$);
-      loop$seen = append(seen2, new$);
+      loop$from = append(rest, new$2);
+      loop$seen = append(seen2, new$2);
     }
   }
 }
@@ -22153,7 +22424,17 @@ function furnish(t2, seed) {
     }
   );
   let level = $[0];
-  return new Template(level, t2.entry, t2.spawns, t2.doors, t2.npcs, t2.air, t2.tier);
+  return new Template(
+    level,
+    t2.entry,
+    t2.spawns,
+    t2.doors,
+    t2.npcs,
+    t2.air,
+    t2.tier,
+    t2.prizes,
+    t2.extras
+  );
 }
 __name(furnish, "furnish");
 function shaft_beat(x, inner, rise, words) {
@@ -22410,7 +22691,9 @@ function trailhead(moves) {
       prepend([w2 - 3, 0], List$Empty$const),
       List$Empty$const,
       [0, 0],
-      0
+      0,
+      List$Empty$const,
+      false
     ),
     map3(pieces, (p2) => {
       return p2.beat;
@@ -22421,6 +22704,2806 @@ function trailhead(moves) {
   );
 }
 __name(trailhead, "trailhead");
+
+// build/dev/javascript/triangle_platformer/chunks.mjs
+var FILEPATH = "src/chunks.gleam";
+var Chunk = class extends CustomType {
+  static {
+    __name(this, "Chunk");
+  }
+  constructor(opens2, rows) {
+    super();
+    this.opens = opens2;
+    this.rows = rows;
+  }
+};
+var Grid = class extends CustomType {
+  static {
+    __name(this, "Grid");
+  }
+  constructor(solids, plats, w2, top) {
+    super();
+    this.solids = solids;
+    this.plats = plats;
+    this.w = w2;
+    this.top = top;
+  }
+};
+var Reach = class extends CustomType {
+  static {
+    __name(this, "Reach");
+  }
+  constructor(seen2, back) {
+    super();
+    this.seen = seen2;
+    this.back = back;
+  }
+};
+var height = 8;
+var width = 10;
+var tunnel2 = 10;
+var heap = 4;
+var obstacles = /* @__PURE__ */ prepend(
+  ["...", "..."],
+  prepend(
+    ["...", "###"],
+    prepend(
+      ["===", "..."],
+      prepend(
+        [".#.", ".#."],
+        prepend(
+          ["...", ".#."],
+          prepend(["#..", "#.."], List$Empty$const)
+        )
+      )
+    )
+  )
+);
+var rock = /* @__PURE__ */ new Chunk(
+  "",
+  /* @__PURE__ */ prepend(
+    "##########",
+    prepend(
+      "##########",
+      prepend(
+        "##########",
+        prepend(
+          "##########",
+          prepend(
+            "##########",
+            prepend(
+              "##########",
+              prepend(
+                "##########",
+                prepend("##########", List$Empty$const)
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+);
+var sky = /* @__PURE__ */ new Chunk(
+  "",
+  /* @__PURE__ */ prepend(
+    "..........",
+    prepend(
+      "..........",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                "..........",
+                prepend("..........", List$Empty$const)
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+);
+var tries = 40;
+function has_chunks(zone) {
+  return zone === 0;
+}
+__name(has_chunks, "has_chunks");
+function grid(zone) {
+  if (zone === 2) {
+    return [3, 4];
+  } else {
+    return [4, 2];
+  }
+}
+__name(grid, "grid");
+function least_spawns(zone) {
+  if (zone === 2) {
+    return 9;
+  } else {
+    return 5;
+  }
+}
+__name(least_spawns, "least_spawns");
+function cache_xp(zone) {
+  if (zone === 2) {
+    return 80;
+  } else {
+    return 40;
+  }
+}
+__name(cache_xp, "cache_xp");
+function stir(seed) {
+  return next(absolute_value(seed) % 2147483646 + 1);
+}
+__name(stir, "stir");
+function hedgelands_bonus() {
+  return prepend(
+    new Chunk(
+      "L^",
+      prepend(
+        "........H#",
+        prepend(
+          "....#...##",
+          prepend(
+            "....#...##",
+            prepend(
+              "....#...##",
+              prepend(
+                "....#...##",
+                prepend(
+                  "........##",
+                  prepend(
+                    "........##",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    prepend(
+      new Chunk(
+        "L^",
+        prepend(
+          ".......$##",
+          prepend(
+            "....#..###",
+            prepend(
+              "....#..###",
+              prepend(
+                "....#..###",
+                prepend(
+                  "....#..###",
+                  prepend(
+                    ".......###",
+                    prepend(
+                      ".......###",
+                      prepend("##########", List$Empty$const)
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+      ),
+      prepend(
+        new Chunk(
+          "L",
+          prepend(
+            "##########",
+            prepend(
+              "##.......#",
+              prepend(
+                "##.....$.#",
+                prepend(
+                  ".#...#####",
+                  prepend(
+                    ".#...#####",
+                    prepend(
+                      ".....#####",
+                      prepend(
+                        ".....#####",
+                        prepend("##########", List$Empty$const)
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          )
+        ),
+        prepend(
+          new Chunk(
+            "L",
+            prepend(
+              "##########",
+              prepend(
+                "##......##",
+                prepend(
+                  "##....H.##",
+                  prepend(
+                    ".#..######",
+                    prepend(
+                      ".#..######",
+                      prepend(
+                        "....######",
+                        prepend(
+                          "....######",
+                          prepend("##########", List$Empty$const)
+                        )
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          ),
+          prepend(
+            new Chunk(
+              "L",
+              prepend(
+                ".........#",
+                prepend(
+                  ".....P...#",
+                  prepend(
+                    ".....##..#",
+                    prepend(
+                      ".....##..#",
+                      prepend(
+                        ".....##..#",
+                        prepend(
+                          ".........#",
+                          prepend(
+                            ".........#",
+                            prepend("##########", List$Empty$const)
+                          )
+                        )
+                      )
+                    )
+                  )
+                )
+              )
+            ),
+            List$Empty$const
+          )
+        )
+      )
+    )
+  );
+}
+__name(hedgelands_bonus, "hedgelands_bonus");
+function spire_bonus() {
+  return prepend(
+    new Chunk(
+      "L^",
+      prepend(
+        ".......H##",
+        prepend(
+          "....#..###",
+          prepend(
+            "....#..###",
+            prepend(
+              "....#..###",
+              prepend(
+                "....#..###",
+                prepend(
+                  ".......###",
+                  prepend(
+                    ".......###",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    prepend(
+      new Chunk(
+        "L",
+        prepend(
+          "##########",
+          prepend(
+            "##......##",
+            prepend(
+              "##....H.##",
+              prepend(
+                ".#..######",
+                prepend(
+                  ".#..######",
+                  prepend(
+                    "....######",
+                    prepend(
+                      "....######",
+                      prepend("##########", List$Empty$const)
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+      ),
+      prepend(
+        new Chunk(
+          "L",
+          prepend(
+            "##########",
+            prepend(
+              "##.......#",
+              prepend(
+                "##.....$.#",
+                prepend(
+                  ".#...#####",
+                  prepend(
+                    ".#...#####",
+                    prepend(
+                      ".....#####",
+                      prepend(
+                        ".....#####",
+                        prepend("##########", List$Empty$const)
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          )
+        ),
+        prepend(
+          new Chunk(
+            "L",
+            prepend(
+              ".........#",
+              prepend(
+                ".....P...#",
+                prepend(
+                  ".....##..#",
+                  prepend(
+                    ".....##..#",
+                    prepend(
+                      ".....##..#",
+                      prepend(
+                        ".........#",
+                        prepend(
+                          ".........#",
+                          prepend("##########", List$Empty$const)
+                        )
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          ),
+          List$Empty$const
+        )
+      )
+    )
+  );
+}
+__name(spire_bonus, "spire_bonus");
+function bonus_chunks(zone) {
+  if (zone === 2) {
+    return spire_bonus();
+  } else {
+    return hedgelands_bonus();
+  }
+}
+__name(bonus_chunks, "bonus_chunks");
+function flip(c) {
+  let _block;
+  let _pipe = graphemes(c.opens);
+  let _pipe$1 = map3(
+    _pipe,
+    (s) => {
+      if (s === "L") {
+        return "R";
+      } else if (s === "R") {
+        return "L";
+      } else {
+        return s;
+      }
+    }
+  );
+  _block = concat2(_pipe$1);
+  let swap = _block;
+  return new Chunk(swap, map3(c.rows, reverse4));
+}
+__name(flip, "flip");
+function both_ways(cs2) {
+  return flat_map(
+    cs2,
+    (c) => {
+      return prepend(c, prepend(flip(c), List$Empty$const));
+    }
+  );
+}
+__name(both_ways, "both_ways");
+function hedgelands() {
+  return toList([
+    new Chunk(
+      "LR",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "....s.....",
+              prepend(
+                "...====...",
+                prepend(
+                  "..........",
+                  prepend(
+                    ".##....##c",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LR",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                "......s...",
+                prepend(
+                  "..ooo.##..",
+                  prepend(
+                    "c.ooo.##..",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LR",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..s.......",
+            prepend(
+              ".=====....",
+              prepend(
+                "..........",
+                prepend(
+                  "......===.",
+                  prepend(
+                    "....c.....",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LR",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "......s...",
+              prepend(
+                ".....###..",
+                prepend(
+                  "..........",
+                  prepend(
+                    "..##....c.",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LR",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                "...s..s...",
+                prepend(
+                  "..======..",
+                  prepend(
+                    "...c......",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LR",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            ".....s....",
+            prepend(
+              "...====...",
+              prepend(
+                "..........",
+                prepend(
+                  "....##ooo.",
+                  prepend(
+                    ".b..##ooo.",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LR",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                "..........",
+                prepend(
+                  "..........",
+                  prepend(
+                    "s.d..d....",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LR",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                ".s........",
+                prepend(
+                  "===.......",
+                  prepend(
+                    "....d..d..",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRU",
+      prepend(
+        "..........",
+        prepend(
+          "...====...",
+          prepend(
+            "..........",
+            prepend(
+              "=====.....",
+              prepend(
+                "..........",
+                prepend(
+                  "....====..",
+                  prepend(
+                    ".........c",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRU",
+      prepend(
+        "..........",
+        prepend(
+          "....====..",
+          prepend(
+            "..s.......",
+            prepend(
+              ".====.....",
+              prepend(
+                "..........",
+                prepend(
+                  ".....##...",
+                  prepend(
+                    "..c..##...",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRU",
+      prepend(
+        "..........",
+        prepend(
+          "...====...",
+          prepend(
+            "..........",
+            prepend(
+              ".===......",
+              prepend(
+                "..........",
+                prepend(
+                  "===.......",
+                  prepend(
+                    ".....d..d.",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRU",
+      prepend(
+        "..........",
+        prepend(
+          "..====....",
+          prepend(
+            "..........",
+            prepend(
+              ".....===..",
+              prepend(
+                "......s...",
+                prepend(
+                  ".ooo..##..",
+                  prepend(
+                    ".ooo..##..",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRD",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                ".s......c.",
+                prepend(
+                  "..........",
+                  prepend(
+                    "..........",
+                    prepend("###====###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRD",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "........s.",
+              prepend(
+                "........#.",
+                prepend(
+                  "...====...",
+                  prepend(
+                    ".......c..",
+                    prepend("###....###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRD",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                "..........",
+                prepend(
+                  "..........",
+                  prepend(
+                    "s....d..d.",
+                    prepend("###====###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRD",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                "........s.",
+                prepend(
+                  "........#.",
+                  prepend(
+                    ".c......#.",
+                    prepend("###====###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRUD",
+      prepend(
+        "..........",
+        prepend(
+          "...====...",
+          prepend(
+            "..........",
+            prepend(
+              "=====.....",
+              prepend(
+                "..........",
+                prepend(
+                  "....=====.",
+                  prepend(
+                    "..s......c",
+                    prepend("###====###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRUD",
+      prepend(
+        "..........",
+        prepend(
+          "..====....",
+          prepend(
+            "..........",
+            prepend(
+              ".....====.",
+              prepend(
+                "..........",
+                prepend(
+                  "..====....",
+                  prepend(
+                    "........s.",
+                    prepend("###====###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  ]);
+}
+__name(hedgelands, "hedgelands");
+function spire() {
+  return toList([
+    new Chunk(
+      "LR",
+      prepend(
+        "##########",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "...s..h...",
+              prepend(
+                "..======..",
+                prepend(
+                  "==........",
+                  prepend(
+                    "......c...",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LR",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "....s.....",
+            prepend(
+              "...###....",
+              prepend(
+                "..........",
+                prepend(
+                  ".==...ooo.",
+                  prepend(
+                    ".c....ooo.",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LR",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                "..........",
+                prepend(
+                  ".s..c..s..",
+                  prepend(
+                    ".##.##.##.",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LR",
+      prepend(
+        "##########",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                "....cs....",
+                prepend(
+                  "...####...",
+                  prepend(
+                    ".c.####.b.",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LR",
+      prepend(
+        "##########",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                "..........",
+                prepend(
+                  "..........",
+                  prepend(
+                    "s....d..d.",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LR",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                "..........",
+                prepend(
+                  "..........",
+                  prepend(
+                    "s.d..d....",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRU",
+      prepend(
+        "###....###",
+        prepend(
+          "...====...",
+          prepend(
+            "..........",
+            prepend(
+              ".====.....",
+              prepend(
+                "..........",
+                prepend(
+                  "....====..",
+                  prepend(
+                    "..s......c",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRU",
+      prepend(
+        "###....###",
+        prepend(
+          "...====...",
+          prepend(
+            ".......#..",
+            prepend(
+              "=====..#..",
+              prepend(
+                "......h...",
+                prepend(
+                  "...=====..",
+                  prepend(
+                    "..c.......",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRU",
+      prepend(
+        "..#....#..",
+        prepend(
+          "..#====#..",
+          prepend(
+            "..#....#..",
+            prepend(
+              "..#..===..",
+              prepend(
+                "..........",
+                prepend(
+                  "...===..s.",
+                  prepend(
+                    ".c........",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRU",
+      prepend(
+        "..........",
+        prepend(
+          "...====...",
+          prepend(
+            "..........",
+            prepend(
+              "......===.",
+              prepend(
+                ".......h..",
+                prepend(
+                  ".ooo.####.",
+                  prepend(
+                    ".ooo.####.",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRU",
+      prepend(
+        "###....###",
+        prepend(
+          "....====..",
+          prepend(
+            "..........",
+            prepend(
+              ".=====....",
+              prepend(
+                "..........",
+                prepend(
+                  "......===.",
+                  prepend(
+                    ".s.....c..",
+                    prepend("##########", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRD",
+      prepend(
+        "##########",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                ".s......c.",
+                prepend(
+                  "..........",
+                  prepend(
+                    "..........",
+                    prepend("###====###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRD",
+      prepend(
+        "##########",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                ".s......c.",
+                prepend(
+                  ".##....##.",
+                  prepend(
+                    ".##....##.",
+                    prepend("###====###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRD",
+      prepend(
+        "##########",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                "..........",
+                prepend(
+                  "..........",
+                  prepend(
+                    "c....d..d.",
+                    prepend("###====###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRD",
+      prepend(
+        "..........",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                "..........",
+                prepend(
+                  "..........",
+                  prepend(
+                    "s....d..d.",
+                    prepend("###====###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRD",
+      prepend(
+        "##########",
+        prepend(
+          "..........",
+          prepend(
+            "..........",
+            prepend(
+              "..........",
+              prepend(
+                "........s.",
+                prepend(
+                  "...====.#.",
+                  prepend(
+                    ".s........",
+                    prepend("###....###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRUD",
+      prepend(
+        "###....###",
+        prepend(
+          "...====...",
+          prepend(
+            "..........",
+            prepend(
+              "=====.....",
+              prepend(
+                "..........",
+                prepend(
+                  "....=====.",
+                  prepend(
+                    "..s......c",
+                    prepend("###====###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRUD",
+      prepend(
+        "###....###",
+        prepend(
+          "..====....",
+          prepend(
+            "..........",
+            prepend(
+              "......====",
+              prepend(
+                "..........",
+                prepend(
+                  "..====....",
+                  prepend(
+                    ".......c..",
+                    prepend("###====###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    new Chunk(
+      "LRUD",
+      prepend(
+        "..........",
+        prepend(
+          "...====...",
+          prepend(
+            ".h........",
+            prepend(
+              "====..====",
+              prepend(
+                "..........",
+                prepend(
+                  "...====...",
+                  prepend(
+                    ".......s..",
+                    prepend("###====###", List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  ]);
+}
+__name(spire, "spire");
+function path_chunks(zone) {
+  if (zone === 2) {
+    return spire();
+  } else {
+    return hedgelands();
+  }
+}
+__name(path_chunks, "path_chunks");
+function pools(zone) {
+  return [both_ways(path_chunks(zone)), both_ways(bonus_chunks(zone))];
+}
+__name(pools, "pools");
+function unnode(n) {
+  let k2 = n % 5 - 1;
+  let c = globalThis.Math.trunc(n / 5);
+  return [c % 1e3, globalThis.Math.trunc(c / 1e3) - 2, k2];
+}
+__name(unnode, "unnode");
+function back_spread(loop$back, loop$frontier, loop$seen) {
+  while (true) {
+    let back = loop$back;
+    let frontier = loop$frontier;
+    let seen2 = loop$seen;
+    if (frontier instanceof Empty) {
+      return seen2;
+    } else {
+      let $ = fold2(
+        frontier,
+        [List$Empty$const, seen2],
+        (acc2, n) => {
+          return fold2(
+            unwrap2(get(back, n), List$Empty$const),
+            acc2,
+            (acc3, m) => {
+              let $1 = contains2(acc3[1], m);
+              if ($1) {
+                return acc3;
+              } else {
+                return [prepend(m, acc3[0]), insert2(acc3[1], m)];
+              }
+            }
+          );
+        }
+      );
+      let next3 = $[0];
+      let seen$1 = $[1];
+      loop$back = back;
+      loop$frontier = next3;
+      loop$seen = seen$1;
+    }
+  }
+}
+__name(back_spread, "back_spread");
+function no_traps(r, goals) {
+  let escapes = back_spread(r.back, goals, from_list2(goals));
+  return is_subset(r.seen, escapes);
+}
+__name(no_traps, "no_traps");
+function key(x, y2) {
+  return (y2 + 2) * 1e3 + x;
+}
+__name(key, "key");
+function solid(g, x, y2) {
+  return x < 0 || x >= g.w || y2 < 0 || y2 > g.top || contains2(
+    g.solids,
+    key(x, y2)
+  );
+}
+__name(solid, "solid");
+function air(g, rows) {
+  let mid_x = globalThis.Math.trunc(g.w / 2);
+  let mid_y = globalThis.Math.trunc(height * rows / 2);
+  let open = /* @__PURE__ */ __name((x, y2) => {
+    return !solid(g, x, y2) && !solid(g, x + 4, y2) && !solid(g, x, y2 + 1) && !solid(
+      g,
+      x + 4,
+      y2 + 1
+    );
+  }, "open");
+  let spots = range(
+    tunnel2 + 2,
+    g.w - 5,
+    List$Empty$const,
+    (acc2, x) => {
+      return range(
+        2,
+        height * rows - 2,
+        acc2,
+        (acc3, y2) => {
+          let $2 = open(x, y2);
+          if ($2) {
+            return prepend([x, y2], acc3);
+          } else {
+            return acc3;
+          }
+        }
+      );
+    }
+  );
+  let far3 = /* @__PURE__ */ __name((p2) => {
+    return absolute_value(p2[0] - mid_x) + 2 * absolute_value(
+      p2[1] - mid_y
+    );
+  }, "far");
+  let $ = sort(spots, (a, b) => {
+    return compare(far3(a), far3(b));
+  });
+  if ($ instanceof Empty) {
+    return [identity(mid_x), identity(mid_y)];
+  } else {
+    let x = $.head[0];
+    let y2 = $.head[1];
+    return [identity(x) + 0.5, identity(y2)];
+  }
+}
+__name(air, "air");
+function kind(ch2) {
+  if (ch2 === "c") {
+    return Kind$Charger$const;
+  } else if (ch2 === "b") {
+    return Kind$Bouncer$const;
+  } else if (ch2 === "h") {
+    return Kind$Hexer$const;
+  } else {
+    return Kind$Shooter$const;
+  }
+}
+__name(kind, "kind");
+function plat2(g, x, y2) {
+  return contains2(g.plats, key(x, y2));
+}
+__name(plat2, "plat");
+function at(g, x, y2) {
+  let $ = solid(g, x, y2);
+  let $1 = plat2(g, x, y2);
+  if ($) {
+    return "#";
+  } else if ($1) {
+    return "=";
+  } else {
+    return ".";
+  }
+}
+__name(at, "at");
+function rects(g, rows) {
+  let w2 = g.w;
+  let top = height * rows + 4;
+  let runs = /* @__PURE__ */ __name((ch2) => {
+    return range(
+      0,
+      height * rows - 1,
+      List$Empty$const,
+      (acc2, y2) => {
+        return range(
+          tunnel2,
+          w2 + 1,
+          [acc2, -1],
+          (st, x) => {
+            let acc$1 = st[0];
+            let start = st[1];
+            let here = x < w2 && at(g, x, y2) === ch2;
+            let $ = start >= 0;
+            if (here) {
+              if ($) {
+                return st;
+              } else {
+                return [acc$1, x];
+              }
+            } else if ($) {
+              return [prepend([start, x, y2], acc$1), -1];
+            } else {
+              return st;
+            }
+          }
+        )[0];
+      }
+    );
+  }, "runs");
+  let _block;
+  let _pipe = runs("#");
+  let _pipe$1 = sort(
+    _pipe,
+    (a, b) => {
+      let $ = compare(a[0], b[0]);
+      if ($ instanceof Eq) {
+        let $1 = compare(a[1], b[1]);
+        if ($1 instanceof Eq) {
+          return compare(a[2], b[2]);
+        } else {
+          return $1;
+        }
+      } else {
+        return $;
+      }
+    }
+  );
+  let _pipe$2 = fold2(
+    _pipe$1,
+    List$Empty$const,
+    (acc2, run2) => {
+      let x0 = run2[0];
+      let x1 = run2[1];
+      let y2 = run2[2];
+      if (acc2 instanceof Empty) {
+        return prepend([x0, x1, y2, y2 + 1], acc2);
+      } else {
+        let a0 = acc2.head[0];
+        let a1 = acc2.head[1];
+        let b1 = acc2.head[3];
+        if (a0 === x0 && a1 === x1 && b1 === y2) {
+          let rest = acc2.tail;
+          let b0 = acc2.head[2];
+          return prepend([a0, a1, b0, y2 + 1], rest);
+        } else {
+          return prepend([x0, x1, y2, y2 + 1], acc2);
+        }
+      }
+    }
+  );
+  _block = map3(
+    _pipe$2,
+    (r) => {
+      return new Rect(
+        identity(r[0]),
+        identity(r[2]),
+        identity(r[1] - r[0]),
+        identity(r[3] - r[2]),
+        false
+      );
+    }
+  );
+  let stacked = _block;
+  let _block$1;
+  let _pipe$3 = runs("=");
+  _block$1 = map3(
+    _pipe$3,
+    (r) => {
+      return new Rect(
+        identity(r[0]),
+        identity(r[2]) + 0.7,
+        identity(r[1] - r[0]),
+        0.3,
+        true
+      );
+    }
+  );
+  let platforms = _block$1;
+  let wf = identity(w2);
+  let tf = identity(top);
+  return flatten(
+    prepend(
+      stacked,
+      prepend(
+        platforms,
+        prepend(
+          prepend(
+            new Rect(0, 4.2, tunnel_end, tf - 4.2, false),
+            prepend(
+              new Rect(0, -2, wf, 2, false),
+              prepend(
+                new Rect(-3, -2, 3, tf + 2, false),
+                prepend(
+                  new Rect(wf, -2, 3, tf + 2, false),
+                  List$Empty$const
+                )
+              )
+            )
+          ),
+          List$Empty$const
+        )
+      )
+    )
+  );
+}
+__name(rects, "rects");
+function clear(g, x, y2) {
+  return !solid(g, x, y2) && !solid(g, x, y2 + 1);
+}
+__name(clear, "clear");
+function node(x, y2, k2) {
+  return key(x, y2) * 5 + k2 + 1;
+}
+__name(node, "node");
+function across_from(g, x, y2, s) {
+  return fold_until(
+    prepend(1, prepend(2, prepend(3, List$Empty$const))),
+    List$Empty$const,
+    (acc2, d2) => {
+      let $ = clear(g, x + s * d2, y2);
+      if ($) {
+        return new Continue(prepend(node(x + s * d2, y2, 3), acc2));
+      } else {
+        return new Stop(acc2);
+      }
+    }
+  );
+}
+__name(across_from, "across_from");
+function kicks(g, x, y2, s) {
+  return range(
+    0,
+    3,
+    List$Empty$const,
+    (acc2, j2) => {
+      let room$1 = range(
+        y2 + 2,
+        y2 + j2 + 2,
+        true,
+        (ok, yy) => {
+          return ok && !solid(g, x, yy);
+        }
+      );
+      if (room$1) {
+        return append(across_from(g, x, y2 + j2, 0 - s), acc2);
+      } else {
+        return acc2;
+      }
+    }
+  );
+}
+__name(kicks, "kicks");
+function support(g, x, y2) {
+  return solid(g, x, y2 - 1) || plat2(g, x, y2 - 1);
+}
+__name(support, "support");
+function jumps(g, x, y2, up2) {
+  return fold_until(
+    range(up2, -1, List$Empty$const, prepend2),
+    List$Empty$const,
+    (acc2, j2) => {
+      let $ = solid(g, x, y2 + j2 + 2);
+      if ($) {
+        return new Stop(acc2);
+      } else {
+        let _block;
+        let $1 = j2 > 0;
+        if ($1) {
+          _block = prepend(node(x, y2 + j2, 3), acc2);
+        } else {
+          _block = acc2;
+        }
+        let straight = _block;
+        return new Continue(
+          (() => {
+            let $2 = j2 <= 2;
+            if ($2) {
+              return flatten(
+                prepend(
+                  across_from(g, x, y2 + j2, 1),
+                  prepend(
+                    across_from(g, x, y2 + j2, -1),
+                    prepend(straight, List$Empty$const)
+                  )
+                )
+              );
+            } else {
+              return straight;
+            }
+          })()
+        );
+      }
+    }
+  );
+}
+__name(jumps, "jumps");
+function edges(g, n, wall) {
+  let $ = unnode(n);
+  let x = $[0];
+  let y2 = $[1];
+  let k2 = $[2];
+  if (k2 === 0) {
+    let walk = filter_map(
+      prepend(-1, prepend(1, List$Empty$const)),
+      (d2) => {
+        let $12 = clear(g, x + d2, y2);
+        if ($12) {
+          return new Ok(node(x + d2, y2, 2));
+        } else {
+          return new Error2(void 0);
+        }
+      }
+    );
+    let _block;
+    let $1 = plat2(g, x, y2 - 1) && clear(g, x, y2 - 1);
+    if ($1) {
+      _block = prepend(node(x, y2 - 1, 2), List$Empty$const);
+    } else {
+      _block = List$Empty$const;
+    }
+    let drop2 = _block;
+    let _block$1;
+    if (wall) {
+      _block$1 = 3;
+    } else {
+      _block$1 = 2;
+    }
+    let up2 = _block$1;
+    return flatten(
+      prepend(
+        walk,
+        prepend(drop2, prepend(jumps(g, x, y2, up2), List$Empty$const))
+      )
+    );
+  } else if (k2 === 2) {
+    let $1 = support(g, x, y2);
+    if ($1) {
+      return prepend(node(x, y2, 0), List$Empty$const);
+    } else {
+      let _block;
+      if (k2 === 2) {
+        _block = prepend(
+          -1,
+          prepend(0, prepend(1, List$Empty$const))
+        );
+      } else {
+        _block = prepend(0, List$Empty$const);
+      }
+      let steer = _block;
+      let fall2 = filter_map(
+        steer,
+        (d2) => {
+          let $2 = clear(g, x + d2, y2 - 1) && (d2 === 0 || clear(g, x + d2, y2));
+          if ($2) {
+            return new Ok(node(x + d2, y2 - 1, k2));
+          } else {
+            return new Error2(void 0);
+          }
+        }
+      );
+      let _block$1;
+      if (wall) {
+        _block$1 = filter_map(
+          prepend(-1, prepend(1, List$Empty$const)),
+          (s) => {
+            let $2 = solid(g, x + s, y2) && solid(g, x + s, y2 + 1);
+            if ($2) {
+              return new Ok(node(x, y2, s));
+            } else {
+              return new Error2(void 0);
+            }
+          }
+        );
+      } else {
+        _block$1 = List$Empty$const;
+      }
+      let cling = _block$1;
+      return append(fall2, cling);
+    }
+  } else if (k2 === 3) {
+    let $1 = support(g, x, y2);
+    if ($1) {
+      return prepend(node(x, y2, 0), List$Empty$const);
+    } else {
+      let _block;
+      if (k2 === 2) {
+        _block = prepend(
+          -1,
+          prepend(0, prepend(1, List$Empty$const))
+        );
+      } else {
+        _block = prepend(0, List$Empty$const);
+      }
+      let steer = _block;
+      let fall2 = filter_map(
+        steer,
+        (d2) => {
+          let $2 = clear(g, x + d2, y2 - 1) && (d2 === 0 || clear(g, x + d2, y2));
+          if ($2) {
+            return new Ok(node(x + d2, y2 - 1, k2));
+          } else {
+            return new Error2(void 0);
+          }
+        }
+      );
+      let _block$1;
+      if (wall) {
+        _block$1 = filter_map(
+          prepend(-1, prepend(1, List$Empty$const)),
+          (s) => {
+            let $2 = solid(g, x + s, y2) && solid(g, x + s, y2 + 1);
+            if ($2) {
+              return new Ok(node(x, y2, s));
+            } else {
+              return new Error2(void 0);
+            }
+          }
+        );
+      } else {
+        _block$1 = List$Empty$const;
+      }
+      let cling = _block$1;
+      return append(fall2, cling);
+    }
+  } else {
+    let $1 = support(g, x, y2);
+    if ($1) {
+      return prepend(node(x, y2, 0), List$Empty$const);
+    } else {
+      let _block;
+      let $2 = clear(g, x, y2 - 1);
+      if ($2) {
+        _block = prepend(node(x, y2 - 1, 3), List$Empty$const);
+      } else {
+        _block = List$Empty$const;
+      }
+      let slide = _block;
+      return append(slide, kicks(g, x, y2, k2));
+    }
+  }
+}
+__name(edges, "edges");
+function spread(loop$g, loop$frontier, loop$r, loop$wall) {
+  while (true) {
+    let g = loop$g;
+    let frontier = loop$frontier;
+    let r = loop$r;
+    let wall = loop$wall;
+    if (frontier instanceof Empty) {
+      return r;
+    } else {
+      let $ = fold2(
+        frontier,
+        [List$Empty$const, r],
+        (acc2, n) => {
+          return fold2(
+            edges(g, n, wall),
+            acc2,
+            (acc3, m) => {
+              let next4;
+              let seen2;
+              let back;
+              next4 = acc3[0];
+              seen2 = acc3[1].seen;
+              back = acc3[1].back;
+              let back$1 = insert(
+                back,
+                m,
+                prepend(
+                  n,
+                  unwrap2(get(back, m), List$Empty$const)
+                )
+              );
+              let $1 = contains2(seen2, m);
+              if ($1) {
+                return [next4, new Reach(seen2, back$1)];
+              } else {
+                return [
+                  prepend(m, next4),
+                  new Reach(insert2(seen2, m), back$1)
+                ];
+              }
+            }
+          );
+        }
+      );
+      let next3 = $[0];
+      let r$1 = $[1];
+      loop$g = g;
+      loop$frontier = next3;
+      loop$r = r$1;
+      loop$wall = wall;
+    }
+  }
+}
+__name(spread, "spread");
+function reach(g, from, wall) {
+  return spread(g, from, new Reach(from_list2(from), make()), wall);
+}
+__name(reach, "reach");
+function round_robin(loop$lists, loop$acc) {
+  while (true) {
+    let lists = loop$lists;
+    let acc2 = loop$acc;
+    let $ = filter(lists, (l) => {
+      return !(l instanceof Empty);
+    });
+    if ($ instanceof Empty) {
+      return reverse2(acc2);
+    } else {
+      let ls2 = $;
+      let heads = filter_map(ls2, first);
+      loop$lists = map3(
+        ls2,
+        (_capture) => {
+          return drop(_capture, 1);
+        }
+      );
+      loop$acc = append(reverse2(heads), acc2);
+    }
+  }
+}
+__name(round_robin, "round_robin");
+function marks(chunks) {
+  let per = map3(
+    chunks,
+    (p2) => {
+      let c;
+      let r;
+      let chunk;
+      let last4;
+      chunk = p2[1];
+      last4 = p2[2];
+      c = p2[0][0];
+      r = p2[0][1];
+      let _pipe = index_map(
+        chunk,
+        (row, j2) => {
+          return index_map(
+            row,
+            (ch2, i) => {
+              return [tunnel2 + width * c + i, height * r + 6 - j2, ch2];
+            }
+          );
+        }
+      );
+      let _pipe$1 = flatten(_pipe);
+      return filter(
+        _pipe$1,
+        (m) => {
+          let $ = m[2];
+          if ($ === "d") {
+            return last4;
+          } else if ($ === "c") {
+            return true;
+          } else if ($ === "s") {
+            return true;
+          } else if ($ === "b") {
+            return true;
+          } else if ($ === "h") {
+            return true;
+          } else if ($ === "H") {
+            return true;
+          } else if ($ === "$") {
+            return true;
+          } else if ($ === "P") {
+            return true;
+          } else {
+            return false;
+          }
+        }
+      );
+    }
+  );
+  return round_robin(per, List$Empty$const);
+}
+__name(marks, "marks");
+function stitch(cols, rows, chunks) {
+  let w2 = tunnel2 + width * cols;
+  let top = height * rows + 3;
+  let rock$1 = range(
+    0,
+    tunnel2,
+    new$(),
+    (s, x) => {
+      return range(
+        3,
+        top + 1,
+        s,
+        (s2, y2) => {
+          return insert2(s2, key(x, y2));
+        }
+      );
+    }
+  );
+  let $ = fold2(
+    chunks,
+    [rock$1, new$()],
+    (acc2, p2) => {
+      let c;
+      let r;
+      let chunk;
+      chunk = p2[1];
+      c = p2[0][0];
+      r = p2[0][1];
+      return index_fold(
+        chunk,
+        acc2,
+        (acc3, row, j2) => {
+          return index_fold(
+            row,
+            acc3,
+            (acc4, ch2, i) => {
+              let k2 = key(tunnel2 + width * c + i, height * r + 6 - j2);
+              let $1 = height * r + 6 - j2 < 0;
+              if ($1) {
+                return acc4;
+              } else if (ch2 === "#") {
+                return [insert2(acc4[0], k2), acc4[1]];
+              } else if (ch2 === "=") {
+                return [acc4[0], insert2(acc4[1], k2)];
+              } else {
+                return acc4;
+              }
+            }
+          );
+        }
+      );
+    }
+  );
+  let solids = $[0];
+  let plats = $[1];
+  return new Grid(solids, plats, w2, top);
+}
+__name(stitch, "stitch");
+function check(zone, cols, rows, chunks) {
+  let g = stitch(cols, rows, chunks);
+  let marks$1 = marks(chunks);
+  let entry = node(2, 0, 0);
+  let base = reach(g, prepend(entry, List$Empty$const), false);
+  let walls2 = reach(g, prepend(entry, List$Empty$const), true);
+  let of2 = /* @__PURE__ */ __name((ch2) => {
+    return filter_map(
+      marks$1,
+      (m) => {
+        let $2 = m[2] === ch2;
+        if ($2) {
+          return new Ok([m[0], m[1]]);
+        } else {
+          return new Error2(void 0);
+        }
+      }
+    );
+  }, "of");
+  let stands = /* @__PURE__ */ __name((r, p2) => {
+    return contains2(r.seen, node(p2[0], p2[1], 0));
+  }, "stands");
+  let doors = of2("d");
+  let goals = map3(doors, (d2) => {
+    return node(d2[0], d2[1], 0);
+  });
+  let spawns = filter(
+    marks$1,
+    (m) => {
+      return contains(
+        prepend(
+          "c",
+          prepend(
+            "s",
+            prepend("b", prepend("h", List$Empty$const))
+          )
+        ),
+        m[2]
+      ) && stands(base, [m[0], m[1]]) && (identity(m[0]) + 0.5 >= 12.5 || m[1] >= 6) && clear(
+        g,
+        m[0] - 1,
+        m[1]
+      ) && clear(g, m[0] + 1, m[1]);
+    }
+  );
+  let prized = flatten(
+    prepend(
+      of2("H"),
+      prepend(of2("$"), prepend(of2("P"), List$Empty$const))
+    )
+  );
+  let level$1 = rects(g, rows);
+  let door_spots2 = map3(
+    doors,
+    (d2) => {
+      return [identity(d2[0]) + 0.5, identity(d2[1])];
+    }
+  );
+  let t2 = new Template(
+    level$1,
+    [2, 0],
+    map3(
+      spawns,
+      (m) => {
+        return [identity(m[0]) + 0.5, identity(m[1]), kind(m[2])];
+      }
+    ),
+    door_spots2,
+    List$Empty$const,
+    air(g, rows),
+    zone + 1,
+    filter_map(
+      marks$1,
+      (m) => {
+        let at$1 = /* @__PURE__ */ __name((p2) => {
+          return new Ok([identity(m[0]) + 0.5, identity(m[1]), p2]);
+        }, "at$1");
+        let $2 = m[2];
+        if ($2 === "H") {
+          return at$1(new Hearts(heap));
+        } else if ($2 === "$") {
+          return at$1(new Cache(cache_xp(zone)));
+        } else {
+          return new Error2(void 0);
+        }
+      }
+    ),
+    false
+  );
+  let tests = prepend(
+    [
+      "doors",
+      () => {
+        return length(doors) === 2 && all(
+          door_spots2,
+          (d2) => {
+            return door_fits(level$1, d2[0], d2[1]);
+          }
+        ) && door_fits(
+          level$1,
+          spare_door(t2)[0],
+          spare_door(t2)[1]
+        );
+      }
+    ],
+    prepend(
+      [
+        "doors out of reach",
+        () => {
+          return all(
+            doors,
+            (_capture) => {
+              return stands(base, _capture);
+            }
+          );
+        }
+      ],
+      prepend(
+        [
+          "too few enemies",
+          () => {
+            return length(spawns) >= least_spawns(zone);
+          }
+        ],
+        prepend(
+          [
+            "reward",
+            () => {
+              return all(
+                prized,
+                (p2) => {
+                  return stands(walls2, p2) && !stands(base, p2);
+                }
+              );
+            }
+          ],
+          prepend(
+            ["trap", () => {
+              return no_traps(base, goals);
+            }],
+            prepend(
+              [
+                "trap with a wall-jump",
+                () => {
+                  return no_traps(walls2, goals);
+                }
+              ],
+              prepend(
+                [
+                  "ledge",
+                  () => {
+                    let bonus = map3(
+                      prized,
+                      (p2) => {
+                        return [
+                          divideInt(p2[0] - tunnel2, width),
+                          divideInt(p2[1], height)
+                        ];
+                      }
+                    );
+                    let _pipe = to_list2(walls2.seen);
+                    return all(
+                      _pipe,
+                      (n) => {
+                        let $2 = unnode(n);
+                        let x = $2[0];
+                        let y2 = $2[1];
+                        let k2 = $2[2];
+                        return k2 !== 0 || contains2(base.seen, n) || contains(
+                          bonus,
+                          [divideInt(x - tunnel2, width), divideInt(y2, height)]
+                        );
+                      }
+                    );
+                  }
+                ],
+                List$Empty$const
+              )
+            )
+          )
+        )
+      )
+    )
+  );
+  let $ = find(tests, (t3) => {
+    return !t3[1]();
+  });
+  if ($ instanceof Ok) {
+    let why = $[0][0];
+    return new Error2(why);
+  } else {
+    return new Ok(t2);
+  }
+}
+__name(check, "check");
+function set_char(g, i, j2, ch2) {
+  return index_map(
+    g,
+    (row, jj) => {
+      let $ = jj === j2;
+      if ($) {
+        return index_map(
+          row,
+          (c, ii2) => {
+            let $1 = ii2 === i;
+            if ($1) {
+              return ch2;
+            } else {
+              return c;
+            }
+          }
+        );
+      } else {
+        return row;
+      }
+    }
+  );
+}
+__name(set_char, "set_char");
+function pick(cs2, seed) {
+  let $ = unit(seed);
+  let seed$1 = $[0];
+  let u2 = $[1];
+  let i = truncate(u2 * identity(length(cs2)));
+  return [first(drop(cs2, i)), seed$1];
+}
+__name(pick, "pick");
+function char(g, i, j2) {
+  let $ = drop(g, j2);
+  if ($ instanceof Empty) {
+    return "#";
+  } else {
+    let row = $.head;
+    let $1 = drop(row, i);
+    if ($1 instanceof Empty) {
+      return "#";
+    } else {
+      let ch2 = $1.head;
+      return ch2;
+    }
+  }
+}
+__name(char, "char");
+function slots(rows, seed) {
+  let g = map3(rows, graphemes);
+  let $ = index_fold(
+    g,
+    [g, seed],
+    (acc2, row, j2) => {
+      return index_fold(
+        row,
+        acc2,
+        (acc3, _, i) => {
+          let g$12 = acc3[0];
+          let seed$12 = acc3[1];
+          let $1 = char(g$12, i, j2) === "o";
+          if ($1) {
+            let $2 = pick(obstacles, seed$12);
+            let got = $2[0];
+            let seed$2 = $2[1];
+            let $3 = unwrap2(got, ["...", "..."]);
+            let top = $3[0];
+            let bottom = $3[1];
+            let put = /* @__PURE__ */ __name((g2, row2, s) => {
+              let _pipe = index_map(
+                graphemes(s),
+                (ch2, k2) => {
+                  return [i + k2, row2, ch2];
+                }
+              );
+              return fold2(
+                _pipe,
+                g2,
+                (g3, t2) => {
+                  return set_char(g3, t2[0], t2[1], t2[2]);
+                }
+              );
+            }, "put");
+            return [put(put(g$12, j2, top), j2 + 1, bottom), seed$2];
+          } else {
+            return acc3;
+          }
+        }
+      );
+    }
+  );
+  let g$1 = $[0];
+  let seed$1 = $[1];
+  return [g$1, seed$1];
+}
+__name(slots, "slots");
+function fill_slots(chunks, seed) {
+  let _pipe = map_fold(
+    chunks,
+    seed,
+    (seed2, p2) => {
+      let cell = p2[0];
+      let c = p2[1];
+      let last4 = p2[2];
+      let $ = slots(c.rows, seed2);
+      let rows = $[0];
+      let seed$1 = $[1];
+      return [seed$1, [cell, rows, last4]];
+    }
+  );
+  return ((p2) => {
+    return [p2[1], p2[0]];
+  })(_pipe);
+}
+__name(fill_slots, "fill_slots");
+function beside(path, free) {
+  let next3 = filter(
+    free,
+    (cell) => {
+      return contains(path, [cell[0] - 1, cell[1]]) || contains(
+        path,
+        [cell[0] + 1, cell[1]]
+      );
+    }
+  );
+  if (next3 instanceof Empty) {
+    return next3;
+  } else {
+    let rest = filter(
+      free,
+      (cell) => {
+        return !contains(next3, cell);
+      }
+    );
+    return append(next3, beside(append(path, next3), rest));
+  }
+}
+__name(beside, "beside");
+function opens(c, side2) {
+  return contains_string(c.opens, side2);
+}
+__name(opens, "opens");
+function has_doors(c) {
+  return any(
+    c.rows,
+    (_capture) => {
+      return contains_string(_capture, "d");
+    }
+  );
+}
+__name(has_doors, "has_doors");
+function fits(c, need, last4) {
+  let vertical2 = /* @__PURE__ */ __name((s) => {
+    return opens(c, s) === contains_string(need, s);
+  }, "vertical");
+  return vertical2("U") && vertical2("D") && (!contains_string(need, "L") || opens(
+    c,
+    "L"
+  )) && (!contains_string(need, "R") || opens(c, "R")) && (!last4 || has_doors(
+    c
+  )) && !opens(c, "^");
+}
+__name(fits, "fits");
+function needs(path) {
+  let dir = /* @__PURE__ */ __name((a, b) => {
+    let $ = b[0] - a[0];
+    let $1 = b[1] - a[1];
+    if ($ === 1) {
+      return ["R", "L"];
+    } else if ($ === -1) {
+      return ["L", "R"];
+    } else if ($1 === 1) {
+      return ["U", "D"];
+    } else {
+      return ["D", "U"];
+    }
+  }, "dir");
+  let ins = prepend(
+    "L",
+    map3(window_by_2(path), (p2) => {
+      return dir(p2[0], p2[1])[1];
+    })
+  );
+  let outs = append(
+    map3(window_by_2(path), (p2) => {
+      return dir(p2[0], p2[1])[0];
+    }),
+    prepend("", List$Empty$const)
+  );
+  let _pipe = zip(path, zip(ins, outs));
+  return map3(_pipe, (p2) => {
+    return [p2[0], p2[1][0] + p2[1][1]];
+  });
+}
+__name(needs, "needs");
+function across(loop$cols, loop$rows, loop$at, loop$turned, loop$path, loop$seed) {
+  while (true) {
+    let cols = loop$cols;
+    let rows = loop$rows;
+    let at2 = loop$at;
+    let turned = loop$turned;
+    let path = loop$path;
+    let seed = loop$seed;
+    let c = at2[0];
+    let r = at2[1];
+    let $ = unit(seed);
+    let seed$1 = $[0];
+    let u2 = $[1];
+    let $1 = unit(seed$1);
+    let seed$2 = $1[0];
+    let v2 = $1[1];
+    let _block;
+    let $2 = v2 < 0.5;
+    if (r === 0) {
+      _block = 1;
+    } else if (r === rows - 1) {
+      _block = r - 1;
+    } else if ($2) {
+      _block = r + 1;
+    } else {
+      _block = r - 1;
+    }
+    let vertical2 = _block;
+    let can_turn = !turned && rows > 1;
+    let $3 = c === cols - 1;
+    if ($3) {
+      let $4 = can_turn && u2 < 0.4;
+      if ($4) {
+        return [reverse2(prepend([c, vertical2], path)), seed$2];
+      } else {
+        return [reverse2(path), seed$2];
+      }
+    } else {
+      let $4 = can_turn && u2 < 0.35;
+      if ($4) {
+        let next3 = [c, vertical2];
+        loop$cols = cols;
+        loop$rows = rows;
+        loop$at = next3;
+        loop$turned = true;
+        loop$path = prepend(next3, path);
+        loop$seed = seed$2;
+      } else {
+        let next3 = [c + 1, r];
+        loop$cols = cols;
+        loop$rows = rows;
+        loop$at = next3;
+        loop$turned = false;
+        loop$path = prepend(next3, path);
+        loop$seed = seed$2;
+      }
+    }
+  }
+}
+__name(across, "across");
+function walk_across(cols, rows, seed) {
+  return across(
+    cols,
+    rows,
+    [0, 0],
+    false,
+    prepend([0, 0], List$Empty$const),
+    seed
+  );
+}
+__name(walk_across, "walk_across");
+function walk_up(cols, rows, seed) {
+  let _pipe = range(
+    0,
+    rows,
+    [prepend([0, 0], List$Empty$const), seed],
+    (acc2, r) => {
+      let path = acc2[0];
+      let seed$1 = acc2[1];
+      let c;
+      if (path instanceof Empty) {
+        throw makeError(
+          "let_assert",
+          FILEPATH,
+          "chunks",
+          183,
+          "walk_up",
+          "Pattern match failed, no pattern matched the value.",
+          {
+            value: path,
+            start: 5848,
+            end: 5879,
+            pattern_start: 5859,
+            pattern_end: 5872
+          }
+        );
+      } else {
+        c = path.head[0];
+      }
+      let $ = unit(seed$1);
+      let seed$2 = $[0];
+      let u2 = $[1];
+      let to2 = truncate(u2 * identity(cols));
+      let _block;
+      let $1 = to2 >= c;
+      if ($1) {
+        _block = range(
+          c + 1,
+          to2 + 1,
+          List$Empty$const,
+          (l, x) => {
+            return prepend([x, r], l);
+          }
+        );
+      } else {
+        _block = range(
+          c - 1,
+          to2 - 1,
+          List$Empty$const,
+          (l, x) => {
+            return prepend([x, r], l);
+          }
+        );
+      }
+      let steps = _block;
+      let path$1 = append(steps, path);
+      let $2 = r < rows - 1;
+      if ($2) {
+        return [prepend([to2, r + 1], path$1), seed$2];
+      } else {
+        return [path$1, seed$2];
+      }
+    }
+  );
+  return ((p2) => {
+    return [reverse2(p2[0]), p2[1]];
+  })(_pipe);
+}
+__name(walk_up, "walk_up");
+function lay(zone, pools2, seed) {
+  let $ = grid(zone);
+  let cols = $[0];
+  let rows = $[1];
+  let _block;
+  if (zone === 2) {
+    _block = walk_up(cols, rows, seed);
+  } else {
+    _block = walk_across(cols, rows, seed);
+  }
+  let $1 = _block;
+  let path = $1[0];
+  let seed$1 = $1[1];
+  let pool2 = pools2[0];
+  let bonuses = pools2[1];
+  let fill = filter(
+    pool2,
+    (c) => {
+      return !opens(c, "U") && !opens(c, "D");
+    }
+  );
+  let last4 = length(path) - 1;
+  let $2 = index_fold(
+    needs(path),
+    [List$Empty$const, seed$1],
+    (acc2, p2, i) => {
+      let placed2 = acc2[0];
+      let seed$22 = acc2[1];
+      let $32 = pick(
+        filter(
+          pool2,
+          (_capture) => {
+            return fits(_capture, p2[1], i === last4);
+          }
+        ),
+        seed$22
+      );
+      let got = $32[0];
+      let seed$32 = $32[1];
+      if (got instanceof Ok) {
+        let c = got[0];
+        return [prepend([p2[0], c, i === last4], placed2), seed$32];
+      } else {
+        return [placed2, seed$32];
+      }
+    }
+  );
+  let placed = $2[0];
+  let seed$2 = $2[1];
+  let placed$1 = reverse2(placed);
+  let _block$1;
+  let _pipe = flat_map(
+    (() => {
+      let _pipe2 = range(0, rows, List$Empty$const, prepend2);
+      return reverse2(_pipe2);
+    })(),
+    (r) => {
+      return map3(
+        (() => {
+          let _pipe2 = range(0, cols, List$Empty$const, prepend2);
+          return reverse2(_pipe2);
+        })(),
+        (c) => {
+          return [c, r];
+        }
+      );
+    }
+  );
+  _block$1 = filter(
+    _pipe,
+    (cell) => {
+      return !contains(path, cell);
+    }
+  );
+  let off = _block$1;
+  let bonus_fits = /* @__PURE__ */ __name((b, cell) => {
+    return (!opens(b, "L") || contains(path, [cell[0] - 1, cell[1]])) && (!opens(
+      b,
+      "R"
+    ) || contains(path, [cell[0] + 1, cell[1]])) && (!opens(b, "^") || cell[1] === rows - 1);
+  }, "bonus_fits");
+  let $3 = pick(
+    filter(
+      off,
+      (cell) => {
+        return any(
+          bonuses,
+          (_capture) => {
+            return bonus_fits(_capture, cell);
+          }
+        );
+      }
+    ),
+    seed$2
+  );
+  let where = $3[0];
+  let seed$3 = $3[1];
+  let open = beside(
+    path,
+    filter(off, (cell) => {
+      return !isEqual(new Ok(cell), where);
+    })
+  );
+  let $4 = fold2(
+    off,
+    [List$Empty$const, seed$3],
+    (acc2, cell) => {
+      let extra2 = acc2[0];
+      let seed$42 = acc2[1];
+      let _block$2;
+      let $6 = isEqual(new Ok(cell), where);
+      let $7 = contains(open, cell);
+      if ($6) {
+        _block$2 = pick(
+          filter(
+            bonuses,
+            (_capture) => {
+              return bonus_fits(_capture, cell);
+            }
+          ),
+          seed$42
+        );
+      } else if ($7) {
+        _block$2 = pick(fill, seed$42);
+      } else if (cell[1] === rows - 1) {
+        _block$2 = [new Ok(sky), seed$42];
+      } else {
+        _block$2 = [new Ok(rock), seed$42];
+      }
+      let $52 = _block$2;
+      let got = $52[0];
+      let seed$52 = $52[1];
+      if (got instanceof Ok) {
+        let c = got[0];
+        return [prepend([cell, c, false], extra2), seed$52];
+      } else {
+        return [extra2, seed$52];
+      }
+    }
+  );
+  let extra = $4[0];
+  let seed$4 = $4[1];
+  let chunks = append(placed$1, reverse2(extra));
+  let $5 = fill_slots(chunks, seed$4);
+  let chunks$1 = $5[0];
+  let seed$5 = $5[1];
+  return [chunks$1, length(placed$1) === length(path), seed$5];
+}
+__name(lay, "lay");
+function roll(zone, pools2, seed) {
+  let $ = grid(zone);
+  let cols = $[0];
+  let rows = $[1];
+  let $1 = lay(zone, pools2, seed);
+  if ($1[1]) {
+    let chunks = $1[0];
+    let seed$1 = $1[2];
+    let $2 = check(zone, cols, rows, chunks);
+    if ($2 instanceof Ok) {
+      return $2;
+    } else {
+      let why = $2[0];
+      return new Error2([seed$1, why]);
+    }
+  } else {
+    let seed$1 = $1[2];
+    return new Error2([seed$1, "no chunk fits"]);
+  }
+}
+__name(roll, "roll");
+function attempt(loop$zone, loop$pools, loop$seed, loop$n) {
+  while (true) {
+    let zone = loop$zone;
+    let pools2 = loop$pools;
+    let seed = loop$seed;
+    let n = loop$n;
+    let $ = n > tries;
+    if ($) {
+      return new Error2(void 0);
+    } else {
+      let $1 = roll(zone, pools2, seed);
+      if ($1 instanceof Ok) {
+        let t2 = $1[0];
+        return new Ok([t2, n]);
+      } else {
+        let seed$1 = $1[0][0];
+        loop$zone = zone;
+        loop$pools = pools2;
+        loop$seed = seed$1;
+        loop$n = n + 1;
+      }
+    }
+  }
+}
+__name(attempt, "attempt");
+function generate(zone, seed) {
+  return attempt(zone, pools(zone), stir(seed), 1);
+}
+__name(generate, "generate");
+function room2(zone, seed) {
+  let _pipe = generate(zone, seed);
+  return map4(_pipe, (p2) => {
+    return p2[0];
+  });
+}
+__name(room2, "room");
 
 // build/dev/javascript/triangle_platformer/skills.mjs
 var OnJump = class extends CustomType {
@@ -22599,10 +25682,10 @@ var Boost = class extends CustomType {
   static {
     __name(this, "Boost");
   }
-  constructor(damage3, reach3, slash2, shockwave, knives, pierce, level) {
+  constructor(damage3, reach4, slash2, shockwave, knives, pierce, level) {
     super();
     this.damage = damage3;
-    this.reach = reach3;
+    this.reach = reach4;
     this.slash = slash2;
     this.shockwave = shockwave;
     this.knives = knives;
@@ -22719,9 +25802,9 @@ function volley(effect, cx, cy, w2, h, speed3, ttl, damage3, shots, b, aim) {
   return map3(
     upto(0, shots - 1),
     (i) => {
-      let spread2 = (identity(i) - identity(shots - 1) / 2) * 0.15;
-      let c = cos(spread2);
-      let s = sin(spread2);
+      let spread3 = (identity(i) - identity(shots - 1) / 2) * 0.15;
+      let c = cos(spread3);
+      let s = sin(spread3);
       let vx = aim[0] * c - aim[1] * s;
       let vy = aim[0] * s + aim[1] * c;
       return new Strike(
@@ -23617,20 +26700,20 @@ function damage(s) {
   return 5 + 2 * s.fighter + 3 * s.rogue + s.mage;
 }
 __name(damage, "damage");
-function spread(s) {
+function spread2(s) {
   return [
     min(100, 90 + s.fighter + globalThis.Math.trunc(s.rogue / 2)),
     min(140, 110 + 2 * s.mage + s.rogue)
   ];
 }
-__name(spread, "spread");
-function roll(s, u2) {
-  let $ = spread(s);
+__name(spread2, "spread");
+function roll2(s, u2) {
+  let $ = spread2(s);
   let lo2 = $[0];
   let hi2 = $[1];
   return min(hi2, lo2 + truncate(u2 * identity(hi2 - lo2 + 1)));
 }
-__name(roll, "roll");
+__name(roll2, "roll");
 function scaled(damage3, pct2) {
   return max(1, globalThis.Math.trunc((damage3 * pct2 + 50) / 100));
 }
@@ -23639,52 +26722,15 @@ function max_targets(s) {
   return 1 + globalThis.Math.trunc(s.mage / 2);
 }
 __name(max_targets, "max_targets");
-function reach(s) {
+function reach2(s) {
   return min2(1 + 0.08 * identity(s.mage), 2.5);
 }
-__name(reach, "reach");
+__name(reach2, "reach");
 function speed(s) {
   let r = identity(s.rogue);
   return 1 + divideFloat(r, r + 15);
 }
 __name(speed, "speed");
-
-// build/dev/javascript/gleam_stdlib/gleam/result.mjs
-function map4(result, fun) {
-  if (result instanceof Ok) {
-    let x = result[0];
-    return new Ok(fun(x));
-  } else {
-    return result;
-  }
-}
-__name(map4, "map");
-function try$(result, fun) {
-  if (result instanceof Ok) {
-    let x = result[0];
-    return fun(x);
-  } else {
-    return result;
-  }
-}
-__name(try$, "try$");
-function unwrap2(result, default$) {
-  if (result instanceof Ok) {
-    let v2 = result[0];
-    return v2;
-  } else {
-    return default$;
-  }
-}
-__name(unwrap2, "unwrap");
-function lazy_or(first2, second) {
-  if (first2 instanceof Ok) {
-    return first2;
-  } else {
-    return second();
-  }
-}
-__name(lazy_or, "lazy_or");
 
 // build/dev/javascript/triangle_platformer/weapons.mjs
 var Weapon = class extends CustomType {
@@ -23940,7 +26986,7 @@ function describe2(w2) {
 __name(describe2, "describe");
 
 // build/dev/javascript/triangle_platformer/tree.mjs
-var FILEPATH = "src/tree.gleam";
+var FILEPATH2 = "src/tree.gleam";
 var Cell = class extends CustomType {
   static {
     __name(this, "Cell");
@@ -24485,10 +27531,10 @@ var Node2 = class extends CustomType {
   static {
     __name(this, "Node");
   }
-  constructor(id2, kind, cell, x, y2) {
+  constructor(id2, kind2, cell, x, y2) {
     super();
     this.id = id2;
-    this.kind = kind;
+    this.kind = kind2;
     this.cell = cell;
     this.x = x;
     this.y = y2;
@@ -24498,13 +27544,13 @@ var Tree = class extends CustomType {
   static {
     __name(this, "Tree");
   }
-  constructor(cells2, nodes2, neighbours, rings2, edges, exclusive) {
+  constructor(cells2, nodes2, neighbours, rings2, edges2, exclusive) {
     super();
     this.cells = cells2;
     this.nodes = nodes2;
     this.neighbours = neighbours;
     this.rings = rings2;
-    this.edges = edges;
+    this.edges = edges2;
     this.exclusive = exclusive;
   }
 };
@@ -24546,13 +27592,13 @@ var Acc = class extends CustomType {
   static {
     __name(this, "Acc");
   }
-  constructor(seed, next_id, nodes2, edges, roll2) {
+  constructor(seed, next_id, nodes2, edges2, roll3) {
     super();
     this.seed = seed;
     this.next_id = next_id;
     this.nodes = nodes2;
-    this.edges = edges;
-    this.roll = roll2;
+    this.edges = edges2;
+    this.roll = roll3;
   }
 };
 var side = 210;
@@ -24826,7 +27872,7 @@ function signature_node(t2, keystone) {
     if ($1 instanceof Empty) {
       throw makeError(
         "let_assert",
-        FILEPATH,
+        FILEPATH2,
         "tree",
         394,
         "signature_node",
@@ -24845,7 +27891,7 @@ function signature_node(t2, keystone) {
   } else {
     throw makeError(
       "let_assert",
-      FILEPATH,
+      FILEPATH2,
       "tree",
       394,
       "signature_node",
@@ -25196,7 +28242,7 @@ function nth(items, i) {
   } else {
     throw makeError(
       "let_assert",
-      FILEPATH,
+      FILEPATH2,
       "tree",
       513,
       "nth",
@@ -25479,14 +28525,14 @@ function facing_axis(x, y2, cx, cy) {
   }
 }
 __name(facing_axis, "facing_axis");
-function add3(acc2, kind, cell, x, y2) {
+function add3(acc2, kind2, cell, x, y2) {
   let $ = between(acc2.seed, -0.5, 0.5);
   let s = $[0];
   let jx = $[1];
   let $1 = between(s, -0.5, 0.5);
   let s$1 = $1[0];
   let jy = $1[1];
-  let n = new Node2(acc2.next_id, kind, cell, x + jx, y2 + jy);
+  let n = new Node2(acc2.next_id, kind2, cell, x + jx, y2 + jy);
   return [
     new Acc(
       s$1,
@@ -25522,11 +28568,11 @@ function small(acc2, axis) {
     _block = [r$1, r$1];
   }
   let $ = _block;
-  let roll2 = $[0];
-  let pick = $[1];
+  let roll3 = $[0];
+  let pick2 = $[1];
   return [
-    new Acc(s, acc2.next_id, acc2.nodes, acc2.edges, roll2),
-    new Small(nth(items, remainderInt(pick, length(items))))
+    new Acc(s, acc2.next_id, acc2.nodes, acc2.edges, roll3),
+    new Small(nth(items, remainderInt(pick2, length(items))))
   ];
 }
 __name(small, "small");
@@ -25540,7 +28586,7 @@ function find2(acc2, id2) {
   } else {
     throw makeError(
       "let_assert",
-      FILEPATH,
+      FILEPATH2,
       "tree",
       786,
       "find",
@@ -25578,7 +28624,7 @@ function perp(x, y2) {
   return unit2(0 - y2, x);
 }
 __name(perp, "perp");
-function build_rolled(roll2) {
+function build_rolled(roll3) {
   let cs2 = cells();
   let degree = /* @__PURE__ */ __name((c) => {
     return count(cs2, (_capture) => {
@@ -25592,7 +28638,7 @@ function build_rolled(roll2) {
       return new Node2(c.id, new Keystone(c.name), c.id, c.x, c.y);
     }
   );
-  let acc2 = new Acc(layout_seed, 16, keystones, List$Empty$const, roll2);
+  let acc2 = new Acc(layout_seed, 16, keystones, List$Empty$const, roll3);
   let $ = fold2(
     cs2,
     [acc2, List$Empty$const],
@@ -25712,11 +28758,11 @@ function build_rolled(roll2) {
           }
           let $8 = _block$1;
           let acc$5 = $8[0];
-          let kind = $8[1];
-          let $10 = add3(acc$5, kind, c.id, x, y2);
+          let kind2 = $8[1];
+          let $10 = add3(acc$5, kind2, c.id, x, y2);
           let acc$6 = $10[0];
-          let node = $10[1];
-          return [link2(acc$6, c.id, node.id), prepend(node.id, ids2)];
+          let node2 = $10[1];
+          return [link2(acc$6, c.id, node2.id), prepend(node2.id, ids2)];
         }
       );
       let acc$32 = $5[0];
@@ -25757,7 +28803,7 @@ function build_rolled(roll2) {
     } else {
       throw makeError(
         "let_assert",
-        FILEPATH,
+        FILEPATH2,
         "tree",
         887,
         "build_rolled",
@@ -25790,7 +28836,7 @@ function build_rolled(roll2) {
     if ($2 instanceof Empty) {
       throw makeError(
         "let_assert",
-        FILEPATH,
+        FILEPATH2,
         "tree",
         888,
         "build_rolled",
@@ -25840,8 +28886,8 @@ function build_rolled(roll2) {
       let bend = $2[1];
       let acc$22 = new Acc(s$1, acc3.next_id, acc3.nodes, acc3.edges, acc3.roll);
       let gap = square_root(dist2(from.x, from.y, to2.x, to2.y));
-      let fits = truncate(divideFloat(unwrap2(gap, 0), spacing)) - 1;
-      let len$1 = max(0, min(truncate(len), fits));
+      let fits2 = truncate(divideFloat(unwrap2(gap, 0), spacing)) - 1;
+      let len$1 = max(0, min(truncate(len), fits2));
       let $3 = perp(to2.x - from.x, to2.y - from.y);
       let nx = $3[0];
       let ny = $3[1];
@@ -25859,15 +28905,15 @@ function build_rolled(roll2) {
           let y2 = u2 * u2 * from.y + 2 * u2 * t2 * cy + t2 * t2 * to2.y;
           let $52 = small(acc$33, facing_axis(x, y2, centre[0], centre[1]));
           let acc$42 = $52[0];
-          let kind = $52[1];
-          let $6 = add3(acc$42, kind, -1, x, y2);
+          let kind2 = $52[1];
+          let $6 = add3(acc$42, kind2, -1, x, y2);
           let acc$5 = $6[0];
-          let node = $6[1];
+          let node2 = $6[1];
           let prev;
           if (chain2 instanceof Empty) {
             throw makeError(
               "let_assert",
-              FILEPATH,
+              FILEPATH2,
               "tree",
               932,
               "build_rolled",
@@ -25883,7 +28929,7 @@ function build_rolled(roll2) {
           } else {
             prev = chain2.head;
           }
-          return [link2(acc$5, prev, node.id), prepend(node.id, chain2)];
+          return [link2(acc$5, prev, node2.id), prepend(node2.id, chain2)];
         }
       );
       let acc$32 = $4[0];
@@ -25892,7 +28938,7 @@ function build_rolled(roll2) {
       if (chain instanceof Empty) {
         throw makeError(
           "let_assert",
-          FILEPATH,
+          FILEPATH2,
           "tree",
           935,
           "build_rolled",
@@ -25954,12 +29000,12 @@ function build_rolled(roll2) {
       let s = $3[0];
       let turn2 = $3[1];
       let acc$32 = new Acc(s, acc3.next_id, acc3.nodes, acc3.edges, acc3.roll);
-      let lay = /* @__PURE__ */ __name((turn3) => {
+      let lay2 = /* @__PURE__ */ __name((turn3) => {
         let rx2 = dx * cos(turn3) - dy * sin(turn3);
         let ry2 = dx * sin(turn3) + dy * cos(turn3);
         return [nearest2(acc$32, c, c.x + rx2 * 20, c.y + ry2 * 20), rx2, ry2];
       }, "lay");
-      let room2 = /* @__PURE__ */ __name((spur) => {
+      let room3 = /* @__PURE__ */ __name((spur) => {
         let start2 = spur[0];
         let rx2 = spur[1];
         let ry2 = spur[2];
@@ -25994,8 +29040,8 @@ function build_rolled(roll2) {
         (k2) => {
           let off = identity(k2) * 0.3;
           return prepend(
-            lay(turn2 + off),
-            prepend(lay(turn2 - off), List$Empty$const)
+            lay2(turn2 + off),
+            prepend(lay2(turn2 - off), List$Empty$const)
           );
         }
       );
@@ -26003,7 +29049,7 @@ function build_rolled(roll2) {
       let _pipe = find(
         spurs,
         (s4) => {
-          return room2(s4) >= spur_room * spur_room;
+          return room3(s4) >= spur_room * spur_room;
         }
       );
       _block$1 = lazy_or(
@@ -26012,7 +29058,7 @@ function build_rolled(roll2) {
           return max2(
             spurs,
             (a, b) => {
-              return compare2(room2(a), room2(b));
+              return compare2(room3(a), room3(b));
             }
           );
         }
@@ -26028,7 +29074,7 @@ function build_rolled(roll2) {
       } else {
         throw makeError(
           "let_assert",
-          FILEPATH,
+          FILEPATH2,
           "tree",
           993,
           "build_rolled",
@@ -26058,7 +29104,7 @@ function build_rolled(roll2) {
       let $8 = perp(rx, ry);
       let px = $8[0];
       let py = $8[1];
-      let at = /* @__PURE__ */ __name((along, side2) => {
+      let at2 = /* @__PURE__ */ __name((along, side2) => {
         return [
           start.x + rx * along + px * side2,
           start.y + ry * along + py * side2
@@ -26067,9 +29113,9 @@ function build_rolled(roll2) {
       let _block$2;
       let $10 = choice(c.name);
       if ($10 instanceof Some) {
-        _block$2 = [at(6, -3.2), at(6, 3.2)];
+        _block$2 = [at2(6, -3.2), at2(6, 3.2)];
       } else {
-        _block$2 = [at(6, 0), at(9, 0)];
+        _block$2 = [at2(6, 0), at2(9, 0)];
       }
       let $9 = _block$2;
       let x2;
@@ -26091,7 +29137,7 @@ function build_rolled(roll2) {
         let a = $13[0][0];
         let b = $13[0][1];
         let branch = /* @__PURE__ */ __name((acc4, s4, side2, rule) => {
-          let $14 = at(11, side2);
+          let $14 = at2(11, side2);
           let x = $14[0];
           let y4 = $14[1];
           let g = new GrantRule(rule);
@@ -26310,11 +29356,11 @@ function saturated(t2, owned2, own) {
   return filter_map(
     _pipe,
     (pair) => {
-      let key2 = pair[0];
+      let key3 = pair[0];
       let ring = pair[1];
-      let $ = key2 !== own && all(ring, filled);
+      let $ = key3 !== own && all(ring, filled);
       if ($) {
-        return new Ok(key2);
+        return new Ok(key3);
       } else {
         return new Error2(void 0);
       }
@@ -26666,7 +29712,7 @@ function ring_progress(t2, owned2, keystone) {
 __name(ring_progress, "ring_progress");
 
 // build/dev/javascript/triangle_platformer/game.mjs
-var FILEPATH2 = "src/game.gleam";
+var FILEPATH3 = "src/game.gleam";
 var Input = class extends CustomType {
   static {
     __name(this, "Input");
@@ -26917,9 +29963,9 @@ var Curse = class extends CustomType {
   static {
     __name(this, "Curse");
   }
-  constructor(kind, rooms) {
+  constructor(kind2, rooms) {
     super();
-    this.kind = kind;
+    this.kind = kind2;
     this.rooms = rooms;
   }
 };
@@ -27091,7 +30137,7 @@ var World = class extends CustomType {
   static {
     __name(this, "World");
   }
-  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, danger, drops, rerolls, trail, trails_done, beacon) {
+  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, danger, drops, rerolls, trail, trails_done, beacon) {
     super();
     this.players = players;
     this.level = level;
@@ -27103,6 +30149,7 @@ var World = class extends CustomType {
     this.cleared = cleared;
     this.doors = doors;
     this.exits = exits;
+    this.spare = spare;
     this.seed = seed;
     this.tree = tree;
     this.unlocked = unlocked;
@@ -27131,6 +30178,25 @@ var Trail = class extends CustomType {
     super();
     this.moves = moves;
     this.door = door;
+  }
+};
+var Layout = class extends CustomType {
+  static {
+    __name(this, "Layout");
+  }
+  constructor($0) {
+    super();
+    this[0] = $0;
+  }
+};
+var Chunked = class extends CustomType {
+  static {
+    __name(this, "Chunked");
+  }
+  constructor(zone, seed) {
+    super();
+    this.zone = zone;
+    this.seed = seed;
   }
 };
 var Shard = class extends CustomType {
@@ -27211,8 +30277,8 @@ var sandbox = /* @__PURE__ */ new Mods(
 var heart_chance = 0.1;
 var glass_pact_xp = 30;
 var cursed_room_xp = 100;
-var height = 1.5;
-var width = 0.75;
+var height2 = 1.5;
+var width2 = 0.75;
 var blood_price_health = 80;
 var blood_price_points = 2;
 var bare = /* @__PURE__ */ new Mods(
@@ -27237,6 +30303,7 @@ var bare = /* @__PURE__ */ new Mods(
   List$Empty$const
 );
 var glass_pact_rooms = 2;
+var made_rooms = 3;
 var final_depth = 51;
 var danger_chance = 0.25;
 var risk_chance = 0.2;
@@ -27377,8 +30444,14 @@ function room_name(world2) {
     if ($3 instanceof Empty) {
       return "?";
     } else {
-      let i = $3.head;
-      return layout_name(i);
+      let $4 = $3.head;
+      if ($4 instanceof Layout) {
+        let i = $4[0];
+        return layout_name(i);
+      } else {
+        let seed = $4.seed;
+        return "chunks " + to_string(seed);
+      }
     }
   }
 }
@@ -27408,6 +30481,70 @@ function xp_needed(lvl) {
   return xp_per_level * lvl;
 }
 __name(xp_needed, "xp_needed");
+function player(world2) {
+  let $ = world2.players;
+  let p2;
+  if ($ instanceof Empty) {
+    throw makeError(
+      "let_assert",
+      FILEPATH3,
+      "game",
+      915,
+      "player",
+      "Pattern match failed, no pattern matched the value.",
+      {
+        value: $,
+        start: 27741,
+        end: 27775,
+        pattern_start: 27752,
+        pattern_end: 27759
+      }
+    );
+  } else {
+    p2 = $.head;
+  }
+  return p2;
+}
+__name(player, "player");
+function has2(p2, rule) {
+  return contains(p2.mods.rules, rule);
+}
+__name(has2, "has");
+function prizes(t2, p2) {
+  let hearts = !has2(p2, Rule$Bloodlust$const) && !has2(
+    p2,
+    Rule$Fasting$const
+  );
+  return flat_map(
+    t2.prizes,
+    (prize) => {
+      let x = prize[0];
+      let y2 = prize[1];
+      let what = prize[2];
+      if (what instanceof Hearts) {
+        if (hearts) {
+          let n = what[0];
+          return map3(
+            range(0, n, List$Empty$const, prepend2),
+            (i) => {
+              let off = (identity(i) - identity(n - 1) / 2) * 0.3;
+              return new Drop(x + off, y2, 0, 0, Loot$Heart$const);
+            }
+          );
+        } else {
+          return List$Empty$const;
+        }
+      } else {
+        let xp2 = what.xp;
+        return prepend(
+          new Drop(x, y2, 0, 0, new Shard(xp2)),
+          List$Empty$const
+        );
+      }
+    }
+  );
+}
+__name(prizes, "prizes");
 function elite_pool(depth) {
   let $ = zone_at(depth);
   if ($ === 0) {
@@ -27460,7 +30597,7 @@ function make_elite(enemies, seed, depth) {
   let seed$1 = _block$2;
   let $1 = unit(seed$1);
   let seed$2 = $1[0];
-  let roll2 = $1[1];
+  let roll3 = $1[1];
   let $2 = unit(seed$2);
   let seed$3 = $2[0];
   let which = $2[1];
@@ -27473,7 +30610,7 @@ function make_elite(enemies, seed, depth) {
     );
     return first(_pipe$3);
   }, "nth");
-  let $4 = fights && roll2 < chance;
+  let $4 = fights && roll3 < chance;
   let $5 = nth2(picks, which);
   let $6 = nth2(pool2, mod);
   if ($4 && $5 instanceof Ok && $6 instanceof Ok) {
@@ -27530,16 +30667,12 @@ function make_elite(enemies, seed, depth) {
   }
 }
 __name(make_elite, "make_elite");
-function cursed(p2, kind) {
+function cursed(p2, kind2) {
   return any(p2.curses, (c) => {
-    return isEqual(c.kind, kind);
+    return isEqual(c.kind, kind2);
   });
 }
 __name(cursed, "cursed");
-function has2(p2, rule) {
-  return contains(p2.mods.rules, rule);
-}
-__name(has2, "has");
 function tier_bump(world2) {
   let one = /* @__PURE__ */ __name((b) => {
     if (b) {
@@ -27576,7 +30709,7 @@ __name(pace2, "pace");
 function tier_at(depth, i) {
   let depth$1 = pace2(depth);
   let rank = (i * 7 + depth$1) % 4;
-  let pick = /* @__PURE__ */ __name((top, high, low) => {
+  let pick2 = /* @__PURE__ */ __name((top, high, low) => {
     if (top) {
       return high;
     } else {
@@ -27589,21 +30722,21 @@ function tier_at(depth, i) {
   } else {
     let d$1 = depth$1;
     if (d$1 <= 5) {
-      return pick(rank === 0, 2, 1);
+      return pick2(rank === 0, 2, 1);
     } else {
       let d$2 = depth$1;
       if (d$2 <= 8) {
-        return pick(rank < 2, 2, 1);
+        return pick2(rank < 2, 2, 1);
       } else {
         let d$3 = depth$1;
         if (d$3 <= 10) {
-          return pick(rank < 3, 2, 1);
+          return pick2(rank < 3, 2, 1);
         } else {
           let d$4 = depth$1;
           if (d$4 <= 12) {
-            return pick(rank === 0, 3, 2);
+            return pick2(rank === 0, 3, 2);
           } else {
-            return pick(rank < 2, 3, 2);
+            return pick2(rank < 2, 3, 2);
           }
         }
       }
@@ -27662,7 +30795,7 @@ function support_kind(depth) {
   }
 }
 __name(support_kind, "support_kind");
-function support(t2, depth, count2) {
+function support2(t2, depth, count2) {
   let fights = depth > 0 && !is_boss(depth) && !is_rest(depth);
   let _block;
   let $ = drop(t2.spawns, count2);
@@ -27676,15 +30809,15 @@ function support(t2, depth, count2) {
   let spot = _block;
   let $2 = support_kind(depth);
   if (fights && spot instanceof Ok && $2 instanceof Some) {
-    let kind = $2[0];
+    let kind2 = $2[0];
     let x = spot[0][0];
     let y2 = spot[0][1];
-    return prepend([x, y2, kind], List$Empty$const);
+    return prepend([x, y2, kind2], List$Empty$const);
   } else {
     return List$Empty$const;
   }
 }
-__name(support, "support");
+__name(support2, "support");
 function load(world2, t2, depth) {
   let pace$1 = pace2(depth);
   let _block;
@@ -27751,9 +30884,9 @@ function load(world2, t2, depth) {
   let roamers = _block$3;
   let _block$4;
   let _pipe = t2.spawns;
-  let _pipe$1 = take(_pipe, count2);
+  let _pipe$1 = take2(_pipe, count2);
   let _pipe$2 = append(_pipe$1, roamers);
-  let _pipe$3 = append(_pipe$2, support(t2, depth, count2));
+  let _pipe$3 = append(_pipe$2, support2(t2, depth, count2));
   let _pipe$4 = index_map(
     _pipe$3,
     (s, i) => {
@@ -27913,9 +31046,10 @@ function load(world2, t2, depth) {
     ),
     (() => {
       let $4 = depth === 0;
+      let $5 = quiet || !t2.extras;
       if ($4) {
         return t2.level;
-      } else if (quiet) {
+      } else if ($5) {
         return prepend(tunnel(), t2.level);
       } else {
         return prepend(tunnel(), furnish(t2, world2.seed).level);
@@ -27929,6 +31063,7 @@ function load(world2, t2, depth) {
     false,
     List$Empty$const,
     t2.doors,
+    spare_door(t2),
     world2.seed,
     world2.tree,
     world2.unlocked,
@@ -27942,7 +31077,7 @@ function load(world2, t2, depth) {
     world2.difficulty,
     world2.hard_open,
     world2.danger,
-    List$Empty$const,
+    prizes(t2, player(world2)),
     world2.rerolls,
     world2.trail,
     world2.trails_done,
@@ -27981,6 +31116,7 @@ function hub_doors(world2) {
       }
     ),
     world2.exits,
+    world2.spare,
     world2.seed,
     world2.tree,
     world2.unlocked,
@@ -28074,6 +31210,7 @@ function new_world(seed) {
     true,
     List$Empty$const,
     List$Empty$const,
+    [0, 0],
     absolute_value(seed) % 2147483646 + 1,
     build(),
     starters(),
@@ -28108,6 +31245,7 @@ function open_hard(world2) {
     world2.cleared,
     world2.doors,
     world2.exits,
+    world2.spare,
     world2.seed,
     world2.tree,
     world2.unlocked,
@@ -28183,31 +31321,6 @@ function pct(n) {
   return 1 + identity(n) / 100;
 }
 __name(pct, "pct");
-function player(world2) {
-  let $ = world2.players;
-  let p2;
-  if ($ instanceof Empty) {
-    throw makeError(
-      "let_assert",
-      FILEPATH2,
-      "game",
-      900,
-      "player",
-      "Pattern match failed, no pattern matched the value.",
-      {
-        value: $,
-        start: 27224,
-        end: 27258,
-        pattern_start: 27235,
-        pattern_end: 27242
-      }
-    );
-  } else {
-    p2 = $.head;
-  }
-  return p2;
-}
-__name(player, "player");
 function drop_loot(world2, killed) {
   let p2 = player(world2);
   let hearts = !has2(p2, Rule$Bloodlust$const) && !has2(
@@ -28279,6 +31392,7 @@ function drop_loot(world2, killed) {
     world2.cleared,
     world2.doors,
     world2.exits,
+    world2.spare,
     seed,
     world2.tree,
     world2.unlocked,
@@ -28345,6 +31459,7 @@ function tick_enemies(world2, dt2) {
     world2.cleared,
     world2.doors,
     world2.exits,
+    world2.spare,
     world2.seed,
     world2.tree,
     world2.unlocked,
@@ -28376,7 +31491,7 @@ function hold_grace(world2, dt2) {
   let bodies = map3(
     world2.players,
     (p2) => {
-      return box(p2.x, p2.y, width, height);
+      return box(p2.x, p2.y, width2, height2);
     }
   );
   return new World(
@@ -28440,6 +31555,7 @@ function hold_grace(world2, dt2) {
     world2.cleared,
     world2.doors,
     world2.exits,
+    world2.spare,
     world2.seed,
     world2.tree,
     world2.unlocked,
@@ -28532,7 +31648,7 @@ function apply_reward(loop$p, loop$r) {
       } else {
         _block = once;
       }
-      let new$ = _block;
+      let new$2 = _block;
       let q2 = new Player(
         p2.x,
         p2.y,
@@ -28573,7 +31689,7 @@ function apply_reward(loop$p, loop$r) {
         p2.swings,
         p2.risen,
         p2.attack,
-        new$,
+        new$2,
         p2.lvl,
         p2.xp,
         p2.points,
@@ -28789,7 +31905,7 @@ function apply_reward(loop$p, loop$r) {
   }
 }
 __name(apply_reward, "apply_reward");
-function apply_node(p2, kind) {
+function apply_node(p2, kind2) {
   let m = p2.mods;
   let with$ = /* @__PURE__ */ __name((m2) => {
     return new Player(
@@ -28853,10 +31969,10 @@ function apply_node(p2, kind) {
       p2.offer
     );
   }, "with$");
-  if (kind instanceof Keystone) {
+  if (kind2 instanceof Keystone) {
     return p2;
-  } else if (kind instanceof Small) {
-    let $ = kind.bonus;
+  } else if (kind2 instanceof Small) {
+    let $ = kind2.bonus;
     if ($ instanceof Stat) {
       let axis = $[0];
       let q2 = apply_reward(p2, new Point(axis));
@@ -29451,7 +32567,7 @@ function apply_node(p2, kind) {
       );
     }
   } else {
-    let $ = kind.grant;
+    let $ = kind2.grant;
     if ($ instanceof GrantSkill) {
       let skill = $[0];
       return new Player(
@@ -29847,7 +32963,7 @@ function apply_node(p2, kind) {
           p$1.rebound,
           p$1.air_hits,
           p$1.weapon,
-          reverse2(take(reverse2(p$1.loadout), 2)),
+          reverse2(take2(reverse2(p$1.loadout), 2)),
           p$1.trained,
           p$1.class,
           p$1.allocated,
@@ -30449,6 +33565,7 @@ function respec(world2) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -30492,6 +33609,7 @@ function reroll2(world2) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       seed,
       reroll(seed),
       world2.unlocked,
@@ -30641,6 +33759,7 @@ function choose_class(world2, keystone) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -30671,7 +33790,7 @@ function npc_box(n) {
 __name(npc_box, "npc_box");
 function near_npc(world2) {
   let p2 = player(world2);
-  let me3 = box(p2.x, p2.y, width, height);
+  let me3 = box(p2.x, p2.y, width2, height2);
   return find(world2.npcs, (n) => {
     return overlaps(me3, npc_box(n));
   });
@@ -30719,6 +33838,7 @@ function each(world2, xs2, phase) {
           w$1.cleared,
           w$1.doors,
           w$1.exits,
+          w$1.spare,
           w$1.seed,
           w$1.tree,
           w$1.unlocked,
@@ -30792,17 +33912,17 @@ function nth_room(i) {
   if ($ instanceof Empty) {
     throw makeError(
       "let_assert",
-      FILEPATH2,
+      FILEPATH3,
       "game",
-      5025,
+      5104,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 162446,
-        end: 162496,
-        pattern_start: 162457,
-        pattern_end: 162464
+        start: 165051,
+        end: 165101,
+        pattern_start: 165062,
+        pattern_end: 165069
       }
     );
   } else {
@@ -30811,13 +33931,52 @@ function nth_room(i) {
   return t2;
 }
 __name(nth_room, "nth_room");
+function zone_pool(zone) {
+  let _pipe = layouts();
+  let _pipe$1 = index_map(_pipe, (t2, i) => {
+    return [i, t2.tier];
+  });
+  let _pipe$2 = filter(
+    _pipe$1,
+    (p2) => {
+      return zone >= 3 || p2[1] === zone + 1;
+    }
+  );
+  return map3(_pipe$2, (p2) => {
+    return p2[0];
+  });
+}
+__name(zone_pool, "zone_pool");
+function plot_room(plot) {
+  if (plot instanceof Layout) {
+    let i = plot[0];
+    return nth_room(i);
+  } else {
+    let zone = plot.zone;
+    let seed = plot.seed;
+    let $ = room2(zone, seed);
+    if ($ instanceof Ok) {
+      let t2 = $[0];
+      return t2;
+    } else {
+      let $1 = zone_pool(zone);
+      if ($1 instanceof Empty) {
+        return nth_room(0);
+      } else {
+        let i = $1.head;
+        return nth_room(i);
+      }
+    }
+  }
+}
+__name(plot_room, "plot_room");
 function room_template(world2) {
   let $ = drop(world2.plan, fight_index(world2.depth));
   if ($ instanceof Empty) {
     return nth_room(0);
   } else {
-    let i = $.head;
-    return nth_room(i);
+    let plot = $.head;
+    return plot_room(plot);
   }
 }
 __name(room_template, "room_template");
@@ -30864,7 +34023,7 @@ function enter_room(p2, reward, depth) {
   } else {
     _block = List$Empty$const;
   }
-  let new$ = _block;
+  let new$2 = _block;
   let p$1 = new Player(
     p2.x,
     p2.y,
@@ -30920,7 +34079,7 @@ function enter_room(p2, reward, depth) {
     p2.shadow,
     p2.ambush,
     p2.orbs_away,
-    append(curses, new$),
+    append(curses, new$2),
     p2.opened,
     p2.footholds,
     p2.offer
@@ -30988,8 +34147,14 @@ function enter_room(p2, reward, depth) {
 }
 __name(enter_room, "enter_room");
 function harder_next(plan, n) {
-  let tier = /* @__PURE__ */ __name((i) => {
-    return nth_room(i).tier;
+  let tier = /* @__PURE__ */ __name((plot) => {
+    if (plot instanceof Layout) {
+      let i = plot[0];
+      return nth_room(i).tier;
+    } else {
+      let zone = plot.zone;
+      return zone + 1;
+    }
   }, "tier");
   let indexed = index_map(plan, (j2, k2) => {
     return [k2, j2];
@@ -30999,7 +34164,7 @@ function harder_next(plan, n) {
     return plan;
   } else {
     let rest = $.tail;
-    let at = $.head[0];
+    let at2 = $.head[0];
     let here = $.head[1];
     let $1 = find(rest, (p2) => {
       return tier(p2[1]) > tier(here);
@@ -31010,7 +34175,7 @@ function harder_next(plan, n) {
       return map3(
         indexed,
         (p2) => {
-          let $2 = p2[0] === at;
+          let $2 = p2[0] === at2;
           let $3 = p2[0] === to2;
           if ($2) {
             return there;
@@ -31027,22 +34192,6 @@ function harder_next(plan, n) {
   }
 }
 __name(harder_next, "harder_next");
-function zone_pool(zone) {
-  let _pipe = layouts();
-  let _pipe$1 = index_map(_pipe, (t2, i) => {
-    return [i, t2.tier];
-  });
-  let _pipe$2 = filter(
-    _pipe$1,
-    (p2) => {
-      return zone >= 3 || p2[1] === zone + 1;
-    }
-  );
-  return map3(_pipe$2, (p2) => {
-    return p2[0];
-  });
-}
-__name(zone_pool, "zone_pool");
 function shuffle(items, seed) {
   let $ = map_fold(
     items,
@@ -31077,7 +34226,7 @@ function deal(loop$pool, loop$n, loop$got, loop$seed) {
     let seed = loop$seed;
     let $ = length(got) >= n;
     if ($) {
-      return [take(got, n), seed];
+      return [take2(got, n), seed];
     } else {
       let $1 = shuffle(pool2, seed);
       let shuffled2 = $1[0];
@@ -31119,10 +34268,43 @@ function plan_run(seed) {
     (acc2, zone) => {
       let plan = acc2[0];
       let seed$1 = acc2[1];
-      let $ = deal(zone_pool(zone), zone_fights, List$Empty$const, seed$1);
-      let rooms = $[0];
-      let seed$2 = $[1];
-      return [append(plan, rooms), seed$2];
+      let _block;
+      let $ = has_chunks(zone);
+      if ($) {
+        _block = made_rooms;
+      } else {
+        _block = zone_fights;
+      }
+      let made = _block;
+      let $1 = deal(zone_pool(zone), made, List$Empty$const, seed$1);
+      let dealt = $1[0];
+      let seed$2 = $1[1];
+      let $2 = map_fold(
+        repeat(void 0, zone_fights - made),
+        seed$2,
+        (s, _) => {
+          let s$1 = next2(s);
+          return [s$1, new Chunked(zone, s$1)];
+        }
+      );
+      let seed$3 = $2[0];
+      let stitched = $2[1];
+      let rooms = append(
+        map3(dealt, (var0) => {
+          return new Layout(var0);
+        }),
+        stitched
+      );
+      let _block$1;
+      if (stitched instanceof Empty) {
+        _block$1 = [rooms, seed$3];
+      } else {
+        _block$1 = shuffle(rooms, seed$3);
+      }
+      let $3 = _block$1;
+      let rooms$1 = $3[0];
+      let seed$4 = $3[1];
+      return [append(plan, rooms$1), seed$4];
     }
   );
 }
@@ -31212,6 +34394,7 @@ function enter_trail(world2, moves, d2) {
       }
     ),
     t2.doors,
+    world2.spare,
     world2.seed,
     world2.tree,
     world2.unlocked,
@@ -31278,6 +34461,7 @@ function home2(world2) {
     _record.cleared,
     _record.doors,
     _record.exits,
+    _record.spare,
     _record.seed,
     _record.tree,
     world2.unlocked,
@@ -31319,6 +34503,7 @@ function home2(world2) {
     fresh$1.cleared,
     fresh$1.doors,
     fresh$1.exits,
+    fresh$1.spare,
     fresh$1.seed,
     fresh$1.tree,
     fresh$1.unlocked,
@@ -31359,7 +34544,7 @@ function door_box(d2) {
 __name(door_box, "door_box");
 function use_door(world2, up_fresh) {
   let p2 = player(world2);
-  let me3 = box(p2.x, p2.y, width, height);
+  let me3 = box(p2.x, p2.y, width2, height2);
   let ready = (world2.depth > 0 || !(p2.class instanceof None)) && p2.offer instanceof Empty;
   let _block;
   let $ = world2.cleared && up_fresh && ready;
@@ -31400,6 +34585,7 @@ function use_door(world2, up_fresh) {
         _record.cleared,
         _record.doors,
         _record.exits,
+        _record.spare,
         _record.seed,
         _record.tree,
         _record.unlocked,
@@ -31437,6 +34623,7 @@ function use_door(world2, up_fresh) {
             world2.cleared,
             world2.doors,
             world2.exits,
+            world2.spare,
             world2.seed,
             world2.tree,
             world2.unlocked,
@@ -31535,6 +34722,7 @@ function use_door(world2, up_fresh) {
             world$1.cleared,
             world$1.doors,
             world$1.exits,
+            world$1.spare,
             world$1.seed,
             world$1.tree,
             world$1.unlocked,
@@ -31574,6 +34762,7 @@ function use_door(world2, up_fresh) {
                 world$2.cleared,
                 world$2.doors,
                 world$2.exits,
+                world$2.spare,
                 world$2.seed,
                 world$2.tree,
                 world$2.unlocked,
@@ -31608,6 +34797,7 @@ function use_door(world2, up_fresh) {
               world$2.cleared,
               world$2.doors,
               world$2.exits,
+              world$2.spare,
               seed$1,
               world$2.tree,
               world$2.unlocked,
@@ -31706,7 +34896,7 @@ function use_door(world2, up_fresh) {
               append(
                 world$3.events,
                 prepend(
-                  new Healed(p$1.x, p$1.y + height, amount),
+                  new Healed(p$1.x, p$1.y + height2, amount),
                   List$Empty$const
                 )
               ),
@@ -31714,6 +34904,7 @@ function use_door(world2, up_fresh) {
               world$3.cleared,
               world$3.doors,
               world$3.exits,
+              world$3.spare,
               world$3.seed,
               world$3.tree,
               world$3.unlocked,
@@ -31774,6 +34965,7 @@ function use_door(world2, up_fresh) {
               world$4.cleared,
               world$4.doors,
               world$4.exits,
+              world$4.spare,
               world$4.seed,
               world$4.tree,
               world$4.unlocked,
@@ -31811,6 +35003,7 @@ function use_door(world2, up_fresh) {
             world$5.cleared,
             world$5.doors,
             world$5.exits,
+            world$5.spare,
             world$5.seed,
             world$5.tree,
             world$5.unlocked,
@@ -31848,6 +35041,7 @@ function use_door(world2, up_fresh) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -31933,7 +35127,7 @@ function check_clear(world2) {
     let n = 2 + seed % 2;
     let $3 = unit(seed);
     let seed$1 = $3[0];
-    let roll2 = $3[1];
+    let roll3 = $3[1];
     let $4 = shuffle(
       prepend(
         Axis$Fighter$const,
@@ -31948,18 +35142,18 @@ function check_clear(world2) {
     let seed$2 = $4[1];
     let next_fights = !is_boss(world2.depth + 1) && !is_rest(world2.depth + 1);
     let special = !(world2.difficulty instanceof Easy) && world2.depth > 0 && world2.depth < final_depth && next_fights;
-    let risk = divideFloat(roll2 - danger_chance, risk_chance);
+    let risk = divideFloat(roll3 - danger_chance, risk_chance);
     let spare = /* @__PURE__ */ __name((r) => {
-      let $52 = spare_door(room_template(world2));
+      let $52 = world2.spare;
       let x = $52[0];
       let y2 = $52[1];
       return prepend(new Door(x, y2, new Some(r)), List$Empty$const);
     }, "spare");
     let _block$1;
-    let $5 = special && roll2 < danger_chance;
+    let $5 = special && roll3 < danger_chance;
     if ($5) {
       if (axes instanceof Empty) {
-        let $62 = special && roll2 >= danger_chance && risk < 1;
+        let $62 = special && roll3 >= danger_chance && risk < 1;
         if ($62) {
           if (risk < 0.3333333333333333) {
             _block$1 = spare(new Offer(Risk$BloodPrice$const));
@@ -31976,7 +35170,7 @@ function check_clear(world2) {
         _block$1 = spare(new Danger(axis));
       }
     } else {
-      let $62 = special && roll2 >= danger_chance && risk < 1;
+      let $62 = special && roll3 >= danger_chance && risk < 1;
       if ($62) {
         if (risk < 0.3333333333333333) {
           _block$1 = spare(new Offer(Risk$BloodPrice$const));
@@ -31996,7 +35190,7 @@ function check_clear(world2) {
     if ($7) {
       _block$2 = [
         (() => {
-          let _pipe = take(world2.exits, 1);
+          let _pipe = take2(world2.exits, 1);
           return map3(
             _pipe,
             (e) => {
@@ -32012,7 +35206,7 @@ function check_clear(world2) {
     } else if ($8) {
       _block$2 = [
         (() => {
-          let _pipe = take(world2.exits, 1);
+          let _pipe = take2(world2.exits, 1);
           return map3(
             _pipe,
             (e) => {
@@ -32026,8 +35220,8 @@ function check_clear(world2) {
       _block$2 = [
         (() => {
           let _pipe = zip(
-            take(world2.exits, n),
-            take(rewards, n)
+            take2(world2.exits, n),
+            take2(rewards, n)
           );
           let _pipe$1 = map3(
             _pipe,
@@ -32120,7 +35314,7 @@ function check_clear(world2) {
               p2.footholds,
               p2.offer
             ),
-            prepend(new Healed(p2.x, p2.y + height, fed), events2)
+            prepend(new Healed(p2.x, p2.y + height2, fed), events2)
           ];
         } else {
           _block$42 = [p2, events2];
@@ -32312,6 +35506,7 @@ function check_clear(world2) {
       true,
       doors,
       world2.exits,
+      world2.spare,
       seed$2,
       world2.tree,
       world2.unlocked,
@@ -32366,6 +35561,7 @@ function seal(world2) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -32437,7 +35633,7 @@ __name(spare_the_born, "spare_the_born");
 function nearest(world2, x, y2) {
   let away = /* @__PURE__ */ __name((p2) => {
     let dx = p2.x - x;
-    let dy = p2.y + height / 2 - y2;
+    let dy = p2.y + height2 / 2 - y2;
     return dx * dx + dy * dy;
   }, "away");
   return fold2(
@@ -32542,7 +35738,7 @@ function gain_xp(loop$p, loop$xp, loop$events) {
       let $2 = healed > 0;
       if ($2) {
         _block$1 = prepend(
-          new Healed(p$1.x, p$1.y + height, healed),
+          new Healed(p$1.x, p$1.y + height2, healed),
           List$Empty$const
         );
       } else {
@@ -32638,7 +35834,7 @@ function loot(world2, dt2) {
     (acc2, d2) => {
       let to2 = /* @__PURE__ */ __name((p2) => {
         let dx2 = p2.x - d2.x;
-        let dy2 = p2.y + height / 2 - (d2.y + drop_size / 2);
+        let dy2 = p2.y + height2 / 2 - (d2.y + drop_size / 2);
         let _block$13;
         let $13 = square_root(dx2 * dx2 + dy2 * dy2);
         if ($13 instanceof Ok) {
@@ -32845,7 +36041,7 @@ function loot(world2, dt2) {
         let $2 = healed > 0;
         if ($2) {
           _block$2 = prepend(
-            new Healed(p$1.x, p$1.y + height, healed),
+            new Healed(p$1.x, p$1.y + height2, healed),
             List$Empty$const
           );
         } else {
@@ -32873,6 +36069,7 @@ function loot(world2, dt2) {
     world2.cleared,
     world2.doors,
     world2.exits,
+    world2.spare,
     world2.seed,
     world2.tree,
     world2.unlocked,
@@ -32898,7 +36095,7 @@ function steal(world2) {
   let p2 = player(world2);
   let $ = has2(p2, Rule$Steal$const) && p2.dash_time > 0;
   if ($) {
-    let me3 = box(p2.x, p2.y, width, height);
+    let me3 = box(p2.x, p2.y, width2, height2);
     let $1 = map_fold(
       world2.enemies,
       0,
@@ -32976,6 +36173,7 @@ function steal(world2) {
         world2.cleared,
         world2.doors,
         world2.exits,
+        world2.spare,
         world2.seed,
         world2.tree,
         world2.unlocked,
@@ -33007,6 +36205,7 @@ function steal(world2) {
         world2.cleared,
         world2.doors,
         world2.exits,
+        world2.spare,
         world2.seed,
         world2.tree,
         world2.unlocked,
@@ -33124,12 +36323,13 @@ function blocked_by_shield(world2, k2) {
       world2.strikes,
       append(
         world2.events,
-        prepend(new Blocked(p2.x, p2.y + height), List$Empty$const)
+        prepend(new Blocked(p2.x, p2.y + height2), List$Empty$const)
       ),
       world2.depth,
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -33184,7 +36384,7 @@ function hurt(world2, damage3, from_x) {
         _block$2 = -1;
       }
       let away = _block$2;
-      let ouch = new Hurt(p2.x, p2.y + height, damage$3);
+      let ouch = new Hurt(p2.x, p2.y + height2, damage$3);
       let others_up = any(others(world2), (q2) => {
         return q2.hp > 0;
       });
@@ -33266,7 +36466,7 @@ function hurt(world2, damage3, from_x) {
               prepend(
                 ouch,
                 prepend(
-                  new Healed(p2.x, p2.y + height, back),
+                  new Healed(p2.x, p2.y + height2, back),
                   prepend(
                     new Said("Phoenix: back from the dead"),
                     List$Empty$const
@@ -33278,6 +36478,7 @@ function hurt(world2, damage3, from_x) {
             world2.cleared,
             world2.doors,
             world2.exits,
+            world2.spare,
             world2.seed,
             world2.tree,
             world2.unlocked,
@@ -33371,6 +36572,7 @@ function hurt(world2, damage3, from_x) {
             world2.cleared,
             world2.doors,
             world2.exits,
+            world2.spare,
             world2.seed,
             world2.tree,
             world2.unlocked,
@@ -33409,6 +36611,7 @@ function hurt(world2, damage3, from_x) {
             _record.cleared,
             _record.doors,
             _record.exits,
+            _record.spare,
             _record.seed,
             _record.tree,
             _record.unlocked,
@@ -33647,6 +36850,7 @@ function hurt(world2, damage3, from_x) {
           world2.cleared,
           world2.doors,
           world2.exits,
+          world2.spare,
           world2.seed,
           world2.tree,
           world2.unlocked,
@@ -33745,6 +36949,7 @@ function bat_away(world2, targets, push) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -33940,8 +37145,8 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
       let u2 = $22[1];
       let $32 = unit(seed$1);
       let seed$2 = $32[0];
-      let spread2 = $32[1];
-      let rolled = roll(p2.stats, spread2);
+      let spread3 = $32[1];
+      let rolled = roll2(p2.stats, spread3);
       let crit = always_crit || has2(p2, Rule$Punish$const) && telegraphing(
         e
       ) || u2 * 100 < identity(crit_chance(p2));
@@ -33987,7 +37192,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
   );
   let seed = $1[0];
   let rolls = $1[1];
-  let roll2 = /* @__PURE__ */ __name((id2) => {
+  let roll3 = /* @__PURE__ */ __name((id2) => {
     let $22 = find(rolls, (r2) => {
       return r2[0] === id2;
     });
@@ -33997,17 +37202,17 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
     } else {
       throw makeError(
         "let_assert",
-        FILEPATH2,
+        FILEPATH3,
         "game",
-        1788,
+        1803,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 54761,
-          end: 54817,
-          pattern_start: 54772,
-          pattern_end: 54777
+          start: 55278,
+          end: 55334,
+          pattern_start: 55289,
+          pattern_end: 55294
         }
       );
     }
@@ -34024,7 +37229,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         let $32 = push(e);
         let push_x = $32[0];
         let push_y = $32[1];
-        return take_hit(e, roll2(e.id)[1], push_x * shove, push_y * shove);
+        return take_hit(e, roll3(e.id)[1], push_x * shove, push_y * shove);
       } else {
         return e;
       }
@@ -34455,7 +37660,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
   let _block$4;
   let $8 = fed > 0;
   if ($8) {
-    _block$4 = prepend(new Healed(p$4.x, p$4.y + height, fed), ready);
+    _block$4 = prepend(new Healed(p$4.x, p$4.y + height2, fed), ready);
   } else {
     _block$4 = ready;
   }
@@ -34464,7 +37669,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
     targets$1,
     (e) => {
       let b = body(e);
-      let $9 = roll2(e.id);
+      let $9 = roll3(e.id);
       let d2 = $9[1];
       let crit = $9[2];
       return new Hit(e.x, b.y + b.h, d2, crit, armor(e, element2));
@@ -34486,6 +37691,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
     world$1.cleared,
     world$1.doors,
     world$1.exits,
+    world$1.spare,
     seed,
     world$1.tree,
     world$1.unlocked,
@@ -34514,7 +37720,7 @@ function take_damage(world2) {
     p2.hp <= 0,
     world2,
     () => {
-      let me3 = box(p2.x, p2.y, width, height);
+      let me3 = box(p2.x, p2.y, width2, height2);
       let contact = find(
         world2.enemies,
         (e) => {
@@ -34576,6 +37782,7 @@ function take_damage(world2) {
             world2.cleared,
             world2.doors,
             world2.exits,
+            world2.spare,
             world2.seed,
             world2.tree,
             world2.unlocked,
@@ -34679,6 +37886,7 @@ function take_damage(world2) {
             w2.cleared,
             w2.doors,
             w2.exits,
+            w2.spare,
             w2.seed,
             w2.tree,
             w2.unlocked,
@@ -34879,6 +38087,7 @@ function envenom2(world2, ids, p2, dmg) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -34966,6 +38175,7 @@ function afflict2(world2, ids, with$) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -35019,8 +38229,8 @@ function element(effect) {
 __name(element, "element");
 function scald(world2, s, box3, blasts) {
   let p2 = player(world2);
-  let me3 = box(p2.x, p2.y, width, height);
-  let mid = [p2.x, p2.y + height / 2];
+  let me3 = box(p2.x, p2.y, width2, height2);
+  let mid = [p2.x, p2.y + height2 / 2];
   let near = filter(
     blasts,
     (b) => {
@@ -35152,7 +38362,7 @@ function scald(world2, s, box3, blasts) {
       let $2 = damage$2 > 0;
       if ($2) {
         _block$2 = prepend(
-          new Hurt(p$1.x, p$1.y + height, damage$2),
+          new Hurt(p$1.x, p$1.y + height2, damage$2),
           List$Empty$const
         );
       } else {
@@ -35170,6 +38380,7 @@ function scald(world2, s, box3, blasts) {
         world2.cleared,
         world2.doors,
         world2.exits,
+        world2.spare,
         world2.seed,
         world2.tree,
         world2.unlocked,
@@ -35252,6 +38463,7 @@ function catalyse(world2, targets) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -35295,6 +38507,7 @@ function strikes_act(world2, me3, dt2) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -35357,7 +38570,7 @@ function strikes_act(world2, me3, dt2) {
       } else if ($3) {
         _block$1 = touching;
       } else {
-        _block$1 = take(touching, 1);
+        _block$1 = take2(touching, 1);
       }
       let targets = _block$1;
       let _block$2;
@@ -35510,6 +38723,7 @@ function strikes_act(world2, me3, dt2) {
         w$5.cleared,
         w$5.doors,
         w$5.exits,
+        w$5.spare,
         w$5.seed,
         w$5.tree,
         w$5.unlocked,
@@ -35542,6 +38756,7 @@ function strikes_act(world2, me3, dt2) {
     w2.cleared,
     w2.doors,
     w2.exits,
+    w2.spare,
     w2.seed,
     w2.tree,
     w2.unlocked,
@@ -35598,6 +38813,7 @@ function pricked(world2, targets) {
         w2.cleared,
         w2.doors,
         w2.exits,
+        w2.spare,
         w2.seed,
         w2.tree,
         w2.unlocked,
@@ -35700,7 +38916,7 @@ function plunging(p2) {
 __name(plunging, "plunging");
 function strike(world2, a, box3) {
   let p2 = player(world2);
-  let room2 = max_targets(p2.stats) - length(a.hit);
+  let room3 = max_targets(p2.stats) - length(a.hit);
   let dist = /* @__PURE__ */ __name((e) => {
     return absolute_value2(e.x - p2.x) + absolute_value2(e.y - p2.y);
   }, "dist");
@@ -35721,7 +38937,7 @@ function strike(world2, a, box3) {
       return compare2(dist(e1), dist(e2));
     }
   );
-  _block = take(_pipe$2, room2);
+  _block = take2(_pipe$2, room3);
   let targets = _block;
   if (targets instanceof Empty) {
     return world2;
@@ -36115,6 +39331,7 @@ function strike(world2, a, box3) {
         world2.cleared,
         world2.doors,
         world2.exits,
+        world2.spare,
         world2.seed,
         world2.tree,
         world2.unlocked,
@@ -36188,10 +39405,10 @@ function stab(p2) {
   }
 }
 __name(stab, "stab");
-function reach2(p2) {
-  return reach(p2.stats) * pct(p2.mods.reach_pct);
+function reach3(p2) {
+  return reach2(p2.stats) * pct(p2.mods.reach_pct);
 }
-__name(reach2, "reach");
+__name(reach3, "reach");
 function swing_scale(p2) {
   let _block;
   let $ = has2(p2, Rule$ThirdSwingBig$const) && p2.swings % 3 === 0;
@@ -36201,7 +39418,7 @@ function swing_scale(p2) {
     _block = 1;
   }
   let big = _block;
-  return reach2(p2) * big;
+  return reach3(p2) * big;
 }
 __name(swing_scale, "swing_scale");
 function side_slash(p2, side2) {
@@ -36209,7 +39426,7 @@ function side_slash(p2, side2) {
   let w2 = p2.weapon.long * s;
   let h = p2.weapon.tall * s;
   let front = half_width - 0.1;
-  let y2 = p2.y + height / 2 - h / 2 + 0.1;
+  let y2 = p2.y + height2 / 2 - h / 2 + 0.1;
   let $ = side2 > 0;
   if ($) {
     return new Rect(p2.x + front, y2, w2, h, false);
@@ -36238,7 +39455,7 @@ function hitbox(p2, dir) {
     }
   } else if (dir instanceof Up2) {
     let w2 = 1.2 * s;
-    return new Rect(p2.x - w2 / 2, p2.y + height - 0.2, w2, 1.3 * s, false);
+    return new Rect(p2.x - w2 / 2, p2.y + height2 - 0.2, w2, 1.3 * s, false);
   } else {
     let w2 = 1 * s;
     let h = 1.3 * s;
@@ -36314,7 +39531,7 @@ function boost(p2) {
         return 1;
       }
     })(),
-    reach2(p2),
+    reach3(p2),
     pct(m.slash_pct),
     pct(
       m.shockwave_pct + (() => {
@@ -36442,6 +39659,7 @@ function loose(world2, dir, effect, me3) {
     world2.cleared,
     world2.doors,
     world2.exits,
+    world2.spare,
     world2.seed,
     world2.tree,
     world2.unlocked,
@@ -36548,6 +39766,7 @@ function combat(world2, me3) {
         world2.cleared,
         world2.doors,
         world2.exits,
+        world2.spare,
         world2.seed,
         world2.tree,
         world2.unlocked,
@@ -36688,6 +39907,7 @@ function off_the_roof(world2) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -36857,7 +40077,7 @@ function enemies_act(world2, dt2) {
           false
         ];
       } else {
-        _block$1 = [e$1, p2.x, p2.y + height / 2, alert];
+        _block$1 = [e$1, p2.x, p2.y + height2 / 2, alert];
       }
       let $2 = _block$1;
       let e$2 = $2[0];
@@ -36873,7 +40093,7 @@ function enemies_act(world2, dt2) {
         alert$1
       );
       let next$1 = $3[0];
-      let new$ = $3[1];
+      let new$2 = $3[1];
       let _block$2;
       let $4 = e$2.ail.root > 0;
       if ($4) {
@@ -36969,7 +40189,7 @@ function enemies_act(world2, dt2) {
         _block$3 = next$2;
       }
       let next$3 = _block$3;
-      return [append(new$, shots2), next$3];
+      return [append(new$2, shots2), next$3];
     }
   );
   let shots = $[0];
@@ -36980,7 +40200,7 @@ function enemies_act(world2, dt2) {
     _pipe,
     (s) => {
       let p2 = nearest(world2, s.x, s.y);
-      let _pipe$1 = fly(s, world2.level, p2.x, p2.y + height / 2, dt2);
+      let _pipe$1 = fly(s, world2.level, p2.x, p2.y + height2 / 2, dt2);
       return to_result(_pipe$1, void 0);
     }
   );
@@ -36996,6 +40216,7 @@ function enemies_act(world2, dt2) {
     world2.cleared,
     world2.doors,
     world2.exits,
+    world2.spare,
     world2.seed,
     world2.tree,
     world2.unlocked,
@@ -37055,7 +40276,7 @@ function orbit(world2, me3) {
       [1, 0],
       p2.facing
     );
-    let _pipe = take(all2, length(all2) - length(p2.orbs_away));
+    let _pipe = take2(all2, length(all2) - length(p2.orbs_away));
     _block = map3(_pipe, (_capture) => {
       return owned(_capture, me3);
     });
@@ -37181,6 +40402,7 @@ function orbit(world2, me3) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -37212,6 +40434,7 @@ function orbit(world2, me3) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -37319,7 +40542,7 @@ function skill_period(p2, s) {
 __name(skill_period, "skill_period");
 function aim_at_nearest(world2) {
   let p2 = player(world2);
-  let cy = p2.y + height / 2;
+  let cy = p2.y + height2 / 2;
   let dist = /* @__PURE__ */ __name((e) => {
     let b = body(e);
     let dx = e.x - p2.x;
@@ -37436,7 +40659,7 @@ function fire_skills(world2, before, me3, dt2) {
   let aim = aim_at_nearest(world2);
   let conduit = has2(p$1, Rule$Conduit$const);
   let through = !p$1.through && p$1.dash_time > 0 - dash_grace && (() => {
-    let me$1 = box(p$1.x, p$1.y, width, height);
+    let me$1 = box(p$1.x, p$1.y, width2, height2);
     return any(
       world2.enemies,
       (e) => {
@@ -37691,7 +40914,7 @@ function fire_skills(world2, before, me3, dt2) {
       }
     }
   );
-  let new$;
+  let new$2;
   let heals;
   let casts;
   let rushed;
@@ -37699,7 +40922,7 @@ function fire_skills(world2, before, me3, dt2) {
   let stepped;
   let loadout;
   loadout = $3[1];
-  new$ = $3[0][0];
+  new$2 = $3[0][0];
   heals = $3[0][1];
   casts = $3[0][2];
   rushed = $3[0][3];
@@ -37726,7 +40949,7 @@ function fire_skills(world2, before, me3, dt2) {
   let $6 = healed > 0;
   if ($6) {
     _block$4 = prepend(
-      new Healed(p$1.x, p$1.y + height, healed),
+      new Healed(p$1.x, p$1.y + height2, healed),
       List$Empty$const
     );
   } else {
@@ -37737,7 +40960,7 @@ function fire_skills(world2, before, me3, dt2) {
   let $7 = has2(p$1, Rule$Smite$const) && amount$1 > healed;
   if ($7) {
     _block$5 = append(
-      new$,
+      new$2,
       spawn2(
         Effect$Shockwave$const,
         p$1.x,
@@ -37749,7 +40972,7 @@ function fire_skills(world2, before, me3, dt2) {
       )
     );
   } else {
-    _block$5 = new$;
+    _block$5 = new$2;
   }
   let new$1 = _block$5;
   let _block$6;
@@ -37889,6 +41112,7 @@ function fire_skills(world2, before, me3, dt2) {
     world2.cleared,
     world2.doors,
     world2.exits,
+    world2.spare,
     world2.seed,
     world2.tree,
     world2.unlocked,
@@ -38071,8 +41295,8 @@ __name(sides, "sides");
 function move(p2, level, dt2) {
   let m = collide(
     new Motion(p2.x, p2.y, p2.vx, p2.vy, p2.grounded, p2.on_platform, p2.wall),
-    width,
-    height,
+    width2,
+    height2,
     level,
     dt2
   );
@@ -38080,9 +41304,9 @@ function move(p2, level, dt2) {
   let lo2 = $[0];
   let hi2 = $[1];
   let _block;
-  let $1 = hi2 - lo2 > width;
+  let $1 = hi2 - lo2 > width2;
   if ($1) {
-    _block = clamp2(m.x, lo2 + width / 2, hi2 - width / 2);
+    _block = clamp2(m.x, lo2 + width2 / 2, hi2 - width2 / 2);
   } else {
     _block = m.x;
   }
@@ -39224,6 +42448,7 @@ function step_many(world2, inputs, dt2) {
     world2.cleared,
     world2.doors,
     world2.exits,
+    world2.spare,
     world2.seed,
     world2.tree,
     world2.unlocked,
@@ -39304,6 +42529,7 @@ function step_many(world2, inputs, dt2) {
       w2.cleared,
       w2.doors,
       w2.exits,
+      w2.spare,
       w2.seed,
       w2.tree,
       w2.unlocked,
@@ -39443,7 +42669,7 @@ function at_beacon(world2) {
     } else {
       let x = $[0][0];
       let y2 = $[0][1];
-      return overlaps(box(p2.x, p2.y, width, height), beacon_box(x, y2));
+      return overlaps(box(p2.x, p2.y, width2, height2), beacon_box(x, y2));
     }
   } else {
     return false;
@@ -39501,6 +42727,7 @@ function unlock_rings(world2) {
     world2.cleared,
     world2.doors,
     world2.exits,
+    world2.spare,
     world2.seed,
     world2.tree,
     append(world2.unlocked, fresh),
@@ -39527,7 +42754,7 @@ function take_foothold(world2, id2) {
   let $ = contains(p2.offer, id2);
   let $1 = get(world2.tree.nodes, id2);
   if ($ && $1 instanceof Ok) {
-    let node = $1[0];
+    let node2 = $1[0];
     let gift = foothold_points(p2);
     let region2 = region_of(world2.tree, id2);
     let q2 = new Player(
@@ -39590,7 +42817,7 @@ function take_foothold(world2, id2) {
       prepend(id2, p2.footholds),
       List$Empty$const
     );
-    let q$1 = apply_node(q2, node.kind);
+    let q$1 = apply_node(q2, node2.kind);
     let label2 = region_name(region2) + " opened \xB7 +" + to_string(
       gift
     ) + " tree points";
@@ -39608,6 +42835,7 @@ function take_foothold(world2, id2) {
       world2.cleared,
       world2.doors,
       world2.exits,
+      world2.spare,
       world2.seed,
       world2.tree,
       world2.unlocked,
@@ -39677,6 +42905,7 @@ function set_trails_done(world2, names) {
     world2.cleared,
     world2.doors,
     world2.exits,
+    world2.spare,
     world2.seed,
     world2.tree,
     world2.unlocked,
@@ -39870,6 +43099,7 @@ function transmute(world2, id2, otherwise) {
         world2.cleared,
         world2.doors,
         world2.exits,
+        world2.spare,
         world2.seed,
         world2.tree,
         world2.unlocked,
@@ -40012,6 +43242,7 @@ function level_up(world2, id2, otherwise) {
           world2.cleared,
           world2.doors,
           world2.exits,
+          world2.spare,
           world2.seed,
           world2.tree,
           world2.unlocked,
@@ -40129,6 +43360,7 @@ function level_up(world2, id2, otherwise) {
           world2.cleared,
           world2.doors,
           world2.exits,
+          world2.spare,
           world2.seed,
           world2.tree,
           world2.unlocked,
@@ -40177,7 +43409,7 @@ function allocate(world2, id2) {
           let ok$1 = ok && !full_of_skills(world2, id2);
           let $ = get(world2.tree.nodes, id2);
           if (ok$1 && $ instanceof Ok) {
-            let node = $[0];
+            let node2 = $[0];
             let p$1 = new Player(
               p2.x,
               p2.y,
@@ -40238,7 +43470,7 @@ function allocate(world2, id2) {
               p2.footholds,
               p2.offer
             );
-            let p$2 = apply_node(p$1, node.kind);
+            let p$2 = apply_node(p$1, node2.kind);
             return unlock_rings(
               new World(
                 prepend(p$2, others(world2)),
@@ -40251,6 +43483,7 @@ function allocate(world2, id2) {
                 world2.cleared,
                 world2.doors,
                 world2.exits,
+                world2.spare,
                 world2.seed,
                 world2.tree,
                 world2.unlocked,
@@ -40308,6 +43541,7 @@ function set_unlocked(world2, unlocked) {
     world2.cleared,
     world2.doors,
     world2.exits,
+    world2.spare,
     world2.seed,
     world2.tree,
     (() => {
@@ -40378,7 +43612,7 @@ function node_level(world2, id2) {
 }
 __name(node_level, "node_level");
 function damage_range(p2) {
-  let $ = spread(p2.stats);
+  let $ = spread2(p2.stats);
   let lo2 = $[0];
   let hi2 = $[1];
   return [scaled(damage2(p2), lo2), scaled(damage2(p2), hi2)];
@@ -40435,43 +43669,43 @@ function npc_lines(world2, n) {
   } else if ($ instanceof Statue) {
     let k2 = $.keystone;
     let $1 = get(world2.tree.nodes, k2);
-    let node;
+    let node2;
     if ($1 instanceof Ok) {
-      node = $1[0];
+      node2 = $1[0];
     } else {
       throw makeError(
         "let_assert",
-        FILEPATH2,
+        FILEPATH3,
         "game",
-        4883,
+        4919,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 157717,
-          end: 157768,
-          pattern_start: 157728,
-          pattern_end: 157736
+          start: 159052,
+          end: 159103,
+          pattern_start: 159063,
+          pattern_end: 159071
         }
       );
     }
-    let $2 = details(world2.tree, node);
+    let $2 = details(world2.tree, node2);
     let name3;
     let rest;
     if ($2 instanceof Empty) {
       throw makeError(
         "let_assert",
-        FILEPATH2,
+        FILEPATH3,
         "game",
-        4885,
+        4921,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 157851,
-          end: 157912,
-          pattern_start: 157862,
-          pattern_end: 157879
+          start: 159186,
+          end: 159247,
+          pattern_start: 159197,
+          pattern_end: 159214
         }
       );
     } else {
@@ -40479,17 +43713,17 @@ function npc_lines(world2, n) {
       if ($3 instanceof Empty) {
         throw makeError(
           "let_assert",
-          FILEPATH2,
+          FILEPATH3,
           "game",
-          4885,
+          4921,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 157851,
-            end: 157912,
-            pattern_start: 157862,
-            pattern_end: 157879
+            start: 159186,
+            end: 159247,
+            pattern_start: 159197,
+            pattern_end: 159214
           }
         );
       } else {
@@ -40497,7 +43731,7 @@ function npc_lines(world2, n) {
         rest = $3.tail;
       }
     }
-    let about = take(rest, length(rest) - 1);
+    let about = take2(rest, length(rest) - 1);
     let _block;
     let $4 = isEqual(player(world2).class, new Some(k2));
     let $5 = contains(world2.unlocked, k2);
@@ -40587,7 +43821,7 @@ function door_spots(world2) {
   if ($) {
     return append(
       world2.exits,
-      prepend(spare_door(room_template(world2)), List$Empty$const)
+      prepend(world2.spare, List$Empty$const)
     );
   } else {
     return world2.exits;
@@ -40773,13 +44007,13 @@ function bonusGlyph(ctx2, g, x, y2, u2, col) {
 __name(bonusGlyph, "bonusGlyph");
 var heroImages = /* @__PURE__ */ new Map();
 function heroImage(name3) {
-  const key2 = name3.toLowerCase();
-  if (!heroImages.has(key2)) {
+  const key3 = name3.toLowerCase();
+  if (!heroImages.has(key3)) {
     const img = new Image();
-    img.src = `art/heroes/${key2}.webp`;
-    heroImages.set(key2, img);
+    img.src = `art/heroes/${key3}.webp`;
+    heroImages.set(key3, img);
   }
-  return heroImages.get(key2);
+  return heroImages.get(key3);
 }
 __name(heroImage, "heroImage");
 function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE__ */ __name(() => ["KeyT", "Tab"], "treeKeys"), treeButtons = /* @__PURE__ */ __name(() => [8], "treeButtons"), watching = /* @__PURE__ */ __name(() => false, "watching") }) {
@@ -40801,9 +44035,9 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     for (const n of nodes2) byId.set(n.id, n);
   }
   __name(syncNodes, "syncNodes");
-  const edges = w0.tree.edges.toArray().map((e) => [e[0], e[1]]);
+  const edges2 = w0.tree.edges.toArray().map((e) => [e[0], e[1]]);
   const neighbours = new Map(nodes2.map((n) => [n.id, []]));
-  for (const [a, b] of edges) {
+  for (const [a, b] of edges2) {
     neighbours.get(a).push(b);
     neighbours.get(b).push(a);
   }
@@ -40811,7 +44045,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   const pairs = w0.tree.exclusive.toArray().map((e) => [e[0], e[1]]);
   const onRing = /* @__PURE__ */ __name((n) => n.cell >= 0 && neighbours.get(n.id).includes(n.cell), "onRing");
   const onPath = /* @__PURE__ */ __name((n) => n.cell < 0, "onPath");
-  const bends = edges.map(([a, b]) => {
+  const bends = edges2.map(([a, b]) => {
     const A2 = byId.get(a), B2 = byId.get(b);
     if (onRing(A2) && onRing(B2) && A2.cell === B2.cell) {
       const K = byId.get(A2.cell), mx = (A2.x + B2.x) / 2, my = (A2.y + B2.y) / 2;
@@ -40853,7 +44087,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     ctx2.textAlign = align;
     ctx2.fillText(s, x, y2);
   }, "say");
-  const width2 = /* @__PURE__ */ __name((s, font) => {
+  const width3 = /* @__PURE__ */ __name((s, font) => {
     ctx2.font = font;
     return ctx2.measureText(s).width;
   }, "width");
@@ -40869,36 +44103,36 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   }
   __name(wrap, "wrap");
   function fit(s, font, max4) {
-    if (width2(s, font) <= max4) return s;
-    while (s.length > 1 && width2(s + "\u2026", font) > max4) s = s.slice(0, -1);
+    if (width3(s, font) <= max4) return s;
+    while (s.length > 1 && width3(s + "\u2026", font) > max4) s = s.slice(0, -1);
     return s + "\u2026";
   }
   __name(fit, "fit");
-  function shapePath(kind, x, y2, r) {
+  function shapePath(kind2, x, y2, r) {
     ctx2.beginPath();
-    if (kind === "skill") {
+    if (kind2 === "skill") {
       for (let i = 0; i < 10; i++) {
         const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * 0.5 : r * 1.15;
         ctx2.lineTo(x + rr2 * Math.cos(a), y2 + rr2 * Math.sin(a));
       }
       ctx2.closePath();
-    } else if (kind === "move") {
+    } else if (kind2 === "move") {
       ctx2.moveTo(x, y2 - r * 1.1);
       ctx2.lineTo(x + r, y2 + r * 0.8);
       ctx2.lineTo(x - r, y2 + r * 0.8);
       ctx2.closePath();
-    } else if (kind === "rule") {
+    } else if (kind2 === "rule") {
       ctx2.moveTo(x, y2 - r * 1.15);
       ctx2.lineTo(x + r * 1.15, y2);
       ctx2.lineTo(x, y2 + r * 1.15);
       ctx2.lineTo(x - r * 1.15, y2);
       ctx2.closePath();
-    } else if (kind === "bonus") ctx2.roundRect(x - r * 0.85, y2 - r * 0.85, r * 1.7, r * 1.7, r * 0.35);
+    } else if (kind2 === "bonus") ctx2.roundRect(x - r * 0.85, y2 - r * 0.85, r * 1.7, r * 1.7, r * 0.35);
     else ctx2.arc(x, y2, r, 0, Math.PI * 2);
   }
   __name(shapePath, "shapePath");
   function chip(s, x, y2, col) {
-    const cw = width2(s, F2.chip) + 20;
+    const cw = width3(s, F2.chip) + 20;
     ctx2.fillStyle = col;
     ctx2.beginPath();
     ctx2.roundRect(x, y2 - 15, cw, 24, 12);
@@ -40920,7 +44154,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       say(label2, x + 11, y2, F2.button, "#fff", "center");
       return 26;
     }
-    const w2 = width2(label2, F2.button) + 16;
+    const w2 = width3(label2, F2.button) + 16;
     ctx2.fillStyle = "#fff";
     ctx2.strokeStyle = INK;
     ctx2.lineWidth = 2;
@@ -41009,7 +44243,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   __name(defaultFocus, "defaultFocus");
   function moveFocus(dx, dy) {
     const from = byId.get(focusId);
-    const pick = /* @__PURE__ */ __name((ids, cone) => {
+    const pick2 = /* @__PURE__ */ __name((ids, cone) => {
       let best = null, bestScore = -Infinity;
       for (const id2 of ids) {
         const n = byId.get(id2), vx = n.x - from.x, vy = n.y - from.y, len = Math.hypot(vx, vy);
@@ -41025,11 +44259,11 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       return best;
     }, "pick");
     const { offer } = derive();
-    const next3 = offer.length ? pick(offer, 0) ?? pick(offer, -1) : pick(neighbours.get(focusId), 0.35) ?? pick(nodes2.map((n) => n.id), 0.7);
+    const next3 = offer.length ? pick2(offer, 0) ?? pick2(offer, -1) : pick2(neighbours.get(focusId), 0.35) ?? pick2(nodes2.map((n) => n.id), 0.7);
     if (next3 != null) focusId = next3;
   }
   __name(moveFocus, "moveFocus");
-  function take2() {
+  function take4() {
     if (performance.now() < graceUntil || watching()) return;
     const { w: w2, picking, choosing, offered } = derive();
     const n = byId.get(focusId);
@@ -41047,13 +44281,13 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     setWorld(after, [picking ? "c" : "n", n.id]);
     if (after.events.toArray().some((ev) => ev instanceof Unlocked)) onUnlock();
   }
-  __name(take2, "take");
+  __name(take4, "take");
   function jumpClass(step2) {
-    const order = cells2.map((c) => c.id);
+    const order2 = cells2.map((c) => c.id);
     const cur = byId.get(focusId);
-    const here = cur.kind instanceof Keystone ? cur.id : cur.cell >= 0 ? cur.cell : order[0];
-    const i = order.indexOf(here);
-    focusId = order[(i + step2 + order.length) % order.length];
+    const here = cur.kind instanceof Keystone ? cur.id : cur.cell >= 0 ? cur.cell : order2[0];
+    const i = order2.indexOf(here);
+    focusId = order2[(i + step2 + order2.length) % order2.length];
   }
   __name(jumpClass, "jumpClass");
   let focusFor, ownedBefore = 0;
@@ -41103,7 +44337,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     graceUntil = performance.now() + 400;
   }
   __name(teach, "teach");
-  function key2(e) {
+  function key3(e) {
     if (!open) return false;
     const c = e.code;
     if (c === "Escape" || treeKeys().includes(c)) {
@@ -41114,7 +44348,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     const dirs = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1] };
     if (dirs[c]) moveFocus(...dirs[c]);
     else if (c === "Enter" || c === "Space" || c === "KeyJ") {
-      if (!e.repeat) take2();
+      if (!e.repeat) take4();
     } else if (c === "KeyQ") jumpClass(-1);
     else if (c === "KeyE") jumpClass(1);
     else if (c === "KeyZ") tab = (tab + 2) % 3;
@@ -41125,7 +44359,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     e.preventDefault();
     return true;
   }
-  __name(key2, "key");
+  __name(key3, "key");
   function pad(gp, now) {
     const pressed = /* @__PURE__ */ __name((i) => !!gp?.buttons[i]?.pressed, "pressed");
     const edge = /* @__PURE__ */ __name((i) => {
@@ -41143,7 +44377,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     }
     if (!open) return false;
     const use = /* @__PURE__ */ __name((i) => !tb.includes(i) && edge(i), "use");
-    if (use(0)) take2();
+    if (use(0)) take4();
     if (use(1)) toggle();
     if (use(2)) kitIndex++;
     if (use(3)) wholeTree = !wholeTree;
@@ -41186,7 +44420,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (mouseNode != null) focusId = mouseNode;
   });
   cv.addEventListener("click", () => {
-    if (mouseNode != null) take2();
+    if (mouseNode != null) take4();
   });
   const scaleOf = /* @__PURE__ */ __name(() => wholeTree ? 1 : 1.6, "scaleOf");
   function baseScale(a = PANE_AREA) {
@@ -41210,7 +44444,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     ctx2.beginPath();
     ctx2.roundRect(PANE_AREA.x + 2, PANE_AREA.y + 2, PANE_AREA.w - 4, PANE_AREA.h - 4, 12);
     ctx2.clip();
-    edges.forEach(([a, b], i) => {
+    edges2.forEach(([a, b], i) => {
       const on = d2.owned.has(a) && d2.owned.has(b);
       if (d2.fogged(byId.get(a)) || d2.fogged(byId.get(b))) ctx2.globalAlpha = 0.25;
       const [ax, ay] = project(byId.get(a).x, byId.get(a).y), [bx, by] = project(byId.get(b).x, byId.get(b).y);
@@ -41495,7 +44729,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     ctx2.stroke();
     say(`${p2.xp} / ${need} XP`, bx + bw + 8, by + 10, F2.small, SECTION);
     if (p2.points > 0) {
-      const label2 = `${p2.points} point${p2.points > 1 ? "s" : ""} to spend`, pw = width2(label2, F2.badge) + 28;
+      const label2 = `${p2.points} point${p2.points > 1 ? "s" : ""} to spend`, pw = width3(label2, F2.badge) + 28;
       ctx2.fillStyle = GOLD;
       ctx2.beginPath();
       ctx2.roundRect(x + 138, 122, pw, 30, 15);
@@ -41604,7 +44838,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
         ["Damage", `${damage2(p2)} (${dlo}\u2013${dhi})`, true],
         ["Attack speed", `${speed2(p2).toFixed(2)}\xD7`, speed2(p2) > 1.001],
         ["Crit chance", `${m.crit_pct}%`, m.crit_pct > 0],
-        ["Reach", pct2((reach2(p2) - 1) * 100), reach2(p2) > 1.001],
+        ["Reach", pct2((reach3(p2) - 1) * 100), reach3(p2) > 1.001],
         ["Targets", `${max_targets(st)}`, max_targets(st) > 1],
         ["Cooldowns", m.cooldown_pct ? `-${m.cooldown_pct}%` : "0%", m.cooldown_pct > 0],
         ["Knockback", pct2(m.knockback_pct), m.knockback_pct > 0],
@@ -41631,7 +44865,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     const ty2 = 562;
     tabX += button("LT", tabX, ty2 + 2) + 2;
     tabs.forEach((t2, i) => {
-      const tw = width2(t2, F2.tab) + 24, on = i === tab;
+      const tw = width3(t2, F2.tab) + 24, on = i === tab;
       ctx2.fillStyle = on ? INK : "#f1e9df";
       ctx2.beginPath();
       ctx2.roundRect(tabX, ty2 - 15, tw, 26, 13);
@@ -41654,7 +44888,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     for (const [bs2, label2] of [[["A"], "Take"], [["B"], "Close"], [["LB", "RB"], "Jump to class"], [["LT", "RT"], "Stat tabs"], [["X"], "Kit"], [["L"], "Move"]]) {
       for (const b of bs2) px += button(b, px, 704);
       say(label2, px + 6, 704, F2.hint, BODY);
-      px += 6 + width2(label2, F2.hint) + 22;
+      px += 6 + width3(label2, F2.hint) + 22;
     }
     say("Keys: arrows \xB7 Enter \xB7 Esc \xB7 Q/E \xB7 Z/C \xB7 X \xB7 Y", W2 - 24, 704, F2.small, SECTION, "right");
   }
@@ -41685,7 +44919,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (byId.has(id2)) focusId = id2;
   }, "point");
   const nodeName = /* @__PURE__ */ __name((id2) => byId.has(id2) ? label_brief(byId.get(id2)) : `node ${id2}`, "nodeName");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon, key: key2, pad, draw, point: point2, nodeName };
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon, key: key3, pad, draw, point: point2, nodeName };
 }
 __name(createTreeScreen, "createTreeScreen");
 
@@ -42028,7 +45262,7 @@ function createOptionsScreen({ toggles }) {
     render();
   }
   __name(activate, "activate");
-  function key2(e) {
+  function key3(e) {
     if (!open) return false;
     e.preventDefault();
     const c = e.code;
@@ -42058,7 +45292,7 @@ function createOptionsScreen({ toggles }) {
     } else if (c === "Escape" && !e.repeat) close();
     return true;
   }
-  __name(key2, "key");
+  __name(key3, "key");
   function pad(gp, now) {
     const pressed = /* @__PURE__ */ __name((i) => !!gp?.buttons[i]?.pressed, "pressed");
     const edge = /* @__PURE__ */ __name((i) => {
@@ -42153,7 +45387,7 @@ function createOptionsScreen({ toggles }) {
     el2.innerHTML = html;
   }
   __name(render, "render");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), open: show, close, key: key2, pad, start, refresh: /* @__PURE__ */ __name(() => open && render(), "refresh") };
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), open: show, close, key: key3, pad, start, refresh: /* @__PURE__ */ __name(() => open && render(), "refresh") };
 }
 __name(createOptionsScreen, "createOptionsScreen");
 
@@ -42187,7 +45421,7 @@ window.game = { get world() {
 window.game.elites = { Swift, Thorned, Splitting };
 window.game.trailhead = () => trailhead2(world);
 var box2 = /* @__PURE__ */ __name((w2, h, color, opts = {}) => new Bs(new ks(w2, h, 1), new es({ color, ...opts })), "box");
-var player2 = box2(width, height, 16777215);
+var player2 = box2(width2, height2, 16777215);
 scene.add(player2);
 var crescent = new Su();
 crescent.moveTo(-0.5, 0.5);
@@ -42341,10 +45575,10 @@ var hash = /* @__PURE__ */ __name((x) => {
 function openEdges(r, solids) {
   const e = 0.02, others2 = solids.filter((o) => o !== r);
   const inside2 = /* @__PURE__ */ __name((x, y2) => others2.some((o) => x > o.x && x < o.x + o.w && y2 > o.y && y2 < o.y + o.h), "inside");
-  const runs = /* @__PURE__ */ __name((a, b, cuts, at) => {
+  const runs = /* @__PURE__ */ __name((a, b, cuts, at2) => {
     const xs2 = [.../* @__PURE__ */ new Set([a, b, ...cuts.filter((c) => c > a && c < b)])].sort((p2, q2) => p2 - q2), out = [];
     for (let i = 0; i + 1 < xs2.length; i++) {
-      if (inside2(...at((xs2[i] + xs2[i + 1]) / 2))) continue;
+      if (inside2(...at2((xs2[i] + xs2[i + 1]) / 2))) continue;
       if (out.length && out.at(-1)[1] === xs2[i]) out.at(-1)[1] = xs2[i + 1];
       else out.push([xs2[i], xs2[i + 1]]);
     }
@@ -42363,8 +45597,8 @@ function openEdges(r, solids) {
 __name(openEdges, "openEdges");
 var tileTextures = /* @__PURE__ */ new Map();
 function slabTexture(set, [top, face, under]) {
-  const key2 = `${set}-slab`;
-  if (!tileTextures.has(key2)) {
+  const key3 = `${set}-slab`;
+  if (!tileTextures.has(key3)) {
     const c = Object.assign(document.createElement("canvas"), { width: 128, height: 32 }), g = c.getContext("2d");
     g.fillStyle = face;
     g.fillRect(0, 0, 128, 32);
@@ -42383,9 +45617,9 @@ function slabTexture(set, [top, face, under]) {
     const t2 = new Vh(c);
     t2.colorSpace = Je;
     t2.wrapS = pt;
-    tileTextures.set(key2, t2);
+    tileTextures.set(key3, t2);
   }
-  return tileTextures.get(key2);
+  return tileTextures.get(key3);
 }
 __name(slabTexture, "slabTexture");
 function tiled(x, y2, w2, h, map5, sx, sy, color = 16777215) {
@@ -42450,9 +45684,9 @@ function decorate(group2, r, open, set, deco, doors) {
       const [name3, tall] = list[Math.floor(hash(k2 + 3.1) * list.length)], cx = x + (hash(k2 + 7.7) - 0.5) * 0.5;
       if (cx - tall * 0.5 < a || cx + tall * 0.5 > b) continue;
       if (onDoor(cx, tall * 0.5, hang ? y2 - tall : y2 - 0.06, hang ? y2 : y2 + tall)) continue;
-      const tex = decoTexture(`art/tiles/${set}-deco/${name3}.webp`), flip = hash(k2 + 5.3) < 0.5 ? -1 : 1;
+      const tex = decoTexture(`art/tiles/${set}-deco/${name3}.webp`), flip2 = hash(k2 + 5.3) < 0.5 ? -1 : 1;
       const m = new Bs(new ha(1, 1), new es({ map: tex, transparent: true, side: p }));
-      const fit = /* @__PURE__ */ __name(() => m.scale.set(flip * tall * tex.image.width / tex.image.height, tall, 1), "fit");
+      const fit = /* @__PURE__ */ __name(() => m.scale.set(flip2 * tall * tex.image.width / tex.image.height, tall, 1), "fit");
       if (tex.image) fit();
       else {
         m.visible = false;
@@ -42539,7 +45773,7 @@ function paintBlock(g, r, t2, open, px, fillPat, capPat) {
       g.stroke();
     }
   const capH = Math.min(t2.cap, r.h * 0.7), drop2 = Math.max(0, Math.min(t2.drop, r.h - capH));
-  const reach3 = t2.end === "turf" ? 0.6 : 0.3;
+  const reach4 = t2.end === "turf" ? 0.6 : 0.3;
   for (const [a, b] of open.top) {
     const endL = a === x0 && has3(open.left, y1), endR = b === x1 && has3(open.right, y1);
     const L2 = endL ? a - t2.lip : a, Rt2 = endR ? b + t2.lip : b;
@@ -42547,8 +45781,8 @@ function paintBlock(g, r, t2, open, px, fillPat, capPat) {
     const foot = /* @__PURE__ */ __name((x) => y1 - capH + t2.wave * wobble(x), "foot");
     const endPiece = /* @__PURE__ */ __name((sx, ex) => t2.end === "turf" ? Array.from({ length: 9 }, (_, i) => {
       const f = i / 8;
-      return [ex - sx * f * (reach3 + t2.lip), foot(ex - sx * f * (reach3 + t2.lip)) - drop2 * (1 - f) ** 1.5 * (0.8 + 0.2 * Math.sin(f * 9))];
-    }) : [[ex, y1 - capH - drop2], [ex - sx * (reach3 + t2.lip), y1 - capH - drop2], [ex - sx * (reach3 + t2.lip), foot(ex - sx * (reach3 + t2.lip))]], "endPiece");
+      return [ex - sx * f * (reach4 + t2.lip), foot(ex - sx * f * (reach4 + t2.lip)) - drop2 * (1 - f) ** 1.5 * (0.8 + 0.2 * Math.sin(f * 9))];
+    }) : [[ex, y1 - capH - drop2], [ex - sx * (reach4 + t2.lip), y1 - capH - drop2], [ex - sx * (reach4 + t2.lip), foot(ex - sx * (reach4 + t2.lip))]], "endPiece");
     const cap = new Path2D();
     cap.moveTo(L2, y1 - rl2);
     cap.arcTo(L2, y1, L2 + rl2, y1, rl2);
@@ -42556,7 +45790,7 @@ function paintBlock(g, r, t2, open, px, fillPat, capPat) {
     cap.arcTo(Rt2, y1, Rt2, y1 - rr2, rr2);
     if (endR) for (const p2 of endPiece(1, Rt2)) cap.lineTo(...p2);
     else cap.lineTo(Rt2, foot(Rt2));
-    const from = endR ? Rt2 - reach3 - t2.lip : Rt2, to2 = endL ? L2 + reach3 + t2.lip : L2, n = Math.max(2, Math.ceil(Math.abs(from - to2) / 0.08));
+    const from = endR ? Rt2 - reach4 - t2.lip : Rt2, to2 = endL ? L2 + reach4 + t2.lip : L2, n = Math.max(2, Math.ceil(Math.abs(from - to2) / 0.08));
     for (let i = 0; i <= n; i++) {
       const x = from + (to2 - from) * i / n;
       cap.lineTo(x, foot(x));
@@ -42575,11 +45809,11 @@ function paintBlock(g, r, t2, open, px, fillPat, capPat) {
     }
     if (t2.end === "post") for (const [on, ex, sx] of [[endL, L2, -1], [endR, Rt2, 1]]) {
       if (!on) continue;
-      const ix = ex - sx * (reach3 + t2.lip), lo2 = y1 - capH - drop2;
+      const ix = ex - sx * (reach4 + t2.lip), lo2 = y1 - capH - drop2;
       g.save();
       g.globalCompositeOperation = "multiply";
       g.fillStyle = "#9a7a62";
-      g.fillRect(Math.min(ex, ix), lo2, reach3 + t2.lip, capH + drop2);
+      g.fillRect(Math.min(ex, ix), lo2, reach4 + t2.lip, capH + drop2);
       g.restore();
       g.lineWidth = 0.06;
       g.beginPath();
@@ -42632,9 +45866,9 @@ __name(paintBlock, "paintBlock");
 var edgeMat = new es({ color: 3877669 });
 function outline(m) {
   if (pal.edge === null) return;
-  const { width: width2, height: height2 } = m.geometry.parameters;
+  const { width: width3, height: height3 } = m.geometry.parameters;
   const mat = pal.edge === 3877669 ? edgeMat : new es({ color: pal.edge });
-  const back = new Bs(new ks(width2 + 0.14, height2 + 0.14, 1), mat);
+  const back = new Bs(new ks(width3 + 0.14, height3 + 0.14, 1), mat);
   back.position.z = -0.05;
   m.add(back);
 }
@@ -42739,7 +45973,7 @@ var ENEMY_ART = {
   Dummy: { wide: 1.25 }
 };
 var artOf = /* @__PURE__ */ __name((e) => ENEMY_ART[e.kind.constructor.name], "artOf");
-var enemyPath = /* @__PURE__ */ __name((kind, tier) => `enemies/${kind.toLowerCase()}${ENEMY_ART[kind].tiers ? "-" + tier : ""}`, "enemyPath");
+var enemyPath = /* @__PURE__ */ __name((kind2, tier) => `enemies/${kind2.toLowerCase()}${ENEMY_ART[kind2].tiers ? "-" + tier : ""}`, "enemyPath");
 var enemyArt = /* @__PURE__ */ __name((e) => enemyPath(e.kind.constructor.name, e.tier), "enemyArt");
 var HERO_PX = 280;
 var stickerSize = /* @__PURE__ */ __name((image, tall) => image ? [tall * image.width / HERO_PX, tall * image.height / HERO_PX] : [tall, tall], "stickerSize");
@@ -42775,9 +46009,9 @@ function nextUpload() {
   if (toUpload.length) idle2(nextUpload);
 }
 __name(nextUpload, "nextUpload");
-function preload(key2, start) {
-  if (preloaded.has(key2)) return;
-  preloaded.add(key2);
+function preload(key3, start) {
+  if (preloaded.has(key3)) return;
+  preloaded.add(key3);
   preloadQueue.push(start);
   pumpPreload();
 }
@@ -42793,7 +46027,7 @@ function pumpPreload() {
   }
 }
 __name(pumpPreload, "pumpPreload");
-var preloadTexture = /* @__PURE__ */ __name((key2, make2) => preload(key2, () => {
+var preloadTexture = /* @__PURE__ */ __name((key3, make2) => preload(key3, () => {
   const t2 = make2();
   return t2.userData.loaded.then(() => t2.image.decode?.().catch(() => {
   })).then(() => upload(t2));
@@ -42943,7 +46177,7 @@ scene.add(me2);
 var speedLines = new jl();
 for (const [x, len] of [[-0.28, 0.8], [0, 1.2], [0.28, 0.8]]) {
   const line = new Bs(new ha(0.07, len), new es({ color: 3877669, transparent: true, opacity: 0.5 }));
-  line.position.set(x, height + 0.25 + len / 2, 0.8);
+  line.position.set(x, height2 + 0.25 + len / 2, 0.8);
   speedLines.add(line);
 }
 speedLines.visible = false;
@@ -43195,9 +46429,9 @@ function syncRoom() {
       const b = door_box(d2);
       const m = new Bs(new ha(DOOR_H * 299 / 420, DOOR_H), new es({ map: stickerTexture("door"), transparent: true }));
       m.position.set(d2.x, b.y + DOOR_H / 2, -0.5);
-      const kind = door_kind(d2);
-      if (kind) m.material.color.set(kind === "locked" ? 5592405 : kind === "risk" ? 12946687 : 16742246);
-      if (kind === "risk") {
+      const kind2 = door_kind(d2);
+      if (kind2) m.material.color.set(kind2 === "locked" ? 5592405 : kind2 === "risk" ? 12946687 : 16742246);
+      if (kind2 === "risk") {
         const badge = doorBadge("\u2696\uFE0F");
         badge.position.set(d2.x, b.y + DOOR_H * 0.6, -0.45);
         doorGroup.add(badge);
@@ -43211,8 +46445,8 @@ function syncRoom() {
         stack.push(card);
         top += card.userData.tall + 0.06;
       }
-      const icon = { danger: "\u2620\uFE0F ", locked: "\u{1F512} ", risk: "\u2696\uFE0F " }[kind] ?? "";
-      const label2 = nameLabel(icon + ((world.depth > 0 || world.trail instanceof Some) && d2.reward instanceof None ? onward_label(world) : reward_label(d2.reward)), false, kind === "danger" || kind === "risk" && RISK_PILL);
+      const icon = { danger: "\u2620\uFE0F ", locked: "\u{1F512} ", risk: "\u2696\uFE0F " }[kind2] ?? "";
+      const label2 = nameLabel(icon + ((world.depth > 0 || world.trail instanceof Some) && d2.reward instanceof None ? onward_label(world) : reward_label(d2.reward)), false, kind2 === "danger" || kind2 === "risk" && RISK_PILL);
       label2.position.set(d2.x, top + label2.userData.tall / 2, LABEL_Z);
       doorGroup.add(m, label2);
       stack.push(label2);
@@ -43280,11 +46514,11 @@ function enemyMesh(e) {
 __name(enemyMesh, "enemyMesh");
 var enemyMood = /* @__PURE__ */ new Map();
 function enemyPose(e, now, dt2) {
-  const kind = e.kind.constructor.name, mode = death?.idle ? "Idle" : e.mode.constructor.name, vx = death?.idle ? 0 : e.vx;
+  const kind2 = e.kind.constructor.name, mode = death?.idle ? "Idle" : e.mode.constructor.name, vx = death?.idle ? 0 : e.vx;
   let m = enemyMood.get(e.id);
   if (!m) enemyMood.set(e.id, m = { mode, since: now, grounded: e.grounded, landed: 0, kick: 0 });
   if (m.mode !== mode) {
-    if (m.mode === "Windup" && (kind === "Shooter" || kind === "Hexer")) m.kick = 1;
+    if (m.mode === "Windup" && (kind2 === "Shooter" || kind2 === "Hexer")) m.kick = 1;
     m.mode = mode;
     m.since = now;
   }
@@ -43293,14 +46527,14 @@ function enemyPose(e, now, dt2) {
   m.landed = Math.max(0, m.landed - dt2 / 0.18);
   m.kick = Math.max(0, m.kick - dt2 / 0.2);
   if (e.hp <= 0) return corpse(e) ? bodyPose(e) : deathPose(e);
-  if (calm || kind === "Dummy") return { sx: 1, sy: 1, tilt: 0, dx: 0, dy: 0 };
+  if (calm || kind2 === "Dummy") return { sx: 1, sy: 1, tilt: 0, dx: 0, dy: 0 };
   const f = e.facing > 0 ? 1 : -1, t2 = (now - m.since) / 1e3;
   let sx = 1, sy = 1, tilt = 0, dx = 0, dy = 0;
-  if (kind === "Flyer") sy += Math.sin(now / 80 + e.id) * 0.07;
-  else if (kind === "Wisp") {
+  if (kind2 === "Flyer") sy += Math.sin(now / 80 + e.id) * 0.07;
+  else if (kind2 === "Wisp") {
     sy += Math.sin(now / 140 + e.id) * 0.09;
     tilt += Math.sin(now / 230 + e.id) * 0.08;
-  } else if (kind === "Bouncer") {
+  } else if (kind2 === "Bouncer") {
     const k2 = Math.min(1, Math.abs(e.vy) / 14) * 0.2;
     sy += k2;
     sx -= k2 * 0.6;
@@ -43359,9 +46593,9 @@ function bodyPose(e) {
   return { sx: 0.6, sy: 0.95, tilt: (e.facing > 0 ? 1 : -1) * (Math.PI / 2), dx: 0, dy: 0, u: 1, fade };
 }
 __name(bodyPose, "bodyPose");
-function linkerMarks(e, ex, ey, w2, h, tall, marks, now) {
+function linkerMarks(e, ex, ey, w2, h, tall, marks2, now) {
   const bob = calm ? 0 : Math.sin(now / 300 + e.id) * 0.08;
-  marks.push({ art: "link", x: ex, y: ey + tall + 0.35 + bob, w: 0.46, h: 0.46, turn: 0.5 });
+  marks2.push({ art: "link", x: ex, y: ey + tall + 0.35 + bob, w: 0.46, h: 0.46, turn: 0.5 });
   const t2 = e.tether ? world.enemies.toArray().find((f) => f.id === e.tether && f.hp > 0) : null;
   if (!t2) return;
   const [, th2] = size2(t2.kind);
@@ -43370,58 +46604,58 @@ function linkerMarks(e, ex, ey, w2, h, tall, marks, now) {
   const n = Math.max(2, Math.round(len / 0.3)), throwIn = Math.min(1, e.mend / 0.25);
   for (let i = 0; i <= n * throwIn; i++) {
     const u2 = i / n, sag = Math.sin(u2 * Math.PI) * (calm ? 0.25 : 0.25 + Math.sin(now / 400 + e.id) * 0.08);
-    marks.push({ art: "link", x: sx + dx * u2, y: sy + dy * u2 - sag, w: 0.42, h: i % 2 ? 0.14 : 0.28, turn: turn2, z: 0.5 });
+    marks2.push({ art: "link", x: sx + dx * u2, y: sy + dy * u2 - sag, w: 0.42, h: i % 2 ? 0.14 : 0.28, turn: turn2, z: 0.5 });
   }
 }
 __name(linkerMarks, "linkerMarks");
-function totemMarks(e, ex, ey, h, marks) {
+function totemMarks(e, ex, ey, h, marks2) {
   const age = pulse_every - e.cooldown, k2 = age / 0.5;
   if (k2 < 0 || k2 > 1) return;
   const r = 0.6 + (pulse_reach - 0.6) * (calm ? 1 : k2);
-  marks.push({ art: "ring", x: ex, y: ey + h / 2, w: r * 2, h: r * 2, z: 0.45, alpha: 1 - k2 });
+  marks2.push({ art: "ring", x: ex, y: ey + h / 2, w: r * 2, h: r * 2, z: 0.45, alpha: 1 - k2 });
 }
 __name(totemMarks, "totemMarks");
-function diggerMarks(e, ex, ey, w2, h, tall, marks, now) {
+function diggerMarks(e, ex, ey, w2, h, tall, marks2, now) {
   const bob = calm ? 0 : Math.sin(now / 300 + e.id) * 0.08;
-  marks.push({ art: "grave", x: ex, y: ey + tall + 0.35 + bob, w: 0.42, h: 0.42 });
+  marks2.push({ art: "grave", x: ex, y: ey + tall + 0.35 + bob, w: 0.42, h: 0.42 });
   const digging = e.pattern === 1 && e.tether;
   const stroke = digging && !calm ? Math.abs(Math.sin(now / 120)) : 0;
-  marks.push({ art: "shovel", x: ex + e.facing * w2 * 0.7, y: ey + h * 0.5 - stroke * 0.3, w: 0.9, h: 0.9, turn: -e.facing * (0.5 + stroke * 0.5), flip: e.facing < 0 });
+  marks2.push({ art: "shovel", x: ex + e.facing * w2 * 0.7, y: ey + h * 0.5 - stroke * 0.3, w: 0.9, h: 0.9, turn: -e.facing * (0.5 + stroke * 0.5), flip: e.facing < 0 });
   if (!digging) return;
   const c = world.enemies.toArray().find((f) => f.id === e.tether);
   if (!c) return;
   const u2 = Math.min(1, e.mend / dig_time);
-  marks.push({ art: "skull", x: c.x, y: c.y + 0.5 + u2 * 0.9, w: 0.25 + 0.45 * u2, h: 0.25 + 0.45 * u2, alpha: 0.5 + 0.5 * u2 });
+  marks2.push({ art: "skull", x: c.x, y: c.y + 0.5 + u2 * 0.9, w: 0.25 + 0.45 * u2, h: 0.25 + 0.45 * u2, alpha: 0.5 + 0.5 * u2 });
   if (!calm) for (let i = 0; i < 3; i++) {
     const v2 = (now / 500 + i / 3) % 1;
-    marks.push({ art: "clod", x: c.x + (i - 1) * 0.3 * (0.5 + v2), y: c.y + 0.2 + Math.sin(v2 * Math.PI) * 0.9, w: 0.2, h: 0.2, turn: v2 * 6 });
+    marks2.push({ art: "clod", x: c.x + (i - 1) * 0.3 * (0.5 + v2), y: c.y + 0.2 + Math.sin(v2 * Math.PI) * 0.9, w: 0.2, h: 0.2, turn: v2 * 6 });
   }
 }
 __name(diggerMarks, "diggerMarks");
 var ELITE_BADGE = 0.55;
-function eliteMarks(e, ex, ey, h, wide, tall, barW, marks, now) {
+function eliteMarks(e, ex, ey, h, wide, tall, barW, marks2, now) {
   const name3 = e.elite.constructor.name, aura = `aura${name3}`;
   const cy = artOf(e).flies ? ey + h / 2 : ey + tall / 2;
   const beat = calm ? 1 : 0.85 + 0.15 * Math.sin(now / 260 + e.id), r = Math.max(wide, tall) * 1.5 * beat;
-  marks.push({ art: aura, x: ex, y: cy, w: r, h: r, z: 0.53 - Object.keys(ART).indexOf(aura) * 0.02 });
-  marks.push({ art: `elite${name3}`, x: ex - barW / 2 - ELITE_BADGE / 2 - 0.05, y: ey + h + 0.3, w: ELITE_BADGE, h: ELITE_BADGE });
+  marks2.push({ art: aura, x: ex, y: cy, w: r, h: r, z: 0.53 - Object.keys(ART).indexOf(aura) * 0.02 });
+  marks2.push({ art: `elite${name3}`, x: ex - barW / 2 - ELITE_BADGE / 2 - 0.05, y: ey + h + 0.3, w: ELITE_BADGE, h: ELITE_BADGE });
 }
 __name(eliteMarks, "eliteMarks");
-function menderMarks(e, ex, ey, w2, h, tall, marks, now) {
+function menderMarks(e, ex, ey, w2, h, tall, marks2, now) {
   const bob = calm ? 0 : Math.sin(now / 300 + e.id) * 0.08;
-  marks.push({ art: "mend", x: ex, y: ey + tall + 0.35 + bob, w: 0.42, h: 0.42 });
+  marks2.push({ art: "mend", x: ex, y: ey + tall + 0.35 + bob, w: 0.42, h: 0.42 });
   const t2 = e.tether ? world.enemies.toArray().find((f) => f.id === e.tether && f.hp > 0) : null;
   if (!t2) return;
   const [, th2] = size2(t2.kind);
   const fx = t2.x, fy = t2.y + th2 / 2, sx = ex + e.facing * w2 * 0.45, sy = ey + h * 0.95;
   const dx = fx - sx, dy = fy - sy, len = Math.hypot(dx, dy), turn2 = Math.atan2(dy, dx);
   const k2 = Math.min(1, 0.4 + e.mend / 0.5), wob = calm ? 1 : 1 + Math.sin(now / 60) * 0.12;
-  marks.push({ art: "beam", x: (sx + fx) / 2, y: (sy + fy) / 2, w: len, h: 0.34 * k2 * wob, turn: turn2, z: 0.5 });
+  marks2.push({ art: "beam", x: (sx + fx) / 2, y: (sy + fy) / 2, w: len, h: 0.34 * k2 * wob, turn: turn2, z: 0.5 });
   for (let i = 0; i < 3; i++) {
     const u2 = calm ? (i + 0.5) / 3 : (now / 700 + i / 3) % 1;
-    marks.push({ art: "spark", x: sx + dx * u2, y: sy + dy * u2, w: 0.24, h: 0.24 });
+    marks2.push({ art: "spark", x: sx + dx * u2, y: sy + dy * u2, w: 0.24, h: 0.24 });
     const v2 = calm ? 0.5 : (now / 900 + i / 3) % 1;
-    marks.push({ art: "spark", x: fx + (i - 1) * 0.35, y: fy + v2 * 1.1, w: 0.3 * (1 - v2 * 0.5), h: 0.3 * (1 - v2 * 0.5) });
+    marks2.push({ art: "spark", x: fx + (i - 1) * 0.35, y: fy + v2 * 1.1, w: 0.3 * (1 - v2 * 0.5), h: 0.3 * (1 - v2 * 0.5) });
   }
 }
 __name(menderMarks, "menderMarks");
@@ -43811,18 +47045,18 @@ var ART = {
   // chips thrown up between them. Drawn square and stretched wide, so shapes here are narrow
   wave: drawn((g) => {
     const crest = /* @__PURE__ */ __name((side2) => {
-      const at = /* @__PURE__ */ __name((x, y2) => [48 + side2 * x, y2], "at");
+      const at2 = /* @__PURE__ */ __name((x, y2) => [48 + side2 * x, y2], "at");
       g.beginPath();
-      g.moveTo(...at(6, 92));
-      g.quadraticCurveTo(...at(32, 90), ...at(44, 22));
-      g.quadraticCurveTo(...at(41, 62), ...at(33, 92));
+      g.moveTo(...at2(6, 92));
+      g.quadraticCurveTo(...at2(32, 90), ...at2(44, 22));
+      g.quadraticCurveTo(...at2(41, 62), ...at2(33, 92));
       g.closePath();
       g.fillStyle = "#fff1b8";
       g.fill();
       g.stroke();
       g.beginPath();
-      g.moveTo(...at(18, 88));
-      g.quadraticCurveTo(...at(33, 82), ...at(40, 48));
+      g.moveTo(...at2(18, 88));
+      g.quadraticCurveTo(...at2(33, 82), ...at2(40, 48));
       g.save();
       g.lineWidth = 3;
       g.strokeStyle = "#e0b85a";
@@ -44004,12 +47238,12 @@ function dust(a, b, now) {
   }
   const p2 = b.players.head, q2 = a.players.head;
   if (!(p2.grounded && !q2.grounded && q2.vy < -6)) return;
-  const kind = q2.vy < HARD_FALL ? PUFF.hard : PUFF.land;
-  for (const side2 of [-1, 1]) for (let i = 0; i < kind.n; i++) puffs.push({ x: p2.x, y: p2.y, side: side2, reach: kind.out * (1 - i * 0.45), size: kind.size * (1 - i * 0.3), live: kind.live, born: now });
+  const kind2 = q2.vy < HARD_FALL ? PUFF.hard : PUFF.land;
+  for (const side2 of [-1, 1]) for (let i = 0; i < kind2.n; i++) puffs.push({ x: p2.x, y: p2.y, side: side2, reach: kind2.out * (1 - i * 0.45), size: kind2.size * (1 - i * 0.3), live: kind2.live, born: now });
 }
 __name(dust, "dust");
 window.game.view.puffs = puffs;
-var keys = /* @__PURE__ */ new Set();
+var keys2 = /* @__PURE__ */ new Set();
 var prevJump = false;
 var prevDash = false;
 var prevAttack = false;
@@ -44033,7 +47267,7 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyN" && !e.repeat) floatText(world.players.head.x, world.players.head.y + 3.4, toggleMute() ? "Sound off" : "Sound on", "npc");
   if (options.key(e)) return;
   if (treeScreen.key(e)) return;
-  keys.add(e.code);
+  keys2.add(e.code);
   if (ACTION_IDS.some((id2) => boundKeys(id2).includes(e.code))) e.preventDefault();
   if (!e.repeat) {
     pendJump ||= boundKeys("jump").includes(e.code);
@@ -44049,8 +47283,8 @@ addEventListener("keydown", (e) => {
   if (e.code.startsWith("Arrow")) e.preventDefault();
 });
 var ACTION_IDS = ["jump", "attack", "dash", "up", "tree"];
-addEventListener("keyup", (e) => keys.delete(e.code));
-var key = /* @__PURE__ */ __name((...codes) => codes.some((c) => keys.has(c)), "key");
+addEventListener("keyup", (e) => keys2.delete(e.code));
+var key2 = /* @__PURE__ */ __name((...codes) => codes.some((c) => keys2.has(c)), "key");
 var dead = /* @__PURE__ */ __name((v2) => Math.abs(v2) < 0.25 ? 0 : v2, "dead");
 var START_HOLD = 500;
 function readInput() {
@@ -44061,11 +47295,11 @@ function readInput() {
     usingPad = true;
     wake();
   }
-  const mx = key("ArrowRight", "KeyD") - key("ArrowLeft", "KeyA") || btn(15) - btn(14) || dead(pad?.axes[0] ?? 0);
-  const my = key(...boundKeys("up")) - key("ArrowDown", "KeyS") || btn(boundPad("up")) - btn(13) || -dead(pad?.axes[1] ?? 0);
-  const jump2 = key(...boundKeys("jump")) || btn(boundPad("jump"));
-  const dash2 = key(...boundKeys("dash")) || btn(boundPad("dash"));
-  const attack = key(...boundKeys("attack")) || btn(boundPad("attack"));
+  const mx = key2("ArrowRight", "KeyD") - key2("ArrowLeft", "KeyA") || btn(15) - btn(14) || dead(pad?.axes[0] ?? 0);
+  const my = key2(...boundKeys("up")) - key2("ArrowDown", "KeyS") || btn(boundPad("up")) - btn(13) || -dead(pad?.axes[1] ?? 0);
+  const jump2 = key2(...boundKeys("jump")) || btn(boundPad("jump"));
+  const dash2 = key2(...boundKeys("dash")) || btn(boundPad("dash"));
+  const attack = key2(...boundKeys("attack")) || btn(boundPad("attack"));
   const start = btn(9), now = performance.now();
   if (start && !prevStart) {
     startAt = now;
@@ -44142,19 +47376,19 @@ function damageText(x, y2, text, cls) {
     el2.prepend(burst2);
   }
   document.body.appendChild(el2);
-  const at = /* @__PURE__ */ __name((dx, dy, k2) => `translate(-50%, -100%) translate(${dx}px, ${dy}px) scale(${k2})`, "at");
+  const at2 = /* @__PURE__ */ __name((dx, dy, k2) => `translate(-50%, -100%) translate(${dx}px, ${dy}px) scale(${k2})`, "at");
   if (calm) {
     el2.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: NUM_LIFE, fill: "forwards" });
   } else {
     el2.animate(
       [
-        { transform: at(0, 0, 0.3), opacity: 1 },
-        { transform: at(drift2 * 0.15, -14, crit ? 1.6 : 1.3), opacity: 1, offset: 0.12 },
+        { transform: at2(0, 0, 0.3), opacity: 1 },
+        { transform: at2(drift2 * 0.15, -14, crit ? 1.6 : 1.3), opacity: 1, offset: 0.12 },
         // a crit shakes once as it lands
-        ...crit ? [{ transform: at(drift2 * 0.2 - 4, -18, 1.1), offset: 0.18 }, { transform: at(drift2 * 0.25 + 4, -20, 1.05), offset: 0.24 }] : [],
-        { transform: at(drift2 * 0.35, -24, 1), opacity: 1, offset: 0.3 },
-        { transform: at(drift2 * 0.8, -40, 1), opacity: 1, offset: 0.7 },
-        { transform: at(drift2, -44, 0.9), opacity: 0 }
+        ...crit ? [{ transform: at2(drift2 * 0.2 - 4, -18, 1.1), offset: 0.18 }, { transform: at2(drift2 * 0.25 + 4, -20, 1.05), offset: 0.24 }] : [],
+        { transform: at2(drift2 * 0.35, -24, 1), opacity: 1, offset: 0.3 },
+        { transform: at2(drift2 * 0.8, -40, 1), opacity: 1, offset: 0.7 },
+        { transform: at2(drift2, -44, 0.9), opacity: 0 }
       ],
       { duration: NUM_LIFE, easing: "ease-out", fill: "forwards" }
     );
@@ -44214,7 +47448,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "692f25b62e9e" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "0b8a584c017f" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -44298,7 +47532,7 @@ function dashHint(p2, px, py, dt2) {
   dashHintEl.style.display = on ? "block" : "none";
   if (!on) return;
   dashHintEl.textContent = `Press ${usingPad ? padHint("dash", lastPad, 1) : keyHint("dash")} to dash`;
-  const [sx, sy] = toScreen(px, py + height + 1.4);
+  const [sx, sy] = toScreen(px, py + height2 + 1.4);
   dashHintEl.style.left = `${sx}px`;
   dashHintEl.style.top = `${sy}px`;
 }
@@ -44435,11 +47669,11 @@ function drawMini(p2, x, top) {
   if (p2.rush > 0) timed.unshift({ name: "Rush", left: p2.rush, filled: Math.min(1, p2.rush / rush_time) });
   const pies = timed.slice(0, MAX_PIES);
   const rows = [["jump", p2.air_jumps, p2.mods.air_jumps], ["dash", p2.dashes, p2.mods.dashes], ["block", p2.shield, Math.max(p2.shield, blocks(p2))]].filter((r) => r[2] > 0);
-  const key2 = rows.map((r) => r[1] + "/" + r[2]).join("|") + "|" + pies.map((s) => s.name).join(",") + "|" + timed.length;
-  if (key2 !== miniKey) {
-    miniKey = key2;
-    const pip = /* @__PURE__ */ __name((kind, on) => `<i class="pip ${on ? "" : "off"}" style="--c:${PIP_COLOR[kind]}"><svg viewBox="0 0 12 12"><path d="${SHAPE[kind]}"/></svg></i>`, "pip");
-    const groups = rows.map(([kind, ready, all2]) => all2 > MAX_PIPS ? pip(kind, ready > 0) + `<b>${ready}</b>` : Array.from({ length: all2 }, (_, i) => pip(kind, i < ready)).join(""));
+  const key3 = rows.map((r) => r[1] + "/" + r[2]).join("|") + "|" + pies.map((s) => s.name).join(",") + "|" + timed.length;
+  if (key3 !== miniKey) {
+    miniKey = key3;
+    const pip = /* @__PURE__ */ __name((kind2, on) => `<i class="pip ${on ? "" : "off"}" style="--c:${PIP_COLOR[kind2]}"><svg viewBox="0 0 12 12"><path d="${SHAPE[kind2]}"/></svg></i>`, "pip");
+    const groups = rows.map(([kind2, ready, all2]) => all2 > MAX_PIPS ? pip(kind2, ready > 0) + `<b>${ready}</b>` : Array.from({ length: all2 }, (_, i) => pip(kind2, i < ready)).join(""));
     if (pies.length) groups.push(pies.map((s) => `<i class="pip pie" style="--c:${SKILL_COLOR[s.name] ?? "#ffc23d"}"></i>`).join("") + (timed.length > MAX_PIES ? `<b>+${timed.length - MAX_PIES}</b>` : ""));
     mini.innerHTML = groups.join('<i class="gap"></i>');
   }
@@ -44683,7 +47917,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "692f25b62e9e" : "dev";
+var BUILD = true ? "0b8a584c017f" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -44750,7 +47984,7 @@ __name(toggleSharing, "toggleSharing");
 setTimeout(sendUploads, 3e3);
 function inReach() {
   const p2 = world.players.head, shoots = p2.weapon.shot instanceof Some;
-  const far3 = shoots ? 9 : p2.weapon.long * reach2(p2) + 0.6;
+  const far3 = shoots ? 9 : p2.weapon.long * reach3(p2) + 0.6;
   return world.enemies.toArray().some((e) => e.hp > 0 && (e.x - p2.x) * p2.facing > 0 && Math.abs(e.x - p2.x) < far3 && Math.abs(e.y - p2.y) < 1.5);
 }
 __name(inReach, "inReach");
@@ -44769,16 +48003,16 @@ function hear(a, b) {
     const n = {};
     for (const s of w2.strikes.toArray()) {
       if (s.wait > 0) continue;
-      const kind = s.effect.constructor.name + (s.pierce && s.effect.constructor.name === "Firebolt" ? "!" : "");
-      n[kind] = (n[kind] || 0) + 1;
+      const kind2 = s.effect.constructor.name + (s.pierce && s.effect.constructor.name === "Firebolt" ? "!" : "");
+      n[kind2] = (n[kind2] || 0) + 1;
     }
     return n;
   }, "tally");
   const was2 = tally(a), is2 = tally(b);
   if ((is2.Orb || 0) < (was2.Orb || 0)) play("block");
-  for (const kind of Object.keys(is2)) {
-    if (is2[kind] <= (was2[kind] || 0) || kind === "Orb") continue;
-    play(kind === "Firebolt!" ? "boom" : kind === "Shockwave" ? "wave" : kind === "JumpSlash" || kind === "DashStrike" ? "swing" : kind === "Arrow" ? "shoot" : "cast");
+  for (const kind2 of Object.keys(is2)) {
+    if (is2[kind2] <= (was2[kind2] || 0) || kind2 === "Orb") continue;
+    play(kind2 === "Firebolt!" ? "boom" : kind2 === "Shockwave" ? "wave" : kind2 === "JumpSlash" || kind2 === "DashStrike" ? "swing" : kind2 === "Arrow" ? "shoot" : "cast");
   }
   if (b.enemies.toArray().some((e) => telegraphing(e)) && !a.enemies.toArray().some((e) => telegraphing(e))) play("warn");
   if (b.cleared && !a.cleared && b.depth > 0) play("clear");
@@ -44910,11 +48144,11 @@ __name(watchRun, "watchRun");
 function watchEntries(instant) {
   const log2 = watch.rep.log;
   for (; watch.i < log2.length && log2[watch.i][1] <= watch.step; watch.i++) {
-    const [kind, , ...v2] = log2[watch.i];
-    if (kind === "i") watch.input = new Input(v2[0], v2[1], !!v2[2], !!v2[3], !!v2[4], !!v2[5]);
-    else if (kind !== "c" && kind !== "n" && kind !== "f" && kind !== "t") continue;
+    const [kind2, , ...v2] = log2[watch.i];
+    if (kind2 === "i") watch.input = new Input(v2[0], v2[1], !!v2[2], !!v2[3], !!v2[4], !!v2[5]);
+    else if (kind2 !== "c" && kind2 !== "n" && kind2 !== "f" && kind2 !== "t") continue;
     else if (instant) {
-      if (kind !== "t") watchPick(kind, v2[0]);
+      if (kind2 !== "t") watchPick(kind2, v2[0]);
     } else {
       watch.scene = treeScene();
       return false;
@@ -44924,10 +48158,10 @@ function watchEntries(instant) {
 }
 __name(watchEntries, "watchEntries");
 function treeScene() {
-  const log2 = watch.rep.log, at = log2[watch.i][1], acts = [];
-  for (; watch.i < log2.length && log2[watch.i][1] === at && log2[watch.i][0] !== "i"; watch.i++) acts.push(log2[watch.i]);
-  if (acts[0][0] !== "t") acts.unshift(["t", at, 1]);
-  if (acts.at(-1)[0] !== "t" || acts.at(-1)[2]) acts.push(["t", at, 0]);
+  const log2 = watch.rep.log, at2 = log2[watch.i][1], acts = [];
+  for (; watch.i < log2.length && log2[watch.i][1] === at2 && log2[watch.i][0] !== "i"; watch.i++) acts.push(log2[watch.i]);
+  if (acts[0][0] !== "t") acts.unshift(["t", at2, 1]);
+  if (acts.at(-1)[0] !== "t" || acts.at(-1)[2]) acts.push(["t", at2, 0]);
   return { acts, wait: 0, aimed: false };
 }
 __name(treeScene, "treeScene");
@@ -44935,8 +48169,8 @@ function sceneTick(dt2) {
   const sc2 = watch.scene;
   sc2.wait -= dt2;
   while (sc2.wait <= 0 && sc2.acts.length) {
-    const [kind, , v2] = sc2.acts[0];
-    if (kind === "t") {
+    const [kind2, , v2] = sc2.acts[0];
+    if (kind2 === "t") {
       if (!!v2 !== treeScreen.isOpen()) treeScreen.toggle();
       sc2.acts.shift();
       sc2.wait += v2 ? TREE_BEAT.open : TREE_BEAT.close;
@@ -44945,7 +48179,7 @@ function sceneTick(dt2) {
       sc2.aimed = true;
       sc2.wait += TREE_BEAT.aim;
     } else {
-      watchPick(kind, v2);
+      watchPick(kind2, v2);
       sc2.aimed = false;
       sc2.acts.shift();
       sc2.wait += TREE_BEAT.take;
@@ -44955,10 +48189,10 @@ function sceneTick(dt2) {
   if (!sc2.acts.length && sc2.wait <= 0) watch.scene = null;
 }
 __name(sceneTick, "sceneTick");
-function watchPick(kind, id2) {
-  world = kind === "c" ? choose_class(world, id2) : kind === "f" ? take_foothold(world, id2) : allocate(world, id2);
-  if (kind === "c") play("pick");
-  watchNote(`${kind === "c" ? "Chose" : kind === "f" ? "Foothold:" : "Took"} ${treeScreen.nodeName(id2)}`);
+function watchPick(kind2, id2) {
+  world = kind2 === "c" ? choose_class(world, id2) : kind2 === "f" ? take_foothold(world, id2) : allocate(world, id2);
+  if (kind2 === "c") play("pick");
+  watchNote(`${kind2 === "c" ? "Chose" : kind2 === "f" ? "Foothold:" : "Took"} ${treeScreen.nodeName(id2)}`);
 }
 __name(watchPick, "watchPick");
 function watchWaits(dt2) {
@@ -44970,9 +48204,9 @@ function watchWaits(dt2) {
   return watch.step >= watch.end;
 }
 __name(watchWaits, "watchWaits");
-function watchSkip(to2, room2, now) {
+function watchSkip(to2, room3, now) {
   if (watch.scene) {
-    for (const [kind, , v2] of watch.scene.acts) if (kind !== "t") watchPick(kind, v2);
+    for (const [kind2, , v2] of watch.scene.acts) if (kind2 !== "t") watchPick(kind2, v2);
     watch.scene = null;
     if (treeScreen.isOpen()) treeScreen.toggle();
   }
@@ -44982,7 +48216,7 @@ function watchSkip(to2, room2, now) {
     world = step(world, watch.input, DT);
     watch.step++;
     const evs = world.events.toArray();
-    if (!room2) continue;
+    if (!room3) continue;
     watchNotes(prior, world);
     if (evs.some((ev) => ev instanceof Died)) {
       world = startDeath(prior, world, now);
@@ -45075,7 +48309,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "692f25b62e9e" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "0b8a584c017f" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -45206,8 +48440,8 @@ function frameBody(now) {
   const p2 = world.players.head;
   const part = acc / DT, same = was.level === world.level;
   const px = same ? between2(was.x, p2.x, part) : p2.x, py = same ? between2(was.y, p2.y, part) : p2.y;
-  player2.position.set(px, py + height / 2, 0);
-  drawLevelRing(px, py + height / 2, now);
+  player2.position.set(px, py + height2 / 2, 0);
+  drawLevelRing(px, py + height2 / 2, now);
   hurtFlash -= frameDt;
   player2.material.color.set(hurtFlash > 0 ? 16717636 : p2.dash_time > 0 ? 16777215 : p2.dashes > 0 ? 5227511 : 2781071);
   drawHp(p2, frameDt);
@@ -45259,7 +48493,7 @@ function frameBody(now) {
     me2.material.opacity = p2.shadow > 0 ? 0.4 : 1;
   }
   drawRings(p2, px, py + ME_H / 2, !!myClass && p2.hp > 0, frameDt);
-  drawMini(p2, px, py + (SPRITES[myClass] ? ME_H : myClass ? stickerSize(heroTexture(myClass).image, ME_H)[1] : height));
+  drawMini(p2, px, py + (SPRITES[myClass] ? ME_H : myClass ? stickerSize(heroTexture(myClass).image, ME_H)[1] : height2));
   if (death) mini.style.display = "none";
   glint.visible = shown && !!myClass && (p2.lunge > 0 || p2.ambush);
   if (glint.visible) {
@@ -45281,7 +48515,7 @@ function frameBody(now) {
     else m.scale.set(r.h, r.w, 1);
     if (myClass === "Trickster") cards.push(...cardFan(m, swingPart(p2)));
   });
-  const marks = [];
+  const marks2 = [];
   const here = /* @__PURE__ */ new Set();
   for (const e of world.enemies) {
     if (enemyMeshes.get(e.id)?.art !== enemyArt(e)) {
@@ -45315,7 +48549,7 @@ function frameBody(now) {
     const tinted = ails.includes("Linked") ? 16769946 : ails.includes("Poison") ? 11989154 : ails.includes("Chill") ? 11065599 : ails.includes("Weak") ? 13482976 : ails.includes("Guard") ? 12120298 : ails.includes("Ward") ? 14469375 : ails.includes("Risen") ? 14078207 : 16777215;
     if (e.hp > 0 && e.kind.constructor.name === "Charger" && e.mode.constructor.name === "Charging" && !death?.idle) {
       const k2 = calm ? 1 : 0.8 + 0.3 * Math.sin(now / 40);
-      marks.push({ art: "glint", x: ex + e.facing * w2 * 0.62, y: ey + h * 0.42, w: 0.85 * k2, h: 0.85 * k2, turn: calm ? 0 : now / 200 });
+      marks2.push({ art: "glint", x: ex + e.facing * w2 * 0.62, y: ey + h * 0.42, w: 0.85 * k2, h: 0.85 * k2, turn: calm ? 0 : now / 200 });
     }
     body2.material.color.set(e.flash > 0 ? 16752029 : tinted);
     if (death && !death.idle && e.id === death.killer && Math.floor((now - death.at) / 120) % 2 === 0) body2.material.color.set(16726843);
@@ -45324,20 +48558,20 @@ function frameBody(now) {
       const head = artOf(e).flies ? ey + h / 2 + tall / 2 : ey + tall;
       for (let i = 0; i < 3; i++) {
         const a = (calm ? 0 : now / 130) + i * 2 * Math.PI / 3;
-        marks.push({ art: "Stun", x: ex + Math.cos(a) * 0.5, y: head + 0.05 + Math.sin(a) * 0.13, w: 0.3, h: 0.3 });
+        marks2.push({ art: "Stun", x: ex + Math.cos(a) * 0.5, y: head + 0.05 + Math.sin(a) * 0.13, w: 0.3, h: 0.3 });
       }
     }
     ails.forEach((name3, i) => {
       const doses = name3 === "Poison" && e.ail.stacks > 0, bite = doses && !calm ? Math.max(0, 1 - (now - (bitten.get(e.id) ?? -1e9)) / 250) : 0;
       const k2 = (doses ? 0.85 : 0.36) * (1 + 0.3 * bite);
-      marks.push({ art: doses ? `Poison${Math.min(e.ail.stacks, 5)}` : name3, x: ex + (i - (ails.length - 1) / 2) * 0.42, y: ey + h + 0.62 + (k2 - 0.36) / 2, w: k2, h: k2 });
+      marks2.push({ art: doses ? `Poison${Math.min(e.ail.stacks, 5)}` : name3, x: ex + (i - (ails.length - 1) / 2) * 0.42, y: ey + h + 0.62 + (k2 - 0.36) / 2, w: k2, h: k2 });
     });
-    const kind = e.kind.constructor.name;
-    if (e.hp > 0 && kind === "Mender") menderMarks(e, ex, ey, w2, h, tall, marks, now);
-    if (e.hp > 0 && kind === "Linker") linkerMarks(e, ex, ey, w2, h, tall, marks, now);
-    if (e.hp > 0 && kind === "Totem") totemMarks(e, ex, ey, h, marks);
-    if (e.hp > 0 && kind === "Gravedigger") diggerMarks(e, ex, ey, w2, h, tall, marks, now);
-    if (e.hp > 0 && is_elite(e)) eliteMarks(e, ex, ey, h, wide, tall, barW, marks, now);
+    const kind2 = e.kind.constructor.name;
+    if (e.hp > 0 && kind2 === "Mender") menderMarks(e, ex, ey, w2, h, tall, marks2, now);
+    if (e.hp > 0 && kind2 === "Linker") linkerMarks(e, ex, ey, w2, h, tall, marks2, now);
+    if (e.hp > 0 && kind2 === "Totem") totemMarks(e, ex, ey, h, marks2);
+    if (e.hp > 0 && kind2 === "Gravedigger") diggerMarks(e, ex, ey, w2, h, tall, marks2, now);
+    if (e.hp > 0 && is_elite(e)) eliteMarks(e, ex, ey, h, wide, tall, barW, marks2, now);
     if (!e.awake) body2.material.color.multiplyScalar(0.45);
     body2.material.opacity = gone ? pose.fade : 1;
     if (lying) body2.material.color.set(9407126);
@@ -45347,7 +48581,7 @@ function frameBody(now) {
         const b = (pose.u - SQUASH) / (1 - SQUASH), cy = ey + h / 2, r = 0.3 + 1.1 * b, k2 = 0.55 * (1 - b) + 0.1;
         for (let i = 0; i < 6; i++) {
           const a = i * Math.PI / 3 + e.id;
-          marks.push({ art: "glint", x: ex + Math.cos(a) * r, y: cy + Math.sin(a) * r, w: k2, h: k2, turn: a });
+          marks2.push({ art: "glint", x: ex + Math.cos(a) * r, y: cy + Math.sin(a) * r, w: k2, h: k2, turn: a });
         }
       }
     }
@@ -45397,10 +48631,10 @@ function frameBody(now) {
     }
     flying[art].push(moving ? { x, y: y2, w: long * kw, h: short * kh, turn: Math.atan2(s.vy, s.vx) } : { x, y: y2, w: r.w * kw, h: r.h * kh, flip: art === "sweep" && (Math.abs(x - px) > 0.05 ? x < px : p2.facing < 0) });
   }
-  for (const [key2, h] of halos) {
+  for (const [key3, h] of halos) {
     const age = h.age + (now - h.seen) / 1e3;
     if (age > HALO_LIVE + HALO_FADE) {
-      halos.delete(key2);
+      halos.delete(key3);
       continue;
     }
     const grow = calm ? 1 : 0.4 + 0.6 * Math.min(1, age / HALO_LIVE), fade = 1 - Math.max(0, age - HALO_LIVE) / HALO_FADE, w2 = h.w * grow;
@@ -45420,7 +48654,7 @@ function frameBody(now) {
     const go2 = calm ? 0 : 1 - (1 - u2) ** 2, k2 = f.size * (calm ? 1 : 0.6 + 0.5 * go2);
     flying.puff.push({ x: f.x + f.side * (0.25 + f.reach * go2), y: f.y + k2 * 0.4 + go2 * 0.25, w: k2, h: k2 * 0.8, flip: f.side < 0, alpha: 1 - u2, z: 0.55 - band * 0.02 });
   }
-  for (const m of marks) flying[m.art].push(m);
+  for (const m of marks2) flying[m.art].push(m);
   for (const c of cards) flying[c.art].push(c);
   for (const d2 of world.drops.toArray()) {
     const heart = d2.loot.constructor.name === "Heart", bob = Math.sin(now / 220 + d2.x * 3) * 0.06;
