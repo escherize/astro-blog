@@ -30145,7 +30145,7 @@ var World = class extends CustomType {
   static {
     __name(this, "World");
   }
-  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, danger, drops, rerolls, trail, trails_done, beacon) {
+  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, danger, drops, rerolls, trail, trails_done, beacon2) {
     super();
     this.players = players;
     this.level = level;
@@ -30175,7 +30175,7 @@ var World = class extends CustomType {
     this.rerolls = rerolls;
     this.trail = trail;
     this.trails_done = trails_done;
-    this.beacon = beacon;
+    this.beacon = beacon2;
   }
 };
 var Trail = class extends CustomType {
@@ -35497,7 +35497,7 @@ function check_clear(world2) {
     } else {
       _block$4 = Option$None$const;
     }
-    let beacon = _block$4;
+    let beacon2 = _block$4;
     return new World(
       players$1,
       world2.level,
@@ -35532,7 +35532,7 @@ function check_clear(world2) {
       world2.rerolls,
       world2.trail,
       world2.trails_done,
-      beacon
+      beacon2
     );
   }
 }
@@ -44325,11 +44325,11 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     return true;
   }
   __name(chooseFoothold, "chooseFoothold");
-  function beacon() {
+  function beacon2() {
     if (!open) toggle();
     else chooseFoothold();
   }
-  __name(beacon, "beacon");
+  __name(beacon2, "beacon");
   let teaching = false, graceUntil = 0;
   function teach(line) {
     if (!open) toggle();
@@ -44927,7 +44927,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (byId.has(id2)) focusId = id2;
   }, "point");
   const nodeName = /* @__PURE__ */ __name((id2) => byId.has(id2) ? label_brief(byId.get(id2)) : `node ${id2}`, "nodeName");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon, key: key3, pad, draw, point: point2, nodeName };
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, key: key3, pad, draw, point: point2, nodeName };
 }
 __name(createTreeScreen, "createTreeScreen");
 
@@ -47496,7 +47496,7 @@ var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
 var options = createOptionsScreen({ toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold the button to keep swinging" : "Automatic: swings when something is in reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
-  { name: "Share finished runs", key: "O", value: /* @__PURE__ */ __name(() => onOff(sharing) + (canShare ? "" : " (this copy never sends)"), "value"), flip: /* @__PURE__ */ __name(() => toggleSharing(), "flip") },
+  { name: "Share runs", key: "O", value: /* @__PURE__ */ __name(() => onOff(sharing) + (canShare ? "" : " (this copy never sends)"), "value"), flip: /* @__PURE__ */ __name(() => toggleSharing(), "flip") },
   { name: "Body box", key: "B", value: /* @__PURE__ */ __name(() => onOff(showBox), "value"), flip: /* @__PURE__ */ __name(() => {
     showBox = !showBox;
   }, "flip") }
@@ -47883,12 +47883,12 @@ function track(before, after) {
     if (ev instanceof Died) endRun("died", before);
     if (ev instanceof RunComplete) endRun("won", after);
   }
+  if (run && after.depth > 0 && after.cleared && !before.cleared) checkpoint(after);
 }
 __name(track, "track");
-function endRun(end, w2) {
-  if (!run) return;
+function runRecord(end, w2) {
   const p2 = w2.players.head, count2 = /* @__PURE__ */ __name((xs2) => xs2.reduce((m, x) => ({ ...m, [x]: (m[x] ?? 0) + 1 }), {}), "count");
-  saveRun({
+  return {
     ...run,
     end,
     room: w2.depth,
@@ -47904,14 +47904,25 @@ function endRun(end, w2) {
     pad: usingPad,
     attack: ATTACK_MODES[attackMode].id,
     to: replay.steps
-  });
+  };
+}
+__name(runRecord, "runRecord");
+function endRun(end, w2) {
+  if (!run) return;
+  saveRun(runRecord(end, w2));
   run = null;
   saveReplay();
 }
 __name(endRun, "endRun");
 addEventListener("pagehide", () => {
-  if (!watch) endRun("left", world);
+  if (!watch) {
+    endRun("left", world);
+    beaconLast();
+  }
   saveReplay();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden" && !watch && run) beaconOngoing();
 });
 function saveRunLog() {
   if (watch) return;
@@ -47933,7 +47944,7 @@ try {
   sharing = localStorage.getItem("trip.share") !== "off";
 } catch {
 }
-var shareNote = /* @__PURE__ */ __name(() => !canShare ? "" : sharing ? "Finished runs are shared to help balance the game \xB7 O to stop" : "Run sharing is off \xB7 O to turn it on", "shareNote");
+var shareNote = /* @__PURE__ */ __name(() => !canShare ? "" : sharing ? "Runs are shared to help balance the game \xB7 O to stop" : "Run sharing is off \xB7 O to turn it on", "shareNote");
 function installId() {
   try {
     let id2 = localStorage.getItem("trip.install");
@@ -47957,13 +47968,54 @@ var setUploads = /* @__PURE__ */ __name((q2) => {
   } catch {
   }
 }, "setUploads");
-function shareRun(r) {
+var sameRun = /* @__PURE__ */ __name((a, b) => a.replay === b.replay && a.from === b.from, "sameRun");
+function uploadOf(r) {
   const install = installId();
-  if (!canShare || !sharing || !install) return;
-  setUploads([...uploads(), { v: 1, install, build: BUILD, run: r, replay: { ...replay, log: replay.log.slice() } }].slice(-10));
+  if (!canShare || !sharing || watch || !install) return null;
+  return { v: 1, install, build: BUILD, run: r, replay: { ...replay, log: replay.log.slice() } };
+}
+__name(uploadOf, "uploadOf");
+function shareRun(r) {
+  const up2 = uploadOf(r);
+  if (!up2) return;
+  setUploads([...uploads().filter((u2) => !sameRun(u2.run, r)), up2].slice(-10));
   if (r.end !== "left") sendUploads();
 }
 __name(shareRun, "shareRun");
+var lastCheckpoint = -Infinity;
+window.game.checkpointMs = 6e4;
+var checkpointDue = /* @__PURE__ */ __name(() => {
+  if (performance.now() - lastCheckpoint < window.game.checkpointMs) return false;
+  lastCheckpoint = performance.now();
+  return true;
+}, "checkpointDue");
+function checkpoint(w2) {
+  if (checkpointDue()) shareRun(runRecord("ongoing", w2));
+}
+__name(checkpoint, "checkpoint");
+var BEACON_BYTES = 6e4;
+function beacon(up2) {
+  const body2 = JSON.stringify(up2);
+  if (body2.length > BEACON_BYTES || !navigator.sendBeacon) return false;
+  try {
+    return navigator.sendBeacon(UPLOAD_URL, new Blob([body2], { type: "application/json" }));
+  } catch {
+    return false;
+  }
+}
+__name(beacon, "beacon");
+function beaconLast() {
+  const q2 = uploads(), up2 = q2.at(-1);
+  if (!up2 || up2.run.end !== "left") return;
+  if (beacon(up2)) setUploads(q2.slice(0, -1));
+}
+__name(beaconLast, "beaconLast");
+function beaconOngoing() {
+  const up2 = uploadOf(runRecord("ongoing", world));
+  if (!up2 || !checkpointDue()) return;
+  beacon(up2);
+}
+__name(beaconOngoing, "beaconOngoing");
 async function sendUploads() {
   if (uploading || !canShare || !sharing || watch) return;
   uploading = true;
@@ -47971,8 +48023,8 @@ async function sendUploads() {
     for (let q2 = uploads(); q2.length; q2 = uploads()) {
       const res = await fetch(UPLOAD_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(q2[0]) });
       if (res.status === 429 || res.status >= 500) break;
-      const { replay: id2, from } = q2[0].run;
-      setUploads(uploads().filter((u2) => u2.run.replay !== id2 || u2.run.from !== from));
+      const sent = q2[0].run;
+      setUploads(uploads().filter((u2) => !sameRun(u2.run, sent) || u2.run.end !== sent.end || u2.run.to !== sent.to));
     }
   } catch {
   }
