@@ -26357,6 +26357,14 @@ function wall_puddle(s, wall, level) {
   );
 }
 __name(wall_puddle, "wall_puddle");
+function leaves(effect) {
+  if (effect instanceof Orb) {
+    return " (chills what it hits for 1s)";
+  } else {
+    return "";
+  }
+}
+__name(leaves, "leaves");
 function name(effect) {
   if (effect instanceof JumpSlash) {
     return "slash";
@@ -26421,7 +26429,7 @@ function describe(s) {
     let p2 = $.period;
     return "autocast " + name(s.effect) + " (" + float_to_string(p2) + "s)";
   } else {
-    return when(s.trigger) + " -> " + name(s.effect);
+    return when(s.trigger) + " -> " + name(s.effect) + leaves(s.effect);
   }
 }
 __name(describe, "describe");
@@ -27879,10 +27887,10 @@ function signature_node(t2, keystone) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $,
-          start: 14439,
-          end: 14495,
-          pattern_start: 14450,
-          pattern_end: 14465
+          start: 14454,
+          end: 14510,
+          pattern_start: 14465,
+          pattern_end: 14480
         }
       );
     } else {
@@ -27898,10 +27906,10 @@ function signature_node(t2, keystone) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 14439,
-        end: 14495,
-        pattern_start: 14450,
-        pattern_end: 14465
+        start: 14454,
+        end: 14510,
+        pattern_start: 14465,
+        pattern_end: 14480
       }
     );
   }
@@ -28249,10 +28257,10 @@ function nth(items, i) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 17911,
-        end: 17963,
-        pattern_start: 17922,
-        pattern_end: 17927
+        start: 17926,
+        end: 17978,
+        pattern_start: 17937,
+        pattern_end: 17942
       }
     );
   }
@@ -28593,10 +28601,10 @@ function find2(acc2, id2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 25685,
-        end: 25746,
-        pattern_start: 25696,
-        pattern_end: 25701
+        start: 25700,
+        end: 25761,
+        pattern_start: 25711,
+        pattern_end: 25716
       }
     );
   }
@@ -28810,10 +28818,10 @@ function build_rolled(roll3) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 29540,
-          end: 29586,
-          pattern_start: 29551,
-          pattern_end: 29559
+          start: 29555,
+          end: 29601,
+          pattern_start: 29566,
+          pattern_end: 29574
         }
       );
     }
@@ -28843,10 +28851,10 @@ function build_rolled(roll3) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 29591,
-          end: 29765,
-          pattern_start: 29602,
-          pattern_end: 29609
+          start: 29606,
+          end: 29780,
+          pattern_start: 29617,
+          pattern_end: 29624
         }
       );
     } else {
@@ -28920,10 +28928,10 @@ function build_rolled(roll3) {
               "Pattern match failed, no pattern matched the value.",
               {
                 value: chain2,
-                start: 31380,
-                end: 31409,
-                pattern_start: 31391,
-                pattern_end: 31401
+                start: 31395,
+                end: 31424,
+                pattern_start: 31406,
+                pattern_end: 31416
               }
             );
           } else {
@@ -28945,10 +28953,10 @@ function build_rolled(roll3) {
           "Pattern match failed, no pattern matched the value.",
           {
             value: chain,
-            start: 31485,
-            end: 31514,
-            pattern_start: 31496,
-            pattern_end: 31506
+            start: 31500,
+            end: 31529,
+            pattern_start: 31511,
+            pattern_end: 31521
           }
         );
       } else {
@@ -29081,10 +29089,10 @@ function build_rolled(roll3) {
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 33729,
-            end: 33949,
-            pattern_start: 33740,
-            pattern_end: 33760
+            start: 33744,
+            end: 33964,
+            pattern_start: 33755,
+            pattern_end: 33775
           }
         );
       }
@@ -30489,15 +30497,15 @@ function player(world2) {
       "let_assert",
       FILEPATH3,
       "game",
-      915,
+      916,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 27741,
-        end: 27775,
-        pattern_start: 27752,
-        pattern_end: 27759
+        start: 27800,
+        end: 27834,
+        pattern_start: 27811,
+        pattern_end: 27818
       }
     );
   } else {
@@ -33914,15 +33922,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      5104,
+      5105,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 165051,
-        end: 165101,
-        pattern_start: 165062,
-        pattern_end: 165069
+        start: 165110,
+        end: 165160,
+        pattern_start: 165121,
+        pattern_end: 165128
       }
     );
   } else {
@@ -37204,15 +37212,15 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        1803,
+        1804,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 55278,
-          end: 55334,
-          pattern_start: 55289,
-          pattern_end: 55294
+          start: 55337,
+          end: 55393,
+          pattern_start: 55348,
+          pattern_end: 55353
         }
       );
     }
@@ -43677,15 +43685,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        4919,
+        4920,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 159052,
-          end: 159103,
-          pattern_start: 159063,
-          pattern_end: 159071
+          start: 159111,
+          end: 159162,
+          pattern_start: 159122,
+          pattern_end: 159130
         }
       );
     }
@@ -43697,15 +43705,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        4921,
+        4922,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 159186,
-          end: 159247,
-          pattern_start: 159197,
-          pattern_end: 159214
+          start: 159245,
+          end: 159306,
+          pattern_start: 159256,
+          pattern_end: 159273
         }
       );
     } else {
@@ -43715,15 +43723,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          4921,
+          4922,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 159186,
-            end: 159247,
-            pattern_start: 159197,
-            pattern_end: 159214
+            start: 159245,
+            end: 159306,
+            pattern_start: 159256,
+            pattern_end: 159273
           }
         );
       } else {
@@ -47448,7 +47456,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "0b8a584c017f" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "ac754e104260" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -47917,7 +47925,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "0b8a584c017f" : "dev";
+var BUILD = true ? "ac754e104260" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -48309,7 +48317,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "0b8a584c017f" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "ac754e104260" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
