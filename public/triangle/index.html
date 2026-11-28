@@ -215,7 +215,11 @@
       addEventListener('error', (e) => {
         // resource errors have no message; only a script failing matters (a blocked font does not)
         if (!e.message && !(e.target && e.target.tagName === 'SCRIPT')) return;
-        fatal(e.message || 'A script was blocked or failed to load. An ad blocker or a strict privacy setting can cause this.');
+        // "Script error." with no file is another origin's script (a browser's built-in ad
+        // blocker on iPad Brave, an extension): the game's own errors always carry a file
+        if (/^script error\.?$/i.test(e.message || '') && !e.filename) { console.warn('ignored a script error from another origin'); return; }
+        const at = e.filename ? ` (${e.filename.split('/').pop()}:${e.lineno})` : '';
+        fatal(e.message ? e.message + at : 'A script was blocked or failed to load. An ad blocker or a strict privacy setting can cause this.');
       }, true);
       addEventListener('unhandledrejection', (e) => fatal(String((e.reason && e.reason.message) || e.reason)));
     </script>
