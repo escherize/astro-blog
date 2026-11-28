@@ -26,6 +26,10 @@
       #xp-text { position: absolute; inset: 0; color: var(--strong); font: 800 12px/20px "Baloo 2", system-ui; text-align: center; }
       #xp.up #xp-fill { animation: lvlup 0.6s ease-out; }
       @keyframes lvlup { from { background: var(--gold); } to { background: var(--sky); } }
+      /* a point to spend (TRIP-29): the fill pulses gold until it is spent */
+      #xp.owed #xp-fill { animation: owed 1.1s ease-in-out infinite; }
+      #xp.owed.up #xp-fill { animation: lvlup 0.6s ease-out; }
+      @keyframes owed { 50% { background: var(--gold); } }
 
       /* status card: who you are, where you are, HP */
       #status { position: fixed; top: 34px; left: 12px; width: 300px; padding: 10px 12px 12px; }
@@ -93,12 +97,23 @@
       .guard { color: #b0bec5; font-size: 18px; -webkit-text-stroke: 5px var(--ink); }
       .open { color: #ff7043; font-size: 31px; }
       .hurt { color: #ff6b6b; font-size: 22px; }
+      .hurt.fatal { font-size: 38px; -webkit-text-stroke-width: 6px; } /* the blow that ended the run (TRIP-92) */
       .heal { color: #7ee08a; }
       .poison { color: #9be564; font-size: 18px; -webkit-text-stroke: 5px var(--ink); }
       /* Catalyst (TRIP-87): poison burst at once, a crit in poison green */
       .catalyst { color: #9be564; }
       .catalyst .burst { background: radial-gradient(circle, #f1ffe0 0 30%, #7ed957 70%); }
       .lvl { color: #8fd7f2; font-size: 24px; }
+      /* the LEVEL banner (TRIP-29): big and gold, it pops, holds a moment, then rises away */
+      .levelup { color: #ffd54f; font-size: 48px; -webkit-text-stroke: 9px var(--ink); text-shadow: 0 5px 0 var(--ink); animation: levelup 1.3s ease-out forwards; }
+      @keyframes levelup {
+        0% { transform: translate(-50%, -100%) scale(0.4); opacity: 0; }
+        12% { transform: translate(-50%, -100%) scale(1.15); opacity: 1; }
+        22% { transform: translate(-50%, -100%) scale(1); }
+        70% { transform: translate(-50%, -130%); opacity: 1; }
+        100% { transform: translate(-50%, -230%); opacity: 0; }
+      }
+      @keyframes levelfade { 0%, 70% { opacity: 1; } to { opacity: 0; } }
       #dashhint { display: none; animation: none; z-index: 5; }
       @keyframes rise { to { transform: translate(-50%, -260%); opacity: 0; } }
 
@@ -147,9 +162,24 @@
                   background: radial-gradient(ellipse at center, transparent 55%, rgba(229,57,53,0.7) 100%); }
       #vignette.hit { animation: hit 0.35s ease-out; }
       @keyframes hit { from { opacity: 1; } to { opacity: 0; } }
+      /* the replay viewer (TRIP-95): a bar at the bottom, above the tree screen, and a list to pick a run */
+      #watch, #watchpick { display: none; position: fixed; left: 50%; transform: translateX(-50%); z-index: 60; }
+      #watch { bottom: 12px; width: min(52rem, calc(100vw - 32px)); padding: 8px 12px; box-sizing: border-box; }
+      #watch .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      #watch b { font: var(--title); color: var(--strong); margin-right: auto; }
+      #watch button, #watchpick button { font: 800 0.8rem/1 Nunito; color: var(--strong); background: var(--page); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+      #watch button.on { background: var(--gold); }
+      #watch .where { margin: 6px 0 0; color: var(--strong); }
+      #watch .warn { margin: 4px 0 0; color: var(--red); }
+      #watch .notes { margin: 4px 0 0; color: var(--section); font-size: 0.8rem; }
+      #watchpick { top: 15%; width: min(30rem, calc(100vw - 32px)); max-height: 70vh; overflow: auto; padding: 12px 14px; box-sizing: border-box; }
+      #watchpick h2 { margin: 0 0 8px; font: 800 1.2rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
+      #watchpick button { display: block; width: 100%; margin: 6px 0 0; text-align: left; border-radius: 10px; font: var(--text); }
       @media (prefers-reduced-motion: reduce) {
         .float { animation-duration: 0.01s; }
         #hp.low, #xp.up #xp-fill, #vignette.hit { animation: none; }
+        .float.levelup { animation: levelfade 1.3s linear forwards; } /* it holds still, then fades */
+        #xp.owed #xp-fill, #xp.owed.up #xp-fill { animation: none; background: var(--gold); }
       }
     </style>
     <script type="importmap">
@@ -171,6 +201,8 @@
     <div id="dashhint" class="float lvl"></div>
     <div id="mini"></div>
     <div id="fatal" class="sticker" role="alert"></div>
+    <div id="watch" class="sticker"></div>
+    <div id="watchpick" class="sticker"></div>
     <script>
       // If the game cannot start, or crashes, say why instead of leaving an empty page.
       function fatal(why) {
