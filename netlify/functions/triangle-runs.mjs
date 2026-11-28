@@ -25,7 +25,7 @@ export function invalid(body) {
   if (typeof build !== 'string' || !/^[\w.-]{1,40}$/.test(build)) return 'build';
   if (!isObj(run) || !isObj(replay)) return 'run and replay must be objects';
   if (typeof replay.id !== 'string' || !/^[a-z0-9]{1,16}$/.test(replay.id) || run.replay !== replay.id) return 'replay id';
-  if (replay.v !== 1 || !Number.isFinite(replay.seed) || !Array.isArray(replay.unlocked) || !isInt(replay.class) || !isInt(replay.steps)) return 'replay header';
+  if (![1, 2].includes(replay.v) || !Number.isFinite(replay.seed) || !Array.isArray(replay.unlocked) || !isInt(replay.class) || !isInt(replay.steps)) return 'replay header';
   if (!Array.isArray(replay.log) || !replay.log.every((e) => Array.isArray(e) && typeof e[0] === 'string' && isInt(e[1]))) return 'replay log';
   if (!isInt(run.from) || !isInt(run.to) || run.from > run.to || run.to > replay.steps) return 'run steps';
   if (!ENDS.includes(run.end) || typeof run.class !== 'string' || !Array.isArray(run.rooms)) return 'run fields';
