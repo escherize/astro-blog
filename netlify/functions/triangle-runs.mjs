@@ -1,17 +1,21 @@
 // Run logs from the Triangle game (public/triangle/), so its developer can play real runs back.
-//   POST /api/triangle-runs  {v: 1, install, build, run, replay}  one finished run and its replay
+//   POST /api/triangle-runs  {v: 1, install, build, run, replay}  one run and its replay
 // (the developer reads them back with triangle-runs-admin.mjs)
-// Uploads go to the Netlify Blobs store "triangle-runs" under <build>/<day>/<install>/<replay>-<from>;
-// "triangle-runs-counts" holds how many each install sent each day.
+// Uploads go to the Netlify Blobs store "triangle-runs" under <build>/<day>/<install>/<replay>-<from>,
+// <day> being the day the run began (run.at). A run in progress is sent as it goes (run.end
+// 'ongoing', a checkpoint) and again when it ends, all under its one key: a checkpoint replaces an
+// older checkpoint, a finished run (died, won, left) replaces a checkpoint, and nothing replaces a
+// finished run. "triangle-runs-counts" holds how many runs each install began storing each day.
 // Nothing about the sender is stored: no IP, no headers. `install` is a random id the game made.
 // Abuse stays cheap: Netlify drops more than 10 posts a minute from one IP (that check is Netlify's,
-// and we never see the IP), a body is at most 1 MB, an install gets 40 runs a day, and a
-// retry of a run already stored writes nothing.
+// and we never see the IP), a body is at most 1 MB, an install gets 40 runs a day (a run's
+// checkpoints and end count once), and a retry of a run already finished writes nothing.
 import { getStore } from '@netlify/blobs';
 
 const MAX_BYTES = 1_000_000;
 const PER_INSTALL_PER_DAY = 40;
-const ENDS = ['died', 'won', 'left'];
+const ENDS = ['died', 'won', 'left', 'ongoing'];
+const DAY_MS = 86_400_000;
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const isInt = (n) => Number.isInteger(n) && n >= 0;
@@ -32,6 +36,13 @@ export function invalid(body) {
   return null;
 }
 
+// the UTC day a run began (run.at), if that is a sane time in the last 30 days; else today
+export function runDay(at, now) {
+  const t = typeof at === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(at) ? Date.parse(at) : NaN;
+  const ok = Number.isFinite(t) && t <= now.getTime() + DAY_MS && t >= now.getTime() - 30 * DAY_MS;
+  return (ok ? new Date(t) : now).toISOString().slice(0, 10);
+}
+
 export async function handle(req, { store, counts, now = new Date() }) {
   if (req.method === 'POST') {
     if (Number(req.headers.get('content-length') ?? 0) > MAX_BYTES) return json(413, { error: 'too big' });
@@ -42,14 +53,22 @@ export async function handle(req, { store, counts, now = new Date() }) {
     const why = invalid(body);
     if (why) return json(400, { error: why });
     const { install, build, run, replay } = body;
-    const day = now.toISOString().slice(0, 10), dir = `${build}/${day}/${install}/`;
-    // (a count per install and day, not a list: it is not atomic, but only has to be about right)
-    const countKey = `${day}/${install}`, count = (await counts.get(countKey, { type: 'json' })) ?? 0;
-    if (count >= PER_INSTALL_PER_DAY) return json(429, { error: 'enough runs from this install today' });
+    const key = `${build}/${runDay(run.at, now)}/${install}/${replay.id}-${run.from}`;
+    const prior = await store.getWithMetadata(key, { type: 'json' });
+    if (prior) {
+      // a finished run stays; a checkpoint gives way to its end, or to a later checkpoint
+      const was = prior.data?.run;
+      if (was?.end !== 'ongoing' || (run.end === 'ongoing' && run.to <= was.to)) return json(200, { ok: true });
+    }
+    // (a count per install and server day, not a list: it is not atomic, but only has to be about right)
+    const countKey = `${now.toISOString().slice(0, 10)}/${install}`;
+    const count = prior ? 0 : (await counts.get(countKey, { type: 'json' })) ?? 0;
+    if (!prior && count >= PER_INSTALL_PER_DAY) return json(429, { error: 'enough runs from this install today' });
     // only the steps this run needs: a replay plays from step 0 up to run.to
     const kept = { ...replay, log: replay.log.filter((e) => e[1] < run.to) };
-    const res = await store.setJSON(`${dir}${replay.id}-${run.from}`, { install, build, received: now.toISOString(), run, replay: kept }, { onlyIfNew: true });
-    if (res.modified) await counts.setJSON(countKey, count + 1);
+    // (written only if the key is as read: two uploads of one run at once do not undo each other)
+    const res = await store.setJSON(key, { install, build, received: now.toISOString(), run, replay: kept }, prior ? { onlyIfMatch: prior.etag } : { onlyIfNew: true });
+    if (res.modified && !prior) await counts.setJSON(countKey, count + 1);
     return json(res.modified ? 201 : 200, { ok: true });
   }
   return json(405, { error: 'POST a run' });
