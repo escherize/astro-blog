@@ -12513,13 +12513,6 @@ function reverse4(string) {
   return identity(_pipe$2);
 }
 __name(reverse4, "reverse");
-function replace(string, pattern, substitute) {
-  let _pipe = string;
-  let _pipe$1 = identity(_pipe);
-  let _pipe$2 = string_replace(_pipe$1, pattern, substitute);
-  return identity(_pipe$2);
-}
-__name(replace, "replace");
 function concat_loop(loop$strings, loop$accumulator) {
   while (true) {
     let strings = loop$strings;
@@ -12570,10 +12563,6 @@ function to_string(term) {
   return term.toString();
 }
 __name(to_string, "to_string");
-function string_replace(string, target, substitute) {
-  return string.replaceAll(target, substitute);
-}
-__name(string_replace, "string_replace");
 function graphemes(string) {
   const iterator = graphemes_iterator(string);
   if (iterator) {
@@ -26449,21 +26438,21 @@ function name(effect) {
 __name(name, "name");
 function when(t2) {
   if (t2 instanceof OnJump) {
-    return "on jump (" + float_to_string(jump_recharge) + "s recharge)";
+    return "Jump (" + float_to_string(jump_recharge) + "s recharge)";
   } else if (t2 instanceof OnDash) {
-    return "on dash";
+    return "Dash";
   } else if (t2 instanceof OnDashThrough) {
-    return "on a dash through an enemy or a shot";
+    return "Dash through an enemy or shot";
   } else if (t2 instanceof OnHardLanding) {
-    return "on a hard landing (a long fall)";
+    return "Hard landing";
   } else if (t2 instanceof Every) {
     let p2 = t2.period;
     return "autocast, " + float_to_string(p2) + "s";
   } else if (t2 instanceof OnHit) {
     let p2 = t2.period;
-    return "on swing hit (" + float_to_string(p2) + "s recharge)";
+    return "Swing hit (" + float_to_string(p2) + "s recharge)";
   } else {
-    return "always";
+    return "Always on";
   }
 }
 __name(when, "when");
@@ -26515,7 +26504,7 @@ function level_note(effect) {
   } else if (effect instanceof Heal) {
     return "+1% health per heal";
   } else {
-    return "2 a second bolt, 3 a wider blast, 4 a third bolt, 5 a shorter wait";
+    return "Level 2: second bolt \xB7 3: wider blast \xB7 4: third bolt \xB7 5: shorter wait";
   }
 }
 __name(level_note, "level_note");
@@ -26736,11 +26725,11 @@ function name2(axis) {
 __name(name2, "name");
 function explain(axis) {
   if (axis instanceof Fighter) {
-    return "+12 max health, +2 damage and +1% to the low end of every hit";
+    return "+12 max HP \xB7 +2 damage \xB7 +1% to each hit's low end";
   } else if (axis instanceof Rogue) {
-    return "+3 damage, faster attacks, +1% to the high end of every hit and +3 max health; every second point adds +1% to the low end";
+    return "+3 max HP \xB7 +3 damage \xB7 faster attacks \xB7 +1% high end; every 2 points: +1% low end";
   } else {
-    return "+8% reach, +1 damage, +2% to the high end of every hit and +3 max health; every second point lets a swing hit 1 more enemy";
+    return "+3 max HP \xB7 +1 damage \xB7 +8% reach \xB7 +2% high end; every 2 points: +1 target";
   }
 }
 __name(explain, "explain");
@@ -26805,7 +26794,7 @@ var Weapon = class extends CustomType {
 };
 var sword = /* @__PURE__ */ new Weapon(
   "sword",
-  "even all round",
+  "balanced",
   0.07,
   0.1,
   0.34,
@@ -26819,7 +26808,7 @@ function of(class$) {
   if (class$ === "Warrior") {
     return new Weapon(
       "greatsword",
-      "slow, wide, hits hard",
+      "slow, wide, heavy",
       0.16,
       0.12,
       0.58,
@@ -26832,7 +26821,7 @@ function of(class$) {
   } else if (class$ === "Berserker") {
     return new Weapon(
       "twin axes",
-      "fast and close",
+      "fast, short reach",
       0.05,
       0.08,
       0.22,
@@ -26845,7 +26834,7 @@ function of(class$) {
   } else if (class$ === "Cavalier") {
     return new Weapon(
       "lance",
-      "a long, thin poke",
+      "long, narrow thrust",
       0.1,
       0.08,
       0.42,
@@ -26858,7 +26847,7 @@ function of(class$) {
   } else if (class$ === "Trickster") {
     return new Weapon(
       "razor cards",
-      "very fast, a little longer than a dagger",
+      "dagger-fast, with more reach",
       0.03,
       0.06,
       0.18,
@@ -26871,7 +26860,7 @@ function of(class$) {
   } else if (class$ === "Thief") {
     return new Weapon(
       "dagger",
-      "very fast, very short",
+      "very fast, very short reach",
       0.03,
       0.06,
       0.18,
@@ -26884,7 +26873,7 @@ function of(class$) {
   } else if (class$ === "Bandit") {
     return new Weapon(
       "twin sabres",
-      "quick slashes",
+      "quick, short slashes",
       0.05,
       0.1,
       0.26,
@@ -26897,7 +26886,7 @@ function of(class$) {
   } else if (class$ === "Duelist") {
     return new Weapon(
       "katars",
-      "two quick stabs; crits twice as often",
+      "two quick stabs; 2\xD7 crit chance",
       0.04,
       0.12,
       0.26,
@@ -26910,7 +26899,7 @@ function of(class$) {
   } else if (class$ === "Cleric") {
     return new Weapon(
       "mace",
-      "heavy; weakens what it hits",
+      "heavy; weakens on hit",
       0.1,
       0.1,
       0.44,
@@ -26923,7 +26912,7 @@ function of(class$) {
   } else if (class$ === "Bard") {
     return new Weapon(
       "lute",
-      "a wide bash",
+      "wide bash",
       0.08,
       0.1,
       0.36,
@@ -26936,7 +26925,7 @@ function of(class$) {
   } else if (class$ === "Hunter") {
     return new Weapon(
       "bow",
-      "arrows, aimed by hand",
+      "arrows with manual aim",
       0,
       0,
       0.34,
@@ -26949,7 +26938,7 @@ function of(class$) {
   } else if (class$ === "Witch") {
     return new Weapon(
       "hex wand",
-      "a weak bolt that poisons",
+      "weak bolt; poisons on hit",
       0,
       0,
       0.42,
@@ -26962,7 +26951,7 @@ function of(class$) {
   } else if (class$ === "Wizard") {
     return new Weapon(
       "wand",
-      "a weak bolt, straight ahead",
+      "weak shot, straight ahead",
       0,
       0,
       0.42,
@@ -26975,7 +26964,7 @@ function of(class$) {
   } else if (class$ === "Sorcerer") {
     return new Weapon(
       "wand",
-      "a weak bolt, straight ahead",
+      "weak shot, straight ahead",
       0,
       0,
       0.42,
@@ -27967,11 +27956,11 @@ function grant_name(g) {
   } else if (g instanceof GrantMove) {
     let $ = g[0];
     if ($ instanceof DoubleJump) {
-      return "Move: double jump (+1 air jump)";
+      return "Air jump: +1";
     } else if ($ instanceof Dash2) {
-      return "Move: dash (+1 dash charge)";
+      return "Dash: +1 charge";
     } else {
-      return "Move: wall-jump";
+      return "Wall-jump";
     }
   } else {
     let $ = g[0];
@@ -27980,107 +27969,107 @@ function grant_name(g) {
     } else if ($ instanceof KillRefreshesDash) {
       return "Kills refresh your dash";
     } else if ($ instanceof Whirl) {
-      return "Your attack also hits behind you";
+      return "Attacks hit behind you too";
     } else if ($ instanceof ThirdSwingBig) {
-      return "Every third swing is twice as big";
+      return "Every third swing has 2\xD7 reach";
     } else if ($ instanceof Crash) {
-      return "Crash: a hard landing readies a block (one at a time), but while one is ready you deal 20% less";
+      return "Crash: hard landings ready one block, but while it is ready you deal 20% less; after it breaks, none can ready for 8s";
     } else if ($ instanceof Bow) {
-      return "Bow: attack fires arrows; they crit past 6 tiles";
+      return "Bow: attacks fire arrows that crit past 6 tiles; no melee swing";
     } else if ($ instanceof Orbit) {
-      return "Orbit: each orb stops one enemy shot, then is gone until you clear the room";
+      return "Orbit: each orb stops one enemy shot, then stays gone until you clear the room";
     } else if ($ instanceof AllRounder) {
-      return "All-rounder: raising your lowest stat raises it twice";
+      return "All-rounder: your lowest stat gains 2 points at a time; ties count";
     } else if ($ instanceof Aegis) {
-      return "Aegis: hits deal half damage and can't knock you back, but you deal 25% less";
+      return "Aegis: hits deal half damage and can't knock you back or stop your swing, but you deal 25% less";
     } else if ($ instanceof Plunge) {
-      return "Plunge: the first down attack of a jump dives, always crits and bounces off what it hits, but ground swings deal 20% less";
+      return "Plunge: your first down attack each jump dives, crits, roots for 1.5s, and bounces, but ground swings deal 20% less";
     } else if ($ instanceof Steal) {
-      return "Steal: dash through an enemy to take a quarter of its XP (once each)";
+      return "Steal: dash through an enemy to take 1/4 of its XP, once each; its kill still pays in full";
     } else if ($ instanceof LandingCancel) {
-      return "Landing cancel: landing ends a swing's recovery, so you can swing again at once";
+      return "Landing cancel: land during a swing's recovery to swing again at once";
     } else if ($ instanceof Vengeance) {
-      return "Vengeance: being hit makes your next swing hit three times as hard";
+      return "Vengeance: take a hit; your next swing that lands deals 3\xD7 damage";
     } else if ($ instanceof Lance) {
-      return "Lance: your dash is a charge that hits everything in its path";
+      return "Lance: dashing charges through every enemy in your path for one swing";
     } else if ($ instanceof Bloodlust) {
-      return "Bloodlust: kills heal you, and nothing else does";
+      return "Bloodlust: kills heal 6% max HP; nothing else heals";
     } else if ($ instanceof Quickdraw) {
-      return "Quickdraw: your first swing after a dash has no wind-up and crits, but any other swing winds up 25% longer";
+      return "Quickdraw: your first swing after a dash is instant and crits, but other swings wind up 25% longer";
     } else if ($ instanceof Ricochet) {
-      return "Ricochet: touching a wall brings back your air jump and dash; after a wall-jump your hits deal triple damage until you land";
+      return "Ricochet: wall touches refresh your air jump and dash; after a wall-jump, hits deal 3\xD7 damage until you land";
     } else if ($ instanceof Arcanist) {
-      return "Arcanist: your skills deal 50% more, but your wand deals half";
+      return "Arcanist: skills deal +50% damage, but your wand deals half";
     } else if ($ instanceof Broomstick) {
-      return "Broomstick: each hit you land in the air adds 15% damage, up to 75%, until you touch the ground";
+      return "Broomstick: each air hit adds +15% damage until you land, up to +75%";
     } else if ($ instanceof Smite) {
-      return "Smite: a heal you have no room for bursts out as a shockwave, but your heals restore 25% less";
+      return "Smite: healing at full HP casts a shockwave, but heals restore 25% less";
     } else if ($ instanceof Punish) {
-      return "Punish: hitting an enemy while it winds up always crits";
+      return "Punish: hit an enemy during its wind-up to always crit";
     } else if ($ instanceof Transmute) {
-      return "Transmute: you may buy one other class's keystone, and its rule, for " + to_string(
+      return "Transmute: buy one other playable class's keystone and rule for " + to_string(
         transmute_cost
-      ) + " points, once your path reaches it";
+      ) + " points once you own a node on its ring";
     } else if ($ instanceof Heavy) {
-      return "Heavy: hold down in the air to fall fast and land hard, and 50% bigger shockwaves, but no air jumps";
+      return "Heavy: past a jump's top, press down to fast-fall; hard landings make 50% bigger shockwaves, but you lose air jumps";
     } else if ($ instanceof LastStand) {
-      return "Last stand: below a third of your health you deal double, but healing stops at half";
+      return "Last stand: below 1/3 HP, deal 2\xD7 damage, but healing stops at 1/2 HP";
     } else if ($ instanceof Juggernaut) {
-      return "Juggernaut: you shove three times as far and a shove into a wall hurts, but swings are 25% slower";
+      return "Juggernaut: shove 3\xD7 farther and wall hits within 2.5 tiles hurt, but swings are 25% slower";
     } else if ($ instanceof BloodPrice) {
-      return "Blood price: skills deal 60% more, but each cast costs 3 health";
+      return "Blood price: skills deal +60% damage, but each cast costs 3 HP and never your last";
     } else if ($ instanceof Retribution) {
-      return "Retribution: what touches you takes three swings of damage, but you can never block";
+      return "Retribution: contact deals 3 swings of damage, but you can never block";
     } else if ($ instanceof Momentum) {
-      return "Momentum: +50% damage at a full run or in a dash, but -30% standing still";
+      return "Momentum: +50% damage at full speed or in a dash, but \u221230% while still";
     } else if ($ instanceof Opener) {
-      return "Opener: your first hit on an unhurt enemy does triple, but every other hit does 20% less";
+      return "Opener: first hit on an unhurt enemy deals 3\xD7 damage, but all other hits deal 20% less";
     } else if ($ instanceof Aerialist) {
-      return "Aerialist: +1 air jump and +40% damage in the air, but -30% on the ground";
+      return "Aerialist: +1 air jump and +40% air damage, but \u221230% ground damage";
     } else if ($ instanceof Gambler) {
-      return "Gambler: crits do four times damage, but other hits do half";
+      return "Gambler: crits deal 4\xD7 damage, but other hits deal half";
     } else if ($ instanceof GlassCannon) {
-      return "Glass cannon: +60% damage, but half your max health";
+      return "Glass cannon: +60% damage, but half max HP";
     } else if ($ instanceof Channeler) {
-      return "Channeler: timed skills fire twice as often, but your attack button does nothing";
+      return "Channeler: timed skills fire twice as often, but you cannot attack";
     } else if ($ instanceof Focus) {
-      return "Focus: your skills count as two levels higher, but you hold only two";
+      return "Focus: skills act 2 levels higher, but you can hold only 2";
     } else if ($ instanceof Echo) {
-      return "Echo: every cast repeats at half damage, but waits are 30% longer";
+      return "Echo: casts repeat 0.4s later for half damage, but waits are 30% longer";
     } else if ($ instanceof Conduit) {
-      return "Conduit: every third swing that lands casts your timed skills, but they never fire on their own";
+      return "Conduit: every third swing hit casts your timed skills, but they never fire alone";
     } else if ($ instanceof Grounded) {
       return "Grounded: skill timers run twice as fast on the ground, but stop in the air";
     } else if ($ instanceof Bounty) {
-      return "Bounty: +50% experience, but every enemy is one tier tougher";
+      return "Bounty: +50% XP, but every enemy is +1 tier (max tier 3)";
     } else if ($ instanceof Fasting) {
-      return "Fasting: each cleared room heals 15%, but no heal doors and no level-up heal";
+      return "Fasting: clearing a room heals 15%, but heal doors, hearts, and level-ups do not heal";
     } else if ($ instanceof GiantSlayer) {
-      return "Giant slayer: +40% damage to tougher tiers, but -20% to ordinary enemies";
+      return "Giant slayer: +40% damage to tougher tiers, but \u221220% to ordinary enemies";
     } else if ($ instanceof Hoarder) {
-      return "Hoarder: each point you have not spent is +10% damage (ten at most)";
+      return "Hoarder: +10% damage per unspent point, up to 10 points";
     } else if ($ instanceof Venom) {
-      return "Venom: your weapon's hits do 15% less, but each one adds a dose of poison (up to 5) that bites for 15% of the hit every half second";
+      return "Venom: weapon hits deal 15% less, but add poison (max 5) that bites for 15% of the hit every 0.5s";
     } else if ($ instanceof Executioner) {
-      return "Executioner: any hit finishes an enemy below a quarter of its health (not the boss), but you deal 15% less";
+      return "Executioner: hits kill non-boss enemies below 25% HP, but you deal 15% less";
     } else if ($ instanceof Phoenix) {
-      return "Phoenix: your first death each run brings you back at half health, but you have 25% less max health";
+      return "Phoenix: revive once per run at half HP with 2s safety, but \u221225% max HP";
     } else if ($ instanceof HighGround) {
-      return "High ground: +40% damage to enemies below your feet, but -20% to the rest";
+      return "High ground: +40% damage when an enemy's middle is below your feet, but \u221220% to the rest";
     } else if ($ instanceof Blitz) {
-      return "Blitz: +40% damage for your first 15 seconds in a room, but -20% after that";
+      return "Blitz: +40% damage for the first 15s in a room, but \u221220% after";
     } else if ($ instanceof Duel) {
-      return "Duel: +50% damage while one enemy is near you, but -20% with three or more";
+      return "Duel: +50% damage with 1 enemy within 6 tiles, but \u221220% with 3 or more";
     } else if ($ instanceof Opportunist) {
-      return "Opportunist: +30% damage to an enemy with a status on it, but -20% to one with none";
+      return "Opportunist: +30% damage to enemies with a status, but \u221220% to the rest";
     } else if ($ instanceof Flask) {
-      return "Acid flask: your attack lobs a bottle of acid that poisons what it splashes; how you move aims it";
+      return "Acid flask: attacks lob poison acid; your movement aims the throw, and your own acid hurts and throws you";
     } else if ($ instanceof RicochetFlask) {
-      return "Ricochet flask: a bottle bounces once before it breaks, splashing where it bounces";
+      return "Ricochet flask: bottles bounce once before breaking and splash at each bounce";
     } else if ($ instanceof AcidPools) {
-      return "Acid pools: a broken bottle leaves a pool for 3 s that poisons whatever stands in it";
+      return "Acid pools: broken bottles leave 3s pools that add poison every 0.25s";
     } else {
-      return "Catalyst: a bottle that splashes a poisoned enemy bursts its poison: 1.5x the damage it had left, at once, and its stacks go";
+      return "Catalyst: splash a poisoned enemy to deal 1.5\xD7 its poison damage left at once and clear its stacks; pools cannot burst";
     }
   }
 }
@@ -29454,7 +29443,7 @@ function bonus_name(b) {
     return "-" + to_string(n) + "% skill cooldowns";
   } else if (b instanceof Iframes) {
     let s = b[0];
-    return "+" + float_to_string(s) + "s invulnerability after a hit";
+    return "+" + float_to_string(s) + "s hit invulnerability";
   } else if (b instanceof XpPct) {
     let n = b[0];
     return pct2(n, "XP");
@@ -29465,11 +29454,11 @@ function bonus_name(b) {
     let n = b[0];
     return pct2(n, "crit chance");
   } else if (b instanceof Shield) {
-    return "+1 block (eats a hit; comes back after 3 kills)";
+    return "+1 block \xB7 refreshes after 3 kills";
   } else if (b instanceof ExtraKnife) {
-    return "+1 knife, bolt, fire bolt or arrow per throw";
+    return "+1 projectile per throw";
   } else if (b instanceof KnifePierce) {
-    return "Knives, bolts and arrows pierce";
+    return "Knives, bolts, and arrows pierce enemies";
   } else if (b instanceof ShockwavePct) {
     let n = b[0];
     return pct2(n, "shockwave size");
@@ -29487,7 +29476,7 @@ function label(n) {
   let $ = n.kind;
   if ($ instanceof Keystone) {
     let name3 = $.name;
-    return name3 + " (keystone)";
+    return name3;
   } else if ($ instanceof Small) {
     let b = $.bonus;
     return bonus_name(b);
@@ -29585,13 +29574,7 @@ function details(t2, n) {
     let ring = _block;
     return flatten(
       prepend(
-        prepend(
-          name3,
-          prepend(
-            "Keystone: a class. You get one per run, picked at the start.",
-            List$Empty$const
-          )
-        ),
+        prepend(name3, prepend("Class", List$Empty$const)),
         prepend(
           map3(
             kit_rules(name3),
@@ -29606,7 +29589,7 @@ function details(t2, n) {
             ),
             prepend(
               prepend(
-                "Comes with: " + (() => {
+                "Starts with: " + (() => {
                   let $1 = star(name3);
                   if ($1 instanceof GrantSkill) {
                     let s = $1[0];
@@ -29617,14 +29600,14 @@ function details(t2, n) {
                   }
                 })(),
                 prepend(
-                  "Also on its ring: " + (() => {
+                  "Ring: " + (() => {
                     let $1 = choice(name3);
                     if ($1 instanceof Some) {
                       let a = $1[0][0];
                       let b = $1[0][1];
-                      return brief(new GrantRule(a)) + " or " + brief(
+                      return brief(new GrantRule(a)) + " OR " + brief(
                         new GrantRule(b)
-                      ) + " (take one), ";
+                      ) + "; ";
                     } else {
                       return "";
                     }
@@ -29641,9 +29624,11 @@ function details(t2, n) {
                     (() => {
                       let $1 = parked(name3);
                       if ($1) {
-                        return "Coming soon: this class is not finished yet.";
+                        return "Coming soon.";
                       } else {
-                        return "Ring: " + to_string(length(ring)) + " nodes. Fill all of them to unlock " + name3 + ".";
+                        return "Unlock " + name3 + ": fill all " + to_string(
+                          length(ring)
+                        ) + " ring nodes in one run.";
                       }
                     })(),
                     List$Empty$const
@@ -29663,19 +29648,13 @@ function details(t2, n) {
       return prepend(
         bonus_name(new Stat(axis)),
         prepend(
-          "Small node: a bonus.",
-          prepend(
-            "A " + name2(axis) + " point: " + explain(axis) + ".",
-            List$Empty$const
-          )
+          name2(axis) + ": " + explain(axis),
+          List$Empty$const
         )
       );
     } else {
       let b = $1;
-      return prepend(
-        bonus_name(b),
-        prepend("Small node: a bonus.", List$Empty$const)
-      );
+      return prepend(bonus_name(b), List$Empty$const);
     }
   } else {
     let name3 = $.name;
@@ -29684,59 +29663,48 @@ function details(t2, n) {
       prepend(
         name3,
         prepend(
-          (() => {
-            if (g instanceof GrantSkill) {
-              return "Notable: a skill (trigger -> effect, fires on its own).";
-            } else if (g instanceof GrantMove) {
-              return "Notable: a move.";
-            } else {
-              return "Notable: a minor rule-bender.";
-            }
-          })(),
+          grant_name(g),
           prepend(
-            grant_name(g),
+            (() => {
+              if (g instanceof GrantSkill) {
+                let sk = g[0];
+                return "Up to level " + to_string(max_level) + ". " + level_note(
+                  sk.effect
+                ) + ".";
+              } else if (g instanceof GrantRule) {
+                let rule = g[0];
+                let $1 = levels(rule);
+                if ($1) {
+                  return "Up to level " + to_string(max_level) + ". Each level: " + rule_level_note(
+                    rule
+                  ) + ".";
+                } else {
+                  return "";
+                }
+              } else {
+                return "";
+              }
+            })(),
             prepend(
               (() => {
-                if (g instanceof GrantSkill) {
-                  let sk = g[0];
-                  return "Each point is a level (max " + to_string(
-                    max_level
-                  ) + "): " + level_note(sk.effect) + ".";
-                } else if (g instanceof GrantRule) {
-                  let rule = g[0];
-                  let $1 = levels(rule);
-                  if ($1) {
-                    return "Each point is a level (max " + to_string(
-                      max_level
-                    ) + "): " + rule_level_note(rule) + ".";
-                  } else {
-                    return "";
-                  }
+                let $1 = (() => {
+                  let _pipe2 = twin(t2, n.id);
+                  return then$(
+                    _pipe2,
+                    (id2) => {
+                      let _pipe$1 = get(t2.nodes, id2);
+                      return from_result(_pipe$1);
+                    }
+                  );
+                })();
+                if ($1 instanceof Some) {
+                  let other = $1[0];
+                  return "Choose one: this locks " + label_brief(other) + " for the run.";
                 } else {
                   return "";
                 }
               })(),
-              prepend(
-                (() => {
-                  let $1 = (() => {
-                    let _pipe2 = twin(t2, n.id);
-                    return then$(
-                      _pipe2,
-                      (id2) => {
-                        let _pipe$1 = get(t2.nodes, id2);
-                        return from_result(_pipe$1);
-                      }
-                    );
-                  })();
-                  if ($1 instanceof Some) {
-                    let other = $1[0];
-                    return "Choose one: taking it locks " + label_brief(other) + " for the run.";
-                  } else {
-                    return "";
-                  }
-                })(),
-                List$Empty$const
-              )
+              List$Empty$const
             )
           )
         )
@@ -30427,20 +30395,20 @@ var coyote_time = 0.1;
 var dash_exit = 0.45;
 var idle = /* @__PURE__ */ new Input(0, 0, false, false, false, false);
 var peak_rules = /* @__PURE__ */ prepend(
-  "Enemy hits +15%",
+  "Enemy hits deal +15% damage",
   prepend(
-    "Rest stops heal half, not all",
+    "Rest stops heal 50%, not all",
     prepend(
-      "One more enemy in every room",
+      "+1 enemy in every fight room",
       prepend(
-        "Wind-ups 0.8x, not 0.9x",
+        "Wind-ups take 0.8x, not 0.9x",
         prepend(
-          "Armored enemies are guarded in all but their opening",
+          "Armored enemies stay guarded outside their opening",
           prepend(
             "Rest stops offer 2 items, not 3",
             prepend(
-              "Support enemies from Hedgelands room 3",
-              prepend("Bosses have a third phase", List$Empty$const)
+              "Support enemies start in Hedgelands 3",
+              prepend("Bosses gain a third phase", List$Empty$const)
             )
           )
         )
@@ -30539,7 +30507,7 @@ __name(room_name, "room_name");
 function onward_label(world2) {
   let $ = is_rest(world2.depth);
   if (!(world2.trail instanceof None)) {
-    return "On to the " + zone_name(
+    return "Next: " + zone_name(
       (() => {
         let $1 = world2.depth;
         if ($1 === 0) {
@@ -30551,9 +30519,9 @@ function onward_label(world2) {
       })()
     );
   } else if ($) {
-    return "On to the " + zone_name(zone_at(world2.depth) + 1);
+    return "Next: " + zone_name(zone_at(world2.depth) + 1);
   } else {
-    return "Back to hub";
+    return "Hub";
   }
 }
 __name(onward_label, "onward_label");
@@ -30574,10 +30542,10 @@ function player(world2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 29662,
-        end: 29696,
-        pattern_start: 29673,
-        pattern_end: 29680
+        start: 29646,
+        end: 29680,
+        pattern_start: 29657,
+        pattern_end: 29664
       }
     );
   } else {
@@ -34144,29 +34112,28 @@ function reward_label(r) {
     } else if ($ instanceof Run) {
       let $1 = $[0];
       if ($1 instanceof Easy) {
-        return "Easy run (half damage)";
+        return "Easy";
       } else if ($1 instanceof Normal) {
-        return "Normal run";
+        return "Normal";
       } else {
-        return "Hard run";
+        return "Hard";
       }
     } else if ($ instanceof Locked) {
-      return "Hard run (locked)";
+      return "Hard \xB7 locked";
     } else if ($ instanceof Danger) {
-      let axis = $[0];
-      return "Danger: +2 " + name2(axis);
+      return "Danger";
     } else {
       let $1 = $[0];
       if ($1 instanceof BloodPrice2) {
-        return "Blood Price: +2 tree points";
+        return "Blood Price";
       } else if ($1 instanceof CursedRoom) {
-        return "Cursed Room: double XP";
+        return "Cursed Room";
       } else {
-        return "Glass Pact: +30% XP";
+        return "Glass Pact";
       }
     }
   } else {
-    return "Normal run";
+    return "Normal";
   }
 }
 __name(reward_label, "reward_label");
@@ -34178,15 +34145,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      5276,
+      5270,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 170889,
-        end: 170939,
-        pattern_start: 170900,
-        pattern_end: 170907
+        start: 170482,
+        end: 170532,
+        pattern_start: 170493,
+        pattern_end: 170500
       }
     );
   } else {
@@ -35250,14 +35217,12 @@ function use_door(world2, up_fresh) {
             let _block$10;
             let $14 = total(after) - total(player(world$4));
             if (r instanceof Point && $14 === 2) {
-              _block$10 = replace(reward_label(new Some(r)), "+1", "+2");
+              let axis = r[0];
+              _block$10 = "+2 " + name2(axis);
             } else if (r instanceof Danger) {
               let n = $14;
-              _block$10 = replace(
-                reward_label(new Some(r)),
-                "+2",
-                "+" + to_string(n)
-              );
+              let axis = r[0];
+              _block$10 = "+" + to_string(n) + " " + name2(axis);
             } else {
               _block$10 = reward_label(new Some(r));
             }
@@ -36824,7 +36789,7 @@ function hurt(world2, damage3, from_x) {
                 prepend(
                   new Healed(p2.x, p2.y + height2, back),
                   prepend(
-                    new Said("Phoenix: back from the dead"),
+                    new Said("Phoenix \xB7 half HP \xB7 2s safe"),
                     List$Empty$const
                   )
                 )
@@ -37185,7 +37150,10 @@ function hurt(world2, damage3, from_x) {
               p$2.footholds,
               p$2.offer
             ),
-            prepend(new Said("Vengeance"), List$Empty$const)
+            prepend(
+              new Said("Vengeance \xB7 next swing 3\xD7"),
+              List$Empty$const
+            )
           ];
         } else {
           _block$5 = [p$2, List$Empty$const];
@@ -37577,10 +37545,10 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 57232,
-          end: 57288,
-          pattern_start: 57243,
-          pattern_end: 57248
+          start: 57216,
+          end: 57272,
+          pattern_start: 57227,
+          pattern_end: 57232
         }
       );
     }
@@ -38258,7 +38226,10 @@ function take_damage(world2) {
             w2.strikes,
             append(
               w2.events,
-              prepend(new Said("Hexed: slowed"), List$Empty$const)
+              prepend(
+                new Said("Hexed \xB7 speed 60% \xB7 2.5s"),
+                List$Empty$const
+              )
             ),
             w2.depth,
             w2.cleared,
@@ -43061,20 +43032,28 @@ function reward_note(r) {
     if ($ instanceof Point) {
       let axis = $[0];
       return explain(axis);
-    } else if ($ instanceof Run && $[0] instanceof Hard) {
-      return "enemies a tier tougher \xB7 their hits grow faster room by room \xB7 shorter wind-ups";
+    } else if ($ instanceof Run) {
+      let $1 = $[0];
+      if ($1 instanceof Easy) {
+        return "hits deal 50% \xB7 no room growth";
+      } else if ($1 instanceof Normal) {
+        return "enemy hits grow 7% each fight room";
+      } else {
+        return "enemy tier +1 \xB7 hits grow 9% each fight room \xB7 wind-ups 10% shorter";
+      }
     } else if ($ instanceof Locked) {
       return "Win a Normal run to open";
     } else if ($ instanceof Danger) {
-      return "a room from further up the mountain \xB7 every enemy a tier tougher \xB7 two points";
+      let axis = $[0];
+      return "+2 " + name2(axis) + " \xB7 later room \xB7 enemy tier +1";
     } else if ($ instanceof Offer) {
       let $1 = $[0];
       if ($1 instanceof BloodPrice2) {
-        return "costs a fifth of your max health until the rest stop";
+        return "+2 tree points now \xB7 \u221220% max health until the rest stop";
       } else if ($1 instanceof CursedRoom) {
-        return "the next room's enemies are a tier tougher \xB7 its kills give double XP";
+        return "next room: enemies +1 tier \xB7 kills give 2\xD7 XP";
       } else {
-        return "you take 50% more damage for 2 rooms \xB7 +30% XP until the rest stop";
+        return "2 rooms: +50% damage taken \xB7 +30% XP until the rest stop";
       }
     } else {
       return "";
@@ -43380,13 +43359,13 @@ function curse_label(c) {
   let _block;
   let $ = c.kind;
   if ($ instanceof Frail) {
-    _block = "Blood Price: \u221220% max health";
+    _block = "Blood Price \xB7 \u221220% max health";
   } else if ($ instanceof Cursed) {
-    _block = "Cursed Room: tougher enemies, double XP";
+    _block = "Cursed Room \xB7 enemies +1 tier \xB7 2\xD7 XP";
   } else if ($ instanceof Brittle) {
-    _block = "Glass Pact: +50% damage taken";
+    _block = "Glass Pact \xB7 +50% damage taken";
   } else {
-    _block = "Glass Pact: +30% XP";
+    _block = "Glass Pact \xB7 +30% XP";
   }
   let what = _block;
   return what + " \xB7 " + (() => {
@@ -44096,25 +44075,16 @@ function npc_lines(world2, n) {
     return prepend(
       "Mentor",
       prepend(
-        "Take it easy here. Nothing in the hub bites.",
+        "The dummies forgive mistakes. The mountain doesn't.",
         prepend(
-          "Keys: move WASD \xB7 jump Space \xB7 dash Shift \xB7 attack J \xB7 tree T",
+          "Attack up to strike high. In the air, attack down to strike below.",
           prepend(
-            "Pad: move stick \xB7 jump A \xB7 attack X \xB7 dash LB / RB \xB7 tree Select",
+            "{up} at a statue picks your class. {tree} opens the tree.",
             prepend(
-              "Walk up to a statue and press up to become that class.",
+              "Each level pays one tree point.",
               prepend(
-                "Level-ups give points to spend in the tree.",
-                prepend(
-                  "When you're ready, the door next to me starts a run.",
-                  prepend(
-                    "The door behind me starts an easy run: everything hurts you half as much.",
-                    prepend(
-                      "The far door is a hard run. It opens once you win a normal one.",
-                      List$Empty$const
-                    )
-                  )
-                )
+                "The doors explain themselves. Mostly.",
+                List$Empty$const
               )
             )
           )
@@ -44132,15 +44102,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5091,
+        5085,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 164890,
-          end: 164941,
-          pattern_start: 164901,
-          pattern_end: 164909
+          start: 164542,
+          end: 164593,
+          pattern_start: 164553,
+          pattern_end: 164561
         }
       );
     }
@@ -44152,15 +44122,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5093,
+        5087,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 165024,
-          end: 165085,
-          pattern_start: 165035,
-          pattern_end: 165052
+          start: 164658,
+          end: 164719,
+          pattern_start: 164669,
+          pattern_end: 164686
         }
       );
     } else {
@@ -44170,15 +44140,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          5093,
+          5087,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 165024,
-            end: 165085,
-            pattern_start: 165035,
-            pattern_end: 165052
+            start: 164658,
+            end: 164719,
+            pattern_start: 164669,
+            pattern_end: 164686
           }
         );
       } else {
@@ -44191,22 +44161,16 @@ function npc_lines(world2, n) {
     let $4 = isEqual(player(world2).class, new Some(k2));
     let $5 = contains(world2.unlocked, k2);
     if ($4) {
-      _block = "This is you.";
+      _block = "Your current class.";
     } else if ($5) {
-      _block = "Press up to become " + name3 + ".";
+      _block = "{up}: become " + name3 + ".";
     } else {
-      _block = "Locked: fill " + name3 + "'s ring during a run.";
+      _block = "Locked \xB7 fill " + name3 + "'s ring in one run.";
     }
     let status = _block;
     let $6 = parked(name3);
     if ($6) {
-      return prepend(
-        name3,
-        prepend(
-          "Coming soon.",
-          prepend("This class is not finished yet.", List$Empty$const)
-        )
-      );
+      return prepend(name3, prepend("Coming soon.", List$Empty$const));
     } else {
       return flatten(
         prepend(
@@ -44215,7 +44179,7 @@ function npc_lines(world2, n) {
             about,
             prepend(
               prepend(
-                "Starts with: " + kit_move(name3),
+                "Move: " + kit_move(name3),
                 prepend(status, List$Empty$const)
               ),
               List$Empty$const
@@ -44233,14 +44197,14 @@ function npc_lines(world2, n) {
           if ($1 === 0) {
             return "Nothing to take back yet.";
           } else if ($1 === 1) {
-            return "Press up to take back your 1 tree point.";
+            return "{up}: take back 1 tree point.";
           } else {
             let n$1 = $1;
-            return "Press up to take back your " + to_string(n$1) + " tree points.";
+            return "{up}: take back " + to_string(n$1) + " tree points.";
           }
         })(),
         prepend(
-          "You keep your class and what doors gave you.",
+          "You keep your class, kit, footholds, and door stats.",
           List$Empty$const
         )
       )
@@ -44257,11 +44221,11 @@ function npc_lines(world2, n) {
       return prepend(
         "Shrine",
         prepend(
-          "Press up to re-roll the tree.",
+          "{up}: refund your points and re-roll every small node.",
           prepend(
-            "Your points come back and the small nodes change.",
+            "Keystones, notables, and paths stay put.",
             prepend(
-              to_string(n$1) + " re-roll left",
+              to_string(n$1) + " re-roll left this run.",
               List$Empty$const
             )
           )
@@ -44728,7 +44692,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       const after2 = take_foothold(w2, n.id);
       setWorld(after2, ["f", n.id]);
       burn = { region: regionOf.get(n.id), x: n.x, y: n.y, t0: performance.now() };
-      teaching = `${region_name(regionOf.get(n.id))} opened: +${gift} points to spend`;
+      teaching = `${region_name(regionOf.get(n.id))} opened \xB7 +${gift} points`;
       if (after2.events.toArray().some((ev) => ev instanceof Unlocked)) onUnlock();
       return;
     }
@@ -44767,7 +44731,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (!offer.length) return false;
     wholeTree = true;
     if (!offer.includes(focusId)) focusId = offer[0];
-    teaching = "Boss down! Pick a foothold: a new part of the tree opens";
+    teaching = "Pick a foothold \xB7 it opens one fogged triangle";
     graceUntil = performance.now() + 400;
     return true;
   }
@@ -44971,7 +44935,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
           ctx2.lineJoin = "round";
           ctx2.strokeStyle = PANE;
           ctx2.lineWidth = 4;
-          const note = `chose ${label_brief(chose)}`, nx = x + ux * (r + 8), ny = y2 + uy * (r + 8) + 4 + (uy > 0.3 ? 8 : 0);
+          const note = `locked by ${label_brief(chose)}`, nx = x + ux * (r + 8), ny = y2 + uy * (r + 8) + 4 + (uy > 0.3 ? 8 : 0);
           ctx2.strokeText(note, nx, ny);
           ctx2.fillStyle = SECTION;
           ctx2.fillText(note, nx, ny);
@@ -45037,7 +45001,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     say(wholeTree ? "Zoom in" : "Whole tree", PANE_AREA.x + PANE_AREA.w - 116, PANE_AREA.y + 34, F2.hint, BODY);
     const lines = details(d2.w.tree, f).toArray();
     let title = lines[0];
-    let body2 = lines.slice(1).filter((l) => !/^(Small node|Notable|Keystone)/.test(l));
+    let body2 = lines.slice(1).filter((l) => l !== "Class");
     if (kindOf(f) === "rule" && title.includes(": ")) {
       const [name3, ...rest] = title.split(": ");
       title = name3;
@@ -45047,24 +45011,24 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     let status, go2 = false;
     const lv = d2.levelOf(f);
     if (lv > 0) {
-      status = d2.canLevel(f) ? `Level up (${lv} to ${lv + 1})` : `Level ${lv}`;
+      status = d2.canLevel(f) ? `Raise to level ${lv + 1}` : `Level ${lv}`;
       go2 = d2.canLevel(f);
     } else if (d2.owned.has(f.id)) status = "Owned";
-    else if (d2.locked(f)) status = `Locked: you chose ${label_brief(byId.get(twin(d2.w.tree, f.id)[0]))}`;
+    else if (d2.locked(f)) status = `Locked \xB7 chose ${label_brief(byId.get(twin(d2.w.tree, f.id)[0]))}`;
     else if (f.kind instanceof Keystone && !d2.picking && can_take(d2.w, f.id)) {
       const price = cost(d2.w, f.id);
       if (d2.available(f)) {
-        status = `Transmute (${price} points)`;
+        status = `Transmute \xB7 ${price} points`;
         go2 = true;
-      } else status = `Needs ${price} points`;
+      } else status = `Need ${price} points`;
     } else if (f.kind instanceof Keystone) {
       const [have, of2] = ring_progress(d2.w.tree, d2.p.allocated, f.id);
-      status = parked(f.kind.name) ? "Coming soon" : d2.picking ? d2.unlocked.has(f.id) ? (go2 = true, `Start as ${f.kind.name}`) : "Locked: fill its ring in a run" : `Ring ${have}/${of2}${d2.unlocked.has(f.id) ? " \xB7 unlocked" : ""}`;
-    } else if (d2.picking) status = "Pick a class first";
+      status = parked(f.kind.name) ? "Coming soon" : d2.picking ? d2.unlocked.has(f.id) ? (go2 = true, `Choose ${f.kind.name}`) : "Locked \xB7 fill this ring in one run" : `Ring ${have}/${of2}${d2.unlocked.has(f.id) ? " \xB7 unlocked" : ""}`;
+    } else if (d2.picking) status = "Choose a class first";
     else if (d2.available(f)) {
-      status = "Take it";
+      status = "Take";
       go2 = true;
-    } else if (d2.p.points === 0 && can_take(d2.w, f.id)) status = "Needs a point";
+    } else if (d2.p.points === 0 && can_take(d2.w, f.id)) status = "Need 1 point";
     else {
       const dist = distance(d2.w.tree, d2.p.allocated, f.id);
       status = dist > 0 ? `${dist} points away` : "Unreachable";
@@ -45072,17 +45036,17 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     const fog = d2.fogged(f) && !d2.offered(f);
     if (fog) {
       title = "In the fog";
-      body2 = [`${region_name(regionOf.get(f.id))}: a zone boss opens it`];
-      status = "Not open yet";
+      body2 = [`Beat a zone boss to open ${region_name(regionOf.get(f.id))}`];
+      status = "Closed";
       go2 = false;
     } else if (d2.offered(f)) {
       const near = nearNotables(f).map(notableName).join(", ");
       title = `Foothold: ${region_name(regionOf.get(f.id))}, ${byId.get(f.cell)?.kind.name ?? ""}'s ring`;
-      body2 = [near ? `near ${near}` : "a ring node, yours for free"];
-      status = `Take it: +${foothold_points(d2.p)} points`;
+      body2 = [near ? `Near ${near}` : "Free ring node"];
+      status = `Open \xB7 +${foothold_points(d2.p)} points`;
       go2 = true;
     } else if (d2.choosing) {
-      status = "Pick a foothold first";
+      status = "Choose a foothold first";
       go2 = false;
     }
     if (wholeTree && !d2.offered(f) && !fog) body2 = [];
@@ -45133,11 +45097,11 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     const tiles = [];
     for (const s of p2.loadout.toArray()) {
       const when2 = when(s.trigger), what = name(s.effect), lv = skill_level(p2, s.effect);
-      tiles.push({ k: "skill", name: what[0].toUpperCase() + what.slice(1), sub: lv > 1 ? `level ${lv}` : when2, detail: `${describe(s)}${lv > 1 ? `, at level ${lv}` : ""}` });
+      tiles.push({ k: "skill", name: what[0].toUpperCase() + what.slice(1), sub: lv > 1 ? `level ${lv}` : when2, detail: `${describe(s)}${lv > 1 ? ` \xB7 level ${lv}` : ""}` });
     }
     const m = p2.mods;
-    if (m.air_jumps > 0) tiles.push({ k: "move", name: "Air jump", sub: `\xD7${m.air_jumps}`, detail: `${m.air_jumps} extra jump${m.air_jumps > 1 ? "s" : ""} in the air` });
-    if (m.dashes > 0) tiles.push({ k: "move", name: "Dash", sub: `\xD7${m.dashes}`, detail: `${m.dashes} dash charge${m.dashes > 1 ? "s" : ""}; refills on the ground` });
+    if (m.air_jumps > 0) tiles.push({ k: "move", name: "Air jump", sub: `\xD7${m.air_jumps}`, detail: `${m.air_jumps} air jump${m.air_jumps > 1 ? "s" : ""}` });
+    if (m.dashes > 0) tiles.push({ k: "move", name: "Dash", sub: `\xD7${m.dashes}`, detail: `${m.dashes} charge${m.dashes > 1 ? "s" : ""} \xB7 refills on the ground` });
     if (m.wall_jump) tiles.push({ k: "move", name: "Wall-jump", sub: "move", detail: "Jump off walls" });
     const all2 = m.rules.toArray(), rules = all2.filter((r, i) => all2.findIndex((q2) => q2.constructor === r.constructor) === i);
     const ks2 = keystone_rule(class_name(getWorld()))[0];
@@ -45153,7 +45117,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     const { p: p2, w: w2 } = d2, x = 16, sw = 436;
     card(x, 16, sw, 650);
     const st = p2.stats;
-    const name3 = d2.picking ? "No class yet" : class_name(w2);
+    const name3 = d2.picking ? "Choose a class" : class_name(w2);
     ctx2.fillStyle = d2.picking ? "#c9bdb3" : mix(st.fighter, st.rogue, st.mage);
     ctx2.strokeStyle = INK;
     ctx2.lineWidth = 3;
@@ -45193,7 +45157,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       ctx2.lineWidth = 2;
       ctx2.stroke();
       say(label2, x + 152, 143, F2.badge, STRONG);
-    } else say(d2.picking ? "Talk to a statue to pick a class" : "Level up to earn points", x + 138, 143, F2.hint, SECTION);
+    } else say(d2.picking ? "Pick a statue in the hub" : "Next point: level up", x + 138, 143, F2.hint, SECTION);
     const tx = x + 30, ty = 196, ts2 = 104, th2 = ts2 * Math.sqrt(3) / 2;
     const top = [tx + ts2 / 2, ty], bl2 = [tx, ty + th2], br2 = [tx + ts2, ty + th2];
     ctx2.beginPath();
@@ -45231,7 +45195,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       ctx2.arc(dot[0], dot[1], 11, 0, Math.PI * 2);
       ctx2.stroke();
     }
-    say("Where you stand", x + 162, 206, F2.section, SECTION);
+    say("Class mix", x + 162, 206, F2.section, SECTION);
     const axes = [["Fighter", st.fighter, RED], ["Rogue", st.rogue, GREEN], ["Mage", st.mage, BLUE]];
     axes.forEach(([n, v2, c], i) => {
       const yy = 234 + i * 26;
@@ -45243,7 +45207,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       say(String(v2), x + 264, yy, F2.strong, STRONG);
     });
     const ranked = [...axes].sort((a, b) => b[1] - a[1]);
-    const lean = tot === 0 ? "Untrained" : ranked[0][1] === ranked[2][1] ? "Perfectly balanced" : ranked[1][1] > 0 && ranked[1][1] < ranked[0][1] ? `Leaning ${ranked[0][0]}, a touch of ${ranked[1][0]}` : ranked[1][1] === ranked[0][1] ? `${ranked[0][0]} and ${ranked[1][0]} in step` : `Pure ${ranked[0][0]}`;
+    const lean = tot === 0 ? "Untrained" : ranked[0][1] === ranked[2][1] ? "Even split" : ranked[1][1] > 0 && ranked[1][1] < ranked[0][1] ? `Mostly ${ranked[0][0]} \xB7 some ${ranked[1][0]}` : ranked[1][1] === ranked[0][1] ? `${ranked[0][0]} / ${ranked[1][0]} split` : `All ${ranked[0][0]}`;
     say(lean, x + 162, 312, F2.small, SECTION);
     const [dlo, dhi] = damage_range(p2);
     const vitals = [
@@ -45268,7 +45232,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     const tiles = kitTiles(p2);
     say("Kit", x + 18, 424, F2.section, SECTION);
     if (tiles.length > 5) say(`${tiles.length} total \xB7 X to browse`, x + sw - 18, 424, F2.small, SECTION, "right");
-    if (!tiles.length) say("Nothing yet: skills, moves and rules from the tree land here", x + 18, 466, F2.body, SECTION);
+    if (!tiles.length) say("No kit yet. Choose a class.", x + 18, 466, F2.body, SECTION);
     const ki2 = tiles.length ? kitIndex % tiles.length : 0;
     const start = Math.max(0, Math.min(ki2 - 2, tiles.length - 5));
     tiles.slice(start, start + 5).forEach((t2, j2) => {
@@ -45304,7 +45268,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
         ["Bonus HP", `+${m.bonus_hp}`, m.bonus_hp > 0],
         ["Blocks", `${blocks(p2)}`, blocks(p2) > 0],
         ["Extra i-frames", `+${m.iframes.toFixed(1)}s`, m.iframes > 0],
-        ["Level-up heal", "20%", true],
+        ["Level-up heal", "10%", true],
         ["Dash i-frames", "on", true]
       ],
       [
@@ -45340,7 +45304,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   __name(drawSheet, "drawSheet");
   function drawPrompts() {
     let px = 24;
-    for (const [bs2, label2] of [[["A"], "Take"], [["B"], "Close"], [["LB", "RB"], "Jump to class"], [["LT", "RT"], "Stat tabs"], [["X"], "Kit"], [["L"], "Move"]]) {
+    for (const [bs2, label2] of [[["A"], "Take"], [["B"], "Close"], [["LB", "RB"], "Next class"], [["LT", "RT"], "Stats"], [["X"], "Kit"], [["L"], "Move"]]) {
       for (const b of bs2) px += button(b, px, 704);
       say(label2, px + 6, 704, F2.hint, BODY);
       px += 6 + width3(label2, F2.hint) + 22;
@@ -45530,7 +45494,7 @@ var ACTIONS = [
   { id: "jump", name: "Jump" },
   { id: "attack", name: "Attack" },
   { id: "dash", name: "Dash" },
-  { id: "up", name: "Up / use door" },
+  { id: "up", name: "Use / up" },
   { id: "tree", name: "Tree" }
 ];
 var DEFAULTS = {
@@ -45548,7 +45512,7 @@ var FIXED_KEYS = {
   KeyN: "turns sound on and off",
   KeyM: "changes attack style",
   KeyB: "shows the body box",
-  KeyO: "turns run sharing on and off",
+  KeyO: "turns run uploads on and off",
   KeyP: "saves the run log"
 };
 var FIXED_PAD = { 9: "opens this screen and saves the run log", 13: "moves down", 14: "moves left", 15: "moves right", 16: "belongs to the system" };
@@ -45615,17 +45579,17 @@ var buttonName = /* @__PURE__ */ __name((n, gp) => padName(PAD_NAMES[n] ?? `Butt
 var keyHint = /* @__PURE__ */ __name((id2) => keyName(boundKeys(id2)[0]), "keyHint");
 var padHint = /* @__PURE__ */ __name((id2, gp, most = 2) => boundPad(id2).slice(0, most).map((n) => buttonName(n, gp)).join(" / "), "padHint");
 function bindKey(id2, s, code) {
-  if (FIXED_KEYS[code]) return [false, `${keyName(code)} ${FIXED_KEYS[code]}: pick another key`];
+  if (FIXED_KEYS[code]) return [false, `${keyName(code)} ${FIXED_KEYS[code]}. Pick another key.`];
   const old = binds.keys[id2][s];
   if (old === code) return [true, ""];
   let note = "";
   for (const { id: other, name: name3 } of ACTIONS) {
     const t2 = binds.keys[other].indexOf(code);
     if (t2 < 0) continue;
-    if (other !== id2 && !old && !binds.keys[other][1 - t2]) return [false, `${keyName(code)} is the only key for ${name3}: pick another`];
+    if (other !== id2 && !old && !binds.keys[other][1 - t2]) return [false, `${keyName(code)} is ${name3}'s only key. Pick another.`];
     binds.keys[other][t2] = other === id2 ? null : old;
-    if (other === id2) note = old ? `${name3} is on ${keyName(code)} alone now, not ${keyName(old)}` : "";
-    else note = old ? `${keyName(code)} was on ${name3}, so ${name3} has ${keyName(old)} now` : `${keyName(code)} moved here from ${name3}`;
+    if (other === id2) note = old ? `${name3}: ${keyName(code)} only. ${keyName(old)} cleared.` : "";
+    else note = old ? `${keyName(code)} moved here. ${name3} now uses ${keyName(old)}.` : `${keyName(code)} moved here from ${name3}.`;
   }
   binds.keys[id2][s] = code;
   save();
@@ -45633,7 +45597,7 @@ function bindKey(id2, s, code) {
 }
 __name(bindKey, "bindKey");
 function bindPad(id2, n) {
-  if (FIXED_PAD[n]) return [false, `${buttonName(n, padNow2)} ${FIXED_PAD[n]}: pick another button`];
+  if (FIXED_PAD[n]) return [false, `${buttonName(n, padNow2)} ${FIXED_PAD[n]}. Pick another button.`];
   const old = binds.pad[id2];
   if (old.length === 1 && old[0] === n) return [true, ""];
   let note = "";
@@ -45641,7 +45605,7 @@ function bindPad(id2, n) {
     if (other === id2 || !binds.pad[other].includes(n)) continue;
     binds.pad[other] = binds.pad[other].filter((b) => b !== n);
     if (!binds.pad[other].length) binds.pad[other] = old;
-    note = `${buttonName(n, padNow2)} was on ${name3}, so ${name3} has ${padHint(other, padNow2, 4)} now`;
+    note = `${buttonName(n, padNow2)} moved here. ${name3} now uses ${padHint(other, padNow2, 4)}.`;
   }
   binds.pad[id2] = [n];
   save();
@@ -45650,7 +45614,7 @@ function bindPad(id2, n) {
 __name(bindPad, "bindPad");
 function clearKey(id2, s) {
   const other = binds.keys[id2][1 - s];
-  if (!other) return `${ACTIONS.find((a) => a.id === id2).name} needs a key`;
+  if (!other) return `${ACTIONS.find((a) => a.id === id2).name} needs one key.`;
   binds.keys[id2][s] = null;
   save();
   return "";
@@ -45712,7 +45676,7 @@ function createOptionsScreen({ toggles }) {
     } else if (r.kind === "toggle") r.flip();
     else if (r.kind === "reset") {
       reset();
-      note = "Controls are back to the defaults";
+      note = "Default controls restored.";
     } else close();
     render();
   }
@@ -45726,7 +45690,7 @@ function createOptionsScreen({ toggles }) {
       if (c === "Escape") {
         waiting = null;
         note = "";
-      } else if (waiting.slot === 2) note = "Press a button on the pad (Esc to cancel)";
+      } else if (waiting.slot === 2) note = "Press a pad button \xB7 Esc cancels";
       else if (c === "Backspace" || c === "Delete") {
         note = clearKey(waiting.id, waiting.slot);
         waiting = null;
@@ -45763,7 +45727,7 @@ function createOptionsScreen({ toggles }) {
     if (waiting) {
       for (let i = 0; i < gp.buttons.length; i++) if (edge(i) && i !== 9) {
         if (waiting.slot < 2) {
-          note = "Press a key on the keyboard (Start to cancel)";
+          note = "Press a keyboard key \xB7 Start cancels";
           break;
         }
         const [done, said] = bindPad(waiting.id, i);
@@ -45819,15 +45783,15 @@ function createOptionsScreen({ toggles }) {
     const on = /* @__PURE__ */ __name((r, c) => r === row && (rs[r].kind !== "bind" || c === col) ? " on" : "", "on");
     const wait = /* @__PURE__ */ __name((r, c) => waiting && r === row && waiting.slot === c ? " wait" : "", "wait");
     let html = '<h2>Options</h2><div class="body"><div class="grid">';
-    html += '<span class="head"></span><span class="head">Key</span><span class="head">Spare key</span><span class="head">Pad</span>';
+    html += '<span class="head"></span><span class="head">Key</span><span class="head">Spare</span><span class="head">Pad</span>';
     rs.forEach((r, i) => {
       if (r.kind === "bind") {
         html += `<span class="name">${r.name}</span>`;
         for (let c = 0; c < 2; c++) {
           const k2 = binds.keys[r.id][c];
-          html += `<span class="cell${on(i, c)}${wait(i, c)}" data-row="${i}" data-col="${c}">${wait(i, c) ? "Press a key" : k2 ? cap(keyName(k2)) : '<span class="none">none</span>'}</span>`;
+          html += `<span class="cell${on(i, c)}${wait(i, c)}" data-row="${i}" data-col="${c}">${wait(i, c) ? "Press key" : k2 ? cap(keyName(k2)) : '<span class="none">none</span>'}</span>`;
         }
-        html += `<span class="cell${on(i, 2)}${wait(i, 2)}" data-row="${i}" data-col="2">${wait(i, 2) ? "Press a button" : binds.pad[r.id].map(padCap).join("")}</span>`;
+        html += `<span class="cell${on(i, 2)}${wait(i, 2)}" data-row="${i}" data-col="2">${wait(i, 2) ? "Press button" : binds.pad[r.id].map(padCap).join("")}</span>`;
       } else if (r.kind === "toggle") {
         if (rs[i - 1].kind === "bind") html += '<span class="rule"></span>';
         html += `<span class="name">${r.name}</span><span class="cell wide${on(i)}" data-row="${i}">${r.value()}<span class="hot">${r.key}</span></span>`;
@@ -45838,7 +45802,7 @@ function createOptionsScreen({ toggles }) {
     });
     html += "</div>";
     html += `<p class="note" aria-live="polite">${note || "&nbsp;"}</p>`;
-    html += `<p class="keys">${padNow2 ? `${cap(buttonName(0, padNow2), "face a")} change ${cap(buttonName(1, padNow2), "face b")} back \xB7 ` : ""}Arrows move \xB7 Enter change \xB7 Backspace clears a key \xB7 Esc back</p></div>`;
+    html += `<p class="keys">${padNow2 ? `${cap(buttonName(0, padNow2), "face a")} change ${cap(buttonName(1, padNow2), "face b")} back \xB7 ` : ""}Arrows move \xB7 Enter changes \xB7 Backspace clears \xB7 Esc closes</p></div>`;
     el2.innerHTML = html;
   }
   __name(render, "render");
@@ -45849,7 +45813,7 @@ __name(createOptionsScreen, "createOptionsScreen");
 // main.js
 var DT = 1 / 60;
 var VIEW_H = 16;
-if (!document.createElement("canvas").getContext("webgl2")) throw new Error('This browser has WebGL 2 turned off. Usually graphics acceleration is off: in Chrome or Edge, Settings > System > "Use graphics acceleration when available", then restart the browser. In Firefox, check about:support (WebGL 2). chrome://gpu shows what is blocked.');
+if (!document.createElement("canvas").getContext("webgl2")) throw new Error("WebGL 2 is unavailable. Turn on graphics acceleration or try another browser.");
 var renderer = new ec({ antialias: true });
 renderer.setPixelRatio(devicePixelRatio);
 document.body.appendChild(renderer.domElement);
@@ -47955,7 +47919,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "f3a497adada5" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "af03530f9cfd" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -47994,8 +47958,8 @@ var treeScreen = createTreeScreen({
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
 var options = createOptionsScreen({ toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
-  { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold the button to keep swinging" : "Automatic: swings when something is in reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
-  { name: "Share runs", key: "O", value: /* @__PURE__ */ __name(() => onOff(sharing) + (canShare ? "" : " (this copy never sends)"), "value"), flip: /* @__PURE__ */ __name(() => toggleSharing(), "flip") },
+  { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 attack while pressed" : "Auto \xB7 attack enemies in reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
+  { name: "Run uploads", key: "O", value: /* @__PURE__ */ __name(() => canShare ? sharing ? "On" : "Off" : "Unavailable in this copy", "value"), flip: /* @__PURE__ */ __name(() => toggleSharing(), "flip") },
   { name: "Body box", key: "B", value: /* @__PURE__ */ __name(() => onOff(showBox), "value"), flip: /* @__PURE__ */ __name(() => {
     showBox = !showBox;
   }, "flip") }
@@ -48010,7 +47974,7 @@ function teachTree() {
   if (world.depth === 0) taughtTree = false;
   else if (!taughtTree && prevPoints === 0 && p2.points > 0 && pointsFrom) {
     taughtTree = true;
-    treeScreen.teach(pointsFrom === "blood" ? `Blood Price: spend your ${p2.points} points.` : "Level up! Spend your point.");
+    treeScreen.teach(pointsFrom === "blood" ? `Blood Price \xB7 spend ${p2.points} points` : "Level up \xB7 spend 1 point");
   }
   prevPoints = p2.points;
   pointsFrom = null;
@@ -48020,6 +47984,7 @@ var DASH_HINT_KEY = "trip.dashHint";
 var dashHintEl = document.getElementById("dashhint");
 var dashHintSeen = false;
 var dashHintLeft = 0;
+var controlHint = /* @__PURE__ */ __name((id2) => usingPad ? padHint(id2, lastPad, 1) : keyHint(id2), "controlHint");
 try {
   dashHintSeen = localStorage.getItem(DASH_HINT_KEY) === "1";
 } catch {
@@ -48038,7 +48003,7 @@ function dashHint(p2, px, py, dt2) {
   const on = dashHintLeft > 0 && !treeScreen.isOpen();
   dashHintEl.style.display = on ? "block" : "none";
   if (!on) return;
-  dashHintEl.textContent = `Press ${usingPad ? padHint("dash", lastPad, 1) : keyHint("dash")} to dash`;
+  dashHintEl.textContent = `${controlHint("dash")}: dash`;
   const [sx, sy] = toScreen(px, py + height2 + 1.4);
   dashHintEl.style.left = `${sx}px`;
   dashHintEl.style.top = `${sy}px`;
@@ -48048,11 +48013,11 @@ var hud = document.getElementById("hud");
 var HINT = {
   keys: /* @__PURE__ */ __name(() => {
     const k2 = keyHint, upW = boundKeys("up").includes("KeyW");
-    return `Move ${upW ? "WASD" : `A D S, ${k2("up")} up`} \xB7 Jump ${k2("jump")} \xB7 Dash ${k2("dash")} \xB7 Attack ${k2("attack")} (+up / +down in air) \xB7 Up at doors & statues \xB7 ${k2("tree")} tree \xB7 Esc options \xB7 M attack style \xB7 N sound \xB7 B body box \xB7 P save run log`;
+    return `Move ${upW ? "WASD" : `A D S + ${k2("up")}`} \xB7 Jump ${k2("jump")} \xB7 Attack ${k2("attack")} \xB7 Dash ${k2("dash")} \xB7 Use ${k2("up")} \xB7 Tree ${k2("tree")} \xB7 Options Esc \xB7 Save run log P`;
   }, "keys"),
   pad: /* @__PURE__ */ __name(() => {
     const n = /* @__PURE__ */ __name((id2) => padHint(id2, lastPad), "n");
-    return `Move stick \xB7 Jump ${n("jump")} \xB7 Attack ${n("attack")} (+up / +down in air) \xB7 Dash ${n("dash")} \xB7 Up at doors & statues \xB7 ${n("tree")} tree \xB7 ${padName("Start", lastPad)} save run log (hold: options)`;
+    return `Move stick \xB7 Jump ${n("jump")} \xB7 Attack ${n("attack")} \xB7 Dash ${n("dash")} \xB7 Use ${n("up")} \xB7 Tree ${n("tree")} \xB7 ${padName("Start", lastPad)} saves run log \xB7 hold: options`;
   }, "pad")
 };
 var treeKey = /* @__PURE__ */ __name(() => usingPad ? padHint("tree", lastPad, 1) : keyHint("tree"), "treeKey");
@@ -48101,10 +48066,10 @@ var summary = document.getElementById("summary");
 function showSummary(ev) {
   const m = Math.floor(ev.seconds / 60), s = Math.floor(ev.seconds % 60).toString().padStart(2, "0");
   const skills = world.players.head.loadout.toArray().length;
-  summary.innerHTML = `<h2>Run complete</h2>
+  summary.innerHTML = `<h2>Summit cleared.</h2>
     <p>${class_name(world)} \xB7 level ${ev.level} \xB7 ${difficulty_name(world)} run${world.peak ? ` \xB7 Peak ${world.peak}` : ""}</p>
     <p>Time ${m}:${s} \xB7 ${ev.kills} kills \xB7 ${skills} skill${skills === 1 ? "" : "s"}</p>
-    <p class="dim">A door back to the hub has opened.</p>`;
+    <p class="dim">The hub door is open.</p>`;
   summary.style.display = "block";
 }
 __name(showSummary, "showSummary");
@@ -48335,8 +48300,8 @@ function drawRings(p2, x, y2, shown, dt2) {
 }
 __name(drawRings, "drawRings");
 var ATTACK_MODES = [
-  { id: "hold", name: "hold: keep the button down to keep swinging" },
-  { id: "auto", name: "auto: swings by itself when something is in reach" }
+  { id: "hold", name: "Hold \xB7 attack while pressed" },
+  { id: "auto", name: "Auto \xB7 attack enemies in reach" }
 ];
 var attackMode = 0;
 try {
@@ -48349,7 +48314,7 @@ function nextAttackMode() {
     localStorage.setItem("trip.attack", attackMode);
   } catch {
   }
-  floatText(world.players.head.x, world.players.head.y + 3.4, `Attack ${ATTACK_MODES[attackMode].name}`, "npc");
+  floatText(world.players.head.x, world.players.head.y + 3.4, `Attack: ${ATTACK_MODES[attackMode].name}`, "npc");
 }
 __name(nextAttackMode, "nextAttackMode");
 var RUNS_KEY = "trip.runs";
@@ -48430,12 +48395,12 @@ function saveRunLog() {
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: `trip-runs-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json` });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
-  floatText(world.players.head.x, world.players.head.y + 3.4, `Run log saved (${runs.length} run${runs.length === 1 ? "" : "s"})`, "npc");
+  floatText(world.players.head.x, world.players.head.y + 3.4, `Run log saved \xB7 ${runs.length} run${runs.length === 1 ? "" : "s"}`, "npc");
 }
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "f3a497adada5" : "dev";
+var BUILD = true ? "af03530f9cfd" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -48443,7 +48408,7 @@ try {
   sharing = localStorage.getItem("trip.share") !== "off";
 } catch {
 }
-var shareNote = /* @__PURE__ */ __name(() => !canShare ? "" : sharing ? "Runs are shared to help balance the game \xB7 O to stop" : "Run sharing is off \xB7 O to turn it on", "shareNote");
+var shareNote = /* @__PURE__ */ __name(() => !canShare ? "" : sharing ? "Runs upload by default to help balance the game \xB7 O stops sharing" : "Run uploads are off \xB7 O turns them on", "shareNote");
 function installId() {
   try {
     let id2 = localStorage.getItem("trip.install");
@@ -48537,7 +48502,7 @@ function toggleSharing() {
   } catch {
   }
   if (!sharing) setUploads([]);
-  floatText(world.players.head.x, world.players.head.y + 3.4, sharing ? "Sharing runs: on" : "Sharing runs: off", "npc");
+  floatText(world.players.head.x, world.players.head.y + 3.4, !canShare ? "Run uploads unavailable in this copy" : sharing ? "Run uploads on" : "Run uploads off", "npc");
 }
 __name(toggleSharing, "toggleSharing");
 setTimeout(sendUploads, 3e3);
@@ -48650,16 +48615,16 @@ function watchable(file) {
   return (file?.runs ?? []).filter((r) => byId.has(r.replay)).map((run2) => ({ rep: byId.get(run2.replay), run: run2 }));
 }
 __name(watchable, "watchable");
-var runTitle = /* @__PURE__ */ __name(({ rep, run: run2 }) => run2 ? `${run2.class} \xB7 ${run2.difficulty ?? (run2.easy ? "easy" : "normal")} \xB7 ${run2.end === "won" ? "won" : run2.end === "died" ? `died in room ${run2.room}` : `left in room ${run2.room}`} \xB7 ${String(run2.at).slice(0, 16).replace("T", " ")}` : `A whole visit \xB7 ${String(rep.at).slice(0, 16).replace("T", " ")}`, "runTitle");
+var runTitle = /* @__PURE__ */ __name(({ rep, run: run2 }) => run2 ? `${run2.class} \xB7 ${run2.difficulty ?? (run2.easy ? "easy" : "normal")}${run2.peak ? ` \xB7 Peak ${run2.peak}` : ""} \xB7 ${run2.end === "won" ? "won" : run2.end === "died" ? `died in room ${run2.room}` : `left in room ${run2.room}`} \xB7 ${String(run2.at).slice(0, 16).replace("T", " ")}` : `Whole visit \xB7 ${String(rep.at).slice(0, 16).replace("T", " ")}`, "runTitle");
 function openRunFile(file, which) {
   const runs = watchable(file);
-  if (!runs.length) return watchSay("This file has no replays to watch.");
+  if (!runs.length) return watchSay("No playable replays in that file.");
   if (runs.length === 1 || runs[which]) return watchRun(runs[which] ?? runs[0], runs);
   showPicker(runs);
 }
 __name(openRunFile, "openRunFile");
 function showPicker(runs) {
-  pickEl.innerHTML = `<h2>Watch which run?</h2>`;
+  pickEl.innerHTML = `<h2>Choose a run to watch</h2>`;
   runs.map((r, k2) => [r, k2]).reverse().forEach(([r, k2]) => {
     const b = Object.assign(document.createElement("button"), { textContent: runTitle(r) });
     b.onclick = () => watchRun(runs[k2], runs);
@@ -48752,7 +48717,7 @@ __name(sceneTick, "sceneTick");
 function watchPick(kind2, id2) {
   world = kind2 === "c" ? choose_class(world, id2) : kind2 === "f" ? take_foothold(world, id2) : allocate(world, id2);
   if (kind2 === "c") play("pick");
-  watchNote(`${kind2 === "c" ? "Chose" : kind2 === "f" ? "Foothold:" : "Took"} ${treeScreen.nodeName(id2)}`);
+  watchNote(`${kind2 === "c" ? "Class:" : kind2 === "f" ? "Foothold:" : "Took"} ${treeScreen.nodeName(id2)}`);
 }
 __name(watchPick, "watchPick");
 function watchWaits(dt2) {
@@ -48793,12 +48758,12 @@ function watchNotes(a, b) {
     if (ev instanceof EnteredRoom && ev.depth > 0) watchNote(`Room ${run_room(ev.depth)}: ${room_label(b)}`);
     if (ev instanceof Rewarded) watchNote(`Door: ${ev.label}`);
     if (ev instanceof Died) watchNote("Died");
-    if (ev instanceof RunComplete) watchNote("Won the run");
+    if (ev instanceof RunComplete) watchNote("Run complete");
   }
   if (b.depth !== a.depth) return;
   if (p2.class instanceof Some && !(q2.class instanceof Some && q2.class[0] === p2.class[0])) watchNote(`Became ${class_name(b)}`);
-  if (b.rerolls < a.rerolls) watchNote("Re-rolled the tree");
-  else if (p2.allocated.toArray().length < q2.allocated.toArray().length) watchNote("Took the respec");
+  if (b.rerolls < a.rerolls) watchNote("Tree re-rolled");
+  else if (p2.allocated.toArray().length < q2.allocated.toArray().length) watchNote("Tree points refunded");
 }
 __name(watchNotes, "watchNotes");
 function watchNote(text) {
@@ -48825,12 +48790,12 @@ function drawWatch() {
   const over = watch.step >= watch.end && !watch.scene;
   const btn = /* @__PURE__ */ __name((id2, label2, on) => `<button data-w="${id2}"${on ? ' class="on"' : ""}>${label2}</button>`, "btn");
   const onTree = treeScreen.isOpen();
-  watchEl.innerHTML = `<div class="row"><b>${onTree ? `On the tree${/^(Took|Chose)/.test(watch.notes.at(-1) ?? "") ? ` \xB7 ${watch.notes.at(-1)}` : ""}` : `Watching: ${runTitle(watch)}`}</b>
+  watchEl.innerHTML = `<div class="row"><b>${onTree ? `Tree${/^(Took|Class)/.test(watch.notes.at(-1) ?? "") ? ` \xB7 ${watch.notes.at(-1)}` : ""}` : `Replay: ${runTitle(watch)}`}</b>
     ${btn("pause", watch.paused ? "Play" : "Pause")}${[1, 2, 4].map((k2) => btn(`x${k2}`, `${k2}x`, watch.speed === k2)).join("")}
     ${btn("next", "Next room")}${watch.runs.length > 1 ? btn("runs", "Other runs") : ""}${btn("exit", "Exit")}</div>
-    ${onTree ? "" : `<p class="where">${over ? "The run is over" : `${world.depth === 0 ? "In the hub" : room_label(world)} \xB7 ${m}:${s}`}</p>
+    ${onTree ? "" : `<p class="where">${over ? "Run over" : `${world.depth === 0 ? "Hub" : room_label(world)} \xB7 ${m}:${s}`}</p>
     ${rep.build !== BUILD ? `<p class="warn">Recorded on build ${rep.build}, this is ${BUILD}: it may play out differently.</p>` : ""}
-    ${(rep.v ?? 1) < 2 ? '<p class="warn">An older replay: the tree shows only when a point was spent.</p>' : ""}
+    ${(rep.v ?? 1) < 2 ? '<p class="warn">Older replay \xB7 the tree appears only when a point was spent.</p>' : ""}
     <p class="notes">${watch.notes.join(" \xB7 ") || "Space pause \xB7 1 2 4 speed \xB7 N next room"}</p>`}`;
 }
 __name(drawWatch, "drawWatch");
@@ -48854,11 +48819,11 @@ addEventListener("dragover", (e) => e.preventDefault());
 addEventListener("drop", (e) => {
   e.preventDefault();
   const f = e.dataTransfer?.files?.[0];
-  if (f) f.text().then((t2) => openRunFile(JSON.parse(t2))).catch(() => watchSay("That is not a run log."));
+  if (f) f.text().then((t2) => openRunFile(JSON.parse(t2))).catch(() => watchSay("That file is not a run log."));
 });
 {
   const q2 = new URLSearchParams(location.search), url = q2.get("replay");
-  if (url) fetch(url).then((r) => r.json()).then((f) => openRunFile(f, q2.get("run") == null ? void 0 : Number(q2.get("run")))).catch(() => watchSay("Could not load that replay."));
+  if (url) fetch(url).then((r) => r.json()).then((f) => openRunFile(f, q2.get("run") == null ? void 0 : Number(q2.get("run")))).catch(() => watchSay("Couldn't load that replay."));
 }
 window.game.watch = () => watch && { step: watch.step, end: watch.end, depth: world.depth, scene: !!watch.scene, notes: watch.notes, speed: watch.speed, paused: watch.paused };
 var shownError = false;
@@ -48869,7 +48834,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "f3a497adada5" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "af03530f9cfd" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -48981,7 +48946,7 @@ function frameBody(now) {
         } catch {
         }
       }
-      if (ev instanceof GateShut) floatText(world.safe_x - 1, 3.6, "the gate shuts", "npc");
+      if (ev instanceof GateShut) floatText(world.safe_x - 1, 3.6, "No way back.", "npc");
       if (ev instanceof Unlocked) {
         floatText(world.players.head.x, world.players.head.y + 3, `UNLOCKED ${ev.name}`, "lvl");
         if (!watch) saveUnlocks();
@@ -49257,7 +49222,7 @@ function frameBody(now) {
   if (sayRunOver) {
     sayRunOver = false;
     camera.updateMatrixWorld();
-    floatText(p2.x, p2.y + 2.5, "RUN OVER", "hurt");
+    floatText(p2.x, p2.y + 2.5, "RUN OVER \xB7 BACK AT HUB", "hurt");
   }
   if (farBack) farBack.position.x = camera.position.x * 0.75;
   for (const { stack, top } of doorStacks) {
@@ -49290,7 +49255,7 @@ function frameBody(now) {
   const near = near_npc(world);
   speech.style.display = near.isOk() ? "block" : "none";
   if (near.isOk()) {
-    const lines = npc_lines(world, near[0]).toArray();
+    const lines = npc_lines(world, near[0]).toArray().map((l) => l.replace(/\{(up|tree)\}/g, (_, id2) => controlHint(id2)));
     speech.innerHTML = `<b>${lines[0]}</b>` + lines.slice(1).map((l) => `<p>${l}</p>`).join("");
     const [sx, sy] = toScreen(near[0].x, near[0].y + npc_box(near[0]).h + 1.2);
     speech.style.left = `${sx}px`;
@@ -49300,7 +49265,7 @@ function frameBody(now) {
     hud.style.display = watch ? "none" : "";
     if (watch) drawWatch();
     hud.innerText = [usingPad ? HINT.pad() : HINT.keys(), shareNote()].filter(Boolean).join("\n");
-    whoEl.textContent = class_name(world) === "No class" ? "No class yet" : class_name(world);
+    whoEl.textContent = class_name(world) === "No class" ? "Choose a class" : class_name(world);
     const boss2 = is_boss(world.depth), cleared = world.cleared && world.depth > 0;
     whereEl.textContent = room_label(world);
     if (difficulty_name(world) !== "normal" && world.depth > 0) whereEl.textContent += ` \xB7 ${difficulty_name(world)}`;
