@@ -13559,6 +13559,7 @@ var flyer_drift = 2.5;
 var flyer_stalk = 5;
 var flyer_perch = 3.2;
 var flyer_sight = 9;
+var body_thin = 0.2;
 var mend_reach = 9;
 var rally_walk = 2.2;
 var rally_shy = 7;
@@ -13576,6 +13577,7 @@ var dig_time = 1.5;
 var dig_walk = 2.2;
 var dig_near = 1;
 var corpse_cap = 6;
+var body_slide = 3;
 var stun_time = 0.25;
 var dig_break = 1.2;
 var mend_break = 1.2;
@@ -14152,6 +14154,43 @@ function corpse(e) {
   return e.hp <= 0 && !dying(e);
 }
 __name(corpse, "corpse");
+function lying_length(e) {
+  let _block;
+  let $ = e.kind;
+  if ($ instanceof Dummy) {
+    _block = 1.55;
+  } else if ($ instanceof Charger) {
+    _block = 1.4;
+  } else if ($ instanceof Shooter) {
+    _block = 1.4;
+  } else if ($ instanceof Flyer) {
+    _block = 1;
+  } else if ($ instanceof Wisp) {
+    _block = 1.1;
+  } else if ($ instanceof Bouncer) {
+    _block = 1.15;
+  } else if ($ instanceof Hexer) {
+    _block = 1.45;
+  } else if ($ instanceof Mender) {
+    _block = 1.45;
+  } else if ($ instanceof Linker) {
+    _block = 1.45;
+  } else if ($ instanceof Totem) {
+    _block = 1.55;
+  } else if ($ instanceof Gravedigger) {
+    _block = 1.45;
+  } else {
+    _block = 3;
+  }
+  let length3 = _block;
+  let $1 = e.elite;
+  if ($1 instanceof Splinter) {
+    return length3 * 0.7;
+  } else {
+    return length3;
+  }
+}
+__name(lying_length, "lying_length");
 function present(e) {
   return alive(e) && e.grace < hair;
 }
@@ -17327,6 +17366,93 @@ function flyer(e, level, px, py, dt2, alert) {
   );
 }
 __name(flyer, "flyer");
+function clear_of_walls(level, e, from, to2, y2) {
+  let $ = size2(e.kind);
+  let w2 = $[0];
+  let h = $[1];
+  let solids = filter(level, (r) => {
+    return !r.one_way;
+  });
+  let inside2 = /* @__PURE__ */ __name((x) => {
+    return find(
+      solids,
+      (r) => {
+        return x + w2 / 2 > r.x + 1e-3 && x - w2 / 2 < r.x + r.w - 1e-3 && y2 + h > r.y + 1e-3 && y2 < r.y + r.h - 1e-3;
+      }
+    );
+  }, "inside");
+  let $1 = inside2(to2);
+  if ($1 instanceof Ok) {
+    let r = $1[0];
+    let left = r.x - w2 / 2;
+    let right = r.x + r.w + w2 / 2;
+    let _block;
+    let $2 = to2 - left < right - to2;
+    if ($2) {
+      _block = left;
+    } else {
+      _block = right;
+    }
+    let out = _block;
+    let $3 = inside2(out);
+    if ($3 instanceof Ok) {
+      return from;
+    } else {
+      return out;
+    }
+  } else {
+    return to2;
+  }
+}
+__name(clear_of_walls, "clear_of_walls");
+function drop_body(e, level, dt2) {
+  let vy = max3(e.vy - gravity * dt2, 0 - max_fall);
+  let m = collide(
+    new Motion(e.x, e.y, e.vx, vy, e.grounded, false, e.wall),
+    body_thin,
+    body_thin,
+    level,
+    dt2
+  );
+  let x = clear_of_walls(level, e, e.x, m.x, m.y);
+  return new Enemy(
+    e.id,
+    e.kind,
+    x,
+    m.y,
+    m.vx,
+    m.vy,
+    e.home_x,
+    e.home_y,
+    e.facing,
+    m.grounded,
+    e.wall,
+    e.hp,
+    e.max_hp,
+    e.respawn,
+    e.flash,
+    e.mode,
+    e.cooldown,
+    e.pattern,
+    e.awake,
+    e.tier,
+    e.ail,
+    e.robbed,
+    e.ward,
+    e.stroll,
+    e.seed,
+    e.tether,
+    e.mend,
+    e.dead,
+    e.grace,
+    e.linked,
+    e.guard,
+    e.risen,
+    e.halved,
+    e.elite
+  );
+}
+__name(drop_body, "drop_body");
 function think(e, level, px, py, dt2, alert) {
   let $ = e.kind;
   let $1 = alive(e);
@@ -17482,7 +17608,7 @@ function think(e, level, px, py, dt2, alert) {
       let $2 = corpse(e);
       if ($2) {
         return [
-          fall(
+          drop_body(
             new Enemy(
               e.id,
               e.kind,
@@ -17675,7 +17801,7 @@ function think(e, level, px, py, dt2, alert) {
       let $2 = corpse(e);
       if ($2) {
         return [
-          fall(
+          drop_body(
             new Enemy(
               e.id,
               e.kind,
@@ -17858,7 +17984,7 @@ function think(e, level, px, py, dt2, alert) {
       let $2 = corpse(e);
       if ($2) {
         return [
-          fall(
+          drop_body(
             new Enemy(
               e.id,
               e.kind,
@@ -18041,7 +18167,7 @@ function think(e, level, px, py, dt2, alert) {
       let $2 = corpse(e);
       if ($2) {
         return [
-          fall(
+          drop_body(
             new Enemy(
               e.id,
               e.kind,
@@ -18184,7 +18310,7 @@ function think(e, level, px, py, dt2, alert) {
       let $2 = corpse(e);
       if ($2) {
         return [
-          fall(
+          drop_body(
             new Enemy(
               e.id,
               e.kind,
@@ -18377,7 +18503,7 @@ function think(e, level, px, py, dt2, alert) {
       let $2 = corpse(e);
       if ($2) {
         return [
-          fall(
+          drop_body(
             new Enemy(
               e.id,
               e.kind,
@@ -18573,7 +18699,7 @@ function think(e, level, px, py, dt2, alert) {
       let $2 = corpse(e);
       if ($2) {
         return [
-          fall(
+          drop_body(
             new Enemy(
               e.id,
               e.kind,
@@ -18769,7 +18895,7 @@ function think(e, level, px, py, dt2, alert) {
       let $2 = corpse(e);
       if ($2) {
         return [
-          fall(
+          drop_body(
             new Enemy(
               e.id,
               e.kind,
@@ -18864,7 +18990,7 @@ function think(e, level, px, py, dt2, alert) {
       let $2 = corpse(e);
       if ($2) {
         return [
-          fall(
+          drop_body(
             new Enemy(
               e.id,
               e.kind,
@@ -19104,7 +19230,7 @@ function think(e, level, px, py, dt2, alert) {
       let $2 = corpse(e);
       if ($2) {
         return [
-          fall(
+          drop_body(
             new Enemy(
               e.id,
               e.kind,
@@ -19249,7 +19375,7 @@ function think(e, level, px, py, dt2, alert) {
     let $2 = corpse(e);
     if ($2) {
       return [
-        fall(
+        drop_body(
           new Enemy(
             e.id,
             e.kind,
@@ -20500,6 +20626,210 @@ function bury(enemies) {
   }
 }
 __name(bury, "bury");
+function join_tops(loop$tops, loop$a, loop$b) {
+  while (true) {
+    let tops = loop$tops;
+    let a = loop$a;
+    let b = loop$b;
+    let $ = fold2(
+      tops,
+      [a, b],
+      (span, r) => {
+        let a$1 = span[0];
+        let b$1 = span[1];
+        let $12 = r.x <= b$1 + 0.01 && r.x + r.w >= a$1 - 0.01;
+        if ($12) {
+          return [min2(a$1, r.x), max3(b$1, r.x + r.w)];
+        } else {
+          return span;
+        }
+      }
+    );
+    let a2 = $[0];
+    let b2 = $[1];
+    let $1 = a2 === a && b2 === b;
+    if ($1) {
+      return [a, b];
+    } else {
+      loop$tops = tops;
+      loop$a = a2;
+      loop$b = b2;
+    }
+  }
+}
+__name(join_tops, "join_tops");
+function floor_span(level, x, y2) {
+  let near = body_thin / 2;
+  let tops = filter(
+    level,
+    (r) => {
+      return absolute_value2(r.y + r.h - y2) < 0.05;
+    }
+  );
+  let under = filter(
+    tops,
+    (r) => {
+      return r.x <= x + near && r.x + r.w >= x - near;
+    }
+  );
+  let wall = /* @__PURE__ */ __name((r) => {
+    return !r.one_way && r.y < y2 + 0.5 && r.y + r.h > y2 + 0.05;
+  }, "wall");
+  let walled = /* @__PURE__ */ __name((at2) => {
+    return any(
+      level,
+      (r) => {
+        return wall(r) && r.x - 0.01 <= at2 && r.x + r.w + 0.01 >= at2;
+      }
+    );
+  }, "walled");
+  if (under instanceof Empty) {
+    return [x, x, true, true];
+  } else {
+    let a = fold2(under, x, (a2, r) => {
+      return min2(a2, r.x);
+    });
+    let b = fold2(under, x, (b2, r) => {
+      return max3(b2, r.x + r.w);
+    });
+    let $ = join_tops(tops, a, b);
+    let a$1 = $[0];
+    let b$1 = $[1];
+    let $1 = fold2(
+      level,
+      [a$1, b$1],
+      (span, r) => {
+        let a$22 = span[0];
+        let b$22 = span[1];
+        let $2 = wall(r);
+        if ($2) {
+          let $3 = r.x + r.w <= x + near;
+          let $4 = r.x >= x - near;
+          if ($3) {
+            return [max3(a$22, r.x + r.w), b$22];
+          } else if ($4) {
+            return [a$22, min2(b$22, r.x)];
+          } else {
+            return span;
+          }
+        } else {
+          return span;
+        }
+      }
+    );
+    let a$2 = $1[0];
+    let b$2 = $1[1];
+    return [a$2, b$2, walled(a$2), walled(b$2)];
+  }
+}
+__name(floor_span, "floor_span");
+function lay(enemies, level, dt2) {
+  let lying = /* @__PURE__ */ __name((e) => {
+    return corpse(e) && e.grounded && !(e.kind instanceof Dummy);
+  }, "lying");
+  let bodies = filter(enemies, lying);
+  if (bodies instanceof Empty) {
+    return enemies;
+  } else {
+    return map3(
+      enemies,
+      (e) => {
+        let $ = lying(e);
+        if ($) {
+          let half = lying_length(e) / 2;
+          let push = fold2(
+            bodies,
+            0,
+            (acc2, o) => {
+              let reach4 = half + lying_length(o) / 2;
+              let dx = e.x - o.x;
+              let gap = reach4 - absolute_value2(dx);
+              let $12 = o.id !== e.id && absolute_value2(o.y - e.y) < 0.05 && gap > 0;
+              if ($12) {
+                let $22 = dx > 0 || dx === 0 && e.id > o.id;
+                if ($22) {
+                  return acc2 + gap / 2;
+                } else {
+                  return acc2 - gap / 2;
+                }
+              } else {
+                return acc2;
+              }
+            }
+          );
+          let $1 = floor_span(level, e.x, e.y);
+          let a = $1[0];
+          let b = $1[1];
+          let wall_a = $1[2];
+          let wall_b = $1[3];
+          let left = e.x < (a + b) / 2;
+          let _block;
+          let $2 = b - a < 2 * half;
+          if ($2) {
+            if (wall_a) {
+              if (wall_b) {
+                _block = (a + b) / 2;
+              } else {
+                _block = b + half;
+              }
+            } else if (wall_b) {
+              _block = a - half;
+            } else {
+              if (left) {
+                _block = a - half;
+              } else {
+                _block = b + half;
+              }
+            }
+          } else {
+            _block = clamp2(e.x + push, a + half, b - half);
+          }
+          let to2 = _block;
+          let x = approach(e.x, to2, body_slide * dt2);
+          return new Enemy(
+            e.id,
+            e.kind,
+            clear_of_walls(level, e, e.x, x, e.y),
+            e.y,
+            e.vx,
+            e.vy,
+            e.home_x,
+            e.home_y,
+            e.facing,
+            e.grounded,
+            e.wall,
+            e.hp,
+            e.max_hp,
+            e.respawn,
+            e.flash,
+            e.mode,
+            e.cooldown,
+            e.pattern,
+            e.awake,
+            e.tier,
+            e.ail,
+            e.robbed,
+            e.ward,
+            e.stroll,
+            e.seed,
+            e.tether,
+            e.mend,
+            e.dead,
+            e.grace,
+            e.linked,
+            e.guard,
+            e.risen,
+            e.halved,
+            e.elite
+          );
+        } else {
+          return e;
+        }
+      }
+    );
+  }
+}
+__name(lay, "lay");
 function take_hit(e, damage3, push_x, push_y) {
   let hit = new Enemy(
     e.id,
@@ -25774,7 +26104,7 @@ function walk_up(cols, rows, seed) {
   })(_pipe);
 }
 __name(walk_up, "walk_up");
-function lay(zone, pools2, seed) {
+function lay2(zone, pools2, seed) {
   let $ = grid(zone);
   let cols = $[0];
   let rows = $[1];
@@ -25922,12 +26252,12 @@ function lay(zone, pools2, seed) {
   let seed$5 = $5[1];
   return [chunks$1, length(placed$1) === length(path), seed$5];
 }
-__name(lay, "lay");
+__name(lay2, "lay");
 function roll(zone, pools2, seed) {
   let $ = grid(zone);
   let cols = $[0];
   let rows = $[1];
-  let $1 = lay(zone, pools2, seed);
+  let $1 = lay2(zone, pools2, seed);
   if ($1[1]) {
     let chunks = $1[0];
     let seed$1 = $1[2];
@@ -29484,7 +29814,7 @@ function build_rolled(roll3) {
       let s = $3[0];
       let turn2 = $3[1];
       let acc$32 = new Acc(s, acc3.next_id, acc3.nodes, acc3.edges, acc3.roll);
-      let lay2 = /* @__PURE__ */ __name((turn3) => {
+      let lay3 = /* @__PURE__ */ __name((turn3) => {
         let rx2 = dx * cos(turn3) - dy * sin(turn3);
         let ry2 = dx * sin(turn3) + dy * cos(turn3);
         return [nearest2(acc$32, c, c.x + rx2 * 20, c.y + ry2 * 20), rx2, ry2];
@@ -29524,8 +29854,8 @@ function build_rolled(roll3) {
         (k2) => {
           let off = identity(k2) * 0.3;
           return prepend(
-            lay2(turn2 + off),
-            prepend(lay2(turn2 - off), List$Empty$const)
+            lay3(turn2 + off),
+            prepend(lay3(turn2 - off), List$Empty$const)
           );
         }
       );
@@ -30983,15 +31313,15 @@ function player(world2) {
       "let_assert",
       FILEPATH3,
       "game",
-      988,
+      989,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 30147,
-        end: 30181,
-        pattern_start: 30158,
-        pattern_end: 30165
+        start: 30179,
+        end: 30213,
+        pattern_start: 30190,
+        pattern_end: 30197
       }
     );
   } else {
@@ -35521,15 +35851,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      5522,
+      5523,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 178702,
-        end: 178752,
-        pattern_start: 178713,
-        pattern_end: 178720
+        start: 178734,
+        end: 178784,
+        pattern_start: 178745,
+        pattern_end: 178752
       }
     );
   } else {
@@ -38933,15 +39263,15 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        1886,
+        1887,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 58012,
-          end: 58068,
-          pattern_start: 58023,
-          pattern_end: 58028
+          start: 58044,
+          end: 58100,
+          pattern_start: 58055,
+          pattern_end: 58060
         }
       );
     }
@@ -44335,7 +44665,8 @@ function step_many(world2, inputs, dt2) {
     let _pipe$142 = link(_pipe$132, w2.level, dt2);
     let _pipe$152 = pulse(_pipe$142, dt2);
     let _pipe$162 = dig(_pipe$152, w2.level, dt2);
-    _block$1 = bury(_pipe$162);
+    let _pipe$172 = bury(_pipe$162);
+    _block$1 = lay(_pipe$172, w2.level, dt2);
     let enemies = _block$1;
     return new World(
       w2.players,
@@ -45042,15 +45373,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5337,
+        5338,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 172762,
-          end: 172813,
-          pattern_start: 172773,
-          pattern_end: 172781
+          start: 172794,
+          end: 172845,
+          pattern_start: 172805,
+          pattern_end: 172813
         }
       );
     }
@@ -45062,15 +45393,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5339,
+        5340,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 172878,
-          end: 172939,
-          pattern_start: 172889,
-          pattern_end: 172906
+          start: 172910,
+          end: 172971,
+          pattern_start: 172921,
+          pattern_end: 172938
         }
       );
     } else {
@@ -45080,15 +45411,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          5339,
+          5340,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 172878,
-            end: 172939,
-            pattern_start: 172889,
-            pattern_end: 172906
+            start: 172910,
+            end: 172971,
+            pattern_start: 172921,
+            pattern_end: 172938
           }
         );
       } else {
@@ -47085,6 +47416,7 @@ __name(block2, "block");
 var FRONT_SHARE = 0.3;
 var FRONT_TALL = 0.65;
 var FRONT_Z = 0.75;
+var frontDeco = [];
 var decoTextures = /* @__PURE__ */ new Map();
 function decoTexture(path) {
   if (!decoTextures.has(path)) decoTextures.set(path, loadTexture(path));
@@ -47096,6 +47428,7 @@ function decorate(group2, r, open, set, deco, doors) {
   const onDoor = /* @__PURE__ */ __name((cx, half, y0, y1) => doors.some(([dx, dy]) => Math.abs(cx - dx) < half + DOOR_HALF && y0 < dy + DOOR_H && y1 > dy), "onDoor");
   const shortShare = deco.top.filter(([, tall]) => tall <= FRONT_TALL).length / deco.top.length;
   const frontChance = shortShare ? Math.min(1, FRONT_SHARE / shortShare) : 0;
+  const edge = TILES[set].round;
   const place2 = /* @__PURE__ */ __name((list, a, b, y2, hang) => {
     for (let x = Math.ceil(a) + 0.5; x < b; x += 1) {
       const k2 = x + y2 * 7.31;
@@ -47105,18 +47438,24 @@ function decorate(group2, r, open, set, deco, doors) {
       if (onDoor(cx, tall * 0.5, hang ? y2 - tall : y2 - 0.06, hang ? y2 : y2 + tall)) continue;
       const tex = decoTexture(`art/tiles/${set}-deco/${name3}.webp`), flip2 = hash(k2 + 5.3) < 0.5 ? -1 : 1;
       const m = new Bs(new ha(1, 1), new es({ map: tex, transparent: true, side: p }));
-      const fit = /* @__PURE__ */ __name(() => m.scale.set(flip2 * tall * tex.image.width / tex.image.height, tall, 1), "fit");
-      if (tex.image) fit();
+      const fit = /* @__PURE__ */ __name(() => {
+        const half = tall * tex.image.width / tex.image.height / 2, lo2 = a + edge + half, hi2 = b - edge - half;
+        const at2 = Math.min(Math.max(cx, lo2), hi2);
+        m.scale.set(flip2 * 2 * half, tall, 1);
+        m.position.x = at2;
+        return lo2 <= hi2 && !onDoor(at2, half, hang ? y2 - tall : y2 - 0.06, hang ? y2 : y2 + tall);
+      }, "fit");
+      const front = !hang && tall <= FRONT_TALL && hash(k2 + 9.9) < frontChance;
+      m.position.set(cx, hang ? y2 + 0.04 - tall / 2 : y2 - 0.06 + tall / 2, front ? FRONT_Z : 0.05);
+      if (tex.image) m.visible = fit();
       else {
         m.visible = false;
         tex.userData.loaded.then(() => {
-          fit();
-          m.visible = true;
+          m.visible = fit();
         }, () => {
         });
       }
-      const front = !hang && tall <= FRONT_TALL && hash(k2 + 9.9) < frontChance;
-      m.position.set(cx, hang ? y2 + 0.04 - tall / 2 : y2 - 0.06 + tall / 2, front ? FRONT_Z : 0.05);
+      if (front) frontDeco.push(m);
       group2.add(m);
     }
   }, "place");
@@ -47124,6 +47463,14 @@ function decorate(group2, r, open, set, deco, doors) {
   for (const [a, b] of open.bottom) place2(deco.under, a, b, r.y, true);
 }
 __name(decorate, "decorate");
+function frontOfBodies(bodies) {
+  for (const m of frontDeco) {
+    const half = Math.abs(m.scale.x) / 2, low = m.position.y - m.scale.y / 2, high = m.position.y + m.scale.y / 2;
+    const on = bodies.some((b) => m.position.x + half > b.x0 && m.position.x - half < b.x1 && high > b.y0 && low < b.y1);
+    m.position.z = on ? 0.05 : FRONT_Z;
+  }
+}
+__name(frontOfBodies, "frontOfBodies");
 function paintBlock(g, r, t2, open, px, fillPat, capPat) {
   const x0 = r.x, x1 = r.x + r.w, y0 = r.y, y1 = r.y + r.h;
   const has3 = /* @__PURE__ */ __name((runs, a) => runs.some(([p2, q2]) => a >= p2 - 1e-6 && a <= q2 + 1e-6), "has");
@@ -47843,6 +48190,7 @@ function syncRoom() {
     const floor2 = Math.min(...rs.map((r) => r.y)), DEEP = VIEW_H / 2;
     const drawn2 = rs.map((r) => r.y === floor2 && !r.one_way ? { ...r, y: r.y - DEEP, h: r.h + DEEP } : r);
     const doors = door_spots(world).toArray();
+    frontDeco = [];
     for (const r of drawn2) roomGroup.add(block2(r, drawn2, doors));
     cam.focus = null;
     roomBox = { x0: Math.min(...rs.map((r) => r.x)), x1: Math.max(...rs.map((r) => r.x + r.w)), y0: Math.min(...rs.map((r) => r.y)), y1: Math.max(...rs.map((r) => r.y + r.h)) };
@@ -48052,6 +48400,7 @@ function deathPose(e) {
 }
 __name(deathPose, "deathPose");
 var SINK = 0.1;
+var BODY_Z = 0.2;
 function bodyPose(e) {
   const fade = calm ? 0.9 : Math.min(0.9, (e.dead - dying_time) / 0.25 * 0.9);
   return { sx: 0.6, sy: 0.95, tilt: (e.facing > 0 ? 1 : -1) * (Math.PI / 2), dx: 0, dy: 0, u: 1, fade };
@@ -48911,7 +49260,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "e295c26391b1" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "37a52a38625f" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -49394,7 +49743,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "e295c26391b1" : "dev";
+var BUILD = true ? "37a52a38625f" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -49841,7 +50190,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "e295c26391b1" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "37a52a38625f" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -50051,6 +50400,7 @@ function frameBody(now) {
   });
   const marks2 = [];
   const here = /* @__PURE__ */ new Set();
+  const bodies = [];
   for (const e of world.enemies) {
     if (enemyMeshes.get(e.id)?.art !== enemyArt(e)) {
       dropEnemyMesh(e.id);
@@ -50066,10 +50416,13 @@ function frameBody(now) {
     const pose = enemyPose(e, now, frameDt);
     const small2 = e.elite.constructor.name === "Splinter" ? 0.7 : 1;
     const img = body2.material.map.image, wide = w2 * artOf(e).wide * small2, tall = (img ? wide * img.height / img.width : wide) * pose.sy;
-    body2.scale.set(wide * pose.sx * (e.facing > 0 ? -1 : 1), tall, 1);
+    const thick = lying ? lying_length(e) * pose.sx * (img ? img.width / img.height : 1) / pose.sy : wide * pose.sx;
+    body2.scale.set(thick * (e.facing > 0 ? -1 : 1), lying ? lying_length(e) : tall, 1);
     body2.rotation.z = pose.tilt;
-    if (lying) body2.position.set(ex, ey + wide * pose.sx / 2 - SINK, -0.01);
-    else if (artOf(e).flies) body2.position.set(ex + pose.dx, ey + h / 2 + pose.dy, 0.55);
+    if (lying) {
+      body2.position.set(ex, ey + thick / 2 - SINK, BODY_Z);
+      bodies.push({ x0: ex - lying_length(e) / 2, x1: ex + lying_length(e) / 2, y0: ey - SINK, y1: ey + thick - SINK });
+    } else if (artOf(e).flies) body2.position.set(ex + pose.dx, ey + h / 2 + pose.dy, 0.55);
     else body2.position.set(ex + pose.dx - Math.sin(pose.tilt) * (tall / 2), ey + pose.dy + Math.cos(pose.tilt) * (tall / 2), 0.55);
     const warn = e.hp > 0 && telegraphing(e) && !death?.idle;
     alert.visible = warn;
@@ -50124,6 +50477,7 @@ function frameBody(now) {
     bar.position.set(ex - barW * (1 - frac) / 2, ey + h + 0.3, 0);
   }
   for (const id2 of [...enemyMeshes.keys()]) if (!here.has(id2)) dropEnemyMesh(id2);
+  frontOfBodies(bodies);
   const back = DT * (1 - part);
   const flying = Object.fromEntries(Object.keys(ART).map((k2) => [k2, []]));
   for (const s of world.projectiles.toArray()) (s.hex ? flying.hex : flying.stone).push({ x: s.x - s.vx * back, y: s.y - s.vy * back, w: shot_size * (s.hex ? 1.9 : 1.5), h: shot_size * (s.hex ? 1.9 : 1.5), turn: now / 90 });
