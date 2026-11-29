@@ -65,6 +65,9 @@
       .pill { font: 800 0.75rem/1 Nunito; color: #fff; border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
       .pill.gold { background: var(--gold); color: var(--strong); border: 2px solid var(--ink); }
       .pill.teal { background: var(--teal); }
+      /* a plan on the tree (TRIP-110): quiet, since it needs nothing from you */
+      .pill.plan { background: var(--page); color: var(--body); border: 2px dashed var(--gold); }
+      .pill + .pill.plan { margin-left: 6px; }
       /* risk offers (TRIP-43): a curse is purple like its door's label; Glass Pact's XP is green */
       #curses { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 6px; }
       #curses:empty { display: none; }
@@ -114,6 +117,8 @@
         100% { transform: translate(-50%, -230%); opacity: 0; }
       }
       @keyframes levelfade { 0%, 70% { opacity: 1; } to { opacity: 0; } }
+      /* what a plan on the tree took at a level-up (TRIP-110): under the banner, it holds, then fades */
+      .float.plan { color: #ffe08a; animation: levelfade 1.8s linear forwards; }
       #dashhint { display: none; animation: none; z-index: 5; }
       @keyframes rise { to { transform: translate(-50%, -260%); opacity: 0; } }
 
