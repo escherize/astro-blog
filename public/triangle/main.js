@@ -30914,7 +30914,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, dashes, can_cut, up_held, down_held, jumped, dashed, struck, landed2, plunged, slam, grudge, conduit, quick, rebound, air_hits, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, rush, through2, lunge, shadow, ambush, orbs_away, curses, opened, footholds2, offer, route) {
+  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, can_cut, up_held, down_held, jumped, dashed, struck, landed2, plunged, slam, grudge, conduit, quick, rebound, air_hits, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, rush, through2, lunge, shadow, ambush, orbs_away, curses, opened, footholds2, offer, route) {
     super();
     this.x = x;
     this.y = y2;
@@ -30928,6 +30928,7 @@ var Player = class extends CustomType {
     this.jump_buffer = jump_buffer;
     this.air_jumps = air_jumps;
     this.dash_time = dash_time;
+    this.carry = carry2;
     this.dashes = dashes;
     this.can_cut = can_cut;
     this.up_held = up_held;
@@ -31408,15 +31409,15 @@ function player(world2) {
       "let_assert",
       FILEPATH3,
       "game",
-      990,
+      994,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 30267,
-        end: 30301,
-        pattern_start: 30278,
-        pattern_end: 30285
+        start: 30426,
+        end: 30460,
+        pattern_start: 30437,
+        pattern_end: 30444
       }
     );
   } else {
@@ -32041,6 +32042,7 @@ function load(world2, t2, depth) {
           p2.jump_buffer,
           p2.air_jumps,
           no_dash,
+          p2.carry,
           p2.dashes,
           p2.can_cut,
           p2.up_held,
@@ -32202,6 +32204,7 @@ function new_world(seed) {
     0,
     1,
     no_dash,
+    false,
     1,
     false,
     false,
@@ -32484,6 +32487,7 @@ function with_route(world2, route) {
           _record.jump_buffer,
           _record.air_jumps,
           _record.dash_time,
+          _record.carry,
           _record.dashes,
           _record.can_cut,
           _record.up_held,
@@ -32799,6 +32803,7 @@ function apply_reward(loop$p, loop$r) {
         p2.jump_buffer,
         p2.air_jumps,
         p2.dash_time,
+        p2.carry,
         p2.dashes,
         p2.can_cut,
         p2.up_held,
@@ -32861,6 +32866,7 @@ function apply_reward(loop$p, loop$r) {
         q2.jump_buffer,
         q2.air_jumps,
         q2.dash_time,
+        q2.carry,
         q2.dashes,
         q2.can_cut,
         q2.up_held,
@@ -32924,6 +32930,7 @@ function apply_reward(loop$p, loop$r) {
         p2.jump_buffer,
         p2.air_jumps,
         p2.dash_time,
+        p2.carry,
         p2.dashes,
         p2.can_cut,
         p2.up_held,
@@ -32995,6 +33002,7 @@ function apply_reward(loop$p, loop$r) {
         p2.jump_buffer,
         p2.air_jumps,
         p2.dash_time,
+        p2.carry,
         p2.dashes,
         p2.can_cut,
         p2.up_held,
@@ -33066,6 +33074,7 @@ function apply_node(p2, kind2) {
       p2.jump_buffer,
       p2.air_jumps,
       p2.dash_time,
+      p2.carry,
       p2.dashes,
       p2.can_cut,
       p2.up_held,
@@ -33140,6 +33149,7 @@ function apply_node(p2, kind2) {
         q2.jump_buffer,
         q2.air_jumps,
         q2.dash_time,
+        q2.carry,
         q2.dashes,
         q2.can_cut,
         q2.up_held,
@@ -33237,6 +33247,7 @@ function apply_node(p2, kind2) {
         q2.jump_buffer,
         q2.air_jumps,
         q2.dash_time,
+        q2.carry,
         q2.dashes,
         q2.can_cut,
         q2.up_held,
@@ -33523,6 +33534,7 @@ function apply_node(p2, kind2) {
         p$1.jump_buffer,
         p$1.air_jumps,
         p$1.dash_time,
+        p$1.carry,
         p$1.dashes,
         p$1.can_cut,
         p$1.up_held,
@@ -33736,6 +33748,7 @@ function apply_node(p2, kind2) {
         p2.jump_buffer,
         p2.air_jumps,
         p2.dash_time,
+        p2.carry,
         p2.dashes,
         p2.can_cut,
         p2.up_held,
@@ -33900,6 +33913,7 @@ function apply_node(p2, kind2) {
           p$1.jump_buffer,
           p$1.air_jumps,
           p$1.dash_time,
+          p$1.carry,
           p$1.dashes,
           p$1.can_cut,
           p$1.up_held,
@@ -33963,6 +33977,7 @@ function apply_node(p2, kind2) {
           p$1.jump_buffer,
           p$1.air_jumps,
           p$1.dash_time,
+          p$1.carry,
           p$1.dashes,
           p$1.can_cut,
           p$1.up_held,
@@ -34046,6 +34061,7 @@ function apply_node(p2, kind2) {
           p$1.jump_buffer,
           p$1.air_jumps,
           p$1.dash_time,
+          p$1.carry,
           p$1.dashes,
           p$1.can_cut,
           p$1.up_held,
@@ -34109,6 +34125,7 @@ function apply_node(p2, kind2) {
           p$1.jump_buffer,
           p$1.air_jumps,
           p$1.dash_time,
+          p$1.carry,
           p$1.dashes,
           p$1.can_cut,
           p$1.up_held,
@@ -34172,6 +34189,7 @@ function apply_node(p2, kind2) {
           p$1.jump_buffer,
           p$1.air_jumps,
           p$1.dash_time,
+          p$1.carry,
           p$1.dashes,
           p$1.can_cut,
           p$1.up_held,
@@ -34255,6 +34273,7 @@ function apply_node(p2, kind2) {
           p$1.jump_buffer,
           p$1.air_jumps,
           p$1.dash_time,
+          p$1.carry,
           p$1.dashes,
           p$1.can_cut,
           p$1.up_held,
@@ -34350,6 +34369,7 @@ function transmute(world2, id2, otherwise) {
             p2.jump_buffer,
             p2.air_jumps,
             p2.dash_time,
+            p2.carry,
             p2.dashes,
             p2.can_cut,
             p2.up_held,
@@ -34530,6 +34550,7 @@ function level_up(world2, id2, otherwise) {
               p2.jump_buffer,
               p2.air_jumps,
               p2.dash_time,
+              p2.carry,
               p2.dashes,
               p2.can_cut,
               p2.up_held,
@@ -34628,6 +34649,7 @@ function level_up(world2, id2, otherwise) {
               p2.jump_buffer,
               p2.air_jumps,
               p2.dash_time,
+              p2.carry,
               p2.dashes,
               p2.can_cut,
               p2.up_held,
@@ -34775,6 +34797,7 @@ function take_node(world2, id2) {
               p2.jump_buffer,
               p2.air_jumps,
               p2.dash_time,
+              p2.carry,
               p2.dashes,
               p2.can_cut,
               p2.up_held,
@@ -35429,6 +35452,7 @@ function respec(world2) {
       p2.jump_buffer,
       p2.air_jumps,
       p2.dash_time,
+      p2.carry,
       p2.dashes,
       p2.can_cut,
       p2.up_held,
@@ -35538,6 +35562,7 @@ function respec(world2) {
       q$1.jump_buffer,
       min(q$1.air_jumps, q$1.mods.air_jumps),
       q$1.dash_time,
+      q$1.carry,
       min(q$1.dashes, q$1.mods.dashes),
       q$1.can_cut,
       q$1.up_held,
@@ -35659,6 +35684,7 @@ function choose_class(world2, keystone) {
           p2.jump_buffer,
           0,
           p2.dash_time,
+          p2.carry,
           0,
           p2.can_cut,
           p2.up_held,
@@ -35904,15 +35930,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      5574,
+      5591,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 181017,
-        end: 181067,
-        pattern_start: 181028,
-        pattern_end: 181035
+        start: 181817,
+        end: 181867,
+        pattern_start: 181828,
+        pattern_end: 181835
       }
     );
   } else {
@@ -36027,6 +36053,7 @@ function enter_room(p2, reward, depth) {
     p2.jump_buffer,
     p2.air_jumps,
     p2.dash_time,
+    p2.carry,
     p2.dashes,
     p2.can_cut,
     p2.up_held,
@@ -36089,6 +36116,7 @@ function enter_room(p2, reward, depth) {
     p$1.jump_buffer,
     p$1.air_jumps,
     p$1.dash_time,
+    p$1.carry,
     p$1.dashes,
     p$1.can_cut,
     p$1.up_held,
@@ -36326,6 +36354,7 @@ function enter_trail(world2, moves, d2) {
           p2.jump_buffer,
           p2.air_jumps,
           no_dash,
+          p2.carry,
           p2.dashes,
           p2.can_cut,
           p2.up_held,
@@ -36877,6 +36906,7 @@ function use_door(world2, up_fresh) {
                   p$1.jump_buffer,
                   p$1.air_jumps,
                   p$1.dash_time,
+                  p$1.carry,
                   p$1.dashes,
                   p$1.can_cut,
                   p$1.up_held,
@@ -37316,6 +37346,7 @@ function check_clear(world2) {
               p2.jump_buffer,
               p2.air_jumps,
               p2.dash_time,
+              p2.carry,
               p2.dashes,
               p2.can_cut,
               p2.up_held,
@@ -37389,6 +37420,7 @@ function check_clear(world2) {
             p$1.jump_buffer,
             p$1.air_jumps,
             p$1.dash_time,
+            p$1.carry,
             p$1.dashes,
             p$1.can_cut,
             p$1.up_held,
@@ -37477,6 +37509,7 @@ function check_clear(world2) {
             p2.jump_buffer,
             p2.air_jumps,
             p2.dash_time,
+            p2.carry,
             p2.dashes,
             p2.can_cut,
             p2.up_held,
@@ -37744,6 +37777,7 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.jump_buffer,
         p2.air_jumps,
         p2.dash_time,
+        p2.carry,
         p2.dashes,
         p2.can_cut,
         p2.up_held,
@@ -37825,6 +37859,7 @@ function gain_xp(loop$p, loop$xp, loop$events) {
           p2.jump_buffer,
           p2.air_jumps,
           p2.dash_time,
+          p2.carry,
           p2.dashes,
           p2.can_cut,
           p2.up_held,
@@ -38051,6 +38086,7 @@ function loot(world2, dt2) {
           p2.jump_buffer,
           p2.air_jumps,
           p2.dash_time,
+          p2.carry,
           p2.dashes,
           p2.can_cut,
           p2.up_held,
@@ -38343,6 +38379,7 @@ function blocked_by_shield(world2, k2) {
           p2.jump_buffer,
           p2.air_jumps,
           p2.dash_time,
+          p2.carry,
           p2.dashes,
           p2.can_cut,
           p2.up_held,
@@ -38496,6 +38533,7 @@ function hurt(world2, damage3, from_x) {
                 p2.jump_buffer,
                 p2.air_jumps,
                 p2.dash_time,
+                p2.carry,
                 p2.dashes,
                 p2.can_cut,
                 p2.up_held,
@@ -38605,6 +38643,7 @@ function hurt(world2, damage3, from_x) {
                 p2.jump_buffer,
                 p2.air_jumps,
                 p2.dash_time,
+                p2.carry,
                 p2.dashes,
                 p2.can_cut,
                 p2.up_held,
@@ -38741,6 +38780,7 @@ function hurt(world2, damage3, from_x) {
           p2.jump_buffer,
           p2.air_jumps,
           p2.dash_time,
+          p2.carry,
           p2.dashes,
           p2.can_cut,
           p2.up_held,
@@ -38807,6 +38847,7 @@ function hurt(world2, damage3, from_x) {
             p$1.jump_buffer,
             p$1.air_jumps,
             no_dash,
+            p$1.carry,
             p$1.dashes,
             false,
             p$1.up_held,
@@ -38875,6 +38916,7 @@ function hurt(world2, damage3, from_x) {
               p$2.jump_buffer,
               p$2.air_jumps,
               p$2.dash_time,
+              p$2.carry,
               p$2.dashes,
               p$2.can_cut,
               p$2.up_held,
@@ -39313,15 +39355,15 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        1920,
+        1937,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 59454,
-          end: 59510,
-          pattern_start: 59465,
-          pattern_end: 59470
+          start: 60254,
+          end: 60310,
+          pattern_start: 60265,
+          pattern_end: 60270
         }
       );
     }
@@ -39369,6 +39411,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
       p2.jump_buffer,
       p2.air_jumps,
       p2.dash_time,
+      p2.carry,
       p2.mods.dashes,
       p2.can_cut,
       p2.up_held,
@@ -39441,6 +39484,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
       p$1.jump_buffer,
       p$1.air_jumps,
       p$1.dash_time,
+      p$1.carry,
       p$1.dashes,
       p$1.can_cut,
       p$1.up_held,
@@ -39514,6 +39558,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
           p$2.jump_buffer,
           p$2.air_jumps,
           p$2.dash_time,
+          p$2.carry,
           p$2.dashes,
           p$2.can_cut,
           p$2.up_held,
@@ -39580,6 +39625,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
           p$2.jump_buffer,
           p$2.air_jumps,
           p$2.dash_time,
+          p$2.carry,
           p$2.dashes,
           p$2.can_cut,
           p$2.up_held,
@@ -39647,6 +39693,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         p$2.jump_buffer,
         p$2.air_jumps,
         p$2.dash_time,
+        p$2.carry,
         p$2.dashes,
         p$2.can_cut,
         p$2.up_held,
@@ -39729,6 +39776,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
     p$3.jump_buffer,
     p$3.air_jumps,
     p$3.dash_time,
+    p$3.carry,
     p$3.dashes,
     p$3.can_cut,
     p$3.up_held,
@@ -39953,6 +40001,7 @@ function take_damage(world2) {
                   _record.jump_buffer,
                   _record.air_jumps,
                   _record.dash_time,
+                  _record.carry,
                   _record.dashes,
                   _record.can_cut,
                   _record.up_held,
@@ -40442,6 +40491,7 @@ function scald(world2, s, box3, blasts) {
         p2.jump_buffer,
         p2.air_jumps,
         p2.dash_time,
+        p2.carry,
         p2.dashes,
         p2.can_cut,
         p2.up_held,
@@ -41153,6 +41203,7 @@ function strike(world2, a, box3) {
         p2.jump_buffer,
         p2.air_jumps,
         p2.dash_time,
+        p2.carry,
         p2.dashes,
         p2.can_cut,
         p2.up_held,
@@ -41216,6 +41267,7 @@ function strike(world2, a, box3) {
         p2.jump_buffer,
         p2.air_jumps,
         p2.dash_time,
+        p2.carry,
         p2.dashes,
         p2.can_cut,
         p2.up_held,
@@ -41287,6 +41339,7 @@ function strike(world2, a, box3) {
           p$1.jump_buffer,
           p$1.mods.air_jumps,
           p$1.dash_time,
+          p$1.carry,
           p$1.dashes,
           false,
           p$1.up_held,
@@ -41353,6 +41406,7 @@ function strike(world2, a, box3) {
         p$1.jump_buffer,
         p$1.air_jumps,
         p$1.dash_time,
+        p$1.carry,
         p$1.dashes,
         false,
         p$1.up_held,
@@ -41461,6 +41515,7 @@ function strike(world2, a, box3) {
       p$2.jump_buffer,
       p$2.air_jumps,
       p$2.dash_time,
+      p$2.carry,
       p$2.dashes,
       p$2.can_cut,
       p$2.up_held,
@@ -41910,6 +41965,7 @@ function combat(world2, me3) {
             p2.jump_buffer,
             p2.air_jumps,
             p2.dash_time,
+            p2.carry,
             p2.dashes,
             p2.can_cut,
             p2.up_held,
@@ -42560,6 +42616,7 @@ function orbit(world2, me3) {
           p2.jump_buffer,
           p2.air_jumps,
           p2.dash_time,
+          p2.carry,
           p2.dashes,
           p2.can_cut,
           p2.up_held,
@@ -42830,6 +42887,7 @@ function fire_skills(world2, before, me3, dt2) {
         p2.jump_buffer,
         p2.air_jumps,
         p2.dash_time,
+        p2.carry,
         p2.dashes,
         p2.can_cut,
         p2.up_held,
@@ -43227,6 +43285,7 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.jump_buffer,
         p$1.air_jumps,
         p$1.dash_time,
+        p$1.carry,
         p$1.dashes,
         p$1.can_cut,
         p$1.up_held,
@@ -43382,6 +43441,7 @@ function start_attack(p2, input) {
       p2.jump_buffer,
       p2.air_jumps,
       p2.dash_time,
+      p2.carry,
       p2.dashes,
       p2.can_cut,
       p2.up_held,
@@ -43538,6 +43598,7 @@ function move(p2, level, dt2) {
     p2.jump_buffer,
     p2.air_jumps,
     p2.dash_time,
+    p2.carry,
     p2.dashes,
     p2.can_cut,
     p2.up_held,
@@ -43645,6 +43706,7 @@ function dive(p2, input) {
     p2.jump_buffer,
     p2.air_jumps,
     p2.dash_time,
+    p2.carry,
     p2.dashes,
     p2.can_cut,
     p2.up_held,
@@ -43736,6 +43798,7 @@ function dash(p2, input) {
           p2.jump_buffer,
           p2.air_jumps,
           dash_duration,
+          false,
           p2.dashes - 1,
           p2.can_cut,
           p2.up_held,
@@ -43812,6 +43875,7 @@ function jump(p2, input) {
         0,
         p2.air_jumps,
         p2.dash_time,
+        p2.carry,
         p2.dashes,
         p2.can_cut,
         p2.up_held,
@@ -43875,6 +43939,7 @@ function jump(p2, input) {
         0,
         p2.air_jumps,
         min2(p2.dash_time, 0),
+        p2.dash_time > 0,
         p2.dashes,
         true,
         p2.up_held,
@@ -43938,6 +44003,7 @@ function jump(p2, input) {
         0,
         p2.air_jumps,
         min2(p2.dash_time, 0),
+        false,
         p2.dashes,
         true,
         p2.up_held,
@@ -44003,6 +44069,7 @@ function jump(p2, input) {
           0,
           p2.air_jumps - 1,
           min2(p2.dash_time, 0),
+          p2.carry || p2.dash_time > 0,
           p2.dashes,
           true,
           p2.up_held,
@@ -44072,6 +44139,7 @@ function jump(p2, input) {
         0,
         p2.air_jumps - 1,
         min2(p2.dash_time, 0),
+        p2.carry || p2.dash_time > 0,
         p2.dashes,
         true,
         p2.up_held,
@@ -44178,6 +44246,7 @@ function vertical(p2, input, dt2) {
         p2.jump_buffer,
         p2.air_jumps,
         p2.dash_time,
+        p2.carry,
         p2.dashes,
         p2.can_cut && vy$2 > 0,
         p2.up_held,
@@ -44236,6 +44305,8 @@ function horizontal(p2, input, dt2) {
     p2,
     () => {
       let has_input = absolute_value2(input.move_x) > 0.1;
+      let carried = p2.carry && absolute_value2(p2.vx) > run_speed;
+      let ahead = input.move_x * p2.vx > 0;
       let _block;
       let $ = p2.grounded;
       if ($) {
@@ -44244,6 +44315,10 @@ function horizontal(p2, input, dt2) {
         } else {
           _block = ground_friction;
         }
+      } else if (carried && ahead) {
+        _block = air_drag;
+      } else if (carried) {
+        _block = air_accel;
       } else if (has_input) {
         _block = air_accel;
       } else {
@@ -44277,6 +44352,7 @@ function horizontal(p2, input, dt2) {
         p2.jump_buffer,
         p2.air_jumps,
         p2.dash_time,
+        p2.carry,
         p2.dashes,
         p2.can_cut,
         p2.up_held,
@@ -44393,6 +44469,7 @@ function tick2(p2, input, dt2) {
       }
     })(),
     dash_time,
+    p2.carry && !p2.grounded,
     (() => {
       let $ = ricochet && p2.dash_time <= 0 || p2.grounded && p2.dash_time < 0 - dash_recharge;
       if ($) {
@@ -44510,6 +44587,7 @@ function move_player(p2, input, level, dt2) {
         p$1.jump_buffer,
         p$1.air_jumps,
         p$1.dash_time,
+        p$1.carry,
         p$1.dashes,
         p$1.can_cut,
         p$1.up_held,
@@ -44578,6 +44656,7 @@ function move_player(p2, input, level, dt2) {
     p$2.jump_buffer,
     p$2.air_jumps,
     p$2.dash_time,
+    p$2.carry,
     p$2.dashes,
     p$2.can_cut,
     input$1.move_y > 0.5,
@@ -44971,6 +45050,7 @@ function take_foothold(world2, id2) {
       p2.jump_buffer,
       p2.air_jumps,
       p2.dash_time,
+      p2.carry,
       p2.dashes,
       p2.can_cut,
       p2.up_held,
@@ -45466,15 +45546,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5389,
+        5406,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 175077,
-          end: 175128,
-          pattern_start: 175088,
-          pattern_end: 175096
+          start: 175877,
+          end: 175928,
+          pattern_start: 175888,
+          pattern_end: 175896
         }
       );
     }
@@ -45486,15 +45566,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5391,
+        5408,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 175193,
-          end: 175254,
-          pattern_start: 175204,
-          pattern_end: 175221
+          start: 175993,
+          end: 176054,
+          pattern_start: 176004,
+          pattern_end: 176021
         }
       );
     } else {
@@ -45504,15 +45584,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          5391,
+          5408,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 175193,
-            end: 175254,
-            pattern_start: 175204,
-            pattern_end: 175221
+            start: 175993,
+            end: 176054,
+            pattern_start: 176004,
+            pattern_end: 176021
           }
         );
       } else {
@@ -49322,7 +49402,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "7dd8dc7665c6" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "30393789b9dc" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -49818,7 +49898,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "7dd8dc7665c6" : "dev";
+var BUILD = true ? "30393789b9dc" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -50264,7 +50344,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "7dd8dc7665c6" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "30393789b9dc" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
