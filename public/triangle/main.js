@@ -13700,6 +13700,7 @@ var ward_time = 4;
 var ward_reach = 6;
 var hex_turn = 1.4;
 var splinter_share = 30;
+var whole_room = 1e6;
 function poison_bite(e) {
   let _block;
   let $ = e.kind;
@@ -21768,12 +21769,6 @@ var Respec = class extends CustomType {
   }
 };
 var Role$Respec$const = new Respec();
-var Reroll = class extends CustomType {
-  static {
-    __name(this, "Reroll");
-  }
-};
-var Role$Reroll$const = new Reroll();
 var AirJump = class extends CustomType {
   static {
     __name(this, "AirJump");
@@ -22944,10 +22939,7 @@ function rest_room() {
       )
     ),
     prepend([28, 0], List$Empty$const),
-    prepend(
-      new Npc(21, 0, Role$Respec$const),
-      prepend(new Npc(24, 0, Role$Reroll$const), List$Empty$const)
-    ),
+    prepend(new Npc(21, 0, Role$Respec$const), List$Empty$const),
     [0, 0],
     0,
     List$Empty$const,
@@ -26466,13 +26458,13 @@ var Every = class extends CustomType {
     this.period = period2;
   }
 };
-var OnHit = class extends CustomType {
+var OnSwings = class extends CustomType {
   static {
-    __name(this, "OnHit");
+    __name(this, "OnSwings");
   }
-  constructor(period2) {
+  constructor(count2) {
     super();
-    this.period = period2;
+    this.count = count2;
   }
 };
 var Always = class extends CustomType {
@@ -27286,7 +27278,7 @@ function wall_puddle(s, wall, level) {
 __name(wall_puddle, "wall_puddle");
 function leaves(effect) {
   if (effect instanceof Orb) {
-    return " (chills what it hits for 1s)";
+    return " (chills what it hits for the rest of the room)";
   } else {
     return "";
   }
@@ -27330,6 +27322,28 @@ function name(effect) {
   }
 }
 __name(name, "name");
+function nth(n) {
+  return to_string(n) + (() => {
+    let $ = n % 100;
+    let $1 = n % 10;
+    if ($ === 11) {
+      return "th";
+    } else if ($ === 12) {
+      return "th";
+    } else if ($ === 13) {
+      return "th";
+    } else if ($1 === 1) {
+      return "st";
+    } else if ($1 === 2) {
+      return "nd";
+    } else if ($1 === 3) {
+      return "rd";
+    } else {
+      return "th";
+    }
+  })();
+}
+__name(nth, "nth");
 function when(t2) {
   if (t2 instanceof OnJump) {
     return "Jump (" + float_to_string(jump_recharge) + "s recharge)";
@@ -27342,9 +27356,9 @@ function when(t2) {
   } else if (t2 instanceof Every) {
     let p2 = t2.period;
     return "autocast, " + float_to_string(p2) + "s";
-  } else if (t2 instanceof OnHit) {
-    let p2 = t2.period;
-    return "Swing hit (" + float_to_string(p2) + "s recharge)";
+  } else if (t2 instanceof OnSwings) {
+    let n = t2.count;
+    return "Every " + nth(n) + " swing that lands";
   } else {
     return "Always on";
   }
@@ -27891,7 +27905,7 @@ function inflicts(w2) {
   if ($ === "hex wand") {
     return new Some([Status$Poison$const, 3]);
   } else if ($ === "mace") {
-    return new Some([Status$Weak$const, 4]);
+    return new Some([Status$Weak$const, whole_room]);
   } else {
     return Option$None$const;
   }
@@ -28527,13 +28541,12 @@ var Acc = class extends CustomType {
   static {
     __name(this, "Acc");
   }
-  constructor(seed, next_id, nodes2, edges2, roll3) {
+  constructor(seed, next_id, nodes2, edges2) {
     super();
     this.seed = seed;
     this.next_id = next_id;
     this.nodes = nodes2;
     this.edges = edges2;
-    this.roll = roll3;
   }
 };
 var side = 210;
@@ -28716,7 +28729,7 @@ function spec(name3) {
     );
   } else if (name3 === "Cleric") {
     return new Spec(
-      new Skill(new OnHit(5), Effect$Heal$const, 0),
+      new Skill(new OnSwings(5), Effect$Heal$const, 0),
       new GrantRule(Rule$Fasting$const)
     );
   } else if (name3 === "Witch") {
@@ -28741,7 +28754,7 @@ function spec(name3) {
     );
   } else if (name3 === "Paladin") {
     return new Spec(
-      new Skill(new OnHit(10), Effect$Heal$const, 0),
+      new Skill(new OnSwings(10), Effect$Heal$const, 0),
       new GrantRule(Rule$Phoenix$const)
     );
   } else if (name3 === "Alchemist") {
@@ -28809,15 +28822,15 @@ function signature_node(t2, keystone) {
         "let_assert",
         FILEPATH2,
         "tree",
-        394,
+        395,
         "signature_node",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $,
-          start: 14454,
-          end: 14510,
-          pattern_start: 14465,
-          pattern_end: 14480
+          start: 14558,
+          end: 14614,
+          pattern_start: 14569,
+          pattern_end: 14584
         }
       );
     } else {
@@ -28828,15 +28841,15 @@ function signature_node(t2, keystone) {
       "let_assert",
       FILEPATH2,
       "tree",
-      394,
+      395,
       "signature_node",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 14454,
-        end: 14510,
-        pattern_start: 14465,
-        pattern_end: 14480
+        start: 14558,
+        end: 14614,
+        pattern_start: 14569,
+        pattern_end: 14584
       }
     );
   }
@@ -29166,7 +29179,7 @@ function pool(axis) {
   }
 }
 __name(pool, "pool");
-function nth(items, i) {
+function nth2(items, i) {
   let _block;
   let _pipe = drop(items, i);
   _block = first(_pipe);
@@ -29179,21 +29192,21 @@ function nth(items, i) {
       "let_assert",
       FILEPATH2,
       "tree",
-      513,
+      514,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 17926,
-        end: 17978,
-        pattern_start: 17937,
-        pattern_end: 17942
+        start: 18030,
+        end: 18082,
+        pattern_start: 18041,
+        pattern_end: 18046
       }
     );
   }
   return x;
 }
-__name(nth, "nth");
+__name(nth2, "nth");
 function adjacent(loop$a, loop$b) {
   while (true) {
     let a = loop$a;
@@ -29386,7 +29399,7 @@ function footholds(t2, opened, seed) {
         let picks2 = acc2[0];
         let used = acc2[1];
         let seed$2 = acc2[2];
-        let r = nth(closed$1, remainderInt(i, length(closed$1)));
+        let r = nth2(closed$1, remainderInt(i, length(closed$1)));
         let rings2 = foothold_rings(t2, r);
         let fresh = filter(
           rings2,
@@ -29405,7 +29418,7 @@ function footholds(t2, opened, seed) {
           return [picks2, used, seed$2];
         } else {
           let s = next(seed$2);
-          let ring = nth(pool$1, remainderInt(s, length(pool$1)));
+          let ring = nth2(pool$1, remainderInt(s, length(pool$1)));
           let spots2 = filter(
             ring,
             (id2) => {
@@ -29418,7 +29431,7 @@ function footholds(t2, opened, seed) {
           } else {
             return [
               prepend(
-                nth(spots2, remainderInt(s2, length(spots2))),
+                nth2(spots2, remainderInt(s2, length(spots2))),
                 picks2
               ),
               prepend(ring, used),
@@ -29469,13 +29482,7 @@ function add3(acc2, kind2, cell, x, y2) {
   let jy = $1[1];
   let n = new Node2(acc2.next_id, kind2, cell, x + jx, y2 + jy);
   return [
-    new Acc(
-      s$1,
-      acc2.next_id + 1,
-      prepend(n, acc2.nodes),
-      acc2.edges,
-      acc2.roll
-    ),
+    new Acc(s$1, acc2.next_id + 1, prepend(n, acc2.nodes), acc2.edges),
     n
   ];
 }
@@ -29485,29 +29492,16 @@ function link2(acc2, a, b) {
     acc2.seed,
     acc2.next_id,
     acc2.nodes,
-    prepend([a, b], acc2.edges),
-    acc2.roll
+    prepend([a, b], acc2.edges)
   );
 }
 __name(link2, "link");
 function small(acc2, axis) {
   let items = pool(axis);
   let s = next(acc2.seed);
-  let _block;
-  let $1 = acc2.roll;
-  if ($1 === 0) {
-    _block = [0, s];
-  } else {
-    let r = $1;
-    let r$1 = next(r);
-    _block = [r$1, r$1];
-  }
-  let $ = _block;
-  let roll3 = $[0];
-  let pick2 = $[1];
   return [
-    new Acc(s, acc2.next_id, acc2.nodes, acc2.edges, roll3),
-    new Small(nth(items, remainderInt(pick2, length(items))))
+    new Acc(s, acc2.next_id, acc2.nodes, acc2.edges),
+    new Small(nth2(items, remainderInt(s, length(items))))
   ];
 }
 __name(small, "small");
@@ -29523,15 +29517,15 @@ function find2(acc2, id2) {
       "let_assert",
       FILEPATH2,
       "tree",
-      786,
+      771,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 25700,
-        end: 25761,
-        pattern_start: 25711,
-        pattern_end: 25716
+        start: 25393,
+        end: 25454,
+        pattern_start: 25404,
+        pattern_end: 25409
       }
     );
   }
@@ -29559,7 +29553,7 @@ function perp(x, y2) {
   return unit2(0 - y2, x);
 }
 __name(perp, "perp");
-function build_rolled(roll3) {
+function build() {
   let cs2 = cells();
   let degree = /* @__PURE__ */ __name((c) => {
     return count(cs2, (_capture) => {
@@ -29573,7 +29567,7 @@ function build_rolled(roll3) {
       return new Node2(c.id, new Keystone(c.name), c.id, c.x, c.y);
     }
   );
-  let acc2 = new Acc(layout_seed, 16, keystones, List$Empty$const, roll3);
+  let acc2 = new Acc(layout_seed, 16, keystones, List$Empty$const);
   let $ = fold2(
     cs2,
     [acc2, List$Empty$const],
@@ -29594,13 +29588,7 @@ function build_rolled(roll3) {
       let $4 = between(s$1, 0, 3.14);
       let s$2 = $4[0];
       let tilt = $4[1];
-      let acc$22 = new Acc(
-        s$2,
-        acc$12.next_id,
-        acc$12.nodes,
-        acc$12.edges,
-        acc$12.roll
-      );
+      let acc$22 = new Acc(s$2, acc$12.next_id, acc$12.nodes, acc$12.edges);
       let to_centre = atan2(centre[1] - c.y, centre[0] - c.x);
       let $5 = fold2(
         upto2(0, n - 1),
@@ -29615,13 +29603,7 @@ function build_rolled(roll3) {
           let $6 = between(acc$33.seed, -1, 1);
           let s$3 = $6[0];
           let noise2 = $6[1];
-          let acc$42 = new Acc(
-            s$3,
-            acc$33.next_id,
-            acc$33.nodes,
-            acc$33.edges,
-            acc$33.roll
-          );
+          let acc$42 = new Acc(s$3, acc$33.next_id, acc$33.nodes, acc$33.edges);
           let _block2;
           let $7 = region(c);
           if ($7 instanceof Some) {
@@ -29740,15 +29722,15 @@ function build_rolled(roll3) {
         "let_assert",
         FILEPATH2,
         "tree",
-        887,
-        "build_rolled",
+        860,
+        "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 29555,
-          end: 29601,
-          pattern_start: 29566,
-          pattern_end: 29574
+          start: 28849,
+          end: 28895,
+          pattern_start: 28860,
+          pattern_end: 28868
         }
       );
     }
@@ -29773,15 +29755,15 @@ function build_rolled(roll3) {
         "let_assert",
         FILEPATH2,
         "tree",
-        888,
-        "build_rolled",
+        861,
+        "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 29606,
-          end: 29780,
-          pattern_start: 29617,
-          pattern_end: 29624
+          start: 28900,
+          end: 29074,
+          pattern_start: 28911,
+          pattern_end: 28918
         }
       );
     } else {
@@ -29819,7 +29801,7 @@ function build_rolled(roll3) {
       let $2 = between(s, -5, 5);
       let s$1 = $2[0];
       let bend = $2[1];
-      let acc$22 = new Acc(s$1, acc3.next_id, acc3.nodes, acc3.edges, acc3.roll);
+      let acc$22 = new Acc(s$1, acc3.next_id, acc3.nodes, acc3.edges);
       let gap = square_root(dist2(from.x, from.y, to2.x, to2.y));
       let fits2 = truncate(divideFloat(unwrap2(gap, 0), spacing)) - 1;
       let len$1 = max(0, min(truncate(len), fits2));
@@ -29850,15 +29832,15 @@ function build_rolled(roll3) {
               "let_assert",
               FILEPATH2,
               "tree",
-              932,
-              "build_rolled",
+              905,
+              "build",
               "Pattern match failed, no pattern matched the value.",
               {
                 value: chain2,
-                start: 31395,
-                end: 31424,
-                pattern_start: 31406,
-                pattern_end: 31416
+                start: 30689,
+                end: 30718,
+                pattern_start: 30700,
+                pattern_end: 30710
               }
             );
           } else {
@@ -29875,15 +29857,15 @@ function build_rolled(roll3) {
           "let_assert",
           FILEPATH2,
           "tree",
-          935,
-          "build_rolled",
+          908,
+          "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: chain,
-            start: 31500,
-            end: 31529,
-            pattern_start: 31511,
-            pattern_end: 31521
+            start: 30794,
+            end: 30823,
+            pattern_start: 30805,
+            pattern_end: 30815
           }
         );
       } else {
@@ -29892,7 +29874,7 @@ function build_rolled(roll3) {
       let acc$4 = link2(acc$32, last4, to2.id);
       let $5 = i % 3;
       if ($5 === 0) {
-        let mid = find2(acc$4, nth(chain, globalThis.Math.trunc(len$1 / 2)));
+        let mid = find2(acc$4, nth2(chain, globalThis.Math.trunc(len$1 / 2)));
         let px = mid.x + nx * 3;
         let py = mid.y + ny * 3;
         let axis = facing_axis(px, py, centre[0], centre[1]);
@@ -29934,7 +29916,7 @@ function build_rolled(roll3) {
       let $3 = between(acc3.seed, -0.9, 0.9);
       let s = $3[0];
       let turn2 = $3[1];
-      let acc$32 = new Acc(s, acc3.next_id, acc3.nodes, acc3.edges, acc3.roll);
+      let acc$32 = new Acc(s, acc3.next_id, acc3.nodes, acc3.edges);
       let lay3 = /* @__PURE__ */ __name((turn3) => {
         let rx2 = dx * cos(turn3) - dy * sin(turn3);
         let ry2 = dx * sin(turn3) + dy * cos(turn3);
@@ -30011,15 +29993,15 @@ function build_rolled(roll3) {
           "let_assert",
           FILEPATH2,
           "tree",
-          993,
-          "build_rolled",
+          966,
+          "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 33744,
-            end: 33964,
-            pattern_start: 33755,
-            pattern_end: 33775
+            start: 33038,
+            end: 33258,
+            pattern_start: 33049,
+            pattern_end: 33069
           }
         );
       }
@@ -30175,15 +30157,7 @@ function build_rolled(roll3) {
     exclusive
   );
 }
-__name(build_rolled, "build_rolled");
-function build() {
-  return build_rolled(0);
-}
 __name(build, "build");
-function reroll(seed) {
-  return build_rolled(absolute_value(seed) % 2147483646 + 1);
-}
-__name(reroll, "reroll");
 function twin(t2, id2) {
   let _pipe = find_map(
     t2.exclusive,
@@ -30940,7 +30914,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, dashes, can_cut, up_held, down_held, jumped, dashed, struck, plunged, slam, grudge, conduit, quick, rebound, air_hits, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, rush, through2, lunge, shadow, ambush, orbs_away, curses, opened, footholds2, offer, route) {
+  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, dashes, can_cut, up_held, down_held, jumped, dashed, struck, landed2, plunged, slam, grudge, conduit, quick, rebound, air_hits, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, rush, through2, lunge, shadow, ambush, orbs_away, curses, opened, footholds2, offer, route) {
     super();
     this.x = x;
     this.y = y2;
@@ -30961,6 +30935,7 @@ var Player = class extends CustomType {
     this.jumped = jumped;
     this.dashed = dashed;
     this.struck = struck;
+    this.landed = landed2;
     this.plunged = plunged;
     this.slam = slam;
     this.grudge = grudge;
@@ -31052,7 +31027,7 @@ var World = class extends CustomType {
   static {
     __name(this, "World");
   }
-  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, peak, peaks_open, danger, drops, rerolls, trail, trails_done, beacon2) {
+  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, peak, peaks_open, danger, drops, trail, trails_done, beacon2) {
     super();
     this.players = players;
     this.level = level;
@@ -31081,7 +31056,6 @@ var World = class extends CustomType {
     this.peaks_open = peaks_open;
     this.danger = danger;
     this.drops = drops;
-    this.rerolls = rerolls;
     this.trail = trail;
     this.trails_done = trails_done;
     this.beacon = beacon2;
@@ -31434,15 +31408,15 @@ function player(world2) {
       "let_assert",
       FILEPATH3,
       "game",
-      989,
+      990,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 30179,
-        end: 30213,
-        pattern_start: 30190,
-        pattern_end: 30197
+        start: 30267,
+        end: 30301,
+        pattern_start: 30278,
+        pattern_end: 30285
       }
     );
   } else {
@@ -31548,7 +31522,7 @@ function make_elite(enemies, seed, depth) {
   let which = $2[1];
   let $3 = unit(seed$3);
   let mod = $3[1];
-  let nth2 = /* @__PURE__ */ __name((xs2, u2) => {
+  let nth3 = /* @__PURE__ */ __name((xs2, u2) => {
     let _pipe$3 = drop(
       xs2,
       truncate(u2 * identity(length(xs2)))
@@ -31556,8 +31530,8 @@ function make_elite(enemies, seed, depth) {
     return first(_pipe$3);
   }, "nth");
   let $4 = fights && roll3 < chance;
-  let $5 = nth2(picks, which);
-  let $6 = nth2(pool2, mod);
+  let $5 = nth3(picks, which);
+  let $6 = nth3(pool2, mod);
   if ($4 && $5 instanceof Ok && $6 instanceof Ok) {
     let id2 = $5[0];
     let elite = $6[0];
@@ -32074,6 +32048,7 @@ function load(world2, t2, depth) {
           p2.jumped,
           p2.dashed,
           p2.struck,
+          p2.landed,
           p2.plunged,
           p2.slam,
           p2.grudge,
@@ -32153,7 +32128,6 @@ function load(world2, t2, depth) {
     world2.peaks_open,
     world2.danger,
     prizes(t2, player(world2)),
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     Option$None$const
@@ -32208,7 +32182,6 @@ function hub_doors(world2) {
     world2.peaks_open,
     world2.danger,
     world2.drops,
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -32230,6 +32203,7 @@ function new_world(seed) {
     1,
     no_dash,
     1,
+    false,
     false,
     false,
     false,
@@ -32305,7 +32279,6 @@ function new_world(seed) {
     0,
     false,
     List$Empty$const,
-    1,
     Option$None$const,
     List$Empty$const,
     Option$None$const
@@ -32342,7 +32315,6 @@ function open_hard(world2) {
     world2.peaks_open,
     world2.danger,
     world2.drops,
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -32385,7 +32357,6 @@ function open_peaks(world2, n) {
     n$1,
     world2.danger,
     world2.drops,
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -32445,7 +32416,6 @@ function turn_dial(world2, down_fresh) {
         world2.peaks_open,
         world2.danger,
         world2.drops,
-        world2.rerolls,
         world2.trail,
         world2.trails_done,
         world2.beacon
@@ -32521,6 +32491,7 @@ function with_route(world2, route) {
           _record.jumped,
           _record.dashed,
           _record.struck,
+          _record.landed,
           _record.plunged,
           _record.slam,
           _record.grudge,
@@ -32591,7 +32562,6 @@ function with_route(world2, route) {
     world2.peaks_open,
     world2.danger,
     world2.drops,
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -32742,7 +32712,6 @@ function unlock_rings(world2) {
     world2.peaks_open,
     world2.danger,
     world2.drops,
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -32837,6 +32806,7 @@ function apply_reward(loop$p, loop$r) {
         p2.jumped,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -32898,6 +32868,7 @@ function apply_reward(loop$p, loop$r) {
         q2.jumped,
         q2.dashed,
         q2.struck,
+        q2.landed,
         q2.plunged,
         q2.slam,
         q2.grudge,
@@ -32960,6 +32931,7 @@ function apply_reward(loop$p, loop$r) {
         p2.jumped,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -33030,6 +33002,7 @@ function apply_reward(loop$p, loop$r) {
         p2.jumped,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -33100,6 +33073,7 @@ function apply_node(p2, kind2) {
       p2.jumped,
       p2.dashed,
       p2.struck,
+      p2.landed,
       p2.plunged,
       p2.slam,
       p2.grudge,
@@ -33173,6 +33147,7 @@ function apply_node(p2, kind2) {
         q2.jumped,
         q2.dashed,
         q2.struck,
+        q2.landed,
         q2.plunged,
         q2.slam,
         q2.grudge,
@@ -33269,6 +33244,7 @@ function apply_node(p2, kind2) {
         q2.jumped,
         q2.dashed,
         q2.struck,
+        q2.landed,
         q2.plunged,
         q2.slam,
         q2.grudge,
@@ -33554,6 +33530,7 @@ function apply_node(p2, kind2) {
         p$1.jumped,
         p$1.dashed,
         p$1.struck,
+        p$1.landed,
         p$1.plunged,
         p$1.slam,
         p$1.grudge,
@@ -33766,6 +33743,7 @@ function apply_node(p2, kind2) {
         p2.jumped,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -33929,6 +33907,7 @@ function apply_node(p2, kind2) {
           p$1.jumped,
           p$1.dashed,
           p$1.struck,
+          p$1.landed,
           p$1.plunged,
           p$1.slam,
           p$1.grudge,
@@ -33991,6 +33970,7 @@ function apply_node(p2, kind2) {
           p$1.jumped,
           p$1.dashed,
           p$1.struck,
+          p$1.landed,
           p$1.plunged,
           p$1.slam,
           p$1.grudge,
@@ -34073,6 +34053,7 @@ function apply_node(p2, kind2) {
           p$1.jumped,
           p$1.dashed,
           p$1.struck,
+          p$1.landed,
           p$1.plunged,
           p$1.slam,
           p$1.grudge,
@@ -34135,6 +34116,7 @@ function apply_node(p2, kind2) {
           p$1.jumped,
           p$1.dashed,
           p$1.struck,
+          p$1.landed,
           p$1.plunged,
           p$1.slam,
           p$1.grudge,
@@ -34197,6 +34179,7 @@ function apply_node(p2, kind2) {
           p$1.jumped,
           p$1.dashed,
           p$1.struck,
+          p$1.landed,
           p$1.plunged,
           p$1.slam,
           p$1.grudge,
@@ -34279,6 +34262,7 @@ function apply_node(p2, kind2) {
           p$1.jumped,
           p$1.dashed,
           p$1.struck,
+          p$1.landed,
           p$1.plunged,
           p$1.slam,
           p$1.grudge,
@@ -34373,6 +34357,7 @@ function transmute(world2, id2, otherwise) {
             p2.jumped,
             p2.dashed,
             p2.struck,
+            p2.landed,
             p2.plunged,
             p2.slam,
             p2.grudge,
@@ -34470,7 +34455,6 @@ function transmute(world2, id2, otherwise) {
         world2.peaks_open,
         world2.danger,
         world2.drops,
-        world2.rerolls,
         world2.trail,
         world2.trails_done,
         world2.beacon
@@ -34553,6 +34537,7 @@ function level_up(world2, id2, otherwise) {
               p2.jumped,
               p2.dashed,
               p2.struck,
+              p2.landed,
               p2.plunged,
               p2.slam,
               p2.grudge,
@@ -34622,7 +34607,6 @@ function level_up(world2, id2, otherwise) {
           world2.peaks_open,
           world2.danger,
           world2.drops,
-          world2.rerolls,
           world2.trail,
           world2.trails_done,
           world2.beacon
@@ -34651,6 +34635,7 @@ function level_up(world2, id2, otherwise) {
               p2.jumped,
               p2.dashed,
               p2.struck,
+              p2.landed,
               p2.plunged,
               p2.slam,
               p2.grudge,
@@ -34743,7 +34728,6 @@ function level_up(world2, id2, otherwise) {
           world2.peaks_open,
           world2.danger,
           world2.drops,
-          world2.rerolls,
           world2.trail,
           world2.trails_done,
           world2.beacon
@@ -34798,6 +34782,7 @@ function take_node(world2, id2) {
               p2.jumped,
               p2.dashed,
               p2.struck,
+              p2.landed,
               p2.plunged,
               p2.slam,
               p2.grudge,
@@ -34869,7 +34854,6 @@ function take_node(world2, id2) {
                 world2.peaks_open,
                 world2.danger,
                 world2.drops,
-                world2.rerolls,
                 world2.trail,
                 world2.trails_done,
                 world2.beacon
@@ -35018,7 +35002,6 @@ function drop_loot(world2, killed) {
     world2.peaks_open,
     world2.danger,
     drops,
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -35092,7 +35075,6 @@ function tick_enemies(world2, dt2) {
     world2.peaks_open,
     world2.danger,
     world2.drops,
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -35185,7 +35167,6 @@ function hold_grace(world2, dt2) {
     world2.peaks_open,
     world2.danger,
     world2.drops,
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -35455,6 +35436,7 @@ function respec(world2) {
       p2.jumped,
       p2.dashed,
       p2.struck,
+      p2.landed,
       p2.plunged,
       p2.slam,
       p2.grudge,
@@ -35563,6 +35545,7 @@ function respec(world2) {
       q$1.jumped,
       q$1.dashed,
       q$1.struck,
+      q$1.landed,
       q$1.plunged,
       q$1.slam,
       q$1.grudge,
@@ -35632,7 +35615,6 @@ function respec(world2) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       world2.beacon
@@ -35642,53 +35624,6 @@ function respec(world2) {
   }
 }
 __name(respec, "respec");
-function next2(seed) {
-  return next(seed);
-}
-__name(next2, "next");
-function reroll2(world2) {
-  let $ = is_rest(world2.depth) && world2.rerolls > 0 && !(player(world2).class instanceof None);
-  if ($) {
-    let seed = next2(world2.seed);
-    let _pipe = new World(
-      world2.players,
-      world2.level,
-      world2.enemies,
-      world2.projectiles,
-      world2.strikes,
-      world2.events,
-      world2.depth,
-      world2.cleared,
-      world2.doors,
-      world2.exits,
-      world2.spare,
-      seed,
-      reroll(seed),
-      world2.unlocked,
-      world2.npcs,
-      world2.time,
-      world2.kills,
-      world2.room_time,
-      world2.safe_x,
-      world2.sealed,
-      world2.plan,
-      world2.difficulty,
-      world2.hard_open,
-      world2.peak,
-      world2.peaks_open,
-      world2.danger,
-      world2.drops,
-      world2.rerolls - 1,
-      world2.trail,
-      world2.trails_done,
-      world2.beacon
-    );
-    return respec(_pipe);
-  } else {
-    return world2;
-  }
-}
-__name(reroll2, "reroll");
 function refund(world2) {
   let $ = is_rest(world2.depth) && refundable(world2) > 0;
   if ($) {
@@ -35731,6 +35666,7 @@ function choose_class(world2, keystone) {
           p2.jumped,
           p2.dashed,
           p2.struck,
+          p2.landed,
           p2.plunged,
           p2.slam,
           p2.grudge,
@@ -35831,7 +35767,6 @@ function choose_class(world2, keystone) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       world2.beacon
@@ -35862,8 +35797,6 @@ function talk(world2, up_fresh) {
       return choose_class(world2, k2);
     } else if ($1 instanceof Respec) {
       return refund(world2);
-    } else if ($1 instanceof Reroll) {
-      return reroll2(world2);
     } else {
       return world2;
     }
@@ -35912,7 +35845,6 @@ function each(world2, xs2, phase) {
           w$1.peaks_open,
           w$1.danger,
           w$1.drops,
-          w$1.rerolls,
           w$1.trail,
           w$1.trails_done,
           w$1.beacon
@@ -35977,10 +35909,10 @@ function nth_room(i) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 180805,
-        end: 180855,
-        pattern_start: 180816,
-        pattern_end: 180823
+        start: 181017,
+        end: 181067,
+        pattern_start: 181028,
+        pattern_end: 181035
       }
     );
   } else {
@@ -36102,6 +36034,7 @@ function enter_room(p2, reward, depth) {
     p2.jumped,
     p2.dashed,
     p2.struck,
+    p2.landed,
     p2.plunged,
     p2.slam,
     p2.grudge,
@@ -36163,6 +36096,7 @@ function enter_room(p2, reward, depth) {
     p$1.jumped,
     p$1.dashed,
     p$1.struck,
+    p$1.landed,
     p$1.plunged,
     p$1.slam,
     p$1.grudge,
@@ -36252,6 +36186,10 @@ function harder_next(plan, n) {
   }
 }
 __name(harder_next, "harder_next");
+function next2(seed) {
+  return next(seed);
+}
+__name(next2, "next");
 function shuffle(items, seed) {
   let $ = map_fold(
     items,
@@ -36395,6 +36333,7 @@ function enter_trail(world2, moves, d2) {
           p2.jumped,
           p2.dashed,
           p2.struck,
+          p2.landed,
           p2.plunged,
           p2.slam,
           p2.grudge,
@@ -36472,7 +36411,6 @@ function enter_trail(world2, moves, d2) {
     world2.peaks_open,
     world2.danger,
     List$Empty$const,
-    world2.rerolls,
     new Some(new Trail(moves, d2)),
     world2.trails_done,
     world2.beacon
@@ -36541,7 +36479,6 @@ function home2(world2) {
     _record.peaks_open,
     _record.danger,
     _record.drops,
-    _record.rerolls,
     _record.trail,
     world2.trails_done,
     _record.beacon
@@ -36586,7 +36523,6 @@ function home2(world2) {
     fresh$2.peaks_open,
     fresh$2.danger,
     fresh$2.drops,
-    fresh$2.rerolls,
     fresh$2.trail,
     fresh$2.trails_done,
     fresh$2.beacon
@@ -36666,7 +36602,6 @@ function use_door(world2, up_fresh) {
         _record.peaks_open,
         _record.danger,
         _record.drops,
-        _record.rerolls,
         _record.trail,
         _record.trails_done,
         _record.beacon
@@ -36706,7 +36641,6 @@ function use_door(world2, up_fresh) {
             world2.peaks_open,
             world2.danger,
             world2.drops,
-            world2.rerolls,
             Option$None$const,
             unique(append(world2.trails_done, t2.moves)),
             world2.beacon
@@ -36829,7 +36763,6 @@ function use_door(world2, up_fresh) {
             world$1.peaks_open,
             danger,
             world$1.drops,
-            world$1.rerolls,
             world$1.trail,
             world$1.trails_done,
             world$1.beacon
@@ -36871,7 +36804,6 @@ function use_door(world2, up_fresh) {
                 world$2.peaks_open,
                 world$2.danger,
                 world$2.drops,
-                world$2.rerolls,
                 world$2.trail,
                 world$2.trails_done,
                 world$2.beacon
@@ -36908,7 +36840,6 @@ function use_door(world2, up_fresh) {
               world$2.peaks_open,
               world$2.danger,
               world$2.drops,
-              world$2.rerolls,
               world$2.trail,
               world$2.trails_done,
               world$2.beacon
@@ -36953,6 +36884,7 @@ function use_door(world2, up_fresh) {
                   p$1.jumped,
                   p$1.dashed,
                   p$1.struck,
+                  p$1.landed,
                   p$1.plunged,
                   p$1.slam,
                   p$1.grudge,
@@ -37028,7 +36960,6 @@ function use_door(world2, up_fresh) {
               world$3.peaks_open,
               world$3.danger,
               world$3.drops,
-              world$3.rerolls,
               world$3.trail,
               world$3.trails_done,
               world$3.beacon
@@ -37089,7 +37020,6 @@ function use_door(world2, up_fresh) {
               world$4.peaks_open,
               world$4.danger,
               world$4.drops,
-              world$4.rerolls,
               world$4.trail,
               world$4.trails_done,
               world$4.beacon
@@ -37129,7 +37059,6 @@ function use_door(world2, up_fresh) {
             world$5.peaks_open,
             world$5.danger,
             world$5.drops,
-            world$5.rerolls,
             world$5.trail,
             world$5.trails_done,
             world$5.beacon
@@ -37169,7 +37098,6 @@ function use_door(world2, up_fresh) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       world2.beacon
@@ -37395,6 +37323,7 @@ function check_clear(world2) {
               p2.jumped,
               p2.dashed,
               p2.struck,
+              p2.landed,
               p2.plunged,
               p2.slam,
               p2.grudge,
@@ -37467,6 +37396,7 @@ function check_clear(world2) {
             p$1.jumped,
             p$1.dashed,
             p$1.struck,
+            p$1.landed,
             p$1.plunged,
             p$1.slam,
             p$1.grudge,
@@ -37554,6 +37484,7 @@ function check_clear(world2) {
             p2.jumped,
             p2.dashed,
             p2.struck,
+            p2.landed,
             p2.plunged,
             p2.slam,
             p2.grudge,
@@ -37647,7 +37578,6 @@ function check_clear(world2) {
       peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       beacon2
@@ -37704,7 +37634,6 @@ function seal(world2) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       world2.beacon
@@ -37822,6 +37751,7 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.jumped,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -37902,6 +37832,7 @@ function gain_xp(loop$p, loop$xp, loop$events) {
           p2.jumped,
           p2.dashed,
           p2.struck,
+          p2.landed,
           p2.plunged,
           p2.slam,
           p2.grudge,
@@ -38127,6 +38058,7 @@ function loot(world2, dt2) {
           p2.jumped,
           p2.dashed,
           p2.struck,
+          p2.landed,
           p2.plunged,
           p2.slam,
           p2.grudge,
@@ -38217,7 +38149,6 @@ function loot(world2, dt2) {
     world2.peaks_open,
     world2.danger,
     reverse2(drops),
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -38323,7 +38254,6 @@ function steal(world2) {
         world2.peaks_open,
         world2.danger,
         world2.drops,
-        world2.rerolls,
         world2.trail,
         world2.trails_done,
         world2.beacon
@@ -38357,7 +38287,6 @@ function steal(world2) {
         world2.peaks_open,
         world2.danger,
         world2.drops,
-        world2.rerolls,
         world2.trail,
         world2.trails_done,
         world2.beacon
@@ -38421,6 +38350,7 @@ function blocked_by_shield(world2, k2) {
           p2.jumped,
           p2.dashed,
           p2.struck,
+          p2.landed,
           p2.plunged,
           p2.slam,
           p2.grudge,
@@ -38493,7 +38423,6 @@ function blocked_by_shield(world2, k2) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       world2.beacon
@@ -38574,6 +38503,7 @@ function hurt(world2, damage3, from_x) {
                 p2.jumped,
                 p2.dashed,
                 p2.struck,
+                p2.landed,
                 p2.plunged,
                 p2.slam,
                 p2.grudge,
@@ -38655,7 +38585,6 @@ function hurt(world2, damage3, from_x) {
             world2.peaks_open,
             world2.danger,
             world2.drops,
-            world2.rerolls,
             world2.trail,
             world2.trails_done,
             world2.beacon
@@ -38683,6 +38612,7 @@ function hurt(world2, damage3, from_x) {
                 p2.jumped,
                 p2.dashed,
                 p2.struck,
+                p2.landed,
                 p2.plunged,
                 p2.slam,
                 p2.grudge,
@@ -38752,7 +38682,6 @@ function hurt(world2, damage3, from_x) {
             world2.peaks_open,
             world2.danger,
             world2.drops,
-            world2.rerolls,
             world2.trail,
             world2.trails_done,
             world2.beacon
@@ -38793,7 +38722,6 @@ function hurt(world2, damage3, from_x) {
             _record.peaks_open,
             _record.danger,
             _record.drops,
-            _record.rerolls,
             _record.trail,
             _record.trails_done,
             _record.beacon
@@ -38820,6 +38748,7 @@ function hurt(world2, damage3, from_x) {
           p2.jumped,
           p2.dashed,
           p2.struck,
+          p2.landed,
           p2.plunged,
           p2.slam,
           p2.grudge,
@@ -38885,6 +38814,7 @@ function hurt(world2, damage3, from_x) {
             p$1.jumped,
             p$1.dashed,
             p$1.struck,
+            p$1.landed,
             p$1.plunged,
             p$1.slam,
             p$1.grudge,
@@ -38952,6 +38882,7 @@ function hurt(world2, damage3, from_x) {
               p$2.jumped,
               p$2.dashed,
               p$2.struck,
+              p$2.landed,
               p$2.plunged,
               p$2.slam,
               true,
@@ -39040,7 +38971,6 @@ function hurt(world2, damage3, from_x) {
           world2.peaks_open,
           world2.danger,
           world2.drops,
-          world2.rerolls,
           world2.trail,
           world2.trails_done,
           world2.beacon
@@ -39143,7 +39073,6 @@ function bat_away(world2, targets, push) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       world2.beacon
@@ -39384,15 +39313,15 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        1917,
+        1920,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 59250,
-          end: 59306,
-          pattern_start: 59261,
-          pattern_end: 59266
+          start: 59454,
+          end: 59510,
+          pattern_start: 59465,
+          pattern_end: 59470
         }
       );
     }
@@ -39447,6 +39376,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
       p2.jumped,
       p2.dashed,
       p2.struck,
+      p2.landed,
       p2.plunged,
       p2.slam,
       p2.grudge,
@@ -39518,6 +39448,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
       p$1.jumped,
       p$1.dashed,
       p$1.struck,
+      p$1.landed,
       p$1.plunged,
       p$1.slam,
       p$1.grudge,
@@ -39590,6 +39521,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
           p$2.jumped,
           p$2.dashed,
           p$2.struck,
+          p$2.landed,
           p$2.plunged,
           p$2.slam,
           p$2.grudge,
@@ -39655,6 +39587,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
           p$2.jumped,
           p$2.dashed,
           p$2.struck,
+          p$2.landed,
           p$2.plunged,
           p$2.slam,
           p$2.grudge,
@@ -39721,6 +39654,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         p$2.jumped,
         p$2.dashed,
         p$2.struck,
+        p$2.landed,
         p$2.plunged,
         p$2.slam,
         p$2.grudge,
@@ -39802,6 +39736,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
     p$3.jumped,
     p$3.dashed,
     p$3.struck,
+    p$3.landed,
     p$3.plunged,
     p$3.slam,
     p$3.grudge,
@@ -39900,7 +39835,6 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
     world$1.peaks_open,
     world$1.danger,
     world$1.drops,
-    world$1.rerolls,
     world$1.trail,
     world$1.trails_done,
     world$1.beacon
@@ -39993,7 +39927,6 @@ function take_damage(world2) {
             world2.peaks_open,
             world2.danger,
             world2.drops,
-            world2.rerolls,
             world2.trail,
             world2.trails_done,
             world2.beacon
@@ -40027,6 +39960,7 @@ function take_damage(world2) {
                   _record.jumped,
                   _record.dashed,
                   _record.struck,
+                  _record.landed,
                   _record.plunged,
                   _record.slam,
                   _record.grudge,
@@ -40103,7 +40037,6 @@ function take_damage(world2) {
             w2.peaks_open,
             w2.danger,
             w2.drops,
-            w2.rerolls,
             w2.trail,
             w2.trails_done,
             w2.beacon
@@ -40300,7 +40233,6 @@ function envenom2(world2, ids, p2, dmg) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       world2.beacon
@@ -40342,7 +40274,7 @@ function strike_status(p2, s) {
   } else if ($ instanceof Arrow) {
     return inflicts(p2.weapon);
   } else if ($ instanceof Orb) {
-    return new Some([Status$Chill$const, 1]);
+    return new Some([Status$Chill$const, whole_room]);
   } else {
     return Option$None$const;
   }
@@ -40390,7 +40322,6 @@ function afflict2(world2, ids, with$) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       world2.beacon
@@ -40518,6 +40449,7 @@ function scald(world2, s, box3, blasts) {
         p2.jumped,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -40598,7 +40530,6 @@ function scald(world2, s, box3, blasts) {
         world2.peaks_open,
         world2.danger,
         world2.drops,
-        world2.rerolls,
         world2.trail,
         world2.trails_done,
         world2.beacon
@@ -40683,7 +40614,6 @@ function catalyse(world2, targets) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       world2.beacon
@@ -40759,7 +40689,6 @@ function strikes_act(world2, me3, dt2) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       world2.beacon
@@ -41000,7 +40929,6 @@ function strikes_act(world2, me3, dt2) {
         w$5.peaks_open,
         w$5.danger,
         w$5.drops,
-        w$5.rerolls,
         w$5.trail,
         w$5.trails_done,
         w$5.beacon
@@ -41035,7 +40963,6 @@ function strikes_act(world2, me3, dt2) {
     w2.peaks_open,
     w2.danger,
     w2.drops,
-    w2.rerolls,
     w2.trail,
     w2.trails_done,
     w2.beacon
@@ -41094,7 +41021,6 @@ function pricked(world2, targets) {
         w2.peaks_open,
         w2.danger,
         w2.drops,
-        w2.rerolls,
         w2.trail,
         w2.trails_done,
         w2.beacon
@@ -41234,6 +41160,7 @@ function strike(world2, a, box3) {
         p2.jumped,
         p2.dashed,
         p2.struck,
+        p2.landed,
         true,
         p2.slam,
         p2.grudge,
@@ -41296,6 +41223,7 @@ function strike(world2, a, box3) {
         p2.jumped,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -41366,6 +41294,7 @@ function strike(world2, a, box3) {
           p$1.jumped,
           p$1.dashed,
           p$1.struck,
+          p$1.landed,
           p$1.plunged,
           p$1.slam,
           p$1.grudge,
@@ -41431,6 +41360,7 @@ function strike(world2, a, box3) {
         p$1.jumped,
         p$1.dashed,
         p$1.struck,
+        p$1.landed,
         p$1.plunged,
         p$1.slam,
         p$1.grudge,
@@ -41538,6 +41468,7 @@ function strike(world2, a, box3) {
       p$2.jumped,
       p$2.dashed,
       true,
+      p$2.landed || a.hit instanceof Empty,
       p$2.plunged,
       p$2.slam,
       false,
@@ -41619,7 +41550,6 @@ function strike(world2, a, box3) {
         world2.peaks_open,
         world2.danger,
         world2.drops,
-        world2.rerolls,
         world2.trail,
         world2.trails_done,
         world2.beacon
@@ -41947,7 +41877,6 @@ function loose(world2, dir, effect, me3) {
     world2.peaks_open,
     world2.danger,
     world2.drops,
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -41988,6 +41917,7 @@ function combat(world2, me3) {
             p2.jumped,
             p2.dashed,
             p2.struck,
+            p2.landed,
             p2.plunged,
             p2.slam,
             p2.grudge,
@@ -42057,7 +41987,6 @@ function combat(world2, me3) {
         world2.peaks_open,
         world2.danger,
         world2.drops,
-        world2.rerolls,
         world2.trail,
         world2.trails_done,
         world2.beacon
@@ -42200,7 +42129,6 @@ function off_the_roof(world2) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       world2.beacon
@@ -42520,7 +42448,6 @@ function enemies_act(world2, dt2) {
     world2.peaks_open,
     world2.danger,
     world2.drops,
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -42640,6 +42567,7 @@ function orbit(world2, me3) {
           p2.jumped,
           p2.dashed,
           p2.struck,
+          p2.landed,
           p2.plunged,
           p2.slam,
           p2.grudge,
@@ -42709,7 +42637,6 @@ function orbit(world2, me3) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       world2.beacon
@@ -42743,7 +42670,6 @@ function orbit(world2, me3) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       world2.beacon
@@ -42792,6 +42718,27 @@ function under_the_ceiling(s, level, feet) {
   }
 }
 __name(under_the_ceiling, "under_the_ceiling");
+function wait_scale(p2, s) {
+  let _block;
+  let $ = has2(p2, Rule$Channeler$const);
+  let $1 = s.trigger;
+  if ($ && $1 instanceof Every) {
+    _block = 0.5;
+  } else {
+    _block = 1;
+  }
+  let bent = _block;
+  let _block$1;
+  let $2 = has2(p2, Rule$Echo$const);
+  if ($2) {
+    _block$1 = bent * 1.3;
+  } else {
+    _block$1 = bent;
+  }
+  let bent$1 = _block$1;
+  return bent$1 * (1 - identity(p2.mods.cooldown_pct) / 100);
+}
+__name(wait_scale, "wait_scale");
 function skill_period(p2, s) {
   let _block;
   let $ = s.trigger;
@@ -42802,38 +42749,26 @@ function skill_period(p2, s) {
   } else if ($ instanceof Every) {
     let period2 = $.period;
     _block = period2;
-  } else if ($ instanceof OnHit) {
-    let period2 = $.period;
-    _block = period2;
   } else {
     _block = 0;
   }
   let base = _block;
-  let _block$1;
-  let $1 = has2(p2, Rule$Channeler$const);
-  let $2 = s.trigger;
-  if ($1 && $2 instanceof Every) {
-    _block$1 = 0.5;
-  } else {
-    _block$1 = 1;
-  }
-  let bent = _block$1;
-  let _block$2;
-  let $3 = has2(p2, Rule$Echo$const);
-  if ($3) {
-    _block$2 = bent * 1.3;
-  } else {
-    _block$2 = bent;
-  }
-  let bent$1 = _block$2;
   return max3(
     0.3,
-    period(s.effect, base, skill_level(p2, s.effect)) * bent$1 * (1 - identity(
-      p2.mods.cooldown_pct
-    ) / 100)
+    period(s.effect, base, skill_level(p2, s.effect)) * wait_scale(p2, s)
   );
 }
 __name(skill_period, "skill_period");
+function skill_swings(p2, s) {
+  let $ = s.trigger;
+  if ($ instanceof OnSwings) {
+    let n = $.count;
+    return max3(1, identity(n) * wait_scale(p2, s));
+  } else {
+    return 0;
+  }
+}
+__name(skill_swings, "skill_swings");
 function aim_at_nearest(world2) {
   let p2 = player(world2);
   let cy = p2.y + height2 / 2;
@@ -42902,6 +42837,7 @@ function fire_skills(world2, before, me3, dt2) {
         p2.jumped,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -43041,16 +42977,8 @@ function fire_skills(world2, before, me3, dt2) {
           let pace$1 = _block$33;
           let t2 = w2.timer - dt2 * pace$1;
           let period2 = skill_period(p$1, w2);
-          let _block$42;
-          let $82 = w2.trigger;
-          if ($82 instanceof OnHit) {
-            _block$42 = p$1.struck;
-          } else {
-            _block$42 = true;
-          }
-          let go2 = _block$42;
-          let $92 = t2 <= 0 && go2;
-          if ($92) {
+          let $82 = t2 <= 0;
+          if ($82) {
             _block$22 = [
               true,
               new Skill(w2.trigger, w2.effect, max3(t2, 0 - dt2) + period2)
@@ -43059,38 +42987,19 @@ function fire_skills(world2, before, me3, dt2) {
             _block$22 = [false, new Skill(w2.trigger, w2.effect, t2)];
           }
         }
-      } else if ($52 instanceof OnHit) {
-        let _block$33;
-        let $63 = has2(p$1, Rule$Grounded$const);
-        let $73 = p$1.grounded;
+      } else if ($52 instanceof OnSwings) {
+        let $63 = p$1.landed;
         if ($63) {
+          let need = skill_swings(p$1, w2);
+          let t2 = w2.timer + 1;
+          let $73 = t2 >= need;
           if ($73) {
-            _block$33 = 2;
+            _block$22 = [true, new Skill(w2.trigger, w2.effect, t2 - need)];
           } else {
-            _block$33 = 0;
+            _block$22 = [false, new Skill(w2.trigger, w2.effect, t2)];
           }
         } else {
-          _block$33 = 1;
-        }
-        let pace$1 = _block$33;
-        let t2 = w2.timer - dt2 * pace$1;
-        let period2 = skill_period(p$1, w2);
-        let _block$42;
-        let $82 = w2.trigger;
-        if ($82 instanceof OnHit) {
-          _block$42 = p$1.struck;
-        } else {
-          _block$42 = true;
-        }
-        let go2 = _block$42;
-        let $92 = t2 <= 0 && go2;
-        if ($92) {
-          _block$22 = [
-            true,
-            new Skill(w2.trigger, w2.effect, max3(t2, 0 - dt2) + period2)
-          ];
-        } else {
-          _block$22 = [false, new Skill(w2.trigger, w2.effect, t2)];
+          _block$22 = [false, w2];
         }
       } else {
         _block$22 = [false, w2];
@@ -43325,6 +43234,7 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.jumped,
         p$1.dashed,
         false,
+        false,
         p$1.plunged,
         p$1.slam,
         p$1.grudge,
@@ -43423,7 +43333,6 @@ function fire_skills(world2, before, me3, dt2) {
     world2.peaks_open,
     world2.danger,
     world2.drops,
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -43480,6 +43389,7 @@ function start_attack(p2, input) {
       p2.jumped,
       p2.dashed,
       p2.struck,
+      p2.landed,
       p2.plunged,
       p2.slam,
       p2.grudge,
@@ -43635,6 +43545,7 @@ function move(p2, level, dt2) {
     p2.jumped,
     p2.dashed,
     p2.struck,
+    p2.landed,
     p2.plunged,
     p2.slam,
     p2.grudge,
@@ -43741,6 +43652,7 @@ function dive(p2, input) {
     p2.jumped,
     p2.dashed,
     p2.struck,
+    p2.landed,
     p2.plunged,
     slam,
     p2.grudge,
@@ -43831,6 +43743,7 @@ function dash(p2, input) {
           p2.jumped,
           true,
           p2.struck,
+          p2.landed,
           p2.plunged,
           p2.slam,
           p2.grudge,
@@ -43906,6 +43819,7 @@ function jump(p2, input) {
         p2.jumped,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -43968,6 +43882,7 @@ function jump(p2, input) {
         true,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -44030,6 +43945,7 @@ function jump(p2, input) {
         true,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -44094,6 +44010,7 @@ function jump(p2, input) {
           true,
           p2.dashed,
           p2.struck,
+          p2.landed,
           p2.plunged,
           p2.slam,
           p2.grudge,
@@ -44162,6 +44079,7 @@ function jump(p2, input) {
         true,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -44267,6 +44185,7 @@ function vertical(p2, input, dt2) {
         p2.jumped,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -44365,6 +44284,7 @@ function horizontal(p2, input, dt2) {
         p2.jumped,
         p2.dashed,
         p2.struck,
+        p2.landed,
         p2.plunged,
         p2.slam,
         p2.grudge,
@@ -44487,6 +44407,7 @@ function tick2(p2, input, dt2) {
     false,
     false,
     p2.struck,
+    p2.landed,
     p2.plunged && !p2.grounded,
     p2.slam,
     p2.grudge,
@@ -44596,6 +44517,7 @@ function move_player(p2, input, level, dt2) {
         p$1.jumped,
         p$1.dashed,
         p$1.struck,
+        p$1.landed,
         p$1.plunged,
         p$1.slam,
         p$1.grudge,
@@ -44663,6 +44585,7 @@ function move_player(p2, input, level, dt2) {
     p$2.jumped,
     p$2.dashed,
     p$2.struck,
+    p$2.landed,
     p$2.plunged,
     p$2.slam,
     p$2.grudge,
@@ -44785,7 +44708,6 @@ function step_many(world2, inputs, dt2) {
     world2.peaks_open,
     world2.danger,
     world2.drops,
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -44870,7 +44792,6 @@ function step_many(world2, inputs, dt2) {
       w2.peaks_open,
       w2.danger,
       w2.drops,
-      w2.rerolls,
       w2.trail,
       w2.trails_done,
       w2.beacon
@@ -45057,6 +44978,7 @@ function take_foothold(world2, id2) {
       p2.jumped,
       p2.dashed,
       p2.struck,
+      p2.landed,
       p2.plunged,
       p2.slam,
       p2.grudge,
@@ -45133,7 +45055,6 @@ function take_foothold(world2, id2) {
       world2.peaks_open,
       world2.danger,
       world2.drops,
-      world2.rerolls,
       world2.trail,
       world2.trails_done,
       Option$None$const
@@ -45203,7 +45124,6 @@ function set_trails_done(world2, names) {
     world2.peaks_open,
     world2.danger,
     world2.drops,
-    world2.rerolls,
     world2.trail,
     moves,
     world2.beacon
@@ -45436,7 +45356,6 @@ function set_unlocked(world2, unlocked) {
     world2.peaks_open,
     world2.danger,
     world2.drops,
-    world2.rerolls,
     world2.trail,
     world2.trails_done,
     world2.beacon
@@ -45552,10 +45471,10 @@ function npc_lines(world2, n) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 174865,
-          end: 174916,
-          pattern_start: 174876,
-          pattern_end: 174884
+          start: 175077,
+          end: 175128,
+          pattern_start: 175088,
+          pattern_end: 175096
         }
       );
     }
@@ -45572,10 +45491,10 @@ function npc_lines(world2, n) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 174981,
-          end: 175042,
-          pattern_start: 174992,
-          pattern_end: 175009
+          start: 175193,
+          end: 175254,
+          pattern_start: 175204,
+          pattern_end: 175221
         }
       );
     } else {
@@ -45590,10 +45509,10 @@ function npc_lines(world2, n) {
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 174981,
-            end: 175042,
-            pattern_start: 174992,
-            pattern_end: 175009
+            start: 175193,
+            end: 175254,
+            pattern_start: 175204,
+            pattern_end: 175221
           }
         );
       } else {
@@ -45633,7 +45552,7 @@ function npc_lines(world2, n) {
         )
       );
     }
-  } else if ($ instanceof Respec) {
+  } else {
     return prepend(
       "Mentor",
       prepend(
@@ -45654,29 +45573,6 @@ function npc_lines(world2, n) {
         )
       )
     );
-  } else {
-    let $1 = world2.rerolls;
-    if ($1 === 0) {
-      return prepend(
-        "Shrine",
-        prepend("No re-rolls left this run.", List$Empty$const)
-      );
-    } else {
-      let n$1 = $1;
-      return prepend(
-        "Shrine",
-        prepend(
-          "{up}: refund your points and re-roll every small node.",
-          prepend(
-            "Keystones, notables, and paths stay put.",
-            prepend(
-              to_string(n$1) + " re-roll left this run.",
-              List$Empty$const
-            )
-          )
-        )
-      );
-    }
   }
 }
 __name(npc_lines, "npc_lines");
@@ -48372,19 +48268,11 @@ function syncRoom() {
     enemyMeshes = new Map(world.enemies.toArray().map((e) => [e.id, enemyMesh(e)]));
     const cells2 = world.tree.cells.toArray();
     npcMeshes = world.npcs.toArray().map((n) => {
-      const statue = n.role instanceof Statue, shrine = n.role instanceof Reroll, cell = statue ? cells2[n.role.keystone] : null;
-      const name3 = statue ? cell.name : shrine ? "Shrine" : "Mentor", lift = statue || shrine ? PEDESTAL_H : 0;
-      const mine = world.players.head.class instanceof Some ? cells2[world.players.head.class[0]].name : "Bard";
-      const hero = sticker(statue ? `statues/${name3.toLowerCase()}` : shrine ? `statues/${mine.toLowerCase()}` : "heroes/mentor");
+      const statue = n.role instanceof Statue, cell = statue ? cells2[n.role.keystone] : null;
+      const name3 = statue ? cell.name : "Mentor", lift = statue ? PEDESTAL_H : 0;
+      const hero = sticker(statue ? `statues/${name3.toLowerCase()}` : "heroes/mentor");
       hero.position.set(n.x, n.y + lift + HERO_H / 2, -0.6);
       roomGroup.add(hero);
-      if (shrine) {
-        const pedestal2 = box2(1.5, PEDESTAL_H, GOLD2);
-        outline(pedestal2);
-        pedestal2.position.set(n.x, n.y + PEDESTAL_H / 2, -1.2);
-        roomGroup.add(pedestal2);
-        return { hero, pedestal: pedestal2, n, statue, shrine, lift, name: name3, y: hero.position.y };
-      }
       if (!statue) return { hero, n, statue, lift, name: name3, y: hero.position.y };
       const niche = alcove(n.x, n.y), pedestal = box2(1.5, PEDESTAL_H, STONE);
       outline(pedestal);
@@ -49434,7 +49322,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "50e890282530" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "7dd8dc7665c6" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -49653,6 +49541,11 @@ function drawMini(p2, x, top) {
     const period2 = skill_period(p2, s), left = Math.max(0, s.timer);
     return { name: s.effect.constructor.name, left, filled: Math.min(1, 1 - left / period2) };
   }).sort((a, b) => a.left - b.left);
+  for (const s of p2.loadout.toArray()) {
+    if (s.trigger.constructor.name !== "OnSwings") continue;
+    const need = skill_swings(p2, s);
+    timed.push({ name: s.effect.constructor.name, left: Infinity, filled: Math.min(1, s.timer / need) });
+  }
   if (p2.rush > 0) timed.unshift({ name: "Rush", left: p2.rush, filled: Math.min(1, p2.rush / rush_time) });
   const pies = timed.slice(0, MAX_PIES);
   const rows = [["jump", p2.air_jumps, p2.mods.air_jumps], ["dash", p2.dashes, p2.mods.dashes], ["block", p2.shield, Math.max(p2.shield, blocks(p2))]].filter((r) => r[2] > 0);
@@ -49743,10 +49636,10 @@ var glint = beadSprite(spriteTexture((g) => {
 }), 1);
 glint.userData.z = 0.65;
 window.game.view.glint = glint;
-function ringTicks(r) {
+function ringTicks(r, n = 4) {
   const group2 = new jl(), mat = new es({ transparent: true, opacity: 0.35, depthWrite: false });
-  for (let q2 = 0; q2 < 4; q2++) {
-    const a = Math.PI / 2 - q2 * Math.PI / 2, tick3 = new Bs(new ha(0.05, RING_W * 2.2), mat);
+  for (let q2 = 0; q2 < n; q2++) {
+    const a = Math.PI / 2 - q2 * 2 * Math.PI / n, tick3 = new Bs(new ha(0.05, RING_W * 2.2), mat);
     tick3.position.set(Math.cos(a) * r, Math.sin(a) * r, 0);
     tick3.rotation.z = a - Math.PI / 2;
     group2.add(tick3);
@@ -49773,7 +49666,7 @@ function newRing(r) {
 __name(newRing, "newRing");
 var WHITE = new Kr(16777215);
 function drawRings(p2, x, y2, shown, dt2) {
-  const timed = shown ? p2.loadout.toArray().filter((s) => s.trigger.constructor.name === "Every").slice(0, MAX_RINGS) : [];
+  const timed = shown ? p2.loadout.toArray().filter((s) => ["Every", "OnSwings"].includes(s.trigger.constructor.name)).slice(0, MAX_RINGS) : [];
   const conduit = p2.mods.rules.toArray().some((r) => r.constructor.name === "Conduit");
   const now = performance.now() / 1e3;
   for (let i = 0; i < Math.max(rings.length, timed.length); i++) {
@@ -49781,7 +49674,15 @@ function drawRings(p2, x, y2, shown, dt2) {
     const ring = rings[i], s = timed[i], meshes = [ring.glow, ring.track, ring.fill, ring.flashRing];
     for (const m of [...meshes, ring.ticks.group, ring.halo, ring.core]) m.visible = !!s;
     if (!s) continue;
-    const f = conduit ? Math.min(p2.conduit, 3) / 3 : Math.min(1, Math.max(0, 1 - s.timer / skill_period(p2, s)));
+    const swings = s.trigger.constructor.name === "OnSwings";
+    const ticks = swings ? Math.min(12, Math.max(1, Math.round(skill_swings(p2, s)))) : 4;
+    if (ring.tickN !== ticks) {
+      scene.remove(ring.ticks.group);
+      ring.ticks = ringTicks(ring.r, ticks);
+      ring.ticks.group.visible = true;
+      ring.tickN = ticks;
+    }
+    const f = swings ? Math.min(1, s.timer / skill_swings(p2, s)) : conduit ? Math.min(p2.conduit, 3) / 3 : Math.min(1, Math.max(0, 1 - s.timer / skill_period(p2, s)));
     if (f < ring.last - 0.5) ring.flash = RING_FLASH;
     ring.last = f;
     ring.flash = Math.max(0, ring.flash - dt2);
@@ -49917,7 +49818,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "50e890282530" : "dev";
+var BUILD = true ? "7dd8dc7665c6" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -50284,8 +50185,7 @@ function watchNotes(a, b) {
   }
   if (b.depth !== a.depth) return;
   if (p2.class instanceof Some && !(q2.class instanceof Some && q2.class[0] === p2.class[0])) watchNote(`Became ${class_name(b)}`);
-  if (b.rerolls < a.rerolls) watchNote("Tree re-rolled");
-  else if (p2.allocated.toArray().length < q2.allocated.toArray().length) watchNote("Tree points refunded");
+  if (p2.allocated.toArray().length < q2.allocated.toArray().length) watchNote("Tree points refunded");
 }
 __name(watchNotes, "watchNotes");
 function planNote(a, b) {
@@ -50364,7 +50264,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "50e890282530" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "7dd8dc7665c6" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -50774,11 +50674,6 @@ function frameBody(now) {
     s.y = feet + tall / 2;
     s.hero.position.y = s.y;
     npcLabels[i].y = feet + tall + 0.15;
-    if (s.shrine) {
-      const left = world.rerolls > 0;
-      s.hero.material.opacity = left ? 1 : 0.45;
-      s.pedestal.material.color.set(left ? GOLD2 : STONE);
-    }
     if (!s.statue) return;
     const k2 = s.n.role.keystone, open = unlockedNow.has(k2), me3 = k2 === mine;
     s.hero.material.color.set(open ? 16777215 : 2760475);
