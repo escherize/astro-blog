@@ -13422,6 +13422,18 @@ var Gravedigger = class extends CustomType {
   }
 };
 var Kind$Gravedigger$const = new Gravedigger();
+var Poisoner = class extends CustomType {
+  static {
+    __name(this, "Poisoner");
+  }
+};
+var Kind$Poisoner$const = new Poisoner();
+var Crawler = class extends CustomType {
+  static {
+    __name(this, "Crawler");
+  }
+};
+var Kind$Crawler$const = new Crawler();
 var Boss = class extends CustomType {
   static {
     __name(this, "Boss");
@@ -13600,7 +13612,7 @@ var Projectile = class extends CustomType {
   static {
     __name(this, "Projectile");
   }
-  constructor(x, y2, vx, vy, ttl, damage3, hex) {
+  constructor(x, y2, vx, vy, ttl, damage3, hex, poison) {
     super();
     this.x = x;
     this.y = y2;
@@ -13609,6 +13621,7 @@ var Projectile = class extends CustomType {
     this.ttl = ttl;
     this.damage = damage3;
     this.hex = hex;
+    this.poison = poison;
   }
 };
 var Physical = class extends CustomType {
@@ -13642,11 +13655,15 @@ var stroll_leash = 3;
 var shooter_back = 3;
 var ledge_walk = 2.5;
 var fire_windup = 0.4;
+var dart_windup = 0.75;
 var hex_windup = 0.7;
 var fan_spread = 0.25;
 var shot_ttl = 3;
 var shot_speed = 9;
 var fire_cooldown = 1.8;
+var dart_cooldown = 2.8;
+var dart_damage = 4;
+var dart_speed = 10;
 var hex_cooldown = 3.2;
 var hex_recover = 1.2;
 var hex_speed = 6;
@@ -13658,6 +13675,7 @@ var shooter_range = 12;
 var mender_flee = 3.5;
 var mender_leash = 6;
 var mender_shy = 5;
+var crawl_speed = 1.6;
 var charge_speed = 13;
 var recover_time = 0.8;
 var recharge_windup = 0.3;
@@ -13678,6 +13696,11 @@ var body_thin = 0.2;
 var mend_reach = 9;
 var rally_walk = 2.2;
 var rally_shy = 7;
+var rally_stop = 0.3;
+var rally_off = 1;
+var back_gap = 1.5;
+var side_margin = 2;
+var pack_span = 6;
 var mend_pct = 4;
 var mend_tick = 0.5;
 var link_reach = 9;
@@ -13804,11 +13827,27 @@ function can_be_elite(kind2) {
     return true;
   } else if (kind2 instanceof Hexer) {
     return true;
+  } else if (kind2 instanceof Poisoner) {
+    return true;
   } else {
     return false;
   }
 }
 __name(can_be_elite, "can_be_elite");
+function supports(kind2) {
+  if (kind2 instanceof Mender) {
+    return true;
+  } else if (kind2 instanceof Linker) {
+    return true;
+  } else if (kind2 instanceof Totem) {
+    return true;
+  } else if (kind2 instanceof Gravedigger) {
+    return true;
+  } else {
+    return false;
+  }
+}
+__name(supports, "supports");
 function hits(e, damage3) {
   let _block;
   let $ = e.tier;
@@ -13863,6 +13902,10 @@ function max_hp(kind2) {
     return 30;
   } else if (kind2 instanceof Gravedigger) {
     return 20;
+  } else if (kind2 instanceof Poisoner) {
+    return 20;
+  } else if (kind2 instanceof Crawler) {
+    return 12;
   } else {
     return 1e3;
   }
@@ -13885,7 +13928,14 @@ function spawn(id2, kind2, x, y2) {
     0,
     x,
     y2,
-    -1,
+    (() => {
+      let $1 = kind2 instanceof Crawler && id2 % 2 === 0;
+      if ($1) {
+        return 1;
+      } else {
+        return -1;
+      }
+    })(),
     false,
     0,
     hp2,
@@ -14194,6 +14244,10 @@ function xp_value(kind2) {
     return 15;
   } else if (kind2 instanceof Gravedigger) {
     return 20;
+  } else if (kind2 instanceof Poisoner) {
+    return 20;
+  } else if (kind2 instanceof Crawler) {
+    return 5;
   } else {
     return 150;
   }
@@ -14246,6 +14300,10 @@ function size2(kind2) {
     return [0.9, 1.5];
   } else if (kind2 instanceof Gravedigger) {
     return [0.8, 1.4];
+  } else if (kind2 instanceof Poisoner) {
+    return [0.8, 1.4];
+  } else if (kind2 instanceof Crawler) {
+    return [0.9, 1];
   } else {
     return [2.4, 2.4];
   }
@@ -14295,6 +14353,10 @@ function lying_length(e) {
     _block = 1.55;
   } else if ($ instanceof Gravedigger) {
     _block = 1.45;
+  } else if ($ instanceof Poisoner) {
+    _block = 1.4;
+  } else if ($ instanceof Crawler) {
+    _block = 0.9;
   } else {
     _block = 3;
   }
@@ -14327,6 +14389,8 @@ function contact_damage(e) {
         return 12;
       } else if ($ instanceof Totem) {
         return 0;
+      } else if ($ instanceof Crawler) {
+        return 6;
       } else if ($ instanceof Boss) {
         if ($1 instanceof Charging) {
           return 20;
@@ -14532,6 +14596,7 @@ function fan(e, y2, nx, ny, speed3, ttl, spread3, angles) {
         (nx * sn + ny * c) * speed3,
         ttl,
         shot_hit(e),
+        false,
         false
       );
     }
@@ -15054,6 +15119,7 @@ function boss(e, level, px, py, dt2) {
           0,
           1.4,
           shot_hit(e),
+          false,
           false
         );
       }, "wave");
@@ -15616,7 +15682,16 @@ function shooter(e, level, px, py, dt2) {
         _block$1 = map3(
           _pipe,
           (s) => {
-            return new Projectile(s.x, s.y, s.vx, s.vy, s.ttl, s.damage, true);
+            return new Projectile(
+              s.x,
+              s.y,
+              s.vx,
+              s.vy,
+              s.ttl,
+              s.damage,
+              true,
+              s.poison
+            );
           }
         );
         let hex = _block$1;
@@ -15658,6 +15733,73 @@ function shooter(e, level, px, py, dt2) {
             e$1.elite
           ),
           hex
+        ];
+      } else if ($6 instanceof Poisoner) {
+        let _block$1;
+        let _pipe = fan(
+          e$1,
+          sy,
+          nx,
+          ny,
+          dart_speed,
+          shot_ttl,
+          0,
+          prepend(0, List$Empty$const)
+        );
+        _block$1 = map3(
+          _pipe,
+          (s) => {
+            return new Projectile(
+              s.x,
+              s.y,
+              s.vx,
+              s.vy,
+              s.ttl,
+              hits(e$1, dart_damage),
+              s.hex,
+              true
+            );
+          }
+        );
+        let dart = _block$1;
+        return [
+          new Enemy(
+            e$1.id,
+            e$1.kind,
+            e$1.x,
+            e$1.y,
+            e$1.vx,
+            e$1.vy,
+            e$1.home_x,
+            e$1.home_y,
+            e$1.facing,
+            e$1.grounded,
+            e$1.wall,
+            e$1.hp,
+            e$1.max_hp,
+            e$1.respawn,
+            e$1.flash,
+            Mode$Idle$const,
+            dart_cooldown,
+            e$1.pattern,
+            e$1.awake,
+            e$1.tier,
+            e$1.ail,
+            e$1.robbed,
+            e$1.ward,
+            e$1.stroll,
+            e$1.seed,
+            e$1.tether,
+            e$1.mend,
+            e$1.dead,
+            e$1.grace,
+            e$1.linked,
+            e$1.guard,
+            e$1.risen,
+            e$1.halved,
+            e$1.elite
+          ),
+          dart
         ];
       } else {
         let _block$1;
@@ -15883,6 +16025,8 @@ function shooter(e, level, px, py, dt2) {
               let $4 = e$1.kind;
               if ($4 instanceof Hexer) {
                 return hex_windup;
+              } else if ($4 instanceof Poisoner) {
+                return dart_windup;
               } else {
                 return fire_windup;
               }
@@ -16337,6 +16481,174 @@ function keep_away(e, level, px, py, dt2) {
   }
 }
 __name(keep_away, "keep_away");
+function crawler(e, level, dt2) {
+  let $ = size2(Kind$Crawler$const);
+  let w2 = $[0];
+  let blocked = e.grounded && (e.wall === e.facing || !ground_at(
+    level,
+    e.x + e.facing * (w2 / 2 + 0.1),
+    e.y
+  ));
+  let $1 = e.mode;
+  if ($1 instanceof Stunned) {
+    let t2 = $1.t;
+    return countdown(
+      new Enemy(
+        e.id,
+        e.kind,
+        e.x,
+        e.y,
+        approach(e.vx, 0, 20 * dt2),
+        e.vy,
+        e.home_x,
+        e.home_y,
+        e.facing,
+        e.grounded,
+        e.wall,
+        e.hp,
+        e.max_hp,
+        e.respawn,
+        e.flash,
+        e.mode,
+        e.cooldown,
+        e.pattern,
+        e.awake,
+        e.tier,
+        e.ail,
+        e.robbed,
+        e.ward,
+        e.stroll,
+        e.seed,
+        e.tether,
+        e.mend,
+        e.dead,
+        e.grace,
+        e.linked,
+        e.guard,
+        e.risen,
+        e.halved,
+        e.elite
+      ),
+      t2,
+      dt2,
+      (var0) => {
+        return new Stunned(var0);
+      }
+    );
+  } else if (!e.grounded) {
+    return new Enemy(
+      e.id,
+      e.kind,
+      e.x,
+      e.y,
+      e.vx,
+      e.vy,
+      e.home_x,
+      e.home_y,
+      e.facing,
+      e.grounded,
+      e.wall,
+      e.hp,
+      e.max_hp,
+      e.respawn,
+      e.flash,
+      Mode$Idle$const,
+      e.cooldown,
+      e.pattern,
+      e.awake,
+      e.tier,
+      e.ail,
+      e.robbed,
+      e.ward,
+      e.stroll,
+      e.seed,
+      e.tether,
+      e.mend,
+      e.dead,
+      e.grace,
+      e.linked,
+      e.guard,
+      e.risen,
+      e.halved,
+      e.elite
+    );
+  } else if (blocked) {
+    return new Enemy(
+      e.id,
+      e.kind,
+      e.x,
+      e.y,
+      0,
+      e.vy,
+      e.home_x,
+      e.home_y,
+      negate(e.facing),
+      e.grounded,
+      e.wall,
+      e.hp,
+      e.max_hp,
+      e.respawn,
+      e.flash,
+      Mode$Idle$const,
+      e.cooldown,
+      e.pattern,
+      e.awake,
+      e.tier,
+      e.ail,
+      e.robbed,
+      e.ward,
+      e.stroll,
+      e.seed,
+      e.tether,
+      e.mend,
+      e.dead,
+      e.grace,
+      e.linked,
+      e.guard,
+      e.risen,
+      e.halved,
+      e.elite
+    );
+  } else {
+    return new Enemy(
+      e.id,
+      e.kind,
+      e.x,
+      e.y,
+      e.facing * crawl_speed,
+      e.vy,
+      e.home_x,
+      e.home_y,
+      e.facing,
+      e.grounded,
+      e.wall,
+      e.hp,
+      e.max_hp,
+      e.respawn,
+      e.flash,
+      Mode$Idle$const,
+      e.cooldown,
+      e.pattern,
+      e.awake,
+      e.tier,
+      e.ail,
+      e.robbed,
+      e.ward,
+      e.stroll,
+      e.seed,
+      e.tether,
+      e.mend,
+      e.dead,
+      e.grace,
+      e.linked,
+      e.guard,
+      e.risen,
+      e.halved,
+      e.elite
+    );
+  }
+}
+__name(crawler, "crawler");
 function on_one_way(level, e) {
   let half = size2(e.kind)[0] / 2;
   let at2 = /* @__PURE__ */ __name((r) => {
@@ -19392,6 +19704,395 @@ function think(e, level, px, py, dt2, alert) {
         return [e, List$Empty$const];
       }
     }
+  } else if ($ instanceof Poisoner) {
+    if ($1) {
+      if (!e.awake && e.ail.stun <= 0) {
+        return [
+          (() => {
+            let _pipe = wander(
+              new Enemy(
+                e.id,
+                e.kind,
+                e.x,
+                e.y,
+                e.vx,
+                e.vy,
+                e.home_x,
+                e.home_y,
+                e.facing,
+                e.grounded,
+                e.wall,
+                e.hp,
+                e.max_hp,
+                e.respawn,
+                e.flash,
+                e.mode,
+                e.cooldown,
+                0,
+                e.awake,
+                e.tier,
+                e.ail,
+                e.robbed,
+                e.ward,
+                e.stroll,
+                e.seed,
+                e.tether,
+                e.mend,
+                e.dead,
+                e.grace,
+                e.linked,
+                e.guard,
+                e.risen,
+                e.halved,
+                e.elite
+              ),
+              level,
+              dt2
+            );
+            return fall(_pipe, level, dt2);
+          })(),
+          List$Empty$const
+        ];
+      } else if (!e.awake) {
+        return [
+          fall(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              0,
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else if (e.ail.stun > 0) {
+        return [
+          fall(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              approach(e.vx, 0, 20 * dt2),
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else {
+        let $2 = shooter(e, level, px, py, dt2);
+        let e$1 = $2[0];
+        let shots = $2[1];
+        return [fall(e$1, level, dt2), shots];
+      }
+    } else {
+      let $2 = corpse(e);
+      if ($2) {
+        return [
+          drop_body(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              approach(e.vx, 0, 20 * dt2),
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else {
+        return [e, List$Empty$const];
+      }
+    }
+  } else if ($ instanceof Crawler) {
+    if ($1) {
+      if (!e.awake && e.ail.stun <= 0) {
+        return [
+          (() => {
+            let _pipe = wander(
+              new Enemy(
+                e.id,
+                e.kind,
+                e.x,
+                e.y,
+                e.vx,
+                e.vy,
+                e.home_x,
+                e.home_y,
+                e.facing,
+                e.grounded,
+                e.wall,
+                e.hp,
+                e.max_hp,
+                e.respawn,
+                e.flash,
+                e.mode,
+                e.cooldown,
+                0,
+                e.awake,
+                e.tier,
+                e.ail,
+                e.robbed,
+                e.ward,
+                e.stroll,
+                e.seed,
+                e.tether,
+                e.mend,
+                e.dead,
+                e.grace,
+                e.linked,
+                e.guard,
+                e.risen,
+                e.halved,
+                e.elite
+              ),
+              level,
+              dt2
+            );
+            return fall(_pipe, level, dt2);
+          })(),
+          List$Empty$const
+        ];
+      } else if (!e.awake) {
+        return [
+          fall(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              0,
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else if (e.ail.stun > 0) {
+        return [
+          fall(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              approach(e.vx, 0, 20 * dt2),
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else {
+        return [
+          (() => {
+            let _pipe = crawler(e, level, dt2);
+            return fall(_pipe, level, dt2);
+          })(),
+          List$Empty$const
+        ];
+      }
+    } else {
+      let $2 = corpse(e);
+      if ($2) {
+        return [
+          drop_body(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              approach(e.vx, 0, 20 * dt2),
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else {
+        return [e, List$Empty$const];
+      }
+    }
   } else if ($1) {
     if (!e.awake) {
       return [
@@ -19647,53 +20348,85 @@ function walk_to_pack(m, enemies, level, px) {
   }, "stand");
   if (nearest2 instanceof Some) {
     let f = nearest2[0];
-    if (f.x - m.x > 3 || m.x - f.x > 3) {
-      let dir = sign(f.x - m.x);
-      let open = (sign(px - m.x) !== dir || absolute_value2(px - m.x) >= rally_shy) && m.grounded && m.wall !== dir && ground_at(
-        level,
-        m.x + dir * (w2 / 2 + 0.1),
-        m.y
-      );
-      if (open) {
-        return new Enemy(
-          m.id,
-          m.kind,
-          m.x,
-          m.y,
-          dir * rally_walk,
-          m.vy,
-          m.x,
-          m.home_y,
-          dir,
-          m.grounded,
-          m.wall,
-          m.hp,
-          m.max_hp,
-          m.respawn,
-          m.flash,
-          m.mode,
-          m.cooldown,
-          2,
-          m.awake,
-          m.tier,
-          m.ail,
-          m.robbed,
-          m.ward,
-          m.stroll,
-          m.seed,
-          m.tether,
-          m.mend,
-          m.dead,
-          m.grace,
-          m.linked,
-          m.guard,
-          m.risen,
-          m.halved,
-          m.elite
-        );
-      } else {
-        return stand(m);
+    let pack = filter(
+      enemies,
+      (e) => {
+        return e.id !== m.id && pack_mate(e) && absolute_value2(
+          e.x - f.x
+        ) <= pack_span && absolute_value2(e.y - f.y) < 3;
       }
+    );
+    let lo2 = fold2(pack, f.x, (a, e) => {
+      return min2(a, e.x);
+    });
+    let hi2 = fold2(pack, f.x, (a, e) => {
+      return max3(a, e.x);
+    });
+    let mid = (lo2 + hi2) / 2;
+    let mine = sign(m.x - mid);
+    let _block;
+    let $1 = sign(px - mid) === mine && absolute_value2(px - mid) > side_margin;
+    if ($1) {
+      _block = negate(mine);
+    } else {
+      _block = mine;
+    }
+    let side2 = _block;
+    let _block$1;
+    let $2 = side2 > 0;
+    if ($2) {
+      _block$1 = hi2 + back_gap;
+    } else {
+      _block$1 = lo2 - back_gap;
+    }
+    let spot = _block$1;
+    let off = absolute_value2(spot - m.x);
+    let go2 = off > rally_off || m.pattern === 2 && off > rally_stop;
+    let dir = sign(spot - m.x);
+    let open = go2 && (sign(px - m.x) !== dir || absolute_value2(
+      px - m.x
+    ) >= rally_shy) && m.grounded && m.wall !== dir && ground_at(
+      level,
+      m.x + dir * (w2 / 2 + 0.1),
+      m.y
+    );
+    if (open) {
+      return new Enemy(
+        m.id,
+        m.kind,
+        m.x,
+        m.y,
+        dir * rally_walk,
+        m.vy,
+        m.x,
+        m.home_y,
+        dir,
+        m.grounded,
+        m.wall,
+        m.hp,
+        m.max_hp,
+        m.respawn,
+        m.flash,
+        m.mode,
+        m.cooldown,
+        2,
+        m.awake,
+        m.tier,
+        m.ail,
+        m.robbed,
+        m.ward,
+        m.stroll,
+        m.seed,
+        m.tether,
+        m.mend,
+        m.dead,
+        m.grace,
+        m.linked,
+        m.guard,
+        m.risen,
+        m.halved,
+        m.elite
+      );
     } else {
       return stand(m);
     }
@@ -21458,7 +22191,8 @@ function home(s, tx, ty, most) {
       (hx * n + hy * c) * speed3,
       s.ttl,
       s.damage,
-      s.hex
+      s.hex,
+      s.poison
     );
   }
 }
@@ -21479,7 +22213,8 @@ function fly(s, level, tx, ty, dt2) {
     s$1.vy,
     s$1.ttl - dt2,
     s$1.damage,
-    s$1.hex
+    s$1.hex,
+    s$1.poison
   );
   let hit_wall = any(
     level,
@@ -26697,7 +27432,7 @@ function firebolt_blast_at(level) {
 }
 __name(firebolt_blast_at, "firebolt_blast_at");
 function lunge_time(level) {
-  return 1 + 0.25 * identity(level - 1);
+  return 0.4 + 0.15 * identity(level - 1);
 }
 __name(lunge_time, "lunge_time");
 function shadow_time(level) {
@@ -27294,7 +28029,7 @@ function name(effect) {
       round(rush_time)
     ) + "s";
   } else if (effect instanceof Lunge) {
-    return "every hit crits for " + to_string(round(lunge_time(1))) + "s after";
+    return "every hit crits for " + float_to_string(lunge_time(1)) + "s after";
   } else if (effect instanceof Shadowstep) {
     return "enemies lose you for " + to_string(
       round(shadow_time(1))
@@ -27390,7 +28125,7 @@ function level_note(effect) {
   } else if (effect instanceof Rush) {
     return "+2 Rogue";
   } else if (effect instanceof Lunge) {
-    return "+0.25s of crits";
+    return "+0.15s of crits";
   } else if (effect instanceof Shadowstep) {
     return "+0.25s unseen";
   } else if (effect instanceof Shockwave) {
@@ -27637,7 +28372,7 @@ function explain(axis) {
   } else if (axis instanceof Rogue) {
     return "+3 max HP \xB7 +3 damage \xB7 faster attacks \xB7 +1% high end; every 2 points: +1% low end";
   } else {
-    return "+3 max HP \xB7 +1 damage \xB7 +8% reach \xB7 +2% high end; every 2 points: +1 target";
+    return "+3 max HP \xB7 +1 damage \xB7 +5% reach (up to +60%) \xB7 +2% high end; every 2 points: +1 target";
   }
 }
 __name(explain, "explain");
@@ -27672,7 +28407,7 @@ function max_targets(s) {
 }
 __name(max_targets, "max_targets");
 function reach2(s) {
-  return min2(1 + 0.08 * identity(s.mage), 2.5);
+  return min2(1 + 0.05 * identity(s.mage), 1.6);
 }
 __name(reach2, "reach");
 function speed(s) {
@@ -29076,7 +29811,7 @@ function lesser(s) {
   } else if ($ instanceof Arrow) {
     return [new DamagePct(5), new CooldownPct(5)];
   } else if ($ instanceof Orb) {
-    return [new DamagePct(5), new ReachPct(10)];
+    return [new DamagePct(5), new ReachPct(6)];
   } else if ($ instanceof Heal) {
     return [new MaxHp(5), new CooldownPct(5)];
   } else {
@@ -29106,21 +29841,21 @@ function upgrades(s) {
   } else if ($ instanceof Knife) {
     return [Bonus$ExtraKnife$const, Bonus$KnifePierce$const];
   } else if ($ instanceof Caltrops) {
-    return [new ReachPct(15), new DamagePct(10)];
+    return [new ReachPct(8), new DamagePct(10)];
   } else if ($ instanceof Acid) {
-    return [Bonus$ExtraKnife$const, new ReachPct(15)];
+    return [Bonus$ExtraKnife$const, new ReachPct(8)];
   } else if ($ instanceof Puddle) {
-    return [Bonus$ExtraKnife$const, new ReachPct(15)];
+    return [Bonus$ExtraKnife$const, new ReachPct(8)];
   } else if ($ instanceof Bolt) {
     return [Bonus$ExtraKnife$const, Bonus$KnifePierce$const];
   } else if ($ instanceof Arrow) {
     return [Bonus$ExtraKnife$const, Bonus$KnifePierce$const];
   } else if ($ instanceof Orb) {
-    return [new DamagePct(10), new ReachPct(15)];
+    return [new DamagePct(10), new ReachPct(8)];
   } else if ($ instanceof Heal) {
     return [new CooldownPct(15), new MaxHp(10)];
   } else {
-    return [Bonus$ExtraKnife$const, new ReachPct(15)];
+    return [Bonus$ExtraKnife$const, new ReachPct(8)];
   }
 }
 __name(upgrades, "upgrades");
@@ -29163,7 +29898,7 @@ function pool(axis) {
     return prepend(
       new Stat(Axis$Mage$const),
       prepend(
-        new ReachPct(10),
+        new ReachPct(6),
         prepend(
           new CooldownPct(10),
           prepend(
@@ -29197,10 +29932,10 @@ function nth2(items, i) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 18030,
-        end: 18082,
-        pattern_start: 18041,
-        pattern_end: 18046
+        start: 18024,
+        end: 18076,
+        pattern_start: 18035,
+        pattern_end: 18040
       }
     );
   }
@@ -29522,10 +30257,10 @@ function find2(acc2, id2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 25393,
-        end: 25454,
-        pattern_start: 25404,
-        pattern_end: 25409
+        start: 25387,
+        end: 25448,
+        pattern_start: 25398,
+        pattern_end: 25403
       }
     );
   }
@@ -29727,10 +30462,10 @@ function build() {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 28849,
-          end: 28895,
-          pattern_start: 28860,
-          pattern_end: 28868
+          start: 28843,
+          end: 28889,
+          pattern_start: 28854,
+          pattern_end: 28862
         }
       );
     }
@@ -29760,10 +30495,10 @@ function build() {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 28900,
-          end: 29074,
-          pattern_start: 28911,
-          pattern_end: 28918
+          start: 28894,
+          end: 29068,
+          pattern_start: 28905,
+          pattern_end: 28912
         }
       );
     } else {
@@ -29837,10 +30572,10 @@ function build() {
               "Pattern match failed, no pattern matched the value.",
               {
                 value: chain2,
-                start: 30689,
-                end: 30718,
-                pattern_start: 30700,
-                pattern_end: 30710
+                start: 30683,
+                end: 30712,
+                pattern_start: 30694,
+                pattern_end: 30704
               }
             );
           } else {
@@ -29862,10 +30597,10 @@ function build() {
           "Pattern match failed, no pattern matched the value.",
           {
             value: chain,
-            start: 30794,
-            end: 30823,
-            pattern_start: 30805,
-            pattern_end: 30815
+            start: 30788,
+            end: 30817,
+            pattern_start: 30799,
+            pattern_end: 30809
           }
         );
       } else {
@@ -29998,10 +30733,10 @@ function build() {
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 33038,
-            end: 33258,
-            pattern_start: 33049,
-            pattern_end: 33069
+            start: 33032,
+            end: 33252,
+            pattern_start: 33043,
+            pattern_end: 33063
           }
         );
       }
@@ -30670,6 +31405,17 @@ var Poisoned = class extends CustomType {
     this.damage = damage3;
   }
 };
+var Sickened = class extends CustomType {
+  static {
+    __name(this, "Sickened");
+  }
+  constructor(x, y2, damage3) {
+    super();
+    this.x = x;
+    this.y = y2;
+    this.damage = damage3;
+  }
+};
 var Detonated = class extends CustomType {
   static {
     __name(this, "Detonated");
@@ -30920,7 +31666,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, can_cut, up_held, down_held, jumped, dashed, struck, landed2, plunged, slam, grudge, conduit, quick, rebound, air_hits, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, rush, through2, lunge, shadow, ambush, orbs_away, curses, opened, footholds2, offer, route, banked) {
+  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, can_cut, up_held, down_held, jumped, dashed, struck, landed2, plunged, slam, grudge, conduit, quick, rebound, air_hits, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, through2, lunge, shadow, ambush, orbs_away, curses, opened, footholds2, offer, route, banked) {
     super();
     this.x = x;
     this.y = y2;
@@ -30972,6 +31718,8 @@ var Player = class extends CustomType {
     this.hurt = hurt2;
     this.scalded = scalded;
     this.hexed = hexed;
+    this.venom = venom;
+    this.doses = doses;
     this.rush = rush;
     this.through = through2;
     this.lunge = lunge;
@@ -31216,6 +31964,7 @@ var heart_pct = 5;
 var drop_size = 0.4;
 var magnet_speed = 14;
 var magnet = 1;
+var hero_poison_time = 4;
 var hex_time = 2.5;
 var hurt_time = 0.3;
 var knockback_y = 9;
@@ -31247,6 +31996,7 @@ var crash_keep = 0.8;
 var run_speed = 7;
 var pogo_speed = 15;
 var half_width = 0.375;
+var max_reach = 2;
 var hard_windup = 0.9;
 var peak_windup = 0.8;
 var lost_far = 1e3;
@@ -31416,15 +32166,15 @@ function player(world2) {
       "let_assert",
       FILEPATH3,
       "game",
-      1002,
+      1015,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 30792,
-        end: 30826,
-        pattern_start: 30803,
-        pattern_end: 30810
+        start: 31422,
+        end: 31456,
+        pattern_start: 31433,
+        pattern_end: 31440
       }
     );
   } else {
@@ -31594,6 +32344,16 @@ function make_elite(enemies, seed, depth) {
   }
 }
 __name(make_elite, "make_elite");
+function split_tier(tier) {
+  let t2 = tier;
+  if (t2 <= 3) {
+    return [max(1, t2), 0];
+  } else {
+    let t$1 = tier;
+    return [3, min(2, t$1 - 3)];
+  }
+}
+__name(split_tier, "split_tier");
 function cursed(p2, kind2) {
   return any(p2.curses, (c) => {
     return isEqual(c.kind, kind2);
@@ -31671,6 +32431,22 @@ function tier_at(depth, i) {
   }
 }
 __name(tier_at, "tier_at");
+function crawlers(depth) {
+  let fights = depth > 0 && !is_boss(depth) && !is_rest(depth);
+  let $ = zone_at(depth);
+  let $1 = place(depth);
+  if (fights && $ === 0) {
+    let n = $1;
+    if (n <= 5) {
+      return 2;
+    } else {
+      return 1;
+    }
+  } else {
+    return 0;
+  }
+}
+__name(crawlers, "crawlers");
 function support_kind_plain(depth) {
   let turn2 = /* @__PURE__ */ __name((kinds) => {
     let $2 = drop(
@@ -31843,6 +32619,37 @@ function support2(t2, depth, count2, peak) {
   }
 }
 __name(support2, "support");
+function has_poisoner(depth) {
+  let fights = depth > 0 && !is_boss(depth) && !is_rest(depth);
+  return fights && (() => {
+    let $ = zone_at(depth);
+    if ($ === 0) {
+      return false;
+    } else if ($ === 1) {
+      return place(depth) >= 4;
+    } else {
+      return true;
+    }
+  })();
+}
+__name(has_poisoner, "has_poisoner");
+function with_poisoner(spawns, depth) {
+  let $ = map_fold(
+    spawns,
+    !has_poisoner(depth),
+    (done, s) => {
+      let $1 = !done && s[2] instanceof Shooter;
+      if ($1) {
+        return [true, [s[0], s[1], Kind$Poisoner$const]];
+      } else {
+        return [done, s];
+      }
+    }
+  );
+  let spawns$1 = $[1];
+  return spawns$1;
+}
+__name(with_poisoner, "with_poisoner");
 function load(world2, t2, depth) {
   let pace$1 = pace2(depth);
   let quiet = is_boss(depth) || is_rest(depth) || depth === 0;
@@ -31932,106 +32739,172 @@ function load(world2, t2, depth) {
     }
   }
   let roamers = _block$5;
+  let sturdy = /* @__PURE__ */ __name((e) => {
+    let hp2 = globalThis.Math.trunc(e.max_hp * health_pct / 100);
+    return new Enemy(
+      e.id,
+      e.kind,
+      e.x,
+      e.y,
+      e.vx,
+      e.vy,
+      e.home_x,
+      e.home_y,
+      e.facing,
+      e.grounded,
+      e.wall,
+      hp2,
+      hp2,
+      e.respawn,
+      e.flash,
+      e.mode,
+      e.cooldown,
+      e.pattern,
+      e.awake,
+      e.tier,
+      e.ail,
+      e.robbed,
+      e.ward,
+      e.stroll,
+      e.seed,
+      e.tether,
+      e.mend,
+      e.dead,
+      e.grace,
+      e.linked,
+      e.guard,
+      e.risen,
+      e.halved,
+      e.elite
+    );
+  }, "sturdy");
   let _block$6;
   let _pipe = t2.spawns;
   let _pipe$1 = take2(_pipe, count2);
-  let _pipe$2 = append(_pipe$1, extra);
-  let _pipe$3 = append(_pipe$2, roamers);
-  let _pipe$4 = append(
-    _pipe$3,
+  let _pipe$2 = with_poisoner(_pipe$1, depth);
+  let _pipe$3 = append(_pipe$2, extra);
+  let _pipe$4 = append(_pipe$3, roamers);
+  let _pipe$5 = append(
+    _pipe$4,
     support2(t2, depth, count2 + more, world2.peak)
   );
-  let _pipe$5 = index_map(
-    _pipe$4,
+  _block$6 = append(
+    _pipe$5,
+    (() => {
+      let _pipe$62 = drop(t2.spawns, count2 + 2);
+      let _pipe$7 = take2(_pipe$62, crawlers(depth));
+      return map3(
+        _pipe$7,
+        (s) => {
+          return [s[0], s[1], Kind$Crawler$const];
+        }
+      );
+    })()
+  );
+  let spawns = _block$6;
+  let placed = index_map(
+    spawns,
     (s, i) => {
       let e = spawn(i + 1, s[2], s[0], s[1]);
-      let $7 = e.kind;
-      if ($7 instanceof Dummy) {
-        return e;
-      } else if ($7 instanceof Boss) {
-        return new Enemy(
-          e.id,
-          e.kind,
-          e.x,
-          e.y,
-          e.vx,
-          e.vy,
-          e.home_x,
-          e.home_y,
-          e.facing,
-          e.grounded,
-          e.wall,
-          boss_hp$1,
-          boss_hp$1,
-          e.respawn,
-          e.flash,
-          e.mode,
-          e.cooldown,
-          e.pattern,
-          e.awake,
-          boss_tier,
-          e.ail,
-          e.robbed,
-          e.ward,
-          e.stroll,
-          e.seed,
-          e.tether,
-          e.mend,
-          e.dead,
-          e.grace,
-          e.linked,
-          e.guard,
-          e.risen,
-          e.halved,
-          e.elite
-        );
+      let $72 = e.kind;
+      if ($72 instanceof Dummy) {
+        return [e, 0];
+      } else if ($72 instanceof Crawler) {
+        return [e, 0];
+      } else if ($72 instanceof Boss) {
+        return [
+          new Enemy(
+            e.id,
+            e.kind,
+            e.x,
+            e.y,
+            e.vx,
+            e.vy,
+            e.home_x,
+            e.home_y,
+            e.facing,
+            e.grounded,
+            e.wall,
+            boss_hp$1,
+            boss_hp$1,
+            e.respawn,
+            e.flash,
+            e.mode,
+            e.cooldown,
+            e.pattern,
+            e.awake,
+            boss_tier,
+            e.ail,
+            e.robbed,
+            e.ward,
+            e.stroll,
+            e.seed,
+            e.tether,
+            e.mend,
+            e.dead,
+            e.grace,
+            e.linked,
+            e.guard,
+            e.risen,
+            e.halved,
+            e.elite
+          ),
+          0
+        ];
       } else {
-        let e$1 = promote(
-          e,
-          min(3, tier_at(depth, i) + tier_bump(world2))
-        );
-        let hp2 = globalThis.Math.trunc(e$1.max_hp * health_pct / 100);
-        return new Enemy(
-          e$1.id,
-          e$1.kind,
-          e$1.x,
-          e$1.y,
-          e$1.vx,
-          e$1.vy,
-          e$1.home_x,
-          e$1.home_y,
-          e$1.facing,
-          e$1.grounded,
-          e$1.wall,
-          hp2,
-          hp2,
-          e$1.respawn,
-          e$1.flash,
-          e$1.mode,
-          e$1.cooldown,
-          e$1.pattern,
-          e$1.awake,
-          e$1.tier,
-          e$1.ail,
-          e$1.robbed,
-          e$1.ward,
-          e$1.stroll,
-          e$1.seed,
-          e$1.tether,
-          e$1.mend,
-          e$1.dead,
-          e$1.grace,
-          e$1.linked,
-          e$1.guard,
-          e$1.risen,
-          e$1.halved,
-          e$1.elite
-        );
+        let wanted = tier_at(depth, i) + tier_bump(world2);
+        let _block$72;
+        let $9 = supports(e.kind);
+        if ($9) {
+          _block$72 = [min(3, wanted), 0];
+        } else {
+          _block$72 = split_tier(wanted);
+        }
+        let $8 = _block$72;
+        let tier = $8[0];
+        let more$1 = $8[1];
+        return [sturdy(promote(e, tier)), more$1];
       }
     }
   );
-  _block$6 = make_elite(_pipe$5, world2.seed, depth);
-  let enemies = _block$6;
+  let $7 = map_fold(
+    placed,
+    length(spawns) + 1,
+    (next3, pair) => {
+      let e = pair[0];
+      let more$1 = pair[1];
+      let _block$72;
+      let _pipe$62 = repeat(void 0, more$1);
+      _block$72 = index_map(
+        _pipe$62,
+        (_, k2) => {
+          let _block$8;
+          let $8 = k2 % 2;
+          if ($8 === 0) {
+            _block$8 = 0.8;
+          } else {
+            _block$8 = -0.8;
+          }
+          let side2 = _block$8;
+          return sturdy(
+            spawn(next3 + k2, e.kind, e.home_x + side2, e.home_y)
+          );
+        }
+      );
+      let kin = _block$72;
+      return [next3 + more$1, kin];
+    }
+  );
+  let joined = $7[1];
+  let _block$7;
+  let _pipe$6 = append(
+    map3(placed, (pair) => {
+      return pair[0];
+    }),
+    flatten(joined)
+  );
+  _block$7 = make_elite(_pipe$6, world2.seed, depth);
+  let enemies = _block$7;
   return new World(
     map3(
       world2.players,
@@ -32087,6 +32960,8 @@ function load(world2, t2, depth) {
           p2.hurt,
           p2.scalded,
           p2.hexed,
+          p2.venom,
+          p2.doses,
           p2.rush,
           p2.through,
           p2.lunge,
@@ -32103,11 +32978,11 @@ function load(world2, t2, depth) {
       }
     ),
     (() => {
-      let $7 = depth === 0;
-      let $8 = quiet || !t2.extras;
-      if ($7) {
+      let $8 = depth === 0;
+      let $9 = quiet || !t2.extras;
+      if ($8) {
         return t2.level;
-      } else if ($8) {
+      } else if ($9) {
         return prepend(tunnel(), t2.level);
       } else {
         return prepend(tunnel(), furnish(t2, world2.seed).level);
@@ -32246,6 +33121,8 @@ function new_world(seed) {
     0,
     0,
     max_hp2(new Stats(0, 0, 0)),
+    0,
+    0,
     0,
     0,
     0,
@@ -32541,6 +33418,8 @@ function with_route(world2, route) {
           _record.hurt,
           _record.scalded,
           _record.hexed,
+          _record.venom,
+          _record.doses,
           _record.rush,
           _record.through,
           _record.lunge,
@@ -32858,6 +33737,8 @@ function apply_reward(loop$p, loop$r) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -32922,6 +33803,8 @@ function apply_reward(loop$p, loop$r) {
         q2.hurt,
         q2.scalded,
         q2.hexed,
+        q2.venom,
+        q2.doses,
         q2.rush,
         q2.through,
         q2.lunge,
@@ -32987,6 +33870,8 @@ function apply_reward(loop$p, loop$r) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -33060,6 +33945,8 @@ function apply_reward(loop$p, loop$r) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -33133,6 +34020,8 @@ function apply_node(p2, kind2) {
       p2.hurt,
       p2.scalded,
       p2.hexed,
+      p2.venom,
+      p2.doses,
       p2.rush,
       p2.through,
       p2.lunge,
@@ -33219,6 +34108,8 @@ function apply_node(p2, kind2) {
         q2.hurt,
         q2.scalded,
         q2.hexed,
+        q2.venom,
+        q2.doses,
         q2.rush,
         q2.through,
         q2.lunge,
@@ -33308,6 +34199,8 @@ function apply_node(p2, kind2) {
         q2.hurt,
         q2.scalded,
         q2.hexed,
+        q2.venom,
+        q2.doses,
         q2.rush,
         q2.through,
         q2.lunge,
@@ -33596,6 +34489,8 @@ function apply_node(p2, kind2) {
         p$1.hurt,
         p$1.scalded,
         p$1.hexed,
+        p$1.venom,
+        p$1.doses,
         p$1.rush,
         p$1.through,
         p$1.lunge,
@@ -33811,6 +34706,8 @@ function apply_node(p2, kind2) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -33977,6 +34874,8 @@ function apply_node(p2, kind2) {
           p$1.hurt,
           p$1.scalded,
           p$1.hexed,
+          p$1.venom,
+          p$1.doses,
           p$1.rush,
           p$1.through,
           p$1.lunge,
@@ -34062,6 +34961,8 @@ function apply_node(p2, kind2) {
           p$1.hurt,
           p$1.scalded,
           p$1.hexed,
+          p$1.venom,
+          p$1.doses,
           p$1.rush,
           p$1.through,
           p$1.lunge,
@@ -34127,6 +35028,8 @@ function apply_node(p2, kind2) {
           p$1.hurt,
           p$1.scalded,
           p$1.hexed,
+          p$1.venom,
+          p$1.doses,
           p$1.rush,
           p$1.through,
           p$1.lunge,
@@ -34192,6 +35095,8 @@ function apply_node(p2, kind2) {
           p$1.hurt,
           p$1.scalded,
           p$1.hexed,
+          p$1.venom,
+          p$1.doses,
           p$1.rush,
           p$1.through,
           p$1.lunge,
@@ -34277,6 +35182,8 @@ function apply_node(p2, kind2) {
           p$1.hurt,
           p$1.scalded,
           p$1.hexed,
+          p$1.venom,
+          p$1.doses,
           p$1.rush,
           p$1.through,
           p$1.lunge,
@@ -34342,6 +35249,8 @@ function apply_node(p2, kind2) {
           p$1.hurt,
           p$1.scalded,
           p$1.hexed,
+          p$1.venom,
+          p$1.doses,
           p$1.rush,
           p$1.through,
           p$1.lunge,
@@ -34467,6 +35376,8 @@ function transmute(world2, id2, otherwise) {
             p2.hurt,
             p2.scalded,
             p2.hexed,
+            p2.venom,
+            p2.doses,
             p2.rush,
             p2.through,
             p2.lunge,
@@ -34646,6 +35557,8 @@ function level_up(world2, id2, otherwise) {
               p2.hurt,
               p2.scalded,
               p2.hexed,
+              p2.venom,
+              p2.doses,
               p2.rush,
               p2.through,
               p2.lunge,
@@ -34769,6 +35682,8 @@ function level_up(world2, id2, otherwise) {
               p2.hurt,
               p2.scalded,
               p2.hexed,
+              p2.venom,
+              p2.doses,
               p2.rush,
               p2.through,
               p2.lunge,
@@ -34896,6 +35811,8 @@ function take_node(world2, id2) {
               p2.hurt,
               p2.scalded,
               p2.hexed,
+              p2.venom,
+              p2.doses,
               p2.rush,
               p2.through,
               p2.lunge,
@@ -35037,6 +35954,8 @@ function spend_route(loop$world, loop$budget) {
               p2.hurt,
               p2.scalded,
               p2.hexed,
+              p2.venom,
+              p2.doses,
               p2.rush,
               p2.through,
               p2.lunge,
@@ -35697,6 +36616,8 @@ function choose_class(world2, keystone) {
           p2.hurt,
           p2.scalded,
           p2.hexed,
+          p2.venom,
+          p2.doses,
           0,
           p2.through,
           0,
@@ -35900,15 +36821,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      5856,
+      6025,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 190328,
-        end: 190378,
-        pattern_start: 190339,
-        pattern_end: 190346
+        start: 197059,
+        end: 197109,
+        pattern_start: 197070,
+        pattern_end: 197077
       }
     );
   } else {
@@ -36061,6 +36982,8 @@ function enter_room(p2, reward, depth) {
     p2.hurt,
     p2.scalded,
     p2.hexed,
+    p2.venom,
+    p2.doses,
     p2.rush,
     p2.through,
     p2.lunge,
@@ -36125,6 +37048,8 @@ function enter_room(p2, reward, depth) {
     p$1.hurt,
     p$1.scalded,
     p$1.hexed,
+    p$1.venom,
+    p$1.doses,
     p$1.rush,
     p$1.through,
     p$1.lunge,
@@ -36364,6 +37289,8 @@ function enter_trail(world2, moves, d2) {
           p2.hurt,
           p2.scalded,
           p2.hexed,
+          p2.venom,
+          p2.doses,
           p2.rush,
           p2.through,
           p2.lunge,
@@ -36917,6 +37844,8 @@ function use_door(world2, up_fresh) {
                   p$1.hurt,
                   p$1.scalded,
                   p$1.hexed,
+                  p$1.venom,
+                  p$1.doses,
                   p$1.rush,
                   p$1.through,
                   p$1.lunge,
@@ -37358,6 +38287,8 @@ function check_clear(world2) {
               p2.hurt,
               p2.scalded,
               p2.hexed,
+              p2.venom,
+              p2.doses,
               p2.rush,
               p2.through,
               p2.lunge,
@@ -37433,6 +38364,8 @@ function check_clear(world2) {
             p$1.hurt,
             p$1.scalded,
             p$1.hexed,
+            p$1.venom,
+            p$1.doses,
             p$1.rush,
             p$1.through,
             p$1.lunge,
@@ -37523,6 +38456,8 @@ function check_clear(world2) {
             p2.hurt,
             p2.scalded,
             p2.hexed,
+            p2.venom,
+            p2.doses,
             p2.rush,
             p2.through,
             p2.lunge,
@@ -37697,6 +38632,31 @@ function spare_the_born(strikes, before, after) {
   }
 }
 __name(spare_the_born, "spare_the_born");
+function in_room(level, e) {
+  let left = fold2(
+    level,
+    1e9,
+    (m, r) => {
+      return min2(m, r.x);
+    }
+  );
+  let right = fold2(
+    level,
+    -1e9,
+    (m, r) => {
+      return max3(m, r.x + r.w);
+    }
+  );
+  let bottom = fold2(
+    level,
+    1e9,
+    (m, r) => {
+      return min2(m, r.y);
+    }
+  );
+  return level instanceof Empty || e.x >= left && e.x <= right && e.y >= bottom - 2;
+}
+__name(in_room, "in_room");
 function nearest(world2, x, y2) {
   let away = /* @__PURE__ */ __name((p2) => {
     let dx = p2.x - x;
@@ -37792,6 +38752,8 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -37875,6 +38837,8 @@ function gain_xp(loop$p, loop$xp, loop$events) {
           p2.hurt,
           p2.scalded,
           p2.hexed,
+          p2.venom,
+          p2.doses,
           p2.rush,
           p2.through,
           p2.lunge,
@@ -38103,6 +39067,8 @@ function loot(world2, dt2) {
           p2.hurt,
           p2.scalded,
           p2.hexed,
+          p2.venom,
+          p2.doses,
           p2.rush,
           p2.through,
           p2.lunge,
@@ -38313,6 +39279,155 @@ function steal(world2) {
   }
 }
 __name(steal, "steal");
+function hero_poison_bite(p2) {
+  let share = identity(
+    max(1, globalThis.Math.trunc(max_hp3(p2) * 2 / 100))
+  );
+  let k2 = 1 + 0.5 * identity(max(0, p2.doses - 1));
+  return max(1, round(share * k2));
+}
+__name(hero_poison_bite, "hero_poison_bite");
+function sicken(world2, dt2) {
+  let p2 = player(world2);
+  return guard(
+    p2.venom <= 0,
+    world2,
+    () => {
+      let left = max3(0, p2.venom - dt2);
+      let bites = truncate(p2.venom / 0.5) - truncate(left / 0.5);
+      let bite = min(bites * hero_poison_bite(p2), max(0, p2.hp - 1));
+      let _block;
+      let $ = left > 0;
+      if ($) {
+        _block = p2.doses;
+      } else {
+        _block = 0;
+      }
+      let doses = _block;
+      let p$1 = new Player(
+        p2.x,
+        p2.y,
+        p2.vx,
+        p2.vy,
+        p2.grounded,
+        p2.on_platform,
+        p2.wall,
+        p2.facing,
+        p2.coyote,
+        p2.jump_buffer,
+        p2.air_jumps,
+        p2.dash_time,
+        p2.carry,
+        p2.dashes,
+        p2.can_cut,
+        p2.up_held,
+        p2.down_held,
+        p2.jumped,
+        p2.dashed,
+        p2.struck,
+        p2.landed,
+        p2.plunged,
+        p2.slam,
+        p2.grudge,
+        p2.conduit,
+        p2.quick,
+        p2.rebound,
+        p2.air_hits,
+        p2.weapon,
+        p2.loadout,
+        p2.trained,
+        p2.class,
+        p2.allocated,
+        p2.mods,
+        p2.tree_stats,
+        p2.shield,
+        p2.block_charge,
+        p2.crash_wait,
+        p2.swings,
+        p2.risen,
+        p2.attack,
+        p2.stats,
+        p2.lvl,
+        p2.xp,
+        p2.points,
+        p2.hp - bite,
+        p2.invuln,
+        p2.hurt,
+        p2.scalded,
+        p2.hexed,
+        left,
+        doses,
+        p2.rush,
+        p2.through,
+        p2.lunge,
+        p2.shadow,
+        p2.ambush,
+        p2.orbs_away,
+        p2.curses,
+        p2.opened,
+        p2.footholds,
+        p2.offer,
+        p2.route,
+        p2.banked
+      );
+      return new World(
+        prepend(p$1, others(world2)),
+        world2.level,
+        world2.enemies,
+        world2.projectiles,
+        world2.strikes,
+        (() => {
+          let $1 = bite > 0;
+          if ($1) {
+            return append(
+              world2.events,
+              prepend(
+                new Sickened(p$1.x, p$1.y + height2, bite),
+                List$Empty$const
+              )
+            );
+          } else {
+            return world2.events;
+          }
+        })(),
+        world2.depth,
+        world2.cleared,
+        world2.doors,
+        world2.exits,
+        world2.spare,
+        world2.seed,
+        world2.tree,
+        world2.unlocked,
+        world2.npcs,
+        world2.time,
+        world2.kills,
+        world2.room_time,
+        world2.safe_x,
+        world2.sealed,
+        world2.plan,
+        world2.difficulty,
+        world2.hard_open,
+        world2.peak,
+        world2.peaks_open,
+        world2.danger,
+        world2.drops,
+        world2.trail,
+        world2.trails_done,
+        world2.beacon
+      );
+    }
+  );
+}
+__name(sicken, "sicken");
+function up(world2, phase) {
+  let $ = player(world2).hp > 0;
+  if ($) {
+    return phase();
+  } else {
+    return world2;
+  }
+}
+__name(up, "up");
 function run_peak(world2) {
   let $ = world2.depth;
   if ($ === 0) {
@@ -38397,6 +39512,8 @@ function blocked_by_shield(world2, k2) {
           p2.hurt,
           p2.scalded,
           p2.hexed,
+          p2.venom,
+          p2.doses,
           p2.rush,
           p2.through,
           p2.lunge,
@@ -38552,6 +39669,8 @@ function hurt(world2, damage3, from_x) {
                 p2.hurt,
                 p2.scalded,
                 p2.hexed,
+                p2.venom,
+                p2.doses,
                 p2.rush,
                 p2.through,
                 p2.lunge,
@@ -38663,6 +39782,8 @@ function hurt(world2, damage3, from_x) {
                 p2.hurt,
                 p2.scalded,
                 p2.hexed,
+                p2.venom,
+                p2.doses,
                 p2.rush,
                 p2.through,
                 p2.lunge,
@@ -38801,6 +39922,8 @@ function hurt(world2, damage3, from_x) {
           p2.hurt,
           p2.scalded,
           p2.hexed,
+          p2.venom,
+          p2.doses,
           p2.rush,
           p2.through,
           p2.lunge,
@@ -38869,6 +39992,8 @@ function hurt(world2, damage3, from_x) {
             hurt_time,
             p$1.scalded,
             p$1.hexed,
+            p$1.venom,
+            p$1.doses,
             p$1.rush,
             p$1.through,
             p$1.lunge,
@@ -38939,6 +40064,8 @@ function hurt(world2, damage3, from_x) {
               p$2.hurt,
               p$2.scalded,
               p$2.hexed,
+              p$2.venom,
+              p$2.doses,
               p$2.rush,
               p$2.through,
               p$2.lunge,
@@ -39341,15 +40468,15 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        1945,
+        1967,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 60620,
-          end: 60676,
-          pattern_start: 60631,
-          pattern_end: 60636
+          start: 61728,
+          end: 61784,
+          pattern_start: 61739,
+          pattern_end: 61744
         }
       );
     }
@@ -39435,6 +40562,8 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
       p2.hurt,
       p2.scalded,
       p2.hexed,
+      p2.venom,
+      p2.doses,
       p2.rush,
       p2.through,
       p2.lunge,
@@ -39509,6 +40638,8 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
       p$1.hurt,
       p$1.scalded,
       p$1.hexed,
+      p$1.venom,
+      p$1.doses,
       p$1.rush,
       p$1.through,
       p$1.lunge,
@@ -39584,6 +40715,8 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
           p$2.hurt,
           p$2.scalded,
           p$2.hexed,
+          p$2.venom,
+          p$2.doses,
           p$2.rush,
           p$2.through,
           p$2.lunge,
@@ -39652,6 +40785,8 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
           p$2.hurt,
           p$2.scalded,
           p$2.hexed,
+          p$2.venom,
+          p$2.doses,
           p$2.rush,
           p$2.through,
           p$2.lunge,
@@ -39721,6 +40856,8 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         p$2.hurt,
         p$2.scalded,
         p$2.hexed,
+        p$2.venom,
+        p$2.doses,
         p$2.rush,
         p$2.through,
         p$2.lunge,
@@ -39805,6 +40942,8 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
     p$3.hurt,
     p$3.scalded,
     p$3.hexed,
+    p$3.venom,
+    p$3.doses,
     p$3.rush,
     p$3.through,
     p$3.lunge,
@@ -39974,7 +41113,12 @@ function take_damage(world2) {
           s.damage,
           s.x - s.vx
         );
-        let $1 = s.hex && player(w2).shield === player(world2).shield;
+        let landed2 = player(w2).shield === player(world2).shield && !contains(
+          w2.events,
+          Event$Died$const
+        );
+        let $1 = s.hex && landed2;
+        let $2 = s.poison && landed2 && player(w2).hp > 0;
         if ($1) {
           return new World(
             prepend(
@@ -40031,6 +41175,8 @@ function take_damage(world2) {
                   _record.hurt,
                   _record.scalded,
                   hex_time,
+                  _record.venom,
+                  _record.doses,
                   _record.rush,
                   _record.through,
                   _record.lunge,
@@ -40058,6 +41204,108 @@ function take_damage(world2) {
                 List$Empty$const
               )
             ),
+            w2.depth,
+            w2.cleared,
+            w2.doors,
+            w2.exits,
+            w2.spare,
+            w2.seed,
+            w2.tree,
+            w2.unlocked,
+            w2.npcs,
+            w2.time,
+            w2.kills,
+            w2.room_time,
+            w2.safe_x,
+            w2.sealed,
+            w2.plan,
+            w2.difficulty,
+            w2.hard_open,
+            w2.peak,
+            w2.peaks_open,
+            w2.danger,
+            w2.drops,
+            w2.trail,
+            w2.trails_done,
+            w2.beacon
+          );
+        } else if ($2) {
+          let p$1 = player(w2);
+          return new World(
+            prepend(
+              new Player(
+                p$1.x,
+                p$1.y,
+                p$1.vx,
+                p$1.vy,
+                p$1.grounded,
+                p$1.on_platform,
+                p$1.wall,
+                p$1.facing,
+                p$1.coyote,
+                p$1.jump_buffer,
+                p$1.air_jumps,
+                p$1.dash_time,
+                p$1.carry,
+                p$1.dashes,
+                p$1.can_cut,
+                p$1.up_held,
+                p$1.down_held,
+                p$1.jumped,
+                p$1.dashed,
+                p$1.struck,
+                p$1.landed,
+                p$1.plunged,
+                p$1.slam,
+                p$1.grudge,
+                p$1.conduit,
+                p$1.quick,
+                p$1.rebound,
+                p$1.air_hits,
+                p$1.weapon,
+                p$1.loadout,
+                p$1.trained,
+                p$1.class,
+                p$1.allocated,
+                p$1.mods,
+                p$1.tree_stats,
+                p$1.shield,
+                p$1.block_charge,
+                p$1.crash_wait,
+                p$1.swings,
+                p$1.risen,
+                p$1.attack,
+                p$1.stats,
+                p$1.lvl,
+                p$1.xp,
+                p$1.points,
+                p$1.hp,
+                p$1.invuln,
+                p$1.hurt,
+                p$1.scalded,
+                p$1.hexed,
+                hero_poison_time,
+                min(poison_cap, p$1.doses + 1),
+                p$1.rush,
+                p$1.through,
+                p$1.lunge,
+                p$1.shadow,
+                p$1.ambush,
+                p$1.orbs_away,
+                p$1.curses,
+                p$1.opened,
+                p$1.footholds,
+                p$1.offer,
+                p$1.route,
+                p$1.banked
+              ),
+              others(w2)
+            ),
+            w2.level,
+            w2.enemies,
+            w2.projectiles,
+            w2.strikes,
+            w2.events,
             w2.depth,
             w2.cleared,
             w2.doors,
@@ -40522,6 +41770,8 @@ function scald(world2, s, box3, blasts) {
         p2.hurt,
         scald_wait,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -41235,6 +42485,8 @@ function strike(world2, a, box3) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -41302,6 +42554,8 @@ function strike(world2, a, box3) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -41373,6 +42627,8 @@ function strike(world2, a, box3) {
           p$1.hurt,
           p$1.scalded,
           p$1.hexed,
+          p$1.venom,
+          p$1.doses,
           p$1.rush,
           p$1.through,
           p$1.lunge,
@@ -41441,6 +42697,8 @@ function strike(world2, a, box3) {
         p$1.hurt,
         p$1.scalded,
         p$1.hexed,
+        p$1.venom,
+        p$1.doses,
         p$1.rush,
         p$1.through,
         p$1.lunge,
@@ -41551,6 +42809,8 @@ function strike(world2, a, box3) {
       p$2.hurt,
       p$2.scalded,
       p$2.hexed,
+      p$2.venom,
+      p$2.doses,
       p$2.rush,
       p$2.through,
       p$2.lunge,
@@ -41663,7 +42923,7 @@ function stab(p2) {
 }
 __name(stab, "stab");
 function reach3(p2) {
-  return reach2(p2.stats) * pct(p2.mods.reach_pct);
+  return min2(reach2(p2.stats) * pct(p2.mods.reach_pct), max_reach);
 }
 __name(reach3, "reach");
 function swing_scale(p2) {
@@ -42002,6 +43262,8 @@ function combat(world2, me3) {
             p2.hurt,
             p2.scalded,
             p2.hexed,
+            p2.venom,
+            p2.doses,
             p2.rush,
             p2.through,
             p2.lunge,
@@ -42078,15 +43340,6 @@ function combat(world2, me3) {
   }
 }
 __name(combat, "combat");
-function up(world2, phase) {
-  let $ = player(world2).hp > 0;
-  if ($) {
-    return phase();
-  } else {
-    return world2;
-  }
-}
-__name(up, "up");
 function off_the_roof(world2) {
   let roof = tunnel();
   let top = roof.y + roof.h;
@@ -42654,6 +43907,8 @@ function orbit(world2, me3) {
           p2.hurt,
           p2.scalded,
           p2.hexed,
+          p2.venom,
+          p2.doses,
           p2.rush,
           p2.through,
           p2.lunge,
@@ -42926,6 +44181,8 @@ function fire_skills(world2, before, me3, dt2) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -43325,6 +44582,8 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.hurt,
         p$1.scalded,
         p$1.hexed,
+        p$1.venom,
+        p$1.doses,
         rush,
         p$1.through || through2,
         (() => {
@@ -43482,6 +44741,8 @@ function start_attack(p2, input) {
       p2.hurt,
       p2.scalded,
       p2.hexed,
+      p2.venom,
+      p2.doses,
       p2.rush,
       p2.through,
       p2.lunge,
@@ -43640,6 +44901,8 @@ function move(p2, level, dt2) {
     p2.hurt,
     p2.scalded,
     p2.hexed,
+    p2.venom,
+    p2.doses,
     p2.rush,
     p2.through,
     p2.lunge,
@@ -43749,6 +45012,8 @@ function dive(p2, input) {
     p2.hurt,
     p2.scalded,
     p2.hexed,
+    p2.venom,
+    p2.doses,
     p2.rush,
     p2.through,
     p2.lunge,
@@ -43842,6 +45107,8 @@ function dash(p2, input) {
           p2.hurt,
           p2.scalded,
           p2.hexed,
+          p2.venom,
+          p2.doses,
           p2.rush,
           false,
           p2.lunge,
@@ -43920,6 +45187,8 @@ function jump(p2, input) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -43985,6 +45254,8 @@ function jump(p2, input) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -44050,6 +45321,8 @@ function jump(p2, input) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -44117,6 +45390,8 @@ function jump(p2, input) {
           p2.hurt,
           p2.scalded,
           p2.hexed,
+          p2.venom,
+          p2.doses,
           p2.rush,
           p2.through,
           p2.lunge,
@@ -44188,6 +45463,8 @@ function jump(p2, input) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -44296,6 +45573,8 @@ function vertical(p2, input, dt2) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -44403,6 +45682,8 @@ function horizontal(p2, input, dt2) {
         p2.hurt,
         p2.scalded,
         p2.hexed,
+        p2.venom,
+        p2.doses,
         p2.rush,
         p2.through,
         p2.lunge,
@@ -44540,6 +45821,8 @@ function tick2(p2, input, dt2) {
     p2.hurt - dt2,
     p2.scalded - dt2,
     max3(0, p2.hexed - dt2),
+    p2.venom,
+    p2.doses,
     max3(0, p2.rush - dt2),
     p2.through,
     (() => {
@@ -44640,6 +45923,8 @@ function move_player(p2, input, level, dt2) {
         p$1.hurt,
         p$1.scalded,
         p$1.hexed,
+        p$1.venom,
+        p$1.doses,
         p$1.rush,
         p$1.through,
         p$1.lunge,
@@ -44710,6 +45995,8 @@ function move_player(p2, input, level, dt2) {
     p$2.hurt,
     p$2.scalded,
     p$2.hexed,
+    p$2.venom,
+    p$2.doses,
     p$2.rush,
     p$2.through,
     p$2.lunge,
@@ -44841,24 +46128,39 @@ function step_many(world2, inputs, dt2) {
   let _pipe$7 = each(_pipe$6, befores, (w2, _) => {
     return take_damage(w2);
   });
-  let _pipe$8 = each(_pipe$7, befores, (w2, _) => {
+  let _pipe$8 = each(
+    _pipe$7,
+    befores,
+    (w2, _) => {
+      return up(w2, () => {
+        return sicken(w2, dt2);
+      });
+    }
+  );
+  let _pipe$9 = each(_pipe$8, befores, (w2, _) => {
     return steal(w2);
   });
-  let _pipe$9 = loot(_pipe$8, dt2);
-  let _pipe$10 = ((w2) => {
+  let _pipe$10 = loot(_pipe$9, dt2);
+  let _pipe$11 = ((w2) => {
     let from = /* @__PURE__ */ __name((x, y2) => {
       return nearest(w2, x, y2).x;
     }, "from");
     let _block$1;
-    let _pipe$102 = split2(w2.enemies, from);
-    let _pipe$112 = spread_wards(_pipe$102);
-    let _pipe$122 = rally(_pipe$112, w2.level, from);
-    let _pipe$132 = mend(_pipe$122, w2.level, dt2);
-    let _pipe$142 = link(_pipe$132, w2.level, dt2);
-    let _pipe$152 = pulse(_pipe$142, dt2);
-    let _pipe$162 = dig(_pipe$152, w2.level, dt2);
-    let _pipe$172 = bury(_pipe$162);
-    _block$1 = lay(_pipe$172, w2.level, dt2);
+    let _pipe$112 = split2(w2.enemies, from);
+    let _pipe$122 = spread_wards(_pipe$112);
+    let _pipe$132 = rally(_pipe$122, w2.level, from);
+    let _pipe$142 = mend(_pipe$132, w2.level, dt2);
+    let _pipe$152 = link(_pipe$142, w2.level, dt2);
+    let _pipe$162 = pulse(_pipe$152, dt2);
+    let _pipe$172 = dig(_pipe$162, w2.level, dt2);
+    let _pipe$182 = bury(_pipe$172);
+    let _pipe$19 = lay(_pipe$182, w2.level, dt2);
+    _block$1 = filter(
+      _pipe$19,
+      (_capture) => {
+        return in_room(w2.level, _capture);
+      }
+    );
     let enemies = _block$1;
     return new World(
       w2.players,
@@ -44892,14 +46194,14 @@ function step_many(world2, inputs, dt2) {
       w2.trails_done,
       w2.beacon
     );
-  })(_pipe$9);
-  let _pipe$11 = seal(_pipe$10);
-  let _pipe$12 = check_clear(_pipe$11);
-  let _pipe$13 = each(_pipe$12, down_fresh, turn_dial);
-  let _pipe$14 = each(_pipe$13, up_fresh, use_door);
-  let _pipe$15 = each(_pipe$14, up_fresh, talk);
-  let _pipe$16 = hold_grace(_pipe$15, dt2);
-  let _pipe$17 = tick_enemies(_pipe$16, dt2);
+  })(_pipe$10);
+  let _pipe$12 = seal(_pipe$11);
+  let _pipe$13 = check_clear(_pipe$12);
+  let _pipe$14 = each(_pipe$13, down_fresh, turn_dial);
+  let _pipe$15 = each(_pipe$14, up_fresh, use_door);
+  let _pipe$16 = each(_pipe$15, up_fresh, talk);
+  let _pipe$17 = hold_grace(_pipe$16, dt2);
+  let _pipe$18 = tick_enemies(_pipe$17, dt2);
   return ((w2) => {
     let $1 = player(w2).route;
     if ($1 instanceof Empty) {
@@ -44910,7 +46212,7 @@ function step_many(world2, inputs, dt2) {
         player(w2).points - player(world2).points
       );
     }
-  })(_pipe$17);
+  })(_pipe$18);
 }
 __name(step_many, "step_many");
 function step(world2, input, dt2) {
@@ -45105,6 +46407,8 @@ function take_foothold(world2, id2) {
       p2.hurt,
       p2.scalded,
       p2.hexed,
+      p2.venom,
+      p2.doses,
       p2.rush,
       p2.through,
       p2.lunge,
@@ -45725,6 +47029,8 @@ function respec(world2) {
       p2.hurt,
       p2.scalded,
       p2.hexed,
+      p2.venom,
+      p2.doses,
       p2.rush,
       p2.through,
       p2.lunge,
@@ -45810,6 +47116,8 @@ function respec(world2) {
       q$1.hurt,
       q$1.scalded,
       q$1.hexed,
+      q$1.venom,
+      q$1.doses,
       q$1.rush,
       q$1.through,
       q$1.lunge,
@@ -46008,6 +47316,8 @@ function without(world2, id2) {
     q2.hurt,
     q2.scalded,
     q2.hexed,
+    q2.venom,
+    q2.doses,
     q2.rush,
     q2.through,
     q2.lunge,
@@ -46218,15 +47528,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5671,
+        5840,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 184388,
-          end: 184439,
-          pattern_start: 184399,
-          pattern_end: 184407
+          start: 191119,
+          end: 191170,
+          pattern_start: 191130,
+          pattern_end: 191138
         }
       );
     }
@@ -46238,15 +47548,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5673,
+        5842,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 184504,
-          end: 184565,
-          pattern_start: 184515,
-          pattern_end: 184532
+          start: 191235,
+          end: 191296,
+          pattern_start: 191246,
+          pattern_end: 191263
         }
       );
     } else {
@@ -46256,15 +47566,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          5673,
+          5842,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 184504,
-            end: 184565,
-            pattern_start: 184515,
-            pattern_end: 184532
+            start: 191235,
+            end: 191296,
+            pattern_start: 191246,
+            pattern_end: 191263
           }
         );
       } else {
@@ -48530,7 +49840,7 @@ function loadTexture(url) {
 __name(loadTexture, "loadTexture");
 function stickerTexture(path) {
   if (!stickerTextures.has(path)) {
-    const kin = path.match(/^enemies\/(mender|linker|gravedigger|totem)(?:-(\d))?$/);
+    const kin = path.match(/^enemies\/(mender|linker|gravedigger|totem|poisoner|crawler)(?:-(\d))?$/);
     stickerTextures.set(path, kin ? recoloured(...RECOLOUR[kin[1]](kin[2])) : loadTexture(`art/${path}.webp`));
   }
   return stickerTextures.get(path);
@@ -48545,7 +49855,33 @@ var robe = /* @__PURE__ */ __name((glow, cloth) => (r, gr2, b) => {
   const hi2 = Math.max(r, gr2, b), lo2 = Math.min(r, gr2, b), l = (r + gr2 + b) / 3;
   return hi2 > 170 && hi2 - lo2 > 80 ? glow(hi2, lo2) : cloth(l);
 }, "robe");
+var hsl = /* @__PURE__ */ __name((r, gr2, b) => {
+  const hi2 = Math.max(r, gr2, b) / 255, lo2 = Math.min(r, gr2, b) / 255, l = (hi2 + lo2) / 2, d2 = hi2 - lo2;
+  if (d2 < 1e-3) return [0, 0, l];
+  const s = d2 / (1 - Math.abs(2 * l - 1)), [R3, G2, B2] = [r / 255, gr2 / 255, b / 255];
+  const h = hi2 === R3 ? ((G2 - B2) / d2 + 6) % 6 : hi2 === G2 ? (B2 - R3) / d2 + 2 : (R3 - G2) / d2 + 4;
+  return [h * 60, s, l];
+}, "hsl");
+var rgb = /* @__PURE__ */ __name((h, s, l) => {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(h / 60 % 2 - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
+}, "rgb");
+var skin2 = /* @__PURE__ */ __name((r, gr2, b) => {
+  const [h, s] = hsl(r, gr2, b);
+  return s > 0.18 && h > 70 && h < 300;
+}, "skin");
 var RECOLOUR = {
+  poisoner: /* @__PURE__ */ __name((tier) => [`enemies/shooter-${tier}`, (r, gr2, b) => {
+    if (!skin2(r, gr2, b)) return null;
+    const [, s, l] = hsl(r, gr2, b);
+    return rgb(52, Math.min(1, s * 0.9 + 0.15), l * 0.95 + 0.04);
+  }], "poisoner"),
+  crawler: /* @__PURE__ */ __name(() => ["enemies/bouncer-1", (r, gr2, b) => {
+    if (!skin2(r, gr2, b)) return null;
+    const [, s, l] = hsl(r, gr2, b);
+    return rgb(26, Math.min(1, s * 0.9 + 0.1), l);
+  }], "crawler"),
   mender: /* @__PURE__ */ __name((tier) => [`enemies/hexer-${tier}`, robe((hi2, lo2) => [lo2, hi2, lo2 * 1.1], (l) => [l * 1.3 + 70, l * 1.25 + 62, l * 1.05 + 45])], "mender"),
   linker: /* @__PURE__ */ __name((tier) => [`enemies/hexer-${tier}`, robe((hi2, lo2) => [hi2, hi2 * 0.82, lo2 * 0.5], (l) => [l * 0.55 + 20, l * 0.85 + 38, l * 1.2 + 70])], "linker"),
   gravedigger: /* @__PURE__ */ __name((tier) => [`enemies/hexer-${tier}`, robe((hi2, lo2) => [lo2 + 110, hi2, lo2 + 130], (l) => [l * 0.9 + 38, l * 0.72 + 26, l * 0.55 + 14])], "gravedigger"),
@@ -48601,6 +49937,10 @@ var ENEMY_ART = {
   // the hexer's picture, recoloured (`RECOLOUR`)
   Linker: { wide: 1.85, tiers: true },
   Gravedigger: { wide: 1.85, tiers: true },
+  Poisoner: { wide: 1.85, tiers: true },
+  // the slingshot goblin's, recoloured
+  Crawler: { wide: 1.35 },
+  // the slime's, recoloured
   Totem: { wide: 1.25 },
   // the dummy's
   Bouncer: { wide: 1.35, tiers: true },
@@ -49191,7 +50531,7 @@ function enemyPose(e, now, dt2) {
   let m = enemyMood.get(e.id);
   if (!m) enemyMood.set(e.id, m = { mode, since: now, grounded: e.grounded, landed: 0, kick: 0 });
   if (m.mode !== mode) {
-    if (m.mode === "Windup" && (kind2 === "Shooter" || kind2 === "Hexer")) m.kick = 1;
+    if (m.mode === "Windup" && (kind2 === "Shooter" || kind2 === "Hexer" || kind2 === "Poisoner")) m.kick = 1;
     m.mode = mode;
     m.since = now;
   }
@@ -49441,6 +50781,26 @@ var ART = {
     g.arc(48, 48, 17, 0.4, Math.PI * 1.7);
     g.stroke();
   }),
+  // a poisoner's dart (TRIP-123): a poison-green needle with a drop for a head, pointing right
+  // (it is turned to the way it flies)
+  dart: drawn((g) => {
+    g.beginPath();
+    g.moveTo(6, 48);
+    g.lineTo(58, 40);
+    g.lineTo(58, 56);
+    g.closePath();
+    g.fillStyle = "#4f8f3a";
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    g.moveTo(90, 48);
+    g.quadraticCurveTo(70, 26, 56, 48);
+    g.quadraticCurveTo(70, 70, 90, 48);
+    g.closePath();
+    g.fillStyle = "#7ed957";
+    g.fill();
+    g.stroke();
+  }),
   // a boar's tusks mid-charge: a hard white glint (blades glance off it)
   glint: drawn((g) => {
     g.lineWidth = 3;
@@ -49655,11 +51015,11 @@ var ART = {
     blob(g, 60, 48, 9, "#3b2b25");
   }),
   // elites (TRIP-19): a soft glow of the modifier's colour, and its mark (`eliteMarks`)
-  ...Object.fromEntries(Object.entries({ Swift: "95,208,255", Thorned: "232,72,79", Splitting: "192,124,255" }).map(([name3, rgb]) => [`aura${name3}`, drawn((g) => {
+  ...Object.fromEntries(Object.entries({ Swift: "95,208,255", Thorned: "232,72,79", Splitting: "192,124,255" }).map(([name3, rgb2]) => [`aura${name3}`, drawn((g) => {
     const glow = g.createRadialGradient(48, 48, 6, 48, 48, 47);
-    glow.addColorStop(0, `rgba(${rgb},0.85)`);
-    glow.addColorStop(0.55, `rgba(${rgb},0.5)`);
-    glow.addColorStop(1, `rgba(${rgb},0)`);
+    glow.addColorStop(0, `rgba(${rgb2},0.85)`);
+    glow.addColorStop(0.55, `rgba(${rgb2},0.5)`);
+    glow.addColorStop(1, `rgba(${rgb2},0)`);
     g.fillStyle = glow;
     g.fillRect(0, 0, 96, 96);
   })])),
@@ -49902,6 +51262,7 @@ var smiting = /* @__PURE__ */ __name((p2) => p2.mods.rules.toArray().some((r) =>
 var halos = /* @__PURE__ */ new Map();
 var HALO_LIVE = 0.15;
 var HALO_FADE = 0.3;
+var youBitten = -1e9;
 var bitten = /* @__PURE__ */ new Map();
 var puffs = [];
 var PUFF = { land: { n: 1, size: 0.5, out: 0.55, live: 0.3 }, hard: { n: 2, size: 0.8, out: 1.2, live: 0.45 } };
@@ -50121,7 +51482,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "91631d2643e7" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "64dfc2da295a" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -50617,7 +51978,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "91631d2643e7" : "dev";
+var BUILD = true ? "64dfc2da295a" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -51066,7 +52427,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "91631d2643e7" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "64dfc2da295a" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -51134,6 +52495,10 @@ function frameBody(now) {
         play(ev.armor < 100 ? "clank" : ev.crit ? "crit" : "hit");
       }
       if (ev instanceof Poisoned) damageText(ev.x, ev.y, ev.damage, "dmg poison");
+      if (ev instanceof Sickened) {
+        damageText(ev.x, ev.y, ev.damage, "dmg poison");
+        youBitten = now;
+      }
       if (ev instanceof Poisoned) {
         const e = world.enemies.toArray().find((e2) => e2.x === ev.x);
         if (e) bitten.set(e.id, now);
@@ -51249,7 +52614,7 @@ function frameBody(now) {
     me2.rotation.z = pose.tilt;
     const lift = high / 2 - (sheet ? ME_H * sheet.feet * pose.sy / sheet.px : 0);
     me2.position.set(px + pose.dx - Math.sin(pose.tilt) * lift, py + pose.dy + Math.cos(pose.tilt) * lift, 0.6);
-    me2.material.color.set(hurtFlash > 0 || death && !death.idle ? 16739179 : death ? 12103872 : p2.hexed > 0 ? 13808895 : 16777215);
+    me2.material.color.set(hurtFlash > 0 || death && !death.idle ? 16739179 : death ? 12103872 : p2.hexed > 0 ? 13808895 : p2.venom > 0 ? 11989154 : 16777215);
     me2.material.opacity = p2.shadow > 0 ? 0.4 : 1;
   }
   drawRings(p2, px, py + ME_H / 2, !!myClass && p2.hp > 0, frameDt);
@@ -51276,6 +52641,10 @@ function frameBody(now) {
     if (myClass === "Trickster") cards.push(...cardFan(m, swingPart(p2)));
   });
   const marks2 = [];
+  if (p2.venom > 0 && p2.doses > 0 && p2.hp > 0) {
+    const k2 = 0.85 * (1 + 0.3 * (calm ? 0 : Math.max(0, 1 - (now - youBitten) / 250)));
+    marks2.push({ art: `Poison${Math.min(p2.doses, 5)}`, x: px, y: py + ME_H + 0.75 + (k2 - 0.36) / 2, w: k2, h: k2 });
+  }
   const here = /* @__PURE__ */ new Set();
   const bodies = [];
   for (const e of world.enemies) {
@@ -51357,7 +52726,11 @@ function frameBody(now) {
   frontOfBodies(bodies);
   const back = DT * (1 - part);
   const flying = Object.fromEntries(Object.keys(ART).map((k2) => [k2, []]));
-  for (const s of world.projectiles.toArray()) (s.hex ? flying.hex : flying.stone).push({ x: s.x - s.vx * back, y: s.y - s.vy * back, w: shot_size * (s.hex ? 1.9 : 1.5), h: shot_size * (s.hex ? 1.9 : 1.5), turn: now / 90 });
+  for (const s of world.projectiles.toArray()) {
+    const at2 = { x: s.x - s.vx * back, y: s.y - s.vy * back };
+    if (s.poison) flying.dart.push({ ...at2, w: shot_size * 2.4, h: shot_size * 2.4, turn: Math.atan2(s.vy, s.vx) });
+    else (s.hex ? flying.hex : flying.stone).push({ ...at2, w: shot_size * (s.hex ? 1.9 : 1.5), h: shot_size * (s.hex ? 1.9 : 1.5), turn: now / 90 });
+  }
   const smites = smiting(p2);
   for (const s of world.strikes.toArray()) {
     if (s.wait > 0) continue;
