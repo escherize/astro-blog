@@ -25872,7 +25872,7 @@ function sign2(x) {
 __name(sign2, "sign");
 function spawn2(effect, px, py, base, b, aim, facing) {
   let dmg = /* @__PURE__ */ __name((f) => {
-    return max(1, round(identity(base) * f * b.damage));
+    return base * f * b.damage;
   }, "dmg");
   let shots = b.knives + b.level - 1;
   let grown = 1 + 0.3 * identity(b.level - 1);
@@ -34145,15 +34145,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      5270,
+      5294,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 170482,
-        end: 170532,
-        pattern_start: 170493,
-        pattern_end: 170500
+        start: 171052,
+        end: 171102,
+        pattern_start: 171063,
+        pattern_end: 171070
       }
     );
   } else {
@@ -37234,12 +37234,14 @@ function fighting_stats(p2) {
   return new Stats(_record.fighter, p2.stats.rogue + rush_rogue2(p2), _record.mage);
 }
 __name(fighting_stats, "fighting_stats");
-function damage2(p2) {
-  return round(
-    identity(damage(fighting_stats(p2))) * pct(p2.mods.damage_pct)
-  );
+function stat_damage(p2) {
+  return identity(damage(fighting_stats(p2)));
 }
-__name(damage2, "damage");
+__name(stat_damage, "stat_damage");
+function swing_damage(p2) {
+  return stat_damage(p2) * pct(p2.mods.damage_pct);
+}
+__name(swing_damage, "swing_damage");
 function crit_chance(p2) {
   let $ = crit_times(p2.weapon);
   if ($ === 1) {
@@ -37484,6 +37486,9 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
       let crit = always_crit || has2(p2, Rule$Punish$const) && telegraphing(
         e
       ) || u2 * 100 < identity(crit_chance(p2));
+      let of2 = /* @__PURE__ */ __name((d3, pc2) => {
+        return d3 * identity(pc2) / 100;
+      }, "of");
       let _block2;
       if (crit) {
         _block2 = dmg * 2;
@@ -37491,39 +37496,35 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         _block2 = dmg;
       }
       let d2 = _block2;
-      let d$1 = max(1, globalThis.Math.trunc(d2 * bent(e, crit) / 100));
-      let d$2 = max(
-        1,
-        globalThis.Math.trunc(
-          d$1 * armor_at(e, element2, run_peak(world$1) >= 5) / 100
-        )
-      );
-      let d$3 = scaled(d$2, rolled);
+      let d$1 = of2(d2, bent(e, crit));
+      let d$2 = of2(d$1, armor_at(e, element2, run_peak(world$1) >= 5));
+      let d$3 = of2(d$2, rolled);
       let _block$12;
       let $42 = slammed(e);
       if ($42) {
-        _block$12 = d$3 + scaled(dmg, rolled);
+        _block$12 = d$3 + of2(dmg, rolled);
       } else {
         _block$12 = d$3;
       }
       let d$4 = _block$12;
+      let d$5 = max(1, round(d$4));
       let _block$22;
       let $52 = has2(p2, Rule$Executioner$const) && !(e.kind instanceof Boss) && e.hp * 4 < e.max_hp;
       if ($52) {
-        _block$22 = max(d$4, e.hp);
+        _block$22 = max(d$5, e.hp);
       } else {
-        _block$22 = d$4;
+        _block$22 = d$5;
       }
-      let d$5 = _block$22;
+      let d$6 = _block$22;
       let _block$32;
       let $62 = e.linked;
       if ($62) {
         _block$32 = 0;
       } else {
-        _block$32 = d$5;
+        _block$32 = d$6;
       }
-      let d$6 = _block$32;
-      return [seed$2, [e.id, d$6, crit]];
+      let d$7 = _block$32;
+      return [seed$2, [e.id, d$7, crit]];
     }
   );
   let seed = $1[0];
@@ -37540,15 +37541,15 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        1864,
+        1873,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 57216,
-          end: 57272,
-          pattern_start: 57227,
-          pattern_end: 57232
+          start: 57511,
+          end: 57567,
+          pattern_start: 57522,
+          pattern_end: 57527
         }
       );
     }
@@ -38094,7 +38095,7 @@ function take_damage(world2) {
             world2,
             prepend(e, List$Empty$const),
             Element$Physical$const,
-            3 * damage2(p2),
+            3 * swing_damage(p2),
             false,
             (_) => {
               let $2 = e.x >= p2.x;
@@ -38416,7 +38417,7 @@ __name(flying_into, "flying_into");
 function envenom2(world2, ids, p2, dmg) {
   let $ = has2(p2, Rule$Venom$const);
   if ($) {
-    let bite = round(identity(dmg) * venom_share);
+    let bite = round(dmg * venom_share);
     return new World(
       world2.players,
       world2.level,
@@ -38562,7 +38563,7 @@ __name(ricocheting, "ricocheting");
 function rebounding(p2, damage3) {
   let $ = ricocheting(p2);
   if ($) {
-    return globalThis.Math.trunc(damage3 * 3 / 2);
+    return damage3 * 1.5;
   } else {
     return damage3;
   }
@@ -39575,16 +39576,16 @@ function strike(world2, a, box3) {
     let p$2 = _block$2;
     let _block$3;
     if (dive$1) {
-      _block$3 = damage2(p$2);
+      _block$3 = swing_damage(p$2);
     } else {
-      _block$3 = round(identity(damage2(p$2)) * p$2.weapon.power);
+      _block$3 = swing_damage(p$2) * p$2.weapon.power;
     }
     let hit = _block$3;
-    let hit$1 = round(identity(hit) * surge(p$2));
+    let hit$1 = hit * surge(p$2);
     let _block$4;
     let $2 = has2(p$2, Rule$Plunge$const) && p$2.grounded && !dive$1;
     if ($2) {
-      _block$4 = max(1, round(identity(hit$1) * plunge_ground));
+      _block$4 = hit$1 * plunge_ground;
     } else {
       _block$4 = hit$1;
     }
@@ -39592,7 +39593,7 @@ function strike(world2, a, box3) {
     let _block$5;
     let $3 = has2(p$2, Rule$Arcanist$const);
     if ($3) {
-      _block$5 = max(1, globalThis.Math.trunc(hit$2 / 2));
+      _block$5 = hit$2 * 0.5;
     } else {
       _block$5 = hit$2;
     }
@@ -39600,7 +39601,7 @@ function strike(world2, a, box3) {
     let _block$6;
     let $4 = has2(p$2, Rule$Venom$const);
     if ($4) {
-      _block$6 = max(1, round(identity(hit$3) * venom_keep));
+      _block$6 = hit$3 * venom_keep;
     } else {
       _block$6 = hit$3;
     }
@@ -39947,23 +39948,21 @@ function loose(world2, dir, effect, me3) {
         effect,
         p2.x,
         p2.y,
-        round(
-          identity(damage(fighting_stats(p2))) * p2.weapon.power * (() => {
-            let $1 = has2(p2, Rule$Arcanist$const);
-            if ($1) {
-              return 0.5;
-            } else {
-              return 1;
-            }
-          })() * (() => {
-            let $1 = has2(p2, Rule$Venom$const);
-            if ($1) {
-              return venom_keep;
-            } else {
-              return 1;
-            }
-          })()
-        ),
+        stat_damage(p2) * p2.weapon.power * (() => {
+          let $1 = has2(p2, Rule$Arcanist$const);
+          if ($1) {
+            return 0.5;
+          } else {
+            return 1;
+          }
+        })() * (() => {
+          let $1 = has2(p2, Rule$Venom$const);
+          if ($1) {
+            return venom_keep;
+          } else {
+            return 1;
+          }
+        })(),
         (() => {
           let _record = boost(p2);
           return new Boost(
@@ -40646,7 +40645,7 @@ function orbit(world2, me3) {
       Effect$Orb$const,
       p2.x,
       p2.y,
-      damage(fighting_stats(p2)),
+      stat_damage(p2),
       (() => {
         let _record = boost(p2);
         return new Boost(
@@ -41072,7 +41071,7 @@ function fire_skills(world2, before, me3, dt2) {
       Effect$DashStrike$const,
       p$1.x,
       p$1.y,
-      globalThis.Math.trunc(damage(fighting_stats(p$1)) * 5 / 4),
+      stat_damage(p$1) * 1.25,
       boost(p$1),
       aim,
       p$1.facing
@@ -41197,11 +41196,9 @@ function fire_skills(world2, before, me3, dt2) {
       let $62 = w$1.trigger;
       let $72 = w$1.effect;
       if ($62 instanceof OnDash && $72 instanceof Knife) {
-        _block$32 = globalThis.Math.trunc(
-          damage(fighting_stats(p$1)) * 2 / 5
-        );
+        _block$32 = stat_damage(p$1) * 0.4;
       } else {
-        _block$32 = damage(fighting_stats(p$1));
+        _block$32 = stat_damage(p$1);
       }
       let base = _block$32;
       if (fires) {
@@ -41267,7 +41264,7 @@ function fire_skills(world2, before, me3, dt2) {
                   s.ttl,
                   s.follow,
                   s.pierce,
-                  max(1, globalThis.Math.trunc(s.damage / 2)),
+                  s.damage / 2,
                   s.hit,
                   s.wait + 0.4,
                   s.bounces,
@@ -41355,7 +41352,7 @@ function fire_skills(world2, before, me3, dt2) {
         Effect$Shockwave$const,
         p$1.x,
         p$1.y,
-        damage(fighting_stats(p$1)),
+        stat_damage(p$1),
         boost(p$1),
         aim,
         p$1.facing
@@ -41772,6 +41769,10 @@ function move(p2, level, dt2) {
   );
 }
 __name(move, "move");
+function can_fast_fall(p2) {
+  return has2(p2, Rule$Heavy$const);
+}
+__name(can_fast_fall, "can_fast_fall");
 function dive(p2, input) {
   let _block;
   let $ = p2.attack;
@@ -41781,7 +41782,7 @@ function dive(p2, input) {
     _block = false;
   }
   let swinging_down = _block;
-  let down = has2(p2, Rule$Heavy$const) && input.move_y < -0.5 && !p2.down_held && !input.jump_held && !swinging_down;
+  let down = can_fast_fall(p2) && input.move_y < -0.5 && !p2.down_held && !input.jump_held && !swinging_down;
   let dashing = p2.dash_time > 0;
   let _block$1;
   let $1 = p2.grounded;
@@ -44045,6 +44046,10 @@ function node_level(world2, id2) {
   }
 }
 __name(node_level, "node_level");
+function damage2(p2) {
+  return round(swing_damage(p2));
+}
+__name(damage2, "damage");
 function damage_range(p2) {
   let $ = spread2(p2.stats);
   let lo2 = $[0];
@@ -44102,15 +44107,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5085,
+        5109,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 164542,
-          end: 164593,
-          pattern_start: 164553,
-          pattern_end: 164561
+          start: 165112,
+          end: 165163,
+          pattern_start: 165123,
+          pattern_end: 165131
         }
       );
     }
@@ -44122,15 +44127,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5087,
+        5111,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 164658,
-          end: 164719,
-          pattern_start: 164669,
-          pattern_end: 164686
+          start: 165228,
+          end: 165289,
+          pattern_start: 165239,
+          pattern_end: 165256
         }
       );
     } else {
@@ -44140,15 +44145,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          5087,
+          5111,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 164658,
-            end: 164719,
-            pattern_start: 164669,
-            pattern_end: 164686
+            start: 165228,
+            end: 165289,
+            pattern_start: 165239,
+            pattern_end: 165256
           }
         );
       } else {
@@ -45275,7 +45280,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
         ["Air jumps", `${m.air_jumps}`, m.air_jumps > 0],
         ["Dash charges", `${m.dashes}`, m.dashes > 0],
         ["Wall-jump", m.wall_jump ? "yes" : "no", m.wall_jump],
-        ["Fast fall", "yes", true],
+        ["Fast fall", can_fast_fall(p2) ? "yes" : "no", can_fast_fall(p2)],
         ["Skills", `${p2.loadout.toArray().length}`, p2.loadout.toArray().length > 0],
         ["Rules", `${m.rules.toArray().length}`, m.rules.toArray().length > 0]
       ]
@@ -47919,7 +47924,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "af03530f9cfd" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "3a4efac03b9c" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -48400,7 +48405,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "af03530f9cfd" : "dev";
+var BUILD = true ? "3a4efac03b9c" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -48834,7 +48839,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "af03530f9cfd" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "3a4efac03b9c" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
