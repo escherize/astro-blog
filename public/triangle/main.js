@@ -13554,6 +13554,8 @@ var flyer_stalk = 5;
 var flyer_perch = 3.2;
 var flyer_sight = 9;
 var mend_reach = 9;
+var rally_walk = 2.2;
+var rally_shy = 7;
 var mend_pct = 4;
 var mend_tick = 0.5;
 var link_reach = 9;
@@ -15918,12 +15920,19 @@ function keep_away(e, level, px, py, dt2) {
   let $ = size2(e.kind);
   let w2 = $[0];
   let dx = px - e.x;
+  let walking = e.pattern === 2;
   let e$1 = new Enemy(
     e.id,
     e.kind,
     e.x,
     e.y,
-    approach(e.vx, 0, 20 * dt2),
+    (() => {
+      if (walking) {
+        return e.vx;
+      } else {
+        return approach(e.vx, 0, 20 * dt2);
+      }
+    })(),
     e.vy,
     e.home_x,
     e.home_y,
@@ -16082,6 +16091,43 @@ function keep_away(e, level, px, py, dt2) {
           e$1.elite
         );
       }
+    } else if (walking) {
+      return new Enemy(
+        e$1.id,
+        e$1.kind,
+        e$1.x,
+        e$1.y,
+        e$1.vx,
+        e$1.vy,
+        e$1.home_x,
+        e$1.home_y,
+        e$1.facing,
+        e$1.grounded,
+        e$1.wall,
+        e$1.hp,
+        e$1.max_hp,
+        e$1.respawn,
+        e$1.flash,
+        Mode$Idle$const,
+        e$1.cooldown,
+        e$1.pattern,
+        e$1.awake,
+        e$1.tier,
+        e$1.ail,
+        e$1.robbed,
+        e$1.ward,
+        e$1.stroll,
+        e$1.seed,
+        e$1.tether,
+        e$1.mend,
+        e$1.dead,
+        e$1.grace,
+        e$1.linked,
+        e$1.guard,
+        e$1.risen,
+        e$1.halved,
+        e$1.elite
+      );
     } else {
       return new Enemy(
         e$1.id,
@@ -19249,12 +19295,12 @@ function on_field(e) {
   return present(e);
 }
 __name(on_field, "on_field");
-function mendable(m, e, level) {
+function in_beam(m, e, level) {
   let $ = size2(m.kind);
   let mh = $[1];
   let $1 = size2(e.kind);
   let eh2 = $1[1];
-  return e.id !== m.id && on_field(e) && e.hp < e.max_hp && !(e.kind instanceof Boss) && !(e.kind instanceof Dummy) && !(e.kind instanceof Totem) && far(
+  return e.id !== m.id && on_field(e) && !(e.kind instanceof Boss) && !(e.kind instanceof Dummy) && !(e.kind instanceof Totem) && far(
     e.x - m.x,
     e.y + eh2 / 2 - m.y - mh / 2
   ) <= mend_reach && clear_line(
@@ -19265,7 +19311,182 @@ function mendable(m, e, level) {
     e.y + eh2 / 2
   );
 }
+__name(in_beam, "in_beam");
+function mendable(m, e, level) {
+  return e.hp < e.max_hp && in_beam(m, e, level);
+}
 __name(mendable, "mendable");
+function pack_mate(e) {
+  let $ = e.kind;
+  if ($ instanceof Charger) {
+    return on_field(e);
+  } else if ($ instanceof Shooter) {
+    return on_field(e);
+  } else if ($ instanceof Hexer) {
+    return on_field(e);
+  } else {
+    return false;
+  }
+}
+__name(pack_mate, "pack_mate");
+function walk_to_pack(m, enemies, level, px) {
+  let $ = size2(m.kind);
+  let w2 = $[0];
+  let nearest2 = fold2(
+    enemies,
+    Option$None$const,
+    (best, e) => {
+      let $1 = e.id !== m.id && pack_mate(e);
+      if ($1) {
+        if (best instanceof Some) {
+          let b = best[0];
+          let $2 = far(b.x - m.x, b.y - m.y) <= far(e.x - m.x, e.y - m.y);
+          if ($2) {
+            return best;
+          } else {
+            return new Some(e);
+          }
+        } else {
+          return new Some(e);
+        }
+      } else {
+        return best;
+      }
+    }
+  );
+  let stand = /* @__PURE__ */ __name((m2) => {
+    let $1 = m2.pattern;
+    if ($1 === 2) {
+      return new Enemy(
+        m2.id,
+        m2.kind,
+        m2.x,
+        m2.y,
+        0,
+        m2.vy,
+        m2.home_x,
+        m2.home_y,
+        m2.facing,
+        m2.grounded,
+        m2.wall,
+        m2.hp,
+        m2.max_hp,
+        m2.respawn,
+        m2.flash,
+        m2.mode,
+        m2.cooldown,
+        1,
+        m2.awake,
+        m2.tier,
+        m2.ail,
+        m2.robbed,
+        m2.ward,
+        m2.stroll,
+        m2.seed,
+        m2.tether,
+        m2.mend,
+        m2.dead,
+        m2.grace,
+        m2.linked,
+        m2.guard,
+        m2.risen,
+        m2.halved,
+        m2.elite
+      );
+    } else {
+      return m2;
+    }
+  }, "stand");
+  if (nearest2 instanceof Some) {
+    let f = nearest2[0];
+    if (f.x - m.x > 3 || m.x - f.x > 3) {
+      let dir = sign(f.x - m.x);
+      let open = (sign(px - m.x) !== dir || absolute_value2(px - m.x) >= rally_shy) && m.grounded && m.wall !== dir && ground_at(
+        level,
+        m.x + dir * (w2 / 2 + 0.1),
+        m.y
+      );
+      if (open) {
+        return new Enemy(
+          m.id,
+          m.kind,
+          m.x,
+          m.y,
+          dir * rally_walk,
+          m.vy,
+          m.x,
+          m.home_y,
+          dir,
+          m.grounded,
+          m.wall,
+          m.hp,
+          m.max_hp,
+          m.respawn,
+          m.flash,
+          m.mode,
+          m.cooldown,
+          2,
+          m.awake,
+          m.tier,
+          m.ail,
+          m.robbed,
+          m.ward,
+          m.stroll,
+          m.seed,
+          m.tether,
+          m.mend,
+          m.dead,
+          m.grace,
+          m.linked,
+          m.guard,
+          m.risen,
+          m.halved,
+          m.elite
+        );
+      } else {
+        return stand(m);
+      }
+    } else {
+      return stand(m);
+    }
+  } else {
+    return stand(m);
+  }
+}
+__name(walk_to_pack, "walk_to_pack");
+function rally(enemies, level, you) {
+  let $ = any(
+    enemies,
+    (e) => {
+      return e.kind instanceof Mender || e.kind instanceof Linker;
+    }
+  );
+  if ($) {
+    return map3(
+      enemies,
+      (m) => {
+        let free = (m.kind instanceof Mender || m.kind instanceof Linker) && on_field(
+          m
+        ) && m.awake && m.ail.stun <= 0 && m.pattern !== 0 && (() => {
+          let $1 = m.mode;
+          if ($1 instanceof Stunned) {
+            return false;
+          } else {
+            return true;
+          }
+        })();
+        if (free) {
+          return walk_to_pack(m, enemies, level, you(m.x, m.y));
+        } else {
+          return m;
+        }
+      }
+    );
+  } else {
+    return enemies;
+  }
+}
+__name(rally, "rally");
 function mend(enemies, level, dt2) {
   let menders = filter(
     enemies,
@@ -19279,7 +19500,7 @@ function mend(enemies, level, dt2) {
     let choices = map3(
       menders,
       (m) => {
-        let ready = on_field(m) && m.awake && m.pattern === 1 && m.cooldown <= 0 && m.ail.stun <= 0;
+        let ready = on_field(m) && m.awake && (m.pattern === 1 || m.pattern === 2) && m.cooldown <= 0 && m.ail.stun <= 0;
         let _block;
         if (ready) {
           let ok = filter(
@@ -30272,6 +30493,8 @@ var elite_chance = /* @__PURE__ */ prepend(
   prepend(0.35, prepend(0.5, prepend(0.65, List$Empty$const)))
 );
 var pace_tenths = 25;
+var support_step = 0.8;
+var support_min_x = 12.5;
 var boss_hp = /* @__PURE__ */ prepend(
   1e3,
   prepend(1400, prepend(1800, prepend(2200, List$Empty$const)))
@@ -30542,15 +30765,15 @@ function player(world2) {
       "let_assert",
       FILEPATH3,
       "game",
-      987,
+      988,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 30111,
-        end: 30145,
-        pattern_start: 30122,
-        pattern_end: 30129
+        start: 30147,
+        end: 30181,
+        pattern_start: 30158,
+        pattern_end: 30165
       }
     );
   } else {
@@ -30873,23 +31096,96 @@ function support_kind_at(depth, peak) {
   }
 }
 __name(support_kind_at, "support_kind_at");
-function support2(t2, depth, count2, peak) {
-  let fights = depth > 0 && !is_boss(depth) && !is_rest(depth);
-  let _block;
+function beside_pack(t2, count2) {
+  let pack = take2(t2.spawns, count2);
+  let walker = /* @__PURE__ */ __name((k2) => {
+    if (k2 instanceof Charger) {
+      return true;
+    } else if (k2 instanceof Shooter) {
+      return true;
+    } else if (k2 instanceof Hexer) {
+      return true;
+    } else {
+      return false;
+    }
+  }, "walker");
+  let near = /* @__PURE__ */ __name((s) => {
+    return count(
+      pack,
+      (o) => {
+        let dx = o[0] - s[0];
+        let dy = o[1] - s[1];
+        return dx * dx + dy * dy <= mend_reach * mend_reach;
+      }
+    );
+  }, "near");
+  let best = fold2(
+    pack,
+    new Error2(void 0),
+    (best2, s) => {
+      let n = near(s);
+      let $2 = walker(s[2]);
+      if ($2) {
+        if (best2 instanceof Ok) {
+          let most = best2[0][1];
+          if (most >= n) {
+            return best2;
+          } else {
+            return new Ok([s, n]);
+          }
+        } else {
+          return new Ok([s, n]);
+        }
+      } else {
+        return best2;
+      }
+    }
+  );
+  let floor2 = /* @__PURE__ */ __name((x, y2) => {
+    return ground_at(t2.level, x, y2);
+  }, "floor");
   let $ = drop(t2.spawns, count2);
   let $1 = last(t2.spawns);
-  if ($ instanceof Empty) {
-    _block = $1;
+  if (best instanceof Ok) {
+    let x = best[0][0][0];
+    let y2 = best[0][0][1];
+    let $2 = floor2(x + support_step, y2);
+    let $3 = x - support_step >= support_min_x;
+    if ($2) {
+      return new Ok([x + support_step, y2]);
+    } else if ($3) {
+      let $4 = floor2(x - support_step, y2);
+      if ($4) {
+        return new Ok([x - support_step, y2]);
+      } else {
+        return new Ok([x, y2]);
+      }
+    } else {
+      return new Ok([x, y2]);
+    }
+  } else if ($ instanceof Empty) {
+    if ($1 instanceof Ok) {
+      let x = $1[0][0];
+      let y2 = $1[0][1];
+      return new Ok([x, y2]);
+    } else {
+      return new Error2(void 0);
+    }
   } else {
-    let s = $.head;
-    _block = new Ok(s);
+    let x = $.head[0];
+    let y2 = $.head[1];
+    return new Ok([x, y2]);
   }
-  let spot = _block;
-  let $2 = support_kind_at(depth, peak);
-  if (fights && spot instanceof Ok && $2 instanceof Some) {
-    let kind2 = $2[0];
-    let x = spot[0][0];
-    let y2 = spot[0][1];
+}
+__name(beside_pack, "beside_pack");
+function support2(t2, depth, count2, peak) {
+  let fights = depth > 0 && !is_boss(depth) && !is_rest(depth);
+  let $ = beside_pack(t2, count2);
+  let $1 = support_kind_at(depth, peak);
+  if (fights && $ instanceof Ok && $1 instanceof Some) {
+    let kind2 = $1[0];
+    let x = $[0][0];
+    let y2 = $[0][1];
     return prepend([x, y2, kind2], List$Empty$const);
   } else {
     return List$Empty$const;
@@ -35007,15 +35303,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      5471,
+      5522,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 176868,
-        end: 176918,
-        pattern_start: 176879,
-        pattern_end: 176886
+        start: 178702,
+        end: 178752,
+        pattern_start: 178713,
+        pattern_end: 178720
       }
     );
   } else {
@@ -38419,15 +38715,15 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        1885,
+        1886,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 57976,
-          end: 58032,
-          pattern_start: 57987,
-          pattern_end: 57992
+          start: 58012,
+          end: 58068,
+          pattern_start: 58023,
+          pattern_end: 58028
         }
       );
     }
@@ -43816,11 +44112,12 @@ function step_many(world2, inputs, dt2) {
     let _block$1;
     let _pipe$102 = split2(w2.enemies, from);
     let _pipe$112 = spread_wards(_pipe$102);
-    let _pipe$122 = mend(_pipe$112, w2.level, dt2);
-    let _pipe$132 = link(_pipe$122, w2.level, dt2);
-    let _pipe$142 = pulse(_pipe$132, dt2);
-    let _pipe$152 = dig(_pipe$142, w2.level, dt2);
-    _block$1 = bury(_pipe$152);
+    let _pipe$122 = rally(_pipe$112, w2.level, from);
+    let _pipe$132 = mend(_pipe$122, w2.level, dt2);
+    let _pipe$142 = link(_pipe$132, w2.level, dt2);
+    let _pipe$152 = pulse(_pipe$142, dt2);
+    let _pipe$162 = dig(_pipe$152, w2.level, dt2);
+    _block$1 = bury(_pipe$162);
     let enemies = _block$1;
     return new World(
       w2.players,
@@ -44527,15 +44824,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5286,
+        5337,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 170928,
-          end: 170979,
-          pattern_start: 170939,
-          pattern_end: 170947
+          start: 172762,
+          end: 172813,
+          pattern_start: 172773,
+          pattern_end: 172781
         }
       );
     }
@@ -44547,15 +44844,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5288,
+        5339,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 171044,
-          end: 171105,
-          pattern_start: 171055,
-          pattern_end: 171072
+          start: 172878,
+          end: 172939,
+          pattern_start: 172889,
+          pattern_end: 172906
         }
       );
     } else {
@@ -44565,15 +44862,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          5288,
+          5339,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 171044,
-            end: 171105,
-            pattern_start: 171055,
-            pattern_end: 171072
+            start: 172878,
+            end: 172939,
+            pattern_start: 172889,
+            pattern_end: 172906
           }
         );
       } else {
@@ -48396,7 +48693,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "09b00d261330" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "21ef15ead224" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -48879,7 +49176,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "09b00d261330" : "dev";
+var BUILD = true ? "21ef15ead224" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -49326,7 +49623,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "09b00d261330" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "21ef15ead224" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
