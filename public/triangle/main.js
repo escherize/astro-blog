@@ -45520,7 +45520,7 @@ var FIXED_KEYS = {
   KeyO: "turns run uploads on and off",
   KeyP: "saves the run log"
 };
-var FIXED_PAD = { 9: "opens this screen and saves the run log", 13: "moves down", 14: "moves left", 15: "moves right", 16: "belongs to the system" };
+var FIXED_PAD = { 9: "opens this screen", 13: "moves down", 14: "moves left", 15: "moves right", 16: "belongs to the system" };
 var PAD_NAMES = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Select", "Start", "L3", "R3", "D-pad \u2191", "D-pad \u2193", "D-pad \u2190", "D-pad \u2192", "Home"];
 var STORE = "trip.controls";
 var copy = /* @__PURE__ */ __name((b) => ({ keys: Object.fromEntries(Object.entries(b.keys).map(([k2, v2]) => [k2, [...v2]])), pad: Object.fromEntries(Object.entries(b.pad).map(([k2, v2]) => [k2, [...v2]])) }), "copy");
@@ -45545,6 +45545,9 @@ var save = /* @__PURE__ */ __name(() => {
   } catch {
   }
 }, "save");
+addEventListener("storage", (e) => {
+  if (e.key === STORE || e.key === null) binds = load2();
+});
 var boundKeys = /* @__PURE__ */ __name((id2) => binds.keys[id2].filter(Boolean), "boundKeys");
 var boundPad = /* @__PURE__ */ __name((id2) => binds.pad[id2], "boundPad");
 var keyName = /* @__PURE__ */ __name((c) => {
@@ -45634,7 +45637,7 @@ function reset() {
 }
 __name(reset, "reset");
 var padNow2 = null;
-function createOptionsScreen({ toggles }) {
+function createOptionsScreen({ toggles, commands = [] }) {
   const el2 = document.createElement("div");
   el2.id = "options";
   el2.setAttribute("role", "dialog");
@@ -45644,6 +45647,7 @@ function createOptionsScreen({ toggles }) {
   const rows = /* @__PURE__ */ __name(() => [
     ...ACTIONS.map((a) => ({ kind: "bind", ...a })),
     ...toggles.map((t2) => ({ kind: "toggle", ...t2 })),
+    ...commands.map((c) => ({ kind: "command", ...c })),
     { kind: "reset", name: "Reset controls to defaults" },
     { kind: "close", name: "Back to the game" }
   ], "rows");
@@ -45679,6 +45683,7 @@ function createOptionsScreen({ toggles }) {
       if (byPad && col < 2) col = 2;
       waiting = { id: r.id, slot: col };
     } else if (r.kind === "toggle") r.flip();
+    else if (r.kind === "command") note = r.run() ?? "";
     else if (r.kind === "reset") {
       reset();
       note = "Default controls restored.";
@@ -45800,6 +45805,8 @@ function createOptionsScreen({ toggles }) {
       } else if (r.kind === "toggle") {
         if (rs[i - 1].kind === "bind") html += '<span class="rule"></span>';
         html += `<span class="name">${r.name}</span><span class="cell wide${on(i)}" data-row="${i}">${r.value()}<span class="hot">${r.key}</span></span>`;
+      } else if (r.kind === "command") {
+        html += `<span class="name">${r.name}</span><span class="cell wide${on(i)}" data-row="${i}">${r.label}<span class="hot">${r.key}</span></span>`;
       } else {
         if (rs[i - 1].kind !== r.kind && r.kind === "reset") html += '<span class="rule"></span>';
         html += `<span class="cell action${on(i)}" data-row="${i}">${r.name}</span>`;
@@ -47717,8 +47724,6 @@ var prevJump = false;
 var prevDash = false;
 var prevAttack = false;
 var prevStart = false;
-var startAt = 0;
-var startUsed = false;
 var usingPad = false;
 var lastPad = null;
 var pendJump = false;
@@ -47753,9 +47758,9 @@ addEventListener("keydown", (e) => {
 });
 var ACTION_IDS = ["jump", "attack", "dash", "up", "tree"];
 addEventListener("keyup", (e) => keys2.delete(e.code));
+addEventListener("blur", () => keys2.clear());
 var key2 = /* @__PURE__ */ __name((...codes) => codes.some((c) => keys2.has(c)), "key");
 var dead = /* @__PURE__ */ __name((v2) => Math.abs(v2) < 0.25 ? 0 : v2, "dead");
-var START_HOLD = 500;
 function readInput() {
   const pad = [...navigator.getGamepads()].find(Boolean);
   if (pad) lastPad = pad;
@@ -47769,17 +47774,11 @@ function readInput() {
   const jump2 = key2(...boundKeys("jump")) || btn(boundPad("jump"));
   const dash2 = key2(...boundKeys("dash")) || btn(boundPad("dash"));
   const attack = key2(...boundKeys("attack")) || btn(boundPad("attack"));
-  const start = btn(9), now = performance.now();
+  const start = btn(9);
   if (start && !prevStart) {
-    startAt = now;
-    startUsed = options.isOpen();
-    if (startUsed) options.start();
+    if (options.isOpen()) options.start();
+    else if (!treeScreen.isOpen()) options.open();
   }
-  if (start && !startUsed && now - startAt > START_HOLD && !treeScreen.isOpen()) {
-    startUsed = true;
-    options.open();
-  }
-  if (!start && prevStart && !startUsed) saveRunLog();
   prevStart = start;
   pendJump ||= jump2 && !prevJump;
   pendDash ||= dash2 && !prevDash;
@@ -47968,7 +47967,7 @@ var options = createOptionsScreen({ toggles: [
   { name: "Body box", key: "B", value: /* @__PURE__ */ __name(() => onOff(showBox), "value"), flip: /* @__PURE__ */ __name(() => {
     showBox = !showBox;
   }, "flip") }
-] });
+], commands: [{ name: "Run log", label: "Save as a file", key: "P", run: /* @__PURE__ */ __name(() => saveRunLog(), "run") }] });
 var BLOOD_PRICE = reward_label(new Some(new Offer(new BloodPrice2())));
 var taughtTree = false;
 var prevPoints = 0;
@@ -48022,7 +48021,7 @@ var HINT = {
   }, "keys"),
   pad: /* @__PURE__ */ __name(() => {
     const n = /* @__PURE__ */ __name((id2) => padHint(id2, lastPad), "n");
-    return `Move stick \xB7 Jump ${n("jump")} \xB7 Attack ${n("attack")} \xB7 Dash ${n("dash")} \xB7 Use ${n("up")} \xB7 Tree ${n("tree")} \xB7 ${padName("Start", lastPad)} saves run log \xB7 hold: options`;
+    return `Move stick \xB7 Jump ${n("jump")} \xB7 Attack ${n("attack")} \xB7 Dash ${n("dash")} \xB7 Use ${n("up")} \xB7 Tree ${n("tree")} \xB7 Options ${padName("Start", lastPad)}`;
   }, "pad")
 };
 var treeKey = /* @__PURE__ */ __name(() => usingPad ? padHint("tree", lastPad, 1) : keyHint("tree"), "treeKey");
@@ -48400,7 +48399,9 @@ function saveRunLog() {
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: `trip-runs-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json` });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
-  floatText(world.players.head.x, world.players.head.y + 3.4, `Run log saved \xB7 ${runs.length} run${runs.length === 1 ? "" : "s"}`, "npc");
+  const said = `Run log saved \xB7 ${runs.length} run${runs.length === 1 ? "" : "s"}`;
+  floatText(world.players.head.x, world.players.head.y + 3.4, said, "npc");
+  return said;
 }
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
