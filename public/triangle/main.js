@@ -12878,6 +12878,12 @@ function from_list2(members) {
   return new Set2(dict);
 }
 __name(from_list2, "from_list");
+function fold3(set, initial, reducer) {
+  return fold(set.dict, initial, (a, k2, _) => {
+    return reducer(a, k2);
+  });
+}
+__name(fold3, "fold");
 function take3(set, desired) {
   return new Set2(take(set.dict, desired));
 }
@@ -21467,6 +21473,10 @@ var all_moves = /* @__PURE__ */ prepend(
     prepend(Move$AirJump$const, List$Empty$const)
   )
 );
+function ceiling2(x0, x1, top) {
+  return new Rect(x0, top - 1, x1 - x0, 1, false);
+}
+__name(ceiling2, "ceiling");
 function hub() {
   let rows = prepend(
     prepend(
@@ -21536,8 +21546,11 @@ function hub() {
         prepend(
           new Rect(38, -2, 1, 30, false),
           prepend(
-            new Rect(31, 2.5, 1.2, 10, false),
-            prepend(new Rect(34.3, 2.5, 1.2, 10, false), shelves)
+            ceiling2(-15, 39, 28),
+            prepend(
+              new Rect(31, 2.5, 1.2, 10, false),
+              prepend(new Rect(34.3, 2.5, 1.2, 10, false), shelves)
+            )
           )
         )
       )
@@ -21567,7 +21580,10 @@ function walls(w2, h) {
     new Rect(0, -2, w2, 2, false),
     prepend(
       new Rect(-1, -2, 1, h, false),
-      prepend(new Rect(w2, -2, 1, h, false), List$Empty$const)
+      prepend(
+        new Rect(w2, -2, 1, h, false),
+        prepend(ceiling2(-1, w2 + 1, h - 2), List$Empty$const)
+      )
     )
   );
 }
@@ -22321,7 +22337,7 @@ function door_fits(level, x, y2) {
 }
 __name(door_fits, "door_fits");
 function doors_on_right(level, right, n) {
-  let spots = range(
+  let spots2 = range(
     0,
     truncate(right - tunnel_end) * 2,
     List$Empty$const,
@@ -22351,9 +22367,9 @@ function doors_on_right(level, right, n) {
       }
     }
   );
-  let $ = length(spots) === n;
+  let $ = length(spots2) === n;
   if ($) {
-    return new Ok(spots);
+    return new Ok(spots2);
   } else {
     return new Error2(void 0);
   }
@@ -22410,8 +22426,8 @@ function mirror(t2) {
         length(t2.doors)
       );
       if ($1 instanceof Ok) {
-        let spots = $1[0];
-        return spots;
+        let spots2 = $1[0];
+        return spots2;
       } else {
         return reverse2(
           map3(t2.doors, (d2) => {
@@ -22997,9 +23013,9 @@ var Reach = class extends CustomType {
     this.back = back;
   }
 };
+var tunnel2 = 10;
 var height = 8;
 var width = 10;
-var tunnel2 = 10;
 var heap = 4;
 var obstacles = /* @__PURE__ */ prepend(
   ["...", "..."],
@@ -23848,7 +23864,7 @@ function spire() {
     new Chunk(
       "LR",
       prepend(
-        "##########",
+        "..........",
         prepend(
           "..........",
           prepend(
@@ -23923,7 +23939,7 @@ function spire() {
     new Chunk(
       "LR",
       prepend(
-        "##########",
+        "..........",
         prepend(
           "..........",
           prepend(
@@ -23948,7 +23964,7 @@ function spire() {
     new Chunk(
       "LR",
       prepend(
-        "##########",
+        "..........",
         prepend(
           "..........",
           prepend(
@@ -24123,7 +24139,7 @@ function spire() {
     new Chunk(
       "LRD",
       prepend(
-        "##########",
+        "..........",
         prepend(
           "..........",
           prepend(
@@ -24148,7 +24164,7 @@ function spire() {
     new Chunk(
       "LRD",
       prepend(
-        "##########",
+        "..........",
         prepend(
           "..........",
           prepend(
@@ -24173,7 +24189,7 @@ function spire() {
     new Chunk(
       "LRD",
       prepend(
-        "##########",
+        "..........",
         prepend(
           "..........",
           prepend(
@@ -24223,7 +24239,7 @@ function spire() {
     new Chunk(
       "LRD",
       prepend(
-        "##########",
+        "..........",
         prepend(
           "..........",
           prepend(
@@ -24335,12 +24351,198 @@ function pools(zone) {
   return [both_ways(path_chunks(zone)), both_ways(bonus_chunks(zone))];
 }
 __name(pools, "pools");
+function greedy(loop$views, loop$seen, loop$acc) {
+  while (true) {
+    let views = loop$views;
+    let seen2 = loop$seen;
+    let acc2 = loop$acc;
+    let score = /* @__PURE__ */ __name((v2) => {
+      return count(v2[1], (k2) => {
+        return !contains2(seen2, k2);
+      }) * 4 + length(
+        v2[1]
+      );
+    }, "score");
+    let $ = map3(views, (v2) => {
+      return [v2, score(v2)];
+    });
+    if ($ instanceof Empty) {
+      return reverse2(acc2);
+    } else {
+      let first2 = $.head;
+      let rest = $.tail;
+      let best = fold2(
+        rest,
+        first2,
+        (b, v2) => {
+          let $1 = v2[1] > b[1];
+          if ($1) {
+            return v2;
+          } else {
+            return b;
+          }
+        }
+      )[0];
+      loop$views = filter(
+        views,
+        (v2) => {
+          return !isEqual(v2[0], best[0]);
+        }
+      );
+      loop$seen = fold2(best[1], seen2, insert2);
+      loop$acc = prepend(best[0], acc2);
+    }
+  }
+}
+__name(greedy, "greedy");
+function key(x, y2) {
+  return (y2 + 2) * 1e3 + x;
+}
+__name(key, "key");
+function solid(g, x, y2) {
+  return x < 0 || x >= g.w || y2 < 0 || y2 > g.top || contains2(
+    g.solids,
+    key(x, y2)
+  );
+}
+__name(solid, "solid");
+function sight_from(loop$g, loop$x, loop$y, loop$sx, loop$sy, loop$n) {
+  while (true) {
+    let g = loop$g;
+    let x = loop$x;
+    let y2 = loop$y;
+    let sx = loop$sx;
+    let sy = loop$sy;
+    let n = loop$n;
+    let $ = solid(
+      g,
+      truncate(floor(x)),
+      truncate(floor(y2))
+    );
+    if ($) {
+      return false;
+    } else if (n <= 0) {
+      return true;
+    } else {
+      loop$g = g;
+      loop$x = x + sx;
+      loop$y = y2 + sy;
+      loop$sx = sx;
+      loop$sy = sy;
+      loop$n = n - 1;
+    }
+  }
+}
+__name(sight_from, "sight_from");
+function sight2(g, ax, ay, bx, by) {
+  let dx = bx - ax;
+  let dy = by - ay;
+  let steps = truncate(
+    2 * max3(absolute_value2(dx), absolute_value2(dy))
+  ) + 1;
+  return sight_from(
+    g,
+    ax,
+    ay,
+    divideFloat(dx, identity(steps)),
+    divideFloat(dy, identity(steps)),
+    steps
+  );
+}
+__name(sight2, "sight");
+function watches(g, m, p2) {
+  let dx = absolute_value(p2[0] - m[0]);
+  let dy = absolute_value(p2[1] - m[1]);
+  let _block;
+  let $ = m[2];
+  if ($ === "s") {
+    _block = dx < 12 && dy < 8;
+  } else if ($ === "h") {
+    _block = dx < 12 && dy < 8;
+  } else {
+    _block = dx < 8 && dy <= 1;
+  }
+  let near = _block;
+  return near && sight2(
+    g,
+    identity(m[0]) + 0.5,
+    identity(m[1]) + 1,
+    identity(p2[0]) + 0.5,
+    identity(p2[1]) + 0.75
+  );
+}
+__name(watches, "watches");
 function unnode(n) {
   let k2 = n % 5 - 1;
   let c = globalThis.Math.trunc(n / 5);
   return [c % 1e3, globalThis.Math.trunc(c / 1e3) - 2, k2];
 }
 __name(unnode, "unnode");
+function watchful(spawns, g, base) {
+  let _block;
+  let _pipe = fold3(
+    base.seen,
+    new$(),
+    (s, n) => {
+      let $ = unnode(n);
+      if ($[2] === 0) {
+        let x = $[0];
+        if (x >= 10) {
+          let y2 = $[1];
+          return insert2(s, [x, y2]);
+        } else {
+          return s;
+        }
+      } else {
+        return s;
+      }
+    }
+  );
+  _block = to_list2(_pipe);
+  let spots$1 = _block;
+  let views = map3(
+    spawns,
+    (m) => {
+      return [
+        m,
+        filter_map(
+          spots$1,
+          (p2) => {
+            let $ = watches(g, m, p2);
+            if ($) {
+              return new Ok(key(p2[0], p2[1]));
+            } else {
+              return new Error2(void 0);
+            }
+          }
+        )
+      ];
+    }
+  );
+  return greedy(views, new$(), List$Empty$const);
+}
+__name(watchful, "watchful");
+function kind(ch2) {
+  if (ch2 === "c") {
+    return Kind$Charger$const;
+  } else if (ch2 === "b") {
+    return Kind$Bouncer$const;
+  } else if (ch2 === "h") {
+    return Kind$Hexer$const;
+  } else {
+    return Kind$Shooter$const;
+  }
+}
+__name(kind, "kind");
+function spots(marks2) {
+  return map3(
+    marks2,
+    (m) => {
+      return [identity(m[0]) + 0.5, identity(m[1]), kind(m[2])];
+    }
+  );
+}
+__name(spots, "spots");
 function back_spread(loop$back, loop$frontier, loop$seen) {
   while (true) {
     let back = loop$back;
@@ -24381,17 +24583,6 @@ function no_traps(r, goals) {
   return is_subset(r.seen, escapes);
 }
 __name(no_traps, "no_traps");
-function key(x, y2) {
-  return (y2 + 2) * 1e3 + x;
-}
-__name(key, "key");
-function solid(g, x, y2) {
-  return x < 0 || x >= g.w || y2 < 0 || y2 > g.top || contains2(
-    g.solids,
-    key(x, y2)
-  );
-}
-__name(solid, "solid");
 function air(g, rows) {
   let mid_x = globalThis.Math.trunc(g.w / 2);
   let mid_y = globalThis.Math.trunc(height * rows / 2);
@@ -24402,7 +24593,7 @@ function air(g, rows) {
       y2 + 1
     );
   }, "open");
-  let spots = range(
+  let spots$1 = range(
     tunnel2 + 2,
     g.w - 5,
     List$Empty$const,
@@ -24427,9 +24618,12 @@ function air(g, rows) {
       p2[1] - mid_y
     );
   }, "far");
-  let $ = sort(spots, (a, b) => {
-    return compare(far3(a), far3(b));
-  });
+  let $ = sort(
+    spots$1,
+    (a, b) => {
+      return compare(far3(a), far3(b));
+    }
+  );
   if ($ instanceof Empty) {
     return [identity(mid_x), identity(mid_y)];
   } else {
@@ -24439,18 +24633,6 @@ function air(g, rows) {
   }
 }
 __name(air, "air");
-function kind(ch2) {
-  if (ch2 === "c") {
-    return Kind$Charger$const;
-  } else if (ch2 === "b") {
-    return Kind$Bouncer$const;
-  } else if (ch2 === "h") {
-    return Kind$Hexer$const;
-  } else {
-    return Kind$Shooter$const;
-  }
-}
-__name(kind, "kind");
 function plat2(g, x, y2) {
   return contains2(g.plats, key(x, y2));
 }
@@ -24583,10 +24765,13 @@ function rects(g, rows) {
             prepend(
               new Rect(0, -2, wf, 2, false),
               prepend(
-                new Rect(-3, -2, 3, tf + 2, false),
+                new Rect(-3, -2, 3, tf + 3, false),
                 prepend(
-                  new Rect(wf, -2, 3, tf + 2, false),
-                  List$Empty$const
+                  new Rect(wf, -2, 3, tf + 3, false),
+                  prepend(
+                    new Rect(-3, tf, wf + 6, 1, false),
+                    List$Empty$const
+                  )
                 )
               )
             )
@@ -24994,9 +25179,20 @@ function stitch(cols, rows, chunks) {
       let c;
       let r;
       let chunk;
+      let last4;
       chunk = p2[1];
+      last4 = p2[2];
       c = p2[0][0];
       r = p2[0][1];
+      let _block;
+      let $1 = drop(chunk, height - 2);
+      if ($1 instanceof Empty) {
+        _block = $1;
+      } else {
+        let row = $1.head;
+        _block = row;
+      }
+      let over = _block;
       return index_fold(
         chunk,
         acc2,
@@ -25006,12 +25202,27 @@ function stitch(cols, rows, chunks) {
             acc3,
             (acc4, ch2, i) => {
               let k2 = key(tunnel2 + width * c + i, height * r + 6 - j2);
-              let $1 = height * r + 6 - j2 < 0;
-              if ($1) {
+              let _block$1;
+              let $2 = !last4 && j2 === height - 1 && r > 0 && i >= 2 && i <= 7;
+              if ($2 && ch2 === "#") {
+                let $32 = drop(over, i);
+                if ($32 instanceof Empty) {
+                  _block$1 = "=";
+                } else if ($32.head === "#") {
+                  _block$1 = "#";
+                } else {
+                  _block$1 = "=";
+                }
+              } else {
+                _block$1 = ch2;
+              }
+              let ch$1 = _block$1;
+              let $3 = height * r + 6 - j2 < 0;
+              if ($3) {
                 return acc4;
-              } else if (ch2 === "#") {
+              } else if (ch$1 === "#") {
                 return [insert2(acc4[0], k2), acc4[1]];
-              } else if (ch2 === "=") {
+              } else if (ch$1 === "=") {
                 return [acc4[0], insert2(acc4[1], k2)];
               } else {
                 return acc4;
@@ -25088,12 +25299,7 @@ function check(zone, cols, rows, chunks) {
   let t2 = new Template(
     level$1,
     [2, 0],
-    map3(
-      spawns,
-      (m) => {
-        return [identity(m[0]) + 0.5, identity(m[1]), kind(m[2])];
-      }
-    ),
+    spots(spawns),
     door_spots2,
     List$Empty$const,
     air(g, rows),
@@ -25218,7 +25424,19 @@ function check(zone, cols, rows, chunks) {
     let why = $[0][0];
     return new Error2(why);
   } else {
-    return new Ok(t2);
+    return new Ok(
+      new Template(
+        t2.level,
+        t2.entry,
+        spots(watchful(spawns, g, base)),
+        t2.doors,
+        t2.npcs,
+        t2.air,
+        t2.tier,
+        t2.prizes,
+        t2.extras
+      )
+    );
   }
 }
 __name(check, "check");
@@ -25502,15 +25720,15 @@ function walk_up(cols, rows, seed) {
           "let_assert",
           FILEPATH,
           "chunks",
-          183,
+          184,
           "walk_up",
           "Pattern match failed, no pattern matched the value.",
           {
             value: path,
-            start: 5861,
-            end: 5892,
-            pattern_start: 5872,
-            pattern_end: 5885
+            start: 5909,
+            end: 5940,
+            pattern_start: 5920,
+            pattern_end: 5933
           }
         );
       } else {
@@ -28650,8 +28868,8 @@ function foothold_rings(t2, r) {
         if ($2 instanceof Empty) {
           return new Error2(void 0);
         } else {
-          let spots = $2;
-          return new Ok(spots);
+          let spots2 = $2;
+          return new Ok(spots2);
         }
       } else {
         return new Error2(void 0);
@@ -28737,19 +28955,19 @@ function footholds(t2, opened, seed) {
         } else {
           let s = next(seed$2);
           let ring = nth(pool$1, remainderInt(s, length(pool$1)));
-          let spots = filter(
+          let spots2 = filter(
             ring,
             (id2) => {
               return !contains(picks2, id2);
             }
           );
           let s2 = next(s);
-          if (spots instanceof Empty) {
+          if (spots2 instanceof Empty) {
             return [picks2, used, s2];
           } else {
             return [
               prepend(
-                nth(spots, remainderInt(s2, length(spots))),
+                nth(spots2, remainderInt(s2, length(spots2))),
                 picks2
               ),
               prepend(ring, used),
@@ -48693,7 +48911,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "21ef15ead224" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "e295c26391b1" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -49176,7 +49394,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "21ef15ead224" : "dev";
+var BUILD = true ? "e295c26391b1" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -49623,7 +49841,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "21ef15ead224" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "e295c26391b1" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
