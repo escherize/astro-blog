@@ -13043,6 +13043,121 @@ function ground_at(level, x, y2) {
   );
 }
 __name(ground_at, "ground_at");
+function up_through(r, ax, ay, bx, by) {
+  let top = r.y + r.h;
+  let $ = ay < top - skin && by > top + skin;
+  if ($) {
+    let x = ax + divideFloat((bx - ax) * (top - ay), by - ay);
+    return x > r.x && x < r.x + r.w;
+  } else {
+    return $;
+  }
+}
+__name(up_through, "up_through");
+function through(r, ax, ay, bx, by) {
+  let clip = /* @__PURE__ */ __name((span, a, d2, lo2, hi2) => {
+    if (span instanceof Ok) {
+      let t0 = span[0][0];
+      let t1 = span[0][1];
+      let $2 = absolute_value2(d2) < 1e-6;
+      if ($2) {
+        let $1 = a > lo2 + skin && a < hi2 - skin;
+        if ($1) {
+          return span;
+        } else {
+          return new Error2(void 0);
+        }
+      } else {
+        let u2 = divideFloat(lo2 - a, d2);
+        let v2 = divideFloat(hi2 - a, d2);
+        let _block;
+        let $22 = u2 < v2;
+        if ($22) {
+          _block = [u2, v2];
+        } else {
+          _block = [v2, u2];
+        }
+        let $1 = _block;
+        let u$1 = $1[0];
+        let v$1 = $1[1];
+        let t0$1 = max3(t0, u$1);
+        let t1$1 = min2(t1, v$1);
+        let $3 = t1$1 - t0$1 > 1e-6;
+        if ($3) {
+          return new Ok([t0$1, t1$1]);
+        } else {
+          return new Error2(void 0);
+        }
+      }
+    } else {
+      return span;
+    }
+  }, "clip");
+  let $ = (() => {
+    let _pipe = new Ok([0, 1]);
+    let _pipe$1 = clip(_pipe, ax, bx - ax, r.x, r.x + r.w);
+    return clip(_pipe$1, ay, by - ay, r.y, r.y + r.h);
+  })();
+  if ($ instanceof Ok) {
+    let t0 = $[0][0];
+    let t1 = $[0][1];
+    return t1 - t0 > skin;
+  } else {
+    return false;
+  }
+}
+__name(through, "through");
+function sight(level, ax, ay, bx, by) {
+  return !any(
+    level,
+    (r) => {
+      let $ = r.one_way;
+      if ($) {
+        return up_through(r, ax, ay, bx, by);
+      } else {
+        return through(r, ax, ay, bx, by);
+      }
+    }
+  );
+}
+__name(sight, "sight");
+function out_of(level, x, y2) {
+  let $ = find(
+    level,
+    (r) => {
+      return !r.one_way && x > r.x && x < r.x + r.w && y2 > r.y && y2 < r.y + r.h;
+    }
+  );
+  if ($ instanceof Ok) {
+    let r = $[0];
+    let left = x - r.x;
+    let right = r.x + r.w - x;
+    let low = y2 - r.y;
+    let high = r.y + r.h - y2;
+    let least = min2(min2(left, right), min2(low, high));
+    if (least === high) {
+      return [x, r.y + r.h];
+    } else if (least === left) {
+      return [r.x, y2];
+    } else if (least === right) {
+      return [r.x + r.w, y2];
+    } else {
+      return [x, r.y];
+    }
+  } else {
+    return [x, y2];
+  }
+}
+__name(out_of, "out_of");
+function rises_through_plank(level, ax, ay, bx, by) {
+  return any(
+    level,
+    (r) => {
+      return r.one_way && up_through(r, ax, ay, bx, by);
+    }
+  );
+}
+__name(rises_through_plank, "rises_through_plank");
 function approach(v2, target, amount) {
   let $ = v2 < target;
   if ($) {
@@ -13549,7 +13664,7 @@ var recharge_windup = 0.3;
 var charge_time = 0.7;
 var patrol_speed = 2;
 var windup_time = 0.45;
-var sight = 8;
+var sight2 = 8;
 var drop_reach_y = 7;
 var drop_reach_x = 1.5;
 var bounce_x = 5;
@@ -16290,7 +16405,7 @@ function charger(e, level, px, py, dt2) {
     _block = e;
   }
   let e$1 = _block;
-  let sees = absolute_value2(dx) < sight && absolute_value2(
+  let sees = absolute_value2(dx) < sight2 && absolute_value2(
     py - (e$1.y + h / 2)
   ) < 1.5;
   let blocked = e$1.grounded && (e$1.wall === e$1.facing || !ground_at(
@@ -21370,6 +21485,12 @@ function fly(s, level, tx, ty, dt2) {
     (r) => {
       return !r.one_way && overlaps(shot_box(s$2), r);
     }
+  ) || rises_through_plank(
+    level,
+    s$2.x - s$2.vx * dt2,
+    s$2.y - s$2.vy * dt2,
+    s$2.x,
+    s$2.y
   );
   let $1 = s$2.ttl <= 0 || hit_wall;
   if ($1) {
@@ -24764,7 +24885,7 @@ function sight_from(loop$g, loop$x, loop$y, loop$sx, loop$sy, loop$n) {
   }
 }
 __name(sight_from, "sight_from");
-function sight2(g, ax, ay, bx, by) {
+function sight3(g, ax, ay, bx, by) {
   let dx = bx - ax;
   let dy = by - ay;
   let steps = truncate(
@@ -24779,7 +24900,7 @@ function sight2(g, ax, ay, bx, by) {
     steps
   );
 }
-__name(sight2, "sight");
+__name(sight3, "sight");
 function watches(g, m, p2) {
   let dx = absolute_value(p2[0] - m[0]);
   let dy = absolute_value(p2[1] - m[1]);
@@ -24793,7 +24914,7 @@ function watches(g, m, p2) {
     _block = dx < 8 && dy <= 1;
   }
   let near = _block;
-  return near && sight2(
+  return near && sight3(
     g,
     identity(m[0]) + 0.5,
     identity(m[1]) + 1,
@@ -30819,7 +30940,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, dashes, can_cut, up_held, down_held, jumped, dashed, struck, plunged, slam, grudge, conduit, quick, rebound, air_hits, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, rush, through, lunge, shadow, ambush, orbs_away, curses, opened, footholds2, offer, route) {
+  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, dashes, can_cut, up_held, down_held, jumped, dashed, struck, plunged, slam, grudge, conduit, quick, rebound, air_hits, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, rush, through2, lunge, shadow, ambush, orbs_away, curses, opened, footholds2, offer, route) {
     super();
     this.x = x;
     this.y = y2;
@@ -30870,7 +30991,7 @@ var Player = class extends CustomType {
     this.scalded = scalded;
     this.hexed = hexed;
     this.rush = rush;
-    this.through = through;
+    this.through = through2;
     this.lunge = lunge;
     this.shadow = shadow;
     this.ambush = ambush;
@@ -35851,15 +35972,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      5523,
+      5574,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 178734,
-        end: 178784,
-        pattern_start: 178745,
-        pattern_end: 178752
+        start: 180805,
+        end: 180855,
+        pattern_start: 180816,
+        pattern_end: 180823
       }
     );
   } else {
@@ -39263,15 +39384,15 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        1887,
+        1917,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 58044,
-          end: 58100,
-          pattern_start: 58055,
-          pattern_end: 58060
+          start: 59250,
+          end: 59306,
+          pattern_start: 59261,
+          pattern_end: 59266
         }
       );
     }
@@ -40571,6 +40692,36 @@ function catalyse(world2, targets) {
   ];
 }
 __name(catalyse, "catalyse");
+function reaches(level, from, box3, body2) {
+  let x0 = max3(box3.x, body2.x);
+  let x1 = min2(box3.x + box3.w, body2.x + body2.w);
+  let y0 = max3(box3.y, body2.y);
+  let y1 = min2(box3.y + box3.h, body2.y + body2.h);
+  let mx = (x0 + x1) / 2;
+  let to2 = prepend(
+    [mx, (y0 + y1) / 2],
+    prepend([mx, y1 - 0.05], List$Empty$const)
+  );
+  return any(
+    from,
+    (a) => {
+      return any(
+        to2,
+        (b) => {
+          return sight(level, a[0], a[1], b[0], b[1]);
+        }
+      );
+    }
+  );
+}
+__name(reaches, "reaches");
+function middle2(p2) {
+  return prepend(
+    [p2.x, p2.y + height2 / 2],
+    prepend([p2.x, p2.y + height2 - 0.05], List$Empty$const)
+  );
+}
+__name(middle2, "middle");
 function strikes_act(world2, me3, dt2) {
   let p2 = player(world2);
   let $ = partition(world2.strikes, (s) => {
@@ -40615,19 +40766,36 @@ function strikes_act(world2, me3, dt2) {
     ),
     (w3, s) => {
       let box3 = strike_box(s, p2.x, p2.y);
+      let mid = [box3.x + box3.w / 2, box3.y + box3.h / 2];
       let _block;
-      let $1 = s.wait > 0;
+      let $1 = s.follow;
       if ($1) {
-        _block = List$Empty$const;
+        _block = middle2(p2);
       } else {
-        _block = filter(
+        _block = prepend(
+          out_of(w3.level, mid[0], mid[1]),
+          List$Empty$const
+        );
+      }
+      let from = _block;
+      let _block$1;
+      let $2 = s.wait > 0;
+      if ($2) {
+        _block$1 = List$Empty$const;
+      } else {
+        _block$1 = filter(
           w3.enemies,
           (e) => {
-            return alive(e) && overlaps(box3, body(e));
+            return alive(e) && overlaps(box3, body(e)) && reaches(
+              w3.level,
+              from,
+              box3,
+              body(e)
+            );
           }
         );
       }
-      let over = _block;
+      let over = _block$1;
       let touching = filter(
         over,
         (e) => {
@@ -40648,36 +40816,36 @@ function strikes_act(world2, me3, dt2) {
           return overlaps(box3, r) && (!r.one_way || s.vy < 0 && box3.y >= r.y + r.h - 0.35);
         }
       ));
-      let _block$1;
-      let $2 = bursts || flying;
-      let $3 = s.pierce;
-      if ($2) {
-        _block$1 = List$Empty$const;
-      } else if ($3) {
-        _block$1 = touching;
-      } else {
-        _block$1 = take2(touching, 1);
-      }
-      let targets = _block$1;
       let _block$2;
-      let $5 = s.effect instanceof Acid && has2(
+      let $3 = bursts || flying;
+      let $4 = s.pierce;
+      if ($3) {
+        _block$2 = List$Empty$const;
+      } else if ($4) {
+        _block$2 = touching;
+      } else {
+        _block$2 = take2(touching, 1);
+      }
+      let targets = _block$2;
+      let _block$3;
+      let $6 = s.effect instanceof Acid && has2(
         p2,
         Rule$Catalyst$const
       );
-      if ($5) {
-        _block$2 = catalyse(w3, targets);
+      if ($6) {
+        _block$3 = catalyse(w3, targets);
       } else {
-        _block$2 = [w3, List$Empty$const];
+        _block$3 = [w3, List$Empty$const];
       }
-      let $4 = _block$2;
-      let w$1 = $4[0];
-      let blasts = $4[1];
+      let $5 = _block$3;
+      let w$1 = $5[0];
+      let blasts = $5[1];
       let w$2 = scald(w$1, s, box3, blasts);
       let w$3 = hit_enemies(
         w$2,
         (() => {
-          let $62 = s.effect;
-          if ($62 instanceof Puddle) {
+          let $72 = s.effect;
+          if ($72 instanceof Puddle) {
             return List$Empty$const;
           } else {
             return targets;
@@ -40687,18 +40855,18 @@ function strikes_act(world2, me3, dt2) {
         rebounding(p2, s.damage),
         far2(s) || ricocheting(p2),
         (e) => {
-          let _block$32;
-          let $72 = s.effect;
-          if ($72 instanceof Shockwave) {
-            _block$32 = [7, 4];
+          let _block$42;
+          let $82 = s.effect;
+          if ($82 instanceof Shockwave) {
+            _block$42 = [7, 4];
           } else {
-            _block$32 = [4, 3];
+            _block$42 = [4, 3];
           }
-          let $62 = _block$32;
-          let kx = $62[0];
-          let ky = $62[1];
-          let $8 = e.x >= p2.x;
-          if ($8) {
+          let $72 = _block$42;
+          let kx = $72[0];
+          let ky = $72[1];
+          let $9 = e.x >= p2.x;
+          if ($9) {
             return [kx, ky];
           } else {
             return [0 - kx, ky];
@@ -40711,14 +40879,14 @@ function strikes_act(world2, me3, dt2) {
         });
       }, "ids");
       let w$4 = afflict2(w$3, ids(targets), strike_status(p2, s));
-      let _block$3;
-      let $6 = venomous(p2, s);
-      if ($6) {
-        _block$3 = envenom2(w$4, ids(targets), p2, s.damage);
+      let _block$4;
+      let $7 = venomous(p2, s);
+      if ($7) {
+        _block$4 = envenom2(w$4, ids(targets), p2, s.damage);
       } else {
-        _block$3 = w$4;
+        _block$4 = w$4;
       }
-      let w$5 = _block$3;
+      let w$5 = _block$4;
       let s$1 = new Strike(
         s.effect,
         s.x,
@@ -40732,8 +40900,8 @@ function strikes_act(world2, me3, dt2) {
         s.pierce,
         s.damage,
         (() => {
-          let $72 = s.effect;
-          if ($72 instanceof Orb) {
+          let $82 = s.effect;
+          if ($82 instanceof Orb) {
             return ids(over);
           } else {
             return append(ids(targets), s.hit);
@@ -40752,7 +40920,7 @@ function strikes_act(world2, me3, dt2) {
           )
         ),
         s$1.effect
-      ) && any(
+      ) && (any(
         w$5.level,
         (r) => {
           return !r.one_way && overlaps(box3, r) && flying_into(
@@ -40762,42 +40930,48 @@ function strikes_act(world2, me3, dt2) {
             r
           );
         }
-      );
-      let _block$4;
-      let $7 = s$1.pierce;
+      ) || rises_through_plank(
+        w$5.level,
+        mid[0] - s$1.vx * dt2,
+        mid[1] - s$1.vy * dt2,
+        mid[0],
+        mid[1]
+      ));
+      let _block$5;
+      let $8 = s$1.pierce;
       {
         if (lands) {
-          _block$4 = come_down(p2, s$1, box3, ids(over), w$5.level, dt2);
+          _block$5 = come_down(p2, s$1, box3, ids(over), w$5.level, dt2);
         } else if (bursts) {
-          _block$4 = prepend(
+          _block$5 = prepend(
             burst(s$1, skill_level(p2, Effect$Firebolt$const)),
             List$Empty$const
           );
         } else if (walled) {
-          _block$4 = List$Empty$const;
-        } else if (!$7) {
+          _block$5 = List$Empty$const;
+        } else if (!$8) {
           if (targets instanceof Empty) {
-            let $8 = advance(s$1, dt2);
-            if ($8 instanceof Ok) {
-              let s$2 = $8[0];
-              _block$4 = prepend(s$2, List$Empty$const);
+            let $9 = advance(s$1, dt2);
+            if ($9 instanceof Ok) {
+              let s$2 = $9[0];
+              _block$5 = prepend(s$2, List$Empty$const);
             } else {
-              _block$4 = List$Empty$const;
+              _block$5 = List$Empty$const;
             }
           } else {
-            _block$4 = List$Empty$const;
+            _block$5 = List$Empty$const;
           }
         } else {
-          let $8 = advance(s$1, dt2);
-          if ($8 instanceof Ok) {
-            let s$2 = $8[0];
-            _block$4 = prepend(s$2, List$Empty$const);
+          let $9 = advance(s$1, dt2);
+          if ($9 instanceof Ok) {
+            let s$2 = $9[0];
+            _block$5 = prepend(s$2, List$Empty$const);
           } else {
-            _block$4 = List$Empty$const;
+            _block$5 = List$Empty$const;
           }
         }
       }
-      let next$1 = _block$4;
+      let next$1 = _block$5;
       return new World(
         w$5.players,
         w$5.level,
@@ -41020,7 +41194,7 @@ function strike(world2, a, box3) {
       return alive(e) && !contains(a.hit, e.id) && overlaps(
         box3,
         body(e)
-      );
+      ) && reaches(world2.level, middle2(p2), box3, body(e));
     }
   );
   let _pipe$2 = sort(
@@ -42779,7 +42953,7 @@ function fire_skills(world2, before, me3, dt2) {
   let said = $[1];
   let aim = aim_at_nearest(world2);
   let conduit = has2(p$1, Rule$Conduit$const);
-  let through = !p$1.through && p$1.dash_time > 0 - dash_grace && (() => {
+  let through2 = !p$1.through && p$1.dash_time > 0 - dash_grace && (() => {
     let me$1 = box(p$1.x, p$1.y, width2, height2);
     return any(
       world2.enemies,
@@ -42845,7 +43019,7 @@ function fire_skills(world2, before, me3, dt2) {
           _block$22 = [p$1.dashed, w2];
         }
       } else if ($52 instanceof OnDashThrough) {
-        _block$22 = [through, w2];
+        _block$22 = [through2, w2];
       } else if ($52 instanceof OnHardLanding) {
         _block$22 = [hard_landing, w2];
       } else if ($52 instanceof Every) {
@@ -43181,7 +43355,7 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.scalded,
         p$1.hexed,
         rush,
-        p$1.through || through,
+        p$1.through || through2,
         (() => {
           if (lunged) {
             return lunge_time(
@@ -45373,15 +45547,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5338,
+        5389,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 172794,
-          end: 172845,
-          pattern_start: 172805,
-          pattern_end: 172813
+          start: 174865,
+          end: 174916,
+          pattern_start: 174876,
+          pattern_end: 174884
         }
       );
     }
@@ -45393,15 +45567,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5340,
+        5391,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 172910,
-          end: 172971,
-          pattern_start: 172921,
-          pattern_end: 172938
+          start: 174981,
+          end: 175042,
+          pattern_start: 174992,
+          pattern_end: 175009
         }
       );
     } else {
@@ -45411,15 +45585,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          5340,
+          5391,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 172910,
-            end: 172971,
-            pattern_start: 172921,
-            pattern_end: 172938
+            start: 174981,
+            end: 175042,
+            pattern_start: 174992,
+            pattern_end: 175009
           }
         );
       } else {
@@ -49260,7 +49434,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "37a52a38625f" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "50e890282530" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -49743,7 +49917,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "37a52a38625f" : "dev";
+var BUILD = true ? "50e890282530" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -50190,7 +50364,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "37a52a38625f" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "50e890282530" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
