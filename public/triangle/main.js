@@ -13701,7 +13701,7 @@ var rally_off = 1;
 var back_gap = 1.5;
 var side_margin = 2;
 var pack_span = 6;
-var mend_pct = 4;
+var mend_pct = 32;
 var mend_tick = 0.5;
 var link_reach = 9;
 var link_break = 2;
@@ -31885,7 +31885,9 @@ var zone_names = /* @__PURE__ */ prepend(
     prepend("Spire", prepend("Summit", List$Empty$const))
   )
 );
+var xp_steep = 10;
 var xp_per_level = 15;
+var xp_steep_from = 5;
 var no_dash = -1;
 var elite_chance = /* @__PURE__ */ prepend(
   0,
@@ -32155,7 +32157,8 @@ function onward_label(world2) {
 }
 __name(onward_label, "onward_label");
 function xp_needed(lvl) {
-  return xp_per_level * lvl;
+  let past = max(0, lvl - xp_steep_from);
+  return xp_per_level * lvl + xp_steep * past * past;
 }
 __name(xp_needed, "xp_needed");
 function player(world2) {
@@ -32166,15 +32169,15 @@ function player(world2) {
       "let_assert",
       FILEPATH3,
       "game",
-      1015,
+      1026,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 31422,
-        end: 31456,
-        pattern_start: 31433,
-        pattern_end: 31440
+        start: 31983,
+        end: 32017,
+        pattern_start: 31994,
+        pattern_end: 32001
       }
     );
   } else {
@@ -36821,15 +36824,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6025,
+      6036,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 197059,
-        end: 197109,
-        pattern_start: 197070,
-        pattern_end: 197077
+        start: 197620,
+        end: 197670,
+        pattern_start: 197631,
+        pattern_end: 197638
       }
     );
   } else {
@@ -40468,15 +40471,15 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        1967,
+        1978,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 61728,
-          end: 61784,
-          pattern_start: 61739,
-          pattern_end: 61744
+          start: 62289,
+          end: 62345,
+          pattern_start: 62300,
+          pattern_end: 62305
         }
       );
     }
@@ -47528,15 +47531,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5840,
+        5851,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 191119,
-          end: 191170,
-          pattern_start: 191130,
-          pattern_end: 191138
+          start: 191680,
+          end: 191731,
+          pattern_start: 191691,
+          pattern_end: 191699
         }
       );
     }
@@ -47548,15 +47551,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        5842,
+        5853,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 191235,
-          end: 191296,
-          pattern_start: 191246,
-          pattern_end: 191263
+          start: 191796,
+          end: 191857,
+          pattern_start: 191807,
+          pattern_end: 191824
         }
       );
     } else {
@@ -47566,15 +47569,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          5842,
+          5853,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 191235,
-            end: 191296,
-            pattern_start: 191246,
-            pattern_end: 191263
+            start: 191796,
+            end: 191857,
+            pattern_start: 191807,
+            pattern_end: 191824
           }
         );
       } else {
@@ -51482,7 +51485,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "64dfc2da295a" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "deeb96951814" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -51978,7 +51981,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "64dfc2da295a" : "dev";
+var BUILD = true ? "deeb96951814" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -52427,7 +52430,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "64dfc2da295a" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "deeb96951814" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
