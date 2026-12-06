@@ -51998,7 +51998,6 @@ var doorGroup = new jl();
 var signGroup = new jl();
 var beaconGroup = new jl();
 scene.add(roomGroup, doorGroup, signGroup, beaconGroup);
-var farBack = null;
 var roomBox = { x0: -Infinity, x1: Infinity, y0: -Infinity, y1: Infinity };
 var CAMERA_LEAD = 2.5;
 var LEAD_TURN = 3;
@@ -52014,37 +52013,77 @@ var npcMeshes = [];
 var npcLabels = [];
 var HUB = { name: "Outpost", bg: 15984332, solid: 16777215, oneway: 15260879, edge: 3877669, art: "outpost", tiles: "hedgelands" };
 var ZONES = [
-  { name: "Forest", bg: 14075350, solid: 16051414, oneway: 13215098, edge: 3877669, art: "hedgelands", plates: ["hedgelands", "hedgelands-2", "hedgelands-3", "hedgelands-4"] },
-  { name: "Mine", bg: 6373959, solid: 14861468, oneway: 11108954, edge: 3877669, art: "warren", plates: ["warren-1", "warren", "warren-3", "warren-4"] },
-  { name: "Castle", bg: 15654866, solid: 16776695, oneway: 15260879, edge: 3877669, art: "spire", plates: ["spire-1", "spire", "spire-3", "spire-4"] }
+  { name: "Forest", bg: 14075350, solid: 16051414, oneway: 13215098, edge: 3877669, art: "hedgelands", far: "forest-far", near: "forest-near" },
+  { name: "Mine", bg: 6373959, solid: 14861468, oneway: 11108954, edge: 3877669, art: "warren", far: "mine-far", near: "mine-near" },
+  { name: "Castle", bg: 15654866, solid: 16776695, oneway: 15260879, edge: 3877669, art: "spire", far: "castle-far", near: "castle-near" },
+  { name: "Spire", bg: 15654866, solid: 16776695, oneway: 15260879, edge: 3877669, art: "spire", far: "spire-far", near: "spire-near" }
 ];
 var zoneAt = /* @__PURE__ */ __name((depth) => ZONES[Math.min(zone_at(depth), ZONES.length - 1)], "zoneAt");
-var plateAt = /* @__PURE__ */ __name((depth) => depth === 0 ? HUB.art : zoneAt(depth).plates[Math.min(3, Math.floor((place(depth) - 1) / 3))], "plateAt");
 var pal = HUB;
 var ZONE_W = 36;
 var ZONE_H = ZONE_W * 9 / 16;
+var FAR_W = 48;
+var FAR_H = FAR_W * 9 / 16;
+var NEAR_W = 18;
+var NEAR_H = NEAR_W * 9 / 16;
+var FAR_FOOT = 7;
+var FAR_DRIFT = 0.1;
+var NEAR_DRIFT = 0.4;
+var HUB_DRIFT = 0.25;
+var NEAR_ALPHA = 0.6;
+var FAR_WASH = 0.25;
+var backdrop = null;
 var zoneTextures = /* @__PURE__ */ new Map();
-function zoneTexture(art) {
+function zoneTexture(art, mirror2) {
   if (!zoneTextures.has(art)) {
     const t2 = loadTexture(`art/zones/${art}.webp`);
-    t2.wrapS = ft;
-    t2.repeat.set(4, 1);
+    t2.wrapS = mirror2 ? ft : pt;
     zoneTextures.set(art, t2);
   }
   return zoneTextures.get(art);
 }
 __name(zoneTexture, "zoneTexture");
-function zoneBackdrop(zone, art, top) {
-  const m = new Bs(new ha(ZONE_W * 4, ZONE_H), new es({ map: zoneTexture(art) }));
-  const s = Math.max(1, (top + 4) / ZONE_H);
-  m.scale.set(s, s, 1);
-  m.position.set(0, ZONE_H * s / 2 - 4, -6);
-  const wash = new Bs(new ha(ZONE_W * 4, ZONE_H), new es({ color: zone.bg, transparent: true, opacity: 0.3 }));
-  wash.position.z = 0.1;
-  m.add(wash);
+function backdropLayer(art, w2, h, copies, foot, drift2, { mirror: mirror2 = false, opacity = 1, scale = 1 } = {}) {
+  const geo = new ha(w2 * copies, h), uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * copies);
+  const m = new Bs(geo, new es({ map: zoneTexture(art, mirror2), transparent: !mirror2, opacity, depthWrite: false }));
+  m.userData.drift = drift2;
+  m.scale.set(scale, scale, 1);
+  m.position.y = h * scale / 2 - foot;
   return m;
 }
+__name(backdropLayer, "backdropLayer");
+function zoneBackdrop(zone, box3) {
+  const group2 = new jl(), wide = box3.x1 - box3.x0;
+  if (!zone.far) {
+    const s2 = Math.max(1, (box3.y1 + 4) / ZONE_H), plate = backdropLayer(zone.art, ZONE_W, ZONE_H, 4, 4, HUB_DRIFT, { mirror: true, scale: s2 });
+    plate.add(washOver(zone, ZONE_W * 4, ZONE_H, 0.3));
+    plate.position.z = -6;
+    group2.add(plate);
+    return { group: group2, mid: 0, layers: [plate] };
+  }
+  const s = Math.max(1, (box3.y1 + FAR_FOOT) / FAR_H);
+  const copies = /* @__PURE__ */ __name((w2, drift2) => 1 + 2 * Math.ceil((drift2 * wide + 2 * VIEW_H) / (2 * w2)), "copies");
+  const far3 = backdropLayer(zone.far, FAR_W, FAR_H, copies(FAR_W * s, FAR_DRIFT), FAR_FOOT, FAR_DRIFT, { scale: s });
+  far3.position.z = -6;
+  far3.add(washOver(zone, FAR_W * copies(FAR_W * s, FAR_DRIFT), FAR_H, FAR_WASH));
+  const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W, NEAR_DRIFT), 1, NEAR_DRIFT, { opacity: NEAR_ALPHA });
+  near.position.z = -5;
+  group2.add(far3, near);
+  return { group: group2, mid: (box3.x0 + box3.x1) / 2, layers: [far3, near] };
+}
 __name(zoneBackdrop, "zoneBackdrop");
+function washOver(zone, w2, h, opacity) {
+  const wash = new Bs(new ha(w2, h), new es({ color: zone.bg, transparent: true, opacity, depthWrite: false }));
+  wash.position.z = 0.1;
+  return wash;
+}
+__name(washOver, "washOver");
+function driftBackdrop() {
+  if (!backdrop) return;
+  for (const l of backdrop.layers) l.position.x = backdrop.mid + (camera.position.x - backdrop.mid) * (1 - l.userData.drift);
+}
+__name(driftBackdrop, "driftBackdrop");
 var TILES = {
   // fill, capSpan: tiles per texture repeat; cap: the cap's height; tint: multiplies the block
   // round: an open corner's radius; lip: how far the cap overhangs an end; end: the end piece, `drop`
@@ -52709,8 +52748,8 @@ var preloadTexture = /* @__PURE__ */ __name((key3, make2) => preload(key3, () =>
   return t2.userData.loaded.then(() => t2.image.decode?.().catch(() => {
   })).then(() => upload(t2));
 }), "preloadTexture");
-function preloadZone(zone, art) {
-  preloadTexture(`zone:${art}`, () => zoneTexture(art));
+function preloadZone(zone) {
+  for (const art of zone.far ? [zone.far, zone.near] : [zone.art]) preloadTexture(`zone:${art}`, () => zoneTexture(art, !zone.far));
   const set = zone.tiles ?? zone.art, t2 = TILES[set];
   if (!t2) return;
   for (const part of ["fill", "cap"]) preload(`tile:${set}-${part}`, () => tileImage(`${set}-${part}`));
@@ -52730,7 +52769,7 @@ function preloadHero(name3) {
 __name(preloadHero, "preloadHero");
 function preloadFor(w2) {
   const depth = w2.depth, kinds = Object.keys(ENEMY_ART);
-  for (const d2 of [depth + 1, depth + 2]) preloadZone(zoneAt(d2), plateAt(d2));
+  for (const d2 of [depth + 1, depth + 2]) preloadZone(zoneAt(d2));
   if (depth !== 0) return;
   for (const k2 of kinds) preloadTexture(enemyPath(k2, 1), () => stickerTexture(enemyPath(k2, 1)));
   preloadTexture("door", () => stickerTexture("door"));
@@ -53096,8 +53135,6 @@ function syncRoom() {
     scene.background.set(pal.bg);
     empty(roomGroup);
     const rs = world.level.toArray();
-    if (pal.art) roomGroup.add(farBack = zoneBackdrop(pal, plateAt(world.depth), Math.max(...rs.map((r) => r.y + r.h))));
-    else farBack = null;
     const floor2 = Math.min(...rs.map((r) => r.y)), DEEP = VIEW_H / 2;
     const drawn2 = rs.map((r) => r.y === floor2 && !r.one_way ? { ...r, y: r.y - DEEP, h: r.h + DEEP } : r);
     const doors = door_spots(world).toArray();
@@ -53105,6 +53142,8 @@ function syncRoom() {
     for (const r of drawn2) roomGroup.add(block2(r, drawn2, doors));
     cam.focus = null;
     roomBox = { x0: Math.min(...rs.map((r) => r.x)), x1: Math.max(...rs.map((r) => r.x + r.w)), y0: Math.min(...rs.map((r) => r.y)), y1: Math.max(...rs.map((r) => r.y + r.h)) };
+    backdrop = pal.art ? zoneBackdrop(pal, roomBox) : null;
+    if (backdrop) roomGroup.add(backdrop.group);
     enemyMood.clear();
     enemyMeshes = new Map(world.enemies.toArray().map((e) => [e.id, enemyMesh(e)]));
     const cells2 = world.tree.cells.toArray();
@@ -54354,7 +54393,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"a7859fc"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "ba8f83369346" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"910c06f"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "ba8f83369346" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 attack while pressed" : "Auto \xB7 attack enemies in reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -55693,7 +55732,7 @@ function frameBody(now) {
     camera.updateMatrixWorld();
     floatText(p2.x, p2.y + 2.5, "RUN OVER \xB7 BACK AT HUB", "hurt");
   }
-  if (farBack) farBack.position.x = camera.position.x * 0.75;
+  driftBackdrop();
   for (const { stack, top } of doorStacks) {
     const over = Math.max(0, top - (camera.position.y + halfH - 0.15));
     for (const it of stack) it.position.y = it.userData.y - over;
