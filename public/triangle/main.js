@@ -29335,7 +29335,7 @@ function spawn2(effect, px, py, base, b, aim, facing) {
   let grown = 1 + 0.3 * identity(b.level - 1);
   if (effect instanceof JumpSlash) {
     let k2 = b.reach * b.slash;
-    let w2 = 2 * k2;
+    let w2 = 2.6 * k2;
     let _block;
     let $ = facing > 0;
     if ($) {
@@ -29348,9 +29348,9 @@ function spawn2(effect, px, py, base, b, aim, facing) {
       new Strike(
         effect,
         x,
-        0.3,
+        -0.2,
         w2,
-        1.6 * k2,
+        1.2 * k2,
         0,
         0,
         0.15,
@@ -53952,7 +53952,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "bbe6d63f2302" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "06d329716571" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -53989,7 +53989,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"a03b90c"} \xB7 built ${true ? "2026-12-05" : "?"} \xB7 sim ${true ? "bbe6d63f2302" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"705da5b"} \xB7 built ${true ? "2026-12-05" : "?"} \xB7 sim ${true ? "06d329716571" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 attack while pressed" : "Auto \xB7 attack enemies in reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -54461,7 +54461,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "bbe6d63f2302" : "dev";
+var BUILD = true ? "06d329716571" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -54910,7 +54910,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "bbe6d63f2302" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "06d329716571" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
