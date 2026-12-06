@@ -29128,6 +29128,12 @@ var Heal = class extends CustomType {
   }
 };
 var Effect$Heal$const = new Heal();
+var Hammer = class extends CustomType {
+  static {
+    __name(this, "Hammer");
+  }
+};
+var Effect$Hammer$const = new Hammer();
 var Firebolt = class extends CustomType {
   static {
     __name(this, "Firebolt");
@@ -29227,6 +29233,7 @@ var acid_toss = [5.1, 10];
 var acid_toss_down = [2, -4];
 var acid_toss_up = [1.5, 16];
 var caltrops_toss = [4, -10];
+var hammer_hit = 1.5;
 var caltrops_ttl = 3;
 var acid_splash = 6;
 var bounce_keep = 0.55;
@@ -29571,6 +29578,28 @@ function spawn2(effect, px, py, base, b, aim, facing) {
     );
   } else if (effect instanceof Heal) {
     return List$Empty$const;
+  } else if (effect instanceof Hammer) {
+    let w2 = 4.2 * b.reach * b.shockwave;
+    return prepend(
+      new Strike(
+        effect,
+        px - w2 / 2,
+        py,
+        w2,
+        1,
+        0,
+        0,
+        0.15,
+        false,
+        true,
+        dmg(hammer_hit * grown),
+        List$Empty$const,
+        0,
+        0,
+        0
+      ),
+      List$Empty$const
+    );
   } else {
     let d2 = 0.18 * (1 + (b.reach - 1) / 4);
     let _block;
@@ -29850,6 +29879,8 @@ __name(wall_puddle, "wall_puddle");
 function leaves(effect) {
   if (effect instanceof Orb) {
     return " (chills enemies until room clear)";
+  } else if (effect instanceof Hammer) {
+    return " (a shockwave that stuns, and heals you)";
   } else {
     return "";
   }
@@ -29888,6 +29919,8 @@ function name(effect) {
     return "orb";
   } else if (effect instanceof Heal) {
     return "heal";
+  } else if (effect instanceof Hammer) {
+    return "hammer of light";
   } else {
     return "fire bolt";
   }
@@ -29982,6 +30015,8 @@ function level_note(effect) {
     return "+1 orb";
   } else if (effect instanceof Heal) {
     return "+1% health per heal";
+  } else if (effect instanceof Hammer) {
+    return "+30% damage and +1% health";
   } else {
     return "Lv 2: +1 bolt \xB7 3: wider blast \xB7 4: +1 bolt \xB7 5: shorter wait";
   }
@@ -31325,7 +31360,7 @@ function spec(name3) {
     );
   } else if (name3 === "Paladin") {
     return new Spec(
-      new Skill(new OnSwings(10), Effect$Heal$const, 0),
+      new Skill(new OnSwings(10), Effect$Hammer$const, 0),
       new GrantRule(Rule$Phoenix$const)
     );
   } else if (name3 === "Alchemist") {
@@ -31393,15 +31428,15 @@ function signature_node(t2, keystone) {
         "let_assert",
         FILEPATH2,
         "tree",
-        395,
+        397,
         "signature_node",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $,
-          start: 14558,
-          end: 14614,
-          pattern_start: 14569,
-          pattern_end: 14584
+          start: 14708,
+          end: 14764,
+          pattern_start: 14719,
+          pattern_end: 14734
         }
       );
     } else {
@@ -31412,15 +31447,15 @@ function signature_node(t2, keystone) {
       "let_assert",
       FILEPATH2,
       "tree",
-      395,
+      397,
       "signature_node",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 14558,
-        end: 14614,
-        pattern_start: 14569,
-        pattern_end: 14584
+        start: 14708,
+        end: 14764,
+        pattern_start: 14719,
+        pattern_end: 14734
       }
     );
   }
@@ -31650,6 +31685,8 @@ function lesser(s) {
     return [new DamagePct(5), new ReachPct(6)];
   } else if ($ instanceof Heal) {
     return [new MaxHp(5), new CooldownPct(5)];
+  } else if ($ instanceof Hammer) {
+    return [new ShockwavePct(10), new CooldownPct(5)];
   } else {
     return [new DamagePct(5), new CooldownPct(5)];
   }
@@ -31690,6 +31727,8 @@ function upgrades(s) {
     return [new DamagePct(10), new ReachPct(8)];
   } else if ($ instanceof Heal) {
     return [new CooldownPct(15), new MaxHp(10)];
+  } else if ($ instanceof Hammer) {
+    return [new ShockwavePct(30), new CooldownPct(15)];
   } else {
     return [Bonus$ExtraKnife$const, new ReachPct(8)];
   }
@@ -31763,15 +31802,15 @@ function nth2(items, i) {
       "let_assert",
       FILEPATH2,
       "tree",
-      514,
+      519,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 18024,
-        end: 18076,
-        pattern_start: 18035,
-        pattern_end: 18040
+        start: 18317,
+        end: 18369,
+        pattern_start: 18328,
+        pattern_end: 18333
       }
     );
   }
@@ -32125,15 +32164,15 @@ function find2(acc2, id2) {
       "let_assert",
       FILEPATH2,
       "tree",
-      818,
+      823,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 26573,
-        end: 26634,
-        pattern_start: 26584,
-        pattern_end: 26589
+        start: 26866,
+        end: 26927,
+        pattern_start: 26877,
+        pattern_end: 26882
       }
     );
   }
@@ -32330,15 +32369,15 @@ function build() {
         "let_assert",
         FILEPATH2,
         "tree",
-        907,
+        912,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 30029,
-          end: 30075,
-          pattern_start: 30040,
-          pattern_end: 30048
+          start: 30322,
+          end: 30368,
+          pattern_start: 30333,
+          pattern_end: 30341
         }
       );
     }
@@ -32363,15 +32402,15 @@ function build() {
         "let_assert",
         FILEPATH2,
         "tree",
-        908,
+        913,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 30080,
-          end: 30254,
-          pattern_start: 30091,
-          pattern_end: 30098
+          start: 30373,
+          end: 30547,
+          pattern_start: 30384,
+          pattern_end: 30391
         }
       );
     } else {
@@ -32440,15 +32479,15 @@ function build() {
               "let_assert",
               FILEPATH2,
               "tree",
-              952,
+              957,
               "build",
               "Pattern match failed, no pattern matched the value.",
               {
                 value: chain2,
-                start: 31869,
-                end: 31898,
-                pattern_start: 31880,
-                pattern_end: 31890
+                start: 32162,
+                end: 32191,
+                pattern_start: 32173,
+                pattern_end: 32183
               }
             );
           } else {
@@ -32465,15 +32504,15 @@ function build() {
           "let_assert",
           FILEPATH2,
           "tree",
-          955,
+          960,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: chain,
-            start: 31974,
-            end: 32003,
-            pattern_start: 31985,
-            pattern_end: 31995
+            start: 32267,
+            end: 32296,
+            pattern_start: 32278,
+            pattern_end: 32288
           }
         );
       } else {
@@ -32601,15 +32640,15 @@ function build() {
           "let_assert",
           FILEPATH2,
           "tree",
-          1013,
+          1018,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 34218,
-            end: 34438,
-            pattern_start: 34229,
-            pattern_end: 34249
+            start: 34511,
+            end: 34731,
+            pattern_start: 34522,
+            pattern_end: 34542
           }
         );
       }
@@ -38866,15 +38905,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6309,
+      6310,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 206485,
-        end: 206535,
-        pattern_start: 206496,
-        pattern_end: 206503
+        start: 206542,
+        end: 206592,
+        pattern_start: 206553,
+        pattern_end: 206560
       }
     );
   } else {
@@ -43209,15 +43248,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3390,
+            3391,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 110011,
-              end: 110035,
-              pattern_start: 110022,
-              pattern_end: 110027
+              start: 110068,
+              end: 110092,
+              pattern_start: 110079,
+              pattern_end: 110084
             }
           );
         }
@@ -43720,6 +43759,8 @@ function strike_status(p2, s) {
     return inflicts(p2.weapon);
   } else if ($ instanceof Orb) {
     return new Some([Status$Chill$const, whole_room]);
+  } else if ($ instanceof Hammer) {
+    return new Some([Status$Stun$const, shockwave_stun]);
   } else {
     return Option$None$const;
   }
@@ -44259,6 +44300,8 @@ function strikes_act(world2, me3, dt2) {
           let _block$42;
           let $82 = s.effect;
           if ($82 instanceof Shockwave) {
+            _block$42 = [7, 4];
+          } else if ($82 instanceof Hammer) {
             _block$42 = [7, 4];
           } else {
             _block$42 = [4, 3];
@@ -46920,6 +46963,8 @@ function fire_skills(world2, before, me3, dt2) {
         let _block$62;
         let $92 = w$1.effect;
         if ($92 instanceof Heal) {
+          _block$62 = 2 + skill_level(p$1, w$1.effect);
+        } else if ($92 instanceof Hammer) {
           _block$62 = 2 + skill_level(p$1, w$1.effect);
         } else {
           _block$62 = 0;
@@ -50071,15 +50116,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6124,
+        6125,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 200552,
-          end: 200603,
-          pattern_start: 200563,
-          pattern_end: 200571
+          start: 200609,
+          end: 200660,
+          pattern_start: 200620,
+          pattern_end: 200628
         }
       );
     }
@@ -50091,15 +50136,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6126,
+        6127,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 200668,
-          end: 200729,
-          pattern_start: 200679,
-          pattern_end: 200696
+          start: 200725,
+          end: 200786,
+          pattern_start: 200736,
+          pattern_end: 200753
         }
       );
     } else {
@@ -50109,15 +50154,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6126,
+          6127,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 200668,
-            end: 200729,
-            pattern_start: 200679,
-            pattern_end: 200696
+            start: 200725,
+            end: 200786,
+            pattern_start: 200736,
+            pattern_end: 200753
           }
         );
       } else {
@@ -54087,7 +54132,7 @@ function strikeArt(s) {
   if (name3 === "Acid") return s.pierce ? ["splash", 1, 1] : ["bottle", 2.6, 2.6];
   if (name3 === "Puddle") return ["puddle", 1.1, 1];
   if (name3 === "Arrow") return ["arrow", 1.5, 4];
-  return [name3 === "Shockwave" ? "wave" : "sweep", 1, 1];
+  return [name3 === "Shockwave" || name3 === "Hammer" ? "wave" : "sweep", 1, 1];
 }
 __name(strikeArt, "strikeArt");
 var smiting = /* @__PURE__ */ __name((p2) => p2.mods.rules.toArray().some((r) => r.constructor.name === "Smite") && !p2.loadout.toArray().some((s) => s.effect.constructor.name === "Shockwave"), "smiting");
@@ -54342,7 +54387,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "7af35ec2f4c2" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "817df076ba4b" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -54379,7 +54424,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"606c3bb"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "7af35ec2f4c2" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"f64f2b4"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "817df076ba4b" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -54564,7 +54609,7 @@ var SHAPE = {
   block: "M6 1 L11 3 V6.5 C11 9 8.5 10.8 6 11.5 C3.5 10.8 1 9 1 6.5 V3 Z"
 };
 var PIP_COLOR = { jump: "#1f9fb5", dash: "#3aa5ee", block: "#e0a21b" };
-var SKILL_COLOR = { Rush: "#4f9e3f", Firebolt: "#ff7a3d", Bolt: "#2aa9ee", Orb: "#8b8ff5", Knife: "#5fbf4a", Caltrops: "#9aa4ad", Acid: "#7ed957", Arrow: "#5fbf4a", Heal: "#ef6b9a", Shadowstep: "#6b5b95" };
+var SKILL_COLOR = { Rush: "#4f9e3f", Firebolt: "#ff7a3d", Bolt: "#2aa9ee", Orb: "#8b8ff5", Knife: "#5fbf4a", Caltrops: "#9aa4ad", Acid: "#7ed957", Arrow: "#5fbf4a", Heal: "#ef6b9a", Hammer: "#ffe27a", Shadowstep: "#6b5b95" };
 var MAX_PIPS = 3;
 var MAX_PIES = 4;
 var miniKey = "";
@@ -54851,7 +54896,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "7af35ec2f4c2" : "dev";
+var BUILD = true ? "817df076ba4b" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -54987,7 +55032,7 @@ function hear(a, b) {
   if ((is2.Orb || 0) < (was2.Orb || 0)) play("block");
   for (const kind2 of Object.keys(is2)) {
     if (is2[kind2] <= (was2[kind2] || 0) || kind2 === "Orb") continue;
-    play(kind2 === "Firebolt!" ? "boom" : kind2 === "Shockwave" ? "wave" : kind2 === "JumpSlash" || kind2 === "DashStrike" ? "swing" : kind2 === "Arrow" ? "shoot" : "cast");
+    play(kind2 === "Firebolt!" ? "boom" : kind2 === "Shockwave" || kind2 === "Hammer" ? "wave" : kind2 === "JumpSlash" || kind2 === "DashStrike" ? "swing" : kind2 === "Arrow" ? "shoot" : "cast");
   }
   if (b.enemies.toArray().some((e) => telegraphing(e)) && !a.enemies.toArray().some((e) => telegraphing(e))) play("warn");
   if (b.cleared && !a.cleared && b.depth > 0) play("clear");
@@ -55304,7 +55349,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "7af35ec2f4c2" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "817df076ba4b" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -55640,7 +55685,7 @@ function frameBody(now) {
       } else flying.puddle.push({ x, y: r.y + 0.12, w: long2, h: thick, z: 0.6 });
       continue;
     }
-    if (art === "wave" && smites) {
+    if (art === "wave" && (smites || s.effect.constructor.name === "Hammer")) {
       halos.set(`${s.x.toFixed(2)},${s.y.toFixed(2)}`, { x, ground: r.y, w: r.w, age: HALO_LIVE - s.ttl, seen: now });
       continue;
     }
