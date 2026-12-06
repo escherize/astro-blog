@@ -51235,7 +51235,7 @@ function reset() {
 }
 __name(reset, "reset");
 var padNow2 = null;
-function createOptionsScreen({ toggles, commands = [] }) {
+function createOptionsScreen({ toggles, commands = [], version = "" }) {
   const el2 = document.createElement("div");
   el2.id = "options";
   el2.setAttribute("role", "dialog");
@@ -51412,7 +51412,7 @@ function createOptionsScreen({ toggles, commands = [] }) {
     });
     html += "</div>";
     html += `<p class="note" aria-live="polite">${note || "&nbsp;"}</p>`;
-    html += `<p class="keys">${padNow2 ? `${cap(buttonName(0, padNow2), "face a")} change ${cap(buttonName(1, padNow2), "face b")} back \xB7 ` : ""}Arrows move \xB7 Enter changes \xB7 Backspace clears \xB7 Esc closes</p></div>`;
+    html += `<p class="keys">${padNow2 ? `${cap(buttonName(0, padNow2), "face a")} change ${cap(buttonName(1, padNow2), "face b")} back \xB7 ` : ""}Arrows move \xB7 Enter changes \xB7 Backspace clears \xB7 Esc closes</p>` + (version ? `<p class="version">${version}</p>` : "") + "</div>";
     el2.innerHTML = html;
   }
   __name(render, "render");
@@ -53769,7 +53769,8 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var options = createOptionsScreen({ toggles: [
+var VERSION = true ? `Version ${"51b3c4b"} \xB7 built ${true ? "2026-12-05" : "?"} \xB7 sim ${true ? "9076b1742018" : "dev"}` : "Version: local dev build";
+var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 attack while pressed" : "Auto \xB7 attack enemies in reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
   { name: "Run uploads", key: "O", value: /* @__PURE__ */ __name(() => canShare ? sharing ? "On" : "Off" : "Unavailable in this copy", "value"), flip: /* @__PURE__ */ __name(() => toggleSharing(), "flip") },
