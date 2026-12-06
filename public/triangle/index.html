@@ -221,8 +221,8 @@
       // If the game cannot start, or crashes, say why instead of leaving an empty page.
       function fatal(why) {
         const el = document.getElementById('fatal');
-        el.innerHTML = '<b></b><p></p><p>Send this message to the person who shared the game.</p>';
-        el.children[0].textContent = window.game ? 'The game crashed' : 'The game did not start';
+        el.innerHTML = '<b></b><p></p><p>Share this error with the person who sent you the game.</p>';
+        el.children[0].textContent = window.game ? 'The game crashed' : 'Could not start the game';
         el.children[1].textContent = why;
         el.style.display = 'block';
       }
@@ -235,7 +235,7 @@
         // "Script error." with no file, and its wallet setting window.ethereum, filed under the page's address)
         if (e.message && !/\/main\.js(\?|$)/.test(e.filename || '')) { console.warn('ignored an error from outside the game:', e.message); return; }
         const at = e.filename ? ` (${e.filename.split('/').pop()}:${e.lineno})` : '';
-        fatal(e.message ? e.message + at : 'A script failed to load. Check your ad blocker or privacy settings.');
+        fatal(e.message ? e.message + at : 'Game script did not load. Check ad blocker or privacy settings.');
       }, true);
       addEventListener('unhandledrejection', (e) => fatal(String((e.reason && e.reason.message) || e.reason)));
     </script>
