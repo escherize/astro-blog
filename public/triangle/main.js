@@ -31896,18 +31896,6 @@ function cell_of(t2, id2) {
   }
 }
 __name(cell_of, "cell_of");
-function region_of_cell(t2, id2) {
-  let $ = find(t2.cells, (c) => {
-    return c.id === id2;
-  });
-  if ($ instanceof Ok) {
-    let c = $[0];
-    return cell_region(c);
-  } else {
-    return Region$Centre$const;
-  }
-}
-__name(region_of_cell, "region_of_cell");
 function cell_neighbours(t2, id2) {
   let $ = find(t2.cells, (c) => {
     return c.id === id2;
@@ -35468,6 +35456,59 @@ function full_of_skills(world2, id2) {
   }
 }
 __name(full_of_skills, "full_of_skills");
+function spread_clear(loop$t, loop$built, loop$queue, loop$clear) {
+  while (true) {
+    let t2 = loop$t;
+    let built = loop$built;
+    let queue = loop$queue;
+    let clear2 = loop$clear;
+    if (queue instanceof Empty) {
+      return clear2;
+    } else {
+      let c = queue.head;
+      let rest = queue.tail;
+      let _block;
+      let $ = contains(built, c);
+      if ($) {
+        _block = filter(
+          cell_neighbours(t2, c),
+          (n) => {
+            return !contains(clear2, n);
+          }
+        );
+      } else {
+        _block = List$Empty$const;
+      }
+      let fresh = _block;
+      loop$t = t2;
+      loop$built = built;
+      loop$queue = append(rest, fresh);
+      loop$clear = append(clear2, fresh);
+    }
+  }
+}
+__name(spread_clear, "spread_clear");
+function clear_cells(world2) {
+  let p2 = player(world2);
+  let $ = p2.class;
+  if ($ instanceof Some) {
+    let home$1 = $[0];
+    let t2 = world2.tree;
+    let built = unique(
+      map3(
+        p2.allocated,
+        (_capture) => {
+          return cell_of(t2, _capture);
+        }
+      )
+    );
+    let start = prepend(home$1, cell_neighbours(t2, home$1));
+    return spread_clear(t2, built, start, start);
+  } else {
+    return List$Empty$const;
+  }
+}
+__name(clear_cells, "clear_cells");
 function home_region(world2) {
   let $ = find(
     world2.tree.cells,
@@ -35483,48 +35524,6 @@ function home_region(world2) {
   }
 }
 __name(home_region, "home_region");
-function clear_cells(world2) {
-  let p2 = player(world2);
-  let $ = p2.class;
-  if ($ instanceof Some) {
-    let home$1 = $[0];
-    let t2 = world2.tree;
-    let region2 = home_region(world2);
-    let _block;
-    let _pipe = map3(
-      p2.allocated,
-      (_capture) => {
-        return cell_of(t2, _capture);
-      }
-    );
-    _block = filter(
-      _pipe,
-      (c) => {
-        return isEqual(region_of_cell(t2, c), region2);
-      }
-    );
-    let built = _block;
-    let _pipe$1 = prepend(home$1, cell_neighbours(t2, home$1));
-    let _pipe$2 = append(
-      _pipe$1,
-      flat_map(
-        prepend(home$1, built),
-        (c) => {
-          return filter(
-            cell_neighbours(t2, c),
-            (n) => {
-              return isEqual(region_of_cell(t2, n), region2);
-            }
-          );
-        }
-      )
-    );
-    return unique(_pipe$2);
-  } else {
-    return List$Empty$const;
-  }
-}
-__name(clear_cells, "clear_cells");
 function is_open(world2, id2) {
   let r = region_of(world2.tree, id2);
   return contains(player(world2).opened, r) && !isEqual(
@@ -37518,20 +37517,10 @@ function can_level(world2, id2) {
 }
 __name(can_level, "can_level");
 function price(world2, id2) {
-  let p2 = player(world2);
-  let _block;
-  let _pipe = find(
-    world2.tree.cells,
-    (c) => {
-      return isEqual(new Some(c.id), p2.class);
-    }
-  );
-  _block = from_result(_pipe);
-  let home$1 = _block;
-  if (home$1 instanceof Some) {
-    let c = home$1[0];
-    let $ = isEqual(region_of(world2.tree, id2), cell_region(c));
-    if ($) {
+  let $ = player(world2).class;
+  if ($ instanceof Some) {
+    let $1 = contains(clear_cells(world2), cell_of(world2.tree, id2));
+    if ($1) {
       return 1;
     } else {
       return 2;
@@ -38880,15 +38869,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6292,
+      6309,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 206062,
-        end: 206112,
-        pattern_start: 206073,
-        pattern_end: 206080
+        start: 206568,
+        end: 206618,
+        pattern_start: 206579,
+        pattern_end: 206586
       }
     );
   } else {
@@ -50085,15 +50074,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6107,
+        6124,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 200128,
-          end: 200179,
-          pattern_start: 200139,
-          pattern_end: 200147
+          start: 200634,
+          end: 200685,
+          pattern_start: 200645,
+          pattern_end: 200653
         }
       );
     }
@@ -50105,15 +50094,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6109,
+        6126,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 200244,
-          end: 200305,
-          pattern_start: 200255,
-          pattern_end: 200272
+          start: 200750,
+          end: 200811,
+          pattern_start: 200761,
+          pattern_end: 200778
         }
       );
     } else {
@@ -50123,15 +50112,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6109,
+          6126,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 200244,
-            end: 200305,
-            pattern_start: 200255,
-            pattern_end: 200272
+            start: 200750,
+            end: 200811,
+            pattern_start: 200761,
+            pattern_end: 200778
           }
         );
       } else {
@@ -50638,12 +50627,11 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       if (!fogCache.has(n.id)) fogCache.set(n.id, !picking && !is_open(w2, n.id));
       return fogCache.get(n.id);
     }, "fogged");
-    const homeRegion = picking ? null : regionOf.get(p2.class[0]);
     const available = /* @__PURE__ */ __name((n) => picking ? n.kind instanceof Keystone && unlocked.has(n.id) && w2.depth === 0 : choosing ? offered(n) : p2.points >= cost(w2, n.id) && (can_take(w2, n.id) || can_level(w2, n.id)), "available");
     const route = p2.route.toArray(), target = route.length ? route.at(-1) : null;
     const mentor2 = !picking && !choosing && at_mentor(w2);
     const removable = /* @__PURE__ */ __name((n) => mentor2 && owned2.has(n.id) && mentorMemo(w2).removable(n.id), "removable");
-    return { w: w2, p: p2, picking, homeRegion, owned: owned2, unlocked, available, levelOf, canLevel, locked: locked2, offer, choosing, offered, fogged, route, target, mentor: mentor2, removable };
+    return { w: w2, p: p2, picking, owned: owned2, unlocked, available, levelOf, canLevel, locked: locked2, offer, choosing, offered, fogged, route, target, mentor: mentor2, removable };
   }
   __name(derive, "derive");
   function defaultFocus() {
@@ -51117,9 +51105,10 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     }
     const fog = d2.fogged(f) && !d2.offered(f);
     if (fog) {
-      const home3 = d2.homeRegion && regionOf.get(f.id).constructor === d2.homeRegion.constructor;
+      const clear2 = clear_cells(d2.w).toArray(), t2 = d2.w.tree;
+      const near = cell_neighbours(t2, cell_of(t2, f.id)).toArray().some((c) => clear2.includes(c));
       title = "In the fog";
-      body2 = [home3 ? "Take a node in a class next to it to clear it" : `Beat a zone boss to open ${region_name(regionOf.get(f.id))}`];
+      body2 = [near ? "Take a node in a class next to it to clear it" : `Beat a zone boss to open ${region_name(regionOf.get(f.id))}`];
       status = "Closed";
       go2 = false;
     } else if (d2.offered(f)) {
@@ -54356,7 +54345,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "ba8f83369346" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "bf0d5ad25b60" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -54393,7 +54382,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"910c06f"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "ba8f83369346" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"64aa68c"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "bf0d5ad25b60" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 attack while pressed" : "Auto \xB7 attack enemies in reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -54865,7 +54854,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "ba8f83369346" : "dev";
+var BUILD = true ? "bf0d5ad25b60" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -55318,7 +55307,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "ba8f83369346" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "bf0d5ad25b60" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
