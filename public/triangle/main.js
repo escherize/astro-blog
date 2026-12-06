@@ -13834,6 +13834,7 @@ var ward_reach = 6;
 var hex_turn = 1.4;
 var splinter_share = 30;
 var whole_room = 1e6;
+var top_tier_windup = 0.85;
 var litter = 2;
 function is_boss(kind2) {
   return kind2 instanceof Boss || kind2 instanceof Thornmother;
@@ -13970,7 +13971,7 @@ function hits(e, damage3) {
   if ($ === 2) {
     _block = 1.3;
   } else if ($ === 3) {
-    _block = 1.6;
+    _block = 2;
   } else {
     _block = 1;
   }
@@ -14325,7 +14326,7 @@ function promote(e, tier) {
     if (tier === 2) {
       return tier;
     } else if (tier === 3) {
-      return 4;
+      return 5;
     } else {
       return 1;
     }
@@ -33822,7 +33823,7 @@ var support_step = 0.8;
 var support_min_x = 12.5;
 var boss_hp = /* @__PURE__ */ prepend(
   1e3,
-  prepend(1400, prepend(1800, prepend(2200, List$Empty$const)))
+  prepend(2e3, prepend(6e3, prepend(13e3, List$Empty$const)))
 );
 var zone_health = /* @__PURE__ */ prepend(
   100,
@@ -33899,8 +33900,10 @@ var invuln_time = 1;
 var phoenix_grace = 2;
 var glass_pact_hurt = 150;
 var peak_hit = 115;
+var late_ramp = 40;
 var hard_ramp = 90;
 var normal_ramp = 70;
+var late_from = 24;
 var crash_recharge = 8;
 var block_kills = 3;
 var blitz_time = 15;
@@ -34350,7 +34353,12 @@ function tier_at(depth, i) {
           if (d$4 <= 12) {
             return pick2(rank === 0, 3, 2);
           } else {
-            return pick2(rank < 2, 3, 2);
+            let d$5 = depth$1;
+            if (d$5 <= 14) {
+              return pick2(rank < 2, 3, 2);
+            } else {
+              return pick2(rank < 3, 3, 2);
+            }
           }
         }
       }
@@ -38872,15 +38880,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6263,
+      6292,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 204789,
-        end: 204839,
-        pattern_start: 204800,
-        pattern_end: 204807
+        start: 206062,
+        end: 206112,
+        pattern_start: 206073,
+        pattern_end: 206080
       }
     );
   } else {
@@ -41545,12 +41553,17 @@ function run_peak(world2) {
 __name(run_peak, "run_peak");
 function hit_pct(difficulty, depth) {
   let rooms = max(0, run_room(depth) - 1);
+  let late = max(0, run_room(depth) - late_from);
   if (difficulty instanceof Easy) {
     return 50;
   } else if (difficulty instanceof Normal) {
-    return 100 + globalThis.Math.trunc(normal_ramp * rooms / 10);
+    return 100 + globalThis.Math.trunc(
+      (normal_ramp * rooms + late_ramp * late) / 10
+    );
   } else {
-    return 100 + globalThis.Math.trunc(hard_ramp * rooms / 10);
+    return 100 + globalThis.Math.trunc(
+      (hard_ramp * rooms + late_ramp * late) / 10
+    );
   }
 }
 __name(hit_pct, "hit_pct");
@@ -43210,15 +43223,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3389,
+            3390,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 109990,
-              end: 110014,
-              pattern_start: 110001,
-              pattern_end: 110006
+              start: 110011,
+              end: 110035,
+              pattern_start: 110022,
+              pattern_end: 110027
             }
           );
         }
@@ -45916,6 +45929,23 @@ function windup_scale(world2) {
   }
 }
 __name(windup_scale, "windup_scale");
+function windup_cut(world2, e) {
+  let _block;
+  let $ = world2.difficulty;
+  if ($ instanceof Hard) {
+    _block = windup_scale(world2);
+  } else {
+    _block = 1;
+  }
+  let hard = _block;
+  let $1 = e.tier >= 3;
+  if ($1) {
+    return hard * top_tier_windup;
+  } else {
+    return hard;
+  }
+}
+__name(windup_cut, "windup_cut");
 function enemies_act(world2, dt2) {
   let left_entry = any(
     world2.players,
@@ -46135,54 +46165,49 @@ function enemies_act(world2, dt2) {
       }
       let next$2 = _block$2;
       let _block$3;
-      let $5 = world2.difficulty;
-      let $6 = e$2.mode;
-      let $7 = next$2.mode;
-      if ($5 instanceof Hard) {
-        if ($6 instanceof Windup) {
-          _block$3 = next$2;
-        } else if ($7 instanceof Windup) {
-          let t2 = $7.t;
-          _block$3 = new Enemy(
-            next$2.id,
-            next$2.kind,
-            next$2.x,
-            next$2.y,
-            next$2.vx,
-            next$2.vy,
-            next$2.home_x,
-            next$2.home_y,
-            next$2.facing,
-            next$2.grounded,
-            next$2.wall,
-            next$2.hp,
-            next$2.max_hp,
-            next$2.respawn,
-            next$2.flash,
-            new Windup(t2 * windup_scale(world2)),
-            next$2.cooldown,
-            next$2.pattern,
-            next$2.awake,
-            next$2.tier,
-            next$2.ail,
-            next$2.robbed,
-            next$2.ward,
-            next$2.stroll,
-            next$2.seed,
-            next$2.tether,
-            next$2.mend,
-            next$2.mended,
-            next$2.dead,
-            next$2.grace,
-            next$2.linked,
-            next$2.guard,
-            next$2.risen,
-            next$2.halved,
-            next$2.elite
-          );
-        } else {
-          _block$3 = next$2;
-        }
+      let $5 = e$2.mode;
+      let $6 = next$2.mode;
+      if ($5 instanceof Windup) {
+        _block$3 = next$2;
+      } else if ($6 instanceof Windup) {
+        let t2 = $6.t;
+        _block$3 = new Enemy(
+          next$2.id,
+          next$2.kind,
+          next$2.x,
+          next$2.y,
+          next$2.vx,
+          next$2.vy,
+          next$2.home_x,
+          next$2.home_y,
+          next$2.facing,
+          next$2.grounded,
+          next$2.wall,
+          next$2.hp,
+          next$2.max_hp,
+          next$2.respawn,
+          next$2.flash,
+          new Windup(t2 * windup_cut(world2, e$2)),
+          next$2.cooldown,
+          next$2.pattern,
+          next$2.awake,
+          next$2.tier,
+          next$2.ail,
+          next$2.robbed,
+          next$2.ward,
+          next$2.stroll,
+          next$2.seed,
+          next$2.tether,
+          next$2.mend,
+          next$2.mended,
+          next$2.dead,
+          next$2.grace,
+          next$2.linked,
+          next$2.guard,
+          next$2.risen,
+          next$2.halved,
+          next$2.elite
+        );
       } else {
         _block$3 = next$2;
       }
@@ -50060,15 +50085,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6078,
+        6107,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 198855,
-          end: 198906,
-          pattern_start: 198866,
-          pattern_end: 198874
+          start: 200128,
+          end: 200179,
+          pattern_start: 200139,
+          pattern_end: 200147
         }
       );
     }
@@ -50080,15 +50105,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6080,
+        6109,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 198971,
-          end: 199032,
-          pattern_start: 198982,
-          pattern_end: 198999
+          start: 200244,
+          end: 200305,
+          pattern_start: 200255,
+          pattern_end: 200272
         }
       );
     } else {
@@ -50098,15 +50123,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6080,
+          6109,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 198971,
-            end: 199032,
-            pattern_start: 198982,
-            pattern_end: 198999
+            start: 200244,
+            end: 200305,
+            pattern_start: 200255,
+            pattern_end: 200272
           }
         );
       } else {
@@ -54292,7 +54317,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "3bf562dd8e02" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "ba8f83369346" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -54329,7 +54354,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"42ca179"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "3bf562dd8e02" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"a7859fc"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "ba8f83369346" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 attack while pressed" : "Auto \xB7 attack enemies in reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -54801,7 +54826,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "3bf562dd8e02" : "dev";
+var BUILD = true ? "ba8f83369346" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -55254,7 +55279,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "3bf562dd8e02" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "ba8f83369346" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
