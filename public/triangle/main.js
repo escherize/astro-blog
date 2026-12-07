@@ -54571,10 +54571,10 @@ function pump() {
 }
 __name(pump, "pump");
 async function fetchOne(path) {
-  const counted = tally.on, size3 = SIZE.get(path) ?? 0;
+  const counted2 = tally.on, size3 = SIZE.get(path) ?? 0;
   let got = 0;
   const add4 = /* @__PURE__ */ __name((n) => {
-    if (counted && tally.on) {
+    if (counted2 && tally.on) {
       tally.got += n - got;
       tally.listen(tally.got, tally.total);
     }
@@ -56719,10 +56719,40 @@ function tileImage(name3) {
   return tileImages.get(name3);
 }
 __name(tileImage, "tileImage");
-var picture = /* @__PURE__ */ __name((src) => new Promise((ok, fail) => Object.assign(new Image(), { onload() {
+var viaImg = /* @__PURE__ */ __name((src) => new Promise((ok, fail) => Object.assign(new Image(), { onload() {
   this.decode().catch(() => {
   }).then(() => ok(this));
-}, onerror: fail, src })), "picture");
+}, onerror: fail, src })), "viaImg");
+var bitmaps = (async () => {
+  try {
+    const c = Object.assign(document.createElement("canvas"), { width: 1, height: 2 }), g = c.getContext("2d", { willReadFrequently: true });
+    g.fillStyle = "#f00";
+    g.fillRect(0, 0, 1, 1);
+    g.fillStyle = "#00f";
+    g.fillRect(0, 1, 1, 1);
+    const b = await createImageBitmap(c, { imageOrientation: "flipY", premultiplyAlpha: "none" });
+    g.clearRect(0, 0, 1, 2);
+    g.drawImage(b, 0, 0);
+    return g.getImageData(0, 0, 1, 1).data[2] > 128;
+  } catch {
+    return false;
+  }
+})();
+async function picture(src, flip2 = false) {
+  if (!await bitmaps) return viaImg(src);
+  const r = await fetch(src);
+  if (!r.ok) throw new Error(`${r.status} ${src}`);
+  return createImageBitmap(await r.blob(), flip2 ? { imageOrientation: "flipY", premultiplyAlpha: "none" } : {});
+}
+__name(picture, "picture");
+var isBitmap = /* @__PURE__ */ __name((img) => typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap, "isBitmap");
+var picturesOut = 0;
+var counted = /* @__PURE__ */ __name((promise) => {
+  picturesOut++;
+  promise.catch(() => {
+  }).finally(() => picturesOut--);
+  return promise;
+}, "counted");
 function worldPattern(g, img, w2, h, px, mirror2) {
   const c = Object.assign(document.createElement("canvas"), { width: Math.round(w2 * px * (mirror2 ? 2 : 1)), height: Math.round(h * px) }), cg = c.getContext("2d");
   cg.drawImage(img, 0, 0, w2 * px, h * px);
@@ -56833,7 +56863,7 @@ function block2(r, rs, doors = []) {
   const fill = tilesIn.get(`${set}-fill`), cap = tilesIn.get(`${set}-cap`);
   if (fill && cap) paint([fill, cap]);
   else {
-    map5.userData.loaded = Promise.all([tileImage(`${set}-fill`), tileImage(`${set}-cap`)]).then(paint);
+    map5.userData.loaded = counted(Promise.all([tileImage(`${set}-fill`), tileImage(`${set}-cap`)]).then(paint));
     map5.userData.loaded.catch(() => {
     }).finally(() => map5.userData.ready = true);
   }
@@ -57133,10 +57163,11 @@ function loadTexture(url) {
   const t2 = new yi();
   t2.colorSpace = Je;
   t2.userData.path = url;
-  t2.userData.loaded = want(url).then(picture).then((img) => {
+  t2.userData.loaded = counted(want(url).then((u2) => picture(u2, true)).then((img) => {
     t2.image = img;
+    t2.flipY = !isBitmap(img);
     t2.needsUpdate = true;
-  });
+  }));
   t2.userData.loaded.catch(() => {
   }).finally(() => t2.userData.ready = true);
   return t2;
@@ -57212,39 +57243,35 @@ var RECOLOUR = {
   }], "totem")
 };
 function recoloured(src, pixel) {
-  const t2 = new yi(), img = new Image();
+  const t2 = new yi();
   t2.colorSpace = Je;
-  t2.userData.loaded = new Promise((ok, fail) => {
-    img.onload = async () => {
-      const c = document.createElement("canvas");
-      [c.width, c.height] = [img.width, img.height];
-      const g = c.getContext("2d");
-      g.drawImage(img, 0, 0);
-      const px = g.getImageData(0, 0, c.width, c.height), d2 = px.data;
-      const seen2 = /* @__PURE__ */ new Map(), clear2 = 16777216;
-      let until = performance.now() + 4;
-      for (let i = 0; i < d2.length; i += 4) {
-        if ((i & 65532) === 0 && performance.now() > until) until = performance.now() + await slice();
-        const key3 = d2[i] << 16 | d2[i + 1] << 8 | d2[i + 2];
-        let to2 = seen2.get(key3);
-        if (to2 === void 0) {
-          const out = pixel(d2[i], d2[i + 1], d2[i + 2]);
-          to2 = out ? Uint8ClampedArray.from(out, (v2) => Math.min(255, v2)).reduce((n, v2) => n << 8 | v2, 0) : clear2;
-          seen2.set(key3, to2);
-        }
-        if (to2 !== clear2) [d2[i], d2[i + 1], d2[i + 2]] = [to2 >> 16, to2 >> 8 & 255, to2 & 255];
-      }
-      g.putImageData(px, 0, 0);
-      t2.image = c;
-      t2.needsUpdate = true;
-      ok();
-    };
-    img.onerror = fail;
-  });
   t2.userData.path = `art/${src}.webp`;
+  t2.userData.loaded = counted(want(t2.userData.path).then((u2) => picture(u2)).then(async (img) => {
+    const c = document.createElement("canvas");
+    [c.width, c.height] = [img.width, img.height];
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    img.close?.();
+    const px = g.getImageData(0, 0, c.width, c.height), d2 = px.data;
+    const seen2 = /* @__PURE__ */ new Map(), clear2 = 16777216;
+    let until = performance.now() + 4;
+    for (let i = 0; i < d2.length; i += 4) {
+      if ((i & 65532) === 0 && performance.now() > until) until = performance.now() + await slice();
+      const key3 = d2[i] << 16 | d2[i + 1] << 8 | d2[i + 2];
+      let to2 = seen2.get(key3);
+      if (to2 === void 0) {
+        const out = pixel(d2[i], d2[i + 1], d2[i + 2]);
+        to2 = out ? Uint8ClampedArray.from(out, (v2) => Math.min(255, v2)).reduce((n, v2) => n << 8 | v2, 0) : clear2;
+        seen2.set(key3, to2);
+      }
+      if (to2 !== clear2) [d2[i], d2[i + 1], d2[i + 2]] = [to2 >> 16, to2 >> 8 & 255, to2 & 255];
+    }
+    g.putImageData(px, 0, 0);
+    t2.image = c;
+    t2.needsUpdate = true;
+  }));
   t2.userData.loaded.catch(() => {
   }).finally(() => t2.userData.ready = true);
-  want(t2.userData.path).then((u2) => img.src = u2);
   return t2;
 }
 __name(recoloured, "recoloured");
@@ -58016,7 +58043,14 @@ function toScreen(x, y2) {
 __name(toScreen, "toScreen");
 function dropEnemyMesh(id2) {
   const m = enemyMeshes.get(id2);
-  if (m) roomGroup.remove(m.body, m.bar, m.alert);
+  if (m) {
+    roomGroup.remove(m.body, m.bar, m.alert);
+    for (const o of [m.body, m.bar, m.alert]) {
+      o.geometry.dispose();
+      o.material.dispose();
+    }
+    m.alert.material.map?.dispose();
+  }
   enemyMeshes.delete(id2);
 }
 __name(dropEnemyMesh, "dropEnemyMesh");
@@ -58149,17 +58183,25 @@ function enemyFrame(e, s, now) {
   return moving ? loop(s.move, s.fps.move, own2) : loop(s.idle, s.fps.idle, own2);
 }
 __name(enemyFrame, "enemyFrame");
-function enemyAtlas(mesh, art) {
-  const path = `sprites/${art}`;
-  if (mesh.atlas?.userData.path === path) return mesh.atlas;
-  const t2 = stickerTexture(path);
-  if (!t2.image?.width) return null;
-  mesh.atlas = t2.clone();
-  mesh.atlas.userData.path = path;
-  mesh.atlas.needsUpdate = true;
-  return mesh.atlas;
+function enemyAtlas(art) {
+  const t2 = stickerTexture(`sprites/${art}`);
+  return t2.image?.width ? t2 : null;
 }
 __name(enemyAtlas, "enemyAtlas");
+function showCell(body2, f, cols, rows2) {
+  const key3 = f === null ? null : `${f}/${cols}/${rows2}`;
+  if (body2.userData.cell === key3) return;
+  body2.userData.cell = key3;
+  const u0 = f === null ? 0 : f % cols / cols, u1 = f === null ? 1 : u0 + 1 / cols;
+  const v1 = f === null ? 1 : 1 - Math.floor(f / cols) / rows2, v0 = f === null ? 0 : v1 - 1 / rows2;
+  const uv = body2.geometry.attributes.uv;
+  uv.setXY(0, u0, v1);
+  uv.setXY(1, u1, v1);
+  uv.setXY(2, u0, v0);
+  uv.setXY(3, u1, v0);
+  uv.needsUpdate = true;
+}
+__name(showCell, "showCell");
 var SQUASH = 0.35;
 function deathPose(e) {
   const u2 = Math.min(1, e.dead / dying_time);
@@ -59285,7 +59327,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"e970c2d"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "f7787eab534e" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"76657c1"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "f7787eab534e" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -60469,7 +60511,7 @@ function frameBody(now) {
     const ex = old ? between2(old.x, e.x, part) : e.x, ey = old ? between2(old.y, e.y, part) : e.y;
     const pose = enemyPose(e, now, frameDt);
     const small2 = e.elite.constructor.name === "Splinter" ? 0.7 : 1;
-    const mesh = enemyMeshes.get(e.id), sheet = lying ? null : enemySheet(mesh.art), atlas = sheet && enemyAtlas(mesh, mesh.art);
+    const mesh = enemyMeshes.get(e.id), sheet = lying ? null : enemySheet(mesh.art), atlas = sheet && enemyAtlas(mesh.art);
     const still = stickerTexture(mesh.art), map5 = atlas ?? still;
     if (body2.material.map !== map5) {
       body2.material.map = map5;
@@ -60479,13 +60521,15 @@ function frameBody(now) {
     let tall = (img ? wide * img.height / img.width : wide) * pose.sy, lift = tall / 2;
     if (atlas) {
       const f = enemyFrame(e, sheet, now), k2 = wide / sheet.unit;
-      atlas.repeat.set(1 / sheet.cols, 1 / sheet.rows);
-      atlas.offset.set(f % sheet.cols / sheet.cols, 1 - (Math.floor(f / sheet.cols) + 1) / sheet.rows);
+      showCell(body2, f, sheet.cols, sheet.rows);
       body2.userData.frame = f;
       tall = sheet.fig * k2 * pose.sy;
       lift = sheet.below * k2 * pose.sy;
       body2.scale.set(sheet.cell[0] * k2 * pose.sx * (e.facing > 0 ? -1 : 1), sheet.cell[1] * k2 * pose.sy, 1);
-    } else body2.userData.frame = null;
+    } else {
+      body2.userData.frame = null;
+      showCell(body2, null);
+    }
     const thick = lying ? lying_length(e) * pose.sx * (img ? img.width / img.height : 1) / pose.sy : wide * pose.sx;
     if (!atlas) body2.scale.set(thick * (e.facing > 0 ? -1 : 1), lying ? lying_length(e) : tall, 1);
     body2.rotation.z = pose.tilt;
@@ -60745,7 +60789,7 @@ function showLoad(share, text) {
 __name(showLoad, "showLoad");
 function unready() {
   const out = [];
-  scene.traverse((o) => {
+  if (picturesOut) scene.traverse((o) => {
     const t2 = o.material?.map;
     if (t2?.userData.loaded && !t2.userData.ready) out.push(t2.userData.path);
   });
