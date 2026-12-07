@@ -32565,12 +32565,12 @@ var WallJump2 = class extends CustomType {
   }
 };
 var Move$WallJump$const2 = new WallJump2();
-var PogoRefreshesAir = class extends CustomType {
+var Encore = class extends CustomType {
   static {
-    __name(this, "PogoRefreshesAir");
+    __name(this, "Encore");
   }
 };
-var Rule$PogoRefreshesAir$const = new PogoRefreshesAir();
+var Rule$Encore$const = new Encore();
 var KillRefreshesDash = class extends CustomType {
   static {
     __name(this, "KillRefreshesDash");
@@ -33360,7 +33360,7 @@ function spec(name3) {
   } else {
     return new Spec(
       new Skill(new Every(3), Effect$Shockwave$const, 3),
-      new GrantRule(Rule$PogoRefreshesAir$const)
+      new GrantMove(Move$DoubleJump$const)
     );
   }
 }
@@ -33421,15 +33421,15 @@ function signature_node(t2, keystone) {
         "let_assert",
         FILEPATH2,
         "tree",
-        414,
+        415,
         "signature_node",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $,
-          start: 15818,
-          end: 15874,
-          pattern_start: 15829,
-          pattern_end: 15844
+          start: 15899,
+          end: 15955,
+          pattern_start: 15910,
+          pattern_end: 15925
         }
       );
     } else {
@@ -33440,15 +33440,15 @@ function signature_node(t2, keystone) {
       "let_assert",
       FILEPATH2,
       "tree",
-      414,
+      415,
       "signature_node",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 15818,
-        end: 15874,
-        pattern_start: 15829,
-        pattern_end: 15844
+        start: 15899,
+        end: 15955,
+        pattern_start: 15910,
+        pattern_end: 15925
       }
     );
   }
@@ -33470,8 +33470,8 @@ function grant_name(g) {
     }
   } else {
     let $ = g[0];
-    if ($ instanceof PogoRefreshesAir) {
-      return "Hit with a pogo to refill your air jump, or gain one if you have none";
+    if ($ instanceof Encore) {
+      return "Encore: A dive that hits readies another. 2nd dive before landing deals +25%. 3rd and on also stun for 0.75s.";
     } else if ($ instanceof KillRefreshesDash) {
       return "Kill an enemy to refill your dash";
     } else if ($ instanceof Whirl) {
@@ -33590,7 +33590,7 @@ function brief(g) {
 __name(brief, "brief");
 function ring_bend(name3) {
   if (name3 === "Thief") {
-    return new Some(Rule$PogoRefreshesAir$const);
+    return new Some(Rule$Encore$const);
   } else if (name3 === "Knight") {
     return new Some(Rule$Executioner$const);
   } else if (name3 === "Hunter") {
@@ -33795,15 +33795,15 @@ function nth2(items, i) {
       "let_assert",
       FILEPATH2,
       "tree",
-      551,
+      552,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 20392,
-        end: 20444,
-        pattern_start: 20403,
-        pattern_end: 20408
+        start: 20488,
+        end: 20540,
+        pattern_start: 20499,
+        pattern_end: 20504
       }
     );
   }
@@ -34189,15 +34189,15 @@ function find2(acc2, id2) {
       "let_assert",
       FILEPATH2,
       "tree",
-      882,
+      883,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 29969,
-        end: 30030,
-        pattern_start: 29980,
-        pattern_end: 29985
+        start: 30065,
+        end: 30126,
+        pattern_start: 30076,
+        pattern_end: 30081
       }
     );
   }
@@ -34394,15 +34394,15 @@ function build2() {
         "let_assert",
         FILEPATH2,
         "tree",
-        971,
+        972,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 33447,
-          end: 33493,
-          pattern_start: 33458,
-          pattern_end: 33466
+          start: 33543,
+          end: 33589,
+          pattern_start: 33554,
+          pattern_end: 33562
         }
       );
     }
@@ -34427,15 +34427,15 @@ function build2() {
         "let_assert",
         FILEPATH2,
         "tree",
-        972,
+        973,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 33498,
-          end: 33672,
-          pattern_start: 33509,
-          pattern_end: 33516
+          start: 33594,
+          end: 33768,
+          pattern_start: 33605,
+          pattern_end: 33612
         }
       );
     } else {
@@ -34504,15 +34504,15 @@ function build2() {
               "let_assert",
               FILEPATH2,
               "tree",
-              1016,
+              1017,
               "build",
               "Pattern match failed, no pattern matched the value.",
               {
                 value: chain2,
-                start: 35287,
-                end: 35316,
-                pattern_start: 35298,
-                pattern_end: 35308
+                start: 35383,
+                end: 35412,
+                pattern_start: 35394,
+                pattern_end: 35404
               }
             );
           } else {
@@ -34529,15 +34529,15 @@ function build2() {
           "let_assert",
           FILEPATH2,
           "tree",
-          1019,
+          1020,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: chain,
-            start: 35392,
-            end: 35421,
-            pattern_start: 35403,
-            pattern_end: 35413
+            start: 35488,
+            end: 35517,
+            pattern_start: 35499,
+            pattern_end: 35509
           }
         );
       } else {
@@ -34665,15 +34665,15 @@ function build2() {
           "let_assert",
           FILEPATH2,
           "tree",
-          1077,
+          1078,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 37636,
-            end: 37856,
-            pattern_start: 37647,
-            pattern_end: 37667
+            start: 37732,
+            end: 37952,
+            pattern_start: 37743,
+            pattern_end: 37763
           }
         );
       }
@@ -35602,7 +35602,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, can_cut, up_held, down_held, jumped, dashed, struck, landed2, plunged, slam, grudge, conduit, quick, rebound, air_hits, touchdown, poise, crescendo, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, through2, lunge, shadow, ambush, orbs_away, curses, opened, footholds, offer, route, banked) {
+  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, can_cut, up_held, down_held, jumped, dashed, struck, landed2, plunged, encore, slam, grudge, conduit, quick, rebound, air_hits, touchdown, poise, crescendo, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, through2, lunge, shadow, ambush, orbs_away, curses, opened, footholds, offer, route, banked) {
     super();
     this.x = x;
     this.y = y2;
@@ -35626,6 +35626,7 @@ var Player = class extends CustomType {
     this.struck = struck;
     this.landed = landed2;
     this.plunged = plunged;
+    this.encore = encore;
     this.slam = slam;
     this.grudge = grudge;
     this.conduit = conduit;
@@ -35998,8 +35999,10 @@ var splash_scald = 3;
 var burst_scald = 5;
 var splash_core = 0.35;
 var burst_reach = 1.6;
+var encore_stun = 0.75;
 var venom_keep = 0.85;
 var plunge_ground = 0.8;
+var encore_bonus = 1.25;
 var aegis_keep = 0.75;
 var crash_keep = 0.8;
 var tempo_ground = 0.85;
@@ -36189,15 +36192,15 @@ function player(world2) {
       "let_assert",
       FILEPATH3,
       "game",
-      1075,
+      1084,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 33726,
-        end: 33760,
-        pattern_start: 33737,
-        pattern_end: 33744
+        start: 34036,
+        end: 34070,
+        pattern_start: 34047,
+        pattern_end: 34054
       }
     );
   } else {
@@ -36984,6 +36987,7 @@ function load(world2, t2, depth) {
           p2.struck,
           p2.landed,
           p2.plunged,
+          p2.encore,
           p2.slam,
           p2.grudge,
           p2.conduit,
@@ -37162,6 +37166,7 @@ function new_world(seed) {
     false,
     false,
     false,
+    0,
     Slam$NoSlam$const,
     false,
     0,
@@ -37487,6 +37492,7 @@ function with_route(world2, route) {
           _record.struck,
           _record.landed,
           _record.plunged,
+          _record.encore,
           _record.slam,
           _record.grudge,
           _record.conduit,
@@ -37885,6 +37891,7 @@ function raise2(p2, axis, n) {
     p2.struck,
     p2.landed,
     p2.plunged,
+    p2.encore,
     p2.slam,
     p2.grudge,
     p2.conduit,
@@ -37954,6 +37961,7 @@ function raise2(p2, axis, n) {
     q2.struck,
     q2.landed,
     q2.plunged,
+    q2.encore,
     q2.slam,
     q2.grudge,
     q2.conduit,
@@ -38028,6 +38036,7 @@ function apply_node(p2, kind2) {
       p2.struck,
       p2.landed,
       p2.plunged,
+      p2.encore,
       p2.slam,
       p2.grudge,
       p2.conduit,
@@ -38109,6 +38118,7 @@ function apply_node(p2, kind2) {
         q2.struck,
         q2.landed,
         q2.plunged,
+        q2.encore,
         q2.slam,
         q2.grudge,
         q2.conduit,
@@ -38213,6 +38223,7 @@ function apply_node(p2, kind2) {
         q2.struck,
         q2.landed,
         q2.plunged,
+        q2.encore,
         q2.slam,
         q2.grudge,
         q2.conduit,
@@ -38506,6 +38517,7 @@ function apply_node(p2, kind2) {
         p$1.struck,
         p$1.landed,
         p$1.plunged,
+        p$1.encore,
         p$1.slam,
         p$1.grudge,
         p$1.conduit,
@@ -38726,6 +38738,7 @@ function apply_node(p2, kind2) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -38897,6 +38910,7 @@ function apply_node(p2, kind2) {
           p$1.struck,
           p$1.landed,
           p$1.plunged,
+          p$1.encore,
           p$1.slam,
           p$1.grudge,
           p$1.conduit,
@@ -38967,6 +38981,7 @@ function apply_node(p2, kind2) {
           p$1.struck,
           p$1.landed,
           p$1.plunged,
+          p$1.encore,
           p$1.slam,
           p$1.grudge,
           p$1.conduit,
@@ -39037,6 +39052,7 @@ function apply_node(p2, kind2) {
           p$1.struck,
           p$1.landed,
           p$1.plunged,
+          p$1.encore,
           p$1.slam,
           p$1.grudge,
           p$1.conduit,
@@ -39127,6 +39143,7 @@ function apply_node(p2, kind2) {
           p$1.struck,
           p$1.landed,
           p$1.plunged,
+          p$1.encore,
           p$1.slam,
           p$1.grudge,
           p$1.conduit,
@@ -39197,6 +39214,7 @@ function apply_node(p2, kind2) {
           p$1.struck,
           p$1.landed,
           p$1.plunged,
+          p$1.encore,
           p$1.slam,
           p$1.grudge,
           p$1.conduit,
@@ -39267,6 +39285,7 @@ function apply_node(p2, kind2) {
           p$1.struck,
           p$1.landed,
           p$1.plunged,
+          p$1.encore,
           p$1.slam,
           p$1.grudge,
           p$1.conduit,
@@ -39369,6 +39388,7 @@ function transmute(world2, id2, otherwise) {
             p2.struck,
             p2.landed,
             p2.plunged,
+            p2.encore,
             p2.slam,
             p2.grudge,
             p2.conduit,
@@ -39573,6 +39593,7 @@ function level_up(world2, id2, otherwise) {
               p2.struck,
               p2.landed,
               p2.plunged,
+              p2.encore,
               p2.slam,
               p2.grudge,
               p2.conduit,
@@ -39683,6 +39704,7 @@ function level_up(world2, id2, otherwise) {
               p2.struck,
               p2.landed,
               p2.plunged,
+              p2.encore,
               p2.slam,
               p2.grudge,
               p2.conduit,
@@ -39843,6 +39865,7 @@ function take_node(world2, id2) {
               p2.struck,
               p2.landed,
               p2.plunged,
+              p2.encore,
               p2.slam,
               p2.grudge,
               p2.conduit,
@@ -39994,6 +40017,7 @@ function spend_route(loop$world, loop$budget) {
               p2.struck,
               p2.landed,
               p2.plunged,
+              p2.encore,
               p2.slam,
               p2.grudge,
               p2.conduit,
@@ -40615,6 +40639,7 @@ function choose_class(world2, keystone) {
           p2.struck,
           p2.landed,
           p2.plunged,
+          p2.encore,
           p2.slam,
           p2.grudge,
           p2.conduit,
@@ -40910,6 +40935,7 @@ function apply_reward(p2, r) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -40980,6 +41006,7 @@ function apply_reward(p2, r) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -41052,15 +41079,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6418,
+      6445,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 210490,
-        end: 210540,
-        pattern_start: 210501,
-        pattern_end: 210508
+        start: 211252,
+        end: 211302,
+        pattern_start: 211263,
+        pattern_end: 211270
       }
     );
   } else {
@@ -41252,6 +41279,7 @@ function enter_room(p2, reward, depth) {
     p2.struck,
     p2.landed,
     p2.plunged,
+    p2.encore,
     p2.slam,
     p2.grudge,
     p2.conduit,
@@ -41321,6 +41349,7 @@ function enter_room(p2, reward, depth) {
     p$1.struck,
     p$1.landed,
     p$1.plunged,
+    p$1.encore,
     p$1.slam,
     p$1.grudge,
     p$1.conduit,
@@ -41565,6 +41594,7 @@ function enter_trail(world2, moves, d2) {
           p2.struck,
           p2.landed,
           p2.plunged,
+          p2.encore,
           p2.slam,
           p2.grudge,
           p2.conduit,
@@ -42297,6 +42327,7 @@ function use_door(world2, up_fresh) {
                   p$1.struck,
                   p$1.landed,
                   p$1.plunged,
+                  p$1.encore,
                   p$1.slam,
                   p$1.grudge,
                   p$1.conduit,
@@ -42796,6 +42827,7 @@ function check_clear(world2) {
               p2.struck,
               p2.landed,
               p2.plunged,
+              p2.encore,
               p2.slam,
               p2.grudge,
               p2.conduit,
@@ -42876,6 +42908,7 @@ function check_clear(world2) {
             p$1.struck,
             p$1.landed,
             p$1.plunged,
+            p$1.encore,
             p$1.slam,
             p$1.grudge,
             p$1.conduit,
@@ -42971,6 +43004,7 @@ function check_clear(world2) {
             p2.struck,
             p2.landed,
             p2.plunged,
+            p2.encore,
             p2.slam,
             p2.grudge,
             p2.conduit,
@@ -43141,15 +43175,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH3,
       "game",
-      6058,
+      6085,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 198934,
-        end: 198985,
-        pattern_start: 198945,
-        pattern_end: 198955
+        start: 199696,
+        end: 199747,
+        pattern_start: 199707,
+        pattern_end: 199717
       }
     );
   }
@@ -43198,15 +43232,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH3,
         "game",
-        6100,
+        6127,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 200163,
-          end: 200294,
-          pattern_start: 200174,
-          pattern_end: 200187
+          start: 200925,
+          end: 201056,
+          pattern_start: 200936,
+          pattern_end: 200949
         }
       );
     }
@@ -43238,6 +43272,7 @@ function climb(world2) {
         p3.struck,
         p3.landed,
         p3.plunged,
+        p3.encore,
         p3.slam,
         p3.grudge,
         p3.conduit,
@@ -43319,6 +43354,7 @@ function climb(world2) {
             p2.struck,
             p2.landed,
             p2.plunged,
+            p2.encore,
             p2.slam,
             p2.grudge,
             p2.conduit,
@@ -43411,6 +43447,7 @@ function climb(world2) {
             p2.struck,
             p2.landed,
             p2.plunged,
+            p2.encore,
             p2.slam,
             p2.grudge,
             p2.conduit,
@@ -43522,6 +43559,7 @@ function climb(world2) {
             p$1.struck,
             p$1.landed,
             p$1.plunged,
+            p$1.encore,
             p$1.slam,
             p$1.grudge,
             p$1.conduit,
@@ -43851,6 +43889,7 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -43948,6 +43987,7 @@ function gain_xp(loop$p, loop$xp, loop$events) {
           p2.struck,
           p2.landed,
           p2.plunged,
+          p2.encore,
           p2.slam,
           p2.grudge,
           p2.conduit,
@@ -44181,6 +44221,7 @@ function loot(world2, dt2) {
           p2.struck,
           p2.landed,
           p2.plunged,
+          p2.encore,
           p2.slam,
           p2.grudge,
           p2.conduit,
@@ -44488,6 +44529,7 @@ function sicken(world2, dt2) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -44658,6 +44700,7 @@ function blocked_by_shield(world2, k2) {
           p2.struck,
           p2.landed,
           p2.plunged,
+          p2.encore,
           p2.slam,
           p2.grudge,
           p2.conduit,
@@ -44813,6 +44856,7 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.struck,
                 p2.landed,
                 p2.plunged,
+                p2.encore,
                 p2.slam,
                 p2.grudge,
                 p2.conduit,
@@ -44934,6 +44978,7 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.struck,
                 p2.landed,
                 p2.plunged,
+                p2.encore,
                 p2.slam,
                 p2.grudge,
                 p2.conduit,
@@ -45090,6 +45135,7 @@ function hurt(world2, damage3, from_x, by, how) {
           p2.struck,
           p2.landed,
           p2.plunged,
+          p2.encore,
           p2.slam,
           p2.grudge,
           p2.conduit,
@@ -45163,6 +45209,7 @@ function hurt(world2, damage3, from_x, by, how) {
             p$1.struck,
             p$1.landed,
             p$1.plunged,
+            p$1.encore,
             p$1.slam,
             p$1.grudge,
             p$1.conduit,
@@ -45238,6 +45285,7 @@ function hurt(world2, damage3, from_x, by, how) {
               p$2.struck,
               p$2.landed,
               p$2.plunged,
+              p$2.encore,
               p$2.slam,
               true,
               p$2.conduit,
@@ -45734,15 +45782,15 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        2047,
+        2074,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 64817,
-          end: 64873,
-          pattern_start: 64828,
-          pattern_end: 64833
+          start: 65579,
+          end: 65635,
+          pattern_start: 65590,
+          pattern_end: 65595
         }
       );
     }
@@ -45806,6 +45854,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
       p2.struck,
       p2.landed,
       p2.plunged,
+      p2.encore,
       p2.slam,
       p2.grudge,
       p2.conduit,
@@ -45885,6 +45934,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
       p$1.struck,
       p$1.landed,
       p$1.plunged,
+      p$1.encore,
       p$1.slam,
       p$1.grudge,
       p$1.conduit,
@@ -45964,6 +46014,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
       p$2.struck,
       p$2.landed,
       p$2.plunged,
+      p$2.encore,
       p$2.slam,
       p$2.grudge,
       p$2.conduit,
@@ -46044,6 +46095,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
           p$3.struck,
           p$3.landed,
           p$3.plunged,
+          p$3.encore,
           p$3.slam,
           p$3.grudge,
           p$3.conduit,
@@ -46117,6 +46169,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
           p$3.struck,
           p$3.landed,
           p$3.plunged,
+          p$3.encore,
           p$3.slam,
           p$3.grudge,
           p$3.conduit,
@@ -46191,6 +46244,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
         p$3.struck,
         p$3.landed,
         p$3.plunged,
+        p$3.encore,
         p$3.slam,
         p$3.grudge,
         p$3.conduit,
@@ -46280,6 +46334,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
     p$4.struck,
     p$4.landed,
     p$4.plunged,
+    p$4.encore,
     p$4.slam,
     p$4.grudge,
     p$4.conduit,
@@ -46468,15 +46523,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3507,
+            3534,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 113908,
-              end: 113932,
-              pattern_start: 113919,
-              pattern_end: 113924
+              start: 114670,
+              end: 114694,
+              pattern_start: 114681,
+              pattern_end: 114686
             }
           );
         }
@@ -46562,6 +46617,7 @@ function take_damage(world2) {
                   _record.struck,
                   _record.landed,
                   _record.plunged,
+                  _record.encore,
                   _record.slam,
                   _record.grudge,
                   _record.conduit,
@@ -46679,6 +46735,7 @@ function take_damage(world2) {
                 p$1.struck,
                 p$1.landed,
                 p$1.plunged,
+                p$1.encore,
                 p$1.slam,
                 p$1.grudge,
                 p$1.conduit,
@@ -47196,6 +47253,7 @@ function scald(world2, s, box3, blasts) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -47647,6 +47705,7 @@ function strikes_act(world2, me3, dt2) {
               true,
               q2.landed,
               q2.plunged,
+              q2.encore,
               q2.slam,
               q2.grudge,
               q2.conduit + 1,
@@ -48139,8 +48198,16 @@ function strike(world2, a, box3) {
     });
     let dive$1 = plunging(p2);
     let _block$1;
+    let $ = dive$1 && has2(p2, Rule$Encore$const);
+    if ($) {
+      _block$1 = p2.encore + 1;
+    } else {
+      _block$1 = 0;
+    }
+    let encore = _block$1;
+    let _block$2;
     if (dive$1) {
-      _block$1 = new Player(
+      _block$2 = new Player(
         p2.x,
         p2.y,
         p2.vx,
@@ -48162,7 +48229,8 @@ function strike(world2, a, box3) {
         p2.dashed,
         p2.struck,
         p2.landed,
-        true,
+        !has2(p2, Rule$Encore$const),
+        max(encore, p2.encore),
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -48210,7 +48278,7 @@ function strike(world2, a, box3) {
         p2.banked
       );
     } else {
-      _block$1 = new Player(
+      _block$2 = new Player(
         p2.x,
         p2.y,
         p2.vx,
@@ -48233,6 +48301,7 @@ function strike(world2, a, box3) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -48289,86 +48358,11 @@ function strike(world2, a, box3) {
         p2.banked
       );
     }
-    let p$1 = _block$1;
-    let _block$2;
-    let $ = a.dir;
-    let $1 = has2(p$1, Rule$PogoRefreshesAir$const);
-    if ($1) {
-      if ($ instanceof Down) {
-        _block$2 = new Player(
-          p$1.x,
-          p$1.y,
-          p$1.vx,
-          pogo_speed,
-          p$1.grounded,
-          p$1.on_platform,
-          p$1.wall,
-          p$1.facing,
-          p$1.coyote,
-          p$1.jump_buffer,
-          max(p$1.mods.air_jumps, 1),
-          p$1.dash_time,
-          p$1.carry,
-          p$1.dashes,
-          false,
-          p$1.up_held,
-          p$1.down_held,
-          p$1.jumped,
-          p$1.dashed,
-          p$1.struck,
-          p$1.landed,
-          p$1.plunged,
-          p$1.slam,
-          p$1.grudge,
-          p$1.conduit,
-          p$1.quick,
-          p$1.rebound,
-          p$1.air_hits,
-          p$1.touchdown,
-          p$1.poise,
-          p$1.crescendo,
-          p$1.weapon,
-          p$1.loadout,
-          p$1.trained,
-          p$1.class,
-          p$1.allocated,
-          p$1.mods,
-          p$1.tree_stats,
-          p$1.shield,
-          p$1.block_charge,
-          p$1.crash_wait,
-          p$1.swings,
-          p$1.risen,
-          p$1.attack,
-          p$1.stats,
-          p$1.lvl,
-          p$1.xp,
-          p$1.points,
-          p$1.hp,
-          p$1.invuln,
-          p$1.hurt,
-          p$1.scalded,
-          p$1.hexed,
-          p$1.venom,
-          p$1.doses,
-          p$1.rush,
-          p$1.through,
-          p$1.lunge,
-          p$1.shadow,
-          p$1.ambush,
-          p$1.orbs_away,
-          p$1.curses,
-          p$1.opened,
-          p$1.footholds,
-          p$1.offer,
-          p$1.route,
-          p$1.banked
-        );
-      } else {
-        _block$2 = p$1;
-      }
-    } else if ($ instanceof Down) {
-      _block$2 = new Player(
+    let p$1 = _block$2;
+    let _block$3;
+    let $1 = a.dir;
+    if ($1 instanceof Down) {
+      _block$3 = new Player(
         p$1.x,
         p$1.y,
         p$1.vx,
@@ -48391,6 +48385,7 @@ function strike(world2, a, box3) {
         p$1.struck,
         p$1.landed,
         p$1.plunged,
+        p$1.encore,
         p$1.slam,
         p$1.grudge,
         p$1.conduit,
@@ -48438,61 +48433,69 @@ function strike(world2, a, box3) {
         p$1.banked
       );
     } else {
-      _block$2 = p$1;
+      _block$3 = p$1;
     }
-    let p$2 = _block$2;
-    let _block$3;
-    if (dive$1) {
-      _block$3 = swing_damage(p$2);
-    } else {
-      _block$3 = swing_damage(p$2) * p$2.weapon.power;
-    }
-    let hit = _block$3;
-    let hit$1 = hit * surge(p$2);
+    let p$2 = _block$3;
     let _block$4;
-    let $2 = has2(p$2, Rule$Plunge$const) && p$2.grounded && !dive$1;
-    if ($2) {
-      _block$4 = hit$1 * plunge_ground;
+    if (dive$1) {
+      _block$4 = swing_damage(p$2);
     } else {
-      _block$4 = hit$1;
+      _block$4 = swing_damage(p$2) * p$2.weapon.power;
     }
-    let hit$2 = _block$4;
+    let hit = _block$4;
+    let hit$1 = hit * surge(p$2);
     let _block$5;
-    let $3 = has2(p$2, Rule$Arcanist$const);
-    if ($3) {
-      _block$5 = hit$2 * 0.5;
+    let $2 = encore >= 2;
+    if ($2) {
+      _block$5 = hit$1 * encore_bonus;
     } else {
-      _block$5 = hit$2;
+      _block$5 = hit$1;
     }
-    let hit$3 = _block$5;
+    let hit$2 = _block$5;
     let _block$6;
-    let $4 = has2(p$2, Rule$Venom$const);
-    if ($4) {
-      _block$6 = hit$3 * venom_keep;
+    let $3 = has2(p$2, Rule$Plunge$const) && p$2.grounded && !dive$1;
+    if ($3) {
+      _block$6 = hit$2 * plunge_ground;
     } else {
-      _block$6 = hit$3;
+      _block$6 = hit$2;
     }
-    let hit$4 = _block$6;
-    let sure = dive$1 || quickdrawn(p$2) || ricocheting(p$2) || p$2.lunge > 0 || p$2.ambush;
+    let hit$3 = _block$6;
     let _block$7;
-    let $5 = sure || a.called;
-    let $6 = has2(p$2, Rule$CalledShot$const);
-    if ($5) {
-      _block$7 = Crits$SureCrit$const;
-    } else if ($6) {
-      _block$7 = Crits$NoCrit$const;
+    let $4 = has2(p$2, Rule$Arcanist$const);
+    if ($4) {
+      _block$7 = hit$3 * 0.5;
     } else {
-      _block$7 = Crits$RollCrit$const;
+      _block$7 = hit$3;
     }
-    let crits = _block$7;
+    let hit$4 = _block$7;
     let _block$8;
-    let $7 = p$2.grudge;
-    if ($7) {
-      _block$8 = 3 * hit$4;
+    let $5 = has2(p$2, Rule$Venom$const);
+    if ($5) {
+      _block$8 = hit$4 * venom_keep;
     } else {
       _block$8 = hit$4;
     }
-    let dmg = _block$8;
+    let hit$5 = _block$8;
+    let sure = dive$1 || quickdrawn(p$2) || ricocheting(p$2) || p$2.lunge > 0 || p$2.ambush;
+    let _block$9;
+    let $6 = sure || a.called;
+    let $7 = has2(p$2, Rule$CalledShot$const);
+    if ($6) {
+      _block$9 = Crits$SureCrit$const;
+    } else if ($7) {
+      _block$9 = Crits$NoCrit$const;
+    } else {
+      _block$9 = Crits$RollCrit$const;
+    }
+    let crits = _block$9;
+    let _block$10;
+    let $8 = p$2.grudge;
+    if ($8) {
+      _block$10 = 3 * hit$5;
+    } else {
+      _block$10 = hit$5;
+    }
+    let dmg = _block$10;
     let dmg$1 = rebounding(p$2, dmg);
     let p$3 = new Player(
       p$2.x,
@@ -48517,6 +48520,7 @@ function strike(world2, a, box3) {
       true,
       p$2.landed || a.hit instanceof Empty,
       p$2.plunged,
+      p$2.encore,
       p$2.slam,
       false,
       p$2.conduit + 1,
@@ -48564,16 +48568,16 @@ function strike(world2, a, box3) {
       p$2.banked
     );
     let k2 = p$3.weapon.push;
-    let _block$9;
-    let $8 = a.dir;
-    if ($8 instanceof Forward) {
-      _block$9 = [p$3.facing * 6 * k2, 3 * k2];
-    } else if ($8 instanceof Up2) {
-      _block$9 = [0, 10 * k2];
+    let _block$11;
+    let $9 = a.dir;
+    if ($9 instanceof Forward) {
+      _block$11 = [p$3.facing * 6 * k2, 3 * k2];
+    } else if ($9 instanceof Up2) {
+      _block$11 = [0, 10 * k2];
     } else {
-      _block$9 = [0, -5 * k2];
+      _block$11 = [0, -5 * k2];
     }
-    let push = _block$9;
+    let push = _block$11;
     let _pipe$3 = hit_enemies(
       new World(
         prepend(p$3, others(world2)),
@@ -48633,7 +48637,19 @@ function strike(world2, a, box3) {
         }
       })()
     );
-    return pricked(_pipe$6, targets);
+    let _pipe$7 = afflict2(
+      _pipe$6,
+      ids,
+      (() => {
+        let $10 = encore >= 3;
+        if ($10) {
+          return new Some([Status$Stun$const, encore_stun]);
+        } else {
+          return Option$None$const;
+        }
+      })()
+    );
+    return pricked(_pipe$7, targets);
   }
 }
 __name(strike, "strike");
@@ -49008,6 +49024,7 @@ function combat(world2, me3) {
             p2.struck,
             p2.landed,
             p2.plunged,
+            p2.encore,
             p2.slam,
             p2.grudge,
             p2.conduit,
@@ -49980,6 +49997,7 @@ function orbit(world2, me3) {
           p2.struck,
           p2.landed,
           p2.plunged,
+          p2.encore,
           p2.slam,
           p2.grudge,
           p2.conduit,
@@ -50298,6 +50316,7 @@ function fire_skills(world2, before, me3, dt2) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -50694,6 +50713,7 @@ function fire_skills(world2, before, me3, dt2) {
         false,
         false,
         p$1.plunged,
+        p$1.encore,
         p$1.slam,
         p$1.grudge,
         conduit_count,
@@ -50859,6 +50879,7 @@ function start_attack(p2, input) {
       p2.struck,
       p2.landed,
       p2.plunged,
+      p2.encore,
       p2.slam,
       p2.grudge,
       p2.conduit,
@@ -51031,6 +51052,7 @@ function move(p2, level, dt2) {
     p2.struck,
     p2.landed,
     p2.plunged,
+    p2.encore,
     p2.slam,
     p2.grudge,
     p2.conduit,
@@ -51145,6 +51167,7 @@ function dive(p2, input) {
     p2.struck,
     p2.landed,
     p2.plunged,
+    p2.encore,
     slam,
     p2.grudge,
     p2.conduit,
@@ -51243,6 +51266,7 @@ function dash(p2, input) {
           p2.struck,
           p2.landed,
           p2.plunged,
+          p2.encore,
           p2.slam,
           p2.grudge,
           p2.conduit,
@@ -51326,6 +51350,7 @@ function jump(p2, input) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -51396,6 +51421,7 @@ function jump(p2, input) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -51466,6 +51492,7 @@ function jump(p2, input) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -51538,6 +51565,7 @@ function jump(p2, input) {
           p2.struck,
           p2.landed,
           p2.plunged,
+          p2.encore,
           p2.slam,
           p2.grudge,
           p2.conduit,
@@ -51614,6 +51642,7 @@ function jump(p2, input) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -51727,6 +51756,7 @@ function vertical(p2, input, dt2) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -51839,6 +51869,7 @@ function horizontal(p2, input, dt2) {
         p2.struck,
         p2.landed,
         p2.plunged,
+        p2.encore,
         p2.slam,
         p2.grudge,
         p2.conduit,
@@ -51969,6 +52000,14 @@ function tick2(p2, input, dt2) {
     p2.struck,
     p2.landed,
     p2.plunged && !p2.grounded,
+    (() => {
+      let $ = p2.grounded;
+      if ($) {
+        return 0;
+      } else {
+        return p2.encore;
+      }
+    })(),
     p2.slam,
     p2.grudge,
     p2.conduit,
@@ -52100,6 +52139,7 @@ function move_player(p2, input, level, dt2) {
         p$1.struck,
         p$1.landed,
         p$1.plunged,
+        p$1.encore,
         p$1.slam,
         p$1.grudge,
         p$1.conduit,
@@ -52175,6 +52215,7 @@ function move_player(p2, input, level, dt2) {
     p$2.struck,
     p$2.landed,
     p$2.plunged,
+    p$2.encore,
     p$2.slam,
     p$2.grudge,
     p$2.conduit,
@@ -52598,6 +52639,7 @@ function take_foothold(world2, id2) {
       p2.struck,
       p2.landed,
       p2.plunged,
+      p2.encore,
       p2.slam,
       p2.grudge,
       p2.conduit,
@@ -53170,15 +53212,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6215,
+        6242,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 203896,
-          end: 203947,
-          pattern_start: 203907,
-          pattern_end: 203915
+          start: 204658,
+          end: 204709,
+          pattern_start: 204669,
+          pattern_end: 204677
         }
       );
     }
@@ -53190,15 +53232,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6217,
+        6244,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 204012,
-          end: 204073,
-          pattern_start: 204023,
-          pattern_end: 204040
+          start: 204774,
+          end: 204835,
+          pattern_start: 204785,
+          pattern_end: 204802
         }
       );
     } else {
@@ -53208,15 +53250,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6217,
+          6244,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 204012,
-            end: 204073,
-            pattern_start: 204023,
-            pattern_end: 204040
+            start: 204774,
+            end: 204835,
+            pattern_start: 204785,
+            pattern_end: 204802
           }
         );
       } else {
@@ -53405,6 +53447,7 @@ function camp_rest(world2) {
           p2.struck,
           p2.landed,
           p2.plunged,
+          p2.encore,
           p2.slam,
           p2.grudge,
           p2.conduit,
@@ -58069,7 +58112,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "d5aab6718fa6" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "3e80ef506f3a" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -58119,7 +58162,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"bc12d32"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "d5aab6718fa6" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"c08d734"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "3e80ef506f3a" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -58592,7 +58635,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "d5aab6718fa6" : "dev";
+var BUILD = true ? "3e80ef506f3a" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -59051,7 +59094,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "d5aab6718fa6" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "3e80ef506f3a" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
