@@ -56591,6 +56591,16 @@ function dig_hollow(world2, strong, seed) {
   }
 }
 __name(dig_hollow, "dig_hollow");
+function room_cleared(world2) {
+  let $ = world2.hideaway;
+  if ($ instanceof Some) {
+    let a = $[0];
+    return a.left.cleared;
+  } else {
+    return world2.cleared;
+  }
+}
+__name(room_cleared, "room_cleared");
 function hollow_face(h) {
   let $ = h.face;
   if ($ instanceof Ceiling) {
@@ -61651,7 +61661,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "3da83b0b03d5" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "4eaa9c86d939" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -61703,7 +61713,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"92c8985"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "3da83b0b03d5" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"94b70ac"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "4eaa9c86d939" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -62120,7 +62130,7 @@ function track(before, after) {
     if (ev instanceof Died) endRun("died", before);
     if (ev instanceof RunComplete) endRun("won", after);
   }
-  if (run && after.depth > 0 && after.cleared && !before.cleared) checkpoint(after);
+  if (run && after.depth > 0 && room_cleared(after) && !room_cleared(before)) checkpoint(after);
 }
 __name(track, "track");
 function runRecord(end, w2) {
@@ -62176,7 +62186,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "3da83b0b03d5" : "dev";
+var BUILD = true ? "4eaa9c86d939" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -62318,7 +62328,7 @@ function hear(a, b) {
     play(kind2 === "Firebolt!" ? "boom" : kind2 === "Shockwave" || kind2 === "Hammer" ? "wave" : kind2 === "JumpSlash" || kind2 === "DashStrike" ? "swing" : kind2 === "Arrow" ? "shoot" : "cast");
   }
   if (b.enemies.toArray().some((e) => telegraphing(e)) && !a.enemies.toArray().some((e) => telegraphing(e))) play("warn");
-  if (b.cleared && !a.cleared && b.depth > 0) play("clear");
+  if (room_cleared(b) && !room_cleared(a) && b.depth > 0) play("clear");
 }
 __name(hear, "hear");
 var was = { level: null, x: 0, y: 0, enemies: /* @__PURE__ */ new Map() };
@@ -62636,7 +62646,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "3da83b0b03d5" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "4eaa9c86d939" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -63135,7 +63145,7 @@ function frameBody(now) {
     if (watch) drawWatch();
     hud.innerText = [usingPad ? HINT.pad() : HINT.keys(), shareNote()].filter(Boolean).join("\n");
     whoEl.textContent = class_name(world) === "No class" ? "Choose a class" : class_name(world);
-    const boss2 = is_boss2(world.depth), cleared = world.cleared && world.depth > 0;
+    const boss2 = is_boss2(world.depth), cleared = room_cleared(world) && world.depth > 0;
     whereEl.textContent = room_label(world);
     if (difficulty_name(world) !== "normal" && world.depth > 0) whereEl.textContent += ` \xB7 ${difficulty_name(world)}`;
     if (world.peak && world.depth > 0) whereEl.textContent += ` \xB7 Peak ${world.peak}`;
