@@ -31433,10 +31433,10 @@ function signature_node(t2, keystone) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $,
-          start: 14708,
-          end: 14764,
-          pattern_start: 14719,
-          pattern_end: 14734
+          start: 14734,
+          end: 14790,
+          pattern_start: 14745,
+          pattern_end: 14760
         }
       );
     } else {
@@ -31452,10 +31452,10 @@ function signature_node(t2, keystone) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 14708,
-        end: 14764,
-        pattern_start: 14719,
-        pattern_end: 14734
+        start: 14734,
+        end: 14790,
+        pattern_start: 14745,
+        pattern_end: 14760
       }
     );
   }
@@ -31530,7 +31530,7 @@ function grant_name(g) {
     } else if ($ instanceof Juggernaut) {
       return "Juggernaut: Push enemies 3\xD7 farther; wall hits within 2.5 tiles hurt. Swings are 25% slower.";
     } else if ($ instanceof BloodPrice) {
-      return "Blood price: Skills deal +60% damage. Each cast costs 3 HP but cannot take your last HP.";
+      return "Blood price: Skills deal +60% damage. \u221230% max HP.";
     } else if ($ instanceof Retribution) {
       return "Retribution: Contact deals 3 swings of damage. You cannot block.";
     } else if ($ instanceof Momentum) {
@@ -31610,6 +31610,8 @@ function ring_bend(name3) {
     return new Some(Rule$Blitz$const);
   } else if (name3 === "Alchemist") {
     return new Some(Rule$AcidPools$const);
+  } else if (name3 === "Wizard") {
+    return new Some(Rule$BloodPrice$const);
   } else {
     return Option$None$const;
   }
@@ -31621,11 +31623,11 @@ function spur_grant(name3) {
       if (name3 === "Warrior") {
         return Rule$Heavy$const;
       } else if (name3 === "Cavalier") {
-        return Rule$Juggernaut$const;
+        return Rule$Momentum$const;
       } else if (name3 === "Berserker") {
         return Rule$LastStand$const;
       } else if (name3 === "Knight") {
-        return Rule$Retribution$const;
+        return Rule$Juggernaut$const;
       } else if (name3 === "Thief") {
         return Rule$Opener$const;
       } else if (name3 === "Bandit") {
@@ -31647,7 +31649,7 @@ function spur_grant(name3) {
       } else if (name3 === "Duelist") {
         return Rule$GlassCannon$const;
       } else if (name3 === "Paladin") {
-        return Rule$BloodPrice$const;
+        return Rule$Retribution$const;
       } else {
         return Rule$Conduit$const;
       }
@@ -31802,15 +31804,15 @@ function nth2(items, i) {
       "let_assert",
       FILEPATH2,
       "tree",
-      519,
+      526,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 18317,
-        end: 18369,
-        pattern_start: 18328,
-        pattern_end: 18333
+        start: 18789,
+        end: 18841,
+        pattern_start: 18800,
+        pattern_end: 18805
       }
     );
   }
@@ -32164,15 +32166,15 @@ function find2(acc2, id2) {
       "let_assert",
       FILEPATH2,
       "tree",
-      823,
+      830,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 26866,
-        end: 26927,
-        pattern_start: 26877,
-        pattern_end: 26882
+        start: 27338,
+        end: 27399,
+        pattern_start: 27349,
+        pattern_end: 27354
       }
     );
   }
@@ -32369,15 +32371,15 @@ function build() {
         "let_assert",
         FILEPATH2,
         "tree",
-        912,
+        919,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 30322,
-          end: 30368,
-          pattern_start: 30333,
-          pattern_end: 30341
+          start: 30794,
+          end: 30840,
+          pattern_start: 30805,
+          pattern_end: 30813
         }
       );
     }
@@ -32402,15 +32404,15 @@ function build() {
         "let_assert",
         FILEPATH2,
         "tree",
-        913,
+        920,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 30373,
-          end: 30547,
-          pattern_start: 30384,
-          pattern_end: 30391
+          start: 30845,
+          end: 31019,
+          pattern_start: 30856,
+          pattern_end: 30863
         }
       );
     } else {
@@ -32479,15 +32481,15 @@ function build() {
               "let_assert",
               FILEPATH2,
               "tree",
-              957,
+              964,
               "build",
               "Pattern match failed, no pattern matched the value.",
               {
                 value: chain2,
-                start: 32162,
-                end: 32191,
-                pattern_start: 32173,
-                pattern_end: 32183
+                start: 32634,
+                end: 32663,
+                pattern_start: 32645,
+                pattern_end: 32655
               }
             );
           } else {
@@ -32504,15 +32506,15 @@ function build() {
           "let_assert",
           FILEPATH2,
           "tree",
-          960,
+          967,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: chain,
-            start: 32267,
-            end: 32296,
-            pattern_start: 32278,
-            pattern_end: 32288
+            start: 32739,
+            end: 32768,
+            pattern_start: 32750,
+            pattern_end: 32760
           }
         );
       } else {
@@ -32640,15 +32642,15 @@ function build() {
           "let_assert",
           FILEPATH2,
           "tree",
-          1018,
+          1025,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 34511,
-            end: 34731,
-            pattern_start: 34522,
-            pattern_end: 34542
+            start: 34983,
+            end: 35203,
+            pattern_start: 34994,
+            pattern_end: 35014
           }
         );
       }
@@ -35714,18 +35716,26 @@ function max_hp3(p2) {
   }
   let full$1 = _block;
   let _block$1;
-  let $1 = has2(p2, Rule$GlassCannon$const);
+  let $1 = has2(p2, Rule$BloodPrice$const);
   if ($1) {
-    _block$1 = max(1, globalThis.Math.trunc(full$1 / 2));
+    _block$1 = max(1, globalThis.Math.trunc(full$1 * 7 / 10));
   } else {
     _block$1 = full$1;
   }
   let full$2 = _block$1;
-  let $2 = has2(p2, Rule$Phoenix$const);
+  let _block$2;
+  let $2 = has2(p2, Rule$GlassCannon$const);
   if ($2) {
-    return max(1, globalThis.Math.trunc(full$2 * 3 / 4));
+    _block$2 = max(1, globalThis.Math.trunc(full$2 / 2));
   } else {
-    return full$2;
+    _block$2 = full$2;
+  }
+  let full$3 = _block$2;
+  let $3 = has2(p2, Rule$Phoenix$const);
+  if ($3) {
+    return max(1, globalThis.Math.trunc(full$3 * 3 / 4));
+  } else {
+    return full$3;
   }
 }
 __name(max_hp3, "max_hp");
@@ -36904,7 +36914,74 @@ function apply_node(p2, kind2) {
         )
       );
       let m$1 = p$1.mods;
-      if (rule instanceof Retribution) {
+      if (rule instanceof BloodPrice) {
+        return new Player(
+          p$1.x,
+          p$1.y,
+          p$1.vx,
+          p$1.vy,
+          p$1.grounded,
+          p$1.on_platform,
+          p$1.wall,
+          p$1.facing,
+          p$1.coyote,
+          p$1.jump_buffer,
+          p$1.air_jumps,
+          p$1.dash_time,
+          p$1.carry,
+          p$1.dashes,
+          p$1.can_cut,
+          p$1.up_held,
+          p$1.down_held,
+          p$1.jumped,
+          p$1.dashed,
+          p$1.struck,
+          p$1.landed,
+          p$1.plunged,
+          p$1.slam,
+          p$1.grudge,
+          p$1.conduit,
+          p$1.quick,
+          p$1.rebound,
+          p$1.air_hits,
+          p$1.weapon,
+          p$1.loadout,
+          p$1.trained,
+          p$1.class,
+          p$1.allocated,
+          p$1.mods,
+          p$1.tree_stats,
+          p$1.shield,
+          p$1.block_charge,
+          p$1.crash_wait,
+          p$1.swings,
+          p$1.risen,
+          p$1.attack,
+          p$1.stats,
+          p$1.lvl,
+          p$1.xp,
+          p$1.points,
+          min(p$1.hp, max_hp3(p$1)),
+          p$1.invuln,
+          p$1.hurt,
+          p$1.scalded,
+          p$1.hexed,
+          p$1.venom,
+          p$1.doses,
+          p$1.rush,
+          p$1.through,
+          p$1.lunge,
+          p$1.shadow,
+          p$1.ambush,
+          p$1.orbs_away,
+          p$1.curses,
+          p$1.opened,
+          p$1.footholds,
+          p$1.offer,
+          p$1.route,
+          p$1.banked
+        );
+      } else if (rule instanceof Retribution) {
         return new Player(
           p$1.x,
           p$1.y,
@@ -38905,15 +38982,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6310,
+      6309,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 206542,
-        end: 206592,
-        pattern_start: 206553,
-        pattern_end: 206560
+        start: 206496,
+        end: 206546,
+        pattern_start: 206507,
+        pattern_end: 206514
       }
     );
   } else {
@@ -43248,15 +43325,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3391,
+            3385,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 110068,
-              end: 110092,
-              pattern_start: 110079,
-              pattern_end: 110084
+              start: 109842,
+              end: 109866,
+              pattern_start: 109853,
+              pattern_end: 109858
             }
           );
         }
@@ -46665,10 +46742,10 @@ __name(aim_at_nearest, "aim_at_nearest");
 function fire_skills(world2, before, me3, dt2) {
   let p2 = player(world2);
   let hard_landing = !before.grounded && p2.grounded && (() => {
-    let $11 = p2.slam;
-    if ($11 instanceof NoSlam) {
+    let $10 = p2.slam;
+    if ($10 instanceof NoSlam) {
       return before.vy < -15;
-    } else if ($11 instanceof FastFall) {
+    } else if ($10 instanceof FastFall) {
       return true;
     } else {
       return p2.mods.quake;
@@ -46792,7 +46869,7 @@ function fire_skills(world2, before, me3, dt2) {
   let lance = _block$1;
   let $3 = map_fold(
     p$1.loadout,
-    [List$Empty$const, 0, 0, false, false, false],
+    [List$Empty$const, 0, false, false, false],
     (acc2, w2) => {
       let _block$22;
       let $52 = w2.trigger;
@@ -46974,10 +47051,9 @@ function fire_skills(world2, before, me3, dt2) {
           [
             append(strikes$1, acc2[0]),
             acc2[1] + heal,
-            acc2[2] + 1,
-            acc2[3] || w$1.effect instanceof Rush,
-            acc2[4] || w$1.effect instanceof Lunge,
-            acc2[5] || w$1.effect instanceof Shadowstep
+            acc2[2] || w$1.effect instanceof Rush,
+            acc2[3] || w$1.effect instanceof Lunge,
+            acc2[4] || w$1.effect instanceof Shadowstep
           ],
           w$1
         ];
@@ -46988,7 +47064,6 @@ function fire_skills(world2, before, me3, dt2) {
   );
   let new$2;
   let heals;
-  let casts;
   let rushed;
   let lunged;
   let stepped;
@@ -46996,10 +47071,9 @@ function fire_skills(world2, before, me3, dt2) {
   loadout = $3[1];
   new$2 = $3[0][0];
   heals = $3[0][1];
-  casts = $3[0][2];
-  rushed = $3[0][3];
-  lunged = $3[0][4];
-  stepped = $3[0][5];
+  rushed = $3[0][2];
+  lunged = $3[0][3];
+  stepped = $3[0][4];
   let _block$2;
   let $4 = has2(p$1, Rule$Bloodlust$const) || heals === 0;
   if ($4) {
@@ -47048,16 +47122,8 @@ function fire_skills(world2, before, me3, dt2) {
   }
   let new$1 = _block$5;
   let _block$6;
-  let $8 = has2(p$1, Rule$BloodPrice$const);
-  if ($8) {
-    _block$6 = min(3 * casts, p$1.hp + healed2 - 1);
-  } else {
-    _block$6 = 0;
-  }
-  let paid = _block$6;
-  let _block$7;
   if (rushed) {
-    _block$7 = [
+    _block$6 = [
       rush_time,
       prepend(
         new Said(
@@ -47069,19 +47135,19 @@ function fire_skills(world2, before, me3, dt2) {
       )
     ];
   } else {
-    _block$7 = [p$1.rush, said];
+    _block$6 = [p$1.rush, said];
   }
-  let $9 = _block$7;
-  let rush = $9[0];
-  let said$1 = $9[1];
-  let _block$8;
-  let $10 = conduit && p$1.struck && p$1.conduit >= 3;
-  if ($10) {
-    _block$8 = 0;
+  let $8 = _block$6;
+  let rush = $8[0];
+  let said$1 = $8[1];
+  let _block$7;
+  let $9 = conduit && p$1.struck && p$1.conduit >= 3;
+  if ($9) {
+    _block$7 = 0;
   } else {
-    _block$8 = p$1.conduit;
+    _block$7 = p$1.conduit;
   }
-  let conduit_count = _block$8;
+  let conduit_count = _block$7;
   return new World(
     prepend(
       new Player(
@@ -47130,7 +47196,7 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.lvl,
         p$1.xp,
         p$1.points,
-        p$1.hp + healed2 - paid,
+        p$1.hp + healed2,
         p$1.invuln,
         p$1.hurt,
         p$1.scalded,
@@ -50116,15 +50182,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6125,
+        6124,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 200609,
-          end: 200660,
-          pattern_start: 200620,
-          pattern_end: 200628
+          start: 200563,
+          end: 200614,
+          pattern_start: 200574,
+          pattern_end: 200582
         }
       );
     }
@@ -50136,15 +50202,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6127,
+        6126,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 200725,
-          end: 200786,
-          pattern_start: 200736,
-          pattern_end: 200753
+          start: 200679,
+          end: 200740,
+          pattern_start: 200690,
+          pattern_end: 200707
         }
       );
     } else {
@@ -50154,15 +50220,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6127,
+          6126,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 200725,
-            end: 200786,
-            pattern_start: 200736,
-            pattern_end: 200753
+            start: 200679,
+            end: 200740,
+            pattern_start: 200690,
+            pattern_end: 200707
           }
         );
       } else {
@@ -54387,7 +54453,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "817df076ba4b" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "64f094654d0f" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -54424,7 +54490,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"f64f2b4"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "817df076ba4b" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"c12378f"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "64f094654d0f" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -54896,7 +54962,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "817df076ba4b" : "dev";
+var BUILD = true ? "64f094654d0f" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -55349,7 +55415,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "817df076ba4b" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "64f094654d0f" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
