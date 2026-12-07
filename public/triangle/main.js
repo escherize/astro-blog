@@ -43837,10 +43837,10 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
     _block$2 = p$2;
   }
   let p$3 = _block$2;
-  let charge = p$3.block_charge + kills;
+  let charge2 = p$3.block_charge + kills;
   let _block$3;
   let $6 = p$3.shield < blocks2(p$3);
-  let $7 = charge >= block_kills;
+  let $7 = charge2 >= block_kills;
   if ($6) {
     if ($7) {
       _block$3 = [
@@ -43963,7 +43963,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
           p$3.mods,
           p$3.tree_stats,
           p$3.shield,
-          charge,
+          charge2,
           p$3.crash_wait,
           p$3.swings,
           p$3.risen,
@@ -58181,6 +58181,18 @@ var ART = {
   mend: drawn((g) => {
     shape2(g, [[36, 8], [60, 8], [60, 36], [88, 36], [88, 60], [60, 60], [60, 88], [36, 88], [36, 60], [8, 60], [8, 36], [36, 36]], "#5fd36e");
   }),
+  // the Knight's Charge (TRIP-155): a glint on the shield when a bash is ready, cream; gold when
+  // the run has made it a double (`chargeMarks`)
+  shieldGlint: drawn((g) => {
+    g.lineWidth = 5;
+    shape2(g, star2(4, 48, 48, 44, 13, -Math.PI / 2), "#fff4d6");
+    blob(g, 48, 48, 6, "#ffffff");
+  }),
+  shieldGold: drawn((g) => {
+    g.lineWidth = 5;
+    shape2(g, star2(4, 48, 48, 44, 13, -Math.PI / 2), "#ffc93c");
+    blob(g, 48, 48, 6, "#fff4d6");
+  }),
   spark: drawn((g) => {
     g.lineWidth = 4;
     shape2(g, [[38, 14], [58, 14], [58, 38], [82, 38], [82, 58], [58, 58], [58, 82], [38, 82], [38, 58], [14, 58], [14, 38], [38, 38]], "#c8ffcc");
@@ -58672,6 +58684,22 @@ function flareMarks(marks2, now) {
 }
 __name(flareMarks, "flareMarks");
 window.game.view.flares = flares;
+var charge = { grade: 0, since: 0 };
+function chargeMarks(p2, px, py, marks2, now) {
+  const grade = p2.hp > 0 ? bash_grade(p2) : 0;
+  if (grade !== charge.grade) {
+    charge.grade = grade;
+    charge.since = now;
+  }
+  window.game.view.charge = grade;
+  if (!grade) return;
+  const pop = calm ? 1 : 1 + 0.6 * Math.max(0, 1 - (now - charge.since) / 160);
+  const breathe = calm ? 1 : 1 + 0.08 * Math.sin(now / (grade > 1 ? 90 : 160));
+  const x = px + p2.facing * 0.38, y2 = py + ME_H * 0.5, k2 = (grade > 1 ? 0.8 : 0.55) * pop * breathe;
+  marks2.push({ art: grade > 1 ? "shieldGold" : "shieldGlint", x, y: y2, w: k2, h: k2, z: 1.2 });
+  if (grade > 1) marks2.push({ art: "shieldGold", x: x + p2.facing * 0.32, y: y2 + 0.38, w: k2 * 0.45, h: k2 * 0.45, z: 1.2 });
+}
+__name(chargeMarks, "chargeMarks");
 var keys2 = /* @__PURE__ */ new Set();
 var prevJump = false;
 var prevDash = false;
@@ -58927,7 +58955,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"4bd6649"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "1f61d4f21573" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"428749f"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "1f61d4f21573" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -60083,6 +60111,7 @@ function frameBody(now) {
   }
   healMarks("you", px, py + ME_H / 2, HEAL.you, 0.58, marks2, now);
   flareMarks(marks2, now);
+  chargeMarks(p2, px, py, marks2, now);
   const here = /* @__PURE__ */ new Set();
   const bodies = [];
   for (const e of world.enemies) {
