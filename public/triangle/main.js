@@ -7886,14 +7886,6 @@ var Lc = new Ci();
 var Uc = new Ji();
 var Dc = new sr();
 var Nc = new rr();
-var Bc = class extends yi {
-  static {
-    __name(this, "Bc");
-  }
-  constructor(t2 = null, e = 1, n = 1, i, r, s, a, o, l = 1003, c = 1003, h, u2) {
-    super(null, s, a, o, l, c, i, r, h, u2), this.isDataTexture = true, this.image = { data: t2, width: e, height: n }, this.generateMipmaps = false, this.flipY = false, this.unpackAlignment = 1;
-  }
-};
 var zc = new sr();
 var kc = new sr();
 var Gc = new sr();
@@ -41507,15 +41499,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6734,
+      6738,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 219723,
-        end: 219773,
-        pattern_start: 219734,
-        pattern_end: 219741
+        start: 220043,
+        end: 220093,
+        pattern_start: 220054,
+        pattern_end: 220061
       }
     );
   } else {
@@ -44875,15 +44867,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH3,
       "game",
-      6374,
+      6378,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 208167,
-        end: 208218,
-        pattern_start: 208178,
-        pattern_end: 208188
+        start: 208487,
+        end: 208538,
+        pattern_start: 208498,
+        pattern_end: 208508
       }
     );
   }
@@ -44932,15 +44924,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH3,
         "game",
-        6416,
+        6420,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 209396,
-          end: 209527,
-          pattern_start: 209407,
-          pattern_end: 209420
+          start: 209716,
+          end: 209847,
+          pattern_start: 209727,
+          pattern_end: 209740
         }
       );
     }
@@ -47176,15 +47168,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3826,
+            3830,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 123128,
-              end: 123152,
-              pattern_start: 123139,
-              pattern_end: 123144
+              start: 123448,
+              end: 123472,
+              pattern_start: 123459,
+              pattern_end: 123464
             }
           );
         }
@@ -48615,7 +48607,7 @@ function strikes_act(world2, me3, dt2) {
         w$6.level,
         w$6.enemies,
         w$6.projectiles,
-        append(next$1, w$6.strikes),
+        append(reverse2(next$1), w$6.strikes),
         w$6.events,
         w$6.depth,
         w$6.cleared,
@@ -48654,7 +48646,7 @@ function strikes_act(world2, me3, dt2) {
     w2.level,
     w2.enemies,
     w2.projectiles,
-    append(w2.strikes, theirs),
+    append(reverse2(w2.strikes), theirs),
     w2.events,
     w2.depth,
     w2.cleared,
@@ -54008,15 +54000,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6531,
+        6535,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 213129,
-          end: 213180,
-          pattern_start: 213140,
-          pattern_end: 213148
+          start: 213449,
+          end: 213500,
+          pattern_start: 213460,
+          pattern_end: 213468
         }
       );
     }
@@ -54028,15 +54020,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6533,
+        6537,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 213245,
-          end: 213306,
-          pattern_start: 213256,
-          pattern_end: 213273
+          start: 213565,
+          end: 213626,
+          pattern_start: 213576,
+          pattern_end: 213593
         }
       );
     } else {
@@ -54046,15 +54038,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6533,
+          6537,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 213245,
-            end: 213306,
-            pattern_start: 213256,
-            pattern_end: 213273
+            start: 213565,
+            end: 213626,
+            pattern_start: 213576,
+            pattern_end: 213593
           }
         );
       } else {
@@ -56539,7 +56531,7 @@ renderer.setPixelRatio(devicePixelRatio);
 document.body.prepend(renderer.domElement);
 var scene = new rc();
 scene.background = new Kr(723723);
-var camera = new ba();
+var camera = new ba(-1, 1, 1, -1, 0.1, 100);
 camera.position.z = 50;
 var REF_H = 900;
 var MIN_ASPECT = 1.6;
@@ -56893,9 +56885,8 @@ function block2(r, rs, doors = []) {
   const M2 = 0.4, w2 = r.w + 2 * M2, h = r.h + 2 * M2;
   const px = Math.min(64, Math.floor(4096 / Math.max(w2, h)));
   const c = Object.assign(document.createElement("canvas"), { width: Math.ceil(w2 * px), height: Math.ceil(h * px) });
-  const map5 = new Vh(c);
-  map5.colorSpace = Je;
-  const m = new Bs(new ha(c.width / px, c.height / px), new es({ map: map5, transparent: true }));
+  const map5 = blockTexture(c);
+  const m = new Bs(new ha(c.width / px, c.height / px), blockMaterial(map5));
   m.position.set(r.x - M2 + c.width / px / 2, r.y + r.h + M2 - c.height / px / 2, 0);
   m.userData.ownsMap = true;
   const open = openEdges(r, rs.filter((o) => !o.one_way)), group2 = new jl().add(m);
@@ -56907,9 +56898,7 @@ function block2(r, rs, doors = []) {
     const g = c.getContext("2d");
     g.setTransform(px, 0, 0, -px, -(r.x - M2) * px, (r.y + r.h + M2) * px);
     paintBlock(g, r, t2, open, px, worldPattern(g, fill2, t2.fill, t2.fill, px, false), worldPattern(g, cap2, t2.capSpan, t2.cap, px, true));
-    m.material.map = paddedTexture(c);
-    m.material.needsUpdate = true;
-    map5.dispose();
+    map5.needsUpdate = true;
   }, "paint");
   const fill = tilesIn.get(`${set}-fill`), cap = tilesIn.get(`${set}-cap`);
   if (fill && cap) paint([fill, cap]);
@@ -56921,34 +56910,29 @@ function block2(r, rs, doors = []) {
   return group2;
 }
 __name(block2, "block");
-function paddedTexture(c) {
-  const W3 = c.width, H3 = c.height, src = c.getContext("2d").getImageData(0, 0, W3, H3).data;
-  const d2 = new Uint8ClampedArray(W3 * H3 * 4);
-  for (let y2 = 0; y2 < H3; y2++) d2.set(src.subarray((H3 - 1 - y2) * W3 * 4, (H3 - y2) * W3 * 4), y2 * W3 * 4);
-  for (let pass = 0; pass < 2; pass++) {
-    const from = d2.slice();
-    for (let y2 = 0; y2 < H3; y2++) for (let x = 0; x < W3; x++) {
-      const i = (y2 * W3 + x) * 4;
-      if (from[i + 3] || pass && d2[i] | d2[i + 1] | d2[i + 2]) continue;
-      for (const j2 of [x > 0 ? i - 4 : -1, x < W3 - 1 ? i + 4 : -1, y2 > 0 ? i - W3 * 4 : -1, y2 < H3 - 1 ? i + W3 * 4 : -1]) {
-        if (j2 >= 0 && (from[j2 + 3] || from[j2] | from[j2 + 1] | from[j2 + 2])) {
-          d2[i] = from[j2];
-          d2[i + 1] = from[j2 + 1];
-          d2[i + 2] = from[j2 + 2];
-          break;
-        }
-      }
-    }
-  }
-  const t2 = new Bc(d2, W3, H3, kt);
-  t2.colorSpace = Je;
-  t2.magFilter = Mt;
+function blockTexture(c) {
+  const t2 = new Vh(c);
+  t2.premultiplyAlpha = true;
   t2.minFilter = Tt;
+  t2.magFilter = Mt;
   t2.generateMipmaps = true;
-  t2.needsUpdate = true;
   return t2;
 }
-__name(paddedTexture, "paddedTexture");
+__name(blockTexture, "blockTexture");
+var BLOCK_MAP = `#ifdef USE_MAP
+  vec4 sampledDiffuseColor = texture2D( map, vMapUv );
+  sampledDiffuseColor.rgb = sampledDiffuseColor.a > 0.0 ? min( sampledDiffuseColor.rgb / sampledDiffuseColor.a, vec3( 1.0 ) ) : vec3( 0.0 );
+  diffuseColor *= sRGBTransferEOTF( sampledDiffuseColor );
+#endif`;
+function blockMaterial(map5) {
+  const m = new es({ map: map5, transparent: true });
+  m.onBeforeCompile = (sh2) => {
+    sh2.fragmentShader = sh2.fragmentShader.replace("#include <map_fragment>", BLOCK_MAP);
+  };
+  m.customProgramCacheKey = () => "block-premultiplied";
+  return m;
+}
+__name(blockMaterial, "blockMaterial");
 var FRONT_SHARE = 0.3;
 var FRONT_TALL = 0.65;
 var FRONT_Z = 0.75;
@@ -57644,7 +57628,6 @@ function empty(group2) {
   group2.traverse((o) => {
     if (o.geometry) o.geometry.dispose();
     if (o.userData.ownsMap) o.material.map.dispose();
-    if (o.material && o.material !== edgeMat) o.material.dispose();
   });
   group2.clear();
 }
@@ -58264,6 +58247,7 @@ function deathPose(e) {
 __name(deathPose, "deathPose");
 var SINK = 0.1;
 var BODY_Z = 0.2;
+var livingOrder = /* @__PURE__ */ __name((id2) => (id2 % 97 + 97) % 97 * 5e-5, "livingOrder");
 function bodyPose(e) {
   const fade = calm ? 0.9 : Math.min(0.9, (e.dead - dying_time) / 0.25 * 0.9);
   return { sx: 0.6, sy: 0.95, tilt: (e.facing > 0 ? 1 : -1) * (Math.PI / 2), dx: 0, dy: 0, u: 1, fade };
@@ -58996,7 +58980,7 @@ function stickers(texture, band) {
       if (!meshes[i]) scene.add(meshes[i] = new Bs(new ha(1, 1), new es({ map: texture, transparent: true, side: p })));
       const m = meshes[i];
       m.visible = true;
-      m.position.set(it.x, it.y, (it.z ?? 1) + band * 0.02 + i * 5e-4);
+      m.position.set(it.x, it.y, (it.z ?? 1) + band * 0.02 + Math.min(i, 99) * 2e-4);
       m.scale.set(it.w * (it.flip ? -1 : 1), it.h, 1);
       m.rotation.z = it.turn ?? 0;
       m.material.opacity = it.alpha ?? 1;
@@ -59330,7 +59314,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "a6ad16cfa3ec" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "cc5b30ebf192" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -59382,7 +59366,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"09c2bf2"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "a6ad16cfa3ec" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"851bd9a"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "cc5b30ebf192" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -59855,7 +59839,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "a6ad16cfa3ec" : "dev";
+var BUILD = true ? "cc5b30ebf192" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -60315,7 +60299,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "a6ad16cfa3ec" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "cc5b30ebf192" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -60588,11 +60572,12 @@ function frameBody(now) {
     const thick = lying ? lying_length(e) * pose.sx * (img ? img.width / img.height : 1) / pose.sy : wide * pose.sx;
     if (!atlas) body2.scale.set(thick * (e.facing > 0 ? -1 : 1), lying ? lying_length(e) : tall, 1);
     body2.rotation.z = pose.tilt;
+    const own2 = livingOrder(e.id);
     if (lying) {
-      body2.position.set(ex, ey + thick / 2 - SINK, BODY_Z);
+      body2.position.set(ex, ey + thick / 2 - SINK, BODY_Z + own2);
       bodies.push({ x0: ex - lying_length(e) / 2, x1: ex + lying_length(e) / 2, y0: ey - SINK, y1: ey + thick - SINK });
-    } else if (artOf(e).flies) body2.position.set(ex + pose.dx, ey + h / 2 + pose.dy + (atlas ? lift : 0), 0.55);
-    else body2.position.set(ex + pose.dx - Math.sin(pose.tilt) * lift, ey + pose.dy + Math.cos(pose.tilt) * lift, 0.55);
+    } else if (artOf(e).flies) body2.position.set(ex + pose.dx, ey + h / 2 + pose.dy + (atlas ? lift : 0), 0.55 + own2);
+    else body2.position.set(ex + pose.dx - Math.sin(pose.tilt) * lift, ey + pose.dy + Math.cos(pose.tilt) * lift, 0.55 + own2);
     const warn = e.hp > 0 && telegraphing(e) && !death?.idle;
     alert.visible = warn;
     alert.position.set(ex, (artOf(e).flies ? ey + h / 2 + tall / 2 : ey + tall) + 0.7, 0.7);
