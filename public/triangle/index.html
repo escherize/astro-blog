@@ -14,6 +14,11 @@
         --title: 800 1rem/1.2 "Baloo 2", system-ui, sans-serif; --text: 600 0.875rem/1.4 Nunito, system-ui, sans-serif;
       }
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b0b; }
+      /* laid out for a 900 px high screen; main.js sizes it to the game's rectangle and scales it.
+         A transform makes it the box its fixed children sit in, so they move and scale with it. */
+      #ui { position: fixed; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; pointer-events: none; container-type: size; }
+      #ui > * { pointer-events: auto; }
+      #ui > .float, #ui > #mini, #ui > #speech, #ui > #vignette { pointer-events: none; }
       .sticker { background: #fff; border: 3px solid var(--ink); border-radius: 14px; color: var(--body); font: var(--text); }
       #fatal { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 99;
         width: min(30rem, 86vw); padding: 1rem 1.25rem; }
@@ -87,7 +92,7 @@
       #hud { position: fixed; bottom: 12px; left: 12px; padding: 6px 12px; font: 600 0.75rem/1.4 Nunito; color: var(--body); }
 
       /* boss bar */
-      #boss { position: fixed; top: 34px; left: 50%; transform: translateX(-50%); width: min(50vw, 560px); padding: 6px 12px 10px; display: none; }
+      #boss { position: fixed; top: 34px; left: 50%; transform: translateX(-50%); width: min(50cqw, 560px); padding: 6px 12px 10px; display: none; }
       #boss b { display: block; font: 800 0.95rem/1.2 "Baloo 2", system-ui; color: var(--strong); margin-bottom: 5px; }
       #boss .bar { position: relative; height: 16px; background: #f6dcc8; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
       #boss-fill { position: absolute; top: 0; bottom: 0; left: 0; background: #ff6f00; }
@@ -211,6 +216,8 @@
     </script>
   </head>
   <body>
+    <!-- the HUD, numbers and cards, scaled with the world (main.js resize, TRIP-144) -->
+    <div id="ui">
     <div id="xp"><div id="xp-fill"></div><span id="xp-text"></span></div>
     <div id="status" class="sticker">
       <div class="row"><span id="who"></span><span id="where"></span></div>
@@ -224,6 +231,7 @@
     <div id="hud" class="sticker"></div>
     <div id="dashhint" class="float lvl"></div>
     <div id="mini"></div>
+    </div>
     <div id="fatal" class="sticker" role="alert"></div>
     <div id="watch" class="sticker"></div>
     <div id="watchpick" class="sticker"></div>

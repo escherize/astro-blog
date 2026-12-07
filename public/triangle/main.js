@@ -41565,10 +41565,10 @@ function nth_room(i) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 217631,
-        end: 217681,
-        pattern_start: 217642,
-        pattern_end: 217649
+        start: 217615,
+        end: 217665,
+        pattern_start: 217626,
+        pattern_end: 217633
       }
     );
   } else {
@@ -44933,10 +44933,10 @@ function cache_payoff(hits2, over_par, floor2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 206075,
-        end: 206126,
-        pattern_start: 206086,
-        pattern_end: 206096
+        start: 206059,
+        end: 206110,
+        pattern_start: 206070,
+        pattern_end: 206080
       }
     );
   }
@@ -44990,10 +44990,10 @@ function climb(world2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 207304,
-          end: 207435,
-          pattern_start: 207315,
-          pattern_end: 207328
+          start: 207288,
+          end: 207419,
+          pattern_start: 207299,
+          pattern_end: 207312
         }
       );
     }
@@ -47234,10 +47234,10 @@ function take_damage(world2) {
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 121036,
-              end: 121060,
-              pattern_start: 121047,
-              pattern_end: 121052
+              start: 121020,
+              end: 121044,
+              pattern_start: 121031,
+              pattern_end: 121036
             }
           );
         }
@@ -48182,7 +48182,7 @@ function strikes_act(world2, me3, dt2) {
         mid[1]
       );
       let _block$1;
-      let $2 = s.wait > 0;
+      let $2 = s.wait > 0 || rose;
       if ($2) {
         _block$1 = List$Empty$const;
       } else {
@@ -48211,7 +48211,7 @@ function strikes_act(world2, me3, dt2) {
           return !r.one_way && overlaps(box3, r);
         }
       );
-      let bursts = flying_firebolt(s) && (!(touching instanceof Empty) || at_wall);
+      let bursts = flying_firebolt(s) && (!(touching instanceof Empty) || at_wall || rose);
       let flying = lobbed(s);
       let lands = flying && (s.effect instanceof Acid && !(touching instanceof Empty) || any(
         w3.level,
@@ -53952,10 +53952,10 @@ function npc_lines(world2, n) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 211037,
-          end: 211088,
-          pattern_start: 211048,
-          pattern_end: 211056
+          start: 211021,
+          end: 211072,
+          pattern_start: 211032,
+          pattern_end: 211040
         }
       );
     }
@@ -53972,10 +53972,10 @@ function npc_lines(world2, n) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 211153,
-          end: 211214,
-          pattern_start: 211164,
-          pattern_end: 211181
+          start: 211137,
+          end: 211198,
+          pattern_start: 211148,
+          pattern_end: 211165
         }
       );
     } else {
@@ -53990,10 +53990,10 @@ function npc_lines(world2, n) {
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 211153,
-            end: 211214,
-            pattern_start: 211164,
-            pattern_end: 211181
+            start: 211137,
+            end: 211198,
+            pattern_start: 211148,
+            pattern_end: 211165
           }
         );
       } else {
@@ -54545,7 +54545,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   const ctx2 = cv.getContext("2d");
   let open = false, focusId = null, wholeTree = false, tab = 0, kitIndex = 0;
   let cam2 = null;
-  let view = { s: 1, ox: 0, oy: 0 };
+  let view2 = { s: 1, ox: 0, oy: 0 };
   let lastMove = 0, held = null, padPrev = {};
   let confirm = null;
   const w0 = getWorld();
@@ -54968,7 +54968,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     return true;
   }
   __name(pad, "pad");
-  const toDesign = /* @__PURE__ */ __name((e) => [(e.clientX - view.ox) / view.s, (e.clientY - view.oy) / view.s], "toDesign");
+  const toDesign = /* @__PURE__ */ __name((e) => [(e.clientX - view2.ox) / view2.s, (e.clientY - view2.oy) / view2.s], "toDesign");
   let mouseNode = null;
   cv.addEventListener("mousemove", (e) => {
     if (watching() || confirm) return;
@@ -55555,11 +55555,11 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       cv.height = Math.round(ch2 * dpr);
     }
     const s = Math.min(cw / W2, ch2 / H2);
-    view = { s, ox: (cw - W2 * s) / 2, oy: (ch2 - H2 * s) / 2 };
+    view2 = { s, ox: (cw - W2 * s) / 2, oy: (ch2 - H2 * s) / 2 };
     ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx2.fillStyle = PAGE;
     ctx2.fillRect(0, 0, cw, ch2);
-    ctx2.setTransform(dpr * s, 0, 0, dpr * s, dpr * view.ox, dpr * view.oy);
+    ctx2.setTransform(dpr * s, 0, 0, dpr * s, dpr * view2.ox, dpr * view2.oy);
     if (focusId == null || !byId.has(focusId)) focusId = defaultFocus();
     const d2 = derive();
     noteLayers(d2);
@@ -56107,7 +56107,7 @@ function createCampScreen({ getWorld, choose }) {
   const el2 = document.createElement("div");
   el2.id = "camp";
   el2.className = "sticker";
-  document.body.appendChild(el2);
+  document.getElementById("ui").appendChild(el2);
   let open = false, stage = "root", at2 = 0;
   const padPrev = [];
   function cards() {
@@ -56219,14 +56219,22 @@ var VIEW_H = 16;
 if (!document.createElement("canvas").getContext("webgl2")) throw new Error("WebGL 2 is off or unsupported. Enable graphics acceleration or try another browser.");
 var renderer = new ec({ antialias: true });
 renderer.setPixelRatio(devicePixelRatio);
-document.body.appendChild(renderer.domElement);
+document.body.prepend(renderer.domElement);
 var scene = new rc();
 scene.background = new Kr(723723);
 var camera = new ba();
 camera.position.z = 50;
+var REF_H = 900;
+var MIN_ASPECT = 1.6;
+var ui2 = document.getElementById("ui");
+var view = { x: 0, y: 0, w: 1, h: 1, ui: 1 };
 function resize() {
-  renderer.setSize(innerWidth, innerHeight);
-  const half = VIEW_H * innerWidth / innerHeight / 2;
+  const w2 = innerWidth, h = Math.min(innerHeight, Math.round(innerWidth / MIN_ASPECT));
+  Object.assign(view, { x: 0, y: Math.floor((innerHeight - h) / 2), w: w2, h, ui: h / REF_H });
+  renderer.setSize(w2, h);
+  renderer.domElement.style.cssText += `;position:fixed;left:0;top:${view.y}px`;
+  Object.assign(ui2.style, { top: `${view.y}px`, width: `${w2 / view.ui}px`, height: `${REF_H}px`, transform: `scale(${view.ui})` });
+  const half = VIEW_H * w2 / h / 2;
   Object.assign(camera, { left: -half, right: half, top: VIEW_H / 2, bottom: -VIEW_H / 2 });
   camera.updateProjectionMatrix();
 }
@@ -57201,7 +57209,7 @@ for (const [x, len] of [[-0.28, 0.8], [0, 1.2], [0.28, 0.8]]) {
 }
 speedLines.visible = false;
 scene.add(speedLines);
-window.game.view = { camera, me: me2, player: player2, speedLines };
+window.game.view = { camera, me: me2, player: player2, speedLines, screen: view };
 window.game.view.enemyFrames = () => [...enemyMeshes].map(([id2, m]) => ({ id: id2, art: m.art, frame: m.body.userData.frame ?? null, flip: Math.sign(m.body.scale.x) }));
 function tint(cell) {
   const c = new Kr(0, 0, 0), n = cell.f + cell.r + cell.m;
@@ -57699,11 +57707,11 @@ __name(animateBeacon, "animateBeacon");
 var speech = document.createElement("div");
 speech.id = "speech";
 speech.className = "sticker";
-document.body.appendChild(speech);
+ui2.appendChild(speech);
 var v = new Ci();
 function toScreen(x, y2) {
   v.set(x, y2, 0).project(camera);
-  return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight];
+  return [(v.x + 1) / 2 * (view.w / view.ui), (1 - v.y) / 2 * REF_H];
 }
 __name(toScreen, "toScreen");
 function dropEnemyMesh(id2) {
@@ -58792,7 +58800,7 @@ function floatText(x, y2, text, cls, ms2 = 800) {
   el2.style.top = `${sy}px`;
   const life = death ? ms2 / DEATH.slow : ms2;
   if (death && !calm) el2.style.animationDuration = `${life / 1e3}s`;
-  document.body.appendChild(el2);
+  ui2.appendChild(el2);
   setTimeout(() => el2.remove(), life);
   return el2;
 }
@@ -58839,7 +58847,7 @@ function damageText(x, y2, text, cls) {
     burst2.style.clipPath = `polygon(${STAR})`;
     el2.prepend(burst2);
   }
-  document.body.appendChild(el2);
+  ui2.appendChild(el2);
   const at2 = /* @__PURE__ */ __name((dx, dy, k2) => `translate(-50%, -100%) translate(${dx}px, ${dy}px) scale(${k2})`, "at");
   if (calm) {
     el2.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: NUM_LIFE, fill: "forwards" });
@@ -58919,7 +58927,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "1f61d4f21573" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "d1b8347fa3b5" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -58956,6 +58964,8 @@ var camp = createCampScreen({ getWorld: /* @__PURE__ */ __name(() => world, "get
   world = w2;
   replay.log.push(["k", replay.steps, v2]);
 }, "choose") });
+window.game.view.number = (x, y2, text, cls = "dmg") => damageText(x, y2, text, cls);
+window.game.view.campCards = () => camp.open();
 var treeScreen = createTreeScreen({
   layers,
   getWorld: /* @__PURE__ */ __name(() => world, "getWorld"),
@@ -58969,7 +58979,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"2986447"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "1f61d4f21573" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"c874f81"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "d1b8347fa3b5" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -59442,7 +59452,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "1f61d4f21573" : "dev";
+var BUILD = true ? "d1b8347fa3b5" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -59901,7 +59911,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "1f61d4f21573" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "d1b8347fa3b5" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
