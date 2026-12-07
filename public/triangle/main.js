@@ -30904,6 +30904,15 @@ var Always = class extends CustomType {
   }
 };
 var Trigger$Always$const = new Always();
+var OnRun = class extends CustomType {
+  static {
+    __name(this, "OnRun");
+  }
+  constructor(seconds) {
+    super();
+    this.seconds = seconds;
+  }
+};
 var JumpSlash = class extends CustomType {
   static {
     __name(this, "JumpSlash");
@@ -30988,6 +30997,12 @@ var Heal = class extends CustomType {
   }
 };
 var Effect$Heal$const = new Heal();
+var Bash = class extends CustomType {
+  static {
+    __name(this, "Bash");
+  }
+};
+var Effect$Bash$const = new Bash();
 var Hammer = class extends CustomType {
   static {
     __name(this, "Hammer");
@@ -31101,6 +31116,9 @@ var bounce_keep = 0.55;
 var bounce_lift = 11;
 var puddle_ttl = 3;
 var puddle_wide = 1.6;
+var bash_double_run = 1.2;
+var shockwave_stun = 0.75;
+var bash_stun = shockwave_stun;
 var shadow_recharge = 3;
 var rush_time = 4;
 var jump_recharge = 0.6;
@@ -31111,7 +31129,7 @@ var caltrops_bite = 1;
 var puddle_bite = 0.25;
 var orbit_speed = 3.9;
 var arrow_far = 6;
-var shockwave_stun = 0.75;
+var bash_shove = 3;
 var caltrops_root = 1;
 var max_level = 5;
 function firebolt_bolts(level) {
@@ -31446,6 +31464,8 @@ function spawn2(effect, px, py, base, b, aim, facing) {
     );
   } else if (effect instanceof Heal) {
     return List$Empty$const;
+  } else if (effect instanceof Bash) {
+    return List$Empty$const;
   } else if (effect instanceof Hammer) {
     let w2 = 4.2 * b.reach * b.shockwave;
     return prepend(
@@ -31760,6 +31780,10 @@ __name(wall_puddle, "wall_puddle");
 function leaves(effect) {
   if (effect instanceof Orb) {
     return " (chills enemies until room clear)";
+  } else if (effect instanceof Bash) {
+    return " on your next swing: it shoves 3\xD7 as far and stuns for " + float_to_string(
+      bash_stun
+    ) + "s. Run " + float_to_string(bash_double_run) + "s for double damage";
   } else if (effect instanceof Hammer) {
     return " (a shockwave that stuns, and heals you)";
   } else {
@@ -31800,6 +31824,8 @@ function name(effect) {
     return "orb";
   } else if (effect instanceof Heal) {
     return "heal";
+  } else if (effect instanceof Bash) {
+    return "shield bash";
   } else if (effect instanceof Hammer) {
     return "hammer of light";
   } else {
@@ -31844,8 +31870,11 @@ function when(t2) {
   } else if (t2 instanceof OnSwings) {
     let n = t2.count;
     return "Every " + nth(n) + " landed swing";
-  } else {
+  } else if (t2 instanceof Always) {
     return "Passive";
+  } else {
+    let t$1 = t2.seconds;
+    return "Run " + float_to_string(t$1) + "s at full speed";
   }
 }
 __name(when, "when");
@@ -31896,6 +31925,8 @@ function level_note(effect) {
     return "+1 orb";
   } else if (effect instanceof Heal) {
     return "+1% health per heal";
+  } else if (effect instanceof Bash) {
+    return "+30% damage";
   } else if (effect instanceof Hammer) {
     return "+30% damage and +1% health";
   } else {
@@ -33009,6 +33040,24 @@ var ExtraDash = class extends CustomType {
   }
 };
 var Bonus$ExtraDash$const = new ExtraDash();
+var BashPct = class extends CustomType {
+  static {
+    __name(this, "BashPct");
+  }
+  constructor($0) {
+    super();
+    this[0] = $0;
+  }
+};
+var RunCut = class extends CustomType {
+  static {
+    __name(this, "RunCut");
+  }
+  constructor($0) {
+    super();
+    this[0] = $0;
+  }
+};
 var GrantSkill = class extends CustomType {
   static {
     __name(this, "GrantSkill");
@@ -33294,7 +33343,7 @@ function spec(name3) {
     );
   } else if (name3 === "Knight") {
     return new Spec(
-      new Skill(Trigger$OnHardLanding$const, Effect$Shockwave$const, 0),
+      new Skill(new OnRun(0.6), Effect$Bash$const, 0),
       new GrantMove(Move$Dash$const2)
     );
   } else if (name3 === "Thief") {
@@ -33421,15 +33470,15 @@ function signature_node(t2, keystone) {
         "let_assert",
         FILEPATH2,
         "tree",
-        418,
+        426,
         "signature_node",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $,
-          start: 16135,
-          end: 16191,
-          pattern_start: 16146,
-          pattern_end: 16161
+          start: 16486,
+          end: 16542,
+          pattern_start: 16497,
+          pattern_end: 16512
         }
       );
     } else {
@@ -33440,15 +33489,15 @@ function signature_node(t2, keystone) {
       "let_assert",
       FILEPATH2,
       "tree",
-      418,
+      426,
       "signature_node",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 16135,
-        end: 16191,
-        pattern_start: 16146,
-        pattern_end: 16161
+        start: 16486,
+        end: 16542,
+        pattern_start: 16497,
+        pattern_end: 16512
       }
     );
   }
@@ -33479,7 +33528,7 @@ function grant_name(g) {
     } else if ($ instanceof ThirdSwingBig) {
       return "Every third swing has twice the reach";
     } else if ($ instanceof Crash) {
-      return "Crash: Hard landings ready a block. Deal \u221220% damage while ready. Wait 8s after it breaks to ready another.";
+      return "Crash: Hard landings and shield bashes ready a block. Deal \u221220% damage while ready. Wait 8s after it breaks to ready another.";
     } else if ($ instanceof Bow) {
       return "Bow: Shoot instead of swinging. Arrows crit beyond 6 tiles.";
     } else if ($ instanceof Orbit) {
@@ -33678,6 +33727,8 @@ function lesser(s) {
     return [new DamagePct(5), new ReachPct(6)];
   } else if ($ instanceof Heal) {
     return [new MaxHp(5), new CooldownPct(5)];
+  } else if ($ instanceof Bash) {
+    return [new BashPct(10), new DamagePct(5)];
   } else if ($ instanceof Hammer) {
     return [new ShockwavePct(10), new CooldownPct(5)];
   } else {
@@ -33720,6 +33771,8 @@ function upgrades(s) {
     return [new DamagePct(10), new ReachPct(8)];
   } else if ($ instanceof Heal) {
     return [new CooldownPct(15), new MaxHp(10)];
+  } else if ($ instanceof Bash) {
+    return [new BashPct(30), new RunCut(0.2)];
   } else if ($ instanceof Hammer) {
     return [new ShockwavePct(30), new CooldownPct(15)];
   } else {
@@ -33795,15 +33848,15 @@ function nth2(items, i) {
       "let_assert",
       FILEPATH2,
       "tree",
-      557,
+      568,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 20850,
-        end: 20902,
-        pattern_start: 20861,
-        pattern_end: 20866
+        start: 21355,
+        end: 21407,
+        pattern_start: 21366,
+        pattern_end: 21371
       }
     );
   }
@@ -34187,15 +34240,15 @@ function find2(acc2, id2) {
       "let_assert",
       FILEPATH2,
       "tree",
-      888,
+      899,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 30420,
-        end: 30481,
-        pattern_start: 30431,
-        pattern_end: 30436
+        start: 30925,
+        end: 30986,
+        pattern_start: 30936,
+        pattern_end: 30941
       }
     );
   }
@@ -34392,15 +34445,15 @@ function build2() {
         "let_assert",
         FILEPATH2,
         "tree",
-        977,
+        988,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 33898,
-          end: 33944,
-          pattern_start: 33909,
-          pattern_end: 33917
+          start: 34403,
+          end: 34449,
+          pattern_start: 34414,
+          pattern_end: 34422
         }
       );
     }
@@ -34425,15 +34478,15 @@ function build2() {
         "let_assert",
         FILEPATH2,
         "tree",
-        978,
+        989,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 33949,
-          end: 34123,
-          pattern_start: 33960,
-          pattern_end: 33967
+          start: 34454,
+          end: 34628,
+          pattern_start: 34465,
+          pattern_end: 34472
         }
       );
     } else {
@@ -34502,15 +34555,15 @@ function build2() {
               "let_assert",
               FILEPATH2,
               "tree",
-              1022,
+              1033,
               "build",
               "Pattern match failed, no pattern matched the value.",
               {
                 value: chain2,
-                start: 35738,
-                end: 35767,
-                pattern_start: 35749,
-                pattern_end: 35759
+                start: 36243,
+                end: 36272,
+                pattern_start: 36254,
+                pattern_end: 36264
               }
             );
           } else {
@@ -34527,15 +34580,15 @@ function build2() {
           "let_assert",
           FILEPATH2,
           "tree",
-          1025,
+          1036,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: chain,
-            start: 35843,
-            end: 35872,
-            pattern_start: 35854,
-            pattern_end: 35864
+            start: 36348,
+            end: 36377,
+            pattern_start: 36359,
+            pattern_end: 36369
           }
         );
       } else {
@@ -34663,15 +34716,15 @@ function build2() {
           "let_assert",
           FILEPATH2,
           "tree",
-          1083,
+          1094,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 38087,
-            end: 38307,
-            pattern_start: 38098,
-            pattern_end: 38118
+            start: 38592,
+            end: 38812,
+            pattern_start: 38603,
+            pattern_end: 38623
           }
         );
       }
@@ -35018,8 +35071,14 @@ function bonus_name(b) {
   } else if (b instanceof SlashPct) {
     let n = b[0];
     return pct2(n, "slash size");
-  } else {
+  } else if (b instanceof ExtraDash) {
     return "+1 dash charge";
+  } else if (b instanceof BashPct) {
+    let n = b[0];
+    return pct2(n, "shield bash damage");
+  } else {
+    let s = b[0];
+    return "Charge: run " + float_to_string(s) + "s less";
   }
 }
 __name(bonus_name, "bonus_name");
@@ -35352,7 +35411,7 @@ var Attack = class extends CustomType {
   static {
     __name(this, "Attack");
   }
-  constructor(dir, time, hit, stab2, windup2, called) {
+  constructor(dir, time, hit, stab2, windup2, called, bash) {
     super();
     this.dir = dir;
     this.time = time;
@@ -35360,6 +35419,7 @@ var Attack = class extends CustomType {
     this.stab = stab2;
     this.windup = windup2;
     this.called = called;
+    this.bash = bash;
   }
 };
 var Hit = class extends CustomType {
@@ -35611,7 +35671,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, can_cut, up_held, down_held, jumped, dashed, struck, landed2, plunged, encore, slam, grudge, conduit, quick, rebound, air_hits, touchdown, poise, crescendo, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, through2, lunge, shadow, ambush, orbs_away, curses, opened, footholds, offer, route, banked) {
+  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, can_cut, up_held, down_held, jumped, dashed, struck, landed2, plunged, encore, slam, grudge, conduit, quick, rebound, air_hits, touchdown, poise, run2, crescendo, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, through2, lunge, shadow, ambush, orbs_away, curses, opened, footholds, offer, route, banked) {
     super();
     this.x = x;
     this.y = y2;
@@ -35644,6 +35704,7 @@ var Player = class extends CustomType {
     this.air_hits = air_hits;
     this.touchdown = touchdown;
     this.poise = poise;
+    this.run = run2;
     this.crescendo = crescendo;
     this.weapon = weapon;
     this.loadout = loadout;
@@ -35705,7 +35766,7 @@ var Mods = class extends CustomType {
   static {
     __name(this, "Mods");
   }
-  constructor(bonus_hp, damage_pct, attack_speed_pct, reach_pct, cooldown_pct, iframes, xp_pct2, knockback_pct, crit_pct, shields, knives, pierce, shockwave_pct, slash_pct, quake, air_jumps, dashes, wall_jump, rules) {
+  constructor(bonus_hp, damage_pct, attack_speed_pct, reach_pct, cooldown_pct, iframes, xp_pct2, knockback_pct, crit_pct, shields, knives, pierce, shockwave_pct, slash_pct, bash_pct, run_cut, quake, air_jumps, dashes, wall_jump, rules) {
     super();
     this.bonus_hp = bonus_hp;
     this.damage_pct = damage_pct;
@@ -35721,6 +35782,8 @@ var Mods = class extends CustomType {
     this.pierce = pierce;
     this.shockwave_pct = shockwave_pct;
     this.slash_pct = slash_pct;
+    this.bash_pct = bash_pct;
+    this.run_cut = run_cut;
     this.quake = quake;
     this.air_jumps = air_jumps;
     this.dashes = dashes;
@@ -35884,6 +35947,7 @@ var Bramble = class extends CustomType {
   }
 };
 var Blow$Bramble$const = new Bramble();
+var run_speed = 7;
 var zone_count = 4;
 var zone_stride = 13;
 var zone_rooms = 12;
@@ -35930,6 +35994,8 @@ var sandbox = /* @__PURE__ */ new Mods(
   false,
   0,
   0,
+  0,
+  0,
   false,
   1,
   1,
@@ -35955,6 +36021,8 @@ var bare = /* @__PURE__ */ new Mods(
   0,
   1,
   false,
+  0,
+  0,
   0,
   0,
   false,
@@ -36016,7 +36084,6 @@ var aegis_keep = 0.75;
 var crash_keep = 0.8;
 var tempo_ground = 0.85;
 var tempo_window = 0.3;
-var run_speed = 7;
 var pogo_speed = 15;
 var half_width = 0.375;
 var max_reach = 2;
@@ -36076,6 +36143,239 @@ var boss_points = /* @__PURE__ */ prepend(
 var camp_train_points = 2;
 var camp_heal = 30;
 var base_crit = 5;
+function running(p2) {
+  return absolute_value2(p2.vx) >= run_speed - 0.5;
+}
+__name(running, "running");
+function charge_run(p2) {
+  let $ = find(
+    p2.loadout,
+    (s) => {
+      return s.effect instanceof Bash;
+    }
+  );
+  if ($ instanceof Ok) {
+    let $1 = $[0].trigger;
+    if ($1 instanceof OnRun) {
+      let t2 = $1.seconds;
+      return max3(0.1, t2 - p2.mods.run_cut);
+    } else {
+      return 0;
+    }
+  } else {
+    return 0;
+  }
+}
+__name(charge_run, "charge_run");
+function bash_grade(p2) {
+  let need = charge_run(p2);
+  let $ = need > 0;
+  if ($) {
+    let $1 = p2.run >= bash_double_run - p2.mods.run_cut;
+    let $2 = p2.run >= need;
+    if ($1) {
+      return 2;
+    } else if ($2) {
+      return 1;
+    } else {
+      return 0;
+    }
+  } else {
+    return 0;
+  }
+}
+__name(bash_grade, "bash_grade");
+function pct(n) {
+  return 1 + identity(n) / 100;
+}
+__name(pct, "pct");
+function has2(p2, rule) {
+  return contains(p2.mods.rules, rule);
+}
+__name(has2, "has");
+function skill_level(p2, effect) {
+  return 1 + count(p2.trained, (e) => {
+    return isEqual(e, effect);
+  }) + (() => {
+    let $ = has2(p2, Rule$Focus$const);
+    if ($) {
+      return 2;
+    } else {
+      return 0;
+    }
+  })();
+}
+__name(skill_level, "skill_level");
+function bash_damage(p2, grade) {
+  let level = max(1, skill_level(p2, Effect$Bash$const));
+  return (1 + 0.3 * identity(level - 1)) * pct(p2.mods.bash_pct) * (() => {
+    let $ = grade >= 2;
+    if ($) {
+      return 2;
+    } else {
+      return 1;
+    }
+  })();
+}
+__name(bash_damage, "bash_damage");
+function crash_can_ready(p2) {
+  return has2(p2, Rule$Crash$const) && !has2(
+    p2,
+    Rule$Retribution$const
+  ) && p2.shield < 1 && p2.crash_wait <= 0;
+}
+__name(crash_can_ready, "crash_can_ready");
+function others(world2) {
+  return drop(world2.players, 1);
+}
+__name(others, "others");
+function player(world2) {
+  let $ = world2.players;
+  let p2;
+  if ($ instanceof Empty) {
+    throw makeError(
+      "let_assert",
+      FILEPATH3,
+      "game",
+      1214,
+      "player",
+      "Pattern match failed, no pattern matched the value.",
+      {
+        value: $,
+        start: 37278,
+        end: 37312,
+        pattern_start: 37289,
+        pattern_end: 37296
+      }
+    );
+  } else {
+    p2 = $.head;
+  }
+  return p2;
+}
+__name(player, "player");
+function crash_ready(world2) {
+  let p2 = player(world2);
+  let $ = crash_can_ready(p2);
+  if ($) {
+    return new World(
+      prepend(
+        new Player(
+          p2.x,
+          p2.y,
+          p2.vx,
+          p2.vy,
+          p2.grounded,
+          p2.on_platform,
+          p2.wall,
+          p2.facing,
+          p2.coyote,
+          p2.jump_buffer,
+          p2.air_jumps,
+          p2.dash_time,
+          p2.carry,
+          p2.dashes,
+          p2.can_cut,
+          p2.up_held,
+          p2.down_held,
+          p2.jumped,
+          p2.dashed,
+          p2.struck,
+          p2.landed,
+          p2.plunged,
+          p2.encore,
+          p2.slam,
+          p2.grudge,
+          p2.conduit,
+          p2.quick,
+          p2.rebound,
+          p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          p2.run,
+          p2.crescendo,
+          p2.weapon,
+          p2.loadout,
+          p2.trained,
+          p2.class,
+          p2.allocated,
+          p2.mods,
+          p2.tree_stats,
+          1,
+          p2.block_charge,
+          p2.crash_wait,
+          p2.swings,
+          p2.risen,
+          p2.attack,
+          p2.stats,
+          p2.lvl,
+          p2.xp,
+          p2.points,
+          p2.hp,
+          p2.invuln,
+          p2.hurt,
+          p2.scalded,
+          p2.hexed,
+          p2.venom,
+          p2.doses,
+          p2.rush,
+          p2.through,
+          p2.lunge,
+          p2.shadow,
+          p2.ambush,
+          p2.orbs_away,
+          p2.curses,
+          p2.opened,
+          p2.footholds,
+          p2.offer,
+          p2.route,
+          p2.banked
+        ),
+        others(world2)
+      ),
+      world2.level,
+      world2.enemies,
+      world2.projectiles,
+      world2.strikes,
+      append(
+        world2.events,
+        prepend(new Said("Block ready"), List$Empty$const)
+      ),
+      world2.depth,
+      world2.cleared,
+      world2.doors,
+      world2.exits,
+      world2.spare,
+      world2.seed,
+      world2.tree,
+      world2.unlocked,
+      world2.npcs,
+      world2.time,
+      world2.kills,
+      world2.room_time,
+      world2.safe_x,
+      world2.sealed,
+      world2.plan,
+      world2.difficulty,
+      world2.hard_open,
+      world2.peak,
+      world2.peaks_open,
+      world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
+      world2.drops,
+      world2.trail,
+      world2.trails_done,
+      world2.beacon,
+      world2.thorns,
+      world2.climb
+    );
+  } else {
+    return world2;
+  }
+}
+__name(crash_ready, "crash_ready");
 function zone_at(depth) {
   return clamp(divideInt(depth - 1, zone_stride), 0, zone_count - 1);
 }
@@ -36193,35 +36493,6 @@ function xp_needed(lvl) {
   return xp_per_level * lvl + xp_steep * past * past;
 }
 __name(xp_needed, "xp_needed");
-function player(world2) {
-  let $ = world2.players;
-  let p2;
-  if ($ instanceof Empty) {
-    throw makeError(
-      "let_assert",
-      FILEPATH3,
-      "game",
-      1088,
-      "player",
-      "Pattern match failed, no pattern matched the value.",
-      {
-        value: $,
-        start: 34319,
-        end: 34353,
-        pattern_start: 34330,
-        pattern_end: 34337
-      }
-    );
-  } else {
-    p2 = $.head;
-  }
-  return p2;
-}
-__name(player, "player");
-function has2(p2, rule) {
-  return contains(p2.mods.rules, rule);
-}
-__name(has2, "has");
 function prizes(t2, p2) {
   let hearts = !has2(p2, Rule$Bloodlust$const) && !has2(
     p2,
@@ -37005,6 +37276,7 @@ function load(world2, t2, depth) {
           p2.air_hits,
           p2.touchdown,
           p2.poise,
+          p2.run,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -37184,6 +37456,7 @@ function new_world(seed) {
     0,
     1,
     1,
+    0,
     0,
     sword,
     List$Empty$const,
@@ -37462,10 +37735,6 @@ function door_kind(d2) {
   }
 }
 __name(door_kind, "door_kind");
-function others(world2) {
-  return drop(world2.players, 1);
-}
-__name(others, "others");
 function with_route(world2, route) {
   let _block;
   if (route instanceof Empty) {
@@ -37510,6 +37779,7 @@ function with_route(world2, route) {
           _record.air_hits,
           _record.touchdown,
           _record.poise,
+          _record.run,
           _record.crescendo,
           _record.weapon,
           _record.loadout,
@@ -37909,6 +38179,7 @@ function raise2(p2, axis, n) {
     p2.air_hits,
     p2.touchdown,
     p2.poise,
+    p2.run,
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -37979,6 +38250,7 @@ function raise2(p2, axis, n) {
     q2.air_hits,
     q2.touchdown,
     q2.poise,
+    q2.run,
     q2.crescendo,
     q2.weapon,
     q2.loadout,
@@ -38054,6 +38326,7 @@ function apply_node(p2, kind2) {
       p2.air_hits,
       p2.touchdown,
       p2.poise,
+      p2.run,
       p2.crescendo,
       p2.weapon,
       p2.loadout,
@@ -38136,6 +38409,7 @@ function apply_node(p2, kind2) {
         q2.air_hits,
         q2.touchdown,
         q2.poise,
+        q2.run,
         q2.crescendo,
         q2.weapon,
         q2.loadout,
@@ -38202,6 +38476,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38241,6 +38517,7 @@ function apply_node(p2, kind2) {
         q2.air_hits,
         q2.touchdown,
         q2.poise,
+        q2.run,
         q2.crescendo,
         q2.weapon,
         q2.loadout,
@@ -38297,6 +38574,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38322,6 +38601,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38347,6 +38628,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38372,6 +38655,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38397,6 +38682,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38422,6 +38709,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38447,6 +38736,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38472,6 +38763,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38496,6 +38789,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38535,6 +38830,7 @@ function apply_node(p2, kind2) {
         p$1.air_hits,
         p$1.touchdown,
         p$1.poise,
+        p$1.run,
         p$1.crescendo,
         p$1.weapon,
         p$1.loadout,
@@ -38590,6 +38886,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38614,6 +38912,8 @@ function apply_node(p2, kind2) {
           true,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38639,6 +38939,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct + n,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38663,6 +38965,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           true,
           m.air_jumps,
           m.dashes,
@@ -38688,6 +38992,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct + n,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38695,7 +39001,7 @@ function apply_node(p2, kind2) {
           m.rules
         )
       );
-    } else {
+    } else if ($ instanceof ExtraDash) {
       return with$(
         new Mods(
           m.bonus_hp,
@@ -38712,9 +39018,65 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes + 1,
+          m.wall_jump,
+          m.rules
+        )
+      );
+    } else if ($ instanceof BashPct) {
+      let n = $[0];
+      return with$(
+        new Mods(
+          m.bonus_hp,
+          m.damage_pct,
+          m.attack_speed_pct,
+          m.reach_pct,
+          m.cooldown_pct,
+          m.iframes,
+          m.xp_pct,
+          m.knockback_pct,
+          m.crit_pct,
+          m.shields,
+          m.knives,
+          m.pierce,
+          m.shockwave_pct,
+          m.slash_pct,
+          m.bash_pct + n,
+          m.run_cut,
+          m.quake,
+          m.air_jumps,
+          m.dashes,
+          m.wall_jump,
+          m.rules
+        )
+      );
+    } else {
+      let t2 = $[0];
+      return with$(
+        new Mods(
+          m.bonus_hp,
+          m.damage_pct,
+          m.attack_speed_pct,
+          m.reach_pct,
+          m.cooldown_pct,
+          m.iframes,
+          m.xp_pct,
+          m.knockback_pct,
+          m.crit_pct,
+          m.shields,
+          m.knives,
+          m.pierce,
+          m.shockwave_pct,
+          m.slash_pct,
+          m.bash_pct,
+          m.run_cut + t2,
+          m.quake,
+          m.air_jumps,
+          m.dashes,
           m.wall_jump,
           m.rules
         )
@@ -38756,6 +39118,7 @@ function apply_node(p2, kind2) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         prepend(skill, p2.loadout),
@@ -38813,6 +39176,8 @@ function apply_node(p2, kind2) {
             m.pierce,
             m.shockwave_pct,
             m.slash_pct,
+            m.bash_pct,
+            m.run_cut,
             m.quake,
             m.air_jumps + 1,
             m.dashes,
@@ -38837,6 +39202,8 @@ function apply_node(p2, kind2) {
             m.pierce,
             m.shockwave_pct,
             m.slash_pct,
+            m.bash_pct,
+            m.run_cut,
             m.quake,
             m.air_jumps,
             m.dashes + 1,
@@ -38861,6 +39228,8 @@ function apply_node(p2, kind2) {
             m.pierce,
             m.shockwave_pct,
             m.slash_pct,
+            m.bash_pct,
+            m.run_cut,
             m.quake,
             m.air_jumps,
             m.dashes,
@@ -38887,6 +39256,8 @@ function apply_node(p2, kind2) {
           m.pierce,
           m.shockwave_pct,
           m.slash_pct,
+          m.bash_pct,
+          m.run_cut,
           m.quake,
           m.air_jumps,
           m.dashes,
@@ -38928,6 +39299,7 @@ function apply_node(p2, kind2) {
           p$1.air_hits,
           p$1.touchdown,
           p$1.poise,
+          p$1.run,
           p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
@@ -38999,6 +39371,7 @@ function apply_node(p2, kind2) {
           p$1.air_hits,
           p$1.touchdown,
           p$1.poise,
+          p$1.run,
           p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
@@ -39070,6 +39443,7 @@ function apply_node(p2, kind2) {
           p$1.air_hits,
           p$1.touchdown,
           p$1.poise,
+          p$1.run,
           p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
@@ -39091,6 +39465,8 @@ function apply_node(p2, kind2) {
             m$1.pierce,
             m$1.shockwave_pct,
             m$1.slash_pct,
+            m$1.bash_pct,
+            m$1.run_cut,
             m$1.quake,
             m$1.air_jumps + 1,
             m$1.dashes,
@@ -39161,6 +39537,7 @@ function apply_node(p2, kind2) {
           p$1.air_hits,
           p$1.touchdown,
           p$1.poise,
+          p$1.run,
           p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
@@ -39232,6 +39609,7 @@ function apply_node(p2, kind2) {
           p$1.air_hits,
           p$1.touchdown,
           p$1.poise,
+          p$1.run,
           p$1.crescendo,
           p$1.weapon,
           reverse2(take2(reverse2(p$1.loadout), 2)),
@@ -39303,6 +39681,7 @@ function apply_node(p2, kind2) {
           p$1.air_hits,
           p$1.touchdown,
           p$1.poise,
+          p$1.run,
           p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
@@ -39406,6 +39785,7 @@ function transmute(world2, id2, otherwise) {
             p2.air_hits,
             p2.touchdown,
             p2.poise,
+            p2.run,
             p2.crescendo,
             p2.weapon,
             p2.loadout,
@@ -39429,6 +39809,8 @@ function transmute(world2, id2, otherwise) {
                 _record.pierce,
                 _record.shockwave_pct,
                 _record.slash_pct,
+                _record.bash_pct,
+                _record.run_cut,
                 _record.quake,
                 _record.air_jumps,
                 _record.dashes,
@@ -39611,6 +39993,7 @@ function level_up(world2, id2, otherwise) {
               p2.air_hits,
               p2.touchdown,
               p2.poise,
+              p2.run,
               p2.crescendo,
               p2.weapon,
               p2.loadout,
@@ -39722,6 +40105,7 @@ function level_up(world2, id2, otherwise) {
               p2.air_hits,
               p2.touchdown,
               p2.poise,
+              p2.run,
               p2.crescendo,
               p2.weapon,
               p2.loadout,
@@ -39745,6 +40129,8 @@ function level_up(world2, id2, otherwise) {
                   _record.pierce,
                   _record.shockwave_pct,
                   _record.slash_pct,
+                  _record.bash_pct,
+                  _record.run_cut,
                   _record.quake,
                   _record.air_jumps,
                   _record.dashes,
@@ -39883,6 +40269,7 @@ function take_node(world2, id2) {
               p2.air_hits,
               p2.touchdown,
               p2.poise,
+              p2.run,
               p2.crescendo,
               p2.weapon,
               p2.loadout,
@@ -40035,6 +40422,7 @@ function spend_route(loop$world, loop$budget) {
               p2.air_hits,
               p2.touchdown,
               p2.poise,
+              p2.run,
               p2.crescendo,
               p2.weapon,
               p2.loadout,
@@ -40131,10 +40519,6 @@ function xp_pct(p2) {
   return p2.mods.xp_pct;
 }
 __name(xp_pct, "xp_pct");
-function pct(n) {
-  return 1 + identity(n) / 100;
-}
-__name(pct, "pct");
 function drop_loot(world2, killed) {
   let p2 = player(world2);
   let hearts = !has2(p2, Rule$Bloodlust$const) && !has2(
@@ -40427,6 +40811,8 @@ function kit_mods(name3) {
       bare.pierce,
       bare.shockwave_pct,
       bare.slash_pct,
+      bare.bash_pct,
+      bare.run_cut,
       bare.quake,
       bare.air_jumps,
       1,
@@ -40449,6 +40835,8 @@ function kit_mods(name3) {
       bare.pierce,
       bare.shockwave_pct,
       bare.slash_pct,
+      bare.bash_pct,
+      bare.run_cut,
       bare.quake,
       bare.air_jumps,
       1,
@@ -40471,6 +40859,8 @@ function kit_mods(name3) {
       bare.pierce,
       bare.shockwave_pct,
       bare.slash_pct,
+      bare.bash_pct,
+      bare.run_cut,
       bare.quake,
       bare.air_jumps,
       1,
@@ -40493,6 +40883,8 @@ function kit_mods(name3) {
       bare.pierce,
       bare.shockwave_pct,
       bare.slash_pct,
+      bare.bash_pct,
+      bare.run_cut,
       bare.quake,
       bare.air_jumps,
       1,
@@ -40515,6 +40907,8 @@ function kit_mods(name3) {
       bare.pierce,
       bare.shockwave_pct,
       bare.slash_pct,
+      bare.bash_pct,
+      bare.run_cut,
       bare.quake,
       bare.air_jumps,
       1,
@@ -40537,6 +40931,8 @@ function kit_mods(name3) {
       bare.pierce,
       bare.shockwave_pct,
       bare.slash_pct,
+      bare.bash_pct,
+      bare.run_cut,
       bare.quake,
       bare.air_jumps,
       1,
@@ -40559,6 +40955,8 @@ function kit_mods(name3) {
       bare.pierce,
       bare.shockwave_pct,
       bare.slash_pct,
+      bare.bash_pct,
+      bare.run_cut,
       bare.quake,
       bare.air_jumps,
       1,
@@ -40581,6 +40979,8 @@ function kit_mods(name3) {
       bare.pierce,
       bare.shockwave_pct,
       bare.slash_pct,
+      bare.bash_pct,
+      bare.run_cut,
       bare.quake,
       bare.air_jumps,
       bare.dashes,
@@ -40603,6 +41003,8 @@ function kit_mods(name3) {
       bare.pierce,
       bare.shockwave_pct,
       bare.slash_pct,
+      bare.bash_pct,
+      bare.run_cut,
       bare.quake,
       1,
       bare.dashes,
@@ -40657,6 +41059,7 @@ function choose_class(world2, keystone) {
           p2.air_hits,
           p2.touchdown,
           p2.poise,
+          p2.run,
           p2.crescendo,
           of(c.name),
           values(
@@ -40688,6 +41091,8 @@ function choose_class(world2, keystone) {
               _record.pierce,
               _record.shockwave_pct,
               _record.slash_pct,
+              _record.bash_pct,
+              _record.run_cut,
               _record.quake,
               _record.air_jumps,
               _record.dashes,
@@ -40953,6 +41358,7 @@ function apply_reward(p2, r) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -41024,6 +41430,7 @@ function apply_reward(p2, r) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -41088,15 +41495,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6481,
+      6635,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 212406,
-        end: 212456,
-        pattern_start: 212417,
-        pattern_end: 212424
+        start: 216381,
+        end: 216431,
+        pattern_start: 216392,
+        pattern_end: 216399
       }
     );
   } else {
@@ -41297,6 +41704,7 @@ function enter_room(p2, reward, depth) {
     p2.air_hits,
     p2.touchdown,
     p2.poise,
+    p2.run,
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -41367,6 +41775,7 @@ function enter_room(p2, reward, depth) {
     p$1.air_hits,
     p$1.touchdown,
     p$1.poise,
+    p$1.run,
     p$1.crescendo,
     p$1.weapon,
     p$1.loadout,
@@ -41612,6 +42021,7 @@ function enter_trail(world2, moves, d2) {
           p2.air_hits,
           p2.touchdown,
           p2.poise,
+          p2.run,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -42345,6 +42755,7 @@ function use_door(world2, up_fresh) {
                   p$1.air_hits,
                   p$1.touchdown,
                   p$1.poise,
+                  p$1.run,
                   p$1.crescendo,
                   p$1.weapon,
                   p$1.loadout,
@@ -42703,19 +43114,6 @@ function weapon_power(p2) {
   return weapon_steps(length(p2.footholds));
 }
 __name(weapon_power, "weapon_power");
-function skill_level(p2, effect) {
-  return 1 + count(p2.trained, (e) => {
-    return isEqual(e, effect);
-  }) + (() => {
-    let $ = has2(p2, Rule$Focus$const);
-    if ($) {
-      return 2;
-    } else {
-      return 0;
-    }
-  })();
-}
-__name(skill_level, "skill_level");
 function rush_rogue2(p2) {
   let $ = p2.rush > 0;
   if ($) {
@@ -43081,15 +43479,15 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        2133,
+        2289,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 67424,
-          end: 67480,
-          pattern_start: 67435,
-          pattern_end: 67440
+          start: 71234,
+          end: 71290,
+          pattern_start: 71245,
+          pattern_end: 71250
         }
       );
     }
@@ -43162,6 +43560,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
       p2.air_hits,
       p2.touchdown,
       p2.poise,
+      p2.run,
       p2.crescendo,
       p2.weapon,
       p2.loadout,
@@ -43242,6 +43641,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
       min(5, p$1.air_hits + 1),
       p$1.touchdown,
       p$1.poise,
+      p$1.run,
       p$1.crescendo,
       p$1.weapon,
       p$1.loadout,
@@ -43322,6 +43722,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
       p$2.air_hits,
       p$2.touchdown,
       p$2.poise,
+      p$2.run,
       min(crescendo_hits, p$2.crescendo + 1),
       p$2.weapon,
       p$2.loadout,
@@ -43403,6 +43804,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
           p$3.air_hits,
           p$3.touchdown,
           p$3.poise,
+          p$3.run,
           p$3.crescendo,
           p$3.weapon,
           p$3.loadout,
@@ -43477,6 +43879,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
           p$3.air_hits,
           p$3.touchdown,
           p$3.poise,
+          p$3.run,
           p$3.crescendo,
           p$3.weapon,
           p$3.loadout,
@@ -43552,6 +43955,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
         p$3.air_hits,
         p$3.touchdown,
         p$3.poise,
+        p$3.run,
         p$3.crescendo,
         p$3.weapon,
         p$3.loadout,
@@ -43642,6 +44046,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
     p$4.air_hits,
     p$4.touchdown,
     p$4.poise,
+    p$4.run,
     p$4.crescendo,
     p$4.weapon,
     p$4.loadout,
@@ -44102,6 +44507,7 @@ function check_clear(world2) {
               p2.air_hits,
               p2.touchdown,
               p2.poise,
+              p2.run,
               p2.crescendo,
               p2.weapon,
               p2.loadout,
@@ -44183,6 +44589,7 @@ function check_clear(world2) {
             p$1.air_hits,
             p$1.touchdown,
             p$1.poise,
+            p$1.run,
             p$1.crescendo,
             p$1.weapon,
             p$1.loadout,
@@ -44279,6 +44686,7 @@ function check_clear(world2) {
             p2.air_hits,
             p2.touchdown,
             p2.poise,
+            p2.run,
             p2.crescendo,
             p2.weapon,
             p2.loadout,
@@ -44441,15 +44849,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH3,
       "game",
-      6121,
+      6275,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 200850,
-        end: 200901,
-        pattern_start: 200861,
-        pattern_end: 200871
+        start: 204825,
+        end: 204876,
+        pattern_start: 204836,
+        pattern_end: 204846
       }
     );
   }
@@ -44498,15 +44906,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH3,
         "game",
-        6163,
+        6317,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 202079,
-          end: 202210,
-          pattern_start: 202090,
-          pattern_end: 202103
+          start: 206054,
+          end: 206185,
+          pattern_start: 206065,
+          pattern_end: 206078
         }
       );
     }
@@ -44547,6 +44955,7 @@ function climb(world2) {
         p3.air_hits,
         p3.touchdown,
         p3.poise,
+        p3.run,
         p3.crescendo,
         p3.weapon,
         p3.loadout,
@@ -44629,6 +45038,7 @@ function climb(world2) {
             p2.air_hits,
             p2.touchdown,
             p2.poise,
+            p2.run,
             p2.crescendo,
             p2.weapon,
             p2.loadout,
@@ -44722,6 +45132,7 @@ function climb(world2) {
             p2.air_hits,
             p2.touchdown,
             p2.poise,
+            p2.run,
             p2.crescendo,
             p2.weapon,
             p2.loadout,
@@ -44834,6 +45245,7 @@ function climb(world2) {
             p$1.air_hits,
             p$1.touchdown,
             p$1.poise,
+            p$1.run,
             p$1.crescendo,
             p$1.weapon,
             p$1.loadout,
@@ -45164,6 +45576,7 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -45262,6 +45675,7 @@ function gain_xp(loop$p, loop$xp, loop$events) {
           p2.air_hits,
           p2.touchdown,
           p2.poise,
+          p2.run,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -45496,6 +45910,7 @@ function loot(world2, dt2) {
           p2.air_hits,
           p2.touchdown,
           p2.poise,
+          p2.run,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -45804,6 +46219,7 @@ function sicken(world2, dt2) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -45957,6 +46373,7 @@ function blocked_by_shield(world2, k2) {
           p2.air_hits,
           p2.touchdown,
           p2.poise,
+          p2.run,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -46113,6 +46530,7 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.air_hits,
                 p2.touchdown,
                 p2.poise,
+                p2.run,
                 p2.crescendo,
                 p2.weapon,
                 p2.loadout,
@@ -46235,6 +46653,7 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.air_hits,
                 p2.touchdown,
                 p2.poise,
+                p2.run,
                 p2.crescendo,
                 p2.weapon,
                 p2.loadout,
@@ -46392,6 +46811,7 @@ function hurt(world2, damage3, from_x, by, how) {
           p2.air_hits,
           p2.touchdown,
           p2.poise,
+          p2.run,
           0,
           p2.weapon,
           p2.loadout,
@@ -46466,6 +46886,7 @@ function hurt(world2, damage3, from_x, by, how) {
             p$1.air_hits,
             p$1.touchdown,
             p$1.poise,
+            p$1.run,
             p$1.crescendo,
             p$1.weapon,
             p$1.loadout,
@@ -46542,6 +46963,7 @@ function hurt(world2, damage3, from_x, by, how) {
               p$2.air_hits,
               p$2.touchdown,
               p$2.poise,
+              p$2.run,
               p$2.crescendo,
               p$2.weapon,
               p$2.loadout,
@@ -46714,15 +47136,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3575,
+            3727,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 115963,
-              end: 115987,
-              pattern_start: 115974,
-              pattern_end: 115979
+              start: 119786,
+              end: 119810,
+              pattern_start: 119797,
+              pattern_end: 119802
             }
           );
         }
@@ -46817,6 +47239,7 @@ function take_damage(world2) {
                   _record.air_hits,
                   _record.touchdown,
                   _record.poise,
+                  _record.run,
                   _record.crescendo,
                   _record.weapon,
                   _record.loadout,
@@ -46935,6 +47358,7 @@ function take_damage(world2) {
                 p$1.air_hits,
                 p$1.touchdown,
                 p$1.poise,
+                p$1.run,
                 p$1.crescendo,
                 p$1.weapon,
                 p$1.loadout,
@@ -47397,6 +47821,7 @@ function scald(world2, s, box3, blasts) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -47818,6 +48243,7 @@ function strikes_act(world2, me3, dt2) {
               q2.air_hits,
               q2.touchdown,
               q2.poise,
+              q2.run,
               q2.crescendo,
               q2.weapon,
               q2.loadout,
@@ -48343,6 +48769,7 @@ function strike(world2, a, box3) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -48414,6 +48841,7 @@ function strike(world2, a, box3) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -48434,7 +48862,8 @@ function strike(world2, a, box3) {
             append(ids, a.hit),
             a.stab,
             a.windup,
-            a.called
+            a.called,
+            a.bash
           )
         ),
         p2.stats,
@@ -48498,6 +48927,7 @@ function strike(world2, a, box3) {
         p$1.air_hits,
         p$1.touchdown,
         p$1.poise,
+        p$1.run,
         p$1.crescendo,
         p$1.weapon,
         p$1.loadout,
@@ -48549,57 +48979,65 @@ function strike(world2, a, box3) {
     let hit = _block$4;
     let hit$1 = hit * surge(p$2);
     let _block$5;
-    let $2 = encore >= 2;
+    let $2 = a.bash > 0;
     if ($2) {
-      _block$5 = hit$1 * encore_bonus;
+      _block$5 = hit$1 * bash_damage(p$2, a.bash);
     } else {
       _block$5 = hit$1;
     }
     let hit$2 = _block$5;
     let _block$6;
-    let $3 = has2(p$2, Rule$Plunge$const) && p$2.grounded && !dive$1;
+    let $3 = encore >= 2;
     if ($3) {
-      _block$6 = hit$2 * plunge_ground;
+      _block$6 = hit$2 * encore_bonus;
     } else {
       _block$6 = hit$2;
     }
     let hit$3 = _block$6;
     let _block$7;
-    let $4 = has2(p$2, Rule$Arcanist$const);
+    let $4 = has2(p$2, Rule$Plunge$const) && p$2.grounded && !dive$1;
     if ($4) {
-      _block$7 = hit$3 * 0.5;
+      _block$7 = hit$3 * plunge_ground;
     } else {
       _block$7 = hit$3;
     }
     let hit$4 = _block$7;
     let _block$8;
-    let $5 = has2(p$2, Rule$Venom$const);
+    let $5 = has2(p$2, Rule$Arcanist$const);
     if ($5) {
-      _block$8 = hit$4 * venom_keep;
+      _block$8 = hit$4 * 0.5;
     } else {
       _block$8 = hit$4;
     }
     let hit$5 = _block$8;
-    let sure = dive$1 || quickdrawn(p$2) || ricocheting(p$2) || p$2.lunge > 0 || p$2.ambush;
     let _block$9;
-    let $6 = sure || a.called;
-    let $7 = has2(p$2, Rule$CalledShot$const);
+    let $6 = has2(p$2, Rule$Venom$const);
     if ($6) {
-      _block$9 = Crits$SureCrit$const;
-    } else if ($7) {
-      _block$9 = Crits$NoCrit$const;
+      _block$9 = hit$5 * venom_keep;
     } else {
-      _block$9 = Crits$RollCrit$const;
+      _block$9 = hit$5;
     }
-    let crits = _block$9;
+    let hit$6 = _block$9;
+    let sure = dive$1 || quickdrawn(p$2) || ricocheting(p$2) || p$2.lunge > 0 || p$2.ambush;
     let _block$10;
-    let $8 = p$2.grudge;
-    if ($8) {
-      _block$10 = 3 * hit$5;
+    let $7 = sure || a.called;
+    let $8 = has2(p$2, Rule$CalledShot$const);
+    if ($7) {
+      _block$10 = Crits$SureCrit$const;
+    } else if ($8) {
+      _block$10 = Crits$NoCrit$const;
     } else {
-      _block$10 = hit$5;
+      _block$10 = Crits$RollCrit$const;
     }
-    let dmg = _block$10;
+    let crits = _block$10;
+    let _block$11;
+    let $9 = p$2.grudge;
+    if ($9) {
+      _block$11 = 3 * hit$6;
+    } else {
+      _block$11 = hit$6;
+    }
+    let dmg = _block$11;
     let dmg$1 = rebounding(p$2, dmg);
     let p$3 = new Player(
       p$2.x,
@@ -48633,6 +49071,7 @@ function strike(world2, a, box3) {
       p$2.air_hits,
       p$2.touchdown,
       p$2.poise,
+      p$2.run,
       p$2.crescendo,
       p$2.weapon,
       p$2.loadout,
@@ -48671,17 +49110,24 @@ function strike(world2, a, box3) {
       p$2.route,
       p$2.banked
     );
-    let k2 = p$3.weapon.push;
-    let _block$11;
-    let $9 = a.dir;
-    if ($9 instanceof Forward) {
-      _block$11 = [p$3.facing * 6 * k2, 3 * k2];
-    } else if ($9 instanceof Up2) {
-      _block$11 = [0, 10 * k2];
+    let k2 = p$3.weapon.push * (() => {
+      let $102 = a.bash > 0;
+      if ($102) {
+        return bash_shove;
+      } else {
+        return 1;
+      }
+    })();
+    let _block$12;
+    let $10 = a.dir;
+    if ($10 instanceof Forward) {
+      _block$12 = [p$3.facing * 6 * k2, 3 * k2];
+    } else if ($10 instanceof Up2) {
+      _block$12 = [0, 10 * k2];
     } else {
-      _block$11 = [0, -5 * k2];
+      _block$12 = [0, -5 * k2];
     }
-    let push = _block$11;
+    let push = _block$12;
     let _pipe$3 = hit_enemies(
       new World(
         prepend(p$3, others(world2)),
@@ -48745,15 +49191,35 @@ function strike(world2, a, box3) {
       _pipe$6,
       ids,
       (() => {
-        let $10 = encore >= 3;
-        if ($10) {
+        let $11 = encore >= 3;
+        if ($11) {
           return new Some([Status$Stun$const, encore_stun]);
         } else {
           return Option$None$const;
         }
       })()
     );
-    return pricked(_pipe$7, targets);
+    let _pipe$8 = afflict2(
+      _pipe$7,
+      ids,
+      (() => {
+        let $11 = a.bash > 0;
+        if ($11) {
+          return new Some([Status$Stun$const, bash_stun]);
+        } else {
+          return Option$None$const;
+        }
+      })()
+    );
+    let _pipe$9 = ((w2) => {
+      let $11 = a.bash > 0;
+      if ($11) {
+        return crash_ready(w2);
+      } else {
+        return w2;
+      }
+    })(_pipe$8);
+    return pricked(_pipe$9, targets);
   }
 }
 __name(strike, "strike");
@@ -49137,6 +49603,7 @@ function combat(world2, me3) {
             p2.air_hits,
             p2.touchdown,
             p2.poise,
+            p2.run,
             p2.crescendo,
             p2.weapon,
             p2.loadout,
@@ -49234,7 +49701,8 @@ function combat(world2, me3) {
             List$Empty$const,
             n,
             a.windup,
-            a.called
+            a.called,
+            a.bash
           );
         } else {
           _block = a;
@@ -50110,6 +50578,7 @@ function orbit(world2, me3) {
           p2.air_hits,
           p2.touchdown,
           p2.poise,
+          p2.run,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -50383,10 +50852,7 @@ function fire_skills(world2, before, me3, dt2) {
     }
   })();
   let _block;
-  let $1 = hard_landing && has2(p2, Rule$Crash$const) && !has2(
-    p2,
-    Rule$Retribution$const
-  ) && p2.shield < 1 && p2.crash_wait <= 0;
+  let $1 = hard_landing && crash_can_ready(p2);
   if ($1) {
     _block = [
       new Player(
@@ -50421,6 +50887,7 @@ function fire_skills(world2, before, me3, dt2) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -50581,6 +51048,8 @@ function fire_skills(world2, before, me3, dt2) {
         } else {
           _block$22 = [false, w2];
         }
+      } else if ($52 instanceof Always) {
+        _block$22 = [false, w2];
       } else {
         _block$22 = [false, w2];
       }
@@ -50785,6 +51254,7 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.air_hits,
         p$1.touchdown,
         p$1.poise,
+        p$1.run,
         p$1.crescendo,
         p$1.weapon,
         loadout,
@@ -50951,6 +51421,7 @@ function start_attack(p2, input) {
       p2.air_hits,
       p2.touchdown,
       p2.poise,
+      0,
       p2.crescendo,
       p2.weapon,
       p2.loadout,
@@ -50971,7 +51442,8 @@ function start_attack(p2, input) {
           List$Empty$const,
           0,
           windup(p2),
-          has2(p2, Rule$CalledShot$const) && p2.poise >= called_wait
+          has2(p2, Rule$CalledShot$const) && p2.poise >= called_wait,
+          bash_grade(p2)
         )
       ),
       p2.stats,
@@ -51124,6 +51596,7 @@ function move(p2, level, dt2) {
     p2.air_hits,
     p2.touchdown,
     p2.poise,
+    p2.run,
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -51239,6 +51712,7 @@ function dive(p2, input) {
     p2.air_hits,
     p2.touchdown,
     p2.poise,
+    p2.run,
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -51338,6 +51812,7 @@ function dash(p2, input) {
           p2.air_hits,
           p2.touchdown,
           p2.poise,
+          p2.run,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -51422,6 +51897,7 @@ function jump(p2, input) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -51493,6 +51969,7 @@ function jump(p2, input) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -51564,6 +52041,7 @@ function jump(p2, input) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -51637,6 +52115,7 @@ function jump(p2, input) {
           p2.air_hits,
           p2.touchdown,
           p2.poise,
+          p2.run,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -51714,6 +52193,7 @@ function jump(p2, input) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -51828,6 +52308,7 @@ function vertical(p2, input, dt2) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -51941,6 +52422,7 @@ function horizontal(p2, input, dt2) {
         p2.air_hits,
         p2.touchdown,
         p2.poise,
+        p2.run,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -52100,6 +52582,19 @@ function tick2(p2, input, dt2) {
         return p2.poise + dt2;
       }
     })(),
+    (() => {
+      let $ = p2.grounded && p2.dash_time <= 0;
+      let $1 = running(p2);
+      if ($) {
+        if ($1) {
+          return p2.run + dt2;
+        } else {
+          return 0;
+        }
+      } else {
+        return p2.run;
+      }
+    })(),
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -52116,7 +52611,15 @@ function tick2(p2, input, dt2) {
     map(
       p2.attack,
       (a) => {
-        return new Attack(a.dir, a.time + dt2, a.hit, a.stab, a.windup, a.called);
+        return new Attack(
+          a.dir,
+          a.time + dt2,
+          a.hit,
+          a.stab,
+          a.windup,
+          a.called,
+          a.bash
+        );
       }
     ),
     p2.stats,
@@ -52211,6 +52714,7 @@ function move_player(p2, input, level, dt2) {
         p$1.air_hits,
         p$1.touchdown,
         p$1.poise,
+        p$1.run,
         p$1.crescendo,
         p$1.weapon,
         p$1.loadout,
@@ -52287,6 +52791,7 @@ function move_player(p2, input, level, dt2) {
     p$2.air_hits,
     p$2.touchdown,
     p$2.poise,
+    p$2.run,
     p$2.crescendo,
     p$2.weapon,
     p$2.loadout,
@@ -52720,6 +53225,7 @@ function take_foothold(world2, id2) {
       p2.air_hits,
       p2.touchdown,
       p2.poise,
+      p2.run,
       p2.crescendo,
       p2.weapon,
       p2.loadout,
@@ -53284,15 +53790,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6278,
+        6432,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 205812,
-          end: 205863,
-          pattern_start: 205823,
-          pattern_end: 205831
+          start: 209787,
+          end: 209838,
+          pattern_start: 209798,
+          pattern_end: 209806
         }
       );
     }
@@ -53304,15 +53810,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6280,
+        6434,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 205928,
-          end: 205989,
-          pattern_start: 205939,
-          pattern_end: 205956
+          start: 209903,
+          end: 209964,
+          pattern_start: 209914,
+          pattern_end: 209931
         }
       );
     } else {
@@ -53322,15 +53828,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6280,
+          6434,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 205928,
-            end: 205989,
-            pattern_start: 205939,
-            pattern_end: 205956
+            start: 209903,
+            end: 209964,
+            pattern_start: 209914,
+            pattern_end: 209931
           }
         );
       } else {
@@ -53528,6 +54034,7 @@ function camp_rest(world2) {
           p2.air_hits,
           p2.touchdown,
           p2.poise,
+          p2.run,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -53740,7 +54247,10 @@ var BONUS = [
   [SlashPct, "slash", "upgrade"],
   [ExtraKnife, "knife", "upgrade"],
   [KnifePierce, "pierce", "upgrade"],
-  [ExtraDash, "dash", "upgrade"]
+  [ExtraDash, "dash", "upgrade"],
+  // the Knight's Charge (TRIP-155): its bash shoves, its run-up is a time
+  [BashPct, "knockback", "upgrade"],
+  [RunCut, "speed", "upgrade"]
 ];
 var bonusOf = /* @__PURE__ */ __name((b) => BONUS.find(([c]) => b instanceof c) ?? [null, null, "utility"], "bonusOf");
 var BONUS_R = 12;
@@ -56459,10 +56969,10 @@ function stickerPose(p2, dt2, framed) {
   fallSpeed = p2.vy;
   landed = Math.max(0, landed - dt2 / 0.16);
   recoil = p2.hurt > 0 ? 1 : Math.max(0, recoil - dt2 / 0.2);
-  const running = p2.grounded && Math.abs(p2.vx) > 0.5, way = Math.sign(p2.vx);
+  const running2 = p2.grounded && Math.abs(p2.vx) > 0.5, way = Math.sign(p2.vx);
   stride += Math.abs(p2.vx) * dt2 * 1.7;
   let sx = 1, sy = 1, tilt = 0, dx = 0, dy = 0;
-  if (p2.grounded && !running && !framed) sy += Math.sin(performance.now() / 420) * 0.015;
+  if (p2.grounded && !running2 && !framed) sy += Math.sin(performance.now() / 420) * 0.015;
   if (framed) {
     if (!p2.grounded) {
       const k2 = Math.min(1, Math.abs(p2.vy) / 20) * 0.06;
@@ -56471,7 +56981,7 @@ function stickerPose(p2, dt2, framed) {
     }
     return { sx: sx + landed * 0.18, sy: sy - landed * 0.22, tilt, dx, dy };
   }
-  if (running) {
+  if (running2) {
     tilt -= 0.07 * way;
     dy += Math.abs(Math.sin(stride)) * 0.07;
   }
@@ -58209,7 +58719,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "05984c98e688" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "318339e76364" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -58259,7 +58769,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"f8e1c9e"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "05984c98e688" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"95c82ed"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "318339e76364" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -58732,7 +59242,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "05984c98e688" : "dev";
+var BUILD = true ? "318339e76364" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -59191,7 +59701,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "05984c98e688" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "318339e76364" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
