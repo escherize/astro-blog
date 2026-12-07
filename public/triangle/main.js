@@ -33169,6 +33169,17 @@ function details(t2, n) {
           List$Empty$const
         )
       );
+    } else if ($1 instanceof CooldownPct) {
+      let n$1 = $1[0];
+      return prepend(
+        bonus_name(new CooldownPct(n$1)),
+        prepend(
+          "Skills with no cooldown last " + to_string(n$1) + "% longer: rush, lunge, knife and acid poison. Orbs spin " + to_string(
+            n$1
+          ) + "% faster.",
+          List$Empty$const
+        )
+      );
     } else {
       let b = $1;
       return prepend(bonus_name(b), List$Empty$const);
@@ -33936,6 +33947,7 @@ var blitz_time = 15;
 var duel_reach = 6;
 var dash_grace = 0.15;
 var venom_share = 0.15;
+var skill_poison = 3;
 var scald_wait = 1.5;
 var jump_speed = 20;
 var blast_push = 13;
@@ -38982,15 +38994,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6309,
+      6336,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 206496,
-        end: 206546,
-        pattern_start: 206507,
-        pattern_end: 206514
+        start: 207674,
+        end: 207724,
+        pattern_start: 207685,
+        pattern_end: 207692
       }
     );
   } else {
@@ -43325,15 +43337,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3385,
+            3392,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 109842,
-              end: 109866,
-              pattern_start: 109853,
-              pattern_end: 109858
+              start: 110076,
+              end: 110100,
+              pattern_start: 110087,
+              pattern_end: 110092
             }
           );
         }
@@ -43609,6 +43621,10 @@ function take_damage(world2) {
   );
 }
 __name(take_damage, "take_damage");
+function skill_haste(p2) {
+  return 1 + identity(p2.mods.cooldown_pct) / 100;
+}
+__name(skill_haste, "skill_haste");
 function struck_by(s, box3, level, dt2) {
   let before = new Rect(
     box3.x - s.vx * dt2,
@@ -43823,13 +43839,13 @@ function strike_status(p2, s) {
   if ($ instanceof Shockwave) {
     return new Some([Status$Stun$const, shockwave_stun]);
   } else if ($ instanceof Knife) {
-    return new Some([Status$Poison$const, 3]);
+    return new Some([Status$Poison$const, skill_poison * skill_haste(p2)]);
   } else if ($ instanceof Caltrops) {
     return new Some([Status$Root$const, caltrops_root]);
   } else if ($ instanceof Acid) {
-    return new Some([Status$Poison$const, 3]);
+    return new Some([Status$Poison$const, skill_poison * skill_haste(p2)]);
   } else if ($ instanceof Puddle) {
-    return new Some([Status$Poison$const, 3]);
+    return new Some([Status$Poison$const, skill_poison * skill_haste(p2)]);
   } else if ($ instanceof Bolt) {
     return inflicts(p2.weapon);
   } else if ($ instanceof Arrow) {
@@ -44489,7 +44505,17 @@ function strikes_act(world2, me3, dt2) {
           _block$5 = List$Empty$const;
         } else if (!$8) {
           if (targets instanceof Empty) {
-            let $9 = advance(s$1, dt2);
+            let $9 = advance(
+              s$1,
+              (() => {
+                let $10 = s$1.effect;
+                if ($10 instanceof Orb) {
+                  return dt2 * skill_haste(p2);
+                } else {
+                  return dt2;
+                }
+              })()
+            );
             if ($9 instanceof Ok) {
               let s$2 = $9[0];
               _block$5 = prepend(s$2, List$Empty$const);
@@ -44500,7 +44526,17 @@ function strikes_act(world2, me3, dt2) {
             _block$5 = List$Empty$const;
           }
         } else {
-          let $9 = advance(s$1, dt2);
+          let $9 = advance(
+            s$1,
+            (() => {
+              let $10 = s$1.effect;
+              if ($10 instanceof Orb) {
+                return dt2 * skill_haste(p2);
+              } else {
+                return dt2;
+              }
+            })()
+          );
           if ($9 instanceof Ok) {
             let s$2 = $9[0];
             _block$5 = prepend(s$2, List$Empty$const);
@@ -46607,6 +46643,12 @@ function orbit(world2, me3) {
   }
 }
 __name(orbit, "orbit");
+function lunge_window(p2) {
+  return lunge_time(skill_level(p2, Effect$Lunge$const)) * skill_haste(
+    p2
+  );
+}
+__name(lunge_window, "lunge_window");
 function under_the_ceiling(s, level, feet) {
   let $ = s.effect instanceof Firebolt;
   if ($) {
@@ -47124,7 +47166,7 @@ function fire_skills(world2, before, me3, dt2) {
   let _block$6;
   if (rushed) {
     _block$6 = [
-      rush_time,
+      rush_time * skill_haste(p$1),
       prepend(
         new Said(
           "+" + to_string(
@@ -47207,9 +47249,7 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.through || through2,
         (() => {
           if (lunged) {
-            return lunge_time(
-              skill_level(p$1, Effect$Lunge$const)
-            );
+            return lunge_window(p$1);
           } else {
             return p$1.lunge;
           }
@@ -50182,15 +50222,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6124,
+        6151,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 200563,
-          end: 200614,
-          pattern_start: 200574,
-          pattern_end: 200582
+          start: 201741,
+          end: 201792,
+          pattern_start: 201752,
+          pattern_end: 201760
         }
       );
     }
@@ -50202,15 +50242,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6126,
+        6153,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 200679,
-          end: 200740,
-          pattern_start: 200690,
-          pattern_end: 200707
+          start: 201857,
+          end: 201918,
+          pattern_start: 201868,
+          pattern_end: 201885
         }
       );
     } else {
@@ -50220,15 +50260,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6126,
+          6153,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 200679,
-            end: 200740,
-            pattern_start: 200690,
-            pattern_end: 200707
+            start: 201857,
+            end: 201918,
+            pattern_start: 201868,
+            pattern_end: 201885
           }
         );
       } else {
@@ -54453,7 +54493,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "64f094654d0f" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "985a16002c16" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -54490,7 +54530,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"c12378f"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "64f094654d0f" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"f6248e1"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "985a16002c16" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -54689,7 +54729,7 @@ function drawMini(p2, x, top) {
     const need = skill_swings(p2, s);
     timed.push({ name: s.effect.constructor.name, left: Infinity, filled: Math.min(1, s.timer / need) });
   }
-  if (p2.rush > 0) timed.unshift({ name: "Rush", left: p2.rush, filled: Math.min(1, p2.rush / rush_time) });
+  if (p2.rush > 0) timed.unshift({ name: "Rush", left: p2.rush, filled: Math.min(1, p2.rush / (rush_time * skill_haste(p2))) });
   const pies = timed.slice(0, MAX_PIES);
   const rows = [["jump", p2.air_jumps, p2.mods.air_jumps], ["dash", p2.dashes, p2.mods.dashes], ["block", p2.shield, Math.max(p2.shield, blocks(p2))]].filter((r) => r[2] > 0);
   const key3 = rows.map((r) => r[1] + "/" + r[2]).join("|") + "|" + pies.map((s) => s.name).join(",") + "|" + timed.length;
@@ -54962,7 +55002,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "64f094654d0f" : "dev";
+var BUILD = true ? "985a16002c16" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -55415,7 +55455,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "64f094654d0f" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "985a16002c16" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
