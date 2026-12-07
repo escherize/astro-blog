@@ -41560,15 +41560,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6676,
+      6724,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 217615,
-        end: 217665,
-        pattern_start: 217626,
-        pattern_end: 217633
+        start: 219469,
+        end: 219519,
+        pattern_start: 219480,
+        pattern_end: 219487
       }
     );
   } else {
@@ -44928,15 +44928,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH3,
       "game",
-      6316,
+      6364,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 206059,
-        end: 206110,
-        pattern_start: 206070,
-        pattern_end: 206080
+        start: 207913,
+        end: 207964,
+        pattern_start: 207924,
+        pattern_end: 207934
       }
     );
   }
@@ -44985,15 +44985,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH3,
         "game",
-        6358,
+        6406,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 207288,
-          end: 207419,
-          pattern_start: 207299,
-          pattern_end: 207312
+          start: 209142,
+          end: 209273,
+          pattern_start: 209153,
+          pattern_end: 209166
         }
       );
     }
@@ -47229,15 +47229,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3768,
+            3816,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 121020,
-              end: 121044,
-              pattern_start: 121031,
-              pattern_end: 121036
+              start: 122874,
+              end: 122898,
+              pattern_start: 122885,
+              pattern_end: 122890
             }
           );
         }
@@ -48181,12 +48181,73 @@ function strikes_act(world2, me3, dt2) {
         mid[0],
         mid[1]
       );
+      let flying = lobbed(s);
+      let before = box3.y - (s.vy + gravity * dt2) * dt2;
+      let was_over = /* @__PURE__ */ __name((r) => {
+        return before >= r.y + r.h - 0.01;
+      }, "was_over");
       let _block$1;
-      let $2 = s.wait > 0 || rose;
-      if ($2) {
-        _block$1 = List$Empty$const;
+      if (flying) {
+        let up_through2 = filter(
+          w3.level,
+          (r) => {
+            return r.one_way && box3.x < r.x + r.w && box3.x + box3.w > r.x && before < r.y + r.h && box3.y + box3.h > r.y + r.h;
+          }
+        );
+        let on = /* @__PURE__ */ __name((e) => {
+          let b = body(e);
+          return any(
+            up_through2,
+            (r) => {
+              return b.x < r.x + r.w && b.x + b.w > r.x && b.y >= r.y + r.h - 0.05 && b.y <= r.y + r.h + 0.3;
+            }
+          );
+        }, "on");
+        if (up_through2 instanceof Empty) {
+          _block$1 = s;
+        } else {
+          _block$1 = new Strike(
+            s.effect,
+            s.x,
+            s.y,
+            s.w,
+            s.h,
+            s.vx,
+            s.vy,
+            s.ttl,
+            s.follow,
+            s.pierce,
+            s.damage,
+            append(
+              filter_map(
+                w3.enemies,
+                (e) => {
+                  let $22 = on(e) && !contains(s.hit, e.id);
+                  if ($22) {
+                    return new Ok(e.id);
+                  } else {
+                    return new Error2(void 0);
+                  }
+                }
+              ),
+              s.hit
+            ),
+            s.wait,
+            s.bounces,
+            s.owner,
+            s.weapon
+          );
+        }
       } else {
-        _block$1 = filter(
+        _block$1 = s;
+      }
+      let s$1 = _block$1;
+      let _block$2;
+      let $2 = s$1.wait > 0 || rose;
+      if ($2) {
+        _block$2 = List$Empty$const;
+      } else {
+        _block$2 = filter(
           w3.enemies,
           (e) => {
             return alive(e) && overlaps(box3, body(e)) && reaches(
@@ -48198,11 +48259,11 @@ function strikes_act(world2, me3, dt2) {
           }
         );
       }
-      let over = _block$1;
+      let over = _block$2;
       let touching = filter(
         over,
         (e) => {
-          return !contains(s.hit, e.id);
+          return !contains(s$1.hit, e.id);
         }
       );
       let at_wall = any(
@@ -48211,53 +48272,54 @@ function strikes_act(world2, me3, dt2) {
           return !r.one_way && overlaps(box3, r);
         }
       );
-      let bursts = flying_firebolt(s) && (!(touching instanceof Empty) || at_wall || rose);
-      let flying = lobbed(s);
-      let lands = flying && (s.effect instanceof Acid && !(touching instanceof Empty) || any(
+      let bursts = flying_firebolt(s$1) && (!(touching instanceof Empty) || at_wall || rose);
+      let lands = flying && (s$1.effect instanceof Acid && !(touching instanceof Empty) || any(
         w3.level,
         (r) => {
-          return overlaps(box3, r) && (!r.one_way || s.vy < 0 && box3.y >= r.y + r.h - 0.35);
+          return overlaps(box3, r) && (!r.one_way || s$1.vy < 0 && was_over(
+            r
+          ));
         }
       ));
-      let _block$2;
-      let $3 = bursts || flying;
-      let $4 = s.pierce;
-      if ($3) {
-        _block$2 = List$Empty$const;
-      } else if ($4) {
-        _block$2 = touching;
-      } else {
-        _block$2 = take2(touching, 1);
-      }
-      let targets = _block$2;
       let _block$3;
-      let $6 = s.effect instanceof Acid && has2(
+      let $3 = bursts || flying;
+      let $4 = s$1.pierce;
+      if ($3) {
+        _block$3 = List$Empty$const;
+      } else if ($4) {
+        _block$3 = touching;
+      } else {
+        _block$3 = take2(touching, 1);
+      }
+      let targets = _block$3;
+      let _block$4;
+      let $6 = s$1.effect instanceof Acid && has2(
         p2,
         Rule$Catalyst$const
       );
       if ($6) {
-        _block$3 = catalyse(w3, targets);
+        _block$4 = catalyse(w3, targets);
       } else {
-        _block$3 = [w3, List$Empty$const];
+        _block$4 = [w3, List$Empty$const];
       }
-      let $5 = _block$3;
+      let $5 = _block$4;
       let w$1 = $5[0];
       let blasts = $5[1];
-      let w$2 = scald(w$1, s, box3, blasts);
+      let w$2 = scald(w$1, s$1, box3, blasts);
       let w$3 = hit_enemies(
         w$2,
         (() => {
-          let $72 = s.effect;
+          let $72 = s$1.effect;
           if ($72 instanceof Puddle) {
             return List$Empty$const;
           } else {
             return targets;
           }
         })(),
-        element(s.effect),
-        rebounding(p2, s.damage),
+        element(s$1.effect),
+        rebounding(p2, s$1.damage),
         (() => {
-          let $72 = far2(s) || ricocheting(p2);
+          let $72 = far2(s$1) || ricocheting(p2);
           if ($72) {
             return Crits$SureCrit$const;
           } else {
@@ -48265,16 +48327,16 @@ function strikes_act(world2, me3, dt2) {
           }
         })(),
         (e) => {
-          let _block$42;
-          let $82 = s.effect;
+          let _block$52;
+          let $82 = s$1.effect;
           if ($82 instanceof Shockwave) {
-            _block$42 = [7, 4];
+            _block$52 = [7, 4];
           } else if ($82 instanceof Hammer) {
-            _block$42 = [7, 4];
+            _block$52 = [7, 4];
           } else {
-            _block$42 = [4, 3];
+            _block$52 = [4, 3];
           }
-          let $72 = _block$42;
+          let $72 = _block$52;
           let kx = $72[0];
           let ky = $72[1];
           let $92 = e.x >= p2.x;
@@ -48290,22 +48352,22 @@ function strikes_act(world2, me3, dt2) {
           return e.id;
         });
       }, "ids");
-      let status = strike_status(p2, s);
-      let _block$4;
+      let status = strike_status(p2, s$1);
+      let _block$5;
       if (status instanceof Some && status[0][0] instanceof Chill) {
-        _block$4 = filter(targets, (e) => {
+        _block$5 = filter(targets, (e) => {
           return !shatters(p2, e);
         });
       } else {
-        _block$4 = targets;
+        _block$5 = targets;
       }
-      let afflicted = _block$4;
+      let afflicted = _block$5;
       let w$4 = afflict2(w$3, ids(afflicted), status);
-      let _block$5;
-      let $7 = s.weapon && !(s.effect instanceof Puddle) && !(targets instanceof Empty);
+      let _block$6;
+      let $7 = s$1.weapon && !(s$1.effect instanceof Puddle) && !(targets instanceof Empty);
       if ($7) {
         let q2 = player(w$4);
-        _block$5 = new World(
+        _block$6 = new World(
           prepend(
             new Player(
               q2.x,
@@ -48417,41 +48479,41 @@ function strikes_act(world2, me3, dt2) {
           w$4.climb
         );
       } else {
-        _block$5 = w$4;
+        _block$6 = w$4;
       }
-      let w$5 = _block$5;
-      let _block$6;
-      let $8 = venomous(p2, s);
+      let w$5 = _block$6;
+      let _block$7;
+      let $8 = venomous(p2, s$1);
       if ($8) {
-        _block$6 = envenom2(w$5, ids(targets), p2, s.damage);
+        _block$7 = envenom2(w$5, ids(targets), p2, s$1.damage);
       } else {
-        _block$6 = w$5;
+        _block$7 = w$5;
       }
-      let w$6 = _block$6;
-      let s$1 = new Strike(
-        s.effect,
-        s.x,
-        s.y,
-        s.w,
-        s.h,
-        s.vx,
-        s.vy,
-        s.ttl,
-        s.follow,
-        s.pierce,
-        s.damage,
+      let w$6 = _block$7;
+      let s$2 = new Strike(
+        s$1.effect,
+        s$1.x,
+        s$1.y,
+        s$1.w,
+        s$1.h,
+        s$1.vx,
+        s$1.vy,
+        s$1.ttl,
+        s$1.follow,
+        s$1.pierce,
+        s$1.damage,
         (() => {
-          let $92 = s.effect;
+          let $92 = s$1.effect;
           if ($92 instanceof Orb) {
             return ids(over);
           } else {
-            return append(ids(targets), s.hit);
+            return append(ids(targets), s$1.hit);
           }
         })(),
-        s.wait,
-        s.bounces,
-        s.owner,
-        s.weapon
+        s$1.wait,
+        s$1.bounces,
+        s$1.owner,
+        s$1.weapon
       );
       let walled = contains(
         prepend(
@@ -48461,60 +48523,60 @@ function strikes_act(world2, me3, dt2) {
             prepend(Effect$Bolt$const, List$Empty$const)
           )
         ),
-        s$1.effect
+        s$2.effect
       ) && (any(
         w$6.level,
         (r) => {
           return !r.one_way && overlaps(box3, r) && flying_into(
             box3,
-            s$1.vx,
-            s$1.vy,
+            s$2.vx,
+            s$2.vy,
             r
           );
         }
       ) || rose);
-      let _block$7;
-      let $9 = s$1.pierce;
+      let _block$8;
+      let $9 = s$2.pierce;
       {
         if (lands) {
-          _block$7 = come_down(p2, s$1, box3, ids(over), w$6.level, dt2);
+          _block$8 = come_down(p2, s$2, box3, ids(over), w$6.level, dt2);
         } else if (bursts) {
-          let _block$8;
+          let _block$9;
           if (rose) {
-            _block$8 = new Strike(
-              s$1.effect,
-              s$1.x - s$1.vx * dt2,
-              s$1.y - s$1.vy * dt2,
-              s$1.w,
-              s$1.h,
-              s$1.vx,
-              s$1.vy,
-              s$1.ttl,
-              s$1.follow,
-              s$1.pierce,
-              s$1.damage,
-              s$1.hit,
-              s$1.wait,
-              s$1.bounces,
-              s$1.owner,
-              s$1.weapon
+            _block$9 = new Strike(
+              s$2.effect,
+              s$2.x - s$2.vx * dt2,
+              s$2.y - s$2.vy * dt2,
+              s$2.w,
+              s$2.h,
+              s$2.vx,
+              s$2.vy,
+              s$2.ttl,
+              s$2.follow,
+              s$2.pierce,
+              s$2.damage,
+              s$2.hit,
+              s$2.wait,
+              s$2.bounces,
+              s$2.owner,
+              s$2.weapon
             );
           } else {
-            _block$8 = s$1;
+            _block$9 = s$2;
           }
-          let s$2 = _block$8;
-          _block$7 = prepend(
-            burst(s$2, skill_level(p2, Effect$Firebolt$const)),
+          let s$3 = _block$9;
+          _block$8 = prepend(
+            burst(s$3, skill_level(p2, Effect$Firebolt$const)),
             List$Empty$const
           );
         } else if (walled) {
-          _block$7 = List$Empty$const;
+          _block$8 = List$Empty$const;
         } else if (!$9) {
           if (targets instanceof Empty) {
             let $10 = advance(
-              s$1,
+              s$2,
               (() => {
-                let $11 = s$1.effect;
+                let $11 = s$2.effect;
                 if ($11 instanceof Orb) {
                   return dt2 * skill_haste(p2);
                 } else {
@@ -48523,19 +48585,19 @@ function strikes_act(world2, me3, dt2) {
               })()
             );
             if ($10 instanceof Ok) {
-              let s$2 = $10[0];
-              _block$7 = prepend(s$2, List$Empty$const);
+              let s$3 = $10[0];
+              _block$8 = prepend(s$3, List$Empty$const);
             } else {
-              _block$7 = List$Empty$const;
+              _block$8 = List$Empty$const;
             }
           } else {
-            _block$7 = List$Empty$const;
+            _block$8 = List$Empty$const;
           }
         } else {
           let $10 = advance(
-            s$1,
+            s$2,
             (() => {
-              let $11 = s$1.effect;
+              let $11 = s$2.effect;
               if ($11 instanceof Orb) {
                 return dt2 * skill_haste(p2);
               } else {
@@ -48544,14 +48606,14 @@ function strikes_act(world2, me3, dt2) {
             })()
           );
           if ($10 instanceof Ok) {
-            let s$2 = $10[0];
-            _block$7 = prepend(s$2, List$Empty$const);
+            let s$3 = $10[0];
+            _block$8 = prepend(s$3, List$Empty$const);
           } else {
-            _block$7 = List$Empty$const;
+            _block$8 = List$Empty$const;
           }
         }
       }
-      let next$1 = _block$7;
+      let next$1 = _block$8;
       return new World(
         w$6.players,
         w$6.level,
@@ -53947,15 +54009,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6473,
+        6521,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 211021,
-          end: 211072,
-          pattern_start: 211032,
-          pattern_end: 211040
+          start: 212875,
+          end: 212926,
+          pattern_start: 212886,
+          pattern_end: 212894
         }
       );
     }
@@ -53967,15 +54029,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6475,
+        6523,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 211137,
-          end: 211198,
-          pattern_start: 211148,
-          pattern_end: 211165
+          start: 212991,
+          end: 213052,
+          pattern_start: 213002,
+          pattern_end: 213019
         }
       );
     } else {
@@ -53985,15 +54047,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6475,
+          6523,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 211137,
-            end: 211198,
-            pattern_start: 211148,
-            pattern_end: 211165
+            start: 212991,
+            end: 213052,
+            pattern_start: 213002,
+            pattern_end: 213019
           }
         );
       } else {
@@ -58927,7 +58989,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "d1b8347fa3b5" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "f7787eab534e" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -58979,7 +59041,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"c874f81"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "d1b8347fa3b5" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"94395cc"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "f7787eab534e" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -59452,7 +59514,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "d1b8347fa3b5" : "dev";
+var BUILD = true ? "f7787eab534e" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -59911,7 +59973,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "d1b8347fa3b5" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "f7787eab534e" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
