@@ -10644,12 +10644,12 @@ function isEqual(x, y2) {
       } catch {
       }
     }
-    let [keys3, get2] = getters(a);
+    let [keys3, get3] = getters(a);
     const ka2 = keys3(a);
     const kb = keys3(b);
     if (ka2.length !== kb.length) return false;
     for (let k2 of ka2) {
-      values3.push(get2(a, k2), get2(b, k2));
+      values3.push(get3(a, k2), get3(b, k2));
     }
   }
   return true;
@@ -11404,14 +11404,14 @@ __name(compare, "compare");
 function sum_loop(loop$numbers, loop$initial) {
   while (true) {
     let numbers2 = loop$numbers;
-    let initial = loop$initial;
+    let initial2 = loop$initial;
     if (numbers2 instanceof Empty) {
-      return initial;
+      return initial2;
     } else {
       let first2 = numbers2.head;
       let rest = numbers2.tail;
       loop$numbers = rest;
-      loop$initial = first2 + initial;
+      loop$initial = first2 + initial2;
     }
   }
 }
@@ -11420,6 +11420,20 @@ function sum(numbers2) {
   return sum_loop(numbers2, 0);
 }
 __name(sum, "sum");
+function floor_divide(dividend, divisor) {
+  if (divisor === 0) {
+    return new Error2(void 0);
+  } else {
+    let divisor$1 = divisor;
+    let $ = dividend * divisor$1 < 0 && remainderInt(dividend, divisor$1) !== 0;
+    if ($) {
+      return new Ok(divideInt(dividend, divisor$1) - 1);
+    } else {
+      return new Ok(divideInt(dividend, divisor$1));
+    }
+  }
+}
+__name(floor_divide, "floor_divide");
 function range_loop(loop$current, loop$stop, loop$increment, loop$acc, loop$reducer) {
   while (true) {
     let current = loop$current;
@@ -11681,8 +11695,8 @@ function map_fold_loop(loop$list, loop$fun, loop$acc, loop$list_acc) {
   }
 }
 __name(map_fold_loop, "map_fold_loop");
-function map_fold(list, initial, fun) {
-  return map_fold_loop(list, fun, initial, List$Empty$const);
+function map_fold(list, initial2, fun) {
+  return map_fold_loop(list, fun, initial2, List$Empty$const);
 }
 __name(map_fold, "map_fold");
 function index_map_loop(loop$list, loop$fun, loop$index, loop$acc) {
@@ -11803,15 +11817,15 @@ __name(flat_map, "flat_map");
 function fold2(loop$list, loop$initial, loop$fun) {
   while (true) {
     let list = loop$list;
-    let initial = loop$initial;
+    let initial2 = loop$initial;
     let fun = loop$fun;
     if (list instanceof Empty) {
-      return initial;
+      return initial2;
     } else {
       let first$1 = list.head;
       let rest$1 = list.tail;
       loop$list = rest$1;
-      loop$initial = fun(initial, first$1);
+      loop$initial = fun(initial2, first$1);
       loop$fun = fun;
     }
   }
@@ -11836,21 +11850,21 @@ function index_fold_loop(loop$over, loop$acc, loop$with, loop$index) {
   }
 }
 __name(index_fold_loop, "index_fold_loop");
-function index_fold(list, initial, fun) {
-  return index_fold_loop(list, initial, fun, 0);
+function index_fold(list, initial2, fun) {
+  return index_fold_loop(list, initial2, fun, 0);
 }
 __name(index_fold, "index_fold");
 function fold_until(loop$list, loop$initial, loop$fun) {
   while (true) {
     let list = loop$list;
-    let initial = loop$initial;
+    let initial2 = loop$initial;
     let fun = loop$fun;
     if (list instanceof Empty) {
-      return initial;
+      return initial2;
     } else {
       let first$1 = list.head;
       let rest$1 = list.tail;
-      let $ = fun(initial, first$1);
+      let $ = fun(initial2, first$1);
       if ($ instanceof Continue) {
         let next_accumulator = $[0];
         loop$list = rest$1;
@@ -12784,14 +12798,14 @@ __name(square_root, "square_root");
 function sum_loop2(loop$numbers, loop$initial) {
   while (true) {
     let numbers2 = loop$numbers;
-    let initial = loop$initial;
+    let initial2 = loop$initial;
     if (numbers2 instanceof Empty) {
-      return initial;
+      return initial2;
     } else {
       let first2 = numbers2.head;
       let rest = numbers2.tail;
       loop$numbers = rest;
-      loop$initial = first2 + initial;
+      loop$initial = first2 + initial2;
     }
   }
 }
@@ -12886,8 +12900,8 @@ function from_list2(members) {
   return new Set2(dict);
 }
 __name(from_list2, "from_list");
-function fold3(set, initial, reducer) {
-  return fold(set.dict, initial, (a, k2, _) => {
+function fold3(set, initial2, reducer) {
+  return fold(set.dict, initial2, (a, k2, _) => {
     return reducer(a, k2);
   });
 }
@@ -15276,7 +15290,7 @@ function sow(e, level, px, dt2) {
     let $2 = floor_span(level, e.x, e.y);
     let a = $2[0];
     let b = $2[1];
-    let ahead = (() => {
+    let ahead2 = (() => {
       let $32 = toward > 0;
       if ($32) {
         return b - e.x;
@@ -15284,7 +15298,7 @@ function sow(e, level, px, dt2) {
         return e.x - a;
       }
     })() - w2 / 2;
-    let cramped = sow_move(e) instanceof Charge && ahead < sow_runup && rest > 0 - sow_backoff && !edge(
+    let cramped = sow_move(e) instanceof Charge && ahead2 < sow_runup && rest > 0 - sow_backoff && !edge(
       negate(toward)
     );
     let $3 = rest <= 0;
@@ -16172,14 +16186,14 @@ function boss(e, level, px, py, dt2) {
           shots
         ];
       } else {
-        let reach4 = min2(absolute_value2(dx), 9);
+        let reach3 = min2(absolute_value2(dx), 9);
         return [
           new Enemy(
             e.id,
             e.kind,
             e.x,
             e.y,
-            toward * reach4 / 0.6,
+            toward * reach3 / 0.6,
             17,
             e.home_x,
             e.home_y,
@@ -16932,8 +16946,8 @@ function shooter(e, level, px, py, dt2) {
   let h = $1[1];
   let sy = e$1.y + h * 0.7;
   let toward = sign(dx);
-  let ahead = e$1.x + toward * (w2 / 2 + 0.1);
-  let edge = !ground_at(level, ahead, e$1.y);
+  let ahead2 = e$1.x + toward * (w2 / 2 + 0.1);
+  let edge = !ground_at(level, ahead2, e$1.y);
   let below = py < e$1.y - 0.5;
   let seek = e$1.kind instanceof Shooter && e$1.grounded && in_range && below && !edge && e$1.wall !== toward && (e$1.x - e$1.home_x) * toward < ledge_reach && !clear_shot(
     level,
@@ -22392,17 +22406,17 @@ function mend(enemies, level, dt2) {
         } else {
           _block = Option$None$const;
         }
-        let pick2 = _block;
+        let pick3 = _block;
         let _block$1;
-        if (pick2 instanceof Some) {
-          let t2 = pick2[0];
+        if (pick3 instanceof Some) {
+          let t2 = pick3[0];
           if (m.mended >= 2 * t2.max_hp) {
             _block$1 = Option$None$const;
           } else {
-            _block$1 = pick2;
+            _block$1 = pick3;
           }
         } else {
-          _block$1 = pick2;
+          _block$1 = pick3;
         }
         let pick$1 = _block$1;
         let _block$2;
@@ -22936,7 +22950,7 @@ function pulse(enemies, dt2) {
         let e$1 = _block;
         let $1 = size2(e$1.kind);
         let eh2 = $1[1];
-        let reached = any(
+        let reached2 = any(
           rings2,
           (t2) => {
             let $22 = size2(Kind$Totem$const);
@@ -22944,7 +22958,7 @@ function pulse(enemies, dt2) {
             return far(e$1.x - t2.x, e$1.y + eh2 / 2 - t2.y - th2 / 2) <= pulse_reach;
           }
         );
-        let $2 = reached && on_field(e$1) && !(e$1.kind instanceof Totem) && !(e$1.kind instanceof Dummy);
+        let $2 = reached2 && on_field(e$1) && !(e$1.kind instanceof Totem) && !(e$1.kind instanceof Dummy);
         if ($2) {
           return new Enemy(
             e$1.id,
@@ -23146,9 +23160,9 @@ function dig(enemies, level, dt2) {
             }
           );
         }
-        let pick2 = _block$1;
-        if (pick2 instanceof Some) {
-          let c = pick2[0];
+        let pick3 = _block$1;
+        if (pick3 instanceof Some) {
+          let c = pick3[0];
           let dx = c.x - g.x;
           let _block$2;
           let $1 = c.id === g.tether;
@@ -23409,9 +23423,9 @@ function lay(enemies, level, dt2) {
             bodies,
             0,
             (acc2, o) => {
-              let reach4 = half + lying_length(o) / 2;
+              let reach3 = half + lying_length(o) / 2;
               let dx = e.x - o.x;
-              let gap = reach4 - absolute_value2(dx);
+              let gap = reach3 - absolute_value2(dx);
               let $12 = o.id !== e.id && absolute_value2(o.y - e.y) < 0.05 && gap > 0;
               if ($12) {
                 let $22 = dx > 0 || dx === 0 && e.id > o.id;
@@ -24330,12 +24344,15 @@ var Statue = class extends CustomType {
     this.keystone = keystone;
   }
 };
-var Respec = class extends CustomType {
+var Campfire = class extends CustomType {
   static {
-    __name(this, "Respec");
+    __name(this, "Campfire");
+  }
+  constructor(used) {
+    super();
+    this.used = used;
   }
 };
-var Role$Respec$const = new Respec();
 var AirJump = class extends CustomType {
   static {
     __name(this, "AirJump");
@@ -24430,6 +24447,52 @@ var Piece = class extends CustomType {
     this.end = end;
   }
 };
+var Hazard = class extends CustomType {
+  static {
+    __name(this, "Hazard");
+  }
+  constructor(rect, kind2) {
+    super();
+    this.rect = rect;
+    this.kind = kind2;
+  }
+};
+var Thorns2 = class extends CustomType {
+  static {
+    __name(this, "Thorns");
+  }
+};
+var HazardKind$Thorns$const = new Thorns2();
+var Embers = class extends CustomType {
+  static {
+    __name(this, "Embers");
+  }
+};
+var HazardKind$Embers$const = new Embers();
+var Climb = class extends CustomType {
+  static {
+    __name(this, "Climb");
+  }
+  constructor(template, ledges, hazards, prize, par) {
+    super();
+    this.template = template;
+    this.ledges = ledges;
+    this.hazards = hazards;
+    this.prize = prize;
+    this.par = par;
+  }
+};
+var Section = class extends CustomType {
+  static {
+    __name(this, "Section");
+  }
+  constructor(plats, hazards, clean) {
+    super();
+    this.plats = plats;
+    this.hazards = hazards;
+    this.clean = clean;
+  }
+};
 var hub_step = 3;
 var hub_centre = 18;
 var hub_gap = 3;
@@ -24479,6 +24542,9 @@ var shelf_top = 11;
 var shelf_step = 2.2;
 var shelf_tries = 80;
 var furnish_most = 2;
+var climb_x = 10;
+var section_rise = 16;
+var climb_sections = 2;
 var all_moves = /* @__PURE__ */ prepend(
   Move$WallJump$const,
   prepend(
@@ -24491,7 +24557,7 @@ function ceiling2(x0, x1, top) {
 }
 __name(ceiling2, "ceiling");
 function hub() {
-  let rows = prepend(
+  let rows2 = prepend(
     prepend(
       4,
       prepend(
@@ -24521,7 +24587,7 @@ function hub() {
   );
   let _block;
   let _pipe = index_map(
-    rows,
+    rows2,
     (row, r) => {
       let y2 = hub_step * identity(r);
       let left = hub_centre - hub_gap * identity(length(row) - 1) / 2;
@@ -24537,7 +24603,7 @@ function hub() {
   let statues = _block;
   let _block$1;
   let _pipe$1 = index_map(
-    rows,
+    rows2,
     (row, r) => {
       let wide = hub_gap * identity(length(row) - 1) + 3;
       return new Rect(
@@ -25513,7 +25579,7 @@ function rest_room() {
       )
     ),
     prepend([28, 0], List$Empty$const),
-    prepend(new Npc(21, 0, Role$Respec$const), List$Empty$const),
+    List$Empty$const,
     [0, 0],
     0,
     List$Empty$const,
@@ -25521,6 +25587,23 @@ function rest_room() {
   );
 }
 __name(rest_room, "rest_room");
+function camp_room() {
+  return new Template(
+    prepend(plat(13, 2.2, 4), walls(36, 20)),
+    [2, 0],
+    List$Empty$const,
+    prepend(
+      [25, 0],
+      prepend([28.5, 0], prepend([32, 0], List$Empty$const))
+    ),
+    prepend(new Npc(19, 0, new Campfire(false)), List$Empty$const),
+    [0, 0],
+    0,
+    List$Empty$const,
+    false
+  );
+}
+__name(camp_room, "camp_room");
 function spare_door(t2) {
   let fits2 = /* @__PURE__ */ __name((d2) => {
     return door_fits(t2.level, d2[0], d2[1]);
@@ -25947,8 +26030,8 @@ function trailhead(moves) {
   let $ = map_fold(
     builders,
     9,
-    (x, build2) => {
-      let piece = build2(x);
+    (x, build3) => {
+      let piece = build3(x);
       return [piece.end, piece];
     }
   );
@@ -25992,6 +26075,303 @@ function trailhead(moves) {
   );
 }
 __name(trailhead, "trailhead");
+function sections() {
+  return prepend(
+    new Section(
+      prepend(
+        [7, 2, 3],
+        prepend(
+          [11, 4, 3],
+          prepend(
+            [15, 6, 3],
+            prepend(
+              [19, 8, 4],
+              prepend(
+                [15, 10, 3],
+                prepend(
+                  [11, 12, 3],
+                  prepend([7, 14, 3], List$Empty$const)
+                )
+              )
+            )
+          )
+        )
+      ),
+      prepend(
+        new Hazard(
+          new Rect(11.6, 4, 0.8, 0.5, false),
+          HazardKind$Thorns$const
+        ),
+        prepend(
+          new Hazard(
+            new Rect(22, 8, 0.8, 0.5, false),
+            HazardKind$Thorns$const
+          ),
+          prepend(
+            new Hazard(
+              new Rect(12.7, 12, 0.8, 0.5, false),
+              HazardKind$Thorns$const
+            ),
+            prepend(
+              new Hazard(
+                new Rect(10.5, 1, 0.8, 0.8, false),
+                HazardKind$Embers$const
+              ),
+              prepend(
+                new Hazard(
+                  new Rect(13.5, 8.5, 0.8, 0.8, false),
+                  HazardKind$Embers$const
+                ),
+                prepend(
+                  new Hazard(
+                    new Rect(19.25, 11.5, 0.8, 0.8, false),
+                    HazardKind$Embers$const
+                  ),
+                  List$Empty$const
+                )
+              )
+            )
+          )
+        )
+      ),
+      6.2
+    ),
+    prepend(
+      new Section(
+        prepend(
+          [7, 2, 3],
+          prepend(
+            [11, 4, 4],
+            prepend(
+              [7, 6, 3],
+              prepend(
+                [11, 8, 4],
+                prepend(
+                  [16, 10, 3],
+                  prepend(
+                    [11, 12, 3],
+                    prepend([7, 14, 3], List$Empty$const)
+                  )
+                )
+              )
+            )
+          )
+        ),
+        prepend(
+          new Hazard(
+            new Rect(14, 4, 0.8, 0.5, false),
+            HazardKind$Thorns$const
+          ),
+          prepend(
+            new Hazard(
+              new Rect(11.6, 8, 0.8, 0.5, false),
+              HazardKind$Thorns$const
+            ),
+            prepend(
+              new Hazard(
+                new Rect(8.7, 14, 0.8, 0.5, false),
+                HazardKind$Thorns$const
+              ),
+              prepend(
+                new Hazard(
+                  new Rect(15.75, 7, 0.8, 0.8, false),
+                  HazardKind$Embers$const
+                ),
+                prepend(
+                  new Hazard(
+                    new Rect(8.5, 9.5, 0.8, 0.8, false),
+                    HazardKind$Embers$const
+                  ),
+                  prepend(
+                    new Hazard(
+                      new Rect(18.75, 12.5, 0.8, 0.8, false),
+                      HazardKind$Embers$const
+                    ),
+                    List$Empty$const
+                  )
+                )
+              )
+            )
+          )
+        ),
+        6.2
+      ),
+      prepend(
+        new Section(
+          prepend(
+            [8, 2, 2],
+            prepend(
+              [12, 4, 2],
+              prepend(
+                [16, 5.5, 2],
+                prepend(
+                  [20, 7.5, 3],
+                  prepend(
+                    [16, 9.5, 2],
+                    prepend(
+                      [12, 11.5, 2],
+                      prepend([7.5, 13.8, 2], List$Empty$const)
+                    )
+                  )
+                )
+              )
+            )
+          ),
+          prepend(
+            new Hazard(
+              new Rect(16, 5.5, 0.8, 0.5, false),
+              HazardKind$Thorns$const
+            ),
+            prepend(
+              new Hazard(
+                new Rect(22.2, 7.5, 0.8, 0.5, false),
+                HazardKind$Thorns$const
+              ),
+              prepend(
+                new Hazard(
+                  new Rect(14.5, 2.75, 0.8, 0.8, false),
+                  HazardKind$Embers$const
+                ),
+                prepend(
+                  new Hazard(
+                    new Rect(22.5, 8, 0.8, 0.8, false),
+                    HazardKind$Embers$const
+                  ),
+                  prepend(
+                    new Hazard(
+                      new Rect(9.75, 12.25, 0.8, 0.8, false),
+                      HazardKind$Embers$const
+                    ),
+                    List$Empty$const
+                  )
+                )
+              )
+            )
+          ),
+          6.2
+        ),
+        List$Empty$const
+      )
+    )
+  );
+}
+__name(sections, "sections");
+function cache_room(seed) {
+  let all2 = sections();
+  let n = length(all2);
+  let $ = unit(seed);
+  let seed$1 = $[0];
+  let u2 = $[1];
+  let $1 = unit(seed$1);
+  let v2 = $1[1];
+  let first2 = truncate(u2 * identity(n));
+  let second = remainderInt(
+    first2 + 1 + truncate(v2 * identity(n - 1)),
+    n
+  );
+  let chosen = filter_map(
+    prepend(first2, prepend(second, List$Empty$const)),
+    (i) => {
+      let $2 = drop(all2, i);
+      if ($2 instanceof Empty) {
+        return new Error2(void 0);
+      } else {
+        let s = $2.head;
+        return new Ok(s);
+      }
+    }
+  );
+  let top = section_rise * identity(climb_sections);
+  let placed = index_map(
+    chosen,
+    (s, k2) => {
+      let base = section_rise * identity(k2);
+      let plats = map3(
+        s.plats,
+        (pl2) => {
+          return plat(climb_x + pl2[0], base + pl2[1], pl2[2]);
+        }
+      );
+      let _block;
+      if (k2 === 0) {
+        _block = List$Empty$const;
+      } else {
+        _block = prepend(plat(climb_x, base, 5), List$Empty$const);
+      }
+      let ledge = _block;
+      let hazards = map3(
+        s.hazards,
+        (h) => {
+          let r = h.rect;
+          return new Hazard(
+            new Rect(climb_x + r.x, base + r.y, r.w, r.h, r.one_way),
+            h.kind
+          );
+        }
+      );
+      return [
+        append(ledge, plats),
+        hazards,
+        [climb_x + 2.5, base],
+        s.clean
+      ];
+    }
+  );
+  let wall_h = top + 12;
+  let level = flatten(
+    prepend(
+      prepend(
+        new Rect(0, -2, climb_x + 5, 2, false),
+        prepend(
+          new Rect(climb_x + 5, -6, 34 - climb_x - 5, 2, false),
+          prepend(
+            new Rect(-1, -6, 1, wall_h, false),
+            prepend(
+              new Rect(34, -6, 1, wall_h, false),
+              prepend(
+                ceiling2(-1, 35, top + 6),
+                prepend(
+                  plat(climb_x, top, 34 - climb_x),
+                  List$Empty$const
+                )
+              )
+            )
+          )
+        )
+      ),
+      map3(placed, (s) => {
+        return s[0];
+      })
+    )
+  );
+  return new Climb(
+    new Template(
+      level,
+      [2, 0],
+      List$Empty$const,
+      prepend(
+        [24, top],
+        prepend([27.5, top], prepend([31, top], List$Empty$const))
+      ),
+      List$Empty$const,
+      [0, 0],
+      0,
+      List$Empty$const,
+      false
+    ),
+    map3(placed, (s) => {
+      return s[2];
+    }),
+    flat_map(placed, (s) => {
+      return s[1];
+    }),
+    [climb_x + 4, top],
+    1.5 * (2 + fold2(placed, 0, (t2, s) => {
+      return t2 + s[3];
+    }))
+  );
+}
+__name(cache_room, "cache_room");
 
 // build/dev/javascript/triangle_platformer/chunks.mjs
 var FILEPATH = "src/chunks.gleam";
@@ -25999,10 +26379,10 @@ var Chunk = class extends CustomType {
   static {
     __name(this, "Chunk");
   }
-  constructor(opens2, rows) {
+  constructor(opens2, rows2) {
     super();
     this.opens = opens2;
-    this.rows = rows;
+    this.rows = rows2;
   }
 };
 var Grid = class extends CustomType {
@@ -27597,9 +27977,9 @@ function no_traps(r, goals) {
   return is_subset(r.seen, escapes);
 }
 __name(no_traps, "no_traps");
-function air(g, rows) {
+function air(g, rows2) {
   let mid_x = globalThis.Math.trunc(g.w / 2);
-  let mid_y = globalThis.Math.trunc(height * rows / 2);
+  let mid_y = globalThis.Math.trunc(height * rows2 / 2);
   let open = /* @__PURE__ */ __name((x, y2) => {
     return !solid(g, x, y2) && !solid(g, x + 4, y2) && !solid(g, x, y2 + 1) && !solid(
       g,
@@ -27614,7 +27994,7 @@ function air(g, rows) {
     (acc2, x) => {
       return range(
         2,
-        height * rows - 2,
+        height * rows2 - 2,
         acc2,
         (acc3, y2) => {
           let $2 = open(x, y2);
@@ -27663,13 +28043,13 @@ function at(g, x, y2) {
   }
 }
 __name(at, "at");
-function rects(g, rows) {
+function rects(g, rows2) {
   let w2 = g.w;
-  let top = height * rows + 4;
+  let top = height * rows2 + 4;
   let runs = /* @__PURE__ */ __name((ch2) => {
     return range(
       0,
-      height * rows - 1,
+      height * rows2 - 1,
       List$Empty$const,
       (acc2, y2) => {
         return range(
@@ -27893,7 +28273,7 @@ function edges(g, n, wall) {
   let y2 = $[1];
   let k2 = $[2];
   if (k2 === 0) {
-    let walk = filter_map(
+    let walk2 = filter_map(
       prepend(-1, prepend(1, List$Empty$const)),
       (d2) => {
         let $12 = clear(g, x + d2, y2);
@@ -27921,7 +28301,7 @@ function edges(g, n, wall) {
     let up2 = _block$1;
     return flatten(
       prepend(
-        walk,
+        walk2,
         prepend(drop2, prepend(jumps(g, x, y2, up2), List$Empty$const))
       )
     );
@@ -28168,9 +28548,9 @@ function marks(chunks) {
   return round_robin(per, List$Empty$const);
 }
 __name(marks, "marks");
-function stitch(cols, rows, chunks) {
+function stitch(cols, rows2, chunks) {
   let w2 = tunnel2 + width * cols;
-  let top = height * rows + 3;
+  let top = height * rows2 + 3;
   let rock$1 = range(
     0,
     tunnel2,
@@ -28252,8 +28632,8 @@ function stitch(cols, rows, chunks) {
   return new Grid(solids, plats, w2, top);
 }
 __name(stitch, "stitch");
-function check(zone, cols, rows, chunks) {
-  let g = stitch(cols, rows, chunks);
+function check(zone, cols, rows2, chunks) {
+  let g = stitch(cols, rows2, chunks);
   let marks$1 = marks(chunks);
   let entry = node(2, 0, 0);
   let base = reach(g, prepend(entry, List$Empty$const), false);
@@ -28303,7 +28683,7 @@ function check(zone, cols, rows, chunks) {
       prepend(of2("$"), prepend(of2("P"), List$Empty$const))
     )
   );
-  let level$1 = rects(g, rows);
+  let level$1 = rects(g, rows2);
   let door_spots2 = map3(
     doors,
     (d2) => {
@@ -28316,7 +28696,7 @@ function check(zone, cols, rows, chunks) {
     spots(spawns),
     door_spots2,
     List$Empty$const,
-    air(g, rows),
+    air(g, rows2),
     zone + 1,
     filter_map(
       marks$1,
@@ -28502,8 +28882,8 @@ function char(g, i, j2) {
   }
 }
 __name(char, "char");
-function slots(rows, seed) {
-  let g = map3(rows, graphemes);
+function slots(rows2, seed) {
+  let g = map3(rows2, graphemes);
   let $ = index_fold(
     g,
     [g, seed],
@@ -28559,9 +28939,9 @@ function fill_slots(chunks, seed) {
       let c = p2[1];
       let last4 = p2[2];
       let $ = slots(c.rows, seed2);
-      let rows = $[0];
+      let rows2 = $[0];
       let seed$1 = $[1];
-      return [seed$1, [cell, rows, last4]];
+      return [seed$1, [cell, rows2, last4]];
     }
   );
   return ((p2) => {
@@ -28652,7 +29032,7 @@ __name(needs, "needs");
 function across(loop$cols, loop$rows, loop$at, loop$turned, loop$path, loop$seed) {
   while (true) {
     let cols = loop$cols;
-    let rows = loop$rows;
+    let rows2 = loop$rows;
     let at2 = loop$at;
     let turned = loop$turned;
     let path = loop$path;
@@ -28669,7 +29049,7 @@ function across(loop$cols, loop$rows, loop$at, loop$turned, loop$path, loop$seed
     let $2 = v2 < 0.5;
     if (r === 0) {
       _block = 1;
-    } else if (r === rows - 1) {
+    } else if (r === rows2 - 1) {
       _block = r - 1;
     } else if ($2) {
       _block = r + 1;
@@ -28677,7 +29057,7 @@ function across(loop$cols, loop$rows, loop$at, loop$turned, loop$path, loop$seed
       _block = r - 1;
     }
     let vertical2 = _block;
-    let can_turn = !turned && rows > 1;
+    let can_turn = !turned && rows2 > 1;
     let $3 = c === cols - 1;
     if ($3) {
       let $4 = can_turn && u2 < 0.4;
@@ -28691,7 +29071,7 @@ function across(loop$cols, loop$rows, loop$at, loop$turned, loop$path, loop$seed
       if ($4) {
         let next3 = [c, vertical2];
         loop$cols = cols;
-        loop$rows = rows;
+        loop$rows = rows2;
         loop$at = next3;
         loop$turned = true;
         loop$path = prepend(next3, path);
@@ -28699,7 +29079,7 @@ function across(loop$cols, loop$rows, loop$at, loop$turned, loop$path, loop$seed
       } else {
         let next3 = [c + 1, r];
         loop$cols = cols;
-        loop$rows = rows;
+        loop$rows = rows2;
         loop$at = next3;
         loop$turned = false;
         loop$path = prepend(next3, path);
@@ -28709,10 +29089,10 @@ function across(loop$cols, loop$rows, loop$at, loop$turned, loop$path, loop$seed
   }
 }
 __name(across, "across");
-function walk_across(cols, rows, seed) {
+function walk_across(cols, rows2, seed) {
   return across(
     cols,
-    rows,
+    rows2,
     [0, 0],
     false,
     prepend([0, 0], List$Empty$const),
@@ -28720,10 +29100,10 @@ function walk_across(cols, rows, seed) {
   );
 }
 __name(walk_across, "walk_across");
-function walk_up(cols, rows, seed) {
+function walk_up(cols, rows2, seed) {
   let _pipe = range(
     0,
-    rows,
+    rows2,
     [prepend([0, 0], List$Empty$const), seed],
     (acc2, r) => {
       let path = acc2[0];
@@ -28775,7 +29155,7 @@ function walk_up(cols, rows, seed) {
       }
       let steps = _block;
       let path$1 = append(steps, path);
-      let $2 = r < rows - 1;
+      let $2 = r < rows2 - 1;
       if ($2) {
         return [prepend([to2, r + 1], path$1), seed$2];
       } else {
@@ -28791,12 +29171,12 @@ __name(walk_up, "walk_up");
 function lay2(zone, pools2, seed) {
   let $ = grid(zone);
   let cols = $[0];
-  let rows = $[1];
+  let rows2 = $[1];
   let _block;
   if (zone === 2) {
-    _block = walk_up(cols, rows, seed);
+    _block = walk_up(cols, rows2, seed);
   } else {
-    _block = walk_across(cols, rows, seed);
+    _block = walk_across(cols, rows2, seed);
   }
   let $1 = _block;
   let path = $1[0];
@@ -28841,7 +29221,7 @@ function lay2(zone, pools2, seed) {
   let _block$1;
   let _pipe = flat_map(
     (() => {
-      let _pipe2 = range(0, rows, List$Empty$const, prepend2);
+      let _pipe2 = range(0, rows2, List$Empty$const, prepend2);
       return reverse2(_pipe2);
     })(),
     (r) => {
@@ -28867,7 +29247,7 @@ function lay2(zone, pools2, seed) {
     return (!opens(b, "L") || contains(path, [cell[0] - 1, cell[1]])) && (!opens(
       b,
       "R"
-    ) || contains(path, [cell[0] + 1, cell[1]])) && (!opens(b, "^") || cell[1] === rows - 1);
+    ) || contains(path, [cell[0] + 1, cell[1]])) && (!opens(b, "^") || cell[1] === rows2 - 1);
   }, "bonus_fits");
   let $3 = pick(
     filter(
@@ -28912,7 +29292,7 @@ function lay2(zone, pools2, seed) {
         );
       } else if ($7) {
         _block$2 = pick(fill, seed$42);
-      } else if (cell[1] === rows - 1) {
+      } else if (cell[1] === rows2 - 1) {
         _block$2 = [new Ok(sky), seed$42];
       } else {
         _block$2 = [new Ok(rock), seed$42];
@@ -28940,12 +29320,12 @@ __name(lay2, "lay");
 function roll(zone, pools2, seed) {
   let $ = grid(zone);
   let cols = $[0];
-  let rows = $[1];
+  let rows2 = $[1];
   let $1 = lay2(zone, pools2, seed);
   if ($1[1]) {
     let chunks = $1[0];
     let seed$1 = $1[2];
-    let $2 = check(zone, cols, rows, chunks);
+    let $2 = check(zone, cols, rows2, chunks);
     if ($2 instanceof Ok) {
       return $2;
     } else {
@@ -28994,6 +29374,775 @@ function room2(zone, seed) {
   });
 }
 __name(room2, "room");
+
+// build/dev/javascript/triangle_platformer/map.mjs
+var Fight = class extends CustomType {
+  static {
+    __name(this, "Fight");
+  }
+};
+var Kind$Fight$const = new Fight();
+var Dangerous = class extends CustomType {
+  static {
+    __name(this, "Dangerous");
+  }
+};
+var Kind$Dangerous$const = new Dangerous();
+var RedShrine = class extends CustomType {
+  static {
+    __name(this, "RedShrine");
+  }
+};
+var Kind$RedShrine$const = new RedShrine();
+var Camp = class extends CustomType {
+  static {
+    __name(this, "Camp");
+  }
+};
+var Kind$Camp$const = new Camp();
+var Cache2 = class extends CustomType {
+  static {
+    __name(this, "Cache");
+  }
+};
+var Kind$Cache$const = new Cache2();
+var Room = class extends CustomType {
+  static {
+    __name(this, "Room");
+  }
+  constructor(lane, kind2, exits) {
+    super();
+    this.lane = lane;
+    this.kind = kind2;
+    this.exits = exits;
+  }
+};
+var Map2 = class extends CustomType {
+  static {
+    __name(this, "Map");
+  }
+  constructor(rows2) {
+    super();
+    this.rows = rows2;
+  }
+};
+var Tally = class extends CustomType {
+  static {
+    __name(this, "Tally");
+  }
+  constructor(cache, dangerous, shrine) {
+    super();
+    this.cache = cache;
+    this.dangerous = dangerous;
+    this.shrine = shrine;
+  }
+};
+var tries2 = 400;
+var most_fights = 8;
+var fewest_fights = 6;
+var shrine_zone = 1;
+var rows = 11;
+var start_lane = 1;
+var lanes = 3;
+var camp_rows = [6, 10];
+var special_chance = 0.45;
+var fork_chance = 0.46;
+function mix(seed, zone) {
+  let s = absolute_value(seed * 7919 + (zone + 1) * 104729);
+  return next(s % 2147483646 + 1);
+}
+__name(mix, "mix");
+function straight_on(map5) {
+  return all(
+    map5.rows,
+    (row) => {
+      return all(
+        row,
+        (x) => {
+          let $ = x.exits;
+          if ($ instanceof Empty) {
+            return true;
+          } else if ($.tail instanceof Empty) {
+            let only = $.head;
+            return only === x.lane;
+          } else {
+            return true;
+          }
+        }
+      );
+    }
+  );
+}
+__name(straight_on, "straight_on");
+function room_in(row, lane) {
+  return find(row, (x) => {
+    return x.lane === lane;
+  });
+}
+__name(room_in, "room_in");
+function edges_land(map5) {
+  let _pipe = window_by_2(map5.rows);
+  return all(
+    _pipe,
+    (pair) => {
+      let here = pair[0];
+      let there = pair[1];
+      return all(
+        here,
+        (a) => {
+          return !(a.exits instanceof Empty) && all(
+            a.exits,
+            (lane) => {
+              return !isEqual(room_in(there, lane), new Error2(void 0)) && absolute_value(
+                lane - a.lane
+              ) <= 1;
+            }
+          );
+        }
+      );
+    }
+  );
+}
+__name(edges_land, "edges_land");
+function no_two_specials(map5) {
+  let _pipe = window_by_2(map5.rows);
+  return all(
+    _pipe,
+    (pair) => {
+      let here = pair[0];
+      let there = pair[1];
+      return all(
+        here,
+        (a) => {
+          return guard(
+            a.kind instanceof Fight,
+            true,
+            () => {
+              return all(
+                a.exits,
+                (lane) => {
+                  let $ = room_in(there, lane);
+                  if ($ instanceof Ok) {
+                    let b = $[0];
+                    return b.kind instanceof Fight;
+                  } else {
+                    return true;
+                  }
+                }
+              );
+            }
+          );
+        }
+      );
+    }
+  );
+}
+__name(no_two_specials, "no_two_specials");
+function dangerous_from(zone) {
+  if (zone === 0) {
+    return 6;
+  } else {
+    return 2;
+  }
+}
+__name(dangerous_from, "dangerous_from");
+function split_last(map5) {
+  let $ = reverse2(map5.rows);
+  if ($ instanceof Empty) {
+    return [List$Empty$const, List$Empty$const];
+  } else {
+    let last4 = $.head;
+    let rest = $.tail;
+    return [reverse2(rest), last4];
+  }
+}
+__name(split_last, "split_last");
+function avoidable(map5, kind2) {
+  let $ = split_last(map5);
+  let before_last = $[0];
+  let last4 = $[1];
+  let open = fold2(
+    before_last,
+    prepend(start_lane, List$Empty$const),
+    (open2, row) => {
+      let _pipe = filter_map(
+        row,
+        (room4) => {
+          let $1 = contains(open2, room4.lane) && !isEqual(room4.kind, kind2);
+          if ($1) {
+            return new Ok(room4.exits);
+          } else {
+            return new Error2(void 0);
+          }
+        }
+      );
+      let _pipe$1 = flatten(_pipe);
+      return unique(_pipe$1);
+    }
+  );
+  return any(
+    last4,
+    (room4) => {
+      return contains(open, room4.lane) && !isEqual(room4.kind, kind2);
+    }
+  );
+}
+__name(avoidable, "avoidable");
+function cache_from(zone) {
+  if (zone === 0) {
+    return 4;
+  } else {
+    return 2;
+  }
+}
+__name(cache_from, "cache_from");
+function fights(map5) {
+  let start = [9999, -1];
+  let last4 = fold2(
+    map5.rows,
+    List$Empty$const,
+    (prev, row) => {
+      return map3(
+        row,
+        (room4) => {
+          let preds = filter(
+            prev,
+            (p2) => {
+              return contains(p2[0].exits, room4.lane);
+            }
+          );
+          let _block;
+          if (preds instanceof Empty) {
+            _block = [0, 0];
+          } else {
+            _block = fold2(
+              preds,
+              start,
+              (m, p2) => {
+                return [min(m[0], p2[1]), max(m[1], p2[2])];
+              }
+            );
+          }
+          let $ = _block;
+          let lo2 = $[0];
+          let hi2 = $[1];
+          let _block$1;
+          let $1 = room4.kind;
+          if ($1 instanceof Fight) {
+            _block$1 = 1;
+          } else {
+            _block$1 = 0;
+          }
+          let n = _block$1;
+          return [room4, lo2 + n, hi2 + n];
+        }
+      );
+    }
+  );
+  return fold2(
+    last4,
+    start,
+    (m, p2) => {
+      return [min(m[0], p2[1]), max(m[1], p2[2])];
+    }
+  );
+}
+__name(fights, "fights");
+function numbered(map5) {
+  let _pipe = index_map(
+    map5.rows,
+    (row, i) => {
+      return map3(row, (x) => {
+        return [i + 1, x];
+      });
+    }
+  );
+  return flatten(_pipe);
+}
+__name(numbered, "numbered");
+function broken(map5, zone, easy) {
+  let all2 = numbered(map5);
+  let count2 = /* @__PURE__ */ __name((k2) => {
+    return count(all2, (x) => {
+      return isEqual(x[1].kind, k2);
+    });
+  }, "count");
+  let rows_of = /* @__PURE__ */ __name((k2) => {
+    return filter_map(
+      all2,
+      (x) => {
+        let $2 = isEqual(x[1].kind, k2);
+        if ($2) {
+          return new Ok(x[0]);
+        } else {
+          return new Error2(void 0);
+        }
+      }
+    );
+  }, "rows_of");
+  let $ = fights(map5);
+  let fewest = $[0];
+  let most = $[1];
+  let $1 = camp_rows;
+  let camp_lo = $1[0];
+  let camp_hi = $1[1];
+  let _pipe = toList([
+    [
+      "row 1 is one Fight",
+      (() => {
+        let $2 = map5.rows;
+        if ($2 instanceof Empty) {
+          return false;
+        } else {
+          let $3 = $2.head;
+          if ($3 instanceof Empty) {
+            return false;
+          } else if ($3.tail instanceof Empty && $3.head.kind instanceof Fight) {
+            let lane = $3.head.lane;
+            return lane === start_lane;
+          } else {
+            return false;
+          }
+        }
+      })()
+    ],
+    ["11 rows", length(map5.rows) === rows],
+    [
+      "at most 3 rooms a row",
+      all(map5.rows, (row) => {
+        return length(row) <= lanes;
+      })
+    ],
+    ["one Cache", count2(Kind$Cache$const) === 1],
+    [
+      "Cache from its row",
+      all(
+        rows_of(Kind$Cache$const),
+        (r) => {
+          return r >= cache_from(zone);
+        }
+      )
+    ],
+    ["Cache off a path", avoidable(map5, Kind$Cache$const)],
+    [
+      "Dangerous count",
+      (() => {
+        if (easy) {
+          return count2(Kind$Dangerous$const) === 0;
+        } else {
+          return count2(Kind$Dangerous$const) >= 1 && count2(
+            Kind$Dangerous$const
+          ) <= 2;
+        }
+      })()
+    ],
+    [
+      "Dangerous rows",
+      all(
+        rows_of(Kind$Dangerous$const),
+        (r) => {
+          return r >= dangerous_from(zone) && r < rows;
+        }
+      )
+    ],
+    [
+      "Red Shrine",
+      (() => {
+        let $2 = easy || zone < shrine_zone;
+        if ($2) {
+          return count2(Kind$RedShrine$const) === 0;
+        } else {
+          return count2(Kind$RedShrine$const) <= 1;
+        }
+      })()
+    ],
+    [
+      "a Camp in rows 6-10",
+      any(
+        rows_of(Kind$Camp$const),
+        (r) => {
+          return r >= camp_lo && r <= camp_hi;
+        }
+      )
+    ],
+    ["no two non-Fight rooms in a row", no_two_specials(map5)],
+    ["6-8 Fights a path", fewest >= fewest_fights && most <= most_fights],
+    ["edges into the next row", edges_land(map5)],
+    ["one exit goes straight on", straight_on(map5)]
+  ]);
+  let _pipe$1 = filter(_pipe, (rule) => {
+    return !rule[1];
+  });
+  return map3(_pipe$1, (rule) => {
+    return rule[0];
+  });
+}
+__name(broken, "broken");
+function valid(map5, zone, easy) {
+  return broken(map5, zone, easy) instanceof Empty;
+}
+__name(valid, "valid");
+function pick2(r, zone, easy, tally, seed) {
+  let $ = unit(seed);
+  let seed$1 = $[0];
+  let u2 = $[1];
+  let cache = tally.cache === 0 && r >= cache_from(zone);
+  let dangerous = !easy && tally.dangerous < 2 && r >= dangerous_from(
+    zone
+  ) && r < rows;
+  let shrine = !easy && tally.shrine === 0 && zone >= shrine_zone;
+  let _block;
+  let $1 = tally.dangerous;
+  if ($1 === 0) {
+    _block = 0.35;
+  } else {
+    _block = 0.1;
+  }
+  let d_weight = _block;
+  let _block$1;
+  let _pipe = prepend(
+    [Kind$Cache$const, 0.3, cache],
+    prepend(
+      [Kind$Dangerous$const, d_weight, dangerous],
+      prepend([Kind$RedShrine$const, 0.15, shrine], List$Empty$const)
+    )
+  );
+  _block$1 = filter(_pipe, (w2) => {
+    return w2[2];
+  });
+  let weighted = _block$1;
+  let $2 = fold2(
+    weighted,
+    [Kind$Camp$const, u2],
+    (acc2, w2) => {
+      let got = acc2[0];
+      let rest = acc2[1];
+      let $3 = rest < w2[1];
+      if ($3 && got instanceof Camp) {
+        return [w2[0], 2];
+      } else {
+        return [got, rest - w2[1]];
+      }
+    }
+  );
+  let kind2 = $2[0];
+  let _block$2;
+  if (kind2 instanceof Dangerous) {
+    _block$2 = new Tally(tally.cache, tally.dangerous + 1, tally.shrine);
+  } else if (kind2 instanceof RedShrine) {
+    _block$2 = new Tally(tally.cache, tally.dangerous, tally.shrine + 1);
+  } else if (kind2 instanceof Cache2) {
+    _block$2 = new Tally(tally.cache + 1, tally.dangerous, tally.shrine);
+  } else {
+    _block$2 = tally;
+  }
+  let tally$1 = _block$2;
+  return [kind2, tally$1, seed$1];
+}
+__name(pick2, "pick");
+function assign(shape3, zone, easy, seed) {
+  let _block;
+  let _pipe = index_map(shape3, (row, i) => {
+    return [i + 1, row];
+  });
+  _block = map_fold(
+    _pipe,
+    [List$Empty$const, new Tally(0, 0, 0), seed],
+    (acc2, numbered2) => {
+      let prev = acc2[0];
+      let tally = acc2[1];
+      let seed$12 = acc2[2];
+      let r = numbered2[0];
+      let row = numbered2[1];
+      let $1 = map_fold(
+        row,
+        [tally, seed$12],
+        (acc3, cell) => {
+          let tally$12 = acc3[0];
+          let seed$22 = acc3[1];
+          let lane = cell[0];
+          let exits = cell[1];
+          let preds = filter(
+            prev,
+            (p2) => {
+              return contains(p2[0].exits, lane);
+            }
+          );
+          let after_special = any(
+            preds,
+            (p2) => {
+              return !(p2[0].kind instanceof Fight);
+            }
+          );
+          let lo2 = fold2(
+            preds,
+            99,
+            (m, p2) => {
+              return min(m, p2[1]);
+            }
+          );
+          let hi2 = fold2(preds, 0, (m, p2) => {
+            return max(m, p2[2]);
+          });
+          let _block$1;
+          if (preds instanceof Empty) {
+            _block$1 = 0;
+          } else {
+            _block$1 = lo2;
+          }
+          let lo$1 = _block$1;
+          let left = rows - r;
+          let $2 = unit(seed$22);
+          let seed$3 = $2[0];
+          let u2 = $2[1];
+          let _block$2;
+          let $3 = r === 1 || after_special || hi2 >= rows - fewest_fights;
+          if ($3) {
+            _block$2 = false;
+          } else {
+            _block$2 = lo$1 + globalThis.Math.trunc((left + 1) / 2) < rows - most_fights || u2 < special_chance;
+          }
+          let special = _block$2;
+          let _block$3;
+          if (special) {
+            _block$3 = pick2(r, zone, easy, tally$12, seed$3);
+          } else {
+            _block$3 = [Kind$Fight$const, tally$12, seed$3];
+          }
+          let $4 = _block$3;
+          let kind2 = $4[0];
+          let tally$2 = $4[1];
+          let seed$4 = $4[2];
+          let _block$4;
+          if (kind2 instanceof Fight) {
+            _block$4 = 0;
+          } else {
+            _block$4 = 1;
+          }
+          let n = _block$4;
+          return [
+            [tally$2, seed$4],
+            [new Room(lane, kind2, exits), lo$1 + n, hi2 + n]
+          ];
+        }
+      );
+      let tally$1;
+      let seed$2;
+      let placed;
+      placed = $1[1];
+      tally$1 = $1[0][0];
+      seed$2 = $1[0][1];
+      return [
+        [placed, tally$1, seed$2],
+        map3(placed, (p2) => {
+          return p2[0];
+        })
+      ];
+    }
+  );
+  let $ = _block;
+  let seed$1;
+  let rows_out;
+  rows_out = $[1];
+  seed$1 = $[0][2];
+  return [new Map2(rows_out), seed$1];
+}
+__name(assign, "assign");
+function fork(lane, v2) {
+  if (lane === 0) {
+    return prepend(0, prepend(1, List$Empty$const));
+  } else if (lane === 2) {
+    return prepend(1, prepend(2, List$Empty$const));
+  } else {
+    if (v2 < 0.3) {
+      return prepend(0, prepend(1, List$Empty$const));
+    } else if (v2 < 0.6) {
+      return prepend(1, prepend(2, List$Empty$const));
+    } else if (v2 < 0.8) {
+      return prepend(0, prepend(2, List$Empty$const));
+    } else {
+      return prepend(0, prepend(1, prepend(2, List$Empty$const)));
+    }
+  }
+}
+__name(fork, "fork");
+function grow2(loop$row, loop$r, loop$done, loop$seed) {
+  while (true) {
+    let row = loop$row;
+    let r = loop$r;
+    let done = loop$done;
+    let seed = loop$seed;
+    let $ = r === rows;
+    if ($) {
+      return [
+        reverse2(
+          prepend(
+            map3(row, (l) => {
+              return [l, List$Empty$const];
+            }),
+            done
+          )
+        ),
+        seed
+      ];
+    } else {
+      let $1 = map_fold(
+        row,
+        [seed, false],
+        (acc2, lane) => {
+          let seed$12 = acc2[0];
+          let crossed_right = acc2[1];
+          let $2 = unit(seed$12);
+          let seed$2 = $2[0];
+          let u2 = $2[1];
+          let $3 = unit(seed$2);
+          let seed$3 = $3[0];
+          let v2 = $3[1];
+          let _block2;
+          let $4 = u2 < fork_chance;
+          if ($4) {
+            _block2 = fork(lane, v2);
+          } else {
+            _block2 = prepend(lane, List$Empty$const);
+          }
+          let exits = _block2;
+          let _block$1;
+          if (crossed_right) {
+            _block$1 = filter(exits, (l) => {
+              return l !== lane - 1;
+            });
+          } else {
+            _block$1 = exits;
+          }
+          let exits$1 = _block$1;
+          let _block$2;
+          let $5 = contains(exits$1, lane);
+          if ($5) {
+            _block$2 = exits$1;
+          } else {
+            _block$2 = sort(prepend(lane, exits$1), compare);
+          }
+          let exits$2 = _block$2;
+          return [[seed$3, contains(exits$2, lane + 1)], [lane, exits$2]];
+        }
+      );
+      let seed$1;
+      let out;
+      out = $1[1];
+      seed$1 = $1[0][0];
+      let _block;
+      let _pipe = flat_map(out, (room4) => {
+        return room4[1];
+      });
+      let _pipe$1 = unique(_pipe);
+      _block = sort(_pipe$1, compare);
+      let next3 = _block;
+      loop$row = next3;
+      loop$r = r + 1;
+      loop$done = prepend(out, done);
+      loop$seed = seed$1;
+    }
+  }
+}
+__name(grow2, "grow");
+function shape(seed) {
+  return grow2(
+    prepend(start_lane, List$Empty$const),
+    1,
+    List$Empty$const,
+    seed
+  );
+}
+__name(shape, "shape");
+function deal(loop$seed, loop$zone, loop$easy, loop$left) {
+  while (true) {
+    let seed = loop$seed;
+    let zone = loop$zone;
+    let easy = loop$easy;
+    let left = loop$left;
+    let $ = shape(seed);
+    let shape$1 = $[0];
+    let seed$1 = $[1];
+    let $1 = assign(shape$1, zone, easy, seed$1);
+    let map5 = $1[0];
+    let seed$2 = $1[1];
+    let $2 = left <= 1 || valid(map5, zone, easy);
+    if ($2) {
+      return [map5, left];
+    } else {
+      loop$seed = seed$2;
+      loop$zone = zone;
+      loop$easy = easy;
+      loop$left = left - 1;
+    }
+  }
+}
+__name(deal, "deal");
+function build(seed, zone, easy) {
+  return deal(mix(seed, zone), zone, easy, tries2)[0];
+}
+__name(build, "build");
+function room3(map5, row, lane) {
+  let $ = drop(map5.rows, row - 1);
+  if ($ instanceof Empty) {
+    return new Error2(void 0);
+  } else {
+    let here = $.head;
+    return room_in(here, lane);
+  }
+}
+__name(room3, "room");
+function walk(map5, row, lanes_here, n) {
+  let $ = n <= 0 || lanes_here instanceof Empty;
+  if ($) {
+    return List$Empty$const;
+  } else {
+    let found = filter_map(
+      sort(lanes_here, compare),
+      (_capture) => {
+        return room3(map5, row, _capture);
+      }
+    );
+    let kinds = unique(map3(found, (x) => {
+      return x.kind;
+    }));
+    let _block;
+    let _pipe = flat_map(found, (x) => {
+      return x.exits;
+    });
+    _block = unique(_pipe);
+    let next3 = _block;
+    return prepend(kinds, walk(map5, row + 1, next3, n - 1));
+  }
+}
+__name(walk, "walk");
+function ahead(map5, row, lane, n) {
+  let $ = n <= 0;
+  let $1 = room3(map5, row, lane);
+  if ($) {
+    return List$Empty$const;
+  } else if ($1 instanceof Ok) {
+    let here = $1[0];
+    return walk(map5, row + 1, here.exits, n);
+  } else {
+    return List$Empty$const;
+  }
+}
+__name(ahead, "ahead");
+function kind_name(k2) {
+  if (k2 instanceof Fight) {
+    return "Fight";
+  } else if (k2 instanceof Dangerous) {
+    return "Dangerous";
+  } else if (k2 instanceof RedShrine) {
+    return "Red Shrine";
+  } else if (k2 instanceof Camp) {
+    return "Camp";
+  } else {
+    return "Cache";
+  }
+}
+__name(kind_name, "kind_name");
 
 // build/dev/javascript/triangle_platformer/skills.mjs
 var OnJump = class extends CustomType {
@@ -29155,7 +30304,7 @@ var Strike = class extends CustomType {
   static {
     __name(this, "Strike");
   }
-  constructor(effect, x, y2, w2, h, vx, vy, ttl, follow, pierce, damage3, hit, wait, bounces, owner) {
+  constructor(effect, x, y2, w2, h, vx, vy, ttl, follow, pierce, damage3, hit, wait, bounces, owner, weapon) {
     super();
     this.effect = effect;
     this.x = x;
@@ -29172,16 +30321,17 @@ var Strike = class extends CustomType {
     this.wait = wait;
     this.bounces = bounces;
     this.owner = owner;
+    this.weapon = weapon;
   }
 };
 var Boost = class extends CustomType {
   static {
     __name(this, "Boost");
   }
-  constructor(damage3, reach4, slash2, shockwave, knives, pierce, level) {
+  constructor(damage3, reach3, slash2, shockwave, knives, pierce, level) {
     super();
     this.damage = damage3;
-    this.reach = reach4;
+    this.reach = reach3;
     this.slash = slash2;
     this.shockwave = shockwave;
     this.knives = knives;
@@ -29319,7 +30469,8 @@ function volley(effect, cx, cy, w2, h, speed3, ttl, damage3, shots, b, aim) {
         List$Empty$const,
         0,
         0,
-        0
+        0,
+        false
       );
     }
   );
@@ -29367,7 +30518,8 @@ function spawn2(effect, px, py, base, b, aim, facing) {
         List$Empty$const,
         0,
         0,
-        0
+        0,
+        false
       ),
       List$Empty$const
     );
@@ -29388,7 +30540,8 @@ function spawn2(effect, px, py, base, b, aim, facing) {
         List$Empty$const,
         0,
         0,
-        0
+        0,
+        false
       ),
       List$Empty$const
     );
@@ -29416,7 +30569,8 @@ function spawn2(effect, px, py, base, b, aim, facing) {
         List$Empty$const,
         0,
         0,
-        0
+        0,
+        false
       ),
       List$Empty$const
     );
@@ -29452,7 +30606,8 @@ function spawn2(effect, px, py, base, b, aim, facing) {
         List$Empty$const,
         0,
         0,
-        0
+        0,
+        false
       ),
       List$Empty$const
     );
@@ -29493,7 +30648,8 @@ function spawn2(effect, px, py, base, b, aim, facing) {
           List$Empty$const,
           0,
           0,
-          0
+          0,
+          false
         );
       }
     );
@@ -29572,7 +30728,8 @@ function spawn2(effect, px, py, base, b, aim, facing) {
           List$Empty$const,
           0,
           0,
-          0
+          0,
+          false
         );
       }
     );
@@ -29596,7 +30753,8 @@ function spawn2(effect, px, py, base, b, aim, facing) {
         List$Empty$const,
         0,
         0,
-        0
+        0,
+        false
       ),
       List$Empty$const
     );
@@ -29629,7 +30787,8 @@ function spawn2(effect, px, py, base, b, aim, facing) {
           List$Empty$const,
           burst_gap * identity(i),
           0,
-          0
+          0,
+          false
         );
       }
     );
@@ -29658,7 +30817,8 @@ function carry(s, vx, vy) {
       s.hit,
       s.wait,
       s.bounces,
-      s.owner
+      s.owner,
+      s.weapon
     );
   } else {
     return s;
@@ -29669,11 +30829,11 @@ function land(s, floor2) {
   let $ = s.effect;
   if ($ instanceof Acid) {
     let size3 = s.w * acid_splash;
-    let grow2 = (size3 - s.w) / 2;
+    let grow3 = (size3 - s.w) / 2;
     return new Strike(
       s.effect,
-      s.x - grow2,
-      s.y - grow2,
+      s.x - grow3,
+      s.y - grow3,
       size3,
       size3,
       0,
@@ -29685,7 +30845,8 @@ function land(s, floor2) {
       List$Empty$const,
       s.wait,
       s.bounces,
-      s.owner
+      s.owner,
+      s.weapon
     );
   } else {
     return new Strike(
@@ -29703,7 +30864,8 @@ function land(s, floor2) {
       List$Empty$const,
       s.wait,
       s.bounces,
-      s.owner
+      s.owner,
+      s.weapon
     );
   }
 }
@@ -29724,7 +30886,8 @@ function bounce(s, struck, dt2) {
     s.hit,
     s.wait,
     s.bounces,
-    s.owner
+    s.owner,
+    s.weapon
   );
   let up2 = max3(absolute_value2(s.vy) * bounce_keep, bounce_lift);
   let _block;
@@ -29744,7 +30907,8 @@ function bounce(s, struck, dt2) {
       back.hit,
       back.wait,
       back.bounces,
-      back.owner
+      back.owner,
+      back.weapon
     );
   } else if (struck instanceof Wall) {
     _block = new Strike(
@@ -29762,7 +30926,8 @@ function bounce(s, struck, dt2) {
       back.hit,
       back.wait,
       back.bounces,
-      back.owner
+      back.owner,
+      back.weapon
     );
   } else if (struck instanceof Ceiling) {
     _block = new Strike(
@@ -29780,7 +30945,8 @@ function bounce(s, struck, dt2) {
       back.hit,
       back.wait,
       back.bounces,
-      back.owner
+      back.owner,
+      back.weapon
     );
   } else {
     _block = new Strike(
@@ -29798,7 +30964,8 @@ function bounce(s, struck, dt2) {
       s.hit,
       s.wait,
       s.bounces,
-      s.owner
+      s.owner,
+      s.weapon
     );
   }
   let s$1 = _block;
@@ -29817,7 +30984,8 @@ function bounce(s, struck, dt2) {
     s$1.hit,
     s$1.wait,
     s$1.bounces - 1,
-    s$1.owner
+    s$1.owner,
+    s$1.weapon
   );
 }
 __name(bounce, "bounce");
@@ -29839,7 +31007,8 @@ function puddle(s, floor2, level) {
     List$Empty$const,
     s.wait,
     0,
-    s.owner
+    s.owner,
+    s.weapon
   );
 }
 __name(puddle, "puddle");
@@ -29872,7 +31041,8 @@ function wall_puddle(s, wall, level) {
     pool2.hit,
     pool2.wait,
     pool2.bounces,
-    pool2.owner
+    pool2.owner,
+    pool2.weapon
   );
 }
 __name(wall_puddle, "wall_puddle");
@@ -30028,11 +31198,11 @@ function flying_firebolt(s) {
 __name(flying_firebolt, "flying_firebolt");
 function burst(s, level) {
   let size3 = s.w * firebolt_blast_at(level);
-  let grow2 = (size3 - s.w) / 2;
+  let grow3 = (size3 - s.w) / 2;
   return new Strike(
     s.effect,
-    s.x - grow2,
-    s.y - grow2,
+    s.x - grow3,
+    s.y - grow3,
     size3,
     size3,
     0,
@@ -30044,7 +31214,8 @@ function burst(s, level) {
     List$Empty$const,
     s.wait,
     s.bounces,
-    s.owner
+    s.owner,
+    s.weapon
   );
 }
 __name(burst, "burst");
@@ -30082,7 +31253,8 @@ function advance(s, dt2) {
         s.hit,
         max3(0, s.wait - dt2),
         s.bounces,
-        s.owner
+        s.owner,
+        s.weapon
       )
     );
   } else if ($) {
@@ -30102,7 +31274,8 @@ function advance(s, dt2) {
         s.hit,
         s.wait - dt2,
         s.bounces,
-        s.owner
+        s.owner,
+        s.weapon
       )
     );
   } else {
@@ -30158,7 +31331,8 @@ function advance(s, dt2) {
       hit,
       s.wait,
       s.bounces,
-      s.owner
+      s.owner,
+      s.weapon
     );
     let $6 = s$1.ttl > 0;
     if ($6) {
@@ -30204,6 +31378,8 @@ var Stats = class extends CustomType {
     this.mage = mage;
   }
 };
+var base_damage = 20;
+var growth_points = 2;
 function add2(s, axis) {
   if (axis instanceof Fighter) {
     return new Stats(s.fighter + 1, s.rogue, s.mage);
@@ -30214,17 +31390,18 @@ function add2(s, axis) {
   }
 }
 __name(add2, "add");
-function lowest(s, axis) {
-  let _block;
+function get2(s, axis) {
   if (axis instanceof Fighter) {
-    _block = s.fighter;
+    return s.fighter;
   } else if (axis instanceof Rogue) {
-    _block = s.rogue;
+    return s.rogue;
   } else {
-    _block = s.mage;
+    return s.mage;
   }
-  let mine = _block;
-  return mine === min(s.fighter, min(s.rogue, s.mage));
+}
+__name(get2, "get");
+function lowest(s, axis) {
+  return get2(s, axis) === min(s.fighter, min(s.rogue, s.mage));
 }
 __name(lowest, "lowest");
 function name2(axis) {
@@ -30239,31 +31416,61 @@ function name2(axis) {
 __name(name2, "name");
 function explain(axis) {
   if (axis instanceof Fighter) {
-    return "+12 max HP \xB7 +2 damage \xB7 +1% min hit";
+    return "+10 max HP; every 4th point: +1 block";
   } else if (axis instanceof Rogue) {
-    return "+3 max HP \xB7 +3 damage \xB7 faster attacks \xB7 +1% max hit; every 2 points: +1% min hit";
+    return "faster attacks; every 4th point: +5% crit";
   } else {
-    return "+3 max HP \xB7 +1 damage \xB7 +5% reach (max +60%) \xB7 +2% max hit; every 2 points: +1 target";
+    return "skills recharge faster; every 2nd point: +1 target";
   }
 }
 __name(explain, "explain");
+function step_every(axis) {
+  if (axis instanceof Fighter) {
+    return 4;
+  } else if (axis instanceof Rogue) {
+    return 4;
+  } else {
+    return 2;
+  }
+}
+__name(step_every, "step_every");
+function step_name(axis) {
+  if (axis instanceof Fighter) {
+    return "+1 block";
+  } else if (axis instanceof Rogue) {
+    return "+5% crit";
+  } else {
+    return "+1 target";
+  }
+}
+__name(step_name, "step_name");
+function to_next_step(s, axis) {
+  let every = step_every(axis);
+  return every - remainderInt(get2(s, axis), every);
+}
+__name(to_next_step, "to_next_step");
 function max_hp2(s) {
-  return 50 + 12 * s.fighter + 3 * s.rogue + 3 * s.mage;
+  return 50 + 10 * s.fighter;
 }
 __name(max_hp2, "max_hp");
-function damage(s) {
-  return 5 + 2 * s.fighter + 3 * s.rogue + s.mage;
+function damage(_) {
+  return base_damage;
 }
 __name(damage, "damage");
-function spread2(s) {
-  return [
-    min(100, 90 + s.fighter + globalThis.Math.trunc(s.rogue / 2)),
-    min(140, 110 + 2 * s.mage + s.rogue)
-  ];
+function blocks(s) {
+  return globalThis.Math.trunc(s.fighter / 4);
+}
+__name(blocks, "blocks");
+function crit(s) {
+  return 5 * globalThis.Math.trunc(s.rogue / 4);
+}
+__name(crit, "crit");
+function spread2() {
+  return [90, 110];
 }
 __name(spread2, "spread");
-function roll2(s, u2) {
-  let $ = spread2(s);
+function roll2(u2) {
+  let $ = spread2();
   let lo2 = $[0];
   let hi2 = $[1];
   return min(hi2, lo2 + truncate(u2 * identity(hi2 - lo2 + 1)));
@@ -30277,15 +31484,85 @@ function max_targets(s) {
   return 1 + globalThis.Math.trunc(s.mage / 2);
 }
 __name(max_targets, "max_targets");
-function reach2(s) {
-  return min2(1 + 0.05 * identity(s.mage), 1.6);
-}
-__name(reach2, "reach");
 function speed(s) {
   let r = identity(s.rogue);
   return 1 + divideFloat(r, r + 15);
 }
 __name(speed, "speed");
+function recharge(s) {
+  return min2(1 + 0.05 * identity(s.mage), 1.6);
+}
+__name(recharge, "recharge");
+function weights(f, r, m, up2) {
+  let _block;
+  if (up2) {
+    _block = 1 / 3;
+  } else {
+    _block = 2 / 3;
+  }
+  let k2 = _block;
+  return [identity(f) + k2, identity(r) + k2, identity(m) + k2];
+}
+__name(weights, "weights");
+function grows_at(level) {
+  return level >= 2 && level % 2 === 0;
+}
+__name(grows_at, "grows_at");
+function growth(w2, steps) {
+  let wf = w2[0];
+  let wr2 = w2[1];
+  let wm = w2[2];
+  let sum3 = wf + wr2 + wm;
+  let $ = fold2(
+    repeat(void 0, steps),
+    [new Stats(0, 0, 0), List$Empty$const],
+    (acc2, _) => {
+      let s = acc2[0];
+      let axes2 = acc2[1];
+      let total = divideFloat(
+        identity(s.fighter + s.rogue + s.mage + growth_points),
+        sum3
+      );
+      let behind = /* @__PURE__ */ __name((weight, have) => {
+        return weight * total - identity(have);
+      }, "behind");
+      let f = behind(wf, s.fighter);
+      let r = behind(wr2, s.rogue);
+      let m = behind(wm, s.mage);
+      let _block;
+      let $1 = f >= r && f >= m;
+      let $2 = r >= m;
+      if ($1) {
+        _block = Axis$Fighter$const;
+      } else if ($2) {
+        _block = Axis$Rogue$const;
+      } else {
+        _block = Axis$Mage$const;
+      }
+      let axis = _block;
+      let s$1 = fold2(
+        repeat(axis, growth_points),
+        s,
+        (s2, a) => {
+          return add2(s2, a);
+        }
+      );
+      return [s$1, prepend(axis, axes2)];
+    }
+  );
+  let axes = $[1];
+  return reverse2(axes);
+}
+__name(growth, "growth");
+function grows(w2, level) {
+  let $ = grows_at(level);
+  if ($) {
+    return last(growth(w2, globalThis.Math.trunc(level / 2)));
+  } else {
+    return new Error2(void 0);
+  }
+}
+__name(grows, "grows");
 
 // build/dev/javascript/triangle_platformer/weapons.mjs
 var Weapon = class extends CustomType {
@@ -30799,30 +32076,24 @@ var Grounded = class extends CustomType {
   }
 };
 var Rule$Grounded$const = new Grounded();
-var Bounty = class extends CustomType {
+var Crescendo = class extends CustomType {
   static {
-    __name(this, "Bounty");
+    __name(this, "Crescendo");
   }
 };
-var Rule$Bounty$const = new Bounty();
+var Rule$Crescendo$const = new Crescendo();
 var Fasting = class extends CustomType {
   static {
     __name(this, "Fasting");
   }
 };
 var Rule$Fasting$const = new Fasting();
-var GiantSlayer = class extends CustomType {
+var CalledShot = class extends CustomType {
   static {
-    __name(this, "GiantSlayer");
+    __name(this, "CalledShot");
   }
 };
-var Rule$GiantSlayer$const = new GiantSlayer();
-var Hoarder = class extends CustomType {
-  static {
-    __name(this, "Hoarder");
-  }
-};
-var Rule$Hoarder$const = new Hoarder();
+var Rule$CalledShot$const = new CalledShot();
 var Venom = class extends CustomType {
   static {
     __name(this, "Venom");
@@ -30847,24 +32118,24 @@ var HighGround = class extends CustomType {
   }
 };
 var Rule$HighGround$const = new HighGround();
-var Blitz = class extends CustomType {
-  static {
-    __name(this, "Blitz");
-  }
-};
-var Rule$Blitz$const = new Blitz();
 var Duel = class extends CustomType {
   static {
     __name(this, "Duel");
   }
 };
 var Rule$Duel$const = new Duel();
-var Opportunist = class extends CustomType {
+var Shatter = class extends CustomType {
   static {
-    __name(this, "Opportunist");
+    __name(this, "Shatter");
   }
 };
-var Rule$Opportunist$const = new Opportunist();
+var Rule$Shatter$const = new Shatter();
+var Tempo = class extends CustomType {
+  static {
+    __name(this, "Tempo");
+  }
+};
+var Rule$Tempo$const = new Tempo();
 var Flask = class extends CustomType {
   static {
     __name(this, "Flask");
@@ -31157,6 +32428,11 @@ var Acc = class extends CustomType {
 };
 var side = 210;
 var sqrt3 = 1.7320508075688772;
+var acid_bottle = /* @__PURE__ */ new Skill(
+  /* @__PURE__ */ new Every(3),
+  Effect$Acid$const,
+  3
+);
 var transmute_cost = 4;
 var regions = /* @__PURE__ */ prepend(
   Region$FighterCorner$const,
@@ -31215,6 +32491,8 @@ function kit_rules(name3) {
     _block = prepend(Rule$Steal$const, List$Empty$const);
   } else if (name3 === "Warrior") {
     _block = prepend(Rule$LandingCancel$const, List$Empty$const);
+  } else if (name3 === "Alchemist") {
+    _block = prepend(Rule$Flask$const, List$Empty$const);
   } else {
     _block = List$Empty$const;
   }
@@ -31316,7 +32594,7 @@ function spec(name3) {
   } else if (name3 === "Bandit") {
     return new Spec(
       new Skill(Trigger$OnJump$const, Effect$Caltrops$const, 0),
-      new GrantRule(Rule$GiantSlayer$const)
+      new GrantRule(Rule$CalledShot$const)
     );
   } else if (name3 === "Trickster") {
     return new Spec(
@@ -31341,7 +32619,7 @@ function spec(name3) {
   } else if (name3 === "Witch") {
     return new Spec(
       new Skill(new Every(2), Effect$JumpSlash$const, 2),
-      new GrantRule(Rule$PogoRefreshesAir$const)
+      new GrantMove(Move$DoubleJump$const)
     );
   } else if (name3 === "Sorcerer") {
     return new Spec(
@@ -31390,7 +32668,7 @@ function parked(name3) {
 __name(parked, "parked");
 function star(name3) {
   if (name3 === "Alchemist") {
-    return new GrantRule(Rule$Flask$const);
+    return new GrantSkill(acid_bottle);
   } else {
     return new GrantSkill(spec(name3).skill);
   }
@@ -31398,7 +32676,9 @@ function star(name3) {
 __name(star, "star");
 function signature(name3) {
   let $ = star(name3);
-  if ($ instanceof GrantSkill) {
+  if (name3 === "Alchemist") {
+    return Option$None$const;
+  } else if ($ instanceof GrantSkill) {
     let s = $[0];
     return new Some(s);
   } else {
@@ -31409,6 +32689,8 @@ __name(signature, "signature");
 function choice(name3) {
   if (name3 === "Alchemist") {
     return new Some([Rule$RicochetFlask$const, Rule$Catalyst$const]);
+  } else if (name3 === "Wizard") {
+    return new Some([Rule$Channeler$const, Rule$Conduit$const]);
   } else {
     return Option$None$const;
   }
@@ -31428,15 +32710,15 @@ function signature_node(t2, keystone) {
         "let_assert",
         FILEPATH2,
         "tree",
-        397,
+        414,
         "signature_node",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $,
-          start: 14734,
-          end: 14790,
-          pattern_start: 14745,
-          pattern_end: 14760
+          start: 15818,
+          end: 15874,
+          pattern_start: 15829,
+          pattern_end: 15844
         }
       );
     } else {
@@ -31447,15 +32729,15 @@ function signature_node(t2, keystone) {
       "let_assert",
       FILEPATH2,
       "tree",
-      397,
+      414,
       "signature_node",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 14734,
-        end: 14790,
-        pattern_start: 14745,
-        pattern_end: 14760
+        start: 15818,
+        end: 15874,
+        pattern_start: 15829,
+        pattern_end: 15844
       }
     );
   }
@@ -31478,7 +32760,7 @@ function grant_name(g) {
   } else {
     let $ = g[0];
     if ($ instanceof PogoRefreshesAir) {
-      return "Hit with a pogo to refill your air jump";
+      return "Hit with a pogo to refill your air jump, or gain one if you have none";
     } else if ($ instanceof KillRefreshesDash) {
       return "Kill an enemy to refill your dash";
     } else if ($ instanceof Whirl) {
@@ -31553,14 +32835,12 @@ function grant_name(g) {
       return "Conduit: Every third landed swing casts timed skills. They never cast on their own.";
     } else if ($ instanceof Grounded) {
       return "Grounded: Skill timers run twice as fast on ground. They stop in air.";
-    } else if ($ instanceof Bounty) {
-      return "Bounty: +50% XP. All enemies gain 1 tier (max 3).";
+    } else if ($ instanceof Crescendo) {
+      return "Crescendo: Each landed hit adds +5% damage, from \u221225% up to +50%. Getting hurt resets it.";
     } else if ($ instanceof Fasting) {
       return "Fasting: Heal 15% on room clear. No healing from doors, hearts or level-ups.";
-    } else if ($ instanceof GiantSlayer) {
-      return "Giant slayer: +40% damage to higher tiers. \u221220% to ordinary enemies.";
-    } else if ($ instanceof Hoarder) {
-      return "Hoarder: +10% damage per unspent point (max 10 points).";
+    } else if ($ instanceof CalledShot) {
+      return "Called shot: A swing after 0.8s without swinging always crits. Other swings never crit by chance.";
     } else if ($ instanceof Venom) {
       return "Venom: Weapon hits deal \u221215% damage and add poison (max 5 stacks). Each ticks for 15% of the hit every 0.5s.";
     } else if ($ instanceof Executioner) {
@@ -31569,12 +32849,12 @@ function grant_name(g) {
       return "Phoenix: Revive once per run at half HP. Safe for 2s. \u221225% max HP.";
     } else if ($ instanceof HighGround) {
       return "High ground: +40% damage if an enemy's center is below your feet. \u221220% otherwise.";
-    } else if ($ instanceof Blitz) {
-      return "Blitz: +40% damage in the first 15s of a room. \u221220% after.";
     } else if ($ instanceof Duel) {
       return "Duel: +50% damage with 1 enemy within 6 tiles. \u221220% with 3 or more.";
-    } else if ($ instanceof Opportunist) {
-      return "Opportunist: +30% damage to enemies with a status. \u221220% otherwise.";
+    } else if ($ instanceof Shatter) {
+      return "Shatter: A hit on a chilled enemy ends the chill and deals +80% damage. Your chills last 3s, not the whole room.";
+    } else if ($ instanceof Tempo) {
+      return "Tempo: Hits within 0.3s of landing deal double. Other hits on the ground deal \u221215%.";
     } else if ($ instanceof Flask) {
       return "Acid flask: Lob poison acid. Move to aim. Blasts push you; splash your feet to jump. Only bottles that break on you hurt you.";
     } else if ($ instanceof RicochetFlask) {
@@ -31598,16 +32878,16 @@ function brief(g) {
 }
 __name(brief, "brief");
 function ring_bend(name3) {
-  if (name3 === "Knight") {
+  if (name3 === "Thief") {
+    return new Some(Rule$PogoRefreshesAir$const);
+  } else if (name3 === "Knight") {
     return new Some(Rule$Executioner$const);
   } else if (name3 === "Hunter") {
     return new Some(Rule$HighGround$const);
   } else if (name3 === "Sorcerer") {
-    return new Some(Rule$Opportunist$const);
+    return new Some(Rule$Shatter$const);
   } else if (name3 === "Bard") {
-    return new Some(Rule$Hoarder$const);
-  } else if (name3 === "Cavalier") {
-    return new Some(Rule$Blitz$const);
+    return new Some(Rule$Tempo$const);
   } else if (name3 === "Alchemist") {
     return new Some(Rule$AcidPools$const);
   } else if (name3 === "Wizard") {
@@ -31645,7 +32925,7 @@ function spur_grant(name3) {
       } else if (name3 === "Sorcerer") {
         return Rule$Focus$const;
       } else if (name3 === "Bard") {
-        return Rule$Bounty$const;
+        return Rule$Crescendo$const;
       } else if (name3 === "Duelist") {
         return Rule$GlassCannon$const;
       } else if (name3 === "Paladin") {
@@ -31709,7 +32989,7 @@ function upgrades(s) {
   } else if ($ instanceof Shockwave) {
     let $1 = s.trigger;
     if ($1 instanceof OnHardLanding) {
-      return [new ShockwavePct(30), Bonus$Quake$const];
+      return [new ShockwavePct(30), new Stat(Axis$Fighter$const)];
     } else {
       return [new ShockwavePct(30), new ShockwavePct(30)];
     }
@@ -31804,15 +33084,15 @@ function nth2(items, i) {
       "let_assert",
       FILEPATH2,
       "tree",
-      526,
+      551,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 18789,
-        end: 18841,
-        pattern_start: 18800,
-        pattern_end: 18805
+        start: 20392,
+        end: 20444,
+        pattern_start: 20403,
+        pattern_end: 20408
       }
     );
   }
@@ -32145,6 +33425,38 @@ function link2(acc2, a, b) {
   );
 }
 __name(link2, "link");
+function stand_in(c, slot) {
+  let items = pool(unwrap(region(c), Axis$Fighter$const));
+  return nth2(items, remainderInt(c.id * 7 + slot, length(items)));
+}
+__name(stand_in, "stand_in");
+function own(c, bonus, slot) {
+  let $ = parked(c.name);
+  if ($) {
+    return stand_in(c, slot);
+  } else {
+    return bonus;
+  }
+}
+__name(own, "own");
+function bends_skills(rule) {
+  if (rule instanceof BloodPrice) {
+    return true;
+  } else if (rule instanceof Channeler) {
+    return true;
+  } else if (rule instanceof Focus) {
+    return true;
+  } else if (rule instanceof Echo) {
+    return true;
+  } else if (rule instanceof Conduit) {
+    return true;
+  } else if (rule instanceof Grounded) {
+    return true;
+  } else {
+    return false;
+  }
+}
+__name(bends_skills, "bends_skills");
 function small(acc2, axis) {
   let items = pool(axis);
   let s = next(acc2.seed);
@@ -32166,15 +33478,15 @@ function find2(acc2, id2) {
       "let_assert",
       FILEPATH2,
       "tree",
-      830,
+      882,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 27338,
-        end: 27399,
-        pattern_start: 27349,
-        pattern_end: 27354
+        start: 29969,
+        end: 30030,
+        pattern_start: 29980,
+        pattern_end: 29985
       }
     );
   }
@@ -32202,7 +33514,7 @@ function perp(x, y2) {
   return unit2(0 - y2, x);
 }
 __name(perp, "perp");
-function build() {
+function build2() {
   let cs2 = cells();
   let degree = /* @__PURE__ */ __name((c) => {
     return count(cs2, (_capture) => {
@@ -32295,9 +33607,9 @@ function build() {
               })()
             ];
           } else if (k2 === 1) {
-            _block$1 = [acc$42, new Small(up1)];
+            _block$1 = [acc$42, new Small(own(c, up1, 1))];
           } else if (k2 === n - 1) {
-            _block$1 = [acc$42, new Small(up2)];
+            _block$1 = [acc$42, new Small(own(c, up2, 2))];
           } else if (k2 === divideInt(n, 2)) {
             _block$1 = [acc$42, new Notable(grant_name(sp.second), sp.second)];
           } else {
@@ -32371,15 +33683,15 @@ function build() {
         "let_assert",
         FILEPATH2,
         "tree",
-        919,
+        971,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 30794,
-          end: 30840,
-          pattern_start: 30805,
-          pattern_end: 30813
+          start: 33447,
+          end: 33493,
+          pattern_start: 33458,
+          pattern_end: 33466
         }
       );
     }
@@ -32404,15 +33716,15 @@ function build() {
         "let_assert",
         FILEPATH2,
         "tree",
-        920,
+        972,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 30845,
-          end: 31019,
-          pattern_start: 30856,
-          pattern_end: 30863
+          start: 33498,
+          end: 33672,
+          pattern_start: 33509,
+          pattern_end: 33516
         }
       );
     } else {
@@ -32481,15 +33793,15 @@ function build() {
               "let_assert",
               FILEPATH2,
               "tree",
-              964,
+              1016,
               "build",
               "Pattern match failed, no pattern matched the value.",
               {
                 value: chain2,
-                start: 32634,
-                end: 32663,
-                pattern_start: 32645,
-                pattern_end: 32655
+                start: 35287,
+                end: 35316,
+                pattern_start: 35298,
+                pattern_end: 35308
               }
             );
           } else {
@@ -32506,15 +33818,15 @@ function build() {
           "let_assert",
           FILEPATH2,
           "tree",
-          967,
+          1019,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: chain,
-            start: 32739,
-            end: 32768,
-            pattern_start: 32750,
-            pattern_end: 32760
+            start: 35392,
+            end: 35421,
+            pattern_start: 35403,
+            pattern_end: 35413
           }
         );
       } else {
@@ -32571,7 +33883,7 @@ function build() {
         let ry2 = dx * sin(turn3) + dy * cos(turn3);
         return [nearest2(acc$32, c, c.x + rx2 * 20, c.y + ry2 * 20), rx2, ry2];
       }, "lay");
-      let room3 = /* @__PURE__ */ __name((spur) => {
+      let room4 = /* @__PURE__ */ __name((spur) => {
         let start2 = spur[0];
         let rx2 = spur[1];
         let ry2 = spur[2];
@@ -32615,7 +33927,7 @@ function build() {
       let _pipe = find(
         spurs,
         (s4) => {
-          return room3(s4) >= spur_room * spur_room;
+          return room4(s4) >= spur_room * spur_room;
         }
       );
       _block$1 = lazy_or(
@@ -32624,7 +33936,7 @@ function build() {
           return max2(
             spurs,
             (a, b) => {
-              return compare2(room3(a), room3(b));
+              return compare2(room4(a), room4(b));
             }
           );
         }
@@ -32642,15 +33954,15 @@ function build() {
           "let_assert",
           FILEPATH2,
           "tree",
-          1025,
+          1077,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 34983,
-            end: 35203,
-            pattern_start: 34994,
-            pattern_end: 35014
+            start: 37636,
+            end: 37856,
+            pattern_start: 37647,
+            pattern_end: 37667
           }
         );
       }
@@ -32692,10 +34004,10 @@ function build() {
       y2 = $9[0][1];
       x3 = $9[1][0];
       y3 = $9[1][1];
-      let $11 = add3(acc$5, new Small(strong1), c.id, x2, y2);
+      let $11 = add3(acc$5, new Small(own(c, strong1, 3)), c.id, x2, y2);
       let acc$6 = $11[0];
       let s2 = $11[1];
-      let $12 = add3(acc$6, new Small(strong2), c.id, x3, y3);
+      let $12 = add3(acc$6, new Small(own(c, strong2, 4)), c.id, x3, y3);
       let acc$7 = $12[0];
       let s3 = $12[1];
       let $13 = choice(c.name);
@@ -32725,7 +34037,20 @@ function build() {
         let g = spur_grant(c.name);
         let $14 = add3(
           acc$7,
-          new Notable(grant_name(g), g),
+          (() => {
+            let $15 = parked(c.name);
+            if ($15 && g instanceof GrantRule) {
+              let rule = g[0];
+              let $16 = bends_skills(rule);
+              if ($16) {
+                return new Small(stand_in(c, 5));
+              } else {
+                return new Notable(grant_name(g), g);
+              }
+            } else {
+              return new Notable(grant_name(g), g);
+            }
+          })(),
           c.id,
           start.x + rx * 12,
           start.y + ry * 12
@@ -32806,7 +34131,7 @@ function build() {
     exclusive
   );
 }
-__name(build, "build");
+__name(build2, "build");
 function twin(t2, id2) {
   let _pipe = find_map(
     t2.exclusive,
@@ -32839,11 +34164,11 @@ function locked(t2, owned2, id2) {
   }
 }
 __name(locked, "locked");
-function transmuted(t2, owned2, own) {
+function transmuted(t2, owned2, own2) {
   let _pipe = find(
     owned2,
     (id2) => {
-      return id2 !== own && (() => {
+      return id2 !== own2 && (() => {
         let $ = get(t2.nodes, id2);
         if ($ instanceof Ok && $[0].kind instanceof Keystone) {
           return true;
@@ -32856,16 +34181,16 @@ function transmuted(t2, owned2, own) {
   return from_result(_pipe);
 }
 __name(transmuted, "transmuted");
-function transmutable(t2, owned2, own, id2) {
+function transmutable(t2, owned2, own2, id2) {
   let $ = get(t2.nodes, id2);
   if ($ instanceof Ok) {
     let $1 = $[0].kind;
     if ($1 instanceof Keystone) {
       let name3 = $1.name;
-      return id2 !== own && !parked(name3) && !(keystone_rule(name3) instanceof None) && transmuted(
+      return id2 !== own2 && !parked(name3) && !(keystone_rule(name3) instanceof None) && transmuted(
         t2,
         owned2,
-        own
+        own2
       ) instanceof None && any(
         (() => {
           let _pipe = get(t2.neighbours, id2);
@@ -32906,7 +34231,7 @@ function can_allocate(t2, owned2, id2) {
   }
 }
 __name(can_allocate, "can_allocate");
-function saturated(t2, owned2, own) {
+function saturated(t2, owned2, own2) {
   let filled = /* @__PURE__ */ __name((id2) => {
     return contains(owned2, id2) || locked(t2, owned2, id2);
   }, "filled");
@@ -32916,7 +34241,7 @@ function saturated(t2, owned2, own) {
     (pair) => {
       let key3 = pair[0];
       let ring = pair[1];
-      let $ = key3 !== own && all(ring, filled);
+      let $ = key3 !== own2 && all(ring, filled);
       if ($) {
         return new Ok(key3);
       } else {
@@ -33069,6 +34394,18 @@ function label_brief(n) {
   }
 }
 __name(label_brief, "label_brief");
+function is_alchemist_star(t2, n) {
+  let $ = find(t2.cells, (c) => {
+    return c.id === n.cell;
+  });
+  if ($ instanceof Ok) {
+    let c = $[0];
+    return c.name === "Alchemist" && signature_node(t2, c.id) === n.id;
+  } else {
+    return false;
+  }
+}
+__name(is_alchemist_star, "is_alchemist_star");
 function rule_level_note(rule) {
   if (rule instanceof RicochetFlask) {
     return "+1 bounce";
@@ -33107,13 +34444,12 @@ function details(t2, n) {
             prepend(
               prepend(
                 "Starts with: " + (() => {
-                  let $1 = star(name3);
-                  if ($1 instanceof GrantSkill) {
+                  let $1 = signature(name3);
+                  if ($1 instanceof Some) {
                     let s = $1[0];
                     return describe(s);
                   } else {
-                    let g = $1;
-                    return brief(g);
+                    return "its weapon";
                   }
                 })(),
                 prepend(
@@ -33215,24 +34551,34 @@ function details(t2, n) {
             })(),
             prepend(
               (() => {
-                let $1 = (() => {
-                  let _pipe2 = twin(t2, n.id);
-                  return then$(
-                    _pipe2,
-                    (id2) => {
-                      let _pipe$1 = get(t2.nodes, id2);
-                      return from_result(_pipe$1);
-                    }
-                  );
-                })();
-                if ($1 instanceof Some) {
-                  let other = $1[0];
-                  return "Taking this locks " + label_brief(other) + " for the run.";
+                let $1 = is_alchemist_star(t2, n);
+                if ($1) {
+                  return "The Alchemist throws its flask instead and doesn't get this.";
                 } else {
                   return "";
                 }
               })(),
-              List$Empty$const
+              prepend(
+                (() => {
+                  let $1 = (() => {
+                    let _pipe2 = twin(t2, n.id);
+                    return then$(
+                      _pipe2,
+                      (id2) => {
+                        let _pipe$1 = get(t2.nodes, id2);
+                        return from_result(_pipe$1);
+                      }
+                    );
+                  })();
+                  if ($1 instanceof Some) {
+                    let other = $1[0];
+                    return "Taking this locks " + label_brief(other) + " for the run.";
+                  } else {
+                    return "";
+                  }
+                })(),
+                List$Empty$const
+              )
             )
           )
         )
@@ -33297,25 +34643,26 @@ var Attack = class extends CustomType {
   static {
     __name(this, "Attack");
   }
-  constructor(dir, time, hit, stab2, windup2) {
+  constructor(dir, time, hit, stab2, windup2, called) {
     super();
     this.dir = dir;
     this.time = time;
     this.hit = hit;
     this.stab = stab2;
     this.windup = windup2;
+    this.called = called;
   }
 };
 var Hit = class extends CustomType {
   static {
     __name(this, "Hit");
   }
-  constructor(x, y2, damage3, crit, armor) {
+  constructor(x, y2, damage3, crit2, armor) {
     super();
     this.x = x;
     this.y = y2;
     this.damage = damage3;
-    this.crit = crit;
+    this.crit = crit2;
     this.armor = armor;
   }
 };
@@ -33464,27 +34811,12 @@ var Unlocked = class extends CustomType {
     this.name = name3;
   }
 };
-var Mentored = class extends CustomType {
+var Camped = class extends CustomType {
   static {
-    __name(this, "Mentored");
+    __name(this, "Camped");
   }
 };
-var Event$Mentored$const = new Mentored();
-var Point = class extends CustomType {
-  static {
-    __name(this, "Point");
-  }
-  constructor($0) {
-    super();
-    this[0] = $0;
-  }
-};
-var Heal2 = class extends CustomType {
-  static {
-    __name(this, "Heal");
-  }
-};
-var Reward$Heal$const = new Heal2();
+var Event$Camped$const = new Camped();
 var Run = class extends CustomType {
   static {
     __name(this, "Run");
@@ -33500,42 +34832,16 @@ var Locked = class extends CustomType {
   }
 };
 var Reward$Locked$const = new Locked();
-var Danger = class extends CustomType {
+var Enter = class extends CustomType {
   static {
-    __name(this, "Danger");
+    __name(this, "Enter");
   }
-  constructor($0) {
+  constructor(kind2, lane) {
     super();
-    this[0] = $0;
+    this.kind = kind2;
+    this.lane = lane;
   }
 };
-var Offer = class extends CustomType {
-  static {
-    __name(this, "Offer");
-  }
-  constructor($0) {
-    super();
-    this[0] = $0;
-  }
-};
-var BloodPrice2 = class extends CustomType {
-  static {
-    __name(this, "BloodPrice");
-  }
-};
-var Risk$BloodPrice$const = new BloodPrice2();
-var CursedRoom = class extends CustomType {
-  static {
-    __name(this, "CursedRoom");
-  }
-};
-var Risk$CursedRoom$const = new CursedRoom();
-var GlassPact = class extends CustomType {
-  static {
-    __name(this, "GlassPact");
-  }
-};
-var Risk$GlassPact$const = new GlassPact();
 var Curse = class extends CustomType {
   static {
     __name(this, "Curse");
@@ -33552,24 +34858,6 @@ var Frail = class extends CustomType {
   }
 };
 var CurseKind$Frail$const = new Frail();
-var Cursed = class extends CustomType {
-  static {
-    __name(this, "Cursed");
-  }
-};
-var CurseKind$Cursed$const = new Cursed();
-var Brittle = class extends CustomType {
-  static {
-    __name(this, "Brittle");
-  }
-};
-var CurseKind$Brittle$const = new Brittle();
-var Studious = class extends CustomType {
-  static {
-    __name(this, "Studious");
-  }
-};
-var CurseKind$Studious$const = new Studious();
 var Easy = class extends CustomType {
   static {
     __name(this, "Easy");
@@ -33603,7 +34891,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, can_cut, up_held, down_held, jumped, dashed, struck, landed2, plunged, slam, grudge, conduit, quick, rebound, air_hits, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, through2, lunge, shadow, ambush, orbs_away, curses, opened, footholds, offer, route, banked) {
+  constructor(x, y2, vx, vy, grounded, on_platform, wall, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, can_cut, up_held, down_held, jumped, dashed, struck, landed2, plunged, slam, grudge, conduit, quick, rebound, air_hits, touchdown, poise, crescendo, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, through2, lunge, shadow, ambush, orbs_away, curses, opened, footholds, offer, route, banked) {
     super();
     this.x = x;
     this.y = y2;
@@ -33633,6 +34921,9 @@ var Player = class extends CustomType {
     this.quick = quick;
     this.rebound = rebound;
     this.air_hits = air_hits;
+    this.touchdown = touchdown;
+    this.poise = poise;
+    this.crescendo = crescendo;
     this.weapon = weapon;
     this.loadout = loadout;
     this.trained = trained;
@@ -33720,7 +35011,7 @@ var World = class extends CustomType {
   static {
     __name(this, "World");
   }
-  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, peak, peaks_open, danger, drops, trail, trails_done, beacon2, thorns2) {
+  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, peak, peaks_open, danger, map5, lane, run_seed, drops, trail, trails_done, beacon2, thorns2, climb2) {
     super();
     this.players = players;
     this.level = level;
@@ -33748,11 +35039,29 @@ var World = class extends CustomType {
     this.peak = peak;
     this.peaks_open = peaks_open;
     this.danger = danger;
+    this.map = map5;
+    this.lane = lane;
+    this.run_seed = run_seed;
     this.drops = drops;
     this.trail = trail;
     this.trails_done = trails_done;
     this.beacon = beacon2;
     this.thorns = thorns2;
+    this.climb = climb2;
+  }
+};
+var Ascent = class extends CustomType {
+  static {
+    __name(this, "Ascent");
+  }
+  constructor(ledges, hazards, prize, par, hits2, section) {
+    super();
+    this.ledges = ledges;
+    this.hazards = hazards;
+    this.prize = prize;
+    this.par = par;
+    this.hits = hits2;
+    this.section = section;
   }
 };
 var Trail = class extends CustomType {
@@ -33812,6 +35121,24 @@ var Drop = class extends CustomType {
     this.loot = loot2;
   }
 };
+var RollCrit = class extends CustomType {
+  static {
+    __name(this, "RollCrit");
+  }
+};
+var Crits$RollCrit$const = new RollCrit();
+var SureCrit = class extends CustomType {
+  static {
+    __name(this, "SureCrit");
+  }
+};
+var Crits$SureCrit$const = new SureCrit();
+var NoCrit = class extends CustomType {
+  static {
+    __name(this, "NoCrit");
+  }
+};
+var Crits$NoCrit$const = new NoCrit();
 var Touch = class extends CustomType {
   static {
     __name(this, "Touch");
@@ -33824,12 +35151,12 @@ var Shot = class extends CustomType {
   }
 };
 var Blow$Shot$const = new Shot();
-var Thorns2 = class extends CustomType {
+var Thorns3 = class extends CustomType {
   static {
     __name(this, "Thorns");
   }
 };
-var Blow$Thorns$const = new Thorns2();
+var Blow$Thorns$const = new Thorns3();
 var Bramble = class extends CustomType {
   static {
     __name(this, "Bramble");
@@ -33847,6 +35174,7 @@ var zone_names = /* @__PURE__ */ prepend(
     prepend("Castle", prepend("Spire", List$Empty$const))
   )
 );
+var final_depth = 51;
 var xp_steep = 10;
 var xp_per_level = 15;
 var xp_steep_from = 5;
@@ -33890,11 +35218,9 @@ var sandbox = /* @__PURE__ */ new Mods(
 var peak_top = 5;
 var height2 = 1.5;
 var width2 = 0.75;
-var blood_price_health = 80;
-var blood_price_points = 2;
+var red_shrine_health = 80;
+var node_price = 1;
 var heart_chance = 0.1;
-var glass_pact_xp = 30;
-var cursed_room_xp = 100;
 var bare = /* @__PURE__ */ new Mods(
   0,
   0,
@@ -33904,7 +35230,7 @@ var bare = /* @__PURE__ */ new Mods(
   0,
   0,
   0,
-  0,
+  5,
   0,
   1,
   false,
@@ -33916,12 +35242,15 @@ var bare = /* @__PURE__ */ new Mods(
   false,
   List$Empty$const
 );
+var red_shrine_points = 2;
+var dangerous_points = 2;
 var peak_rest_heal = 50;
-var glass_pact_rooms = 2;
 var made_rooms = 3;
-var final_depth = 51;
-var danger_chance = 0.25;
-var risk_chance = 0.2;
+var cache_floor = 0;
+var cache_best = 2;
+var hazard_grace = 0.75;
+var fall_depth = 1.5;
+var cache_chip = 5;
 var points_per_level = 1;
 var level_up_heal = 10;
 var heart_pct = 5;
@@ -33935,19 +35264,22 @@ var knockback_y = 9;
 var knockback_x = 8;
 var invuln_time = 1;
 var phoenix_grace = 2;
-var glass_pact_hurt = 150;
 var peak_hit = 115;
 var late_ramp = 40;
 var hard_ramp = 90;
 var normal_ramp = 70;
 var late_from = 24;
 var crash_recharge = 8;
+var weapon_steps_multiply = true;
+var weapon_step = 25;
 var block_kills = 3;
-var blitz_time = 15;
+var crescendo_hits = 15;
+var shatter_pct = 80;
 var duel_reach = 6;
 var dash_grace = 0.15;
 var venom_share = 0.15;
 var skill_poison = 3;
+var shatter_chill = 3;
 var scald_wait = 1.5;
 var jump_speed = 20;
 var blast_push = 13;
@@ -33959,6 +35291,8 @@ var venom_keep = 0.85;
 var plunge_ground = 0.8;
 var aegis_keep = 0.75;
 var crash_keep = 0.8;
+var tempo_ground = 0.85;
+var tempo_window = 0.3;
 var run_speed = 7;
 var pogo_speed = 15;
 var half_width = 0.375;
@@ -33969,6 +35303,7 @@ var lost_far = 1e3;
 var linger = 4;
 var orb_rooms = 1;
 var smite_heal = 0.75;
+var called_wait = 0.8;
 var quickdraw_slow = 1.25;
 var heavy_fall = 40;
 var dash_duration = 0.14;
@@ -34015,6 +35350,9 @@ var boss_points = /* @__PURE__ */ prepend(
   2,
   prepend(3, prepend(4, List$Empty$const))
 );
+var camp_train_points = 2;
+var camp_heal = 30;
+var base_crit = 5;
 function zone_at(depth) {
   return clamp(divideInt(depth - 1, zone_stride), 0, zone_count - 1);
 }
@@ -34115,6 +35453,13 @@ function onward_label(world2) {
     );
   } else if ($) {
     return "Next: " + zone_name(zone_at(world2.depth) + 1);
+  } else if (world2.depth > 0 && world2.depth < 51) {
+    let $1 = is_boss2(world2.depth);
+    if ($1) {
+      return "Rest stop";
+    } else {
+      return zone_name(zone_at(world2.depth)) + " boss";
+    }
   } else {
     return "Hub";
   }
@@ -34133,15 +35478,15 @@ function player(world2) {
       "let_assert",
       FILEPATH3,
       "game",
-      1034,
+      1075,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 32420,
-        end: 32454,
-        pattern_start: 32431,
-        pattern_end: 32438
+        start: 33726,
+        end: 33760,
+        pattern_start: 33737,
+        pattern_end: 33744
       }
     );
   } else {
@@ -34212,7 +35557,7 @@ function elite_pool(depth) {
 }
 __name(elite_pool, "elite_pool");
 function make_elite(enemies, seed, depth) {
-  let fights = depth > 0 && !is_boss2(depth) && !is_rest(depth);
+  let fights2 = depth > 0 && !is_boss2(depth) && !is_rest(depth);
   let _block;
   let $ = drop(elite_chance, zone_at(depth));
   if ($ instanceof Empty) {
@@ -34254,7 +35599,7 @@ function make_elite(enemies, seed, depth) {
     );
     return first(_pipe$3);
   }, "nth");
-  let $4 = fights && roll3 < chance;
+  let $4 = fights2 && roll3 < chance;
   let $5 = nth3(picks, which);
   let $6 = nth3(pool2, mod);
   if ($4 && $5 instanceof Ok && $6 instanceof Ok) {
@@ -34322,12 +35667,6 @@ function split_tier(tier) {
   }
 }
 __name(split_tier, "split_tier");
-function cursed(p2, kind2) {
-  return any(p2.curses, (c) => {
-    return isEqual(c.kind, kind2);
-  });
-}
-__name(cursed, "cursed");
 function tier_bump(world2) {
   let one = /* @__PURE__ */ __name((b) => {
     if (b) {
@@ -34336,21 +35675,7 @@ function tier_bump(world2) {
       return 0;
     }
   }, "one");
-  return one(world2.difficulty instanceof Hard) + one(world2.danger) + one(
-    any(
-      world2.players,
-      (_capture) => {
-        return has2(_capture, Rule$Bounty$const);
-      }
-    )
-  ) + one(
-    any(
-      world2.players,
-      (_capture) => {
-        return cursed(_capture, CurseKind$Cursed$const);
-      }
-    )
-  );
+  return one(world2.difficulty instanceof Hard) + one(world2.danger);
 }
 __name(tier_bump, "tier_bump");
 function pace2(depth) {
@@ -34364,7 +35689,7 @@ __name(pace2, "pace");
 function tier_at(depth, i) {
   let depth$1 = pace2(depth);
   let rank = (i * 7 + depth$1) % 4;
-  let pick2 = /* @__PURE__ */ __name((top, high, low) => {
+  let pick3 = /* @__PURE__ */ __name((top, high, low) => {
     if (top) {
       return high;
     } else {
@@ -34377,25 +35702,25 @@ function tier_at(depth, i) {
   } else {
     let d$1 = depth$1;
     if (d$1 <= 5) {
-      return pick2(rank === 0, 2, 1);
+      return pick3(rank === 0, 2, 1);
     } else {
       let d$2 = depth$1;
       if (d$2 <= 8) {
-        return pick2(rank < 2, 2, 1);
+        return pick3(rank < 2, 2, 1);
       } else {
         let d$3 = depth$1;
         if (d$3 <= 10) {
-          return pick2(rank < 3, 2, 1);
+          return pick3(rank < 3, 2, 1);
         } else {
           let d$4 = depth$1;
           if (d$4 <= 12) {
-            return pick2(rank === 0, 3, 2);
+            return pick3(rank === 0, 3, 2);
           } else {
             let d$5 = depth$1;
             if (d$5 <= 14) {
-              return pick2(rank < 2, 3, 2);
+              return pick3(rank < 2, 3, 2);
             } else {
-              return pick2(rank < 3, 3, 2);
+              return pick3(rank < 3, 3, 2);
             }
           }
         }
@@ -34405,10 +35730,10 @@ function tier_at(depth, i) {
 }
 __name(tier_at, "tier_at");
 function crawlers(depth) {
-  let fights = depth > 0 && !is_boss2(depth) && !is_rest(depth);
+  let fights2 = depth > 0 && !is_boss2(depth) && !is_rest(depth);
   let $ = zone_at(depth);
   let $1 = place(depth);
-  if (fights && $ === 0) {
+  if (fights2 && $ === 0) {
     let n = $1;
     if (n <= 5) {
       return 2;
@@ -34579,10 +35904,10 @@ function beside_pack(t2, count2) {
 }
 __name(beside_pack, "beside_pack");
 function support2(t2, depth, count2, peak) {
-  let fights = depth > 0 && !is_boss2(depth) && !is_rest(depth);
+  let fights2 = depth > 0 && !is_boss2(depth) && !is_rest(depth);
   let $ = beside_pack(t2, count2);
   let $1 = support_kind_at(depth, peak);
-  if (fights && $ instanceof Ok && $1 instanceof Some) {
+  if (fights2 && $ instanceof Ok && $1 instanceof Some) {
     let kind2 = $1[0];
     let x = $[0][0];
     let y2 = $[0][1];
@@ -34593,8 +35918,8 @@ function support2(t2, depth, count2, peak) {
 }
 __name(support2, "support");
 function has_poisoner(depth) {
-  let fights = depth > 0 && !is_boss2(depth) && !is_rest(depth);
-  return fights && (() => {
+  let fights2 = depth > 0 && !is_boss2(depth) && !is_rest(depth);
+  return fights2 && (() => {
     let $ = zone_at(depth);
     if ($ === 0) {
       return false;
@@ -34954,6 +36279,9 @@ function load(world2, t2, depth) {
           p2.quick,
           p2.rebound,
           p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          p2.crescendo,
           p2.weapon,
           p2.loadout,
           p2.trained,
@@ -35028,11 +36356,15 @@ function load(world2, t2, depth) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     prizes(t2, player(world2)),
     world2.trail,
     world2.trails_done,
     Option$None$const,
-    List$Empty$const
+    List$Empty$const,
+    Option$None$const
   );
 }
 __name(load, "load");
@@ -35083,11 +36415,15 @@ function hub_doors(world2) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     world2.drops,
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
 }
 __name(hub_doors, "hub_doors");
@@ -35120,6 +36456,9 @@ function new_world(seed) {
     0,
     false,
     false,
+    0,
+    1,
+    1,
     0,
     sword,
     List$Empty$const,
@@ -35171,7 +36510,7 @@ function new_world(seed) {
     List$Empty$const,
     [0, 0],
     absolute_value(seed) % 2147483646 + 1,
-    build(),
+    build2(),
     starters(),
     List$Empty$const,
     0,
@@ -35185,11 +36524,15 @@ function new_world(seed) {
     0,
     0,
     false,
+    new Map2(List$Empty$const),
+    start_lane,
+    0,
     List$Empty$const,
     Option$None$const,
     List$Empty$const,
     Option$None$const,
-    List$Empty$const
+    List$Empty$const,
+    Option$None$const
   );
   return hub_doors(load(world2, hub(), 0));
 }
@@ -35222,11 +36565,15 @@ function open_hard(world2) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     world2.drops,
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
   let $ = world$1.depth;
   if ($ === 0) {
@@ -35265,11 +36612,15 @@ function open_peaks(world2, n) {
     n$1,
     n$1,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     world2.drops,
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
   let $ = world$1.depth;
   if ($ === 0) {
@@ -35325,11 +36676,15 @@ function turn_dial(world2, down_fresh) {
         remainderInt(world2.peak + 1, world2.peaks_open + 1),
         world2.peaks_open,
         world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
         world2.drops,
         world2.trail,
         world2.trails_done,
         world2.beacon,
-        world2.thorns
+        world2.thorns,
+        world2.climb
       )
     );
   } else {
@@ -35361,10 +36716,19 @@ function door_kind(d2) {
     let $1 = $[0];
     if ($1 instanceof Locked) {
       return "locked";
-    } else if ($1 instanceof Danger) {
-      return "danger";
-    } else if ($1 instanceof Offer) {
-      return "risk";
+    } else if ($1 instanceof Enter) {
+      let $2 = $1.kind;
+      if ($2 instanceof Dangerous) {
+        return "danger";
+      } else if ($2 instanceof RedShrine) {
+        return "risk";
+      } else if ($2 instanceof Camp) {
+        return "camp";
+      } else if ($2 instanceof Cache2) {
+        return "cache";
+      } else {
+        return "";
+      }
     } else {
       return "";
     }
@@ -35418,6 +36782,9 @@ function with_route(world2, route) {
           _record.quick,
           _record.rebound,
           _record.air_hits,
+          _record.touchdown,
+          _record.poise,
+          _record.crescendo,
           _record.weapon,
           _record.loadout,
           _record.trained,
@@ -35483,11 +36850,15 @@ function with_route(world2, route) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     world2.drops,
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
 }
 __name(with_route, "with_route");
@@ -35617,14 +36988,14 @@ function keep_route(world2) {
   let left = filter(p2.route, (id2) => {
     return !owned$1(id2);
   });
-  let reached = owned$1(
+  let reached2 = owned$1(
     (() => {
       let _pipe = last(p2.route);
       return result_or(_pipe, -1);
     })()
   );
   let $ = p2.route;
-  let $1 = reached || !all(
+  let $1 = reached2 || !all(
     left,
     (_capture) => {
       return passable(world2, _capture);
@@ -35655,9 +37026,9 @@ function playable(world2, keystones) {
 __name(playable, "playable");
 function unlock_rings(world2) {
   let p2 = player(world2);
-  let own = unwrap(p2.class, -1);
+  let own2 = unwrap(p2.class, -1);
   let _block;
-  let _pipe = saturated(world2.tree, p2.allocated, own);
+  let _pipe = saturated(world2.tree, p2.allocated, own2);
   let _pipe$1 = filter(
     _pipe,
     (k2) => {
@@ -35706,14 +37077,24 @@ function unlock_rings(world2) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     world2.drops,
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
 }
 __name(unlock_rings, "unlock_rings");
+function cursed(p2, kind2) {
+  return any(p2.curses, (c) => {
+    return isEqual(c.kind, kind2);
+  });
+}
+__name(cursed, "cursed");
 function max_hp3(p2) {
   let full = max_hp2(p2.stats) + p2.mods.bonus_hp;
   let _block;
@@ -35721,7 +37102,7 @@ function max_hp3(p2) {
   if ($) {
     _block = max(
       1,
-      globalThis.Math.trunc(full * blood_price_health / 100)
+      globalThis.Math.trunc(full * red_shrine_health / 100)
     );
   } else {
     _block = full;
@@ -35751,325 +37132,165 @@ function max_hp3(p2) {
   }
 }
 __name(max_hp3, "max_hp");
-function blocks(p2) {
+function blocks2(p2) {
   let $ = has2(p2, Rule$Retribution$const);
   if ($) {
     return 0;
   } else {
-    return p2.mods.shields;
+    return p2.mods.shields + blocks(p2.stats);
   }
 }
-__name(blocks, "blocks");
-function mend2(p2, amount) {
+__name(blocks2, "blocks");
+function raise2(p2, axis, n) {
   let _block;
-  let $ = has2(p2, Rule$LastStand$const);
+  let $ = has2(p2, Rule$AllRounder$const) && lowest(p2.stats, axis);
   if ($) {
-    _block = globalThis.Math.trunc(max_hp3(p2) / 2);
+    _block = 2 * n;
   } else {
-    _block = max_hp3(p2);
+    _block = n;
   }
-  let cap = _block;
-  return max(0, min(cap, p2.hp + amount) - p2.hp);
+  let n$1 = _block;
+  let new$2 = fold2(repeat(axis, n$1), p2.stats, add2);
+  let q2 = new Player(
+    p2.x,
+    p2.y,
+    p2.vx,
+    p2.vy,
+    p2.grounded,
+    p2.on_platform,
+    p2.wall,
+    p2.facing,
+    p2.coyote,
+    p2.jump_buffer,
+    p2.air_jumps,
+    p2.dash_time,
+    p2.carry,
+    p2.dashes,
+    p2.can_cut,
+    p2.up_held,
+    p2.down_held,
+    p2.jumped,
+    p2.dashed,
+    p2.struck,
+    p2.landed,
+    p2.plunged,
+    p2.slam,
+    p2.grudge,
+    p2.conduit,
+    p2.quick,
+    p2.rebound,
+    p2.air_hits,
+    p2.touchdown,
+    p2.poise,
+    p2.crescendo,
+    p2.weapon,
+    p2.loadout,
+    p2.trained,
+    p2.class,
+    p2.allocated,
+    p2.mods,
+    p2.tree_stats,
+    p2.shield,
+    p2.block_charge,
+    p2.crash_wait,
+    p2.swings,
+    p2.risen,
+    p2.attack,
+    new$2,
+    p2.lvl,
+    p2.xp,
+    p2.points,
+    p2.hp,
+    p2.invuln,
+    p2.hurt,
+    p2.scalded,
+    p2.hexed,
+    p2.venom,
+    p2.doses,
+    p2.rush,
+    p2.through,
+    p2.lunge,
+    p2.shadow,
+    p2.ambush,
+    p2.orbs_away,
+    p2.curses,
+    p2.opened,
+    p2.footholds,
+    p2.offer,
+    p2.route,
+    p2.banked
+  );
+  return new Player(
+    q2.x,
+    q2.y,
+    q2.vx,
+    q2.vy,
+    q2.grounded,
+    q2.on_platform,
+    q2.wall,
+    q2.facing,
+    q2.coyote,
+    q2.jump_buffer,
+    q2.air_jumps,
+    q2.dash_time,
+    q2.carry,
+    q2.dashes,
+    q2.can_cut,
+    q2.up_held,
+    q2.down_held,
+    q2.jumped,
+    q2.dashed,
+    q2.struck,
+    q2.landed,
+    q2.plunged,
+    q2.slam,
+    q2.grudge,
+    q2.conduit,
+    q2.quick,
+    q2.rebound,
+    q2.air_hits,
+    q2.touchdown,
+    q2.poise,
+    q2.crescendo,
+    q2.weapon,
+    q2.loadout,
+    q2.trained,
+    q2.class,
+    q2.allocated,
+    q2.mods,
+    q2.tree_stats,
+    max(0, p2.shield + blocks2(q2) - blocks2(p2)),
+    q2.block_charge,
+    q2.crash_wait,
+    q2.swings,
+    q2.risen,
+    q2.attack,
+    q2.stats,
+    q2.lvl,
+    q2.xp,
+    q2.points,
+    p2.hp + max_hp3(q2) - max_hp3(p2),
+    q2.invuln,
+    q2.hurt,
+    q2.scalded,
+    q2.hexed,
+    q2.venom,
+    q2.doses,
+    q2.rush,
+    q2.through,
+    q2.lunge,
+    q2.shadow,
+    q2.ambush,
+    q2.orbs_away,
+    q2.curses,
+    q2.opened,
+    q2.footholds,
+    q2.offer,
+    q2.route,
+    q2.banked
+  );
 }
-__name(mend2, "mend");
-function apply_reward(loop$p, loop$r) {
-  while (true) {
-    let p2 = loop$p;
-    let r = loop$r;
-    if (r instanceof Point) {
-      let axis = r[0];
-      let once = add2(p2.stats, axis);
-      let _block;
-      let $ = has2(p2, Rule$AllRounder$const) && lowest(
-        p2.stats,
-        axis
-      );
-      if ($) {
-        _block = add2(once, axis);
-      } else {
-        _block = once;
-      }
-      let new$2 = _block;
-      let q2 = new Player(
-        p2.x,
-        p2.y,
-        p2.vx,
-        p2.vy,
-        p2.grounded,
-        p2.on_platform,
-        p2.wall,
-        p2.facing,
-        p2.coyote,
-        p2.jump_buffer,
-        p2.air_jumps,
-        p2.dash_time,
-        p2.carry,
-        p2.dashes,
-        p2.can_cut,
-        p2.up_held,
-        p2.down_held,
-        p2.jumped,
-        p2.dashed,
-        p2.struck,
-        p2.landed,
-        p2.plunged,
-        p2.slam,
-        p2.grudge,
-        p2.conduit,
-        p2.quick,
-        p2.rebound,
-        p2.air_hits,
-        p2.weapon,
-        p2.loadout,
-        p2.trained,
-        p2.class,
-        p2.allocated,
-        p2.mods,
-        p2.tree_stats,
-        p2.shield,
-        p2.block_charge,
-        p2.crash_wait,
-        p2.swings,
-        p2.risen,
-        p2.attack,
-        new$2,
-        p2.lvl,
-        p2.xp,
-        p2.points,
-        p2.hp,
-        p2.invuln,
-        p2.hurt,
-        p2.scalded,
-        p2.hexed,
-        p2.venom,
-        p2.doses,
-        p2.rush,
-        p2.through,
-        p2.lunge,
-        p2.shadow,
-        p2.ambush,
-        p2.orbs_away,
-        p2.curses,
-        p2.opened,
-        p2.footholds,
-        p2.offer,
-        p2.route,
-        p2.banked
-      );
-      return new Player(
-        q2.x,
-        q2.y,
-        q2.vx,
-        q2.vy,
-        q2.grounded,
-        q2.on_platform,
-        q2.wall,
-        q2.facing,
-        q2.coyote,
-        q2.jump_buffer,
-        q2.air_jumps,
-        q2.dash_time,
-        q2.carry,
-        q2.dashes,
-        q2.can_cut,
-        q2.up_held,
-        q2.down_held,
-        q2.jumped,
-        q2.dashed,
-        q2.struck,
-        q2.landed,
-        q2.plunged,
-        q2.slam,
-        q2.grudge,
-        q2.conduit,
-        q2.quick,
-        q2.rebound,
-        q2.air_hits,
-        q2.weapon,
-        q2.loadout,
-        q2.trained,
-        q2.class,
-        q2.allocated,
-        q2.mods,
-        q2.tree_stats,
-        q2.shield,
-        q2.block_charge,
-        q2.crash_wait,
-        q2.swings,
-        q2.risen,
-        q2.attack,
-        q2.stats,
-        q2.lvl,
-        q2.xp,
-        q2.points,
-        p2.hp + max_hp3(q2) - max_hp3(p2),
-        q2.invuln,
-        q2.hurt,
-        q2.scalded,
-        q2.hexed,
-        q2.venom,
-        q2.doses,
-        q2.rush,
-        q2.through,
-        q2.lunge,
-        q2.shadow,
-        q2.ambush,
-        q2.orbs_away,
-        q2.curses,
-        q2.opened,
-        q2.footholds,
-        q2.offer,
-        q2.route,
-        q2.banked
-      );
-    } else if (r instanceof Heal2) {
-      return new Player(
-        p2.x,
-        p2.y,
-        p2.vx,
-        p2.vy,
-        p2.grounded,
-        p2.on_platform,
-        p2.wall,
-        p2.facing,
-        p2.coyote,
-        p2.jump_buffer,
-        p2.air_jumps,
-        p2.dash_time,
-        p2.carry,
-        p2.dashes,
-        p2.can_cut,
-        p2.up_held,
-        p2.down_held,
-        p2.jumped,
-        p2.dashed,
-        p2.struck,
-        p2.landed,
-        p2.plunged,
-        p2.slam,
-        p2.grudge,
-        p2.conduit,
-        p2.quick,
-        p2.rebound,
-        p2.air_hits,
-        p2.weapon,
-        p2.loadout,
-        p2.trained,
-        p2.class,
-        p2.allocated,
-        p2.mods,
-        p2.tree_stats,
-        p2.shield,
-        p2.block_charge,
-        p2.crash_wait,
-        p2.swings,
-        p2.risen,
-        p2.attack,
-        p2.stats,
-        p2.lvl,
-        p2.xp,
-        p2.points,
-        p2.hp + mend2(p2, max_hp3(p2)),
-        p2.invuln,
-        p2.hurt,
-        p2.scalded,
-        p2.hexed,
-        p2.venom,
-        p2.doses,
-        p2.rush,
-        p2.through,
-        p2.lunge,
-        p2.shadow,
-        p2.ambush,
-        p2.orbs_away,
-        p2.curses,
-        p2.opened,
-        p2.footholds,
-        p2.offer,
-        p2.route,
-        p2.banked
-      );
-    } else if (r instanceof Run) {
-      return p2;
-    } else if (r instanceof Locked) {
-      return p2;
-    } else if (r instanceof Danger) {
-      let axis = r[0];
-      loop$p = apply_reward(p2, new Point(axis));
-      loop$r = new Point(axis);
-    } else if (r[0] instanceof BloodPrice2) {
-      return new Player(
-        p2.x,
-        p2.y,
-        p2.vx,
-        p2.vy,
-        p2.grounded,
-        p2.on_platform,
-        p2.wall,
-        p2.facing,
-        p2.coyote,
-        p2.jump_buffer,
-        p2.air_jumps,
-        p2.dash_time,
-        p2.carry,
-        p2.dashes,
-        p2.can_cut,
-        p2.up_held,
-        p2.down_held,
-        p2.jumped,
-        p2.dashed,
-        p2.struck,
-        p2.landed,
-        p2.plunged,
-        p2.slam,
-        p2.grudge,
-        p2.conduit,
-        p2.quick,
-        p2.rebound,
-        p2.air_hits,
-        p2.weapon,
-        p2.loadout,
-        p2.trained,
-        p2.class,
-        p2.allocated,
-        p2.mods,
-        p2.tree_stats,
-        p2.shield,
-        p2.block_charge,
-        p2.crash_wait,
-        p2.swings,
-        p2.risen,
-        p2.attack,
-        p2.stats,
-        p2.lvl,
-        p2.xp,
-        p2.points + blood_price_points,
-        p2.hp,
-        p2.invuln,
-        p2.hurt,
-        p2.scalded,
-        p2.hexed,
-        p2.venom,
-        p2.doses,
-        p2.rush,
-        p2.through,
-        p2.lunge,
-        p2.shadow,
-        p2.ambush,
-        p2.orbs_away,
-        p2.curses,
-        p2.opened,
-        p2.footholds,
-        p2.offer,
-        p2.route,
-        p2.banked
-      );
-    } else {
-      return p2;
-    }
-  }
-}
-__name(apply_reward, "apply_reward");
+__name(raise2, "raise");
 function apply_node(p2, kind2) {
   let m = p2.mods;
   let with$ = /* @__PURE__ */ __name((m2) => {
@@ -36102,6 +37323,9 @@ function apply_node(p2, kind2) {
       p2.quick,
       p2.rebound,
       p2.air_hits,
+      p2.touchdown,
+      p2.poise,
+      p2.crescendo,
       p2.weapon,
       p2.loadout,
       p2.trained,
@@ -36146,7 +37370,7 @@ function apply_node(p2, kind2) {
     let $ = kind2.bonus;
     if ($ instanceof Stat) {
       let axis = $[0];
-      let q2 = apply_reward(p2, new Point(axis));
+      let q2 = raise2(p2, axis, 1);
       let gain2 = /* @__PURE__ */ __name((f) => {
         return f(q2.stats) - f(p2.stats);
       }, "gain");
@@ -36180,6 +37404,9 @@ function apply_node(p2, kind2) {
         q2.quick,
         q2.rebound,
         q2.air_hits,
+        q2.touchdown,
+        q2.poise,
+        q2.crescendo,
         q2.weapon,
         q2.loadout,
         q2.trained,
@@ -36281,6 +37508,9 @@ function apply_node(p2, kind2) {
         q2.quick,
         q2.rebound,
         q2.air_hits,
+        q2.touchdown,
+        q2.poise,
+        q2.crescendo,
         q2.weapon,
         q2.loadout,
         q2.trained,
@@ -36571,6 +37801,9 @@ function apply_node(p2, kind2) {
         p$1.quick,
         p$1.rebound,
         p$1.air_hits,
+        p$1.touchdown,
+        p$1.poise,
+        p$1.crescendo,
         p$1.weapon,
         p$1.loadout,
         p$1.trained,
@@ -36578,7 +37811,7 @@ function apply_node(p2, kind2) {
         p$1.allocated,
         p$1.mods,
         p$1.tree_stats,
-        min(p$1.shield + 1, blocks(p$1)),
+        min(p$1.shield + 1, blocks2(p$1)),
         p$1.block_charge,
         p$1.crash_wait,
         p$1.swings,
@@ -36788,6 +38021,9 @@ function apply_node(p2, kind2) {
         p2.quick,
         p2.rebound,
         p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
         p2.weapon,
         prepend(skill, p2.loadout),
         p2.trained,
@@ -36956,6 +38192,9 @@ function apply_node(p2, kind2) {
           p$1.quick,
           p$1.rebound,
           p$1.air_hits,
+          p$1.touchdown,
+          p$1.poise,
+          p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
           p$1.trained,
@@ -37023,6 +38262,9 @@ function apply_node(p2, kind2) {
           p$1.quick,
           p$1.rebound,
           p$1.air_hits,
+          p$1.touchdown,
+          p$1.poise,
+          p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
           p$1.trained,
@@ -37090,6 +38332,9 @@ function apply_node(p2, kind2) {
           p$1.quick,
           p$1.rebound,
           p$1.air_hits,
+          p$1.touchdown,
+          p$1.poise,
+          p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
           p$1.trained,
@@ -37177,6 +38422,9 @@ function apply_node(p2, kind2) {
           p$1.quick,
           p$1.rebound,
           p$1.air_hits,
+          p$1.touchdown,
+          p$1.poise,
+          p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
           p$1.trained,
@@ -37244,99 +38492,15 @@ function apply_node(p2, kind2) {
           p$1.quick,
           p$1.rebound,
           p$1.air_hits,
+          p$1.touchdown,
+          p$1.poise,
+          p$1.crescendo,
           p$1.weapon,
           reverse2(take2(reverse2(p$1.loadout), 2)),
           p$1.trained,
           p$1.class,
           p$1.allocated,
           p$1.mods,
-          p$1.tree_stats,
-          p$1.shield,
-          p$1.block_charge,
-          p$1.crash_wait,
-          p$1.swings,
-          p$1.risen,
-          p$1.attack,
-          p$1.stats,
-          p$1.lvl,
-          p$1.xp,
-          p$1.points,
-          p$1.hp,
-          p$1.invuln,
-          p$1.hurt,
-          p$1.scalded,
-          p$1.hexed,
-          p$1.venom,
-          p$1.doses,
-          p$1.rush,
-          p$1.through,
-          p$1.lunge,
-          p$1.shadow,
-          p$1.ambush,
-          p$1.orbs_away,
-          p$1.curses,
-          p$1.opened,
-          p$1.footholds,
-          p$1.offer,
-          p$1.route,
-          p$1.banked
-        );
-      } else if (rule instanceof Bounty) {
-        return new Player(
-          p$1.x,
-          p$1.y,
-          p$1.vx,
-          p$1.vy,
-          p$1.grounded,
-          p$1.on_platform,
-          p$1.wall,
-          p$1.facing,
-          p$1.coyote,
-          p$1.jump_buffer,
-          p$1.air_jumps,
-          p$1.dash_time,
-          p$1.carry,
-          p$1.dashes,
-          p$1.can_cut,
-          p$1.up_held,
-          p$1.down_held,
-          p$1.jumped,
-          p$1.dashed,
-          p$1.struck,
-          p$1.landed,
-          p$1.plunged,
-          p$1.slam,
-          p$1.grudge,
-          p$1.conduit,
-          p$1.quick,
-          p$1.rebound,
-          p$1.air_hits,
-          p$1.weapon,
-          p$1.loadout,
-          p$1.trained,
-          p$1.class,
-          p$1.allocated,
-          new Mods(
-            m$1.bonus_hp,
-            m$1.damage_pct,
-            m$1.attack_speed_pct,
-            m$1.reach_pct,
-            m$1.cooldown_pct,
-            m$1.iframes,
-            m$1.xp_pct + 50,
-            m$1.knockback_pct,
-            m$1.crit_pct,
-            m$1.shields,
-            m$1.knives,
-            m$1.pierce,
-            m$1.shockwave_pct,
-            m$1.slash_pct,
-            m$1.quake,
-            m$1.air_jumps,
-            m$1.dashes,
-            m$1.wall_jump,
-            m$1.rules
-          ),
           p$1.tree_stats,
           p$1.shield,
           p$1.block_charge,
@@ -37398,6 +38562,9 @@ function apply_node(p2, kind2) {
           p$1.quick,
           p$1.rebound,
           p$1.air_hits,
+          p$1.touchdown,
+          p$1.poise,
+          p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
           p$1.trained,
@@ -37446,11 +38613,11 @@ function transmutable2(world2, id2) {
   let p2 = player(world2);
   let $ = p2.class;
   if ($ instanceof Some) {
-    let own = $[0];
+    let own2 = $[0];
     return has2(p2, Rule$Transmute$const) && transmutable(
       world2.tree,
       p2.allocated,
-      own,
+      own2,
       id2
     );
   } else {
@@ -37497,6 +38664,9 @@ function transmute(world2, id2, otherwise) {
             p2.quick,
             p2.rebound,
             p2.air_hits,
+            p2.touchdown,
+            p2.poise,
+            p2.crescendo,
             p2.weapon,
             p2.loadout,
             p2.trained,
@@ -37589,11 +38759,15 @@ function transmute(world2, id2, otherwise) {
         world2.peak,
         world2.peaks_open,
         world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
         world2.drops,
         world2.trail,
         world2.trails_done,
         world2.beacon,
-        world2.thorns
+        world2.thorns,
+        world2.climb
       );
     } else {
       return otherwise();
@@ -37618,7 +38792,18 @@ function can_level(world2, id2) {
       let $2 = $1.grant;
       if ($2 instanceof GrantSkill) {
         let s = $2[0];
-        return contains(p2.allocated, id2) && 1 + count(
+        return contains(p2.allocated, id2) && (!isEqual(
+          p2.class,
+          new Some(cell_of(world2.tree, id2))
+        ) || id2 !== signature_node(
+          world2.tree,
+          cell_of(world2.tree, id2)
+        ) || any(
+          p2.loadout,
+          (w2) => {
+            return isEqual(w2.effect, s.effect);
+          }
+        )) && 1 + count(
           p2.trained,
           (e) => {
             return isEqual(e, s.effect);
@@ -37641,24 +38826,10 @@ function can_level(world2, id2) {
   }
 }
 __name(can_level, "can_level");
-function price(world2, id2) {
-  let $ = player(world2).class;
-  if ($ instanceof Some) {
-    let $1 = contains(clear_cells(world2), cell_of(world2.tree, id2));
-    if ($1) {
-      return 1;
-    } else {
-      return 2;
-    }
-  } else {
-    return 1;
-  }
-}
-__name(price, "price");
 function level_up(world2, id2, otherwise) {
   let p2 = player(world2);
-  let price$1 = price(world2, id2);
-  let $ = p2.points >= price$1 && can_level(world2, id2);
+  let price = node_price;
+  let $ = p2.points >= price && can_level(world2, id2);
   let $1 = get(world2.tree.nodes, id2);
   if ($ && $1 instanceof Ok) {
     let $2 = $1[0].kind;
@@ -37697,6 +38868,9 @@ function level_up(world2, id2, otherwise) {
               p2.quick,
               p2.rebound,
               p2.air_hits,
+              p2.touchdown,
+              p2.poise,
+              p2.crescendo,
               p2.weapon,
               p2.loadout,
               prepend(s.effect, p2.trained),
@@ -37713,7 +38887,7 @@ function level_up(world2, id2, otherwise) {
               p2.stats,
               p2.lvl,
               p2.xp,
-              p2.points - price$1,
+              p2.points - price,
               p2.hp,
               p2.invuln,
               p2.hurt,
@@ -37761,11 +38935,15 @@ function level_up(world2, id2, otherwise) {
           world2.peak,
           world2.peaks_open,
           world2.danger,
+          world2.map,
+          world2.lane,
+          world2.run_seed,
           world2.drops,
           world2.trail,
           world2.trails_done,
           world2.beacon,
-          world2.thorns
+          world2.thorns,
+          world2.climb
         );
       } else if ($3 instanceof GrantRule) {
         let r = $3[0];
@@ -37800,6 +38978,9 @@ function level_up(world2, id2, otherwise) {
               p2.quick,
               p2.rebound,
               p2.air_hits,
+              p2.touchdown,
+              p2.poise,
+              p2.crescendo,
               p2.weapon,
               p2.loadout,
               p2.trained,
@@ -37839,7 +39020,7 @@ function level_up(world2, id2, otherwise) {
               p2.stats,
               p2.lvl,
               p2.xp,
-              p2.points - price$1,
+              p2.points - price,
               p2.hp,
               p2.invuln,
               p2.hurt,
@@ -37887,11 +39068,15 @@ function level_up(world2, id2, otherwise) {
           world2.peak,
           world2.peaks_open,
           world2.danger,
+          world2.map,
+          world2.lane,
+          world2.run_seed,
           world2.drops,
           world2.trail,
           world2.trails_done,
           world2.beacon,
-          world2.thorns
+          world2.thorns,
+          world2.climb
         );
       } else {
         return otherwise();
@@ -37906,8 +39091,8 @@ function level_up(world2, id2, otherwise) {
 __name(level_up, "level_up");
 function take_node(world2, id2) {
   let p2 = player(world2);
-  let price$1 = price(world2, id2);
-  let ok = p2.points >= price$1 && !(p2.class instanceof None) && can_allocate(
+  let price = node_price;
+  let ok = p2.points >= price && !(p2.class instanceof None) && can_allocate(
     world2.tree,
     p2.allocated,
     id2
@@ -37953,6 +39138,9 @@ function take_node(world2, id2) {
               p2.quick,
               p2.rebound,
               p2.air_hits,
+              p2.touchdown,
+              p2.poise,
+              p2.crescendo,
               p2.weapon,
               p2.loadout,
               p2.trained,
@@ -37969,7 +39157,7 @@ function take_node(world2, id2) {
               p2.stats,
               p2.lvl,
               p2.xp,
-              p2.points - price$1,
+              p2.points - price,
               p2.hp,
               p2.invuln,
               p2.hurt,
@@ -38019,11 +39207,15 @@ function take_node(world2, id2) {
                 world2.peak,
                 world2.peaks_open,
                 world2.danger,
+                world2.map,
+                world2.lane,
+                world2.run_seed,
                 world2.drops,
                 world2.trail,
                 world2.trails_done,
                 world2.beacon,
-                world2.thorns
+                world2.thorns,
+                world2.climb
               )
             );
           } else {
@@ -38040,7 +39232,7 @@ function cost(world2, id2) {
   if ($) {
     return transmute_cost;
   } else {
-    return price(world2, id2);
+    return node_price;
   }
 }
 __name(cost, "cost");
@@ -38054,14 +39246,14 @@ function spend_route(loop$world, loop$budget) {
       return world2;
     } else {
       let next$1 = $.head;
-      let price$1 = cost(world2, next$1);
-      let $1 = budget >= price$1;
+      let price = cost(world2, next$1);
+      let $1 = budget >= price;
       if ($1) {
         let after = take_node(world2, next$1);
         let $2 = player(after).points < p2.points;
         if ($2) {
           loop$world = keep_route(after);
-          loop$budget = budget - price$1;
+          loop$budget = budget - price;
         } else {
           return with_route(world2, List$Empty$const);
         }
@@ -38097,6 +39289,9 @@ function spend_route(loop$world, loop$budget) {
               p2.quick,
               p2.rebound,
               p2.air_hits,
+              p2.touchdown,
+              p2.poise,
+              p2.crescendo,
               p2.weapon,
               p2.loadout,
               p2.trained,
@@ -38161,11 +39356,15 @@ function spend_route(loop$world, loop$budget) {
           world2.peak,
           world2.peaks_open,
           world2.danger,
+          world2.map,
+          world2.lane,
+          world2.run_seed,
           world2.drops,
           world2.trail,
           world2.trails_done,
           world2.beacon,
-          world2.thorns
+          world2.thorns,
+          world2.climb
         );
       }
     }
@@ -38185,18 +39384,7 @@ function follow_route(world2, n) {
 }
 __name(follow_route, "follow_route");
 function xp_pct(p2) {
-  let add4 = /* @__PURE__ */ __name((k2, n) => {
-    let $ = cursed(p2, k2);
-    if ($) {
-      return n;
-    } else {
-      return 0;
-    }
-  }, "add");
-  return p2.mods.xp_pct + add4(CurseKind$Cursed$const, cursed_room_xp) + add4(
-    CurseKind$Studious$const,
-    glass_pact_xp
-  );
+  return p2.mods.xp_pct;
 }
 __name(xp_pct, "xp_pct");
 function pct(n) {
@@ -38290,11 +39478,15 @@ function drop_loot(world2, killed) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     drops,
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
 }
 __name(drop_loot, "drop_loot");
@@ -38364,11 +39556,15 @@ function tick_enemies(world2, dt2) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     world2.drops,
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
   return drop_loot(_pipe$1, fallen);
 }
@@ -38458,37 +39654,18 @@ function hold_grace(world2, dt2) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     world2.drops,
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
 }
 __name(hold_grace, "hold_grace");
-function npc_box(n) {
-  return box(n.x, n.y, 1.4, 2.2);
-}
-__name(npc_box, "npc_box");
-function near_npc(world2) {
-  let p2 = player(world2);
-  let me3 = box(p2.x, p2.y, width2, height2);
-  return find(world2.npcs, (n) => {
-    return overlaps(me3, npc_box(n));
-  });
-}
-__name(near_npc, "near_npc");
-function at_mentor(world2) {
-  return is_rest(world2.depth) && (() => {
-    let $ = near_npc(world2);
-    if ($ instanceof Ok && $[0].role instanceof Respec) {
-      return true;
-    } else {
-      return false;
-    }
-  })();
-}
-__name(at_mentor, "at_mentor");
 function kit_mods(name3) {
   if (name3 === "Hunter") {
     return new Mods(
@@ -38733,6 +39910,9 @@ function choose_class(world2, keystone) {
           p2.quick,
           p2.rebound,
           p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          p2.crescendo,
           of(c.name),
           values(
             prepend(signature(c.name), List$Empty$const)
@@ -38828,17 +40008,33 @@ function choose_class(world2, keystone) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     );
   } else {
     return world2;
   }
 }
 __name(choose_class, "choose_class");
+function npc_box(n) {
+  return box(n.x, n.y, 1.4, 2.2);
+}
+__name(npc_box, "npc_box");
+function near_npc(world2) {
+  let p2 = player(world2);
+  let me3 = box(p2.x, p2.y, width2, height2);
+  return find(world2.npcs, (n) => {
+    return overlaps(me3, npc_box(n));
+  });
+}
+__name(near_npc, "near_npc");
 function talk(world2, up_fresh) {
   let $ = near_npc(world2);
   if (up_fresh && $ instanceof Ok) {
@@ -38846,48 +40042,49 @@ function talk(world2, up_fresh) {
     if ($1 instanceof Statue) {
       let k2 = $1.keystone;
       return choose_class(world2, k2);
+    } else if ($1 instanceof Campfire && !$1.used) {
+      return new World(
+        world2.players,
+        world2.level,
+        world2.enemies,
+        world2.projectiles,
+        world2.strikes,
+        append(
+          world2.events,
+          prepend(Event$Camped$const, List$Empty$const)
+        ),
+        world2.depth,
+        world2.cleared,
+        world2.doors,
+        world2.exits,
+        world2.spare,
+        world2.seed,
+        world2.tree,
+        world2.unlocked,
+        world2.npcs,
+        world2.time,
+        world2.kills,
+        world2.room_time,
+        world2.safe_x,
+        world2.sealed,
+        world2.plan,
+        world2.difficulty,
+        world2.hard_open,
+        world2.peak,
+        world2.peaks_open,
+        world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
+        world2.drops,
+        world2.trail,
+        world2.trails_done,
+        world2.beacon,
+        world2.thorns,
+        world2.climb
+      );
     } else {
-      let $2 = at_mentor(world2);
-      if ($2) {
-        return new World(
-          world2.players,
-          world2.level,
-          world2.enemies,
-          world2.projectiles,
-          world2.strikes,
-          append(
-            world2.events,
-            prepend(Event$Mentored$const, List$Empty$const)
-          ),
-          world2.depth,
-          world2.cleared,
-          world2.doors,
-          world2.exits,
-          world2.spare,
-          world2.seed,
-          world2.tree,
-          world2.unlocked,
-          world2.npcs,
-          world2.time,
-          world2.kills,
-          world2.room_time,
-          world2.safe_x,
-          world2.sealed,
-          world2.plan,
-          world2.difficulty,
-          world2.hard_open,
-          world2.peak,
-          world2.peaks_open,
-          world2.danger,
-          world2.drops,
-          world2.trail,
-          world2.trails_done,
-          world2.beacon,
-          world2.thorns
-        );
-      } else {
-        return world2;
-      }
+      return world2;
     }
   } else {
     return world2;
@@ -38933,11 +40130,15 @@ function each(world2, xs2, phase) {
           w$1.peak,
           w$1.peaks_open,
           w$1.danger,
+          w$1.map,
+          w$1.lane,
+          w$1.run_seed,
           w$1.drops,
           w$1.trail,
           w$1.trails_done,
           w$1.beacon,
-          w$1.thorns
+          w$1.thorns,
+          w$1.climb
         );
       }
     }
@@ -38947,18 +40148,7 @@ __name(each, "each");
 function reward_label(r) {
   if (r instanceof Some) {
     let $ = r[0];
-    if ($ instanceof Point) {
-      let $1 = $[0];
-      if ($1 instanceof Fighter) {
-        return "+1 Fighter";
-      } else if ($1 instanceof Rogue) {
-        return "+1 Rogue";
-      } else {
-        return "+1 Mage";
-      }
-    } else if ($ instanceof Heal2) {
-      return "Full heal";
-    } else if ($ instanceof Run) {
+    if ($ instanceof Run) {
       let $1 = $[0];
       if ($1 instanceof Easy) {
         return "Easy";
@@ -38969,23 +40159,180 @@ function reward_label(r) {
       }
     } else if ($ instanceof Locked) {
       return "Hard \xB7 locked";
-    } else if ($ instanceof Danger) {
-      return "Danger";
     } else {
-      let $1 = $[0];
-      if ($1 instanceof BloodPrice2) {
-        return "Blood Price";
-      } else if ($1 instanceof CursedRoom) {
-        return "Cursed Room";
-      } else {
-        return "Glass Pact";
-      }
+      let kind2 = $.kind;
+      return kind_name(kind2);
     }
   } else {
     return "Normal";
   }
 }
 __name(reward_label, "reward_label");
+function apply_reward(p2, r) {
+  if (r instanceof Run) {
+    return p2;
+  } else if (r instanceof Locked) {
+    return p2;
+  } else {
+    let $ = r.kind;
+    if ($ instanceof Dangerous) {
+      return new Player(
+        p2.x,
+        p2.y,
+        p2.vx,
+        p2.vy,
+        p2.grounded,
+        p2.on_platform,
+        p2.wall,
+        p2.facing,
+        p2.coyote,
+        p2.jump_buffer,
+        p2.air_jumps,
+        p2.dash_time,
+        p2.carry,
+        p2.dashes,
+        p2.can_cut,
+        p2.up_held,
+        p2.down_held,
+        p2.jumped,
+        p2.dashed,
+        p2.struck,
+        p2.landed,
+        p2.plunged,
+        p2.slam,
+        p2.grudge,
+        p2.conduit,
+        p2.quick,
+        p2.rebound,
+        p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
+        p2.weapon,
+        p2.loadout,
+        p2.trained,
+        p2.class,
+        p2.allocated,
+        p2.mods,
+        p2.tree_stats,
+        p2.shield,
+        p2.block_charge,
+        p2.crash_wait,
+        p2.swings,
+        p2.risen,
+        p2.attack,
+        p2.stats,
+        p2.lvl,
+        p2.xp,
+        p2.points + dangerous_points,
+        p2.hp,
+        p2.invuln,
+        p2.hurt,
+        p2.scalded,
+        p2.hexed,
+        p2.venom,
+        p2.doses,
+        p2.rush,
+        p2.through,
+        p2.lunge,
+        p2.shadow,
+        p2.ambush,
+        p2.orbs_away,
+        p2.curses,
+        p2.opened,
+        p2.footholds,
+        p2.offer,
+        p2.route,
+        p2.banked
+      );
+    } else if ($ instanceof RedShrine) {
+      return new Player(
+        p2.x,
+        p2.y,
+        p2.vx,
+        p2.vy,
+        p2.grounded,
+        p2.on_platform,
+        p2.wall,
+        p2.facing,
+        p2.coyote,
+        p2.jump_buffer,
+        p2.air_jumps,
+        p2.dash_time,
+        p2.carry,
+        p2.dashes,
+        p2.can_cut,
+        p2.up_held,
+        p2.down_held,
+        p2.jumped,
+        p2.dashed,
+        p2.struck,
+        p2.landed,
+        p2.plunged,
+        p2.slam,
+        p2.grudge,
+        p2.conduit,
+        p2.quick,
+        p2.rebound,
+        p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
+        p2.weapon,
+        p2.loadout,
+        p2.trained,
+        p2.class,
+        p2.allocated,
+        p2.mods,
+        p2.tree_stats,
+        p2.shield,
+        p2.block_charge,
+        p2.crash_wait,
+        p2.swings,
+        p2.risen,
+        p2.attack,
+        p2.stats,
+        p2.lvl,
+        p2.xp,
+        p2.points + red_shrine_points,
+        p2.hp,
+        p2.invuln,
+        p2.hurt,
+        p2.scalded,
+        p2.hexed,
+        p2.venom,
+        p2.doses,
+        p2.rush,
+        p2.through,
+        p2.lunge,
+        p2.shadow,
+        p2.ambush,
+        p2.orbs_away,
+        p2.curses,
+        p2.opened,
+        p2.footholds,
+        p2.offer,
+        p2.route,
+        p2.banked
+      );
+    } else {
+      return p2;
+    }
+  }
+}
+__name(apply_reward, "apply_reward");
+function mend2(p2, amount) {
+  let _block;
+  let $ = has2(p2, Rule$LastStand$const);
+  if ($) {
+    _block = globalThis.Math.trunc(max_hp3(p2) / 2);
+  } else {
+    _block = max_hp3(p2);
+  }
+  let cap = _block;
+  return max(0, min(cap, p2.hp + amount) - p2.hp);
+}
+__name(mend2, "mend");
 function nth_room(i) {
   let $ = drop(layouts(), i);
   let t2;
@@ -38994,15 +40341,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6336,
+      6418,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 207674,
-        end: 207724,
-        pattern_start: 207685,
-        pattern_end: 207692
+        start: 210490,
+        end: 210540,
+        pattern_start: 210501,
+        pattern_end: 210508
       }
     );
   } else {
@@ -39060,6 +40407,89 @@ function room_template(world2) {
   }
 }
 __name(room_template, "room_template");
+function load_cache(world2, depth) {
+  let c = cache_room(world2.seed);
+  let w2 = load(world2, c.template, depth);
+  return new World(
+    w2.players,
+    w2.level,
+    List$Empty$const,
+    w2.projectiles,
+    w2.strikes,
+    w2.events,
+    w2.depth,
+    w2.cleared,
+    w2.doors,
+    w2.exits,
+    w2.spare,
+    w2.seed,
+    w2.tree,
+    w2.unlocked,
+    w2.npcs,
+    w2.time,
+    w2.kills,
+    w2.room_time,
+    w2.safe_x,
+    w2.sealed,
+    w2.plan,
+    w2.difficulty,
+    w2.hard_open,
+    w2.peak,
+    w2.peaks_open,
+    w2.danger,
+    w2.map,
+    w2.lane,
+    w2.run_seed,
+    List$Empty$const,
+    w2.trail,
+    w2.trails_done,
+    w2.beacon,
+    w2.thorns,
+    new Some(new Ascent(c.ledges, c.hazards, new Some(c.prize), c.par, 0, 0))
+  );
+}
+__name(load_cache, "load_cache");
+function load_camp(world2, depth) {
+  let w2 = load(world2, camp_room(), depth);
+  return new World(
+    w2.players,
+    w2.level,
+    List$Empty$const,
+    w2.projectiles,
+    w2.strikes,
+    w2.events,
+    w2.depth,
+    w2.cleared,
+    w2.doors,
+    w2.exits,
+    w2.spare,
+    w2.seed,
+    w2.tree,
+    w2.unlocked,
+    w2.npcs,
+    w2.time,
+    w2.kills,
+    w2.room_time,
+    w2.safe_x,
+    w2.sealed,
+    w2.plan,
+    w2.difficulty,
+    w2.hard_open,
+    w2.peak,
+    w2.peaks_open,
+    w2.danger,
+    w2.map,
+    w2.lane,
+    w2.run_seed,
+    List$Empty$const,
+    w2.trail,
+    w2.trails_done,
+    w2.beacon,
+    w2.thorns,
+    w2.climb
+  );
+}
+__name(load_camp, "load_camp");
 function enter_room(p2, reward, depth) {
   let curses = filter_map(
     p2.curses,
@@ -39076,27 +40506,11 @@ function enter_room(p2, reward, depth) {
   let _block;
   if (reward instanceof Some) {
     let $ = reward[0];
-    if ($ instanceof Offer) {
-      let $1 = $[0];
-      if ($1 instanceof BloodPrice2) {
-        _block = prepend(
-          new Curse(CurseKind$Frail$const, zone_left),
-          List$Empty$const
-        );
-      } else if ($1 instanceof CursedRoom) {
-        _block = prepend(
-          new Curse(CurseKind$Cursed$const, 1),
-          List$Empty$const
-        );
-      } else {
-        _block = prepend(
-          new Curse(CurseKind$Brittle$const, glass_pact_rooms),
-          prepend(
-            new Curse(CurseKind$Studious$const, zone_left),
-            List$Empty$const
-          )
-        );
-      }
+    if ($ instanceof Enter && $.kind instanceof RedShrine) {
+      _block = prepend(
+        new Curse(CurseKind$Frail$const, zone_left),
+        List$Empty$const
+      );
     } else {
       _block = List$Empty$const;
     }
@@ -39133,6 +40547,9 @@ function enter_room(p2, reward, depth) {
     p2.quick,
     p2.rebound,
     p2.air_hits,
+    p2.touchdown,
+    p2.poise,
+    p2.crescendo,
     p2.weapon,
     p2.loadout,
     p2.trained,
@@ -39199,6 +40616,9 @@ function enter_room(p2, reward, depth) {
     p$1.quick,
     p$1.rebound,
     p$1.air_hits,
+    p$1.touchdown,
+    p$1.poise,
+    p$1.crescendo,
     p$1.weapon,
     p$1.loadout,
     p$1.trained,
@@ -39314,7 +40734,7 @@ function shuffle(items, seed) {
   return [shuffled2, seed$1];
 }
 __name(shuffle, "shuffle");
-function deal(loop$pool, loop$n, loop$got, loop$seed) {
+function deal2(loop$pool, loop$n, loop$got, loop$seed) {
   while (true) {
     let pool2 = loop$pool;
     let n = loop$n;
@@ -39353,7 +40773,7 @@ function deal(loop$pool, loop$n, loop$got, loop$seed) {
     }
   }
 }
-__name(deal, "deal");
+__name(deal2, "deal");
 function plan_run(seed) {
   return fold2(
     prepend(
@@ -39372,7 +40792,7 @@ function plan_run(seed) {
         _block = zone_fights;
       }
       let made = _block;
-      let $1 = deal(zone_pool(zone), made, List$Empty$const, seed$1);
+      let $1 = deal2(zone_pool(zone), made, List$Empty$const, seed$1);
       let dealt = $1[0];
       let seed$2 = $1[1];
       let $2 = map_fold(
@@ -39440,6 +40860,9 @@ function enter_trail(world2, moves, d2) {
           p2.quick,
           p2.rebound,
           p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          p2.crescendo,
           p2.weapon,
           p2.loadout,
           p2.trained,
@@ -39512,11 +40935,15 @@ function enter_trail(world2, moves, d2) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     List$Empty$const,
     new Some(new Trail(moves, d2)),
     world2.trails_done,
     world2.beacon,
-    List$Empty$const
+    List$Empty$const,
+    world2.climb
   );
 }
 __name(enter_trail, "enter_trail");
@@ -39581,11 +41008,15 @@ function home2(world2) {
     _record.peak,
     _record.peaks_open,
     _record.danger,
+    _record.map,
+    _record.lane,
+    _record.run_seed,
     _record.drops,
     _record.trail,
     world2.trails_done,
     _record.beacon,
-    _record.thorns
+    _record.thorns,
+    _record.climb
   );
   let fresh = _block;
   let _block$1;
@@ -39626,11 +41057,15 @@ function home2(world2) {
     fresh$2.peak,
     fresh$2.peaks_open,
     fresh$2.danger,
+    fresh$2.map,
+    fresh$2.lane,
+    fresh$2.run_seed,
     fresh$2.drops,
     fresh$2.trail,
     fresh$2.trails_done,
     fresh$2.beacon,
-    fresh$2.thorns
+    fresh$2.thorns,
+    fresh$2.climb
   );
   return each(
     fresh$3,
@@ -39706,11 +41141,15 @@ function use_door(world2, up_fresh) {
         _record.peak,
         _record.peaks_open,
         _record.danger,
+        _record.map,
+        _record.lane,
+        _record.run_seed,
         _record.drops,
         _record.trail,
         _record.trails_done,
         _record.beacon,
-        _record.thorns
+        _record.thorns,
+        _record.climb
       );
     } else {
       let d2 = door[0];
@@ -39746,11 +41185,15 @@ function use_door(world2, up_fresh) {
             world2.peak,
             world2.peaks_open,
             world2.danger,
+            world2.map,
+            world2.lane,
+            world2.run_seed,
             world2.drops,
             Option$None$const,
             unique(append(world2.trails_done, t2.moves)),
             world2.beacon,
-            world2.thorns
+            world2.thorns,
+            world2.climb
           ),
           t2.door
         ];
@@ -39826,19 +41269,54 @@ function use_door(world2, up_fresh) {
           let peak = _block$4;
           let _block$5;
           let $9 = d$1.reward;
-          if ($9 instanceof Some && $9[0] instanceof Danger) {
-            _block$5 = true;
+          if ($9 instanceof Some) {
+            let $102 = $9[0];
+            if ($102 instanceof Enter && $102.kind instanceof Dangerous) {
+              _block$5 = true;
+            } else {
+              _block$5 = false;
+            }
           } else {
             _block$5 = false;
           }
           let danger = _block$5;
           let _block$6;
-          if (danger) {
-            _block$6 = harder_next(plan, fight_index(depth) + 1);
+          let $10 = world$1.depth;
+          if ($10 === 0) {
+            _block$6 = seed$1;
           } else {
-            _block$6 = plan;
+            _block$6 = world$1.run_seed;
           }
-          let plan$1 = _block$6;
+          let run_seed = _block$6;
+          let _block$7;
+          let $12 = place(depth) === 1;
+          let $13 = d$1.reward;
+          if ($12) {
+            _block$7 = [
+              build(run_seed, zone_at(depth), difficulty instanceof Easy),
+              start_lane
+            ];
+          } else if ($13 instanceof Some) {
+            let $142 = $13[0];
+            if ($142 instanceof Enter) {
+              let lane2 = $142.lane;
+              _block$7 = [world$1.map, lane2];
+            } else {
+              _block$7 = [world$1.map, world$1.lane];
+            }
+          } else {
+            _block$7 = [world$1.map, world$1.lane];
+          }
+          let $11 = _block$7;
+          let zone_map = $11[0];
+          let lane = $11[1];
+          let _block$8;
+          if (danger) {
+            _block$8 = harder_next(plan, fight_index(depth) + 1);
+          } else {
+            _block$8 = plan;
+          }
+          let plan$1 = _block$8;
           let world$2 = new World(
             prepend(
               enter_room(player(world$1), d$1.reward, depth),
@@ -39869,110 +41347,221 @@ function use_door(world2, up_fresh) {
             peak,
             world$1.peaks_open,
             danger,
+            zone_map,
+            lane,
+            run_seed,
             world$1.drops,
             world$1.trail,
             world$1.trails_done,
             world$1.beacon,
-            world$1.thorns
+            world$1.thorns,
+            world$1.climb
           );
-          let _block$7;
-          let $10 = is_boss2(depth);
-          let $11 = is_rest(depth);
-          if ($10) {
-            _block$7 = boss_room_in(zone_at(depth));
-          } else if ($11) {
-            _block$7 = rest_room();
+          let world$3 = new World(
+            world$2.players,
+            world$2.level,
+            world$2.enemies,
+            world$2.projectiles,
+            world$2.strikes,
+            world$2.events,
+            world$2.depth,
+            world$2.cleared,
+            world$2.doors,
+            world$2.exits,
+            world$2.spare,
+            seed$1,
+            world$2.tree,
+            world$2.unlocked,
+            world$2.npcs,
+            world$2.time,
+            world$2.kills,
+            world$2.room_time,
+            world$2.safe_x,
+            world$2.sealed,
+            world$2.plan,
+            world$2.difficulty,
+            world$2.hard_open,
+            world$2.peak,
+            world$2.peaks_open,
+            world$2.danger,
+            world$2.map,
+            world$2.lane,
+            world$2.run_seed,
+            world$2.drops,
+            world$2.trail,
+            world$2.trails_done,
+            world$2.beacon,
+            world$2.thorns,
+            world$2.climb
+          );
+          let _block$9;
+          let $14 = is_boss2(depth);
+          let $15 = is_rest(depth);
+          let $16 = d$1.reward;
+          if ($14) {
+            _block$9 = load(world$3, boss_room_in(zone_at(depth)), depth);
+          } else if ($15) {
+            _block$9 = load(world$3, rest_room(), depth);
+          } else if ($16 instanceof Some) {
+            let $172 = $16[0];
+            if ($172 instanceof Enter) {
+              let $182 = $172.kind;
+              if ($182 instanceof Camp) {
+                _block$9 = load_camp(world$3, depth);
+              } else if ($182 instanceof Cache2) {
+                _block$9 = load_cache(world$3, depth);
+              } else {
+                _block$9 = load(
+                  world$3,
+                  room_template(
+                    new World(
+                      world$3.players,
+                      world$3.level,
+                      world$3.enemies,
+                      world$3.projectiles,
+                      world$3.strikes,
+                      world$3.events,
+                      depth,
+                      world$3.cleared,
+                      world$3.doors,
+                      world$3.exits,
+                      world$3.spare,
+                      world$3.seed,
+                      world$3.tree,
+                      world$3.unlocked,
+                      world$3.npcs,
+                      world$3.time,
+                      world$3.kills,
+                      world$3.room_time,
+                      world$3.safe_x,
+                      world$3.sealed,
+                      world$3.plan,
+                      world$3.difficulty,
+                      world$3.hard_open,
+                      world$3.peak,
+                      world$3.peaks_open,
+                      world$3.danger,
+                      world$3.map,
+                      world$3.lane,
+                      world$3.run_seed,
+                      world$3.drops,
+                      world$3.trail,
+                      world$3.trails_done,
+                      world$3.beacon,
+                      world$3.thorns,
+                      world$3.climb
+                    )
+                  ),
+                  depth
+                );
+              }
+            } else {
+              _block$9 = load(
+                world$3,
+                room_template(
+                  new World(
+                    world$3.players,
+                    world$3.level,
+                    world$3.enemies,
+                    world$3.projectiles,
+                    world$3.strikes,
+                    world$3.events,
+                    depth,
+                    world$3.cleared,
+                    world$3.doors,
+                    world$3.exits,
+                    world$3.spare,
+                    world$3.seed,
+                    world$3.tree,
+                    world$3.unlocked,
+                    world$3.npcs,
+                    world$3.time,
+                    world$3.kills,
+                    world$3.room_time,
+                    world$3.safe_x,
+                    world$3.sealed,
+                    world$3.plan,
+                    world$3.difficulty,
+                    world$3.hard_open,
+                    world$3.peak,
+                    world$3.peaks_open,
+                    world$3.danger,
+                    world$3.map,
+                    world$3.lane,
+                    world$3.run_seed,
+                    world$3.drops,
+                    world$3.trail,
+                    world$3.trails_done,
+                    world$3.beacon,
+                    world$3.thorns,
+                    world$3.climb
+                  )
+                ),
+                depth
+              );
+            }
           } else {
-            _block$7 = room_template(
-              new World(
-                world$2.players,
-                world$2.level,
-                world$2.enemies,
-                world$2.projectiles,
-                world$2.strikes,
-                world$2.events,
-                depth,
-                world$2.cleared,
-                world$2.doors,
-                world$2.exits,
-                world$2.spare,
-                world$2.seed,
-                world$2.tree,
-                world$2.unlocked,
-                world$2.npcs,
-                world$2.time,
-                world$2.kills,
-                world$2.room_time,
-                world$2.safe_x,
-                world$2.sealed,
-                world$2.plan,
-                world$2.difficulty,
-                world$2.hard_open,
-                world$2.peak,
-                world$2.peaks_open,
-                world$2.danger,
-                world$2.drops,
-                world$2.trail,
-                world$2.trails_done,
-                world$2.beacon,
-                world$2.thorns
-              )
+            _block$9 = load(
+              world$3,
+              room_template(
+                new World(
+                  world$3.players,
+                  world$3.level,
+                  world$3.enemies,
+                  world$3.projectiles,
+                  world$3.strikes,
+                  world$3.events,
+                  depth,
+                  world$3.cleared,
+                  world$3.doors,
+                  world$3.exits,
+                  world$3.spare,
+                  world$3.seed,
+                  world$3.tree,
+                  world$3.unlocked,
+                  world$3.npcs,
+                  world$3.time,
+                  world$3.kills,
+                  world$3.room_time,
+                  world$3.safe_x,
+                  world$3.sealed,
+                  world$3.plan,
+                  world$3.difficulty,
+                  world$3.hard_open,
+                  world$3.peak,
+                  world$3.peaks_open,
+                  world$3.danger,
+                  world$3.map,
+                  world$3.lane,
+                  world$3.run_seed,
+                  world$3.drops,
+                  world$3.trail,
+                  world$3.trails_done,
+                  world$3.beacon,
+                  world$3.thorns,
+                  world$3.climb
+                )
+              ),
+              depth
             );
           }
-          let t2 = _block$7;
-          let world$3 = load(
-            new World(
-              world$2.players,
-              world$2.level,
-              world$2.enemies,
-              world$2.projectiles,
-              world$2.strikes,
-              world$2.events,
-              world$2.depth,
-              world$2.cleared,
-              world$2.doors,
-              world$2.exits,
-              world$2.spare,
-              seed$1,
-              world$2.tree,
-              world$2.unlocked,
-              world$2.npcs,
-              world$2.time,
-              world$2.kills,
-              world$2.room_time,
-              world$2.safe_x,
-              world$2.sealed,
-              world$2.plan,
-              world$2.difficulty,
-              world$2.hard_open,
-              world$2.peak,
-              world$2.peaks_open,
-              world$2.danger,
-              world$2.drops,
-              world$2.trail,
-              world$2.trails_done,
-              world$2.beacon,
-              world$2.thorns
-            ),
-            t2,
-            depth
-          );
-          let _block$8;
-          let $12 = is_rest(depth);
-          if ($12) {
-            let p$1 = player(world$3);
-            let _block$92;
-            let $132 = world$3.peak >= 2;
-            if ($132) {
-              _block$92 = mend2(
+          let world$4 = _block$9;
+          let _block$10;
+          let $17 = is_rest(depth);
+          if ($17) {
+            let p$1 = player(world$4);
+            let _block$112;
+            let $182 = world$4.peak >= 2;
+            if ($182) {
+              _block$112 = mend2(
                 p$1,
                 globalThis.Math.trunc(max_hp3(p$1) * peak_rest_heal / 100)
               );
             } else {
-              _block$92 = mend2(p$1, max_hp3(p$1));
+              _block$112 = mend2(p$1, max_hp3(p$1));
             }
-            let amount = _block$92;
-            _block$8 = new World(
+            let amount = _block$112;
+            _block$10 = new World(
               prepend(
                 new Player(
                   p$1.x,
@@ -40003,6 +41592,9 @@ function use_door(world2, up_fresh) {
                   p$1.quick,
                   p$1.rebound,
                   p$1.air_hits,
+                  p$1.touchdown,
+                  p$1.poise,
+                  p$1.crescendo,
                   p$1.weapon,
                   p$1.loadout,
                   p$1.trained,
@@ -40040,79 +41632,18 @@ function use_door(world2, up_fresh) {
                   p$1.route,
                   p$1.banked
                 ),
-                others(world$3)
+                others(world$4)
               ),
-              world$3.level,
-              world$3.enemies,
-              world$3.projectiles,
-              world$3.strikes,
-              append(
-                world$3.events,
-                prepend(
-                  new Healed(p$1.x, p$1.y + height2, amount),
-                  List$Empty$const
-                )
-              ),
-              world$3.depth,
-              world$3.cleared,
-              world$3.doors,
-              world$3.exits,
-              world$3.spare,
-              world$3.seed,
-              world$3.tree,
-              world$3.unlocked,
-              world$3.npcs,
-              world$3.time,
-              world$3.kills,
-              world$3.room_time,
-              world$3.safe_x,
-              world$3.sealed,
-              world$3.plan,
-              world$3.difficulty,
-              world$3.hard_open,
-              world$3.peak,
-              world$3.peaks_open,
-              world$3.danger,
-              world$3.drops,
-              world$3.trail,
-              world$3.trails_done,
-              world$3.beacon,
-              world$3.thorns
-            );
-          } else {
-            _block$8 = world$3;
-          }
-          let world$4 = _block$8;
-          let _block$9;
-          let $13 = d$1.reward;
-          if ($13 instanceof Some) {
-            let r = $13[0];
-            let after = apply_reward(player(world$4), r);
-            let total = /* @__PURE__ */ __name((p3) => {
-              return p3.stats.fighter + p3.stats.rogue + p3.stats.mage;
-            }, "total");
-            let _block$10;
-            let $14 = total(after) - total(player(world$4));
-            if (r instanceof Point && $14 === 2) {
-              let axis = r[0];
-              _block$10 = "+2 " + name2(axis);
-            } else if (r instanceof Danger) {
-              let n = $14;
-              let axis = r[0];
-              _block$10 = "+" + to_string(n) + " " + name2(axis);
-            } else {
-              _block$10 = reward_label(new Some(r));
-            }
-            let label2 = _block$10;
-            _block$9 = new World(
-              prepend(after, others(world$4)),
               world$4.level,
               world$4.enemies,
               world$4.projectiles,
               world$4.strikes,
               append(
                 world$4.events,
-                prepend(new Rewarded(label2), List$Empty$const)
+                prepend(
+                  new Healed(p$1.x, p$1.y + height2, amount),
+                  List$Empty$const
+                )
               ),
               world$4.depth,
               world$4.cleared,
@@ -40134,51 +41665,167 @@ function use_door(world2, up_fresh) {
               world$4.peak,
               world$4.peaks_open,
               world$4.danger,
+              world$4.map,
+              world$4.lane,
+              world$4.run_seed,
               world$4.drops,
               world$4.trail,
               world$4.trails_done,
               world$4.beacon,
-              world$4.thorns
+              world$4.thorns,
+              world$4.climb
             );
           } else {
-            _block$9 = world$4;
+            _block$10 = world$4;
           }
-          let world$5 = _block$9;
+          let world$5 = _block$10;
+          let _block$11;
+          let $18 = d$1.reward;
+          if ($18 instanceof Some) {
+            let $19 = $18[0];
+            if ($19 instanceof Enter) {
+              let $20 = $19.kind;
+              if ($20 instanceof Fight) {
+                _block$11 = world$5;
+              } else if ($20 instanceof Camp) {
+                _block$11 = world$5;
+              } else if ($20 instanceof Cache2) {
+                _block$11 = world$5;
+              } else {
+                let r = $19;
+                _block$11 = new World(
+                  prepend(apply_reward(player(world$5), r), others(world$5)),
+                  world$5.level,
+                  world$5.enemies,
+                  world$5.projectiles,
+                  world$5.strikes,
+                  append(
+                    world$5.events,
+                    prepend(
+                      new Rewarded(reward_label(new Some(r))),
+                      List$Empty$const
+                    )
+                  ),
+                  world$5.depth,
+                  world$5.cleared,
+                  world$5.doors,
+                  world$5.exits,
+                  world$5.spare,
+                  world$5.seed,
+                  world$5.tree,
+                  world$5.unlocked,
+                  world$5.npcs,
+                  world$5.time,
+                  world$5.kills,
+                  world$5.room_time,
+                  world$5.safe_x,
+                  world$5.sealed,
+                  world$5.plan,
+                  world$5.difficulty,
+                  world$5.hard_open,
+                  world$5.peak,
+                  world$5.peaks_open,
+                  world$5.danger,
+                  world$5.map,
+                  world$5.lane,
+                  world$5.run_seed,
+                  world$5.drops,
+                  world$5.trail,
+                  world$5.trails_done,
+                  world$5.beacon,
+                  world$5.thorns,
+                  world$5.climb
+                );
+              }
+            } else {
+              let r = $19;
+              _block$11 = new World(
+                prepend(apply_reward(player(world$5), r), others(world$5)),
+                world$5.level,
+                world$5.enemies,
+                world$5.projectiles,
+                world$5.strikes,
+                append(
+                  world$5.events,
+                  prepend(
+                    new Rewarded(reward_label(new Some(r))),
+                    List$Empty$const
+                  )
+                ),
+                world$5.depth,
+                world$5.cleared,
+                world$5.doors,
+                world$5.exits,
+                world$5.spare,
+                world$5.seed,
+                world$5.tree,
+                world$5.unlocked,
+                world$5.npcs,
+                world$5.time,
+                world$5.kills,
+                world$5.room_time,
+                world$5.safe_x,
+                world$5.sealed,
+                world$5.plan,
+                world$5.difficulty,
+                world$5.hard_open,
+                world$5.peak,
+                world$5.peaks_open,
+                world$5.danger,
+                world$5.map,
+                world$5.lane,
+                world$5.run_seed,
+                world$5.drops,
+                world$5.trail,
+                world$5.trails_done,
+                world$5.beacon,
+                world$5.thorns,
+                world$5.climb
+              );
+            }
+          } else {
+            _block$11 = world$5;
+          }
+          let world$6 = _block$11;
           return new World(
-            world$5.players,
-            world$5.level,
-            world$5.enemies,
-            world$5.projectiles,
-            world$5.strikes,
+            world$6.players,
+            world$6.level,
+            world$6.enemies,
+            world$6.projectiles,
+            world$6.strikes,
             append(
-              world$5.events,
+              world$6.events,
               prepend(new EnteredRoom(depth), List$Empty$const)
             ),
-            world$5.depth,
-            world$5.cleared,
-            world$5.doors,
-            world$5.exits,
-            world$5.spare,
-            world$5.seed,
-            world$5.tree,
-            world$5.unlocked,
-            world$5.npcs,
-            world$5.time,
-            world$5.kills,
-            world$5.room_time,
-            world$5.safe_x,
-            world$5.sealed,
-            world$5.plan,
-            world$5.difficulty,
-            world$5.hard_open,
-            world$5.peak,
-            world$5.peaks_open,
-            world$5.danger,
-            world$5.drops,
-            world$5.trail,
-            world$5.trails_done,
-            world$5.beacon,
-            world$5.thorns
+            world$6.depth,
+            world$6.cleared,
+            world$6.doors,
+            world$6.exits,
+            world$6.spare,
+            world$6.seed,
+            world$6.tree,
+            world$6.unlocked,
+            world$6.npcs,
+            world$6.time,
+            world$6.kills,
+            world$6.room_time,
+            world$6.safe_x,
+            world$6.sealed,
+            world$6.plan,
+            world$6.difficulty,
+            world$6.hard_open,
+            world$6.peak,
+            world$6.peaks_open,
+            world$6.danger,
+            world$6.map,
+            world$6.lane,
+            world$6.run_seed,
+            world$6.drops,
+            world$6.trail,
+            world$6.trails_done,
+            world$6.beacon,
+            world$6.thorns,
+            world$6.climb
           );
         }
       );
@@ -40214,11 +41861,15 @@ function use_door(world2, up_fresh) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     );
   } else {
     return world2;
@@ -40237,6 +41888,103 @@ function beacon_spot(world2) {
   }
 }
 __name(beacon_spot, "beacon_spot");
+function map_doors(world2) {
+  let row = place(world2.depth);
+  let _block;
+  let _pipe = append(
+    world2.exits,
+    prepend(world2.spare, List$Empty$const)
+  );
+  _block = sort(_pipe, (a, b) => {
+    return compare2(a[0], b[0]);
+  });
+  let spots2 = _block;
+  let $ = room3(world2.map, row, world2.lane);
+  if ($ instanceof Ok) {
+    let here = $[0];
+    if (!(here.exits instanceof Empty)) {
+      let rooms = filter_map(
+        here.exits,
+        (lane) => {
+          return room3(world2.map, row + 1, lane);
+        }
+      );
+      let _block$1;
+      let $1 = length(rooms);
+      if (spots2 instanceof Empty) {
+        _block$1 = spots2;
+      } else {
+        let $2 = spots2.tail;
+        if ($2 instanceof Empty) {
+          _block$1 = spots2;
+        } else if ($1 === 1) {
+          let mid = $2.head;
+          _block$1 = prepend(mid, List$Empty$const);
+        } else if ($1 === 2) {
+          let $3 = $2.tail;
+          if ($3 instanceof Empty) {
+            _block$1 = spots2;
+          } else {
+            let a = spots2.head;
+            let c = $3.head;
+            _block$1 = prepend(a, prepend(c, List$Empty$const));
+          }
+        } else {
+          _block$1 = spots2;
+        }
+      }
+      let picked = _block$1;
+      let _pipe$1 = zip(picked, rooms);
+      return map3(
+        _pipe$1,
+        (pair) => {
+          let x;
+          let y2;
+          let r;
+          r = pair[1];
+          x = pair[0][0];
+          y2 = pair[0][1];
+          return new Door(x, y2, new Some(new Enter(r.kind, r.lane)));
+        }
+      );
+    } else {
+      let _pipe$2 = take2(world2.exits, 1);
+      return map3(
+        _pipe$2,
+        (e) => {
+          return new Door(e[0], e[1], Option$None$const);
+        }
+      );
+    }
+  } else {
+    let _pipe$1 = take2(world2.exits, 1);
+    return map3(
+      _pipe$1,
+      (e) => {
+        return new Door(e[0], e[1], Option$None$const);
+      }
+    );
+  }
+}
+__name(map_doors, "map_doors");
+function cache_waits(world2) {
+  let $ = world2.climb;
+  if ($ instanceof Some && $[0].prize instanceof Some) {
+    return true;
+  } else {
+    return false;
+  }
+}
+__name(cache_waits, "cache_waits");
+function camp_waits(world2) {
+  return any(
+    world2.npcs,
+    (n) => {
+      return isEqual(n.role, new Campfire(false));
+    }
+  );
+}
+__name(camp_waits, "camp_waits");
 function check_clear(world2) {
   let hostile_left = any(
     world2.enemies,
@@ -40244,107 +41992,18 @@ function check_clear(world2) {
       return !(e.kind instanceof Dummy) && (alive(e) || dying(e));
     }
   );
-  let $ = world2.cleared || hostile_left;
+  let $ = world2.cleared || hostile_left || camp_waits(world2) || cache_waits(
+    world2
+  );
   if ($) {
     return world2;
   } else {
-    let healable = /* @__PURE__ */ __name((p2) => {
-      return p2.hp < max_hp3(p2) && !has2(p2, Rule$Bloodlust$const) && !has2(
-        p2,
-        Rule$Fasting$const
-      );
-    }, "healable");
+    let seed = world2.seed;
     let _block;
-    let $1 = any(world2.players, healable);
-    if ($1) {
-      _block = prepend(
-        new Point(Axis$Fighter$const),
-        prepend(
-          new Point(Axis$Rogue$const),
-          prepend(
-            new Point(Axis$Mage$const),
-            prepend(Reward$Heal$const, List$Empty$const)
-          )
-        )
-      );
-    } else {
-      _block = prepend(
-        new Point(Axis$Fighter$const),
-        prepend(
-          new Point(Axis$Rogue$const),
-          prepend(new Point(Axis$Mage$const), List$Empty$const)
-        )
-      );
-    }
-    let offers = _block;
-    let $2 = shuffle(offers, world2.seed);
-    let rewards = $2[0];
-    let seed = $2[1];
-    let n = 2 + seed % 2;
-    let $3 = unit(seed);
-    let seed$1 = $3[0];
-    let roll3 = $3[1];
-    let $4 = shuffle(
-      prepend(
-        Axis$Fighter$const,
-        prepend(
-          Axis$Rogue$const,
-          prepend(Axis$Mage$const, List$Empty$const)
-        )
-      ),
-      seed$1
-    );
-    let axes = $4[0];
-    let seed$2 = $4[1];
-    let next_fights = !is_boss2(world2.depth + 1) && !is_rest(world2.depth + 1);
-    let special = !(world2.difficulty instanceof Easy) && world2.depth > 0 && world2.depth < final_depth && next_fights;
-    let risk = divideFloat(roll3 - danger_chance, risk_chance);
-    let spare = /* @__PURE__ */ __name((r) => {
-      let $52 = world2.spare;
-      let x = $52[0];
-      let y2 = $52[1];
-      return prepend(new Door(x, y2, new Some(r)), List$Empty$const);
-    }, "spare");
-    let _block$1;
-    let $5 = special && roll3 < danger_chance;
-    if ($5) {
-      if (axes instanceof Empty) {
-        let $62 = special && roll3 >= danger_chance && risk < 1;
-        if ($62) {
-          if (risk < 0.3333333333333333) {
-            _block$1 = spare(new Offer(Risk$BloodPrice$const));
-          } else if (risk < 0.6666666666666666) {
-            _block$1 = spare(new Offer(Risk$CursedRoom$const));
-          } else {
-            _block$1 = spare(new Offer(Risk$GlassPact$const));
-          }
-        } else {
-          _block$1 = List$Empty$const;
-        }
-      } else {
-        let axis = axes.head;
-        _block$1 = spare(new Danger(axis));
-      }
-    } else {
-      let $62 = special && roll3 >= danger_chance && risk < 1;
-      if ($62) {
-        if (risk < 0.3333333333333333) {
-          _block$1 = spare(new Offer(Risk$BloodPrice$const));
-        } else if (risk < 0.6666666666666666) {
-          _block$1 = spare(new Offer(Risk$CursedRoom$const));
-        } else {
-          _block$1 = spare(new Offer(Risk$GlassPact$const));
-        }
-      } else {
-        _block$1 = List$Empty$const;
-      }
-    }
-    let danger = _block$1;
-    let _block$2;
-    let $7 = world2.depth === final_depth;
-    let $8 = is_rest(world2.depth);
-    if ($7) {
-      _block$2 = [
+    let $2 = world2.depth === final_depth;
+    let $3 = is_rest(world2.depth) || is_boss2(world2.depth);
+    if ($2) {
+      _block = [
         (() => {
           let _pipe = take2(world2.exits, 1);
           return map3(
@@ -40359,8 +42018,8 @@ function check_clear(world2) {
           List$Empty$const
         )
       ];
-    } else if ($8) {
-      _block$2 = [
+    } else if ($3) {
+      _block = [
         (() => {
           let _pipe = take2(world2.exits, 1);
           return map3(
@@ -40373,51 +42032,36 @@ function check_clear(world2) {
         List$Empty$const
       ];
     } else {
-      _block$2 = [
-        (() => {
-          let _pipe = zip(
-            take2(world2.exits, n),
-            take2(rewards, n)
-          );
-          let _pipe$1 = map3(
-            _pipe,
-            (pair) => {
-              return new Door(pair[0][0], pair[0][1], new Some(pair[1]));
-            }
-          );
-          return append(_pipe$1, danger);
-        })(),
-        List$Empty$const
-      ];
+      _block = [map_doors(world2), List$Empty$const];
     }
-    let $6 = _block$2;
-    let doors = $6[0];
-    let finale = $6[1];
+    let $1 = _block;
+    let doors = $1[0];
+    let finale = $1[1];
     let hard_open = world2.hard_open || !(finale instanceof Empty) && !(world2.difficulty instanceof Easy);
-    let _block$3;
-    let $9 = !(finale instanceof Empty) && world2.difficulty instanceof Hard;
-    if ($9) {
-      _block$3 = max(world2.peaks_open, min(peak_top, world2.peak + 1));
+    let _block$1;
+    let $4 = !(finale instanceof Empty) && world2.difficulty instanceof Hard;
+    if ($4) {
+      _block$1 = max(world2.peaks_open, min(peak_top, world2.peak + 1));
     } else {
-      _block$3 = world2.peaks_open;
+      _block$1 = world2.peaks_open;
     }
-    let peaks_open = _block$3;
-    let $10 = map_fold(
+    let peaks_open = _block$1;
+    let $5 = map_fold(
       world2.players,
       List$Empty$const,
       (events2, p2) => {
-        let _block$42;
-        let $112 = has2(p2, Rule$Fasting$const) && world2.depth > 0 && p2.hp > 0;
-        if ($112) {
-          _block$42 = mend2(p2, globalThis.Math.trunc(max_hp3(p2) * 15 / 100));
+        let _block$22;
+        let $62 = has2(p2, Rule$Fasting$const) && world2.depth > 0 && p2.hp > 0;
+        if ($62) {
+          _block$22 = mend2(p2, globalThis.Math.trunc(max_hp3(p2) * 15 / 100));
         } else {
-          _block$42 = 0;
+          _block$22 = 0;
         }
-        let fed = _block$42;
-        let _block$52;
-        let $13 = fed > 0;
-        if ($13) {
-          _block$52 = [
+        let fed = _block$22;
+        let _block$32;
+        let $8 = fed > 0;
+        if ($8) {
+          _block$32 = [
             new Player(
               p2.x,
               p2.y,
@@ -40447,6 +42091,9 @@ function check_clear(world2) {
               p2.quick,
               p2.rebound,
               p2.air_hits,
+              p2.touchdown,
+              p2.poise,
+              p2.crescendo,
               p2.weapon,
               p2.loadout,
               p2.trained,
@@ -40487,15 +42134,15 @@ function check_clear(world2) {
             prepend(new Healed(p2.x, p2.y + height2, fed), events2)
           ];
         } else {
-          _block$52 = [p2, events2];
+          _block$32 = [p2, events2];
         }
-        let $122 = _block$52;
-        let p$1 = $122[0];
-        let events$12 = $122[1];
-        let _block$6;
-        let $14 = world2.depth > 0;
-        if ($14) {
-          _block$6 = new Player(
+        let $72 = _block$32;
+        let p$1 = $72[0];
+        let events$12 = $72[1];
+        let _block$4;
+        let $9 = world2.depth > 0;
+        if ($9) {
+          _block$4 = new Player(
             p$1.x,
             p$1.y,
             p$1.vx,
@@ -40524,6 +42171,9 @@ function check_clear(world2) {
             p$1.quick,
             p$1.rebound,
             p$1.air_hits,
+            p$1.touchdown,
+            p$1.poise,
+            p$1.crescendo,
             p$1.weapon,
             p$1.loadout,
             p$1.trained,
@@ -40555,10 +42205,10 @@ function check_clear(world2) {
             p$1.ambush,
             filter_map(
               p$1.orbs_away,
-              (n2) => {
-                let $15 = n2 > 1;
-                if ($15) {
-                  return new Ok(n2 - 1);
+              (n) => {
+                let $10 = n > 1;
+                if ($10) {
+                  return new Ok(n - 1);
                 } else {
                   return new Error2(void 0);
                 }
@@ -40572,19 +42222,19 @@ function check_clear(world2) {
             p$1.banked
           );
         } else {
-          _block$6 = p$1;
+          _block$4 = p$1;
         }
-        let p$2 = _block$6;
+        let p$2 = _block$4;
         return [events$12, p$2];
       }
     );
-    let events = $10[0];
-    let players = $10[1];
+    let events = $5[0];
+    let players = $5[1];
     let events$1 = reverse2(events);
-    let _block$4;
-    let $11 = is_boss2(world2.depth) && world2.depth !== final_depth;
-    if ($11) {
-      _block$4 = map3(
+    let _block$2;
+    let $6 = is_boss2(world2.depth) && world2.depth !== final_depth;
+    if ($6) {
+      _block$2 = map3(
         players,
         (p2) => {
           return new Player(
@@ -40616,6 +42266,9 @@ function check_clear(world2) {
             p2.quick,
             p2.rebound,
             p2.air_hits,
+            p2.touchdown,
+            p2.poise,
+            p2.crescendo,
             p2.weapon,
             p2.loadout,
             p2.trained,
@@ -40680,14 +42333,18 @@ function check_clear(world2) {
                   world2.peak,
                   world2.peaks_open,
                   world2.danger,
+                  world2.map,
+                  world2.lane,
+                  world2.run_seed,
                   world2.drops,
                   world2.trail,
                   world2.trails_done,
                   world2.beacon,
-                  world2.thorns
+                  world2.thorns,
+                  world2.climb
                 )
               ),
-              next2(seed$2)
+              next2(seed)
             ),
             p2.route,
             p2.banked
@@ -40695,22 +42352,22 @@ function check_clear(world2) {
         }
       );
     } else {
-      _block$4 = players;
+      _block$2 = players;
     }
-    let players$1 = _block$4;
-    let _block$5;
-    let $12 = any(
+    let players$1 = _block$2;
+    let _block$3;
+    let $7 = any(
       players$1,
       (p2) => {
         return !(p2.offer instanceof Empty);
       }
     );
-    if ($12) {
-      _block$5 = new Some(beacon_spot(world2));
+    if ($7) {
+      _block$3 = new Some(beacon_spot(world2));
     } else {
-      _block$5 = Option$None$const;
+      _block$3 = Option$None$const;
     }
-    let beacon2 = _block$5;
+    let beacon2 = _block$3;
     return new World(
       players$1,
       world2.level,
@@ -40728,7 +42385,7 @@ function check_clear(world2) {
       doors,
       world2.exits,
       world2.spare,
-      seed$2,
+      seed,
       world2.tree,
       world2.unlocked,
       world2.npcs,
@@ -40743,15 +42400,528 @@ function check_clear(world2) {
       world2.peak,
       peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       beacon2,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     );
   }
 }
 __name(check_clear, "check_clear");
+function cache_payoff(hits2, over_par, floor2) {
+  let thirds = cache_best * 3 - hits2 - (() => {
+    if (over_par) {
+      return 3;
+    } else {
+      return 0;
+    }
+  })();
+  let $ = floor_divide(thirds, 3);
+  let points;
+  if ($ instanceof Ok) {
+    points = $[0];
+  } else {
+    throw makeError(
+      "let_assert",
+      FILEPATH3,
+      "game",
+      6058,
+      "cache_payoff",
+      "Pattern match failed, no pattern matched the value.",
+      {
+        value: $,
+        start: 198934,
+        end: 198985,
+        pattern_start: 198945,
+        pattern_end: 198955
+      }
+    );
+  }
+  return max(floor2, points);
+}
+__name(cache_payoff, "cache_payoff");
+function prize_box(x, y2) {
+  return box(x, y2, 1, 1.4);
+}
+__name(prize_box, "prize_box");
+function climb(world2) {
+  let $ = world2.climb;
+  if ($ instanceof Some) {
+    let a = $[0];
+    let p2 = player(world2);
+    let me3 = box(p2.x, p2.y, width2, height2);
+    let reached2 = index_fold(
+      a.ledges,
+      a.section,
+      (best, l, k2) => {
+        let $12 = p2.grounded && p2.y >= l[1] - 0.05 && k2 > best;
+        if ($12) {
+          return k2;
+        } else {
+          return best;
+        }
+      }
+    );
+    let a$1 = new Ascent(a.ledges, a.hazards, a.prize, a.par, a.hits, reached2);
+    let _block;
+    let $2 = drop(a$1.ledges, a$1.section);
+    if ($2 instanceof Empty) {
+      _block = last(a$1.ledges);
+    } else {
+      let l = $2.head;
+      _block = new Ok(l);
+    }
+    let $1 = _block;
+    let lx;
+    let ly;
+    if ($1 instanceof Ok) {
+      lx = $1[0][0];
+      ly = $1[0][1];
+    } else {
+      throw makeError(
+        "let_assert",
+        FILEPATH3,
+        "game",
+        6100,
+        "climb",
+        "Pattern match failed, no pattern matched the value.",
+        {
+          value: $1,
+          start: 200163,
+          end: 200294,
+          pattern_start: 200174,
+          pattern_end: 200187
+        }
+      );
+    }
+    let chip = max(
+      1,
+      globalThis.Math.trunc(max_hp3(p2) * cache_chip / 100)
+    );
+    let hurt$1 = /* @__PURE__ */ __name((p3) => {
+      return new Player(
+        p3.x,
+        p3.y,
+        p3.vx,
+        p3.vy,
+        p3.grounded,
+        p3.on_platform,
+        p3.wall,
+        p3.facing,
+        p3.coyote,
+        p3.jump_buffer,
+        p3.air_jumps,
+        p3.dash_time,
+        p3.carry,
+        p3.dashes,
+        p3.can_cut,
+        p3.up_held,
+        p3.down_held,
+        p3.jumped,
+        p3.dashed,
+        p3.struck,
+        p3.landed,
+        p3.plunged,
+        p3.slam,
+        p3.grudge,
+        p3.conduit,
+        p3.quick,
+        p3.rebound,
+        p3.air_hits,
+        p3.touchdown,
+        p3.poise,
+        p3.crescendo,
+        p3.weapon,
+        p3.loadout,
+        p3.trained,
+        p3.class,
+        p3.allocated,
+        p3.mods,
+        p3.tree_stats,
+        p3.shield,
+        p3.block_charge,
+        p3.crash_wait,
+        p3.swings,
+        p3.risen,
+        p3.attack,
+        p3.stats,
+        p3.lvl,
+        p3.xp,
+        p3.points,
+        max(1, p3.hp - chip),
+        p3.invuln,
+        p3.hurt,
+        p3.scalded,
+        p3.hexed,
+        p3.venom,
+        p3.doses,
+        p3.rush,
+        p3.through,
+        p3.lunge,
+        p3.shadow,
+        p3.ambush,
+        p3.orbs_away,
+        p3.curses,
+        p3.opened,
+        p3.footholds,
+        p3.offer,
+        p3.route,
+        p3.banked
+      );
+    }, "hurt$1");
+    let touched = find(
+      a$1.hazards,
+      (h) => {
+        return p2.invuln <= 0 && overlaps(me3, h.rect);
+      }
+    );
+    let _block$1;
+    let $4 = p2.y < ly - fall_depth;
+    if ($4) {
+      _block$1 = [
+        hurt$1(
+          new Player(
+            lx,
+            ly,
+            0,
+            0,
+            p2.grounded,
+            p2.on_platform,
+            p2.wall,
+            p2.facing,
+            p2.coyote,
+            p2.jump_buffer,
+            p2.air_jumps,
+            no_dash,
+            p2.carry,
+            p2.dashes,
+            p2.can_cut,
+            p2.up_held,
+            p2.down_held,
+            p2.jumped,
+            p2.dashed,
+            p2.struck,
+            p2.landed,
+            p2.plunged,
+            p2.slam,
+            p2.grudge,
+            p2.conduit,
+            p2.quick,
+            p2.rebound,
+            p2.air_hits,
+            p2.touchdown,
+            p2.poise,
+            p2.crescendo,
+            p2.weapon,
+            p2.loadout,
+            p2.trained,
+            p2.class,
+            p2.allocated,
+            p2.mods,
+            p2.tree_stats,
+            p2.shield,
+            p2.block_charge,
+            p2.crash_wait,
+            p2.swings,
+            p2.risen,
+            p2.attack,
+            p2.stats,
+            p2.lvl,
+            p2.xp,
+            p2.points,
+            p2.hp,
+            p2.invuln,
+            p2.hurt,
+            p2.scalded,
+            p2.hexed,
+            p2.venom,
+            p2.doses,
+            p2.rush,
+            p2.through,
+            p2.lunge,
+            p2.shadow,
+            p2.ambush,
+            p2.orbs_away,
+            p2.curses,
+            p2.opened,
+            p2.footholds,
+            p2.offer,
+            p2.route,
+            p2.banked
+          )
+        ),
+        new Ascent(
+          a$1.ledges,
+          a$1.hazards,
+          a$1.prize,
+          a$1.par,
+          a$1.hits + 1,
+          a$1.section
+        ),
+        prepend(new Hurt(lx, ly + height2, chip), List$Empty$const)
+      ];
+    } else if (touched instanceof Ok) {
+      let h = touched[0];
+      let _block$22;
+      let $52 = p2.x < h.rect.x + h.rect.w / 2;
+      if ($52) {
+        _block$22 = -1;
+      } else {
+        _block$22 = 1;
+      }
+      let away = _block$22;
+      _block$1 = [
+        hurt$1(
+          new Player(
+            p2.x,
+            p2.y,
+            7 * away,
+            7,
+            p2.grounded,
+            p2.on_platform,
+            p2.wall,
+            p2.facing,
+            p2.coyote,
+            p2.jump_buffer,
+            p2.air_jumps,
+            no_dash,
+            p2.carry,
+            p2.dashes,
+            p2.can_cut,
+            p2.up_held,
+            p2.down_held,
+            p2.jumped,
+            p2.dashed,
+            p2.struck,
+            p2.landed,
+            p2.plunged,
+            p2.slam,
+            p2.grudge,
+            p2.conduit,
+            p2.quick,
+            p2.rebound,
+            p2.air_hits,
+            p2.touchdown,
+            p2.poise,
+            p2.crescendo,
+            p2.weapon,
+            p2.loadout,
+            p2.trained,
+            p2.class,
+            p2.allocated,
+            p2.mods,
+            p2.tree_stats,
+            p2.shield,
+            p2.block_charge,
+            p2.crash_wait,
+            p2.swings,
+            p2.risen,
+            p2.attack,
+            p2.stats,
+            p2.lvl,
+            p2.xp,
+            p2.points,
+            p2.hp,
+            hazard_grace,
+            p2.hurt,
+            p2.scalded,
+            p2.hexed,
+            p2.venom,
+            p2.doses,
+            p2.rush,
+            p2.through,
+            p2.lunge,
+            p2.shadow,
+            p2.ambush,
+            p2.orbs_away,
+            p2.curses,
+            p2.opened,
+            p2.footholds,
+            p2.offer,
+            p2.route,
+            p2.banked
+          )
+        ),
+        new Ascent(
+          a$1.ledges,
+          a$1.hazards,
+          a$1.prize,
+          a$1.par,
+          a$1.hits + 1,
+          a$1.section
+        ),
+        prepend(new Hurt(p2.x, p2.y + height2, chip), List$Empty$const)
+      ];
+    } else {
+      _block$1 = [p2, a$1, List$Empty$const];
+    }
+    let $3 = _block$1;
+    let p$1 = $3[0];
+    let a$2 = $3[1];
+    let events = $3[2];
+    let _block$2;
+    let $6 = a$2.prize;
+    if ($6 instanceof Some) {
+      let x = $6[0][0];
+      let y2 = $6[0][1];
+      let $7 = overlaps(
+        box(p$1.x, p$1.y, width2, height2),
+        prize_box(x, y2)
+      );
+      if ($7) {
+        let n = cache_payoff(a$2.hits, world2.room_time > a$2.par, cache_floor);
+        let _block$3;
+        if (n === 1) {
+          _block$3 = "+1 tree point";
+        } else {
+          let n$1 = n;
+          if (n$1 > 0) {
+            _block$3 = "+" + to_string(n$1) + " tree points";
+          } else {
+            _block$3 = "No tree points";
+          }
+        }
+        let label2 = _block$3;
+        _block$2 = [
+          new Player(
+            p$1.x,
+            p$1.y,
+            p$1.vx,
+            p$1.vy,
+            p$1.grounded,
+            p$1.on_platform,
+            p$1.wall,
+            p$1.facing,
+            p$1.coyote,
+            p$1.jump_buffer,
+            p$1.air_jumps,
+            p$1.dash_time,
+            p$1.carry,
+            p$1.dashes,
+            p$1.can_cut,
+            p$1.up_held,
+            p$1.down_held,
+            p$1.jumped,
+            p$1.dashed,
+            p$1.struck,
+            p$1.landed,
+            p$1.plunged,
+            p$1.slam,
+            p$1.grudge,
+            p$1.conduit,
+            p$1.quick,
+            p$1.rebound,
+            p$1.air_hits,
+            p$1.touchdown,
+            p$1.poise,
+            p$1.crescendo,
+            p$1.weapon,
+            p$1.loadout,
+            p$1.trained,
+            p$1.class,
+            p$1.allocated,
+            p$1.mods,
+            p$1.tree_stats,
+            p$1.shield,
+            p$1.block_charge,
+            p$1.crash_wait,
+            p$1.swings,
+            p$1.risen,
+            p$1.attack,
+            p$1.stats,
+            p$1.lvl,
+            p$1.xp,
+            max(0, p$1.points + n),
+            p$1.hp,
+            p$1.invuln,
+            p$1.hurt,
+            p$1.scalded,
+            p$1.hexed,
+            p$1.venom,
+            p$1.doses,
+            p$1.rush,
+            p$1.through,
+            p$1.lunge,
+            p$1.shadow,
+            p$1.ambush,
+            p$1.orbs_away,
+            p$1.curses,
+            p$1.opened,
+            p$1.footholds,
+            p$1.offer,
+            p$1.route,
+            p$1.banked
+          ),
+          new Ascent(
+            a$2.ledges,
+            a$2.hazards,
+            Option$None$const,
+            a$2.par,
+            a$2.hits,
+            a$2.section
+          ),
+          append(
+            events,
+            prepend(new Rewarded(label2), List$Empty$const)
+          )
+        ];
+      } else {
+        _block$2 = [p$1, a$2, events];
+      }
+    } else {
+      _block$2 = [p$1, a$2, events];
+    }
+    let $5 = _block$2;
+    let p$2 = $5[0];
+    let a$3 = $5[1];
+    let events$1 = $5[2];
+    return new World(
+      prepend(p$2, others(world2)),
+      world2.level,
+      world2.enemies,
+      world2.projectiles,
+      world2.strikes,
+      append(world2.events, events$1),
+      world2.depth,
+      world2.cleared,
+      world2.doors,
+      world2.exits,
+      world2.spare,
+      world2.seed,
+      world2.tree,
+      world2.unlocked,
+      world2.npcs,
+      world2.time,
+      world2.kills,
+      world2.room_time,
+      world2.safe_x,
+      world2.sealed,
+      world2.plan,
+      world2.difficulty,
+      world2.hard_open,
+      world2.peak,
+      world2.peaks_open,
+      world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
+      world2.drops,
+      world2.trail,
+      world2.trails_done,
+      world2.beacon,
+      world2.thorns,
+      new Some(a$3)
+    );
+  } else {
+    return world2;
+  }
+}
+__name(climb, "climb");
 function seal(world2) {
   let out = world2.depth > 0 && world2.trail instanceof None && !world2.sealed && all(
     world2.players,
@@ -40800,11 +42970,15 @@ function seal(world2) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     );
   } else {
     return world2;
@@ -40845,7 +43019,8 @@ function spare_the_born(strikes, before, after) {
             append(ids, s.hit),
             s.wait,
             s.bounces,
-            s.owner
+            s.owner,
+            s.weapon
           );
         } else {
           return s;
@@ -40900,6 +43075,24 @@ function nearest(world2, x, y2) {
   );
 }
 __name(nearest, "nearest");
+function class_grows(p2, level) {
+  let $ = p2.class;
+  if ($ instanceof Some) {
+    let id2 = $[0];
+    let $1 = find(cells(), (c) => {
+      return c.id === id2;
+    });
+    if ($1 instanceof Ok) {
+      let c = $1[0];
+      return grows(weights(c.f, c.r, c.m, c.up), level);
+    } else {
+      return new Error2(void 0);
+    }
+  } else {
+    return new Error2(void 0);
+  }
+}
+__name(class_grows, "class_grows");
 function gain_xp(loop$p, loop$xp, loop$events) {
   while (true) {
     let p2 = loop$p;
@@ -40953,6 +43146,9 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.quick,
         p2.rebound,
         p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
         p2.weapon,
         p2.loadout,
         p2.trained,
@@ -40991,17 +43187,26 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.banked
       );
       let _block$1;
-      let $2 = healed2 > 0;
-      if ($2) {
-        _block$1 = prepend(
-          new Healed(p$1.x, p$1.y + height2, healed2),
+      let $2 = class_grows(p$1, lvl);
+      if ($2 instanceof Ok) {
+        let axis = $2[0];
+        _block$1 = raise2(p$1, axis, growth_points);
+      } else {
+        _block$1 = p$1;
+      }
+      let p$2 = _block$1;
+      let _block$2;
+      let $3 = healed2 > 0;
+      if ($3) {
+        _block$2 = prepend(
+          new Healed(p$2.x, p$2.y + height2, healed2),
           List$Empty$const
         );
       } else {
-        _block$1 = List$Empty$const;
+        _block$2 = List$Empty$const;
       }
-      let heal_events = _block$1;
-      loop$p = p$1;
+      let heal_events = _block$2;
+      loop$p = p$2;
       loop$xp = total - need;
       loop$events = append(
         heal_events,
@@ -41038,6 +43243,9 @@ function gain_xp(loop$p, loop$xp, loop$events) {
           p2.quick,
           p2.rebound,
           p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          p2.crescendo,
           p2.weapon,
           p2.loadout,
           p2.trained,
@@ -41268,6 +43476,9 @@ function loot(world2, dt2) {
           p2.quick,
           p2.rebound,
           p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          p2.crescendo,
           p2.weapon,
           p2.loadout,
           p2.trained,
@@ -41353,11 +43564,15 @@ function loot(world2, dt2) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     reverse2(drops),
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
 }
 __name(loot, "loot");
@@ -41460,11 +43675,15 @@ function steal(world2) {
         world2.peak,
         world2.peaks_open,
         world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
         world2.drops,
         world2.trail,
         world2.trails_done,
         world2.beacon,
-        world2.thorns
+        world2.thorns,
+        world2.climb
       );
     } else {
       return new World(
@@ -41494,11 +43713,15 @@ function steal(world2) {
         world2.peak,
         world2.peaks_open,
         world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
         world2.drops,
         world2.trail,
         world2.trails_done,
         world2.beacon,
-        world2.thorns
+        world2.thorns,
+        world2.climb
       );
     }
   } else {
@@ -41560,6 +43783,9 @@ function sicken(world2, dt2) {
         p2.quick,
         p2.rebound,
         p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
         p2.weapon,
         p2.loadout,
         p2.trained,
@@ -41637,11 +43863,15 @@ function sicken(world2, dt2) {
         world2.peak,
         world2.peaks_open,
         world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
         world2.drops,
         world2.trail,
         world2.trails_done,
         world2.beacon,
-        world2.thorns
+        world2.thorns,
+        world2.climb
       );
     }
   );
@@ -41723,6 +43953,9 @@ function blocked_by_shield(world2, k2) {
           p2.quick,
           p2.rebound,
           p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          p2.crescendo,
           p2.weapon,
           p2.loadout,
           p2.trained,
@@ -41790,11 +44023,15 @@ function blocked_by_shield(world2, k2) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     );
   } else {
     return k2();
@@ -41815,40 +44052,30 @@ function hurt(world2, damage3, from_x, by, how) {
         _block = damage$1;
       }
       let damage$2 = _block;
+      let firm = has2(p2, Rule$Aegis$const);
       let _block$1;
-      let $1 = cursed(p2, CurseKind$Brittle$const);
-      if ($1) {
-        _block$1 = globalThis.Math.trunc(
-          (damage$2 * glass_pact_hurt + 99) / 100
-        );
+      if (firm) {
+        _block$1 = globalThis.Math.trunc((damage$2 + 1) / 2);
       } else {
         _block$1 = damage$2;
       }
       let damage$3 = _block$1;
-      let firm = has2(p2, Rule$Aegis$const);
       let _block$2;
-      if (firm) {
-        _block$2 = globalThis.Math.trunc((damage$3 + 1) / 2);
+      let $1 = p2.x >= from_x;
+      if ($1) {
+        _block$2 = 1;
       } else {
-        _block$2 = damage$3;
+        _block$2 = -1;
       }
-      let damage$4 = _block$2;
-      let _block$3;
-      let $2 = p2.x >= from_x;
-      if ($2) {
-        _block$3 = 1;
-      } else {
-        _block$3 = -1;
-      }
-      let away = _block$3;
-      let ouch = new Hurt(p2.x, p2.y + height2, damage$4);
+      let away = _block$2;
+      let ouch = new Hurt(p2.x, p2.y + height2, damage$3);
       let others_up = any(others(world2), (q2) => {
         return q2.hp > 0;
       });
-      let $3 = p2.hp - damage$4 <= 0;
-      let $4 = has2(p2, Rule$Phoenix$const) && !p2.risen;
-      if ($3) {
-        if ($4) {
+      let $2 = p2.hp - damage$3 <= 0;
+      let $3 = has2(p2, Rule$Phoenix$const) && !p2.risen;
+      if ($2) {
+        if ($3) {
           let back = max(1, globalThis.Math.trunc(max_hp3(p2) / 2));
           return new World(
             prepend(
@@ -41881,6 +44108,9 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.quick,
                 p2.rebound,
                 p2.air_hits,
+                p2.touchdown,
+                p2.poise,
+                p2.crescendo,
                 p2.weapon,
                 p2.loadout,
                 p2.trained,
@@ -41957,11 +44187,15 @@ function hurt(world2, damage3, from_x, by, how) {
             world2.peak,
             world2.peaks_open,
             world2.danger,
+            world2.map,
+            world2.lane,
+            world2.run_seed,
             world2.drops,
             world2.trail,
             world2.trails_done,
             world2.beacon,
-            world2.thorns
+            world2.thorns,
+            world2.climb
           );
         } else if (others_up) {
           return new World(
@@ -41995,6 +44229,9 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.quick,
                 p2.rebound,
                 p2.air_hits,
+                p2.touchdown,
+                p2.poise,
+                p2.crescendo,
                 p2.weapon,
                 p2.loadout,
                 p2.trained,
@@ -42059,11 +44296,15 @@ function hurt(world2, damage3, from_x, by, how) {
             world2.peak,
             world2.peaks_open,
             world2.danger,
+            world2.map,
+            world2.lane,
+            world2.run_seed,
             world2.drops,
             world2.trail,
             world2.trails_done,
             world2.beacon,
-            world2.thorns
+            world2.thorns,
+            world2.climb
           );
         } else {
           let _record = home2(world2);
@@ -42078,7 +44319,7 @@ function hurt(world2, damage3, from_x, by, how) {
               prepend(
                 ouch,
                 prepend(
-                  new Killed(by, how, damage$4, p2.hp),
+                  new Killed(by, how, damage$3, p2.hp),
                   prepend(Event$Died$const, List$Empty$const)
                 )
               )
@@ -42103,11 +44344,15 @@ function hurt(world2, damage3, from_x, by, how) {
             _record.peak,
             _record.peaks_open,
             _record.danger,
+            _record.map,
+            _record.lane,
+            _record.run_seed,
             _record.drops,
             _record.trail,
             _record.trails_done,
             _record.beacon,
-            _record.thorns
+            _record.thorns,
+            _record.climb
           );
         }
       } else {
@@ -42140,6 +44385,9 @@ function hurt(world2, damage3, from_x, by, how) {
           p2.quick,
           p2.rebound,
           p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          0,
           p2.weapon,
           p2.loadout,
           p2.trained,
@@ -42157,7 +44405,7 @@ function hurt(world2, damage3, from_x, by, how) {
           p2.lvl,
           p2.xp,
           p2.points,
-          p2.hp - damage$4,
+          p2.hp - damage$3,
           invuln_time + p2.mods.iframes,
           p2.hurt,
           p2.scalded,
@@ -42177,11 +44425,11 @@ function hurt(world2, damage3, from_x, by, how) {
           p2.route,
           p2.banked
         );
-        let _block$4;
+        let _block$3;
         if (firm) {
-          _block$4 = p$1;
+          _block$3 = p$1;
         } else {
-          _block$4 = new Player(
+          _block$3 = new Player(
             p$1.x,
             p$1.y,
             away * knockback_x,
@@ -42210,6 +44458,9 @@ function hurt(world2, damage3, from_x, by, how) {
             p$1.quick,
             p$1.rebound,
             p$1.air_hits,
+            p$1.touchdown,
+            p$1.poise,
+            p$1.crescendo,
             p$1.weapon,
             p$1.loadout,
             p$1.trained,
@@ -42248,11 +44499,11 @@ function hurt(world2, damage3, from_x, by, how) {
             p$1.banked
           );
         }
-        let p$2 = _block$4;
-        let _block$5;
-        let $6 = has2(p$2, Rule$Vengeance$const) && !p$2.grudge;
-        if ($6) {
-          _block$5 = [
+        let p$2 = _block$3;
+        let _block$4;
+        let $5 = has2(p$2, Rule$Vengeance$const) && !p$2.grudge;
+        if ($5) {
+          _block$4 = [
             new Player(
               p$2.x,
               p$2.y,
@@ -42282,6 +44533,9 @@ function hurt(world2, damage3, from_x, by, how) {
               p$2.quick,
               p$2.rebound,
               p$2.air_hits,
+              p$2.touchdown,
+              p$2.poise,
+              p$2.crescendo,
               p$2.weapon,
               p$2.loadout,
               p$2.trained,
@@ -42325,11 +44579,11 @@ function hurt(world2, damage3, from_x, by, how) {
             )
           ];
         } else {
-          _block$5 = [p$2, List$Empty$const];
+          _block$4 = [p$2, List$Empty$const];
         }
-        let $5 = _block$5;
-        let p$3 = $5[0];
-        let said = $5[1];
+        let $4 = _block$4;
+        let p$3 = $4[0];
+        let said = $4[1];
         return new World(
           prepend(p$3, others(world2)),
           world2.level,
@@ -42365,17 +44619,41 @@ function hurt(world2, damage3, from_x, by, how) {
           world2.peak,
           world2.peaks_open,
           world2.danger,
+          world2.map,
+          world2.lane,
+          world2.run_seed,
           world2.drops,
           world2.trail,
           world2.trails_done,
           world2.beacon,
-          world2.thorns
+          world2.thorns,
+          world2.climb
         );
       }
     }
   );
 }
 __name(hurt, "hurt");
+function weapon_steps(bosses) {
+  let step$1 = identity(weapon_step) / 100;
+  let $ = weapon_steps_multiply;
+  if ($) {
+    return fold2(
+      repeat(void 0, bosses),
+      1,
+      (k2, _) => {
+        return k2 * (1 + step$1);
+      }
+    );
+  } else {
+    return 1 + step$1 * identity(bosses);
+  }
+}
+__name(weapon_steps, "weapon_steps");
+function weapon_power(p2) {
+  return weapon_steps(length(p2.footholds));
+}
+__name(weapon_power, "weapon_power");
 function skill_level(p2, effect) {
   return 1 + count(p2.trained, (e) => {
     return isEqual(e, effect);
@@ -42404,20 +44682,81 @@ function fighting_stats(p2) {
 }
 __name(fighting_stats, "fighting_stats");
 function stat_damage(p2) {
-  return identity(damage(fighting_stats(p2)));
+  return identity(damage(fighting_stats(p2))) * weapon_power(p2);
 }
 __name(stat_damage, "stat_damage");
 function swing_damage(p2) {
   return stat_damage(p2) * pct(p2.mods.damage_pct);
 }
 __name(swing_damage, "swing_damage");
+function shatters(p2, e) {
+  return has2(p2, Rule$Shatter$const) && e.ail.chill > 0;
+}
+__name(shatters, "shatters");
+function thaw(e, yes) {
+  if (yes) {
+    return new Enemy(
+      e.id,
+      e.kind,
+      e.x,
+      e.y,
+      e.vx,
+      e.vy,
+      e.home_x,
+      e.home_y,
+      e.facing,
+      e.grounded,
+      e.wall,
+      e.hp,
+      e.max_hp,
+      e.respawn,
+      e.flash,
+      e.mode,
+      e.cooldown,
+      e.pattern,
+      e.awake,
+      e.tier,
+      (() => {
+        let _record = e.ail;
+        return new Ailments(
+          0,
+          _record.root,
+          _record.weak,
+          _record.poison,
+          _record.stun,
+          _record.stacks,
+          _record.venom
+        );
+      })(),
+      e.robbed,
+      e.ward,
+      e.stroll,
+      e.seed,
+      e.tether,
+      e.mend,
+      e.mended,
+      e.dead,
+      e.grace,
+      e.linked,
+      e.guard,
+      e.risen,
+      e.halved,
+      e.elite
+    );
+  } else {
+    return e;
+  }
+}
+__name(thaw, "thaw");
 function crit_chance(p2) {
+  let s = fighting_stats(p2);
+  let chance = crit(s) + p2.mods.crit_pct;
   let $ = crit_times(p2.weapon);
   if ($ === 1) {
-    return p2.mods.crit_pct;
+    return chance;
   } else {
     let k2 = $;
-    return k2 * (p2.mods.crit_pct + fighting_stats(p2).rogue);
+    return k2 * (chance + s.rogue);
   }
 }
 __name(crit_chance, "crit_chance");
@@ -42468,22 +44807,25 @@ function bat_away(world2, targets, push) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     );
   }
 }
 __name(bat_away, "bat_away");
-function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
+function hit_enemies(world2, targets, element2, dmg, crits, push) {
   let $ = partition(targets, present);
   let targets$1 = $[0];
   let graced = $[1];
   let world$1 = bat_away(world2, graced, push);
   let p2 = player(world$1);
-  let always_crit = sure_crit;
   let shove = pct(p2.mods.knockback_pct) * (() => {
     let $12 = has2(p2, Rule$Juggernaut$const);
     if ($12) {
@@ -42519,7 +44861,7 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
       ) <= duel_reach;
     }
   );
-  let bent = /* @__PURE__ */ __name((e, crit) => {
+  let bent = /* @__PURE__ */ __name((e, crit2) => {
     let _block2;
     let $12 = has2(p2, Rule$Opener$const);
     let $22 = e.hp === e.max_hp;
@@ -42534,100 +44876,63 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
     }
     let opener = _block2;
     let _block$12;
-    let $32 = has2(p2, Rule$GiantSlayer$const);
-    let $42 = e.tier > 1;
+    let $32 = has2(p2, Rule$Gambler$const);
     if ($32) {
-      if ($42) {
-        _block$12 = 140;
+      if (crit2) {
+        _block$12 = 200;
       } else {
-        _block$12 = 80;
+        _block$12 = 50;
       }
     } else {
       _block$12 = 100;
     }
-    let giant = _block$12;
+    let luck = _block$12;
+    let b = body(e);
     let _block$22;
-    let $52 = has2(p2, Rule$Gambler$const);
-    if ($52) {
-      if (crit) {
-        _block$22 = 200;
+    let $42 = has2(p2, Rule$HighGround$const);
+    let $52 = b.y + b.h / 2 < p2.y;
+    if ($42) {
+      if ($52) {
+        _block$22 = 140;
       } else {
-        _block$22 = 50;
+        _block$22 = 80;
       }
     } else {
       _block$22 = 100;
     }
-    let luck = _block$22;
-    let b = body(e);
+    let high = _block$22;
     let _block$32;
-    let $62 = has2(p2, Rule$HighGround$const);
-    let $72 = b.y + b.h / 2 < p2.y;
+    let $62 = has2(p2, Rule$Duel$const);
     if ($62) {
-      if ($72) {
-        _block$32 = 140;
+      if (near === 1) {
+        _block$32 = 150;
       } else {
-        _block$32 = 80;
+        let n = near;
+        if (n >= 3) {
+          _block$32 = 80;
+        } else {
+          _block$32 = 100;
+        }
       }
     } else {
       _block$32 = 100;
     }
-    let high = _block$32;
+    let duel = _block$32;
     let _block$42;
-    let $82 = has2(p2, Rule$Blitz$const) && world$1.depth > 0;
-    if ($82) {
-      let $92 = world$1.room_time < blitz_time;
-      if ($92) {
-        _block$42 = 140;
-      } else {
-        _block$42 = 80;
-      }
+    let $72 = shatters(p2, e);
+    if ($72) {
+      _block$42 = 100 + shatter_pct;
     } else {
       _block$42 = 100;
     }
-    let blitz = _block$42;
-    let _block$5;
-    let $9 = has2(p2, Rule$Duel$const);
-    if ($9) {
-      if (near === 1) {
-        _block$5 = 150;
-      } else {
-        let n = near;
-        if (n >= 3) {
-          _block$5 = 80;
-        } else {
-          _block$5 = 100;
-        }
-      }
-    } else {
-      _block$5 = 100;
-    }
-    let duel = _block$5;
-    let _block$6;
-    let $10 = has2(p2, Rule$Opportunist$const);
-    let $11 = statuses(e);
-    if ($10) {
-      if ($11 instanceof Empty) {
-        _block$6 = 80;
-      } else {
-        _block$6 = 130;
-      }
-    } else {
-      _block$6 = 100;
-    }
-    let ailing = _block$6;
+    let shatter = _block$42;
     let all2 = prepend(
       opener,
       prepend(
-        giant,
+        luck,
         prepend(
-          luck,
-          prepend(
-            high,
-            prepend(
-              blitz,
-              prepend(duel, prepend(ailing, List$Empty$const))
-            )
-          )
+          high,
+          prepend(duel, prepend(shatter, List$Empty$const))
         )
       )
     );
@@ -42651,49 +44956,57 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
       let $32 = unit(seed$1);
       let seed$2 = $32[0];
       let spread3 = $32[1];
-      let rolled = roll2(p2.stats, spread3);
-      let crit = always_crit || has2(p2, Rule$Punish$const) && telegraphing(
-        e
-      ) || u2 * 100 < identity(crit_chance(p2));
+      let rolled = roll2(spread3);
+      let _block2;
+      if (crits instanceof RollCrit) {
+        _block2 = has2(p2, Rule$Punish$const) && telegraphing(e) || u2 * 100 < identity(
+          crit_chance(p2)
+        );
+      } else if (crits instanceof SureCrit) {
+        _block2 = true;
+      } else {
+        _block2 = false;
+      }
+      let crit2 = _block2;
       let of2 = /* @__PURE__ */ __name((d3, pc2) => {
         return d3 * identity(pc2) / 100;
       }, "of");
-      let _block2;
-      if (crit) {
-        _block2 = dmg * 2;
+      let _block$12;
+      if (crit2) {
+        _block$12 = dmg * 2;
       } else {
-        _block2 = dmg;
+        _block$12 = dmg;
       }
-      let d2 = _block2;
-      let d$1 = of2(d2, bent(e, crit));
+      let d2 = _block$12;
+      let d$1 = of2(d2, bent(e, crit2));
       let d$2 = of2(d$1, armor_at(e, element2, run_peak(world$1) >= 5));
       let d$3 = of2(d$2, rolled);
-      let _block$12;
+      let _block$22;
       let $42 = slammed(e);
       if ($42) {
-        _block$12 = d$3 + of2(dmg, rolled);
+        _block$22 = d$3 + of2(dmg, rolled);
       } else {
-        _block$12 = d$3;
+        _block$22 = d$3;
       }
-      let d$4 = _block$12;
+      let d$4 = _block$22;
       let d$5 = max(1, round(d$4));
-      let _block$22;
+      let _block$32;
       let $52 = has2(p2, Rule$Executioner$const) && !is_boss(e.kind) && e.hp * 4 < e.max_hp;
       if ($52) {
-        _block$22 = max(d$5, e.hp);
+        _block$32 = max(d$5, e.hp);
       } else {
-        _block$22 = d$5;
+        _block$32 = d$5;
       }
-      let d$6 = _block$22;
-      let _block$32;
+      let d$6 = _block$32;
+      let _block$42;
       let $62 = e.linked;
       if ($62) {
-        _block$32 = 0;
+        _block$42 = 0;
       } else {
-        _block$32 = d$6;
+        _block$42 = d$6;
       }
-      let d$7 = _block$32;
-      return [seed$2, [e.id, d$7, crit]];
+      let d$7 = _block$42;
+      return [seed$2, [e.id, d$7, crit2]];
     }
   );
   let seed = $1[0];
@@ -42710,15 +45023,15 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        1992,
+        2047,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 63016,
-          end: 63072,
-          pattern_start: 63027,
-          pattern_end: 63032
+          start: 64817,
+          end: 64873,
+          pattern_start: 64828,
+          pattern_end: 64833
         }
       );
     }
@@ -42735,7 +45048,13 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
         let $32 = push(e);
         let push_x = $32[0];
         let push_y = $32[1];
-        return take_hit(e, roll3(e.id)[1], push_x * shove, push_y * shove);
+        let _pipe2 = take_hit(
+          e,
+          roll3(e.id)[1],
+          push_x * shove,
+          push_y * shove
+        );
+        return thaw(_pipe2, shatters(p2, e));
       } else {
         return e;
       }
@@ -42782,6 +45101,9 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
       p2.quick,
       p2.rebound,
       p2.air_hits,
+      p2.touchdown,
+      p2.poise,
+      p2.crescendo,
       p2.weapon,
       p2.loadout,
       p2.trained,
@@ -42858,6 +45180,9 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
       p$1.quick,
       p$1.rebound,
       min(5, p$1.air_hits + 1),
+      p$1.touchdown,
+      p$1.poise,
+      p$1.crescendo,
       p$1.weapon,
       p$1.loadout,
       p$1.trained,
@@ -42899,332 +45224,423 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
     _block$1 = p$1;
   }
   let p$2 = _block$1;
-  let charge = p$2.block_charge + kills;
   let _block$2;
-  let $5 = p$2.shield < blocks(p$2);
-  let $6 = charge >= block_kills;
-  if ($5) {
-    if ($6) {
-      _block$2 = [
+  let $4 = !(targets$1 instanceof Empty) && has2(
+    p$2,
+    Rule$Crescendo$const
+  );
+  if ($4) {
+    _block$2 = new Player(
+      p$2.x,
+      p$2.y,
+      p$2.vx,
+      p$2.vy,
+      p$2.grounded,
+      p$2.on_platform,
+      p$2.wall,
+      p$2.facing,
+      p$2.coyote,
+      p$2.jump_buffer,
+      p$2.air_jumps,
+      p$2.dash_time,
+      p$2.carry,
+      p$2.dashes,
+      p$2.can_cut,
+      p$2.up_held,
+      p$2.down_held,
+      p$2.jumped,
+      p$2.dashed,
+      p$2.struck,
+      p$2.landed,
+      p$2.plunged,
+      p$2.slam,
+      p$2.grudge,
+      p$2.conduit,
+      p$2.quick,
+      p$2.rebound,
+      p$2.air_hits,
+      p$2.touchdown,
+      p$2.poise,
+      min(crescendo_hits, p$2.crescendo + 1),
+      p$2.weapon,
+      p$2.loadout,
+      p$2.trained,
+      p$2.class,
+      p$2.allocated,
+      p$2.mods,
+      p$2.tree_stats,
+      p$2.shield,
+      p$2.block_charge,
+      p$2.crash_wait,
+      p$2.swings,
+      p$2.risen,
+      p$2.attack,
+      p$2.stats,
+      p$2.lvl,
+      p$2.xp,
+      p$2.points,
+      p$2.hp,
+      p$2.invuln,
+      p$2.hurt,
+      p$2.scalded,
+      p$2.hexed,
+      p$2.venom,
+      p$2.doses,
+      p$2.rush,
+      p$2.through,
+      p$2.lunge,
+      p$2.shadow,
+      p$2.ambush,
+      p$2.orbs_away,
+      p$2.curses,
+      p$2.opened,
+      p$2.footholds,
+      p$2.offer,
+      p$2.route,
+      p$2.banked
+    );
+  } else {
+    _block$2 = p$2;
+  }
+  let p$3 = _block$2;
+  let charge = p$3.block_charge + kills;
+  let _block$3;
+  let $6 = p$3.shield < blocks2(p$3);
+  let $7 = charge >= block_kills;
+  if ($6) {
+    if ($7) {
+      _block$3 = [
         new Player(
-          p$2.x,
-          p$2.y,
-          p$2.vx,
-          p$2.vy,
-          p$2.grounded,
-          p$2.on_platform,
-          p$2.wall,
-          p$2.facing,
-          p$2.coyote,
-          p$2.jump_buffer,
-          p$2.air_jumps,
-          p$2.dash_time,
-          p$2.carry,
-          p$2.dashes,
-          p$2.can_cut,
-          p$2.up_held,
-          p$2.down_held,
-          p$2.jumped,
-          p$2.dashed,
-          p$2.struck,
-          p$2.landed,
-          p$2.plunged,
-          p$2.slam,
-          p$2.grudge,
-          p$2.conduit,
-          p$2.quick,
-          p$2.rebound,
-          p$2.air_hits,
-          p$2.weapon,
-          p$2.loadout,
-          p$2.trained,
-          p$2.class,
-          p$2.allocated,
-          p$2.mods,
-          p$2.tree_stats,
-          p$2.shield + 1,
+          p$3.x,
+          p$3.y,
+          p$3.vx,
+          p$3.vy,
+          p$3.grounded,
+          p$3.on_platform,
+          p$3.wall,
+          p$3.facing,
+          p$3.coyote,
+          p$3.jump_buffer,
+          p$3.air_jumps,
+          p$3.dash_time,
+          p$3.carry,
+          p$3.dashes,
+          p$3.can_cut,
+          p$3.up_held,
+          p$3.down_held,
+          p$3.jumped,
+          p$3.dashed,
+          p$3.struck,
+          p$3.landed,
+          p$3.plunged,
+          p$3.slam,
+          p$3.grudge,
+          p$3.conduit,
+          p$3.quick,
+          p$3.rebound,
+          p$3.air_hits,
+          p$3.touchdown,
+          p$3.poise,
+          p$3.crescendo,
+          p$3.weapon,
+          p$3.loadout,
+          p$3.trained,
+          p$3.class,
+          p$3.allocated,
+          p$3.mods,
+          p$3.tree_stats,
+          p$3.shield + 1,
           0,
-          p$2.crash_wait,
-          p$2.swings,
-          p$2.risen,
-          p$2.attack,
-          p$2.stats,
-          p$2.lvl,
-          p$2.xp,
-          p$2.points,
-          p$2.hp,
-          p$2.invuln,
-          p$2.hurt,
-          p$2.scalded,
-          p$2.hexed,
-          p$2.venom,
-          p$2.doses,
-          p$2.rush,
-          p$2.through,
-          p$2.lunge,
-          p$2.shadow,
-          p$2.ambush,
-          p$2.orbs_away,
-          p$2.curses,
-          p$2.opened,
-          p$2.footholds,
-          p$2.offer,
-          p$2.route,
-          p$2.banked
+          p$3.crash_wait,
+          p$3.swings,
+          p$3.risen,
+          p$3.attack,
+          p$3.stats,
+          p$3.lvl,
+          p$3.xp,
+          p$3.points,
+          p$3.hp,
+          p$3.invuln,
+          p$3.hurt,
+          p$3.scalded,
+          p$3.hexed,
+          p$3.venom,
+          p$3.doses,
+          p$3.rush,
+          p$3.through,
+          p$3.lunge,
+          p$3.shadow,
+          p$3.ambush,
+          p$3.orbs_away,
+          p$3.curses,
+          p$3.opened,
+          p$3.footholds,
+          p$3.offer,
+          p$3.route,
+          p$3.banked
         ),
         prepend(new Said("Block ready"), List$Empty$const)
       ];
     } else {
-      _block$2 = [
+      _block$3 = [
         new Player(
-          p$2.x,
-          p$2.y,
-          p$2.vx,
-          p$2.vy,
-          p$2.grounded,
-          p$2.on_platform,
-          p$2.wall,
-          p$2.facing,
-          p$2.coyote,
-          p$2.jump_buffer,
-          p$2.air_jumps,
-          p$2.dash_time,
-          p$2.carry,
-          p$2.dashes,
-          p$2.can_cut,
-          p$2.up_held,
-          p$2.down_held,
-          p$2.jumped,
-          p$2.dashed,
-          p$2.struck,
-          p$2.landed,
-          p$2.plunged,
-          p$2.slam,
-          p$2.grudge,
-          p$2.conduit,
-          p$2.quick,
-          p$2.rebound,
-          p$2.air_hits,
-          p$2.weapon,
-          p$2.loadout,
-          p$2.trained,
-          p$2.class,
-          p$2.allocated,
-          p$2.mods,
-          p$2.tree_stats,
-          p$2.shield,
+          p$3.x,
+          p$3.y,
+          p$3.vx,
+          p$3.vy,
+          p$3.grounded,
+          p$3.on_platform,
+          p$3.wall,
+          p$3.facing,
+          p$3.coyote,
+          p$3.jump_buffer,
+          p$3.air_jumps,
+          p$3.dash_time,
+          p$3.carry,
+          p$3.dashes,
+          p$3.can_cut,
+          p$3.up_held,
+          p$3.down_held,
+          p$3.jumped,
+          p$3.dashed,
+          p$3.struck,
+          p$3.landed,
+          p$3.plunged,
+          p$3.slam,
+          p$3.grudge,
+          p$3.conduit,
+          p$3.quick,
+          p$3.rebound,
+          p$3.air_hits,
+          p$3.touchdown,
+          p$3.poise,
+          p$3.crescendo,
+          p$3.weapon,
+          p$3.loadout,
+          p$3.trained,
+          p$3.class,
+          p$3.allocated,
+          p$3.mods,
+          p$3.tree_stats,
+          p$3.shield,
           charge,
-          p$2.crash_wait,
-          p$2.swings,
-          p$2.risen,
-          p$2.attack,
-          p$2.stats,
-          p$2.lvl,
-          p$2.xp,
-          p$2.points,
-          p$2.hp,
-          p$2.invuln,
-          p$2.hurt,
-          p$2.scalded,
-          p$2.hexed,
-          p$2.venom,
-          p$2.doses,
-          p$2.rush,
-          p$2.through,
-          p$2.lunge,
-          p$2.shadow,
-          p$2.ambush,
-          p$2.orbs_away,
-          p$2.curses,
-          p$2.opened,
-          p$2.footholds,
-          p$2.offer,
-          p$2.route,
-          p$2.banked
+          p$3.crash_wait,
+          p$3.swings,
+          p$3.risen,
+          p$3.attack,
+          p$3.stats,
+          p$3.lvl,
+          p$3.xp,
+          p$3.points,
+          p$3.hp,
+          p$3.invuln,
+          p$3.hurt,
+          p$3.scalded,
+          p$3.hexed,
+          p$3.venom,
+          p$3.doses,
+          p$3.rush,
+          p$3.through,
+          p$3.lunge,
+          p$3.shadow,
+          p$3.ambush,
+          p$3.orbs_away,
+          p$3.curses,
+          p$3.opened,
+          p$3.footholds,
+          p$3.offer,
+          p$3.route,
+          p$3.banked
         ),
         List$Empty$const
       ];
     }
   } else {
-    _block$2 = [
+    _block$3 = [
       new Player(
-        p$2.x,
-        p$2.y,
-        p$2.vx,
-        p$2.vy,
-        p$2.grounded,
-        p$2.on_platform,
-        p$2.wall,
-        p$2.facing,
-        p$2.coyote,
-        p$2.jump_buffer,
-        p$2.air_jumps,
-        p$2.dash_time,
-        p$2.carry,
-        p$2.dashes,
-        p$2.can_cut,
-        p$2.up_held,
-        p$2.down_held,
-        p$2.jumped,
-        p$2.dashed,
-        p$2.struck,
-        p$2.landed,
-        p$2.plunged,
-        p$2.slam,
-        p$2.grudge,
-        p$2.conduit,
-        p$2.quick,
-        p$2.rebound,
-        p$2.air_hits,
-        p$2.weapon,
-        p$2.loadout,
-        p$2.trained,
-        p$2.class,
-        p$2.allocated,
-        p$2.mods,
-        p$2.tree_stats,
-        p$2.shield,
+        p$3.x,
+        p$3.y,
+        p$3.vx,
+        p$3.vy,
+        p$3.grounded,
+        p$3.on_platform,
+        p$3.wall,
+        p$3.facing,
+        p$3.coyote,
+        p$3.jump_buffer,
+        p$3.air_jumps,
+        p$3.dash_time,
+        p$3.carry,
+        p$3.dashes,
+        p$3.can_cut,
+        p$3.up_held,
+        p$3.down_held,
+        p$3.jumped,
+        p$3.dashed,
+        p$3.struck,
+        p$3.landed,
+        p$3.plunged,
+        p$3.slam,
+        p$3.grudge,
+        p$3.conduit,
+        p$3.quick,
+        p$3.rebound,
+        p$3.air_hits,
+        p$3.touchdown,
+        p$3.poise,
+        p$3.crescendo,
+        p$3.weapon,
+        p$3.loadout,
+        p$3.trained,
+        p$3.class,
+        p$3.allocated,
+        p$3.mods,
+        p$3.tree_stats,
+        p$3.shield,
         0,
-        p$2.crash_wait,
-        p$2.swings,
-        p$2.risen,
-        p$2.attack,
-        p$2.stats,
-        p$2.lvl,
-        p$2.xp,
-        p$2.points,
-        p$2.hp,
-        p$2.invuln,
-        p$2.hurt,
-        p$2.scalded,
-        p$2.hexed,
-        p$2.venom,
-        p$2.doses,
-        p$2.rush,
-        p$2.through,
-        p$2.lunge,
-        p$2.shadow,
-        p$2.ambush,
-        p$2.orbs_away,
-        p$2.curses,
-        p$2.opened,
-        p$2.footholds,
-        p$2.offer,
-        p$2.route,
-        p$2.banked
+        p$3.crash_wait,
+        p$3.swings,
+        p$3.risen,
+        p$3.attack,
+        p$3.stats,
+        p$3.lvl,
+        p$3.xp,
+        p$3.points,
+        p$3.hp,
+        p$3.invuln,
+        p$3.hurt,
+        p$3.scalded,
+        p$3.hexed,
+        p$3.venom,
+        p$3.doses,
+        p$3.rush,
+        p$3.through,
+        p$3.lunge,
+        p$3.shadow,
+        p$3.ambush,
+        p$3.orbs_away,
+        p$3.curses,
+        p$3.opened,
+        p$3.footholds,
+        p$3.offer,
+        p$3.route,
+        p$3.banked
       ),
       List$Empty$const
     ];
   }
-  let $4 = _block$2;
-  let p$3 = $4[0];
-  let ready = $4[1];
-  let _block$3;
-  let $7 = has2(p$3, Rule$Bloodlust$const);
-  if ($7) {
-    _block$3 = min(
-      max_hp3(p$3),
-      p$3.hp + kills * max(
-        3,
-        globalThis.Math.trunc(max_hp3(p$3) * 6 / 100)
-      )
-    ) - p$3.hp;
-  } else {
-    _block$3 = 0;
-  }
-  let fed = _block$3;
-  let p$4 = new Player(
-    p$3.x,
-    p$3.y,
-    p$3.vx,
-    p$3.vy,
-    p$3.grounded,
-    p$3.on_platform,
-    p$3.wall,
-    p$3.facing,
-    p$3.coyote,
-    p$3.jump_buffer,
-    p$3.air_jumps,
-    p$3.dash_time,
-    p$3.carry,
-    p$3.dashes,
-    p$3.can_cut,
-    p$3.up_held,
-    p$3.down_held,
-    p$3.jumped,
-    p$3.dashed,
-    p$3.struck,
-    p$3.landed,
-    p$3.plunged,
-    p$3.slam,
-    p$3.grudge,
-    p$3.conduit,
-    p$3.quick,
-    p$3.rebound,
-    p$3.air_hits,
-    p$3.weapon,
-    p$3.loadout,
-    p$3.trained,
-    p$3.class,
-    p$3.allocated,
-    p$3.mods,
-    p$3.tree_stats,
-    p$3.shield,
-    p$3.block_charge,
-    p$3.crash_wait,
-    p$3.swings,
-    p$3.risen,
-    p$3.attack,
-    p$3.stats,
-    p$3.lvl,
-    p$3.xp,
-    p$3.points,
-    p$3.hp + fed,
-    p$3.invuln,
-    p$3.hurt,
-    p$3.scalded,
-    p$3.hexed,
-    p$3.venom,
-    p$3.doses,
-    p$3.rush,
-    p$3.through,
-    p$3.lunge,
-    p$3.shadow,
-    p$3.ambush,
-    p$3.orbs_away,
-    p$3.curses,
-    p$3.opened,
-    p$3.footholds,
-    p$3.offer,
-    p$3.route,
-    p$3.banked
-  );
+  let $5 = _block$3;
+  let p$4 = $5[0];
+  let ready = $5[1];
   let _block$4;
-  let $8 = fed > 0;
+  let $8 = has2(p$4, Rule$Bloodlust$const);
   if ($8) {
-    _block$4 = prepend(new Healed(p$4.x, p$4.y + height2, fed), ready);
+    _block$4 = min(
+      max_hp3(p$4),
+      p$4.hp + kills * max(
+        3,
+        globalThis.Math.trunc(max_hp3(p$4) * 6 / 100)
+      )
+    ) - p$4.hp;
   } else {
-    _block$4 = ready;
+    _block$4 = 0;
   }
-  let ready$1 = _block$4;
+  let fed = _block$4;
+  let p$5 = new Player(
+    p$4.x,
+    p$4.y,
+    p$4.vx,
+    p$4.vy,
+    p$4.grounded,
+    p$4.on_platform,
+    p$4.wall,
+    p$4.facing,
+    p$4.coyote,
+    p$4.jump_buffer,
+    p$4.air_jumps,
+    p$4.dash_time,
+    p$4.carry,
+    p$4.dashes,
+    p$4.can_cut,
+    p$4.up_held,
+    p$4.down_held,
+    p$4.jumped,
+    p$4.dashed,
+    p$4.struck,
+    p$4.landed,
+    p$4.plunged,
+    p$4.slam,
+    p$4.grudge,
+    p$4.conduit,
+    p$4.quick,
+    p$4.rebound,
+    p$4.air_hits,
+    p$4.touchdown,
+    p$4.poise,
+    p$4.crescendo,
+    p$4.weapon,
+    p$4.loadout,
+    p$4.trained,
+    p$4.class,
+    p$4.allocated,
+    p$4.mods,
+    p$4.tree_stats,
+    p$4.shield,
+    p$4.block_charge,
+    p$4.crash_wait,
+    p$4.swings,
+    p$4.risen,
+    p$4.attack,
+    p$4.stats,
+    p$4.lvl,
+    p$4.xp,
+    p$4.points,
+    p$4.hp + fed,
+    p$4.invuln,
+    p$4.hurt,
+    p$4.scalded,
+    p$4.hexed,
+    p$4.venom,
+    p$4.doses,
+    p$4.rush,
+    p$4.through,
+    p$4.lunge,
+    p$4.shadow,
+    p$4.ambush,
+    p$4.orbs_away,
+    p$4.curses,
+    p$4.opened,
+    p$4.footholds,
+    p$4.offer,
+    p$4.route,
+    p$4.banked
+  );
+  let _block$5;
+  let $9 = fed > 0;
+  if ($9) {
+    _block$5 = prepend(new Healed(p$5.x, p$5.y + height2, fed), ready);
+  } else {
+    _block$5 = ready;
+  }
+  let ready$1 = _block$5;
   let hits2 = map3(
     targets$1,
     (e) => {
       let b = body(e);
-      let $9 = roll3(e.id);
-      let d2 = $9[1];
-      let crit = $9[2];
+      let $10 = roll3(e.id);
+      let d2 = $10[1];
+      let crit2 = $10[2];
       return new Hit(
         e.x,
         b.y + b.h,
         d2,
-        crit,
+        crit2,
         armor_at(e, element2, run_peak(world$1) >= 5)
       );
     }
   );
   let _pipe = new World(
-    prepend(p$4, others(world$1)),
+    prepend(p$5, others(world$1)),
     world$1.level,
     enemies,
     world$1.projectiles,
@@ -43255,11 +45671,15 @@ function hit_enemies(world2, targets, element2, dmg, sure_crit, push) {
     world$1.peak,
     world$1.peaks_open,
     world$1.danger,
+    world$1.map,
+    world$1.lane,
+    world$1.run_seed,
     world$1.drops,
     world$1.trail,
     world$1.trails_done,
     world$1.beacon,
-    world$1.thorns
+    world$1.thorns,
+    world$1.climb
   );
   return drop_loot(_pipe, killed);
 }
@@ -43307,7 +45727,7 @@ function take_damage(world2) {
             prepend(e, List$Empty$const),
             Element$Physical$const,
             3 * swing_damage(p2),
-            false,
+            Crits$RollCrit$const,
             (_) => {
               let $2 = e.x >= p2.x;
               if ($2) {
@@ -43337,15 +45757,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3392,
+            3507,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 110076,
-              end: 110100,
-              pattern_start: 110087,
-              pattern_end: 110092
+              start: 113908,
+              end: 113932,
+              pattern_start: 113919,
+              pattern_end: 113924
             }
           );
         }
@@ -43382,11 +45802,15 @@ function take_damage(world2) {
             world2.peak,
             world2.peaks_open,
             world2.danger,
+            world2.map,
+            world2.lane,
+            world2.run_seed,
             world2.drops,
             world2.trail,
             world2.trails_done,
             world2.beacon,
-            world2.thorns
+            world2.thorns,
+            world2.climb
           ),
           s.damage,
           s.x - s.vx,
@@ -43433,6 +45857,9 @@ function take_damage(world2) {
                   _record.quick,
                   _record.rebound,
                   _record.air_hits,
+                  _record.touchdown,
+                  _record.poise,
+                  _record.crescendo,
                   _record.weapon,
                   _record.loadout,
                   _record.trained,
@@ -43504,11 +45931,15 @@ function take_damage(world2) {
             w2.peak,
             w2.peaks_open,
             w2.danger,
+            w2.map,
+            w2.lane,
+            w2.run_seed,
             w2.drops,
             w2.trail,
             w2.trails_done,
             w2.beacon,
-            w2.thorns
+            w2.thorns,
+            w2.climb
           );
         } else if ($2) {
           let p$1 = player(w2);
@@ -43543,6 +45974,9 @@ function take_damage(world2) {
                 p$1.quick,
                 p$1.rebound,
                 p$1.air_hits,
+                p$1.touchdown,
+                p$1.poise,
+                p$1.crescendo,
                 p$1.weapon,
                 p$1.loadout,
                 p$1.trained,
@@ -43607,11 +46041,15 @@ function take_damage(world2) {
             w2.peak,
             w2.peaks_open,
             w2.danger,
+            w2.map,
+            w2.lane,
+            w2.run_seed,
             w2.drops,
             w2.trail,
             w2.trails_done,
             w2.beacon,
-            w2.thorns
+            w2.thorns,
+            w2.climb
           );
         } else {
           return w2;
@@ -43702,7 +46140,8 @@ function come_down(p2, s, box3, over, level, dt2) {
         over,
         _record.wait,
         _record.bounces,
-        _record.owner
+        _record.owner,
+        _record.weapon
       );
       let flies = _block;
       return prepend(splash, prepend(flies, List$Empty$const));
@@ -43763,8 +46202,8 @@ function flying_into(box3, vx, vy, r) {
     _block$1 = r.y;
   }
   let far_y = _block$1;
-  let ahead = (far_x - (box3.x + box3.w / 2)) * vx + (far_y - (box3.y + box3.h / 2)) * vy;
-  return ahead > 0;
+  let ahead2 = (far_x - (box3.x + box3.w / 2)) * vx + (far_y - (box3.y + box3.h / 2)) * vy;
+  return ahead2 > 0;
 }
 __name(flying_into, "flying_into");
 function envenom2(world2, ids, p2, dmg) {
@@ -43808,11 +46247,15 @@ function envenom2(world2, ids, p2, dmg) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     );
   } else {
     return world2;
@@ -43833,32 +46276,6 @@ function venomous(p2, s) {
   }
 }
 __name(venomous, "venomous");
-function strike_status(p2, s) {
-  let $ = s.effect;
-  let $1 = p2.weapon.shot;
-  if ($ instanceof Shockwave) {
-    return new Some([Status$Stun$const, shockwave_stun]);
-  } else if ($ instanceof Knife) {
-    return new Some([Status$Poison$const, skill_poison * skill_haste(p2)]);
-  } else if ($ instanceof Caltrops) {
-    return new Some([Status$Root$const, caltrops_root]);
-  } else if ($ instanceof Acid) {
-    return new Some([Status$Poison$const, skill_poison * skill_haste(p2)]);
-  } else if ($ instanceof Puddle) {
-    return new Some([Status$Poison$const, skill_poison * skill_haste(p2)]);
-  } else if ($ instanceof Bolt) {
-    return inflicts(p2.weapon);
-  } else if ($ instanceof Arrow) {
-    return inflicts(p2.weapon);
-  } else if ($ instanceof Orb) {
-    return new Some([Status$Chill$const, whole_room]);
-  } else if ($ instanceof Hammer) {
-    return new Some([Status$Stun$const, shockwave_stun]);
-  } else {
-    return Option$None$const;
-  }
-}
-__name(strike_status, "strike_status");
 function afflict2(world2, ids, with$) {
   if (with$ instanceof Some) {
     let status = with$[0][0];
@@ -43900,17 +46317,59 @@ function afflict2(world2, ids, with$) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     );
   } else {
     return world2;
   }
 }
 __name(afflict2, "afflict");
+function strike_status(p2, s) {
+  let $ = s.effect;
+  let $1 = p2.weapon.shot;
+  if ($ instanceof Shockwave) {
+    return new Some([Status$Stun$const, shockwave_stun]);
+  } else if ($ instanceof Knife) {
+    return new Some([Status$Poison$const, skill_poison * skill_haste(p2)]);
+  } else if ($ instanceof Caltrops) {
+    return new Some([Status$Root$const, caltrops_root]);
+  } else if ($ instanceof Acid) {
+    return new Some([Status$Poison$const, skill_poison * skill_haste(p2)]);
+  } else if ($ instanceof Puddle) {
+    return new Some([Status$Poison$const, skill_poison * skill_haste(p2)]);
+  } else if ($ instanceof Bolt) {
+    return inflicts(p2.weapon);
+  } else if ($ instanceof Arrow) {
+    return inflicts(p2.weapon);
+  } else if ($ instanceof Orb) {
+    return new Some(
+      [
+        Status$Chill$const,
+        (() => {
+          let $2 = has2(p2, Rule$Shatter$const);
+          if ($2) {
+            return shatter_chill;
+          } else {
+            return whole_room;
+          }
+        })()
+      ]
+    );
+  } else if ($ instanceof Hammer) {
+    return new Some([Status$Stun$const, shockwave_stun]);
+  } else {
+    return Option$None$const;
+  }
+}
+__name(strike_status, "strike_status");
 function ricocheting(p2) {
   return p2.rebound && has2(p2, Rule$Ricochet$const);
 }
@@ -44032,6 +46491,9 @@ function scald(world2, s, box3, blasts) {
         p2.quick,
         p2.rebound,
         p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
         p2.weapon,
         p2.loadout,
         p2.trained,
@@ -44115,11 +46577,15 @@ function scald(world2, s, box3, blasts) {
         world2.peak,
         world2.peaks_open,
         world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
         world2.drops,
         world2.trail,
         world2.trails_done,
         world2.beacon,
-        world2.thorns
+        world2.thorns,
+        world2.climb
       );
     }
   } else {
@@ -44200,11 +46666,15 @@ function catalyse(world2, targets) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     ),
     blasts
   ];
@@ -44277,11 +46747,15 @@ function strikes_act(world2, me3, dt2) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     ),
     (w3, s) => {
       let box3 = strike_box(s, p2.x, p2.y);
@@ -44388,7 +46862,14 @@ function strikes_act(world2, me3, dt2) {
         })(),
         element(s.effect),
         rebounding(p2, s.damage),
-        far2(s) || ricocheting(p2),
+        (() => {
+          let $72 = far2(s) || ricocheting(p2);
+          if ($72) {
+            return Crits$SureCrit$const;
+          } else {
+            return Crits$RollCrit$const;
+          }
+        })(),
         (e) => {
           let _block$42;
           let $82 = s.effect;
@@ -44402,8 +46883,8 @@ function strikes_act(world2, me3, dt2) {
           let $72 = _block$42;
           let kx = $72[0];
           let ky = $72[1];
-          let $9 = e.x >= p2.x;
-          if ($9) {
+          let $92 = e.x >= p2.x;
+          if ($92) {
             return [kx, ky];
           } else {
             return [0 - kx, ky];
@@ -44415,15 +46896,141 @@ function strikes_act(world2, me3, dt2) {
           return e.id;
         });
       }, "ids");
-      let w$4 = afflict2(w$3, ids(targets), strike_status(p2, s));
+      let status = strike_status(p2, s);
       let _block$4;
-      let $7 = venomous(p2, s);
-      if ($7) {
-        _block$4 = envenom2(w$4, ids(targets), p2, s.damage);
+      if (status instanceof Some && status[0][0] instanceof Chill) {
+        _block$4 = filter(targets, (e) => {
+          return !shatters(p2, e);
+        });
       } else {
-        _block$4 = w$4;
+        _block$4 = targets;
       }
-      let w$5 = _block$4;
+      let afflicted = _block$4;
+      let w$4 = afflict2(w$3, ids(afflicted), status);
+      let _block$5;
+      let $7 = s.weapon && !(s.effect instanceof Puddle) && !(targets instanceof Empty);
+      if ($7) {
+        let q2 = player(w$4);
+        _block$5 = new World(
+          prepend(
+            new Player(
+              q2.x,
+              q2.y,
+              q2.vx,
+              q2.vy,
+              q2.grounded,
+              q2.on_platform,
+              q2.wall,
+              q2.facing,
+              q2.coyote,
+              q2.jump_buffer,
+              q2.air_jumps,
+              q2.dash_time,
+              q2.carry,
+              q2.dashes,
+              q2.can_cut,
+              q2.up_held,
+              q2.down_held,
+              q2.jumped,
+              q2.dashed,
+              true,
+              q2.landed,
+              q2.plunged,
+              q2.slam,
+              q2.grudge,
+              q2.conduit + 1,
+              q2.quick,
+              q2.rebound,
+              q2.air_hits,
+              q2.touchdown,
+              q2.poise,
+              q2.crescendo,
+              q2.weapon,
+              q2.loadout,
+              q2.trained,
+              q2.class,
+              q2.allocated,
+              q2.mods,
+              q2.tree_stats,
+              q2.shield,
+              q2.block_charge,
+              q2.crash_wait,
+              q2.swings,
+              q2.risen,
+              q2.attack,
+              q2.stats,
+              q2.lvl,
+              q2.xp,
+              q2.points,
+              q2.hp,
+              q2.invuln,
+              q2.hurt,
+              q2.scalded,
+              q2.hexed,
+              q2.venom,
+              q2.doses,
+              q2.rush,
+              q2.through,
+              q2.lunge,
+              q2.shadow,
+              q2.ambush,
+              q2.orbs_away,
+              q2.curses,
+              q2.opened,
+              q2.footholds,
+              q2.offer,
+              q2.route,
+              q2.banked
+            ),
+            others(w$4)
+          ),
+          w$4.level,
+          w$4.enemies,
+          w$4.projectiles,
+          w$4.strikes,
+          w$4.events,
+          w$4.depth,
+          w$4.cleared,
+          w$4.doors,
+          w$4.exits,
+          w$4.spare,
+          w$4.seed,
+          w$4.tree,
+          w$4.unlocked,
+          w$4.npcs,
+          w$4.time,
+          w$4.kills,
+          w$4.room_time,
+          w$4.safe_x,
+          w$4.sealed,
+          w$4.plan,
+          w$4.difficulty,
+          w$4.hard_open,
+          w$4.peak,
+          w$4.peaks_open,
+          w$4.danger,
+          w$4.map,
+          w$4.lane,
+          w$4.run_seed,
+          w$4.drops,
+          w$4.trail,
+          w$4.trails_done,
+          w$4.beacon,
+          w$4.thorns,
+          w$4.climb
+        );
+      } else {
+        _block$5 = w$4;
+      }
+      let w$5 = _block$5;
+      let _block$6;
+      let $8 = venomous(p2, s);
+      if ($8) {
+        _block$6 = envenom2(w$5, ids(targets), p2, s.damage);
+      } else {
+        _block$6 = w$5;
+      }
+      let w$6 = _block$6;
       let s$1 = new Strike(
         s.effect,
         s.x,
@@ -44437,8 +47044,8 @@ function strikes_act(world2, me3, dt2) {
         s.pierce,
         s.damage,
         (() => {
-          let $82 = s.effect;
-          if ($82 instanceof Orb) {
+          let $92 = s.effect;
+          if ($92 instanceof Orb) {
             return ids(over);
           } else {
             return append(ids(targets), s.hit);
@@ -44446,7 +47053,8 @@ function strikes_act(world2, me3, dt2) {
         })(),
         s.wait,
         s.bounces,
-        s.owner
+        s.owner,
+        s.weapon
       );
       let walled = contains(
         prepend(
@@ -44458,7 +47066,7 @@ function strikes_act(world2, me3, dt2) {
         ),
         s$1.effect
       ) && (any(
-        w$5.level,
+        w$6.level,
         (r) => {
           return !r.one_way && overlaps(box3, r) && flying_into(
             box3,
@@ -44468,15 +47076,15 @@ function strikes_act(world2, me3, dt2) {
           );
         }
       ) || rose);
-      let _block$5;
-      let $8 = s$1.pierce;
+      let _block$7;
+      let $9 = s$1.pierce;
       {
         if (lands) {
-          _block$5 = come_down(p2, s$1, box3, ids(over), w$5.level, dt2);
+          _block$7 = come_down(p2, s$1, box3, ids(over), w$6.level, dt2);
         } else if (bursts) {
-          let _block$6;
+          let _block$8;
           if (rose) {
-            _block$6 = new Strike(
+            _block$8 = new Strike(
               s$1.effect,
               s$1.x - s$1.vx * dt2,
               s$1.y - s$1.vy * dt2,
@@ -44491,93 +47099,98 @@ function strikes_act(world2, me3, dt2) {
               s$1.hit,
               s$1.wait,
               s$1.bounces,
-              s$1.owner
+              s$1.owner,
+              s$1.weapon
             );
           } else {
-            _block$6 = s$1;
+            _block$8 = s$1;
           }
-          let s$2 = _block$6;
-          _block$5 = prepend(
+          let s$2 = _block$8;
+          _block$7 = prepend(
             burst(s$2, skill_level(p2, Effect$Firebolt$const)),
             List$Empty$const
           );
         } else if (walled) {
-          _block$5 = List$Empty$const;
-        } else if (!$8) {
+          _block$7 = List$Empty$const;
+        } else if (!$9) {
           if (targets instanceof Empty) {
-            let $9 = advance(
+            let $10 = advance(
               s$1,
               (() => {
-                let $10 = s$1.effect;
-                if ($10 instanceof Orb) {
+                let $11 = s$1.effect;
+                if ($11 instanceof Orb) {
                   return dt2 * skill_haste(p2);
                 } else {
                   return dt2;
                 }
               })()
             );
-            if ($9 instanceof Ok) {
-              let s$2 = $9[0];
-              _block$5 = prepend(s$2, List$Empty$const);
+            if ($10 instanceof Ok) {
+              let s$2 = $10[0];
+              _block$7 = prepend(s$2, List$Empty$const);
             } else {
-              _block$5 = List$Empty$const;
+              _block$7 = List$Empty$const;
             }
           } else {
-            _block$5 = List$Empty$const;
+            _block$7 = List$Empty$const;
           }
         } else {
-          let $9 = advance(
+          let $10 = advance(
             s$1,
             (() => {
-              let $10 = s$1.effect;
-              if ($10 instanceof Orb) {
+              let $11 = s$1.effect;
+              if ($11 instanceof Orb) {
                 return dt2 * skill_haste(p2);
               } else {
                 return dt2;
               }
             })()
           );
-          if ($9 instanceof Ok) {
-            let s$2 = $9[0];
-            _block$5 = prepend(s$2, List$Empty$const);
+          if ($10 instanceof Ok) {
+            let s$2 = $10[0];
+            _block$7 = prepend(s$2, List$Empty$const);
           } else {
-            _block$5 = List$Empty$const;
+            _block$7 = List$Empty$const;
           }
         }
       }
-      let next$1 = _block$5;
+      let next$1 = _block$7;
       return new World(
-        w$5.players,
-        w$5.level,
-        w$5.enemies,
-        w$5.projectiles,
-        append(next$1, w$5.strikes),
-        w$5.events,
-        w$5.depth,
-        w$5.cleared,
-        w$5.doors,
-        w$5.exits,
-        w$5.spare,
-        w$5.seed,
-        w$5.tree,
-        w$5.unlocked,
-        w$5.npcs,
-        w$5.time,
-        w$5.kills,
-        w$5.room_time,
-        w$5.safe_x,
-        w$5.sealed,
-        w$5.plan,
-        w$5.difficulty,
-        w$5.hard_open,
-        w$5.peak,
-        w$5.peaks_open,
-        w$5.danger,
-        w$5.drops,
-        w$5.trail,
-        w$5.trails_done,
-        w$5.beacon,
-        w$5.thorns
+        w$6.players,
+        w$6.level,
+        w$6.enemies,
+        w$6.projectiles,
+        append(next$1, w$6.strikes),
+        w$6.events,
+        w$6.depth,
+        w$6.cleared,
+        w$6.doors,
+        w$6.exits,
+        w$6.spare,
+        w$6.seed,
+        w$6.tree,
+        w$6.unlocked,
+        w$6.npcs,
+        w$6.time,
+        w$6.kills,
+        w$6.room_time,
+        w$6.safe_x,
+        w$6.sealed,
+        w$6.plan,
+        w$6.difficulty,
+        w$6.hard_open,
+        w$6.peak,
+        w$6.peaks_open,
+        w$6.danger,
+        w$6.map,
+        w$6.lane,
+        w$6.run_seed,
+        w$6.drops,
+        w$6.trail,
+        w$6.trails_done,
+        w$6.beacon,
+        w$6.thorns,
+        w$6.climb
       );
     }
   );
@@ -44608,11 +47221,15 @@ function strikes_act(world2, me3, dt2) {
     w2.peak,
     w2.peaks_open,
     w2.danger,
+    w2.map,
+    w2.lane,
+    w2.run_seed,
     w2.drops,
     w2.trail,
     w2.trails_done,
     w2.beacon,
-    w2.thorns
+    w2.thorns,
+    w2.climb
   );
 }
 __name(strikes_act, "strikes_act");
@@ -44673,11 +47290,15 @@ function pricked(world2, targets) {
         w2.peak,
         w2.peaks_open,
         w2.danger,
+        w2.map,
+        w2.lane,
+        w2.run_seed,
         w2.drops,
         w2.trail,
         w2.trails_done,
         w2.beacon,
-        w2.thorns
+        w2.thorns,
+        w2.climb
       );
     })(_pipe);
   } else {
@@ -44691,8 +47312,8 @@ function quickdrawn(p2) {
 __name(quickdrawn, "quickdrawn");
 function surge(p2) {
   let when2 = /* @__PURE__ */ __name((rule, yes, no2, cond) => {
-    let $2 = has2(p2, rule);
-    if ($2) {
+    let $4 = has2(p2, rule);
+    if ($4) {
       if (cond) {
         return yes;
       } else {
@@ -44713,14 +47334,28 @@ function surge(p2) {
   }
   let broom = _block;
   let _block$1;
-  let $1 = has2(p2, Rule$Hoarder$const);
-  if ($1) {
-    _block$1 = 1 + 0.1 * identity(clamp(p2.points, 0, 10));
+  let $1 = has2(p2, Rule$Tempo$const);
+  let $2 = p2.grounded;
+  if ($1 && $2) {
+    let $32 = p2.touchdown <= tempo_window && p2.dash_time <= 0;
+    if ($32) {
+      _block$1 = 2;
+    } else {
+      _block$1 = tempo_ground;
+    }
   } else {
     _block$1 = 1;
   }
-  let hoard = _block$1;
-  return broom * hoard * when2(
+  let tempo = _block$1;
+  let _block$2;
+  let $3 = has2(p2, Rule$Crescendo$const);
+  if ($3) {
+    _block$2 = 0.75 + 0.05 * identity(p2.crescendo);
+  } else {
+    _block$2 = 1;
+  }
+  let crescendo = _block$2;
+  return broom * tempo * crescendo * when2(
     Rule$Executioner$const,
     0.85,
     0.85,
@@ -44736,8 +47371,8 @@ function surge(p2) {
     aegis_keep,
     true
   ) * when2(Rule$Aerialist$const, 1.4, 0.7, !p2.grounded) * (() => {
-    let $2 = has2(p2, Rule$Momentum$const);
-    if ($2) {
+    let $4 = has2(p2, Rule$Momentum$const);
+    if ($4) {
       if (fast) {
         return 1.5;
       } else if (still) {
@@ -44762,7 +47397,7 @@ function plunging(p2) {
 __name(plunging, "plunging");
 function strike(world2, a, box3) {
   let p2 = player(world2);
-  let room3 = max_targets(p2.stats) - length(a.hit);
+  let room4 = max_targets(p2.stats) - length(a.hit);
   let dist = /* @__PURE__ */ __name((e) => {
     return absolute_value2(e.x - p2.x) + absolute_value2(e.y - p2.y);
   }, "dist");
@@ -44783,7 +47418,7 @@ function strike(world2, a, box3) {
       return compare2(dist(e1), dist(e2));
     }
   );
-  _block = take2(_pipe$2, room3);
+  _block = take2(_pipe$2, room4);
   let targets = _block;
   if (targets instanceof Empty) {
     return world2;
@@ -44823,6 +47458,9 @@ function strike(world2, a, box3) {
         p2.quick,
         p2.rebound,
         p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
         p2.weapon,
         p2.loadout,
         p2.trained,
@@ -44890,6 +47528,9 @@ function strike(world2, a, box3) {
         p2.quick,
         p2.rebound,
         p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
         p2.weapon,
         p2.loadout,
         p2.trained,
@@ -44903,7 +47544,14 @@ function strike(world2, a, box3) {
         p2.swings,
         p2.risen,
         new Some(
-          new Attack(a.dir, a.time, append(ids, a.hit), a.stab, a.windup)
+          new Attack(
+            a.dir,
+            a.time,
+            append(ids, a.hit),
+            a.stab,
+            a.windup,
+            a.called
+          )
         ),
         p2.stats,
         p2.lvl,
@@ -44947,7 +47595,7 @@ function strike(world2, a, box3) {
           p$1.facing,
           p$1.coyote,
           p$1.jump_buffer,
-          p$1.mods.air_jumps,
+          max(p$1.mods.air_jumps, 1),
           p$1.dash_time,
           p$1.carry,
           p$1.dashes,
@@ -44965,6 +47613,9 @@ function strike(world2, a, box3) {
           p$1.quick,
           p$1.rebound,
           p$1.air_hits,
+          p$1.touchdown,
+          p$1.poise,
+          p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
           p$1.trained,
@@ -45035,6 +47686,9 @@ function strike(world2, a, box3) {
         p$1.quick,
         p$1.rebound,
         p$1.air_hits,
+        p$1.touchdown,
+        p$1.poise,
+        p$1.crescendo,
         p$1.weapon,
         p$1.loadout,
         p$1.trained,
@@ -45110,13 +47764,24 @@ function strike(world2, a, box3) {
     let hit$4 = _block$6;
     let sure = dive$1 || quickdrawn(p$2) || ricocheting(p$2) || p$2.lunge > 0 || p$2.ambush;
     let _block$7;
-    let $5 = p$2.grudge;
+    let $5 = sure || a.called;
+    let $6 = has2(p$2, Rule$CalledShot$const);
     if ($5) {
-      _block$7 = 3 * hit$4;
+      _block$7 = Crits$SureCrit$const;
+    } else if ($6) {
+      _block$7 = Crits$NoCrit$const;
     } else {
-      _block$7 = hit$4;
+      _block$7 = Crits$RollCrit$const;
     }
-    let dmg = _block$7;
+    let crits = _block$7;
+    let _block$8;
+    let $7 = p$2.grudge;
+    if ($7) {
+      _block$8 = 3 * hit$4;
+    } else {
+      _block$8 = hit$4;
+    }
+    let dmg = _block$8;
     let dmg$1 = rebounding(p$2, dmg);
     let p$3 = new Player(
       p$2.x,
@@ -45147,6 +47812,9 @@ function strike(world2, a, box3) {
       false,
       p$2.rebound,
       p$2.air_hits,
+      p$2.touchdown,
+      p$2.poise,
+      p$2.crescendo,
       p$2.weapon,
       p$2.loadout,
       p$2.trained,
@@ -45185,16 +47853,16 @@ function strike(world2, a, box3) {
       p$2.banked
     );
     let k2 = p$3.weapon.push;
-    let _block$8;
-    let $6 = a.dir;
-    if ($6 instanceof Forward) {
-      _block$8 = [p$3.facing * 6 * k2, 3 * k2];
-    } else if ($6 instanceof Up2) {
-      _block$8 = [0, 10 * k2];
+    let _block$9;
+    let $8 = a.dir;
+    if ($8 instanceof Forward) {
+      _block$9 = [p$3.facing * 6 * k2, 3 * k2];
+    } else if ($8 instanceof Up2) {
+      _block$9 = [0, 10 * k2];
     } else {
-      _block$8 = [0, -5 * k2];
+      _block$9 = [0, -5 * k2];
     }
-    let push = _block$8;
+    let push = _block$9;
     let _pipe$3 = hit_enemies(
       new World(
         prepend(p$3, others(world2)),
@@ -45223,16 +47891,20 @@ function strike(world2, a, box3) {
         world2.peak,
         world2.peaks_open,
         world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
         world2.drops,
         world2.trail,
         world2.trails_done,
         world2.beacon,
-        world2.thorns
+        world2.thorns,
+        world2.climb
       ),
       targets,
       Element$Physical$const,
       dmg$1,
-      sure,
+      crits,
       (_) => {
         return push;
       }
@@ -45283,10 +47955,10 @@ function stab(p2) {
   }
 }
 __name(stab, "stab");
-function reach3(p2) {
-  return min2(reach2(p2.stats) * pct(p2.mods.reach_pct), max_reach);
+function reach2(p2) {
+  return min2(pct(p2.mods.reach_pct), max_reach);
 }
-__name(reach3, "reach");
+__name(reach2, "reach");
 function swing_scale(p2) {
   let _block;
   let $ = has2(p2, Rule$ThirdSwingBig$const) && p2.swings % 3 === 0;
@@ -45296,7 +47968,7 @@ function swing_scale(p2) {
     _block = 1;
   }
   let big = _block;
-  return reach3(p2) * big;
+  return reach2(p2) * big;
 }
 __name(swing_scale, "swing_scale");
 function side_slash(p2, side2) {
@@ -45316,20 +47988,20 @@ __name(side_slash, "side_slash");
 function hitbox(p2, dir) {
   let s = swing_scale(p2);
   if (dir instanceof Forward) {
-    let ahead = side_slash(p2, p2.facing);
+    let ahead2 = side_slash(p2, p2.facing);
     let $ = has2(p2, Rule$Whirl$const);
     if ($) {
       let behind = side_slash(p2, 0 - p2.facing);
-      let x = min2(ahead.x, behind.x);
+      let x = min2(ahead2.x, behind.x);
       return new Rect(
         x,
-        ahead.y,
-        ahead.w * 2 + (half_width - 0.1) * 2,
-        ahead.h,
+        ahead2.y,
+        ahead2.w * 2 + (half_width - 0.1) * 2,
+        ahead2.h,
         false
       );
     } else {
-      return ahead;
+      return ahead2;
     }
   } else if (dir instanceof Up2) {
     let w2 = 1.2 * s;
@@ -45385,7 +48057,8 @@ function owned(s, owner) {
     s.hit,
     s.wait,
     s.bounces,
-    owner
+    owner,
+    s.weapon
   );
 }
 __name(owned, "owned");
@@ -45409,7 +48082,7 @@ function boost(p2) {
         return 1;
       }
     })(),
-    reach3(p2),
+    reach2(p2),
     pct(m.slash_pct),
     pct(
       m.shockwave_pct + (() => {
@@ -45512,14 +48185,38 @@ function loose(world2, dir, effect, me3) {
               s.hit,
               s.wait,
               rule_level(p2, Rule$RicochetFlask$const),
-              s.owner
+              s.owner,
+              s.weapon
             );
           } else {
             return s;
           }
         }
       );
-      return map3(_pipe$2, (_capture) => {
+      let _pipe$3 = map3(
+        _pipe$2,
+        (s) => {
+          return new Strike(
+            s.effect,
+            s.x,
+            s.y,
+            s.w,
+            s.h,
+            s.vx,
+            s.vy,
+            s.ttl,
+            s.follow,
+            s.pierce,
+            s.damage,
+            s.hit,
+            s.wait,
+            s.bounces,
+            s.owner,
+            true
+          );
+        }
+      );
+      return map3(_pipe$3, (_capture) => {
         return owned(_capture, me3);
       });
     }
@@ -45551,11 +48248,15 @@ function loose(world2, dir, effect, me3) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     world2.drops,
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
 }
 __name(loose, "loose");
@@ -45602,6 +48303,9 @@ function combat(world2, me3) {
             false,
             p2.rebound,
             p2.air_hits,
+            p2.touchdown,
+            p2.poise,
+            p2.crescendo,
             p2.weapon,
             p2.loadout,
             p2.trained,
@@ -45666,11 +48370,15 @@ function combat(world2, me3) {
         world2.peak,
         world2.peaks_open,
         world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
         world2.drops,
         world2.trail,
         world2.trails_done,
         world2.beacon,
-        world2.thorns
+        world2.thorns,
+        world2.climb
       );
     } else if ($2 instanceof Some) {
       let effect = $2[0];
@@ -45688,7 +48396,14 @@ function combat(world2, me3) {
         let _block;
         let $4 = n > a.stab;
         if ($4) {
-          _block = new Attack(a.dir, a.time, List$Empty$const, n, a.windup);
+          _block = new Attack(
+            a.dir,
+            a.time,
+            List$Empty$const,
+            n,
+            a.windup,
+            a.called
+          );
         } else {
           _block = a;
         }
@@ -45801,11 +48516,15 @@ function off_the_roof(world2) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     );
   } else {
     return world2;
@@ -45847,6 +48566,9 @@ function brambles(world2, dt2) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
@@ -45857,7 +48579,8 @@ function brambles(world2, dt2) {
           let _pipe = grow(t2, dt2);
           return to_result(_pipe, void 0);
         }
-      )
+      ),
+      world2.climb
     );
   } else {
     return new World(
@@ -45933,11 +48656,15 @@ function brambles(world2, dt2) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      List$Empty$const
+      List$Empty$const,
+      world2.climb
     );
   }
 }
@@ -45987,11 +48714,15 @@ function summon(world2, summons) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      raised
+      raised,
+      world2.climb
     );
   }
   let world$1 = _block;
@@ -46048,11 +48779,15 @@ function summon(world2, summons) {
             w2.peak,
             w2.peaks_open,
             w2.danger,
+            w2.map,
+            w2.lane,
+            w2.run_seed,
             w2.drops,
             w2.trail,
             w2.trails_done,
             w2.beacon,
-            w2.thorns
+            w2.thorns,
+            w2.climb
           );
         } else {
           return w2;
@@ -46404,11 +49139,15 @@ function enemies_act(world2, dt2) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     world2.drops,
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
   let _pipe$2 = summon(_pipe$1, summons);
   return brambles(_pipe$2, dt2);
@@ -46536,6 +49275,9 @@ function orbit(world2, me3) {
           p2.quick,
           p2.rebound,
           p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          p2.crescendo,
           p2.weapon,
           p2.loadout,
           p2.trained,
@@ -46600,11 +49342,15 @@ function orbit(world2, me3) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     );
   } else {
     return new World(
@@ -46634,11 +49380,15 @@ function orbit(world2, me3) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     );
   }
 }
@@ -46683,7 +49433,8 @@ function under_the_ceiling(s, level, feet) {
       s.hit,
       s.wait,
       s.bounces,
-      s.owner
+      s.owner,
+      s.weapon
     );
   } else {
     return s;
@@ -46708,7 +49459,10 @@ function wait_scale(p2, s) {
     _block$1 = bent;
   }
   let bent$1 = _block$1;
-  return bent$1 * (1 - identity(p2.mods.cooldown_pct) / 100);
+  return divideFloat(
+    bent$1 * (1 - identity(p2.mods.cooldown_pct) / 100),
+    recharge(p2.stats)
+  );
 }
 __name(wait_scale, "wait_scale");
 function skill_period(p2, s) {
@@ -46735,7 +49489,17 @@ function skill_swings(p2, s) {
   let $ = s.trigger;
   if ($ instanceof OnSwings) {
     let n = $.count;
-    return max3(1, identity(n) * wait_scale(p2, s));
+    let r = recharge(p2.stats);
+    let before = max3(1, identity(n) * wait_scale(p2, s) * r);
+    let $1 = r > 1;
+    if ($1) {
+      return max3(
+        min2(before, 2),
+        identity(round(divideFloat(before, r)))
+      );
+    } else {
+      return before;
+    }
   } else {
     return 0;
   }
@@ -46771,10 +49535,10 @@ function aim_at_nearest(world2) {
   } else {
     _block$1 = first(near);
   }
-  let pick2 = _block$1;
-  if (pick2 instanceof Ok) {
-    let dx = pick2[0][1];
-    let dy = pick2[0][2];
+  let pick3 = _block$1;
+  if (pick3 instanceof Ok) {
+    let dx = pick3[0][1];
+    let dy = pick3[0][2];
     return normalize(dx, dy);
   } else {
     return [p2.facing, 0];
@@ -46829,6 +49593,9 @@ function fire_skills(world2, before, me3, dt2) {
         p2.quick,
         p2.rebound,
         p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
         p2.weapon,
         p2.loadout,
         p2.trained,
@@ -47070,7 +49837,8 @@ function fire_skills(world2, before, me3, dt2) {
                   s.hit,
                   s.wait + 0.4,
                   s.bounces,
-                  s.owner
+                  s.owner,
+                  s.weapon
                 );
               }
             )
@@ -47221,6 +49989,9 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.quick,
         p$1.rebound,
         p$1.air_hits,
+        p$1.touchdown,
+        p$1.poise,
+        p$1.crescendo,
         p$1.weapon,
         loadout,
         p$1.trained,
@@ -47312,11 +50083,15 @@ function fire_skills(world2, before, me3, dt2) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     world2.drops,
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
 }
 __name(fire_skills, "fire_skills");
@@ -47379,6 +50154,9 @@ function start_attack(p2, input) {
       p2.quick,
       p2.rebound,
       p2.air_hits,
+      p2.touchdown,
+      p2.poise,
+      p2.crescendo,
       p2.weapon,
       p2.loadout,
       p2.trained,
@@ -47391,7 +50169,16 @@ function start_attack(p2, input) {
       p2.crash_wait,
       p2.swings + 1,
       p2.risen,
-      new Some(new Attack(dir, 0, List$Empty$const, 0, windup(p2))),
+      new Some(
+        new Attack(
+          dir,
+          0,
+          List$Empty$const,
+          0,
+          windup(p2),
+          has2(p2, Rule$CalledShot$const) && p2.poise >= called_wait
+        )
+      ),
       p2.stats,
       p2.lvl,
       p2.xp,
@@ -47539,6 +50326,9 @@ function move(p2, level, dt2) {
     p2.quick,
     p2.rebound,
     p2.air_hits,
+    p2.touchdown,
+    p2.poise,
+    p2.crescendo,
     p2.weapon,
     p2.loadout,
     p2.trained,
@@ -47650,6 +50440,9 @@ function dive(p2, input) {
     p2.quick,
     p2.rebound,
     p2.air_hits,
+    p2.touchdown,
+    p2.poise,
+    p2.crescendo,
     p2.weapon,
     p2.loadout,
     p2.trained,
@@ -47745,6 +50538,9 @@ function dash(p2, input) {
           true,
           p2.rebound,
           p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          p2.crescendo,
           p2.weapon,
           p2.loadout,
           p2.trained,
@@ -47825,6 +50621,9 @@ function jump(p2, input) {
         p2.quick,
         p2.rebound,
         p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
         p2.weapon,
         p2.loadout,
         p2.trained,
@@ -47892,6 +50691,9 @@ function jump(p2, input) {
         p2.quick,
         p2.rebound,
         p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
         p2.weapon,
         p2.loadout,
         p2.trained,
@@ -47959,6 +50761,9 @@ function jump(p2, input) {
         p2.quick,
         true,
         p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
         p2.weapon,
         p2.loadout,
         p2.trained,
@@ -48028,6 +50833,9 @@ function jump(p2, input) {
           p2.quick,
           p2.rebound,
           p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          p2.crescendo,
           p2.weapon,
           p2.loadout,
           p2.trained,
@@ -48101,6 +50909,9 @@ function jump(p2, input) {
         p2.quick,
         p2.rebound,
         p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
         p2.weapon,
         p2.loadout,
         p2.trained,
@@ -48211,6 +51022,9 @@ function vertical(p2, input, dt2) {
         p2.quick,
         p2.rebound,
         p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
         p2.weapon,
         p2.loadout,
         p2.trained,
@@ -48258,7 +51072,7 @@ function horizontal(p2, input, dt2) {
     () => {
       let has_input = absolute_value2(input.move_x) > 0.1;
       let carried = p2.carry && absolute_value2(p2.vx) > run_speed;
-      let ahead = input.move_x * p2.vx > 0;
+      let ahead2 = input.move_x * p2.vx > 0;
       let _block;
       let $ = p2.grounded;
       if ($) {
@@ -48267,7 +51081,7 @@ function horizontal(p2, input, dt2) {
         } else {
           _block = ground_friction;
         }
-      } else if (carried && ahead) {
+      } else if (carried && ahead2) {
         _block = air_drag;
       } else if (carried) {
         _block = air_accel;
@@ -48320,6 +51134,9 @@ function horizontal(p2, input, dt2) {
         p2.quick,
         p2.rebound,
         p2.air_hits,
+        p2.touchdown,
+        p2.poise,
+        p2.crescendo,
         p2.weapon,
         p2.loadout,
         p2.trained,
@@ -48454,6 +51271,23 @@ function tick2(p2, input, dt2) {
         return p2.air_hits;
       }
     })(),
+    (() => {
+      let $ = p2.grounded;
+      if ($) {
+        return p2.touchdown + dt2;
+      } else {
+        return 0;
+      }
+    })(),
+    (() => {
+      let $ = p2.attack;
+      if ($ instanceof Some) {
+        return 0;
+      } else {
+        return p2.poise + dt2;
+      }
+    })(),
+    p2.crescendo,
     p2.weapon,
     p2.loadout,
     p2.trained,
@@ -48469,7 +51303,7 @@ function tick2(p2, input, dt2) {
     map(
       p2.attack,
       (a) => {
-        return new Attack(a.dir, a.time + dt2, a.hit, a.stab, a.windup);
+        return new Attack(a.dir, a.time + dt2, a.hit, a.stab, a.windup, a.called);
       }
     ),
     p2.stats,
@@ -48561,6 +51395,9 @@ function move_player(p2, input, level, dt2) {
         false,
         p$1.rebound,
         p$1.air_hits,
+        p$1.touchdown,
+        p$1.poise,
+        p$1.crescendo,
         p$1.weapon,
         p$1.loadout,
         p$1.trained,
@@ -48633,6 +51470,9 @@ function move_player(p2, input, level, dt2) {
     p$2.quick,
     p$2.rebound,
     p$2.air_hits,
+    p$2.touchdown,
+    p$2.poise,
+    p$2.crescendo,
     p$2.weapon,
     p$2.loadout,
     p$2.trained,
@@ -48750,11 +51590,15 @@ function step_many(world2, inputs, dt2) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     world2.drops,
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
   let _pipe$1 = each(
     _pipe,
@@ -48815,8 +51659,8 @@ function step_many(world2, inputs, dt2) {
     let _pipe$162 = pulse(_pipe$152, dt2);
     let _pipe$172 = dig(_pipe$162, w2.level, dt2);
     let _pipe$182 = bury(_pipe$172);
-    let _pipe$19 = lay(_pipe$182, w2.level, dt2);
-    let _pipe$20 = spare_litter(_pipe$19);
+    let _pipe$192 = lay(_pipe$182, w2.level, dt2);
+    let _pipe$20 = spare_litter(_pipe$192);
     _block$1 = filter(
       _pipe$20,
       (_capture) => {
@@ -48851,20 +51695,25 @@ function step_many(world2, inputs, dt2) {
       w2.peak,
       w2.peaks_open,
       w2.danger,
+      w2.map,
+      w2.lane,
+      w2.run_seed,
       w2.drops,
       w2.trail,
       w2.trails_done,
       w2.beacon,
-      w2.thorns
+      w2.thorns,
+      w2.climb
     );
   })(_pipe$10);
   let _pipe$12 = seal(_pipe$11);
-  let _pipe$13 = check_clear(_pipe$12);
-  let _pipe$14 = each(_pipe$13, down_fresh, turn_dial);
-  let _pipe$15 = each(_pipe$14, up_fresh, use_door);
-  let _pipe$16 = each(_pipe$15, up_fresh, talk);
-  let _pipe$17 = hold_grace(_pipe$16, dt2);
-  let _pipe$18 = tick_enemies(_pipe$17, dt2);
+  let _pipe$13 = climb(_pipe$12);
+  let _pipe$14 = check_clear(_pipe$13);
+  let _pipe$15 = each(_pipe$14, down_fresh, turn_dial);
+  let _pipe$16 = each(_pipe$15, up_fresh, use_door);
+  let _pipe$17 = each(_pipe$16, up_fresh, talk);
+  let _pipe$18 = hold_grace(_pipe$17, dt2);
+  let _pipe$19 = tick_enemies(_pipe$18, dt2);
   return ((w2) => {
     let $1 = player(w2).route;
     if ($1 instanceof Empty) {
@@ -48875,7 +51724,7 @@ function step_many(world2, inputs, dt2) {
         player(w2).points - player(world2).points
       );
     }
-  })(_pipe$18);
+  })(_pipe$19);
 }
 __name(step_many, "step_many");
 function step(world2, input, dt2) {
@@ -48946,10 +51795,7 @@ __name(peak_card, "peak_card");
 function reward_note(r) {
   if (r instanceof Some) {
     let $ = r[0];
-    if ($ instanceof Point) {
-      let axis = $[0];
-      return explain(axis);
-    } else if ($ instanceof Run) {
+    if ($ instanceof Run) {
       let $1 = $[0];
       if ($1 instanceof Easy) {
         return "Enemy damage halved \xB7 no room scaling";
@@ -48960,20 +51806,19 @@ function reward_note(r) {
       }
     } else if ($ instanceof Locked) {
       return "Win on Normal to unlock";
-    } else if ($ instanceof Danger) {
-      let axis = $[0];
-      return "+2 " + name2(axis) + " \xB7 skip ahead \xB7 enemies +1 tier";
-    } else if ($ instanceof Offer) {
-      let $1 = $[0];
-      if ($1 instanceof BloodPrice2) {
-        return "+2 tree points now \xB7 \u221220% max HP until rest stop";
-      } else if ($1 instanceof CursedRoom) {
-        return "Next room: enemies +1 tier \xB7 2\xD7 kill XP";
-      } else {
-        return "Take +50% damage for 2 rooms \xB7 +30% XP until rest stop";
-      }
     } else {
-      return "";
+      let $1 = $.kind;
+      if ($1 instanceof Fight) {
+        return "Enemies for experience";
+      } else if ($1 instanceof Dangerous) {
+        return "+2 tree points for a harder room";
+      } else if ($1 instanceof RedShrine) {
+        return "+2 tree points for \u221220% max HP until the rest stop";
+      } else if ($1 instanceof Camp) {
+        return "Rest (heal 30%) or train (+2 to one stat)";
+      } else {
+        return "A climb with no enemies for up to 2 tree points";
+      }
     }
   } else {
     return "";
@@ -49048,6 +51893,9 @@ function take_foothold(world2, id2) {
       p2.quick,
       p2.rebound,
       p2.air_hits,
+      p2.touchdown,
+      p2.poise,
+      p2.crescendo,
       p2.weapon,
       p2.loadout,
       p2.trained,
@@ -49088,7 +51936,7 @@ function take_foothold(world2, id2) {
     let q$1 = apply_node(q2, node2.kind);
     let label2 = region_name(region2) + " opened \xB7 +" + to_string(
       gift
-    ) + " tree points";
+    ) + " tree points \xB7 Weapon +" + to_string(weapon_step) + "%";
     let _pipe = new World(
       prepend(q$1, others(world2)),
       world2.level,
@@ -49119,11 +51967,15 @@ function take_foothold(world2, id2) {
       world2.peak,
       world2.peaks_open,
       world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
       world2.drops,
       world2.trail,
       world2.trails_done,
       Option$None$const,
-      world2.thorns
+      world2.thorns,
+      world2.climb
     );
     let _pipe$1 = keep_route(_pipe);
     let _pipe$2 = follow_route(_pipe$1, gift);
@@ -49189,11 +52041,15 @@ function set_trails_done(world2, names) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     world2.drops,
     world2.trail,
     moves,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
 }
 __name(set_trails_done, "set_trails_done");
@@ -49204,15 +52060,7 @@ __name(trails_done_names, "trails_done_names");
 function curse_label(c) {
   let _block;
   let $ = c.kind;
-  if ($ instanceof Frail) {
-    _block = "Blood Price \xB7 \u221220% max HP";
-  } else if ($ instanceof Cursed) {
-    _block = "Cursed Room \xB7 enemies +1 tier \xB7 2\xD7 XP";
-  } else if ($ instanceof Brittle) {
-    _block = "Glass Pact \xB7 take +50% damage";
-  } else {
-    _block = "Glass Pact \xB7 +30% XP";
-  }
+  _block = "Red Shrine \xB7 \u221220% max HP";
   let what = _block;
   return what + " \xB7 " + (() => {
     let $1 = c.rooms;
@@ -49225,8 +52073,8 @@ function curse_label(c) {
   })();
 }
 __name(curse_label, "curse_label");
-function curse_is_boon(c) {
-  return c.kind instanceof Studious;
+function curse_is_boon(_) {
+  return false;
 }
 __name(curse_is_boon, "curse_is_boon");
 function allocate(world2, id2) {
@@ -49241,37 +52089,6 @@ function can_take(world2, id2) {
   ) && !full_of_skills(world2, id2) || transmutable2(world2, id2);
 }
 __name(can_take, "can_take");
-function result_map_or(r, default$, f) {
-  if (r instanceof Ok) {
-    let v2 = r[0];
-    return f(v2);
-  } else {
-    return default$;
-  }
-}
-__name(result_map_or, "result_map_or");
-function owned_price(world2, matches) {
-  let _pipe = find(
-    player(world2).allocated,
-    (id2) => {
-      let $ = get(world2.tree.nodes, id2);
-      if ($ instanceof Ok) {
-        let n = $[0];
-        return matches(n.kind);
-      } else {
-        return false;
-      }
-    }
-  );
-  return result_map_or(
-    _pipe,
-    1,
-    (_capture) => {
-      return price(world2, _capture);
-    }
-  );
-}
-__name(owned_price, "owned_price");
 function path_cost(world2, path) {
   return fold2(path, 0, (sum3, id2) => {
     return sum3 + cost(world2, id2);
@@ -49448,15 +52265,15 @@ function plan_path(world2, id2) {
   return ways(world2, id2)[0];
 }
 __name(plan_path, "plan_path");
-function refundable(world2) {
+function build_points(world2) {
   let p2 = player(world2);
   let $ = p2.class;
   if ($ instanceof Some) {
-    let own = $[0];
-    let transmuted2 = transmuted(world2.tree, p2.allocated, own);
+    let own2 = $[0];
+    let transmuted2 = transmuted(world2.tree, p2.allocated, own2);
     let free = prepend(
-      own,
-      prepend(signature_node(world2.tree, own), p2.footholds)
+      own2,
+      prepend(signature_node(world2.tree, own2), p2.footholds)
     );
     let nodes2 = fold2(
       p2.allocated,
@@ -49469,614 +52286,20 @@ function refundable(world2) {
         } else if ($2) {
           return sum3 + transmute_cost;
         } else {
-          return sum3 + price(world2, id2);
+          return sum3 + node_price;
         }
       }
     );
-    let skill_levels = fold2(
-      p2.trained,
-      0,
-      (sum3, e) => {
-        return sum3 + owned_price(
-          world2,
-          (k2) => {
-            if (k2 instanceof Notable) {
-              let $1 = k2.grant;
-              if ($1 instanceof GrantSkill) {
-                let s = $1[0];
-                return isEqual(s.effect, e);
-              } else {
-                return false;
-              }
-            } else {
-              return false;
-            }
-          }
-        );
-      }
-    );
     let levelled = filter(p2.mods.rules, levels);
-    let rule_levels = fold2(
-      unique(levelled),
-      0,
-      (sum3, r) => {
-        return sum3 + (count(levelled, (x) => {
-          return isEqual(x, r);
-        }) - 1) * owned_price(
-          world2,
-          (k2) => {
-            if (k2 instanceof Notable) {
-              let $1 = k2.grant;
-              if ($1 instanceof GrantRule) {
-                let x = $1[0];
-                return isEqual(x, r);
-              } else {
-                return false;
-              }
-            } else {
-              return false;
-            }
-          }
-        );
-      }
+    let rule_levels = length(levelled) - length(
+      unique(levelled)
     );
-    return nodes2 + skill_levels + rule_levels;
+    return nodes2 + (length(p2.trained) + rule_levels) * node_price;
   } else {
     return 0;
   }
 }
-__name(refundable, "refundable");
-function reach_owned(loop$world, loop$owned, loop$from, loop$seen) {
-  while (true) {
-    let world2 = loop$world;
-    let owned2 = loop$owned;
-    let from = loop$from;
-    let seen2 = loop$seen;
-    if (from instanceof Empty) {
-      return seen2;
-    } else {
-      let id2 = from.head;
-      let more = from.tail;
-      let $ = contains(seen2, id2) || !contains(owned2, id2);
-      if ($) {
-        loop$world = world2;
-        loop$owned = owned2;
-        loop$from = more;
-        loop$seen = seen2;
-      } else {
-        loop$world = world2;
-        loop$owned = owned2;
-        loop$from = append(neighbours_of(world2, id2), more);
-        loop$seen = prepend(id2, seen2);
-      }
-    }
-  }
-}
-__name(reach_owned, "reach_owned");
-function can_unlearn(world2, id2) {
-  let p2 = player(world2);
-  let $ = p2.class;
-  if ($ instanceof Some) {
-    let own = $[0];
-    let roots = prepend(
-      own,
-      prepend(signature_node(world2.tree, own), p2.footholds)
-    );
-    let rest = filter(p2.allocated, (n) => {
-      return n !== id2;
-    });
-    return at_mentor(world2) && contains(p2.allocated, id2) && !contains(
-      roots,
-      id2
-    ) && length(reach_owned(world2, rest, roots, List$Empty$const)) === length(
-      rest
-    );
-  } else {
-    return false;
-  }
-}
-__name(can_unlearn, "can_unlearn");
-function still_planned(world2) {
-  let p2 = player(world2);
-  let $ = p2.route;
-  if ($ instanceof Empty) {
-    return true;
-  } else {
-    let first2 = $.head;
-    return any(
-      neighbours_of(world2, first2),
-      (_capture) => {
-        return contains(p2.allocated, _capture);
-      }
-    ) && all(p2.route, (_capture) => {
-      return passable(world2, _capture);
-    });
-  }
-}
-__name(still_planned, "still_planned");
-function retake(loop$world, loop$nodes) {
-  while (true) {
-    let world2 = loop$world;
-    let nodes2 = loop$nodes;
-    let $ = fold2(
-      nodes2,
-      [world2, List$Empty$const],
-      (acc2, n) => {
-        let w3 = acc2[0];
-        let left2 = acc2[1];
-        let after = take_node(w3, n);
-        let $12 = contains(player(after).allocated, n);
-        if ($12) {
-          return [after, left2];
-        } else {
-          return [w3, prepend(n, left2)];
-        }
-      }
-    );
-    let w2 = $[0];
-    let left = $[1];
-    let $1 = left instanceof Empty || length(left) === length(
-      nodes2
-    );
-    if ($1) {
-      return w2;
-    } else {
-      loop$world = w2;
-      loop$nodes = reverse2(left);
-    }
-  }
-}
-__name(retake, "retake");
-function respec(world2) {
-  let p2 = player(world2);
-  let cell = find(
-    world2.tree.cells,
-    (c) => {
-      return isEqual(new Some(c.id), p2.class);
-    }
-  );
-  if (cell instanceof Ok) {
-    let c = cell[0];
-    let t2 = p2.tree_stats;
-    let s = new Stats(
-      p2.stats.fighter - t2.fighter,
-      p2.stats.rogue - t2.rogue,
-      p2.stats.mage - t2.mage
-    );
-    let q2 = new Player(
-      p2.x,
-      p2.y,
-      p2.vx,
-      p2.vy,
-      p2.grounded,
-      p2.on_platform,
-      p2.wall,
-      p2.facing,
-      p2.coyote,
-      p2.jump_buffer,
-      p2.air_jumps,
-      p2.dash_time,
-      p2.carry,
-      p2.dashes,
-      p2.can_cut,
-      p2.up_held,
-      p2.down_held,
-      p2.jumped,
-      p2.dashed,
-      p2.struck,
-      p2.landed,
-      p2.plunged,
-      p2.slam,
-      p2.grudge,
-      p2.conduit,
-      p2.quick,
-      p2.rebound,
-      p2.air_hits,
-      p2.weapon,
-      values(prepend(signature(c.name), List$Empty$const)),
-      List$Empty$const,
-      p2.class,
-      prepend(
-        c.id,
-        prepend(signature_node(world2.tree, c.id), p2.footholds)
-      ),
-      (() => {
-        let _record = kit_mods(c.name);
-        return new Mods(
-          _record.bonus_hp,
-          _record.damage_pct,
-          _record.attack_speed_pct,
-          _record.reach_pct,
-          _record.cooldown_pct,
-          _record.iframes,
-          _record.xp_pct,
-          _record.knockback_pct,
-          _record.crit_pct,
-          _record.shields,
-          _record.knives,
-          _record.pierce,
-          _record.shockwave_pct,
-          _record.slash_pct,
-          _record.quake,
-          _record.air_jumps,
-          _record.dashes,
-          _record.wall_jump,
-          kit_rules(c.name)
-        );
-      })(),
-      new Stats(0, 0, 0),
-      p2.shield,
-      p2.block_charge,
-      p2.crash_wait,
-      p2.swings,
-      p2.risen,
-      p2.attack,
-      s,
-      p2.lvl,
-      p2.xp,
-      p2.points + refundable(world2),
-      p2.hp,
-      p2.invuln,
-      p2.hurt,
-      p2.scalded,
-      p2.hexed,
-      p2.venom,
-      p2.doses,
-      p2.rush,
-      p2.through,
-      p2.lunge,
-      p2.shadow,
-      p2.ambush,
-      List$Empty$const,
-      p2.curses,
-      p2.opened,
-      p2.footholds,
-      p2.offer,
-      List$Empty$const,
-      0
-    );
-    let q$1 = fold2(
-      reverse2(p2.footholds),
-      q2,
-      (q3, id2) => {
-        let $2 = get(world2.tree.nodes, id2);
-        if ($2 instanceof Ok) {
-          let n = $2[0];
-          return apply_node(q3, n.kind);
-        } else {
-          return q3;
-        }
-      }
-    );
-    let _block;
-    let $ = p2.hp >= max_hp3(p2);
-    if ($) {
-      _block = max_hp3(q$1);
-    } else {
-      _block = min(p2.hp, max_hp3(q$1));
-    }
-    let hp2 = _block;
-    let q$2 = new Player(
-      q$1.x,
-      q$1.y,
-      q$1.vx,
-      q$1.vy,
-      q$1.grounded,
-      q$1.on_platform,
-      q$1.wall,
-      q$1.facing,
-      q$1.coyote,
-      q$1.jump_buffer,
-      min(q$1.air_jumps, q$1.mods.air_jumps),
-      q$1.dash_time,
-      q$1.carry,
-      min(q$1.dashes, q$1.mods.dashes),
-      q$1.can_cut,
-      q$1.up_held,
-      q$1.down_held,
-      q$1.jumped,
-      q$1.dashed,
-      q$1.struck,
-      q$1.landed,
-      q$1.plunged,
-      q$1.slam,
-      q$1.grudge,
-      q$1.conduit,
-      q$1.quick,
-      q$1.rebound,
-      q$1.air_hits,
-      q$1.weapon,
-      q$1.loadout,
-      q$1.trained,
-      q$1.class,
-      q$1.allocated,
-      q$1.mods,
-      q$1.tree_stats,
-      min(q$1.shield, blocks(q$1)),
-      q$1.block_charge,
-      q$1.crash_wait,
-      q$1.swings,
-      q$1.risen,
-      q$1.attack,
-      q$1.stats,
-      q$1.lvl,
-      q$1.xp,
-      q$1.points,
-      hp2,
-      q$1.invuln,
-      q$1.hurt,
-      q$1.scalded,
-      q$1.hexed,
-      q$1.venom,
-      q$1.doses,
-      q$1.rush,
-      q$1.through,
-      q$1.lunge,
-      q$1.shadow,
-      q$1.ambush,
-      q$1.orbs_away,
-      q$1.curses,
-      q$1.opened,
-      q$1.footholds,
-      q$1.offer,
-      q$1.route,
-      q$1.banked
-    );
-    return new World(
-      prepend(q$2, others(world2)),
-      world2.level,
-      world2.enemies,
-      world2.projectiles,
-      world2.strikes,
-      world2.events,
-      world2.depth,
-      world2.cleared,
-      world2.doors,
-      world2.exits,
-      world2.spare,
-      world2.seed,
-      world2.tree,
-      world2.unlocked,
-      world2.npcs,
-      world2.time,
-      world2.kills,
-      world2.room_time,
-      world2.safe_x,
-      world2.sealed,
-      world2.plan,
-      world2.difficulty,
-      world2.hard_open,
-      world2.peak,
-      world2.peaks_open,
-      world2.danger,
-      world2.drops,
-      world2.trail,
-      world2.trails_done,
-      world2.beacon,
-      world2.thorns
-    );
-  } else {
-    return world2;
-  }
-}
-__name(respec, "respec");
-function without(world2, id2) {
-  let p2 = player(world2);
-  let base = respec(world2);
-  let kept = player(base).allocated;
-  let _block;
-  let _pipe = reverse2(p2.allocated);
-  _block = filter(
-    _pipe,
-    (n) => {
-      return n !== id2 && !contains(kept, n);
-    }
-  );
-  let nodes2 = _block;
-  let w2 = retake(base, nodes2);
-  let levelled = filter(p2.mods.rules, levels);
-  let rule_levels = flat_map(
-    unique(levelled),
-    (r) => {
-      return repeat(
-        r,
-        count(levelled, (x) => {
-          return isEqual(x, r);
-        }) - 1
-      );
-    }
-  );
-  let _block$1;
-  let _pipe$1 = append(
-    filter_map(
-      reverse2(p2.trained),
-      (e) => {
-        return find(
-          p2.allocated,
-          (n) => {
-            let $2 = get(world2.tree.nodes, n);
-            if ($2 instanceof Ok) {
-              let $12 = $2[0].kind;
-              if ($12 instanceof Notable) {
-                let $22 = $12.grant;
-                if ($22 instanceof GrantSkill) {
-                  let s = $22[0];
-                  return isEqual(s.effect, e);
-                } else {
-                  return false;
-                }
-              } else {
-                return false;
-              }
-            } else {
-              return false;
-            }
-          }
-        );
-      }
-    ),
-    filter_map(
-      rule_levels,
-      (r) => {
-        return find(
-          p2.allocated,
-          (n) => {
-            let $2 = get(world2.tree.nodes, n);
-            if ($2 instanceof Ok) {
-              let $12 = $2[0].kind;
-              if ($12 instanceof Notable) {
-                let $22 = $12.grant;
-                if ($22 instanceof GrantRule) {
-                  let g = $22[0];
-                  return isEqual(g, r);
-                } else {
-                  return false;
-                }
-              } else {
-                return false;
-              }
-            } else {
-              return false;
-            }
-          }
-        );
-      }
-    )
-  );
-  _block$1 = filter(_pipe$1, (n) => {
-    return n !== id2;
-  });
-  let level_nodes = _block$1;
-  let w$1 = fold2(level_nodes, w2, take_node);
-  let q2 = player(w$1);
-  let _block$2;
-  let $ = p2.hp >= max_hp3(p2);
-  if ($) {
-    _block$2 = max_hp3(q2);
-  } else {
-    _block$2 = min(p2.hp, max_hp3(q2));
-  }
-  let hp2 = _block$2;
-  let q$1 = new Player(
-    q2.x,
-    q2.y,
-    q2.vx,
-    q2.vy,
-    q2.grounded,
-    q2.on_platform,
-    q2.wall,
-    q2.facing,
-    q2.coyote,
-    q2.jump_buffer,
-    min(p2.air_jumps, q2.mods.air_jumps),
-    q2.dash_time,
-    q2.carry,
-    min(p2.dashes, q2.mods.dashes),
-    q2.can_cut,
-    q2.up_held,
-    q2.down_held,
-    q2.jumped,
-    q2.dashed,
-    q2.struck,
-    q2.landed,
-    q2.plunged,
-    q2.slam,
-    q2.grudge,
-    q2.conduit,
-    q2.quick,
-    q2.rebound,
-    q2.air_hits,
-    q2.weapon,
-    q2.loadout,
-    q2.trained,
-    q2.class,
-    q2.allocated,
-    q2.mods,
-    q2.tree_stats,
-    min(p2.shield, blocks(q2)),
-    q2.block_charge,
-    q2.crash_wait,
-    q2.swings,
-    q2.risen,
-    q2.attack,
-    q2.stats,
-    q2.lvl,
-    q2.xp,
-    q2.points,
-    hp2,
-    q2.invuln,
-    q2.hurt,
-    q2.scalded,
-    q2.hexed,
-    q2.venom,
-    q2.doses,
-    q2.rush,
-    q2.through,
-    q2.lunge,
-    q2.shadow,
-    q2.ambush,
-    q2.orbs_away,
-    q2.curses,
-    q2.opened,
-    q2.footholds,
-    q2.offer,
-    p2.route,
-    q2.banked
-  );
-  let w$2 = new World(
-    prepend(q$1, others(w$1)),
-    w$1.level,
-    w$1.enemies,
-    w$1.projectiles,
-    w$1.strikes,
-    world2.events,
-    w$1.depth,
-    w$1.cleared,
-    w$1.doors,
-    w$1.exits,
-    w$1.spare,
-    w$1.seed,
-    w$1.tree,
-    w$1.unlocked,
-    w$1.npcs,
-    w$1.time,
-    w$1.kills,
-    w$1.room_time,
-    w$1.safe_x,
-    w$1.sealed,
-    w$1.plan,
-    w$1.difficulty,
-    w$1.hard_open,
-    w$1.peak,
-    w$1.peaks_open,
-    w$1.danger,
-    w$1.drops,
-    w$1.trail,
-    w$1.trails_done,
-    w$1.beacon,
-    w$1.thorns
-  );
-  let $1 = still_planned(w$2);
-  if ($1) {
-    return w$2;
-  } else {
-    return with_route(w$2, List$Empty$const);
-  }
-}
-__name(without, "without");
-function unlearn(world2, id2) {
-  let $ = can_unlearn(world2, id2);
-  if ($) {
-    return without(world2, id2);
-  } else {
-    return world2;
-  }
-}
-__name(unlearn, "unlearn");
-function unlearn_refund(world2, id2) {
-  return player(unlearn(world2, id2)).points - player(world2).points;
-}
-__name(unlearn_refund, "unlearn_refund");
+__name(build_points, "build_points");
 function set_unlocked(world2, unlocked) {
   return new World(
     world2.players,
@@ -50110,11 +52333,15 @@ function set_unlocked(world2, unlocked) {
     world2.peak,
     world2.peaks_open,
     world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
     world2.drops,
     world2.trail,
     world2.trails_done,
     world2.beacon,
-    world2.thorns
+    world2.thorns,
+    world2.climb
   );
 }
 __name(set_unlocked, "set_unlocked");
@@ -50166,12 +52393,22 @@ function damage2(p2) {
 }
 __name(damage2, "damage");
 function damage_range(p2) {
-  let $ = spread2(p2.stats);
+  let $ = spread2();
   let lo2 = $[0];
   let hi2 = $[1];
   return [scaled(damage2(p2), lo2), scaled(damage2(p2), hi2)];
 }
 __name(damage_range, "damage_range");
+function cache_payoff_now(world2) {
+  let $ = world2.climb;
+  if ($ instanceof Some) {
+    let a = $[0];
+    return cache_payoff(a.hits, world2.room_time > a.par, cache_floor);
+  } else {
+    return 0;
+  }
+}
+__name(cache_payoff_now, "cache_payoff_now");
 function kit_move(name3) {
   let m = kit_mods(name3);
   let $ = m.dashes;
@@ -50222,15 +52459,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6151,
+        6215,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 201741,
-          end: 201792,
-          pattern_start: 201752,
-          pattern_end: 201760
+          start: 203896,
+          end: 203947,
+          pattern_start: 203907,
+          pattern_end: 203915
         }
       );
     }
@@ -50242,15 +52479,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6153,
+        6217,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 201857,
-          end: 201918,
-          pattern_start: 201868,
-          pattern_end: 201885
+          start: 204012,
+          end: 204073,
+          pattern_start: 204023,
+          pattern_end: 204040
         }
       );
     } else {
@@ -50260,15 +52497,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6153,
+          6217,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 201857,
-            end: 201918,
-            pattern_start: 201868,
-            pattern_end: 201885
+            start: 204012,
+            end: 204073,
+            pattern_start: 204023,
+            pattern_end: 204040
           }
         );
       } else {
@@ -50308,15 +52545,20 @@ function npc_lines(world2, n) {
         )
       );
     }
+  } else if ($.used) {
+    return prepend(
+      "Camp fire",
+      prepend("The fire burns low. On you go.", List$Empty$const)
+    );
   } else {
     return prepend(
-      "Mentor",
+      "Camp fire",
       prepend(
-        "{up}: unlearn nodes in the tree.",
+        "{up}: rest or train. You get one.",
         prepend(
-          "Get all its points back. Unlearn dependent nodes first.",
+          "Rest: heal " + to_string(camp_heal) + "% of max HP.",
           prepend(
-            "Keep your class, its star and footholds.",
+            "Train: +" + to_string(camp_train_points) + " Fighter, Rogue or Mage.",
             List$Empty$const
           )
         )
@@ -50337,6 +52579,270 @@ function door_spots(world2) {
   }
 }
 __name(door_spots, "door_spots");
+function at_camp(world2) {
+  let $ = near_npc(world2);
+  if ($ instanceof Ok) {
+    let $1 = $[0].role;
+    if ($1 instanceof Campfire && !$1.used) {
+      return true;
+    } else {
+      return false;
+    }
+  } else {
+    return false;
+  }
+}
+__name(at_camp, "at_camp");
+function rest_amount(world2) {
+  let p2 = player(world2);
+  let $ = has2(p2, Rule$Bloodlust$const) || has2(p2, Rule$Fasting$const);
+  if ($) {
+    return 0;
+  } else {
+    return mend2(p2, globalThis.Math.trunc(max_hp3(p2) * camp_heal / 100));
+  }
+}
+__name(rest_amount, "rest_amount");
+function train_gain(world2, axis) {
+  let p2 = player(world2);
+  let $ = has2(p2, Rule$AllRounder$const) && lowest(p2.stats, axis);
+  if ($) {
+    return camp_train_points * 2;
+  } else {
+    return camp_train_points;
+  }
+}
+__name(train_gain, "train_gain");
+function camp_used(world2) {
+  return new World(
+    world2.players,
+    world2.level,
+    world2.enemies,
+    world2.projectiles,
+    world2.strikes,
+    world2.events,
+    world2.depth,
+    world2.cleared,
+    world2.doors,
+    world2.exits,
+    world2.spare,
+    world2.seed,
+    world2.tree,
+    world2.unlocked,
+    map3(
+      world2.npcs,
+      (n) => {
+        let $ = n.role;
+        if ($ instanceof Campfire && !$.used) {
+          return new Npc(n.x, n.y, new Campfire(true));
+        } else {
+          return n;
+        }
+      }
+    ),
+    world2.time,
+    world2.kills,
+    world2.room_time,
+    world2.safe_x,
+    world2.sealed,
+    world2.plan,
+    world2.difficulty,
+    world2.hard_open,
+    world2.peak,
+    world2.peaks_open,
+    world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
+    world2.drops,
+    world2.trail,
+    world2.trails_done,
+    world2.beacon,
+    world2.thorns,
+    world2.climb
+  );
+}
+__name(camp_used, "camp_used");
+function camp_rest(world2) {
+  let amount = rest_amount(world2);
+  let $ = at_camp(world2) && amount > 0;
+  if ($) {
+    let p2 = player(world2);
+    let _record = camp_used(world2);
+    return new World(
+      prepend(
+        new Player(
+          p2.x,
+          p2.y,
+          p2.vx,
+          p2.vy,
+          p2.grounded,
+          p2.on_platform,
+          p2.wall,
+          p2.facing,
+          p2.coyote,
+          p2.jump_buffer,
+          p2.air_jumps,
+          p2.dash_time,
+          p2.carry,
+          p2.dashes,
+          p2.can_cut,
+          p2.up_held,
+          p2.down_held,
+          p2.jumped,
+          p2.dashed,
+          p2.struck,
+          p2.landed,
+          p2.plunged,
+          p2.slam,
+          p2.grudge,
+          p2.conduit,
+          p2.quick,
+          p2.rebound,
+          p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          p2.crescendo,
+          p2.weapon,
+          p2.loadout,
+          p2.trained,
+          p2.class,
+          p2.allocated,
+          p2.mods,
+          p2.tree_stats,
+          p2.shield,
+          p2.block_charge,
+          p2.crash_wait,
+          p2.swings,
+          p2.risen,
+          p2.attack,
+          p2.stats,
+          p2.lvl,
+          p2.xp,
+          p2.points,
+          p2.hp + amount,
+          p2.invuln,
+          p2.hurt,
+          p2.scalded,
+          p2.hexed,
+          p2.venom,
+          p2.doses,
+          p2.rush,
+          p2.through,
+          p2.lunge,
+          p2.shadow,
+          p2.ambush,
+          p2.orbs_away,
+          p2.curses,
+          p2.opened,
+          p2.footholds,
+          p2.offer,
+          p2.route,
+          p2.banked
+        ),
+        others(world2)
+      ),
+      _record.level,
+      _record.enemies,
+      _record.projectiles,
+      _record.strikes,
+      append(
+        world2.events,
+        prepend(
+          new Healed(p2.x, p2.y + height2, amount),
+          prepend(new Rewarded("Rested"), List$Empty$const)
+        )
+      ),
+      _record.depth,
+      _record.cleared,
+      _record.doors,
+      _record.exits,
+      _record.spare,
+      _record.seed,
+      _record.tree,
+      _record.unlocked,
+      _record.npcs,
+      _record.time,
+      _record.kills,
+      _record.room_time,
+      _record.safe_x,
+      _record.sealed,
+      _record.plan,
+      _record.difficulty,
+      _record.hard_open,
+      _record.peak,
+      _record.peaks_open,
+      _record.danger,
+      _record.map,
+      _record.lane,
+      _record.run_seed,
+      _record.drops,
+      _record.trail,
+      _record.trails_done,
+      _record.beacon,
+      _record.thorns,
+      _record.climb
+    );
+  } else {
+    return world2;
+  }
+}
+__name(camp_rest, "camp_rest");
+function camp_train(world2, axis) {
+  let $ = at_camp(world2);
+  if ($) {
+    let p2 = player(world2);
+    let n = train_gain(world2, axis);
+    let q2 = raise2(p2, axis, camp_train_points);
+    let _record = camp_used(world2);
+    return new World(
+      prepend(q2, others(world2)),
+      _record.level,
+      _record.enemies,
+      _record.projectiles,
+      _record.strikes,
+      append(
+        world2.events,
+        prepend(
+          new Rewarded("+" + to_string(n) + " " + name2(axis)),
+          List$Empty$const
+        )
+      ),
+      _record.depth,
+      _record.cleared,
+      _record.doors,
+      _record.exits,
+      _record.spare,
+      _record.seed,
+      _record.tree,
+      _record.unlocked,
+      _record.npcs,
+      _record.time,
+      _record.kills,
+      _record.room_time,
+      _record.safe_x,
+      _record.sealed,
+      _record.plan,
+      _record.difficulty,
+      _record.hard_open,
+      _record.peak,
+      _record.peaks_open,
+      _record.danger,
+      _record.map,
+      _record.lane,
+      _record.run_seed,
+      _record.drops,
+      _record.trail,
+      _record.trails_done,
+      _record.beacon,
+      _record.thorns,
+      _record.climb
+    );
+  } else {
+    return world2;
+  }
+}
+__name(camp_train, "camp_train");
 
 // padnames.js
 var NAMES = {
@@ -50420,7 +52926,7 @@ function bonusGlyph(ctx2, g, x, y2, u2, col) {
     for (const p2 of pts.slice(1)) ctx2.lineTo(...P2(...p2));
     ctx2.stroke();
   }, "line");
-  const shape2 = /* @__PURE__ */ __name((...pts) => {
+  const shape3 = /* @__PURE__ */ __name((...pts) => {
     ctx2.beginPath();
     ctx2.moveTo(...P2(...pts[0]));
     for (const p2 of pts.slice(1)) ctx2.lineTo(...P2(...p2));
@@ -50450,7 +52956,7 @@ function bonusGlyph(ctx2, g, x, y2, u2, col) {
       break;
     // clock, as on the sheet
     case "crit":
-      shape2([0, -1], [0.25, -0.25], [1, 0], [0.25, 0.25], [0, 1], [-0.25, 0.25], [-1, 0], [-0.25, -0.25]);
+      shape3([0, -1], [0.25, -0.25], [1, 0], [0.25, 0.25], [0, 1], [-0.25, 0.25], [-1, 0], [-0.25, -0.25]);
       break;
     // a spark
     case "reach":
@@ -50475,11 +52981,11 @@ function bonusGlyph(ctx2, g, x, y2, u2, col) {
       line([-0.65, 0.9], [0.65, 0.9]);
       line([-0.5, -0.9], [0.5, 0.9]);
       line([0.5, -0.9], [-0.5, 0.9]);
-      shape2([0, 0.25], [0.4, 0.9], [-0.4, 0.9]);
+      shape3([0, 0.25], [0.4, 0.9], [-0.4, 0.9]);
       break;
     // hourglass
     case "shield":
-      shape2([-0.85, -0.85], [0.85, -0.85], [0.75, 0.2], [0, 0.95], [-0.75, 0.2]);
+      shape3([-0.85, -0.85], [0.85, -0.85], [0.75, 0.2], [0, 0.95], [-0.75, 0.2]);
       break;
     case "xp":
       ctx2.font = `800 ${u2 * 1.5}px "Baloo 2"`;
@@ -50489,7 +52995,7 @@ function bonusGlyph(ctx2, g, x, y2, u2, col) {
       break;
     case "cooldown":
       ring(0, 0, 0.75, -Math.PI * 0.35, Math.PI * 1.35);
-      shape2([0.15, -1.1], [0.75, -0.55], [0.05, -0.3]);
+      shape3([0.15, -1.1], [0.75, -0.55], [0.05, -0.3]);
       break;
     // turning arrow
     case "shockwave":
@@ -50504,7 +53010,7 @@ function bonusGlyph(ctx2, g, x, y2, u2, col) {
       ctx2.stroke();
       break;
     case "knife":
-      shape2([-0.3, -0.35], [1, -0.35], [-0.3, 0.3]);
+      shape3([-0.3, -0.35], [1, -0.35], [-0.3, 0.3]);
       ctx2.lineWidth *= 1.6;
       line([-0.95, 0], [-0.45, 0]);
       break;
@@ -50535,7 +53041,10 @@ function heroImage(name3) {
   return heroImages.get(key3);
 }
 __name(heroImage, "heroImage");
-function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE__ */ __name(() => ["KeyT", "Tab"], "treeKeys"), treeButtons = /* @__PURE__ */ __name(() => [8], "treeButtons"), watching = /* @__PURE__ */ __name(() => false, "watching") }) {
+var ALL_LAYERS = { has: /* @__PURE__ */ __name(() => true, "has"), note: /* @__PURE__ */ __name(() => [], "note") };
+var NEW_LAYER = { plan: "New: plans \xB7 A on a far node plans the way there", fog: "New: fog \xB7 build next to a class to clear it" };
+function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE__ */ __name(() => ["KeyT", "Tab"], "treeKeys"), treeButtons = /* @__PURE__ */ __name(() => [8], "treeButtons"), watching = /* @__PURE__ */ __name(() => false, "watching"), layers: layers2 = ALL_LAYERS }) {
+  const shown = /* @__PURE__ */ __name((layer) => watching() || layers2.has(layer), "shown");
   const cv = document.createElement("canvas");
   cv.id = "tree";
   document.body.appendChild(cv);
@@ -50735,30 +53244,11 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   }
   __name(glyph, "glyph");
   const pct2 = /* @__PURE__ */ __name((v2) => `${v2 > 0 ? "+" : ""}${Math.round(v2)}%`, "pct");
-  function mix(f, r, m) {
+  function mix2(f, r, m) {
     const t2 = f + r + m || 1, c = /* @__PURE__ */ __name((a, b, d2) => Math.round((a * f + b * r + d2 * m) / t2), "c");
     return `rgb(${c(217, 79, 90)},${c(76, 158, 95)},${c(67, 63, 214)})`;
   }
-  __name(mix, "mix");
-  let memo = null;
-  function mentorMemo(w2) {
-    if (memo?.w !== w2) {
-      const can = /* @__PURE__ */ new Map(), back = /* @__PURE__ */ new Map();
-      memo = {
-        w: w2,
-        removable: /* @__PURE__ */ __name((id2) => {
-          if (!can.has(id2)) can.set(id2, can_unlearn(w2, id2));
-          return can.get(id2);
-        }, "removable"),
-        refund: /* @__PURE__ */ __name((id2) => {
-          if (!back.has(id2)) back.set(id2, unlearn_refund(w2, id2));
-          return back.get(id2);
-        }, "refund")
-      };
-    }
-    return memo;
-  }
-  __name(mentorMemo, "mentorMemo");
+  __name(mix2, "mix");
   function derive() {
     const w2 = getWorld(), p2 = w2.players.head;
     syncNodes(w2.tree);
@@ -50777,9 +53267,8 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     }, "fogged");
     const available = /* @__PURE__ */ __name((n) => picking ? n.kind instanceof Keystone && unlocked.has(n.id) && w2.depth === 0 : choosing ? offered(n) : p2.points >= cost(w2, n.id) && (can_take(w2, n.id) || can_level(w2, n.id)), "available");
     const route = p2.route.toArray(), target = route.length ? route.at(-1) : null;
-    const mentor2 = !picking && !choosing && at_mentor(w2);
-    const removable = /* @__PURE__ */ __name((n) => mentor2 && owned2.has(n.id) && mentorMemo(w2).removable(n.id), "removable");
-    return { w: w2, p: p2, picking, owned: owned2, unlocked, available, levelOf, canLevel, locked: locked2, offer, choosing, offered, fogged, route, target, mentor: mentor2, removable };
+    const alchemy = !picking && (class_name(w2) === "Alchemist" || pairs.some(([a, b]) => owned2.has(a) || owned2.has(b)));
+    return { w: w2, p: p2, picking, owned: owned2, unlocked, available, levelOf, canLevel, locked: locked2, offer, choosing, offered, fogged, route, target, alchemy };
   }
   __name(derive, "derive");
   function defaultFocus() {
@@ -50789,7 +53278,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   __name(defaultFocus, "defaultFocus");
   function moveFocus(dx, dy) {
     const from = byId.get(focusId);
-    const pick2 = /* @__PURE__ */ __name((ids, cone) => {
+    const pick3 = /* @__PURE__ */ __name((ids, cone) => {
       let best = null, bestScore = -Infinity;
       for (const id2 of ids) {
         const n = byId.get(id2), vx = n.x - from.x, vy = n.y - from.y, len = Math.hypot(vx, vy);
@@ -50805,7 +53294,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       return best;
     }, "pick");
     const { offer } = derive();
-    const next3 = offer.length ? pick2(offer, 0) ?? pick2(offer, -1) : pick2(neighbours.get(focusId), 0.35) ?? pick2(nodes2.map((n) => n.id), 0.7);
+    const next3 = offer.length ? pick3(offer, 0) ?? pick3(offer, -1) : pick3(neighbours.get(focusId), 0.35) ?? pick3(nodes2.map((n) => n.id), 0.7);
     if (next3 != null) focusId = next3;
   }
   __name(moveFocus, "moveFocus");
@@ -50823,12 +53312,8 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       if (after2.events.toArray().some((ev) => ev instanceof Unlocked)) onUnlock();
       return;
     }
-    if (d2.removable(n)) {
-      setWorld(unlearn(w2, n.id), ["u", n.id]);
-      return;
-    }
-    if (d2.mentor && d2.owned.has(n.id)) return;
     if (!picking && !d2.available(n)) {
+      if (!shown("plan") && d2.target !== n.id) return;
       const id2 = d2.target === n.id ? -1 : n.id;
       if (id2 >= 0 && plan_ways(w2, id2) !== 1) return;
       const spend = id2 >= 0 ? plan_spend(w2, id2).toArray() : [];
@@ -50896,12 +53381,6 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     else chooseFoothold();
   }
   __name(beacon2, "beacon");
-  function mentor() {
-    if (!open) toggle();
-    teaching = "Mentor \xB7 Unlearn dashed nodes";
-    graceUntil = performance.now() + 400;
-  }
-  __name(mentor, "mentor");
   let teaching = false, graceUntil = 0;
   function teach(line) {
     if (!open) toggle();
@@ -51052,10 +53531,10 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       ctx2.globalAlpha = 1;
     });
     const f0 = byId.get(focusId);
-    const preview = !d2.picking && !d2.choosing && f0.id !== d2.target && !d2.available(f0) ? plan_path(d2.w, f0.id).toArray() : [];
+    const preview = shown("plan") && !d2.picking && !d2.choosing && f0.id !== d2.target && !d2.available(f0) ? plan_path(d2.w, f0.id).toArray() : [];
     drawWay(d2, preview, true);
     drawWay(d2, d2.route, false);
-    for (const [a, b] of pairs) {
+    for (const [a, b] of d2.alchemy ? pairs : []) {
       const [ax, ay] = project(byId.get(a).x, byId.get(a).y), [bx, by] = project(byId.get(b).x, byId.get(b).y);
       const done = d2.owned.has(a) || d2.owned.has(b);
       ctx2.save();
@@ -51138,18 +53617,6 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       shapePath(k2, x, y2, r + (id2 === d2.target ? 6 : 4));
       ctx2.stroke();
     }
-    if (d2.mentor) for (const id2 of d2.owned) {
-      const n = byId.get(id2);
-      if (!d2.removable(n)) continue;
-      const [x, y2] = project(n.x, n.y), k2 = kindOf(n), r = radiusOf(k2);
-      ctx2.save();
-      ctx2.strokeStyle = OR_RED;
-      ctx2.lineWidth = wholeTree ? 2 : 3;
-      ctx2.setLineDash(wholeTree ? [3, 3] : [6, 4]);
-      shapePath(k2, x, y2, r + (wholeTree ? 4 : 6));
-      ctx2.stroke();
-      ctx2.restore();
-    }
     drawFog(d2);
     for (const id2 of d2.offer) {
       const n = byId.get(id2), [x, y2] = project(n.x, n.y), k2 = kindOf(n), r = radiusOf(k2);
@@ -51198,7 +53665,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     say(wholeTree ? "Zoom in" : "Whole tree", PANE_AREA.x + PANE_AREA.w - 116, PANE_AREA.y + 34, F2.hint, BODY);
     const lines = details(d2.w.tree, f).toArray();
     let title = lines[0];
-    let body2 = lines.slice(1).filter((l) => l !== "Class");
+    let body2 = lines.slice(1).filter((l) => l !== "Class" && (shown("rings") || !l.startsWith("Unlock ")));
     if (kindOf(f) === "rule" && title.includes(": ")) {
       const [name3, ...rest] = title.split(": ");
       title = name3;
@@ -51207,33 +53674,27 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     body2 = body2.flatMap((l) => wrap(l, F2.body, 430)).slice(0, 10);
     let status, go2 = false;
     const lv = d2.levelOf(f);
-    const price2 = d2.picking ? 1 : cost(d2.w, f.id), priced = price2 > 1 ? ` \xB7 ${price2} points` : "";
-    if (d2.removable(f)) {
-      const back = mentorMemo(d2.w).refund(f.id), pts = `${back} point${back === 1 ? "" : "s"}`;
-      status = `Unlearn \xB7 +${pts}`;
-      go2 = true;
-      body2.push(...wrap(`Refund ${pts}${lv > 1 ? `, all ${lv} levels` : ""}.${twin(d2.w.tree, f.id)[0] != null ? " Reopens the other choice." : ""}`, F2.body, 430));
-    } else if (d2.mentor && d2.owned.has(f.id)) {
-      status = "Owned";
-      const why = f.id === d2.p.class[0] || f.id === signature_node(d2.w.tree, d2.p.class[0]) ? "Required by your class." : d2.p.footholds.toArray().includes(f.id) ? "Footholds cannot be unlearned." : "Unlearn dependent nodes first.";
-      body2.push(...wrap(why, F2.body, 430));
-    } else if (lv > 0) {
-      status = d2.canLevel(f) ? `Level up to ${lv + 1}${priced}` : can_level(d2.w, f.id) && price2 > 1 ? `Level ${lv} \xB7 next ${price2} points` : `Level ${lv}`;
+    const price = d2.picking ? 1 : cost(d2.w, f.id), priced = price > 1 ? ` \xB7 ${price} points` : "";
+    if (lv > 0) {
+      status = d2.canLevel(f) ? `Level up to ${lv + 1}${priced}` : can_level(d2.w, f.id) && price > 1 ? `Level ${lv} \xB7 next ${price} points` : `Level ${lv}`;
       go2 = d2.canLevel(f);
     } else if (d2.owned.has(f.id)) status = "Owned";
     else if (d2.locked(f)) status = `Locked \xB7 chose ${label_brief(byId.get(twin(d2.w.tree, f.id)[0]))}`;
     else if (f.kind instanceof Keystone && !d2.picking && can_take(d2.w, f.id)) {
       if (d2.available(f)) {
-        status = `Transmute \xB7 ${price2} points`;
+        status = `Transmute \xB7 ${price} points`;
         go2 = true;
-      } else status = `Need ${price2} points`;
+      } else status = `Need ${price} points`;
     } else if (f.kind instanceof Keystone) {
       const [have, of2] = ring_progress(d2.w.tree, d2.p.allocated, f.id);
-      status = parked(f.kind.name) ? "Coming soon" : d2.picking ? d2.unlocked.has(f.id) ? (go2 = true, `Choose ${f.kind.name}`) : "Locked \xB7 complete ring in one run" : `Ring ${have}/${of2}${d2.unlocked.has(f.id) ? " \xB7 unlocked" : ""}`;
+      status = parked(f.kind.name) ? "Coming soon" : d2.picking ? d2.unlocked.has(f.id) ? (go2 = true, `Choose ${f.kind.name}`) : shown("rings") ? "Locked \xB7 complete ring in one run" : "Locked" : shown("rings") ? `Ring ${have}/${of2}${d2.unlocked.has(f.id) ? " \xB7 unlocked" : ""}` : f.id === d2.p.class[0] ? "Your class" : "";
     } else if (d2.picking) status = "Pick a class first";
     else if (d2.available(f)) {
       status = `Take${priced}`;
       go2 = true;
+    } else if (!shown("plan")) {
+      const dist = distance(d2.w.tree, d2.p.allocated, f.id);
+      status = dist > 0 ? `${dist} points away` : "Unreachable";
     } else if (f.id === d2.target) {
       const n = plan_points(d2.w);
       status = "Cancel plan";
@@ -51255,15 +53716,16 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (fog) {
       const clear2 = clear_cells(d2.w).toArray(), t2 = d2.w.tree;
       const near = cell_neighbours(t2, cell_of(t2, f.id)).toArray().some((c) => clear2.includes(c));
+      const boss2 = shown("regions") ? `Beat a zone boss to reveal ${region_name(regionOf.get(f.id))}` : "Beat a zone boss to reveal this";
       title = "In the fog";
-      body2 = [near ? "Take a node in a neighboring clear class to reveal this" : `Beat a zone boss to reveal ${region_name(regionOf.get(f.id))}`];
+      body2 = shown("fog") ? [near ? "Take a node in a neighboring clear class to reveal this" : boss2] : [];
       status = "Closed";
       go2 = false;
     } else if (d2.offered(f)) {
       const near = nearNotables(f).map(notableName).join(", ");
       title = `Foothold: ${region_name(regionOf.get(f.id))}, ${byId.get(f.cell)?.kind.name ?? ""}'s ring`;
       body2 = [near ? `Near ${near}` : "Free node on this ring"];
-      status = `Open \xB7 +${foothold_points(d2.p)} points`;
+      status = `Open \xB7 +${foothold_points(d2.p)} points \xB7 Weapon +${weapon_step}%`;
       go2 = true;
     } else if (d2.choosing) {
       status = "Choose a foothold first";
@@ -51272,12 +53734,13 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (wholeTree && !d2.offered(f) && !fog) body2 = [];
     const cw = 560, ch2 = wholeTree ? WHOLE_CARD_H : 64 + body2.length * 20, cx = PANE_AREA.x + 20, cy = PANE_AREA.y + PANE_AREA.h - ch2 - 20;
     card(cx, cy, cw, ch2);
-    say(fit(title, '800 19px "Baloo 2"', cw - 180), cx + 18, cy + 32, '800 19px "Baloo 2"', STRONG);
+    const sx = go2 ? Math.min(cx + cw - 150, cx + cw - 18 - width3(status, F2.strong) - 32) : cx + cw - 18 - width3(status, F2.strong);
+    say(fit(title, '800 19px "Baloo 2"', Math.min(cw - 180, sx - cx - 30)), cx + 18, cy + 32, '800 19px "Baloo 2"', STRONG);
     const kw = chip(KIND_NAME[kindOf(f)], cx + 18, cy + 60, colorOf(f));
     body2.forEach((l, i) => say(fit(l, F2.body, cw - kw - 60), cx + 26 + kw, cy + 61 + i * 20, F2.body, BODY));
     if (go2) {
-      button("A", cx + cw - 150, cy + 34);
-      say(status, cx + cw - 118, cy + 34, F2.strong, "#1d5b2a");
+      button("A", sx, cy + 34);
+      say(status, sx + 32, cy + 34, F2.strong, "#1d5b2a");
     } else say(status, cx + cw - 18, cy + 34, F2.strong, SECTION, "right");
   }
   __name(drawPane, "drawPane");
@@ -51362,7 +53825,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     card(x, 16, sw, 650);
     const st = p2.stats;
     const name3 = d2.picking ? "Choose a class" : class_name(w2);
-    ctx2.fillStyle = d2.picking ? "#c9bdb3" : mix(st.fighter, st.rogue, st.mage);
+    ctx2.fillStyle = d2.picking ? "#c9bdb3" : mix2(st.fighter, st.rogue, st.mage);
     ctx2.strokeStyle = INK;
     ctx2.lineWidth = 3;
     ctx2.beginPath();
@@ -51440,15 +53903,16 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       ctx2.stroke();
     }
     say("Stat mix", x + 162, 206, F2.section, SECTION);
-    const axes = [["Fighter", st.fighter, RED], ["Rogue", st.rogue, GREEN], ["Mage", st.mage, BLUE]];
-    axes.forEach(([n, v2, c], i) => {
+    const axes = [["Fighter", st.fighter, RED, new Fighter()], ["Rogue", st.rogue, GREEN, new Rogue()], ["Mage", st.mage, BLUE, new Mage()]];
+    axes.forEach(([n, v2, c, ax], i) => {
       const yy = 234 + i * 26;
       ctx2.fillStyle = c;
       ctx2.beginPath();
       ctx2.arc(x + 170, yy - 5, 6, 0, Math.PI * 2);
       ctx2.fill();
       say(n, x + 184, yy, F2.body, BODY);
-      say(String(v2), x + 264, yy, F2.strong, STRONG);
+      say(String(v2), x + 254, yy, F2.strong, STRONG);
+      if (!d2.picking) say(fit(`${to_next_step(st, ax)} more: ${step_name(ax)}`, F2.small, sw - 290), x + 282, yy, F2.small, SECTION);
     });
     const ranked = [...axes].sort((a, b) => b[1] - a[1]);
     const lean = tot === 0 ? "No stats yet" : ranked[0][1] === ranked[2][1] ? "Even split" : ranked[1][1] > 0 && ranked[1][1] < ranked[0][1] ? `Mostly ${ranked[0][0]} \xB7 some ${ranked[1][0]}` : ranked[1][1] === ranked[0][1] ? `${ranked[0][0]} / ${ranked[1][0]} split` : `All ${ranked[0][0]}`;
@@ -51496,21 +53960,22 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     });
     if (tiles.length) say(fit(tiles[ki2].detail, F2.body, sw - 36), x + 18, 530, F2.body, BODY);
     const m = p2.mods, tabs = ["Offense", "Defense", "Movement"];
-    const rows = [
+    const rech = recharge(st) / (1 - m.cooldown_pct / 100);
+    const rows2 = [
       [
         ["Damage", `${damage2(p2)} (${dlo}\u2013${dhi})`, true],
         ["Attack speed", `${speed2(p2).toFixed(2)}\xD7`, speed2(p2) > 1.001],
-        ["Crit chance", `${m.crit_pct}%`, m.crit_pct > 0],
-        ["Reach", pct2((reach3(p2) - 1) * 100), reach3(p2) > 1.001],
+        ["Crit chance", `${crit_chance(p2)}%`, crit_chance(p2) > base_crit],
+        ["Reach", pct2((reach2(p2) - 1) * 100), reach2(p2) > 1.001],
         ["Targets", `${max_targets(st)}`, max_targets(st) > 1],
-        ["Cooldowns", m.cooldown_pct ? `-${m.cooldown_pct}%` : "0%", m.cooldown_pct > 0],
+        ["Recharge", `${rech.toFixed(2)}\xD7`, rech > 1.001],
         ["Knockback", pct2(m.knockback_pct), m.knockback_pct > 0],
         ["XP gain", pct2(m.xp_pct), m.xp_pct > 0]
       ],
       [
         ["Max HP", `${max_hp3(p2)}`, true],
         ["Bonus HP", `+${m.bonus_hp}`, m.bonus_hp > 0],
-        ["Blocks", `${blocks(p2)}`, blocks(p2) > 0],
+        ["Blocks", `${blocks2(p2)}`, blocks2(p2) > 0],
         ["Hit immunity", `+${m.iframes.toFixed(1)}s`, m.iframes > 0],
         ["Level-up heal", "10%", true],
         ["Dash immunity", "on", true]
@@ -51537,7 +54002,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       tabX += tw + 6;
     });
     button("RT", tabX + 2, ty2 + 2);
-    rows[tab].forEach(([label2, v2, raised], i) => {
+    rows2[tab].forEach(([label2, v2, raised], i) => {
       const cx = x + 18 + i % 2 * 206, cy = ty2 + 28 + Math.floor(i / 2) * 20;
       ctx2.globalAlpha = raised ? 1 : 0.45;
       say(label2, cx, cy, F2.body, BODY);
@@ -51571,7 +54036,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   __name(drawConfirm, "drawConfirm");
   function drawPrompts(d2) {
     let px = 24;
-    for (const [bs2, label2] of [[["A"], d2?.mentor ? "Take \xB7 Unlearn" : "Take \xB7 Plan"], [["B"], "Close"], [["LB", "RB"], "Next class"], [["LT", "RT"], "Stats"], [["X"], "Kit"], [["L"], "Move"]]) {
+    for (const [bs2, label2] of [[["A"], shown("plan") ? "Take \xB7 Plan" : "Take"], [["B"], "Close"], [["LB", "RB"], "Next class"], [["LT", "RT"], "Stats"], [["X"], "Kit"], [["L"], "Move"]]) {
       for (const b of bs2) px += button(b, px, 704);
       say(label2, px + 6, 704, F2.hint, BODY);
       px += 6 + width3(label2, F2.hint) + 22;
@@ -51579,6 +54044,14 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     say("Keys: arrows \xB7 Enter \xB7 Esc \xB7 Q/E \xB7 Z/C \xB7 X \xB7 Y", W2 - 24, 704, F2.small, SECTION, "right");
   }
   __name(drawPrompts, "drawPrompts");
+  function noteLayers(d2) {
+    if (watching() || d2.picking) return;
+    const fogNext = [...d2.owned].some((id2) => (neighbours.get(id2) ?? []).some((n) => d2.fogged(byId.get(n))));
+    const fresh = layers2.note({ spent: build_points(d2.w), fogNext, bossBeaten: d2.p.footholds.toArray().length > 0 || d2.offer.length > 0 });
+    const line = fresh.map((l) => NEW_LAYER[l]).find(Boolean);
+    if (line && !d2.choosing) teaching = line;
+  }
+  __name(noteLayers, "noteLayers");
   function draw() {
     cv.style.display = open ? "block" : "none";
     if (!open) return;
@@ -51595,6 +54068,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     ctx2.setTransform(dpr * s, 0, 0, dpr * s, dpr * view.ox, dpr * view.oy);
     if (focusId == null || !byId.has(focusId)) focusId = defaultFocus();
     const d2 = derive();
+    noteLayers(d2);
     drawPane(d2);
     drawSheet(d2);
     drawPrompts(d2);
@@ -51606,9 +54080,57 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (byId.has(id2)) focusId = id2;
   }, "point");
   const nodeName = /* @__PURE__ */ __name((id2) => byId.has(id2) ? label_brief(byId.get(id2)) : `node ${id2}`, "nodeName");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, mentor, key: key3, pad, draw, point: point2, nodeName };
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, key: key3, pad, draw, point: point2, nodeName };
 }
 __name(createTreeScreen, "createTreeScreen");
+
+// disclosure.js
+var LAYERS = ["plan", "fog", "regions", "rings"];
+var KEY = "trip.disclosure";
+function reached(facts) {
+  const on = [];
+  if (facts.spent >= 3) on.push("plan");
+  if (facts.fogNext) on.push("fog");
+  if (facts.bossBeaten) on.push("regions");
+  if (facts.runsEnded >= 1) on.push("rings");
+  return on;
+}
+__name(reached, "reached");
+function initial(saved, { playedBefore = false, unlockAll = false } = {}) {
+  if (unlockAll) return [...LAYERS];
+  if (saved == null) return playedBefore ? [...LAYERS] : [];
+  try {
+    return JSON.parse(saved).filter((l) => LAYERS.includes(l));
+  } catch {
+    return [];
+  }
+}
+__name(initial, "initial");
+function createDisclosure(storage, opts = {}) {
+  let saved = null;
+  try {
+    saved = storage.getItem(KEY);
+  } catch {
+  }
+  const on = new Set(initial(saved, opts));
+  const save2 = /* @__PURE__ */ __name(() => {
+    if (!opts.unlockAll) try {
+      storage.setItem(KEY, JSON.stringify([...on]));
+    } catch {
+    }
+  }, "save");
+  if (saved == null) save2();
+  return {
+    has: /* @__PURE__ */ __name((layer) => on.has(layer), "has"),
+    note(facts) {
+      const fresh = reached(facts).filter((l) => !on.has(l));
+      fresh.forEach((l) => on.add(l));
+      if (fresh.length) save2();
+      return fresh;
+    }
+  };
+}
+__name(createDisclosure, "createDisclosure");
 
 // sound.js
 var ctx = null;
@@ -51907,7 +54429,7 @@ function createOptionsScreen({ toggles, commands = [], version = "" }) {
   el2.setAttribute("aria-label", "Options");
   document.body.appendChild(el2);
   let open = false, row = 0, col = 0, waiting = null, note = "", padPrev = {}, held = null, lastMove = 0;
-  const rows = /* @__PURE__ */ __name(() => [
+  const rows2 = /* @__PURE__ */ __name(() => [
     ...ACTIONS.map((a) => ({ kind: "bind", ...a })),
     ...toggles.map((t2) => ({ kind: "toggle", ...t2 })),
     ...commands.map((c) => ({ kind: "command", ...c })),
@@ -51930,7 +54452,7 @@ function createOptionsScreen({ toggles, commands = [], version = "" }) {
   }
   __name(close, "close");
   function move2(dr2, dc2) {
-    const rs = rows();
+    const rs = rows2();
     if (dr2) row = (row + dr2 + rs.length) % rs.length;
     if (dc2 && rs[row].kind === "bind") col = (col + dc2 + 3) % 3;
     else if (dc2 && rs[row].kind === "toggle") {
@@ -51940,7 +54462,7 @@ function createOptionsScreen({ toggles, commands = [], version = "" }) {
   }
   __name(move2, "move");
   function activate(byPad) {
-    const r = rows()[row];
+    const r = rows2()[row];
     note = "";
     if (r.kind === "bind") {
       if (byPad && col < 2) col = 2;
@@ -51978,8 +54500,8 @@ function createOptionsScreen({ toggles, commands = [], version = "" }) {
     const dirs = { ArrowUp: [-1, 0], KeyW: [-1, 0], ArrowDown: [1, 0], KeyS: [1, 0], ArrowLeft: [0, -1], KeyA: [0, -1], ArrowRight: [0, 1], KeyD: [0, 1] };
     if (dirs[c]) move2(...dirs[c]);
     else if ((c === "Enter" || c === "Space" || c === "KeyJ") && !e.repeat) activate(false);
-    else if ((c === "Backspace" || c === "Delete") && rows()[row].kind === "bind" && col < 2) {
-      note = clearKey(rows()[row].id, col);
+    else if ((c === "Backspace" || c === "Delete") && rows2()[row].kind === "bind" && col < 2) {
+      note = clearKey(rows2()[row].id, col);
       render();
     } else if (c === "Escape" && !e.repeat) close();
     return true;
@@ -52052,7 +54574,7 @@ function createOptionsScreen({ toggles, commands = [], version = "" }) {
   function render() {
     el2.style.display = open ? "block" : "none";
     if (!open) return;
-    const rs = rows();
+    const rs = rows2();
     const on = /* @__PURE__ */ __name((r, c) => r === row && (rs[r].kind !== "bind" || c === col) ? " on" : "", "on");
     const wait = /* @__PURE__ */ __name((r, c) => waiting && r === row && waiting.slot === c ? " wait" : "", "wait");
     let html = '<h2>Options</h2><div class="body"><div class="grid">';
@@ -52085,6 +54607,118 @@ function createOptionsScreen({ toggles, commands = [], version = "" }) {
 }
 __name(createOptionsScreen, "createOptionsScreen");
 
+// campscreen.js
+var AXES = [["Fighter", new Fighter()], ["Rogue", new Rogue()], ["Mage", new Mage()]];
+function createCampScreen({ getWorld, choose }) {
+  const el2 = document.createElement("div");
+  el2.id = "camp";
+  el2.className = "sticker";
+  document.body.appendChild(el2);
+  let open = false, stage = "root", at2 = 0;
+  const padPrev = [];
+  function cards() {
+    const w2 = getWorld();
+    if (stage === "root") {
+      const heal = rest_amount(w2), p2 = w2.players.head;
+      const why = heal > 0 ? `Heal ${heal} HP (${camp_heal}% of max).` : blocked(p2) ? "Your rules block healing." : "Nothing to heal.";
+      return [
+        { title: "Rest", line: why, off: heal === 0, act: /* @__PURE__ */ __name(() => choose(camp_rest(w2), -1), "act") },
+        { title: "Train", line: "+2 to Fighter, Rogue or Mage.", act: /* @__PURE__ */ __name(() => {
+          stage = "train";
+          at2 = 0;
+          render();
+        }, "act") }
+      ];
+    }
+    return AXES.map(([name3, axis], i) => ({ title: `+${train_gain(w2, axis)} ${name3}`, line: `Each point: ${explain(axis)}`, act: /* @__PURE__ */ __name(() => choose(camp_train(w2, axis), i), "act") }));
+  }
+  __name(cards, "cards");
+  const blocked = /* @__PURE__ */ __name((p2) => p2.mods.rules.toArray().some((r) => ["Bloodlust", "Fasting"].includes(r.constructor.name)), "blocked");
+  function render() {
+    const cs2 = cards();
+    if (cs2[at2]?.off) at2 = cs2.findIndex((c) => !c.off);
+    el2.innerHTML = `<h2>Camp fire</h2><p class="dim">${stage === "root" ? "Choose one. The doors open after." : "Train which?"}</p><div class="cards">` + cs2.map((c, i) => `<button data-i="${i}" class="card${i === at2 ? " on" : ""}${c.off ? " off" : ""}"${c.off ? " disabled" : ""}><b>${c.title}</b><span>${c.line}</span></button>`).join("") + `</div><p class="dim">${stage === "root" ? "Esc: not yet" : "Esc: back"}</p>`;
+    el2.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => pick3(Number(b.dataset.i))));
+  }
+  __name(render, "render");
+  function pick3(i) {
+    const c = cards()[i];
+    if (!c || c.off) return;
+    c.act();
+    if (!at_camp(getWorld())) close();
+  }
+  __name(pick3, "pick");
+  function move2(d2) {
+    const cs2 = cards();
+    for (let n = 1; n <= cs2.length; n++) {
+      const j2 = (at2 + d2 * n + cs2.length * n) % cs2.length;
+      if (!cs2[j2].off) {
+        at2 = j2;
+        break;
+      }
+    }
+    render();
+  }
+  __name(move2, "move");
+  function back() {
+    if (stage === "train") {
+      stage = "root";
+      at2 = 1;
+      render();
+    } else close();
+  }
+  __name(back, "back");
+  function close() {
+    open = false;
+    el2.style.display = "none";
+  }
+  __name(close, "close");
+  return {
+    isOpen: /* @__PURE__ */ __name(() => open, "isOpen"),
+    open() {
+      open = true;
+      stage = "root";
+      at2 = 0;
+      el2.style.display = "block";
+      render();
+    },
+    close,
+    // the open chooser takes every key
+    key(e) {
+      if (!open) return false;
+      e.preventDefault();
+      if (e.repeat) return true;
+      const k2 = e.code;
+      if (k2 === "ArrowLeft" || k2 === "KeyA") move2(-1);
+      else if (k2 === "ArrowRight" || k2 === "KeyD") move2(1);
+      else if (k2 === "Escape" || k2 === "Backspace") back();
+      else if (k2 === "Enter" || ["jump", "attack", "up"].some((id2) => boundKeys(id2).includes(k2))) pick3(at2);
+      return true;
+    },
+    pad(gp, now) {
+      const pressed = /* @__PURE__ */ __name((i) => !!gp?.buttons[i]?.pressed, "pressed");
+      const edge = /* @__PURE__ */ __name((i) => {
+        const on = pressed(i), was2 = padPrev[i];
+        padPrev[i] = on;
+        return on && !was2;
+      }, "edge");
+      if (!gp || !open) {
+        if (gp) gp.buttons.forEach((_, i) => padPrev[i] = pressed(i));
+        return open;
+      }
+      const x = gp.axes[0] ?? 0, stick = x < -0.5 ? -1 : x > 0.5 ? 1 : 0;
+      const [a, b, l, r] = [0, 1, 14, 15].map(edge);
+      if (a) pick3(at2);
+      else if (b) back();
+      else if (l || r) move2(l ? -1 : 1);
+      else if (stick && stick !== padPrev.stick) move2(stick);
+      padPrev.stick = stick;
+      return true;
+    }
+  };
+}
+__name(createCampScreen, "createCampScreen");
+
 // main.js
 var DT = 1 / 60;
 var VIEW_H = 16;
@@ -52113,6 +54747,12 @@ window.game = { get world() {
   world = w2;
 }, sounds: played };
 window.game.elites = { Swift, Thorned, Splitting };
+window.game.camp = () => {
+  world = load_camp(world, Math.max(1, world.depth));
+};
+window.game.cache = () => {
+  world = load_cache(world, Math.max(1, world.depth));
+};
 window.game.trailhead = () => trailhead2(world);
 var box2 = /* @__PURE__ */ __name((w2, h, color, opts = {}) => new Bs(new ks(w2, h, 1), new es({ color, ...opts })), "box");
 var player2 = box2(width2, height2, 16777215);
@@ -52579,7 +55219,7 @@ function paintBlock(g, r, t2, open, px, fillPat, capPat) {
       g.stroke();
     }
   const capH = Math.min(t2.cap, r.h * 0.7), drop2 = Math.max(0, Math.min(t2.drop, r.h - capH));
-  const reach4 = t2.end === "turf" ? 0.6 : 0.3;
+  const reach3 = t2.end === "turf" ? 0.6 : 0.3;
   for (const [a, b] of open.top) {
     const endL = a === x0 && has3(open.left, y1), endR = b === x1 && has3(open.right, y1);
     const L2 = endL ? a - t2.lip : a, Rt2 = endR ? b + t2.lip : b;
@@ -52587,8 +55227,8 @@ function paintBlock(g, r, t2, open, px, fillPat, capPat) {
     const foot = /* @__PURE__ */ __name((x) => y1 - capH + t2.wave * wobble(x), "foot");
     const endPiece = /* @__PURE__ */ __name((sx, ex) => t2.end === "turf" ? Array.from({ length: 9 }, (_, i) => {
       const f = i / 8;
-      return [ex - sx * f * (reach4 + t2.lip), foot(ex - sx * f * (reach4 + t2.lip)) - drop2 * (1 - f) ** 1.5 * (0.8 + 0.2 * Math.sin(f * 9))];
-    }) : [[ex, y1 - capH - drop2], [ex - sx * (reach4 + t2.lip), y1 - capH - drop2], [ex - sx * (reach4 + t2.lip), foot(ex - sx * (reach4 + t2.lip))]], "endPiece");
+      return [ex - sx * f * (reach3 + t2.lip), foot(ex - sx * f * (reach3 + t2.lip)) - drop2 * (1 - f) ** 1.5 * (0.8 + 0.2 * Math.sin(f * 9))];
+    }) : [[ex, y1 - capH - drop2], [ex - sx * (reach3 + t2.lip), y1 - capH - drop2], [ex - sx * (reach3 + t2.lip), foot(ex - sx * (reach3 + t2.lip))]], "endPiece");
     const cap = new Path2D();
     cap.moveTo(L2, y1 - rl2);
     cap.arcTo(L2, y1, L2 + rl2, y1, rl2);
@@ -52596,7 +55236,7 @@ function paintBlock(g, r, t2, open, px, fillPat, capPat) {
     cap.arcTo(Rt2, y1, Rt2, y1 - rr2, rr2);
     if (endR) for (const p2 of endPiece(1, Rt2)) cap.lineTo(...p2);
     else cap.lineTo(Rt2, foot(Rt2));
-    const from = endR ? Rt2 - reach4 - t2.lip : Rt2, to2 = endL ? L2 + reach4 + t2.lip : L2, n = Math.max(2, Math.ceil(Math.abs(from - to2) / 0.08));
+    const from = endR ? Rt2 - reach3 - t2.lip : Rt2, to2 = endL ? L2 + reach3 + t2.lip : L2, n = Math.max(2, Math.ceil(Math.abs(from - to2) / 0.08));
     for (let i = 0; i <= n; i++) {
       const x = from + (to2 - from) * i / n;
       cap.lineTo(x, foot(x));
@@ -52615,11 +55255,11 @@ function paintBlock(g, r, t2, open, px, fillPat, capPat) {
     }
     if (t2.end === "post") for (const [on, ex, sx] of [[endL, L2, -1], [endR, Rt2, 1]]) {
       if (!on) continue;
-      const ix = ex - sx * (reach4 + t2.lip), lo2 = y1 - capH - drop2;
+      const ix = ex - sx * (reach3 + t2.lip), lo2 = y1 - capH - drop2;
       g.save();
       g.globalCompositeOperation = "multiply";
       g.fillStyle = "#9a7a62";
-      g.fillRect(Math.min(ex, ix), lo2, reach4 + t2.lip, capH + drop2);
+      g.fillRect(Math.min(ex, ix), lo2, reach3 + t2.lip, capH + drop2);
       g.restore();
       g.lineWidth = 0.06;
       g.beginPath();
@@ -53060,6 +55700,33 @@ function alcove(x, y2) {
   return fill;
 }
 __name(alcove, "alcove");
+function flameTexture() {
+  const c = document.createElement("canvas"), g = c.getContext("2d"), s = 160;
+  c.width = c.height = s;
+  g.font = "130px system-ui, sans-serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText("\u{1F525}", s / 2, s / 2 + 10);
+  const map5 = new Vh(c);
+  map5.colorSpace = Je;
+  return map5;
+}
+__name(flameTexture, "flameTexture");
+function campfire(n) {
+  for (const tilt of [0.35, -0.35]) {
+    const log2 = box2(1.5, 0.28, 8014378);
+    outline(log2);
+    log2.rotation.z = tilt;
+    log2.position.set(n.x, n.y + 0.2, -0.7);
+    roomGroup.add(log2);
+  }
+  const hero = new Bs(new ha(1.6, 1.6), new es({ map: flameTexture(), transparent: true }));
+  hero.userData = { ownsMap: true };
+  hero.position.set(n.x, n.y + 0.95, -0.6);
+  roomGroup.add(hero);
+  return { hero, n, fire: true, lift: 0, name: "Camp fire", y: hero.position.y };
+}
+__name(campfire, "campfire");
 function empty(group2) {
   group2.traverse((o) => {
     if (o.geometry) o.geometry.dispose();
@@ -53100,7 +55767,7 @@ function nameLabel(text, small2, fill = false) {
   return m;
 }
 __name(nameLabel, "nameLabel");
-function doorBadge(icon) {
+function doorBadge(icon, ring = RISK_PILL) {
   const c = document.createElement("canvas"), g = c.getContext("2d"), s = 160;
   c.width = c.height = s;
   g.beginPath();
@@ -53110,13 +55777,13 @@ function doorBadge(icon) {
   g.strokeStyle = "#3b2b25";
   g.lineWidth = 10;
   g.stroke();
-  g.strokeStyle = RISK_PILL;
+  g.strokeStyle = ring;
   g.lineWidth = 6;
   g.stroke();
   g.font = "96px system-ui, sans-serif";
   g.textAlign = "center";
   g.textBaseline = "middle";
-  g.fillStyle = RISK_PILL;
+  g.fillStyle = ring;
   g.fillText(icon, s / 2, s / 2 + 6);
   const map5 = new Vh(c);
   map5.colorSpace = Je;
@@ -53125,6 +55792,53 @@ function doorBadge(icon) {
   return m;
 }
 __name(doorBadge, "doorBadge");
+var ROOM_STICKER = {
+  Fight: ["\u2694\uFE0F", "#3b2b25"],
+  Dangerous: ["\u2620\uFE0F", "#b3261e"],
+  RedShrine: ["\u26E9\uFE0F", RISK_PILL],
+  Camp: ["\u{1F525}", "#d9822b"],
+  Cache: ["\u{1F48E}", "#1f8a8a"],
+  Boss: ["\u{1F451}", "#c9a227"]
+};
+function lookAhead(rows2) {
+  const text = rows2.map((r) => r.map((k2) => ROOM_STICKER[k2][0]).join("")).join(" \u203A ");
+  const c = document.createElement("canvas"), g = c.getContext("2d"), h = 64;
+  const font = "44px system-ui, sans-serif";
+  g.font = font;
+  const w2 = Math.ceil(g.measureText(text).width) + 36;
+  c.width = w2;
+  c.height = h;
+  g.font = font;
+  g.fillStyle = "rgba(255, 250, 240, 0.92)";
+  g.strokeStyle = "#3b2b25";
+  g.lineWidth = 4;
+  g.beginPath();
+  g.roundRect(2, 2, w2 - 4, h - 4, (h - 4) / 2);
+  g.fill();
+  g.stroke();
+  g.fillStyle = "#3b2b25";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(text, w2 / 2, h / 2 + 3);
+  const map5 = new Vh(c);
+  map5.colorSpace = Je;
+  const tall = 0.5;
+  const m = new Bs(new ha(tall * w2 / h, tall), new es({ map: map5, transparent: true }));
+  m.userData = { ownsMap: true, tall };
+  return m;
+}
+__name(lookAhead, "lookAhead");
+function doorRoom(w2, d2) {
+  const r = d2.reward[0];
+  if (r && r.constructor.name === "Enter") {
+    const rows2 = ahead(w2.map, place(w2.depth) + 1, r.lane, 2).toArray().map((row) => row.toArray().map((k2) => k2.constructor.name));
+    if (rows2.length < 2) rows2.push(["Boss"]);
+    return { kind: r.kind.constructor.name, rows: rows2 };
+  }
+  if (!r && w2.depth > 0 && !w2.trail[0] && place(w2.depth) === 11) return { kind: "Boss", rows: [] };
+  return null;
+}
+__name(doorRoom, "doorRoom");
 function noteCard(text) {
   const c = document.createElement("canvas"), g = c.getContext("2d");
   const font = '700 28px "Baloo 2", system-ui, sans-serif', widest = 380, line = 33, pad = 12;
@@ -53165,15 +55879,15 @@ function peakCard(w2) {
   const c = document.createElement("canvas"), g = c.getContext("2d");
   const big = '800 36px "Baloo 2", system-ui, sans-serif', font = '700 30px "Baloo 2", system-ui, sans-serif', line = 38, pad = 12;
   const n = w2.peak, open = w2.peaks_open, all2 = peak_rules.toArray().length;
-  const rows = [{ text: n ? `Peak ${n}` : "Hard \xB7 no Peak", font: big }];
-  peak_card(n).toArray().forEach(([rule, hot], i) => rows.push({ text: `${i + 1} \xB7 ${rule}`, font, hot }));
-  rows.push({ text: `Press down to change Peak (Peak 1${open > 1 ? `-${open}` : ""} open)`, font, dim: true });
-  rows.push({ text: open < peak_top ? `Win Peak ${open} to unlock Peak ${open + 1}` : `Peak ${peak_top + 1}-${all2}: coming`, font, dim: true });
-  const w0 = Math.ceil(Math.max(...rows.map((r) => {
+  const rows2 = [{ text: n ? `Peak ${n}` : "Hard \xB7 no Peak", font: big }];
+  peak_card(n).toArray().forEach(([rule, hot], i) => rows2.push({ text: `${i + 1} \xB7 ${rule}`, font, hot }));
+  rows2.push({ text: `Press down to change Peak (Peak 1${open > 1 ? `-${open}` : ""} open)`, font, dim: true });
+  rows2.push({ text: open < peak_top ? `Win Peak ${open} to unlock Peak ${open + 1}` : `Peak ${peak_top + 1}-${all2}: coming`, font, dim: true });
+  const w0 = Math.ceil(Math.max(...rows2.map((r) => {
     g.font = r.font;
     return g.measureText(r.text).width;
   }))) + 48;
-  const h = rows.length * line + 2 * pad;
+  const h = rows2.length * line + 2 * pad;
   c.width = w0;
   c.height = h;
   g.fillStyle = "#fffaf0";
@@ -53185,7 +55899,7 @@ function peakCard(w2) {
   g.stroke();
   g.textAlign = "center";
   g.textBaseline = "middle";
-  rows.forEach((r, i) => {
+  rows2.forEach((r, i) => {
     const y2 = pad + line * (i + 0.5);
     if (r.hot) {
       g.fillStyle = "#ffd35a";
@@ -53244,6 +55958,78 @@ function signCard(lines) {
 __name(signCard, "signCard");
 var POST_H = 1.6;
 var POST = 9071178;
+var cacheGroup = new jl();
+scene.add(cacheGroup);
+var cacheBuilt = null;
+var cacheSign = null;
+var cacheSignX = 0;
+var cacheSaid = "";
+var cachePrize = null;
+var cacheHits = 0;
+function syncCache(now) {
+  const a = world.climb instanceof Some ? world.climb[0] : null;
+  if (cacheBuilt !== world.level) {
+    cacheBuilt = world.level;
+    empty(cacheGroup);
+    cacheSign = cachePrize = null;
+    cacheSaid = "";
+    cacheHits = 0;
+    if (!a) return;
+    for (const h of a.hazards.toArray()) {
+      const r = h.rect, thorns2 = h.kind.constructor.name === "Thorns";
+      const m = box2(r.w, r.h, thorns2 ? 4086314 : 16742938);
+      outline(m);
+      m.position.set(r.x + r.w / 2, r.y + r.h / 2, -0.3);
+      cacheGroup.add(m);
+      const spikes = thorns2 ? "\u{1F335}" : "\u{1F525}", icon = doorBadge(spikes);
+      icon.scale.setScalar(0.75);
+      icon.position.set(r.x + r.w / 2, r.y + r.h + 0.35, -0.25);
+      cacheGroup.add(icon);
+    }
+  }
+  if (!a) return;
+  if (a.hits > cacheHits) {
+    cacheHits = a.hits;
+    floatText(world.players.head.x, world.players.head.y + 2.6, "\u2212\u2153 point", "hurt");
+  }
+  const prize = a.prize instanceof Some ? a.prize[0] : null;
+  if (prize && !cachePrize) {
+    const b = prize_box(prize[0], prize[1]);
+    const glow = box2(b.w * 1.8, b.h * 1.6, 16773544, { transparent: true, opacity: 0.35 });
+    const core = box2(b.w * 0.55, b.w * 0.55, 16761370);
+    core.rotation.z = Math.PI / 4;
+    glow.position.set(prize[0], prize[1] + b.h / 2, -0.4);
+    core.position.set(prize[0], prize[1] + b.h / 2, -0.35);
+    cachePrize = { glow, core };
+    cacheGroup.add(glow, core);
+  }
+  if (cachePrize && cachePrize !== "taken") {
+    cachePrize.glow.material.opacity = 0.25 + 0.15 * Math.sin(now / 250);
+    cachePrize.core.rotation.z = Math.PI / 4 + Math.sin(now / 400) * 0.25;
+    if (!prize) {
+      cacheGroup.remove(cachePrize.glow, cachePrize.core);
+      cachePrize = "taken";
+    }
+  }
+  const left = Math.max(0, Math.ceil(a.par - world.room_time)), pays = cache_payoff_now(world);
+  const said = prize ? `${pays}|${a.hits}|${left}` : "taken";
+  if (said !== cacheSaid) {
+    cacheSaid = said;
+    if (cacheSign) {
+      cacheGroup.remove(cacheSign);
+      cacheSign.material.map.dispose();
+      cacheSign.material.dispose();
+      cacheSign.geometry.dispose();
+    }
+    const lines = prize ? [`Prize: ${pays} tree point${pays === 1 ? "" : "s"}`, `Slips: ${a.hits} (each \u2212\u2153)`, left > 0 ? `Par: ${left} s left` : "Over par: \u22121"] : ["Prize taken"];
+    cacheSign = signCard(lines);
+    const top = a.ledges.toArray().length * section_rise, [sx] = prize ?? [cacheSignX];
+    cacheSignX = sx;
+    cacheSign.position.set(sx, top + 3.4 + cacheSign.userData.tall / 2, LABEL_Z);
+    cacheGroup.add(cacheSign);
+  }
+}
+__name(syncCache, "syncCache");
 var builtSigns = null;
 var signsPad = null;
 function syncSigns() {
@@ -53285,6 +56071,7 @@ function syncRoom() {
     enemyMeshes = new Map(world.enemies.toArray().map((e) => [e.id, enemyMesh(e)]));
     const cells2 = world.tree.cells.toArray();
     npcMeshes = world.npcs.toArray().map((n) => {
+      if (n.role instanceof Campfire) return campfire(n);
       const statue = n.role instanceof Statue, cell = statue ? cells2[n.role.keystone] : null;
       const name3 = statue ? cell.name : "Mentor", lift = statue ? PEDESTAL_H : 0;
       const hero = sticker(statue ? `statues/${name3.toLowerCase()}` : "heroes/mentor");
@@ -53320,11 +56107,18 @@ function syncRoom() {
       const m = new Bs(new ha(DOOR_H * 299 / 420, DOOR_H), new es({ map: stickerTexture("door"), transparent: true }));
       m.position.set(d2.x, b.y + DOOR_H / 2, -0.5);
       const kind2 = door_kind(d2);
-      if (kind2) m.material.color.set(kind2 === "locked" ? 5592405 : kind2 === "risk" ? 12946687 : 16742246);
-      if (kind2 === "risk") {
-        const badge = doorBadge("\u2696\uFE0F");
-        badge.position.set(d2.x, b.y + DOOR_H * 0.6, -0.45);
+      const tint2 = { locked: 5592405, risk: 12946687, danger: 16742246 }[kind2];
+      if (tint2) m.material.color.set(tint2);
+      const room4 = doorRoom(world, d2);
+      if (room4) {
+        const badge = doorBadge(...ROOM_STICKER[room4.kind]);
+        badge.position.set(d2.x, b.y + DOOR_H * 0.62, -0.45);
         doorGroup.add(badge);
+        if (room4.rows.length) {
+          const strip = lookAhead(room4.rows);
+          strip.position.set(d2.x, b.y + DOOR_H * 0.3, -0.44);
+          doorGroup.add(strip);
+        }
       }
       let top = b.y + DOOR_H + 0.12;
       const note = reward_note(d2.reward), stack = [], dial = has_dial(world, d2);
@@ -53335,7 +56129,7 @@ function syncRoom() {
         stack.push(card);
         top += card.userData.tall + 0.06;
       }
-      const icon = { danger: "\u2620\uFE0F ", locked: "\u{1F512} ", risk: "\u2696\uFE0F " }[kind2] ?? "";
+      const icon = { locked: "\u{1F512} " }[kind2] ?? "";
       const named = (world.depth > 0 || world.trail instanceof Some) && d2.reward instanceof None ? onward_label(world) : reward_label(d2.reward);
       const label2 = nameLabel(icon + named + (dial && world.peak > 0 ? ` \xB7 Peak ${world.peak}` : ""), false, kind2 === "danger" || kind2 === "risk" && RISK_PILL);
       label2.position.set(d2.x, top + label2.userData.tall / 2, LABEL_Z);
@@ -53513,8 +56307,8 @@ function sowMarks(e, ex, ey, w2, h, tall, marks2, now) {
 __name(sowMarks, "sowMarks");
 function thornMarks(marks2, now) {
   for (const t2 of world.thorns.toArray()) {
-    const up2 = thorny(t2), grow2 = up2 ? 1 : 1 - t2.rise / thorn_rise;
-    const k2 = up2 ? Math.min(1, t2.ttl / 0.6) : 0.25 + 0.3 * grow2;
+    const up2 = thorny(t2), grow3 = up2 ? 1 : 1 - t2.rise / thorn_rise;
+    const k2 = up2 ? Math.min(1, t2.ttl / 0.6) : 0.25 + 0.3 * grow3;
     const shake = up2 || calm ? 0 : Math.sin(now / 30 + t2.x) * 0.04;
     const tall = thorn_h * 1.15 * k2, wide = thorn_w * 1.6;
     if (!up2) marks2.push({ art: "rift", x: t2.x, y: t2.y + 0.16, w: thorn_w * 2.4, h: 0.4, z: 0.57 });
@@ -53608,7 +56402,7 @@ var blob = /* @__PURE__ */ __name((g, x, y2, r, fill) => {
   g.fillStyle = fill;
   g.fill();
 }, "blob");
-var shape = /* @__PURE__ */ __name((g, pts, fill) => {
+var shape2 = /* @__PURE__ */ __name((g, pts, fill) => {
   g.beginPath();
   pts.forEach(([x, y2], i) => i ? g.lineTo(x, y2) : g.moveTo(x, y2));
   g.closePath();
@@ -53720,9 +56514,9 @@ var ART = {
   // a boar's tusks mid-charge: a hard white glint (blades glance off it)
   glint: drawn((g) => {
     g.lineWidth = 3;
-    shape(g, star2(4, 48, 48, 46, 19), "#ffe45c");
+    shape2(g, star2(4, 48, 48, 46, 19), "#ffe45c");
     g.lineWidth = 0;
-    shape(g, star2(4, 48, 48, 30, 11), "#ffffff");
+    shape2(g, star2(4, 48, 48, 30, 11), "#ffffff");
   }),
   // a mana bolt: a bright blue dart with a tail, pointing right (it is turned to the way it flies).
   // It was a purple ball, which is the Sorcerer's orb. Drawn square and shown twice as long as tall
@@ -53753,17 +56547,17 @@ var ART = {
     blob(g, 38, 36, 9, "#fff");
   }),
   knife: drawn((g) => {
-    shape(g, [[6, 40], [28, 40], [28, 56], [6, 56]], "#7a5a3c");
-    shape(g, [[28, 34], [70, 34], [92, 48], [70, 62], [28, 62]], "#e6edf2");
+    shape2(g, [[6, 40], [28, 40], [28, 56], [6, 56]], "#7a5a3c");
+    shape2(g, [[28, 34], [70, 34], [92, 48], [70, 62], [28, 62]], "#e6edf2");
   }),
   arrow: drawn((g) => {
-    shape(g, [[4, 30], [22, 40], [22, 56], [4, 66], [12, 48]], "#5fbf4a");
-    shape(g, [[18, 43], [70, 43], [70, 53], [18, 53]], "#c9a06a");
-    shape(g, [[66, 30], [94, 48], [66, 66]], "#e6edf2");
+    shape2(g, [[4, 30], [22, 40], [22, 56], [4, 66], [12, 48]], "#5fbf4a");
+    shape2(g, [[18, 43], [70, 43], [70, 53], [18, 53]], "#c9a06a");
+    shape2(g, [[66, 30], [94, 48], [66, 66]], "#e6edf2");
   }),
   // a falling fire bolt: a flame with its point trailing behind
   fire: drawn((g) => {
-    shape(g, [[4, 48], [40, 22], [70, 20], [90, 36], [92, 60], [70, 76], [40, 74]], "#ff7a3d");
+    shape2(g, [[4, 48], [40, 22], [70, 20], [90, 36], [92, 60], [70, 76], [40, 74]], "#ff7a3d");
     g.lineWidth = 0;
     g.beginPath();
     g.ellipse(64, 48, 20, 15, 0, 0, Math.PI * 2);
@@ -53771,7 +56565,7 @@ var ART = {
     g.fill();
   }),
   blast: drawn((g) => {
-    shape(g, star2(11, 48, 48, 44, 27), "#ff8a3d");
+    shape2(g, star2(11, 48, 48, 44, 27), "#ff8a3d");
     g.lineWidth = 0;
     g.beginPath();
     star2(11, 48, 48, 28, 15, 0.28).forEach(([x, y2], i) => i ? g.lineTo(x, y2) : g.moveTo(x, y2));
@@ -53793,17 +56587,17 @@ var ART = {
   // status marks, shown over an enemy's health bar: a snowflake (chilled), a stake (rooted),
   // a down arrow (weakened) and a drop (poisoned or burning). A shape each, never colour alone.
   Chill: drawn((g) => {
-    shape(g, star2(6, 48, 48, 42, 16), "#bfe6ff");
+    shape2(g, star2(6, 48, 48, 42, 16), "#bfe6ff");
   }),
   Root: drawn((g) => {
-    shape(g, [[14, 14], [82, 14], [82, 34], [60, 34], [48, 90], [36, 34], [14, 34]], "#b98d62");
+    shape2(g, [[14, 14], [82, 14], [82, 34], [60, 34], [48, 90], [36, 34], [14, 34]], "#b98d62");
   }),
   Weak: drawn((g) => {
-    shape(g, [[34, 8], [62, 8], [62, 46], [84, 46], [48, 90], [12, 46], [34, 46]], "#b79be0");
+    shape2(g, [[34, 8], [62, 8], [62, 46], [84, 46], [48, 90], [12, 46], [34, 46]], "#b79be0");
   }),
   // stunned: not a mark over the bar, but three of these circling its head
   Stun: drawn((g) => {
-    shape(g, star2(5, 48, 48, 44, 19), "#ffd84a");
+    shape2(g, star2(5, 48, 48, 44, 19), "#ffd84a");
   }),
   // a mender's beam (TRIP-65): a green band with a bright core, ink-edged like everything else.
   // Drawn square and stretched from the mender to the friend it mends
@@ -53821,11 +56615,11 @@ var ART = {
   }),
   // a mender's mark, over its head, and the sparks its beam leaves on what it mends: a green cross
   mend: drawn((g) => {
-    shape(g, [[36, 8], [60, 8], [60, 36], [88, 36], [88, 60], [60, 60], [60, 88], [36, 88], [36, 60], [8, 60], [8, 36], [36, 36]], "#5fd36e");
+    shape2(g, [[36, 8], [60, 8], [60, 36], [88, 36], [88, 60], [60, 60], [60, 88], [36, 88], [36, 60], [8, 60], [8, 36], [36, 36]], "#5fd36e");
   }),
   spark: drawn((g) => {
     g.lineWidth = 4;
-    shape(g, [[38, 14], [58, 14], [58, 38], [82, 38], [82, 58], [58, 58], [58, 82], [38, 82], [38, 58], [14, 58], [14, 38], [38, 38]], "#c8ffcc");
+    shape2(g, [[38, 14], [58, 14], [58, 38], [82, 38], [82, 58], [58, 58], [58, 82], [38, 82], [38, 58], [14, 58], [14, 38], [38, 38]], "#c8ffcc");
   }),
   // a linker's chain (TRIP-77): one gold link, drawn as a ring and shown flattened along the chain;
   // over the linker and on the friend it holds (`Linked`: no damage gets through), a padlock
@@ -53874,16 +56668,16 @@ var ART = {
     g.stroke();
   }),
   Guard: drawn((g) => {
-    shape(g, [[16, 12], [80, 12], [80, 46], [48, 88], [16, 46]], "#7fd6cd");
+    shape2(g, [[16, 12], [80, 12], [80, 46], [48, 88], [16, 46]], "#7fd6cd");
     g.lineWidth = 0;
-    shape(g, [[34, 26], [62, 26], [62, 44], [48, 64], [34, 44]], "#d9fffb");
+    shape2(g, [[34, 26], [62, 26], [62, 44], [48, 64], [34, 44]], "#d9fffb");
   }),
   // a gravedigger (TRIP-79): its shovel (drawn pointing right, blade down-right), its gravestone
   // mark, the clods its dig throws, the skull rising out of the body, and the mark of a risen one
   shovel: drawn((g) => {
     g.lineWidth = 5;
-    shape(g, [[8, 10], [20, 6], [66, 62], [58, 70]], "#a0703f");
-    shape(g, [[54, 58], [74, 50], [92, 80], [80, 92], [52, 82]], "#aab4bc");
+    shape2(g, [[8, 10], [20, 6], [66, 62], [58, 70]], "#a0703f");
+    shape2(g, [[54, 58], [74, 50], [92, 80], [80, 92], [52, 82]], "#aab4bc");
   }),
   grave: drawn((g) => {
     g.beginPath();
@@ -53904,7 +56698,7 @@ var ART = {
     g.stroke();
   }),
   clod: drawn((g) => {
-    shape(g, [[20, 30], [60, 14], [86, 46], [62, 82], [22, 70]], "#7a5a3c");
+    shape2(g, [[20, 30], [60, 14], [86, 46], [62, 82], [22, 70]], "#7a5a3c");
   }),
   skull: drawn((g) => {
     g.beginPath();
@@ -53940,10 +56734,10 @@ var ART = {
     g.fillRect(0, 0, 96, 96);
   })])),
   eliteSwift: drawn((g) => {
-    for (const x of [0, 34]) shape(g, [[8 + x, 14], [30 + x, 14], [58 + x, 48], [30 + x, 82], [8 + x, 82], [36 + x, 48]], "#5fd0ff");
+    for (const x of [0, 34]) shape2(g, [[8 + x, 14], [30 + x, 14], [58 + x, 48], [30 + x, 82], [8 + x, 82], [36 + x, 48]], "#5fd0ff");
   }),
   eliteThorned: drawn((g) => {
-    shape(g, star2(9, 48, 48, 46, 24), "#e8484f");
+    shape2(g, star2(9, 48, 48, 46, 24), "#e8484f");
     blob(g, 48, 48, 12, "#ffd0d0");
   }),
   eliteSplitting: drawn((g) => {
@@ -53955,7 +56749,7 @@ var ART = {
   }),
   // warded by a hexer (magic does half): a violet shield
   Ward: drawn((g) => {
-    shape(g, [[16, 12], [80, 12], [80, 46], [48, 88], [16, 46]], "#b48cf0");
+    shape2(g, [[16, 12], [80, 12], [80, 46], [48, 88], [16, 46]], "#b48cf0");
   }),
   Poison: drawn((g) => {
     g.beginPath();
@@ -53970,13 +56764,13 @@ var ART = {
   // caltrops: a row of little four-point spikes. Drawn square, shown wide and low
   caltrops: drawn((g) => {
     g.lineWidth = 4;
-    for (const x of [16, 48, 80]) shape(g, star2(4, x, 52, 15, 5, Math.PI / 4), "#9aa4ad");
+    for (const x of [16, 48, 80]) shape2(g, star2(4, x, 52, 15, 5, Math.PI / 4), "#9aa4ad");
   }),
   // what a kill drops: an experience shard (a gem) and a heart
   shard: drawn((g) => {
-    shape(g, [[48, 6], [80, 40], [48, 90], [16, 40]], "#5ee0c8");
+    shape2(g, [[48, 6], [80, 40], [48, 90], [16, 40]], "#5ee0c8");
     g.lineWidth = 0;
-    shape(g, [[48, 18], [62, 40], [48, 50], [34, 40]], "#d8fff6");
+    shape2(g, [[48, 18], [62, 40], [48, 50], [34, 40]], "#d8fff6");
   }),
   heart: drawn((g) => {
     g.beginPath();
@@ -54032,7 +56826,7 @@ var ART = {
     g.strokeStyle = "#e0a93a";
     for (const i of [-2, -1, 0, 1, 2]) {
       const bx = 48 + i * 15, tx = 48 + i * 21, ty = 4 + Math.abs(i) * 12;
-      shape(g, [[bx - 7, 74], [tx, ty], [bx + 7, 74]], i % 2 ? "#fff8d6" : "#ffe88f");
+      shape2(g, [[bx - 7, 74], [tx, ty], [bx + 7, 74]], i % 2 ? "#fff8d6" : "#ffe88f");
     }
     g.restore();
     const ring = /* @__PURE__ */ __name((w2, c) => {
@@ -54051,8 +56845,8 @@ var ART = {
   ...Object.fromEntries(["spade", "heart", "club", "diamond"].map((suit) => [`card_${suit}`, drawn((g) => paintCard(g, suit))])),
   // the Alchemist's acid bottle (TRIP-58): a round green flask with a cork, tumbling as it flies
   bottle: drawn((g) => {
-    shape(g, [[38, 8], [58, 8], [58, 22], [38, 22]], "#b98d62");
-    shape(g, [[40, 22], [56, 22], [56, 40], [40, 40]], "#d9f2e4");
+    shape2(g, [[38, 8], [58, 8], [58, 22], [38, 22]], "#b98d62");
+    shape2(g, [[40, 22], [56, 22], [56, 40], [40, 40]], "#d9f2e4");
     blob(g, 48, 62, 28, "#7ed957");
     g.stroke();
     blob(g, 38, 54, 7, "#e6ffd9");
@@ -54084,7 +56878,7 @@ var ART = {
   }),
   // where it breaks: a green splat
   splash: drawn((g) => {
-    shape(g, star2(9, 48, 48, 44, 24, 0.2), "#7ed957");
+    shape2(g, star2(9, 48, 48, 44, 24, 0.2), "#7ed957");
     g.lineWidth = 0;
     g.beginPath();
     star2(9, 48, 48, 26, 14).forEach(([x, y2], i) => i ? g.lineTo(x, y2) : g.moveTo(x, y2));
@@ -54127,7 +56921,7 @@ var ART = {
     stem(66, 12, "#4d6b2a");
     stem(48, 2, "#6b8f34");
     for (const [x, y2, d2] of [[24, 70, -1], [36, 46, 1], [22, 30, -1], [60, 64, 1], [72, 40, 1], [56, 24, -1], [46, 82, -1], [50, 12, 1]])
-      shape(g, [[x, y2 - 5], [x + d2 * 16, y2 - 9], [x, y2 + 4]], "#f1e3c2");
+      shape2(g, [[x, y2 - 5], [x + d2 * 16, y2 - 9], [x, y2 + 4]], "#f1e3c2");
     blob(g, 70, 20, 6, "#c0304a");
     blob(g, 28, 56, 5, "#c0304a");
   }),
@@ -54157,7 +56951,7 @@ var ART = {
   // the Thornmother's tells over her head: her charge (an arrow the way she will go) and her squeal
   // (a piglet's snout); her roar shows a sprig of bramble
   charge: drawn((g) => {
-    shape(g, [[8, 34], [56, 34], [56, 14], [90, 48], [56, 82], [56, 62], [8, 62]], "#ffd23d");
+    shape2(g, [[8, 34], [56, 34], [56, 14], [90, 48], [56, 82], [56, 62], [8, 62]], "#ffd23d");
   }),
   snout: drawn((g) => {
     g.beginPath();
@@ -54311,6 +57105,7 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyN" && !e.repeat) floatText(world.players.head.x, world.players.head.y + 3.4, toggleMute() ? "Sound off" : "Sound on", "npc");
   if (options.key(e)) return;
   if (treeScreen.key(e)) return;
+  if (camp.key(e)) return;
   keys2.add(e.code);
   if (ACTION_IDS.some((id2) => boundKeys(id2).includes(e.code))) e.preventDefault();
   if (!e.repeat) {
@@ -54388,7 +57183,7 @@ __name(numberAt, "numberAt");
 function damageText(x, y2, text, cls) {
   const now = performance.now();
   for (let i = numbers.length - 1; i >= 0; i--) if (now - numbers[i].at > NUM_LIFE * 0.75) numbers.splice(i, 1);
-  const crit = cls.includes("crit"), w2 = String(text).length * (crit || cls === "heal" ? 22 : 16) + 8;
+  const crit2 = cls.includes("crit"), w2 = String(text).length * (crit2 || cls === "heal" ? 22 : 16) + 8;
   const [bx, by] = toScreen(x, y2), live = numbers.map((m) => numberAt(m, now));
   const free = /* @__PURE__ */ __name((px, py) => live.every(([lx, ly, lw]) => Math.abs(lx - px) > (w2 + lw) / 2 || Math.abs(ly - py) > NUM_H), "free");
   let sx = bx, sy = by, lane = 0;
@@ -54400,14 +57195,14 @@ function damageText(x, y2, text, cls) {
       }
     }
   }
-  const drift2 = (lane === 0 ? 0.5 : Math.sign(lane)) * (crit ? 26 : 34);
+  const drift2 = (lane === 0 ? 0.5 : Math.sign(lane)) * (crit2 ? 26 : 34);
   numbers.push({ x: sx, y: sy, w: w2, drift: drift2, at: now });
   const el2 = document.createElement("div");
   el2.className = `float num ${cls}`;
   el2.textContent = text;
   el2.style.left = `${sx}px`;
   el2.style.top = `${sy}px`;
-  if (crit && !calm) {
+  if (crit2 && !calm) {
     const burst2 = document.createElement("span");
     burst2.className = "burst";
     burst2.style.clipPath = `polygon(${STAR})`;
@@ -54421,9 +57216,9 @@ function damageText(x, y2, text, cls) {
     el2.animate(
       [
         { transform: at2(0, 0, 0.3), opacity: 1 },
-        { transform: at2(drift2 * 0.15, -14, crit ? 1.6 : 1.3), opacity: 1, offset: 0.12 },
+        { transform: at2(drift2 * 0.15, -14, crit2 ? 1.6 : 1.3), opacity: 1, offset: 0.12 },
         // a crit shakes once as it lands
-        ...crit ? [{ transform: at2(drift2 * 0.2 - 4, -18, 1.1), offset: 0.18 }, { transform: at2(drift2 * 0.25 + 4, -20, 1.05), offset: 0.24 }] : [],
+        ...crit2 ? [{ transform: at2(drift2 * 0.2 - 4, -18, 1.1), offset: 0.18 }, { transform: at2(drift2 * 0.25 + 4, -20, 1.05), offset: 0.24 }] : [],
         { transform: at2(drift2 * 0.35, -24, 1), opacity: 1, offset: 0.3 },
         { transform: at2(drift2 * 0.8, -40, 1), opacity: 1, offset: 0.7 },
         { transform: at2(drift2, -44, 0.9), opacity: 0 }
@@ -54493,7 +57288,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "985a16002c16" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "338adf2c9a17" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -54518,7 +57313,20 @@ function saveReplay() {
   }
 }
 __name(saveReplay, "saveReplay");
+var layers = (() => {
+  let playedBefore = false;
+  try {
+    playedBefore = JSON.parse(localStorage.getItem("trip.runs") || "[]").length > 0;
+  } catch {
+  }
+  return createDisclosure(localStorage, { playedBefore, unlockAll: new URLSearchParams(location.search).has("unlock") });
+})();
+var camp = createCampScreen({ getWorld: /* @__PURE__ */ __name(() => world, "getWorld"), choose: /* @__PURE__ */ __name((w2, v2) => {
+  world = w2;
+  replay.log.push(["k", replay.steps, v2]);
+}, "choose") });
 var treeScreen = createTreeScreen({
+  layers,
   getWorld: /* @__PURE__ */ __name(() => world, "getWorld"),
   setWorld: /* @__PURE__ */ __name((w2, act2) => {
     world = w2;
@@ -54530,7 +57338,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"f6248e1"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "985a16002c16" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"904161e"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "338adf2c9a17" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -54539,7 +57347,7 @@ var options = createOptionsScreen({ version: VERSION, toggles: [
     showBox = !showBox;
   }, "flip") }
 ], commands: [{ name: "Run log", label: "Download", key: "P", run: /* @__PURE__ */ __name(() => saveRunLog(), "run") }] });
-var BLOOD_PRICE = reward_label(new Some(new Offer(new BloodPrice2())));
+var PAYING = /* @__PURE__ */ new Set([kind_name(new RedShrine()), kind_name(new Dangerous())]);
 var taughtTree = false;
 var prevPoints = 0;
 var pointsFrom = null;
@@ -54549,7 +57357,7 @@ function teachTree() {
   if (world.depth === 0) taughtTree = false;
   else if (!taughtTree && prevPoints === 0 && p2.points > 0 && pointsFrom) {
     taughtTree = true;
-    treeScreen.teach(pointsFrom === "blood" ? `Blood Price \xB7 ${p2.points} points to spend` : "Level up \xB7 1 point to spend");
+    treeScreen.teach(pointsFrom !== "level" ? `${pointsFrom} \xB7 ${p2.points} points to spend` : "Level up \xB7 1 point to spend");
   }
   prevPoints = p2.points;
   pointsFrom = null;
@@ -54731,12 +57539,12 @@ function drawMini(p2, x, top) {
   }
   if (p2.rush > 0) timed.unshift({ name: "Rush", left: p2.rush, filled: Math.min(1, p2.rush / (rush_time * skill_haste(p2))) });
   const pies = timed.slice(0, MAX_PIES);
-  const rows = [["jump", p2.air_jumps, p2.mods.air_jumps], ["dash", p2.dashes, p2.mods.dashes], ["block", p2.shield, Math.max(p2.shield, blocks(p2))]].filter((r) => r[2] > 0);
-  const key3 = rows.map((r) => r[1] + "/" + r[2]).join("|") + "|" + pies.map((s) => s.name).join(",") + "|" + timed.length;
+  const rows2 = [["jump", p2.air_jumps, Math.max(p2.air_jumps, p2.mods.air_jumps)], ["dash", p2.dashes, p2.mods.dashes], ["block", p2.shield, Math.max(p2.shield, blocks2(p2))]].filter((r) => r[2] > 0);
+  const key3 = rows2.map((r) => r[1] + "/" + r[2]).join("|") + "|" + pies.map((s) => s.name).join(",") + "|" + timed.length;
   if (key3 !== miniKey) {
     miniKey = key3;
     const pip = /* @__PURE__ */ __name((kind2, on) => `<i class="pip ${on ? "" : "off"}" style="--c:${PIP_COLOR[kind2]}"><svg viewBox="0 0 12 12"><path d="${SHAPE[kind2]}"/></svg></i>`, "pip");
-    const groups = rows.map(([kind2, ready, all2]) => all2 > MAX_PIPS ? pip(kind2, ready > 0) + `<b>${ready}</b>` : Array.from({ length: all2 }, (_, i) => pip(kind2, i < ready)).join(""));
+    const groups = rows2.map(([kind2, ready, all2]) => all2 > MAX_PIPS ? pip(kind2, ready > 0) + `<b>${ready}</b>` : Array.from({ length: all2 }, (_, i) => pip(kind2, i < ready)).join(""));
     if (pies.length) groups.push(pies.map((s) => `<i class="pip pie" style="--c:${SKILL_COLOR[s.name] ?? "#ffc23d"}"></i>`).join("") + (timed.length > MAX_PIES ? `<b>+${timed.length - MAX_PIES}</b>` : ""));
     mini.innerHTML = groups.join('<i class="gap"></i>');
   }
@@ -54938,7 +57746,7 @@ function track(before, after) {
   for (const ev of after.events.toArray()) {
     if (ev instanceof EnteredRoom && ev.depth === 1) run = { v: 1, at: (/* @__PURE__ */ new Date()).toISOString(), class: class_name(after), easy: difficulty_name(after) === "easy", difficulty: difficulty_name(after), peak: after.peak, hits: 0, damage: 0, rooms: [], replay: replay.id, from: replay.steps - 1 };
     if (!run) continue;
-    if (ev instanceof EnteredRoom && ev.depth > 0) run.rooms.push([room_name(after), Math.round(after.time), after.players.head.hp, after.players.head.lvl, after.players.head.points, refundable(after)]);
+    if (ev instanceof EnteredRoom && ev.depth > 0) run.rooms.push([room_name(after), Math.round(after.time), after.players.head.hp, after.players.head.lvl, after.players.head.points, build_points(after)]);
     if (ev instanceof Hurt) {
       run.hits++;
       run.damage += ev.damage;
@@ -54974,6 +57782,7 @@ __name(runRecord, "runRecord");
 function endRun(end, w2) {
   if (!run) return;
   saveRun(runRecord(end, w2));
+  layers.note({ runsEnded: 1 });
   run = null;
   saveReplay();
 }
@@ -55002,7 +57811,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "985a16002c16" : "dev";
+var BUILD = true ? "338adf2c9a17" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -55110,7 +57919,7 @@ __name(toggleSharing, "toggleSharing");
 setTimeout(sendUploads, 3e3);
 function inReach() {
   const p2 = world.players.head, shoots = p2.weapon.shot instanceof Some;
-  const far3 = shoots ? 9 : p2.weapon.long * reach3(p2) + 0.6;
+  const far3 = shoots ? 9 : p2.weapon.long * reach2(p2) + 0.6;
   return world.enemies.toArray().some((e) => e.hp > 0 && (e.x - p2.x) * p2.facing > 0 && Math.abs(e.x - p2.x) < far3 && Math.abs(e.y - p2.y) < 1.5);
 }
 __name(inReach, "inReach");
@@ -55118,6 +57927,9 @@ var acc = 0;
 var last3 = performance.now();
 var stepMs = 0;
 var frames = 0;
+var HIT_STOP = 40;
+var stopUntil = 0;
+window.game.view.hitStop = () => stopUntil;
 function hear(a, b) {
   const p2 = b.players.head, q2 = a.players.head;
   if (b.depth !== a.depth) return;
@@ -55273,6 +58085,7 @@ function watchEntries(instant) {
   for (; watch.i < log2.length && log2[watch.i][1] <= watch.step; watch.i++) {
     const [kind2, , ...v2] = log2[watch.i];
     if (kind2 === "i") watch.input = new Input(v2[0], v2[1], !!v2[2], !!v2[3], !!v2[4], !!v2[5]);
+    else if (kind2 === "k") campPick(v2[0]);
     else if (!["c", "n", "f", "p", "s", "u", "t"].includes(kind2)) continue;
     else if (instant) {
       if (kind2 !== "t") watchPick(kind2, v2[0]);
@@ -55326,10 +58139,7 @@ function watchPick(kind2, id2) {
     world = spend_plan(world);
     return watchNote(`Plan purchase: ${treeScreen.nodeName(id2)}`);
   }
-  if (kind2 === "u") {
-    world = unlearn(world, id2);
-    return watchNote(`Unlearned ${treeScreen.nodeName(id2)}`);
-  }
+  if (kind2 === "u") return watchNote(`Unlearned ${treeScreen.nodeName(id2)} (no longer in the game)`);
   world = kind2 === "c" ? choose_class(world, id2) : kind2 === "f" ? take_foothold(world, id2) : allocate(world, id2);
   if (kind2 === "c") play("pick");
   watchNote(`${kind2 === "c" ? "Class:" : kind2 === "f" ? "Foothold:" : "Took"} ${treeScreen.nodeName(id2)}`);
@@ -55344,7 +58154,7 @@ function watchWaits(dt2) {
   return watch.step >= watch.end;
 }
 __name(watchWaits, "watchWaits");
-function watchSkip(to2, room3, now) {
+function watchSkip(to2, room4, now) {
   if (watch.scene) {
     for (const [kind2, , v2] of watch.scene.acts) if (kind2 !== "t") watchPick(kind2, v2);
     watch.scene = null;
@@ -55356,7 +58166,7 @@ function watchSkip(to2, room3, now) {
     world = step(world, watch.input, DT);
     watch.step++;
     const evs = world.events.toArray();
-    if (!room3) continue;
+    if (!room4) continue;
     watchNotes(prior, world);
     if (evs.some((ev) => ev instanceof Died)) {
       world = startDeath(prior, world, now);
@@ -55387,6 +58197,11 @@ function planNote(a, b) {
   floatText(p2.x, p2.y + 2.6, now.length ? `Plan: took ${treeScreen.nodeName(last4)}` : `Plan complete: ${treeScreen.nodeName(last4)}`, "plan", 1800);
 }
 __name(planNote, "planNote");
+function campPick(v2) {
+  world = v2 < 0 ? camp_rest(world) : camp_train(world, [new Fighter(), new Rogue(), new Mage()][v2]);
+  watchNote(v2 < 0 ? "Camp: rested" : `Camp: trained ${["Fighter", "Rogue", "Mage"][v2]}`);
+}
+__name(campPick, "campPick");
 function watchNote(text) {
   watch.notes = [...watch.notes, text].slice(-4);
 }
@@ -55455,7 +58270,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "985a16002c16" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "338adf2c9a17" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -55464,7 +58279,7 @@ __name(frame, "frame");
 function frameBody(now) {
   const frameDt = Math.min((now - last3) / 1e3, 0.1);
   const speedUp = watch?.speed ?? 1;
-  acc = Math.min(acc + (now - last3) / 1e3 * (death ? death.idle ? 0 : DEATH.slow : levelSlow > 0 ? LEVEL_UP.slow : 1) * speedUp, 0.1 * speedUp);
+  acc = Math.min(acc + (now - last3) / 1e3 * (now < stopUntil ? 0 : 1) * (death ? death.idle ? 0 : DEATH.slow : levelSlow > 0 ? LEVEL_UP.slow : 1) * speedUp, 0.1 * speedUp);
   last3 = now;
   levelSlow = Math.max(0, levelSlow - frameDt);
   const { mx, my, jump: jump2, attack } = watch ? { mx: 0, my: 0, jump: false, attack: false } : readInput();
@@ -55477,7 +58292,7 @@ function frameBody(now) {
     pendJump = pendDash = pendAttack = false;
   } else if (watch) {
     if (watchWaits(frameDt)) acc = 0;
-  } else if (options.pad(gp, now) || treeScreen.pad(gp, now)) {
+  } else if (options.pad(gp, now) || treeScreen.pad(gp, now) || camp.pad(gp, now)) {
     acc = 0;
     pendJump = pendDash = pendAttack = false;
   }
@@ -55522,6 +58337,7 @@ function frameBody(now) {
         const armor = ev.armor < 100 ? " guard" : ev.armor > 100 ? " open" : "";
         damageText(ev.x, ev.y, ev.crit ? `${ev.damage}!` : ev.damage, (ev.crit ? "dmg crit" : "dmg") + armor);
         play(ev.armor < 100 ? "clank" : ev.crit ? "crit" : "hit");
+        if (ev.crit) stopUntil = now + HIT_STOP;
       }
       if (ev instanceof Poisoned) damageText(ev.x, ev.y, ev.damage, "dmg poison");
       if (ev instanceof Sickened) {
@@ -55549,7 +58365,7 @@ function frameBody(now) {
         onLevelUp(now);
         pointsFrom = "level";
       }
-      if (ev instanceof Rewarded && ev.label === BLOOD_PRICE) pointsFrom ??= "blood";
+      if (ev instanceof Rewarded && PAYING.has(ev.label)) pointsFrom ??= ev.label;
       if (ev instanceof LevelUp) floatText(world.players.head.x, world.players.head.y + 3, `LEVEL ${ev.level}`, "lvl levelup", LEVEL_UP.banner);
       if (ev instanceof LevelUp) planNote(prior, world);
       if (ev instanceof Hurt) {
@@ -55580,7 +58396,7 @@ function frameBody(now) {
       }
       if (ev instanceof Rewarded) floatText(world.players.head.x, world.players.head.y + 2.5, ev.label, "lvl");
       if (ev instanceof Said) floatText(world.players.head.x, world.players.head.y + 2.5, ev.text, "lvl");
-      if (ev instanceof Mentored && !watch && !treeScreen.isOpen()) treeScreen.mentor();
+      if (ev instanceof Camped && !watch) camp.open();
     }
   }
   teachTree();
@@ -55589,6 +58405,7 @@ function frameBody(now) {
   beaconTouched = touching;
   syncRoom();
   syncSigns();
+  syncCache(now);
   saveTrails();
   animateBeacon(now);
   const p2 = world.players.head;
@@ -55808,7 +58625,7 @@ function frameBody(now) {
       halos.delete(key3);
       continue;
     }
-    const grow2 = calm ? 1 : 0.4 + 0.6 * Math.min(1, age / HALO_LIVE), fade = 1 - Math.max(0, age - HALO_LIVE) / HALO_FADE, w2 = h.w * grow2;
+    const grow3 = calm ? 1 : 0.4 + 0.6 * Math.min(1, age / HALO_LIVE), fade = 1 - Math.max(0, age - HALO_LIVE) / HALO_FADE, w2 = h.w * grow3;
     flying.smite.push({ x: h.x, y: h.ground + 0.85, w: w2, h: 1.9, alpha: fade, z: 0.6 });
     for (let i = 0; i < 5; i++) {
       const k2 = 0.3 + 0.12 * (i % 2);
@@ -55878,6 +58695,15 @@ function frameBody(now) {
   const unlockedNow = new Set(world.unlocked.toArray());
   const mine = world.players.head.class instanceof Some ? world.players.head.class[0] : -1;
   npcMeshes.forEach((s, i) => {
+    if (s.fire) {
+      const used = world.npcs.toArray()[i]?.role.used, t2 = performance.now() / 1e3;
+      const k3 = used ? 0.45 : 1 + Math.sin(t2 * 9) * 0.06 + Math.sin(t2 * 23) * 0.03;
+      s.hero.scale.set(used ? 0.7 : 1 + Math.sin(t2 * 7) * 0.04, k3, 1);
+      s.hero.position.y = s.n.y + 0.25 + 0.7 * k3;
+      s.hero.material.color.set(used ? 8939093 : 16777215);
+      npcLabels[i].y = s.n.y + 2.7;
+      return;
+    }
     const [wide, tall] = stickerSize(s.hero.material.map.image, HERO_H), feet = s.n.y + s.lift;
     s.hero.scale.set(wide, tall, 1);
     s.y = feet + tall / 2;
@@ -55893,7 +58719,7 @@ function frameBody(now) {
   });
   for (const l of npcLabels) l.mesh.position.set(l.x, l.y + l.mesh.userData.tall / 2, LABEL_Z);
   const near = near_npc(world);
-  speech.style.display = near.isOk() ? "block" : "none";
+  speech.style.display = near.isOk() && !camp.isOpen() ? "block" : "none";
   if (near.isOk()) {
     const lines = npc_lines(world, near[0]).toArray().map((l) => l.replace(/\{(up|tree)\}/g, (_, id2) => controlHint(id2)));
     speech.innerHTML = `<b>${lines[0]}</b>` + lines.slice(1).map((l) => `<p>${l}</p>`).join("");

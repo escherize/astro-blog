@@ -73,7 +73,7 @@
       /* a plan on the tree (TRIP-110): quiet, since it needs nothing from you */
       .pill.plan { background: var(--page); color: var(--body); border: 2px dashed var(--gold); }
       .pill + .pill.plan { margin-left: 6px; }
-      /* risk offers (TRIP-43): a curse is purple like its door's label; Glass Pact's XP is green */
+      /* the Red Shrine (TRIP-43, TRIP-161): its curse is purple like its door's label; a boon would be green */
       #curses { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 6px; }
       #curses:empty { display: none; }
       .pill.curse { background: #6b2f8f; }
@@ -99,7 +99,8 @@
       /* (--num, a hit's size, sizes the heals too (TRIP-119), so they scale together) */
       .num { animation: none; isolation: isolate; text-shadow: 0 3px 0 var(--ink); --num: 26px; }
       .dmg { color: #ffd54f; font-size: var(--num); -webkit-text-stroke: 6px var(--ink); }
-      .crit { color: #ffb300; font-size: 36px; -webkit-text-stroke: 8px var(--ink); text-shadow: 0 4px 0 var(--ink); }
+      /* a crit is loud (TRIP-171): nearly twice a hit's size, and red-orange, not the hit's yellow */
+      .crit { color: #ff5a2e; font-size: 46px; -webkit-text-stroke: 9px var(--ink); text-shadow: 0 5px 0 var(--ink); }
       .crit .burst { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; z-index: -1;
                      background: radial-gradient(circle, #fff8d6 0 30%, #ffc93c 70%); animation: burst 0.55s ease-out forwards; }
       @keyframes burst { from { transform: scale(0.3) rotate(0deg); opacity: 1; } 40% { opacity: 0.9; } to { transform: scale(1.4) rotate(35deg); opacity: 0; } }
@@ -139,6 +140,15 @@
       #speech p + p { padding-top: 0; }
 
       /* run summary */
+      /* the Camp's choice (TRIP-169): a sticker card of two (or three) cards */
+      #camp { position: fixed; top: 20%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; }
+      #camp h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--red); border-bottom: 3px solid var(--ink); }
+      #camp .dim { margin: 8px 18px; color: var(--section); font-size: 0.85rem; }
+      #camp .cards { display: flex; gap: 12px; padding: 4px 18px; justify-content: center; }
+      #camp .card { width: 170px; padding: 10px 12px; background: var(--page); border: 3px solid var(--ink); border-radius: 12px; font: var(--text); color: var(--body); cursor: pointer; text-align: left; }
+      #camp .card b { display: block; font: var(--title); color: var(--strong); font-size: 1.15rem; margin-bottom: 4px; }
+      #camp .card.on { background: #fff3cf; box-shadow: 0 0 0 3px var(--gold); }
+      #camp .card.off { opacity: 0.45; cursor: default; }
       #summary { position: fixed; top: 22%; left: 50%; transform: translateX(-50%); display: none; min-width: 340px; overflow: hidden; text-align: center; font-size: 1rem; }
       #summary h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: var(--strong); background: var(--gold); border-bottom: 3px solid var(--ink); }
       #summary p { margin: 10px 18px; }
