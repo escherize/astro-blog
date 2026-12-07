@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Triangle Platformer</title>
+    <title>Three Corners</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -22,6 +22,27 @@
       .sticker { background: #fff; border: 3px solid var(--ink); border-radius: 14px; color: var(--body); font: var(--text); }
       #fatal { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 99;
         width: min(30rem, 86vw); padding: 1rem 1.25rem; }
+      /* the start screen (TRIP-183): the title over warm paper while every picture loads, then a
+         press to start. main.js fills the bar, adds .ready, then .gone, and removes it */
+      #start { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 22px; padding: 16px; box-sizing: border-box; background: var(--page); color: var(--body); font: var(--text); text-align: center;
+        background-image: radial-gradient(rgba(59, 43, 37, 0.07) 1.2px, transparent 1.4px); background-size: 22px 22px;
+        cursor: default; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: opacity 0.3s ease-out; }
+      #start.gone { opacity: 0; pointer-events: none; }
+      #start svg { width: 92px; height: 80px; overflow: visible; }
+      #start h1 { margin: -8px 0 0; font: 800 clamp(2.6rem, 9vw, 5rem)/1 "Baloo 2", system-ui, sans-serif; color: var(--strong);
+        letter-spacing: 0.01em; text-shadow: 0 4px 0 #e9dccb; }
+      #start .bar { position: relative; width: min(26rem, 80vw); height: 22px; background: #fff; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; }
+      #start-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--gold); border-right: 3px solid var(--ink); transition: width 0.2s linear; }
+      #start-text { margin: -10px 0 0; min-height: 1.4em; color: var(--section); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+      #start-go { display: none; margin: 0; padding: 10px 22px; font: 800 1.3rem/1.2 "Baloo 2", system-ui, sans-serif; color: var(--strong);
+        background: #fff; border: 3px solid var(--ink); border-radius: 999px; box-shadow: 0 4px 0 var(--ink); animation: startgo 1.4s ease-in-out infinite; }
+      @keyframes startgo { 50% { transform: scale(1.06); } }
+      #start.ready { cursor: pointer; }
+      #start.ready .bar, #start.ready #start-text { display: none; }
+      #start.ready #start-go { display: block; }
+      #start-failed { max-width: min(34rem, 86vw); margin: 0; color: var(--red); font-size: 0.85rem; overflow-wrap: anywhere; }
+      @media (prefers-reduced-motion: reduce) { #start-go { animation: none; } #start, #start-fill { transition: none; } }
       #fatal b { font-size: 1.15rem; color: var(--ink); }
       #fatal p { margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 
@@ -231,6 +252,20 @@
     <div id="hud" class="sticker"></div>
     <div id="dashhint" class="float lvl"></div>
     <div id="mini"></div>
+    </div>
+    <div id="start">
+      <!-- the class triangle: Fighter, Rogue and Mage at its corners -->
+      <svg viewBox="0 0 92 80" aria-hidden="true">
+        <path d="M46 8 L84 72 L8 72 Z" fill="#fff" stroke="#3b2b25" stroke-width="5" stroke-linejoin="round" />
+        <circle cx="46" cy="8" r="9" fill="#d94c43" stroke="#3b2b25" stroke-width="4" />
+        <circle cx="8" cy="72" r="9" fill="#4f9e3f" stroke="#3b2b25" stroke-width="4" />
+        <circle cx="84" cy="72" r="9" fill="#5a5fd6" stroke="#3b2b25" stroke-width="4" />
+      </svg>
+      <h1>Three Corners</h1>
+      <div class="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="start-fill"></div></div>
+      <p id="start-text">Loading the game</p>
+      <p id="start-go">Press any key / tap to start</p>
+      <p id="start-failed" role="alert" hidden></p>
     </div>
     <div id="fatal" class="sticker" role="alert"></div>
     <div id="watch" class="sticker"></div>

@@ -11460,16 +11460,16 @@ function range_loop(loop$current, loop$stop, loop$increment, loop$acc, loop$redu
   }
 }
 __name(range_loop, "range_loop");
-function range(start, stop, acc2, reducer) {
+function range(start2, stop, acc2, reducer) {
   let _block;
-  let $ = start < stop;
+  let $ = start2 < stop;
   if ($) {
     _block = 1;
   } else {
     _block = -1;
   }
   let increment = _block;
-  return range_loop(start, stop, increment, acc2, reducer);
+  return range_loop(start2, stop, increment, acc2, reducer);
 }
 __name(range, "range");
 
@@ -23074,9 +23074,9 @@ function mend(enemies, level, dt2) {
     let choices = map3(
       menders,
       (m) => {
-        let ready = on_field(m) && m.awake && (m.pattern === 1 || m.pattern === 2) && m.cooldown <= 0 && m.ail.stun <= 0;
+        let ready2 = on_field(m) && m.awake && (m.pattern === 1 || m.pattern === 2) && m.cooldown <= 0 && m.ail.stun <= 0;
         let _block;
-        if (ready) {
+        if (ready2) {
           let ok = filter(
             enemies,
             (e) => {
@@ -23358,9 +23358,9 @@ function link(enemies, level, dt2) {
     let choices = map3(
       linkers,
       (l) => {
-        let ready = on_field(l) && l.awake && l.cooldown <= 0 && l.ail.stun <= 0;
+        let ready2 = on_field(l) && l.awake && l.cooldown <= 0 && l.ail.stun <= 0;
         let _block;
-        if (ready) {
+        if (ready2) {
           _block = filter(
             enemies,
             (e) => {
@@ -23816,7 +23816,7 @@ function dig(enemies, level, dt2) {
     let plans = map3(
       diggers,
       (g) => {
-        let ready = g.awake && g.cooldown <= 0 && g.ail.stun <= 0 && (() => {
+        let ready2 = g.awake && g.cooldown <= 0 && g.ail.stun <= 0 && (() => {
           let $2 = g.mode;
           if ($2 instanceof Stunned) {
             return false;
@@ -23825,7 +23825,7 @@ function dig(enemies, level, dt2) {
           }
         })();
         let _block;
-        if (ready) {
+        if (ready2) {
           _block = filter(
             enemies,
             (c) => {
@@ -26527,8 +26527,8 @@ function shaft_beat(x, inner, rise, words) {
   );
 }
 __name(shaft_beat, "shaft_beat");
-function ledge_beat(x, start, rise, gap, way, words) {
-  let steps = round(start / 2.2);
+function ledge_beat(x, start2, rise, gap, way, words) {
+  let steps = round(start2 / 2.2);
   let ups = range(
     1,
     steps,
@@ -26545,16 +26545,16 @@ function ledge_beat(x, start, rise, gap, way, words) {
     }
   );
   let lip = x + 2 + 2 * identity(steps - 1) + 4;
-  let ledge = block(lip - 4, 4, start);
+  let ledge = block(lip - 4, 4, start2);
   let _block;
-  let $ = start > 2.5;
+  let $ = start2 > 2.5;
   if ($) {
     _block = prepend(block(lip, 1.2, 2.2), List$Empty$const);
   } else {
     _block = List$Empty$const;
   }
   let out = _block;
-  let far3 = block(lip + gap, 4, start + rise);
+  let far3 = block(lip + gap, 4, start2 + rise);
   return new Piece(
     flatten(
       prepend(
@@ -26565,7 +26565,7 @@ function ledge_beat(x, start, rise, gap, way, words) {
         )
       )
     ),
-    new Beat(way, lip - 0.2, start, far3),
+    new Beat(way, lip - 0.2, start2, far3),
     new Sign(x + 1, 0, words),
     lip + gap + 4 + 4
   );
@@ -28762,9 +28762,9 @@ function rects(g, rows2) {
           [acc2, -1],
           (st, x) => {
             let acc$1 = st[0];
-            let start = st[1];
+            let start2 = st[1];
             let here = x < w2 && at(g, x, y2) === ch2;
-            let $ = start >= 0;
+            let $ = start2 >= 0;
             if (here) {
               if ($) {
                 return st;
@@ -28772,7 +28772,7 @@ function rects(g, rows2) {
                 return [acc$1, x];
               }
             } else if ($) {
-              return [prepend([start, x, y2], acc$1), -1];
+              return [prepend([start2, x, y2], acc$1), -1];
             } else {
               return st;
             }
@@ -30302,7 +30302,7 @@ function cache_from(zone) {
 }
 __name(cache_from, "cache_from");
 function fights(map5) {
-  let start = [9999, -1];
+  let start2 = [9999, -1];
   let last4 = fold2(
     map5.rows,
     List$Empty$const,
@@ -30322,7 +30322,7 @@ function fights(map5) {
           } else {
             _block = fold2(
               preds,
-              start,
+              start2,
               (m, p2) => {
                 return [min(m[0], p2[1]), max(m[1], p2[2])];
               }
@@ -30346,7 +30346,7 @@ function fights(map5) {
   );
   return fold2(
     last4,
-    start,
+    start2,
     (m, p2) => {
       return [min(m[0], p2[1]), max(m[1], p2[2])];
     }
@@ -34666,7 +34666,7 @@ function build2() {
         return [nearest2(acc$32, c, c.x + rx2 * 20, c.y + ry2 * 20), rx2, ry2];
       }, "lay");
       let room4 = /* @__PURE__ */ __name((spur) => {
-        let start2 = spur[0];
+        let start3 = spur[0];
         let rx2 = spur[1];
         let ry2 = spur[2];
         return fold2(
@@ -34678,15 +34678,15 @@ function build2() {
               acc$32.nodes,
               least,
               (least2, n) => {
-                let $42 = n.id === start2.id;
+                let $42 = n.id === start3.id;
                 if ($42) {
                   return least2;
                 } else {
                   let _pipe2 = dist2(
                     n.x,
                     n.y,
-                    start2.x + rx2 * d2,
-                    start2.y + ry2 * d2
+                    start3.x + rx2 * d2,
+                    start3.y + ry2 * d2
                   );
                   return min2(_pipe2, least2);
                 }
@@ -34724,11 +34724,11 @@ function build2() {
         }
       );
       let $4 = _block$1;
-      let start;
+      let start2;
       let rx;
       let ry;
       if ($4 instanceof Ok) {
-        start = $4[0][0];
+        start2 = $4[0][0];
         rx = $4[0][1];
         ry = $4[0][2];
       } else {
@@ -34750,7 +34750,7 @@ function build2() {
       }
       let axis = unwrap(
         region(c),
-        facing_axis(start.x, start.y, c.x, c.y)
+        facing_axis(start2.x, start2.y, c.x, c.y)
       );
       let $5 = upgrades(spec(c.name).skill);
       let strong1 = $5[0];
@@ -34758,7 +34758,7 @@ function build2() {
       let $6 = small(acc$32, axis);
       let acc$4 = $6[0];
       let k1 = $6[1];
-      let $7 = add3(acc$4, k1, c.id, start.x + rx * 3, start.y + ry * 3);
+      let $7 = add3(acc$4, k1, c.id, start2.x + rx * 3, start2.y + ry * 3);
       let acc$5 = $7[0];
       let s1 = $7[1];
       let $8 = perp(rx, ry);
@@ -34766,8 +34766,8 @@ function build2() {
       let py = $8[1];
       let at2 = /* @__PURE__ */ __name((along, side2) => {
         return [
-          start.x + rx * along + px * side2,
-          start.y + ry * along + py * side2
+          start2.x + rx * along + px * side2,
+          start2.y + ry * along + py * side2
         ];
       }, "at");
       let _block$2;
@@ -34808,7 +34808,7 @@ function build2() {
         }, "branch");
         let _block$3;
         let _pipe$1 = acc$7;
-        let _pipe$2 = link2(_pipe$1, start.id, s1.id);
+        let _pipe$2 = link2(_pipe$1, start2.id, s1.id);
         let _pipe$3 = link2(_pipe$2, s1.id, s2.id);
         _block$3 = link2(_pipe$3, s1.id, s3.id);
         let acc$8 = _block$3;
@@ -34834,13 +34834,13 @@ function build2() {
             }
           })(),
           c.id,
-          start.x + rx * 12,
-          start.y + ry * 12
+          start2.x + rx * 12,
+          start2.y + ry * 12
         );
         let acc$8 = $14[0];
         let end = $14[1];
         let _pipe$1 = acc$8;
-        let _pipe$2 = link2(_pipe$1, start.id, s1.id);
+        let _pipe$2 = link2(_pipe$1, start2.id, s1.id);
         let _pipe$3 = link2(_pipe$2, s1.id, s2.id);
         let _pipe$4 = link2(_pipe$3, s2.id, s3.id);
         return link2(_pipe$4, s3.id, end.id);
@@ -37963,8 +37963,8 @@ function clear_cells(world2) {
         }
       )
     );
-    let start = prepend(home$1, cell_neighbours(t2, home$1));
-    return spread_clear(t2, built, start, start);
+    let start2 = prepend(home$1, cell_neighbours(t2, home$1));
+    return spread_clear(t2, built, start2, start2);
   } else {
     return List$Empty$const;
   }
@@ -42313,9 +42313,9 @@ __name(home2, "home");
 function use_door(world2, up_fresh) {
   let p2 = player(world2);
   let me3 = box(p2.x, p2.y, width2, height2);
-  let ready = (world2.depth > 0 || !(p2.class instanceof None)) && p2.offer instanceof Empty;
+  let ready2 = (world2.depth > 0 || !(p2.class instanceof None)) && p2.offer instanceof Empty;
   let _block;
-  let $ = world2.cleared && up_fresh && ready;
+  let $ = world2.cleared && up_fresh && ready2;
   if ($) {
     _block = find(
       world2.doors,
@@ -44074,7 +44074,7 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
   }
   let $5 = _block$3;
   let p$4 = $5[0];
-  let ready = $5[1];
+  let ready2 = $5[1];
   let _block$4;
   let $8 = has2(p$4, Rule$Bloodlust$const);
   if ($8) {
@@ -44164,9 +44164,9 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
   let _block$5;
   let $9 = fed > 0;
   if ($9) {
-    _block$5 = prepend(new Healed(p$5.x, p$5.y + height2, fed), ready);
+    _block$5 = prepend(new Healed(p$5.x, p$5.y + height2, fed), ready2);
   } else {
-    _block$5 = ready;
+    _block$5 = ready2;
   }
   let ready$1 = _block$5;
   let hits2 = map3(
@@ -54410,6 +54410,224 @@ var padFamily = /* @__PURE__ */ __name((gp) => {
 }, "padFamily");
 var padName = /* @__PURE__ */ __name((b, gp) => NAMES[padFamily(gp)]?.[b] ?? b, "padName");
 
+// assetlist.js
+var assetlist_default = [
+  ["art/door.webp", 22994],
+  ["art/enemies/boss.webp", 21626],
+  ["art/enemies/bouncer-1.webp", 16324],
+  ["art/enemies/bouncer-2.webp", 15786],
+  ["art/enemies/bouncer-3.webp", 14592],
+  ["art/enemies/charger-1.webp", 22222],
+  ["art/enemies/charger-2.webp", 21348],
+  ["art/enemies/charger-3.webp", 24348],
+  ["art/enemies/dummy.webp", 16020],
+  ["art/enemies/flyer-1.webp", 21048],
+  ["art/enemies/flyer-2.webp", 21692],
+  ["art/enemies/flyer-3.webp", 23696],
+  ["art/enemies/hexer-1.webp", 25286],
+  ["art/enemies/hexer-2.webp", 26096],
+  ["art/enemies/hexer-3.webp", 25684],
+  ["art/enemies/shooter-1.webp", 22786],
+  ["art/enemies/shooter-2.webp", 23400],
+  ["art/enemies/shooter-3.webp", 22432],
+  ["art/enemies/wisp-1.webp", 17730],
+  ["art/enemies/wisp-2.webp", 18940],
+  ["art/enemies/wisp-3.webp", 18152],
+  ["art/heroes/alchemist.webp", 18924],
+  ["art/heroes/bandit.webp", 22130],
+  ["art/heroes/bard.webp", 18602],
+  ["art/heroes/berserker.webp", 30274],
+  ["art/heroes/cavalier.webp", 27134],
+  ["art/heroes/cleric.webp", 25296],
+  ["art/heroes/duelist.webp", 24256],
+  ["art/heroes/hunter.webp", 24350],
+  ["art/heroes/knight.webp", 22996],
+  ["art/heroes/mentor.webp", 21460],
+  ["art/heroes/paladin.webp", 25068],
+  ["art/heroes/sorcerer.webp", 19774],
+  ["art/heroes/thief.webp", 17656],
+  ["art/heroes/trickster.webp", 21386],
+  ["art/heroes/warrior.webp", 30754],
+  ["art/heroes/witch.webp", 18944],
+  ["art/heroes/wizard.webp", 24060],
+  ["art/sprites/alchemist.json", 354],
+  ["art/sprites/alchemist.webp", 527082],
+  ["art/sprites/bandit.json", 391],
+  ["art/sprites/bandit.webp", 810144],
+  ["art/sprites/bard.json", 395],
+  ["art/sprites/bard.webp", 932878],
+  ["art/sprites/cleric.json", 391],
+  ["art/sprites/cleric.webp", 888230],
+  ["art/sprites/duelist.json", 383],
+  ["art/sprites/duelist.webp", 857934],
+  ["art/sprites/enemies/bouncer-1.json", 308],
+  ["art/sprites/enemies/bouncer-1.webp", 308204],
+  ["art/sprites/enemies/bouncer-2.json", 292],
+  ["art/sprites/enemies/bouncer-2.webp", 258316],
+  ["art/sprites/enemies/bouncer-3.json", 297],
+  ["art/sprites/enemies/bouncer-3.webp", 252708],
+  ["art/sprites/enemies/charger-1.json", 299],
+  ["art/sprites/enemies/charger-1.webp", 360216],
+  ["art/sprites/enemies/charger-2.json", 296],
+  ["art/sprites/enemies/charger-2.webp", 344912],
+  ["art/sprites/enemies/charger-3.json", 299],
+  ["art/sprites/enemies/charger-3.webp", 392948],
+  ["art/sprites/enemies/flyer-1.json", 296],
+  ["art/sprites/enemies/flyer-1.webp", 250540],
+  ["art/sprites/enemies/flyer-2.json", 294],
+  ["art/sprites/enemies/flyer-2.webp", 254242],
+  ["art/sprites/enemies/flyer-3.json", 285],
+  ["art/sprites/enemies/flyer-3.webp", 252408],
+  ["art/sprites/enemies/hexer-1.json", 306],
+  ["art/sprites/enemies/hexer-1.webp", 412908],
+  ["art/sprites/enemies/hexer-2.json", 303],
+  ["art/sprites/enemies/hexer-2.webp", 405046],
+  ["art/sprites/enemies/hexer-3.json", 298],
+  ["art/sprites/enemies/hexer-3.webp", 377406],
+  ["art/sprites/enemies/shooter-1.json", 293],
+  ["art/sprites/enemies/shooter-1.webp", 245234],
+  ["art/sprites/enemies/shooter-2.json", 294],
+  ["art/sprites/enemies/shooter-2.webp", 336710],
+  ["art/sprites/enemies/shooter-3.json", 291],
+  ["art/sprites/enemies/shooter-3.webp", 294180],
+  ["art/sprites/enemies/wisp-1.json", 295],
+  ["art/sprites/enemies/wisp-1.webp", 200358],
+  ["art/sprites/enemies/wisp-2.json", 291],
+  ["art/sprites/enemies/wisp-2.webp", 230566],
+  ["art/sprites/enemies/wisp-3.json", 286],
+  ["art/sprites/enemies/wisp-3.webp", 199200],
+  ["art/sprites/hunter.json", 362],
+  ["art/sprites/hunter.webp", 812634],
+  ["art/sprites/knight.json", 391],
+  ["art/sprites/knight.webp", 680246],
+  ["art/sprites/paladin.json", 391],
+  ["art/sprites/paladin.webp", 799710],
+  ["art/sprites/sorcerer.json", 366],
+  ["art/sprites/sorcerer.webp", 691416],
+  ["art/sprites/thief.json", 387],
+  ["art/sprites/thief.webp", 681158],
+  ["art/sprites/trickster.json", 375],
+  ["art/sprites/trickster.webp", 708600],
+  ["art/sprites/warrior.json", 391],
+  ["art/sprites/warrior.webp", 1055502],
+  ["art/sprites/wizard.json", 370],
+  ["art/sprites/wizard.webp", 851136],
+  ["art/statues/alchemist.webp", 18828],
+  ["art/statues/bandit.webp", 21280],
+  ["art/statues/bard.webp", 17384],
+  ["art/statues/berserker.webp", 26800],
+  ["art/statues/cavalier.webp", 19712],
+  ["art/statues/cleric.webp", 21652],
+  ["art/statues/duelist.webp", 20044],
+  ["art/statues/hunter.webp", 23916],
+  ["art/statues/knight.webp", 21448],
+  ["art/statues/paladin.webp", 24374],
+  ["art/statues/sorcerer.webp", 20386],
+  ["art/statues/thief.webp", 21286],
+  ["art/statues/trickster.webp", 21708],
+  ["art/statues/warrior.webp", 25490],
+  ["art/statues/witch.webp", 18058],
+  ["art/statues/wizard.webp", 22170],
+  ["art/tiles/hedgelands-cap.webp", 97148],
+  ["art/tiles/hedgelands-deco/clover.webp", 19650],
+  ["art/tiles/hedgelands-deco/daisies.webp", 20434],
+  ["art/tiles/hedgelands-deco/fern.webp", 19456],
+  ["art/tiles/hedgelands-deco/grass1.webp", 10598],
+  ["art/tiles/hedgelands-deco/grass2.webp", 15966],
+  ["art/tiles/hedgelands-deco/grass3.webp", 20350],
+  ["art/tiles/hedgelands-deco/mushrooms.webp", 8822],
+  ["art/tiles/hedgelands-deco/pebbles.webp", 6588],
+  ["art/tiles/hedgelands-deco/roots1.webp", 18974],
+  ["art/tiles/hedgelands-deco/roots2.webp", 26804],
+  ["art/tiles/hedgelands-deco/roots3.webp", 21740],
+  ["art/tiles/hedgelands-deco/strawberry.webp", 22908],
+  ["art/tiles/hedgelands-fill.webp", 61440],
+  ["art/tiles/spire-cap.webp", 14600],
+  ["art/tiles/spire-deco/candles.webp", 9522],
+  ["art/tiles/spire-deco/frost.webp", 11294],
+  ["art/tiles/spire-deco/hang-ivy.webp", 15378],
+  ["art/tiles/spire-deco/hang-moss.webp", 9414],
+  ["art/tiles/spire-deco/hang-pennant.webp", 6676],
+  ["art/tiles/spire-deco/ivy.webp", 12708],
+  ["art/tiles/spire-deco/moss.webp", 9038],
+  ["art/tiles/spire-deco/stone.webp", 10220],
+  ["art/tiles/spire-fill.webp", 43632],
+  ["art/tiles/warren-cap.webp", 47218],
+  ["art/tiles/warren-deco/crate.webp", 11476],
+  ["art/tiles/warren-deco/crystal.webp", 10632],
+  ["art/tiles/warren-deco/crystals.webp", 12396],
+  ["art/tiles/warren-deco/drygrass.webp", 18860],
+  ["art/tiles/warren-deco/glowcaps.webp", 11156],
+  ["art/tiles/warren-deco/hang-chain.webp", 9846],
+  ["art/tiles/warren-deco/hang-moss.webp", 8216],
+  ["art/tiles/warren-deco/hang-stalactites.webp", 8922],
+  ["art/tiles/warren-deco/rocks.webp", 7202],
+  ["art/tiles/warren-deco/rubble.webp", 8444],
+  ["art/tiles/warren-deco/stake.webp", 11168],
+  ["art/tiles/warren-fill.webp", 115910],
+  ["art/zones/castle-far.webp", 44364],
+  ["art/zones/castle-near.webp", 162980],
+  ["art/zones/forest-far.webp", 36334],
+  ["art/zones/forest-near.webp", 236876],
+  ["art/zones/mine-far.webp", 108420],
+  ["art/zones/mine-near.webp", 257078],
+  ["art/zones/outpost.webp", 191276],
+  ["art/zones/spire-far.webp", 46778],
+  ["art/zones/spire-near.webp", 215376]
+];
+
+// assets.js
+var urls = /* @__PURE__ */ new Map();
+var assetUrl = /* @__PURE__ */ __name((path) => urls.get(path) ?? path, "assetUrl");
+var ASSETS = assetlist_default;
+async function downloadAll(progress = () => {
+}, { at: at2 = 6 } = {}) {
+  const total = assetlist_default.reduce((n, [, size3]) => n + size3, 0);
+  const got = /* @__PURE__ */ new Map();
+  let sum3 = 0;
+  const count2 = /* @__PURE__ */ __name((path, n) => {
+    sum3 += n - (got.get(path) ?? 0);
+    got.set(path, n);
+    progress(sum3, total);
+  }, "count");
+  const failed = [];
+  const queue = [...assetlist_default];
+  async function one([path, size3]) {
+    for (let attempt2 = 0; attempt2 < 2; attempt2++) {
+      try {
+        const r = await fetch(path);
+        if (!r.ok) throw new Error(`${r.status}`);
+        let blob2;
+        if (r.body && r.body.getReader) {
+          const reader = r.body.getReader(), parts = [];
+          let n = 0;
+          for (; ; ) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            parts.push(value);
+            count2(path, n += value.length);
+          }
+          blob2 = new Blob(parts, { type: r.headers.get("content-type") ?? "" });
+        } else blob2 = await r.blob();
+        count2(path, size3);
+        urls.set(path, URL.createObjectURL(blob2));
+        return;
+      } catch {
+        count2(path, 0);
+      }
+    }
+    count2(path, size3);
+    failed.push(path);
+  }
+  __name(one, "one");
+  const worker = /* @__PURE__ */ __name(async () => {
+    while (queue.length) await one(queue.shift());
+  }, "worker");
+  await Promise.all(Array.from({ length: at2 }, worker));
+  return failed;
+}
+__name(downloadAll, "downloadAll");
+
 // treescreen.js
 var W2 = 1280;
 var H2 = 720;
@@ -54591,7 +54809,7 @@ function heroImage(name3) {
   const key3 = name3.toLowerCase();
   if (!heroImages.has(key3)) {
     const img = new Image();
-    img.src = `art/heroes/${key3}.webp`;
+    img.src = assetUrl(`art/heroes/${key3}.webp`);
     heroImages.set(key3, img);
   }
   return heroImages.get(key3);
@@ -55303,8 +55521,8 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   const edgeAt = new Map(edges2.map(([a, b], i) => [`${a}-${b}`, i]));
   function drawWay(d2, way, dashed) {
     if (!way.length) return;
-    const start = neighbours.get(way[0]).find((id2) => d2.owned.has(id2));
-    const ids = start == null ? way : [start, ...way];
+    const start2 = neighbours.get(way[0]).find((id2) => d2.owned.has(id2));
+    const ids = start2 == null ? way : [start2, ...way];
     ctx2.save();
     ctx2.strokeStyle = GOLD;
     ctx2.globalAlpha = dashed ? 0.85 : 1;
@@ -55498,9 +55716,9 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (tiles.length > 5) say(`${tiles.length} total \xB7 ${padNow ? padName("X", padNow) : "X"} to browse`, x + sw - 18, 424, F2.small, SECTION, "right");
     if (!tiles.length) say("Choose a class to gain your kit.", x + 18, 466, F2.body, SECTION);
     const ki2 = tiles.length ? kitIndex % tiles.length : 0;
-    const start = Math.max(0, Math.min(ki2 - 2, tiles.length - 5));
-    tiles.slice(start, start + 5).forEach((t2, j2) => {
-      const i = start + j2, kx = x + 16 + j2 * 82, ky = 434, on = i === ki2;
+    const start2 = Math.max(0, Math.min(ki2 - 2, tiles.length - 5));
+    tiles.slice(start2, start2 + 5).forEach((t2, j2) => {
+      const i = start2 + j2, kx = x + 16 + j2 * 82, ky = 434, on = i === ki2;
       ctx2.fillStyle = "#fff";
       ctx2.strokeStyle = on ? INK : "rgba(59,43,37,0.35)";
       ctx2.lineWidth = on ? 3 : 1.5;
@@ -56110,14 +56328,14 @@ function createOptionsScreen({ toggles, commands = [], version = "" }) {
     return true;
   }
   __name(pad, "pad");
-  function start() {
+  function start2() {
     if (waiting) {
       waiting = null;
       note = "";
       render();
     } else close();
   }
-  __name(start, "start");
+  __name(start2, "start");
   el2.addEventListener("click", (e) => {
     const cell = e.target.closest("[data-row]");
     if (!cell || waiting) return;
@@ -56159,7 +56377,7 @@ function createOptionsScreen({ toggles, commands = [], version = "" }) {
     el2.innerHTML = html;
   }
   __name(render, "render");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), open: show, close, key: key3, pad, start, refresh: /* @__PURE__ */ __name(() => open && render(), "refresh") };
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), open: show, close, key: key3, pad, start: start2, refresh: /* @__PURE__ */ __name(() => open && render(), "refresh") };
 }
 __name(createOptionsScreen, "createOptionsScreen");
 
@@ -56513,7 +56731,7 @@ function tileImage(name3) {
   if (!tileImages.has(name3)) tileImages.set(name3, new Promise((ok, fail) => Object.assign(new Image(), { onload() {
     this.decode().catch(() => {
     }).then(() => ok(this));
-  }, onerror: fail, src: `art/tiles/${name3}.webp` })));
+  }, onerror: fail, src: assetUrl(`art/tiles/${name3}.webp`) })));
   return tileImages.get(name3);
 }
 __name(tileImage, "tileImage");
@@ -56920,7 +57138,7 @@ var stickerTextures = /* @__PURE__ */ new Map();
 function loadTexture(url) {
   let done;
   const loaded = new Promise((ok, fail) => done = [ok, fail]);
-  const t2 = stickerLoader.load(url, done[0], void 0, done[1]);
+  const t2 = stickerLoader.load(assetUrl(url), done[0], void 0, done[1]);
   t2.colorSpace = Je;
   t2.userData.loaded = loaded;
   loaded.catch(() => {
@@ -57007,9 +57225,16 @@ function recoloured(src, pixel) {
       const g = c.getContext("2d");
       g.drawImage(img, 0, 0);
       const px = g.getImageData(0, 0, c.width, c.height), d2 = px.data;
+      const seen2 = /* @__PURE__ */ new Map(), clear2 = 16777216;
       for (let i = 0; i < d2.length; i += 4) {
-        const out = pixel(d2[i], d2[i + 1], d2[i + 2]);
-        if (out) [d2[i], d2[i + 1], d2[i + 2]] = out.map((v2) => Math.min(255, v2));
+        const key3 = d2[i] << 16 | d2[i + 1] << 8 | d2[i + 2];
+        let to2 = seen2.get(key3);
+        if (to2 === void 0) {
+          const out = pixel(d2[i], d2[i + 1], d2[i + 2]);
+          to2 = out ? Uint8ClampedArray.from(out, (v2) => Math.min(255, v2)).reduce((n, v2) => n << 8 | v2, 0) : clear2;
+          seen2.set(key3, to2);
+        }
+        if (to2 !== clear2) [d2[i], d2[i + 1], d2[i + 2]] = [to2 >> 16, to2 >> 8 & 255, to2 & 255];
       }
       g.putImageData(px, 0, 0);
       t2.image = c;
@@ -57020,7 +57245,7 @@ function recoloured(src, pixel) {
   });
   t2.userData.loaded.catch(() => {
   });
-  img.src = `art/${src}.webp`;
+  img.src = assetUrl(`art/${src}.webp`);
   return t2;
 }
 __name(recoloured, "recoloured");
@@ -57067,13 +57292,14 @@ var turn = 1;
 var ANIMATED = /* @__PURE__ */ new Set(["Knight", "Paladin", "Wizard", "Cleric", "Thief", "Hunter", "Sorcerer", "Trickster", "Warrior", "Bandit", "Bard", "Alchemist", "Duelist"]);
 var SPRITES = {};
 var asked = /* @__PURE__ */ new Set();
+var tableLoads = [];
 function loadSprites(name3) {
   if (asked.has(name3) || !ANIMATED.has(name3)) return;
   asked.add(name3);
-  fetch(`art/sprites/${name3.toLowerCase()}.json`).then((r) => r.ok ? r.json() : null).then((t2) => {
+  tableLoads.push(fetch(assetUrl(`art/sprites/${name3.toLowerCase()}.json`)).then((r) => r.ok ? r.json() : null).then((t2) => {
     if (t2) SPRITES[name3] = t2;
   }).catch(() => {
-  });
+  }));
 }
 __name(loadSprites, "loadSprites");
 var TIERS = [1, 2, 3];
@@ -57088,14 +57314,17 @@ function upload(t2) {
 }
 __name(upload, "upload");
 function nextUpload() {
-  renderer.initTexture(toUpload.shift());
+  const t2 = toUpload.shift();
+  if (t2) renderer.initTexture(t2);
   if (toUpload.length) idle2(nextUpload);
 }
 __name(nextUpload, "nextUpload");
-function preload(key3, start) {
+var gathering = null;
+function preload(key3, start2) {
   if (preloaded.has(key3)) return;
   preloaded.add(key3);
-  preloadQueue.push(start);
+  if (gathering) return void gathering.push(start2);
+  preloadQueue.push(start2);
   pumpPreload();
 }
 __name(preload, "preload");
@@ -57887,10 +58116,10 @@ function enemySheet(art) {
   if (!look) return null;
   if (!(look in ENEMY_SPRITES)) {
     ENEMY_SPRITES[look] = null;
-    fetch(`art/sprites/enemies/${look}.json`).then((r) => r.ok ? r.json() : null).then((t2) => {
+    tableLoads.push(fetch(assetUrl(`art/sprites/enemies/${look}.json`)).then((r) => r.ok ? r.json() : null).then((t2) => {
       ENEMY_SPRITES[look] = t2;
     }).catch(() => {
-    });
+    }));
   }
   return ENEMY_SPRITES[look];
 }
@@ -58795,6 +59024,13 @@ var pendJump = false;
 var pendDash = false;
 var pendAttack = false;
 addEventListener("keydown", (e) => {
+  if (!started) {
+    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key !== "Tab") {
+      e.preventDefault();
+      start();
+    }
+    return;
+  }
   usingPad = false;
   wake();
   if (watch) return watchKey(e);
@@ -58840,12 +59076,12 @@ function readInput() {
   const jump2 = key2(...boundKeys("jump")) || btn(boundPad("jump"));
   const dash2 = key2(...boundKeys("dash")) || btn(boundPad("dash"));
   const attack = key2(...boundKeys("attack")) || btn(boundPad("attack"));
-  const start = btn(9);
-  if (start && !prevStart) {
+  const start2 = btn(9);
+  if (start2 && !prevStart) {
     if (options.isOpen()) options.start();
     else if (!treeScreen.isOpen()) options.open();
   }
-  prevStart = start;
+  prevStart = start2;
   pendJump ||= jump2 && !prevJump;
   pendDash ||= dash2 && !prevDash;
   pendAttack ||= attack && !prevAttack;
@@ -59041,7 +59277,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"94395cc"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "f7787eab534e" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"c70abff"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "f7787eab534e" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -59247,7 +59483,7 @@ function drawMini(p2, x, top) {
   if (key3 !== miniKey) {
     miniKey = key3;
     const pip = /* @__PURE__ */ __name((kind2, on) => `<i class="pip ${on ? "" : "off"}" style="--c:${PIP_COLOR[kind2]}"><svg viewBox="0 0 12 12"><path d="${SHAPE[kind2]}"/></svg></i>`, "pip");
-    const groups = rows2.map(([kind2, ready, all2]) => all2 > MAX_PIPS ? pip(kind2, ready > 0) + `<b>${ready}</b>` : Array.from({ length: all2 }, (_, i) => pip(kind2, i < ready)).join(""));
+    const groups = rows2.map(([kind2, ready2, all2]) => all2 > MAX_PIPS ? pip(kind2, ready2 > 0) + `<b>${ready2}</b>` : Array.from({ length: all2 }, (_, i) => pip(kind2, i < ready2)).join(""));
     if (pies.length) groups.push(pies.map((s) => `<i class="pip pie" style="--c:${SKILL_COLOR[s.name] ?? "#ffc23d"}"></i>`).join("") + (timed.length > MAX_PIES ? `<b>+${timed.length - MAX_PIES}</b>` : ""));
     mini.innerHTML = groups.join('<i class="gap"></i>');
   }
@@ -59392,15 +59628,15 @@ function drawRings(p2, x, y2, shown, dt2) {
     ring.fill.geometry.setDrawRange(0, range2);
     ring.glow.geometry.setDrawRange(0, range2);
     ring.fill.material.opacity = 0.75 + 0.25 * k2;
-    const ready = calm ? 0 : Math.max(0, (f - 0.8) / 0.2) * (0.5 + 0.5 * Math.sin(now * 18));
-    ring.glow.material.opacity = 0.22 + 0.13 * ready + 0.3 * k2;
+    const ready2 = calm ? 0 : Math.max(0, (f - 0.8) / 0.2) * (0.5 + 0.5 * Math.sin(now * 18));
+    ring.glow.material.opacity = 0.22 + 0.13 * ready2 + 0.3 * k2;
     ring.flashRing.material.color.copy(WHITE).lerp(ring.fill.material.color, 0.35);
     ring.flashRing.material.opacity = 0.9 * k2 * k2;
     ring.flashRing.scale.setScalar(calm ? 1 : 1 + 0.16 * (1 - k2));
     const a = Math.PI / 2 - 2 * Math.PI * f, bx = x + Math.cos(a) * ring.r, by = y2 + Math.sin(a) * ring.r;
     const beadOn = k2 === 0 && f > 0.01;
     ring.halo.visible = ring.core.visible = beadOn;
-    const swell = 1 + 0.25 * ready;
+    const swell = 1 + 0.25 * ready2;
     ring.halo.position.set(bx, by, 0.31);
     ring.halo.material.color.set(color);
     ring.halo.scale.setScalar(0.95 * swell);
@@ -59967,6 +60203,7 @@ addEventListener("drop", (e) => {
 window.game.watch = () => watch && { step: watch.step, end: watch.end, depth: world.depth, scene: !!watch.scene, notes: watch.notes, speed: watch.speed, paused: watch.paused };
 var shownError = false;
 function frame(now) {
+  if (!started) return;
   try {
     frameBody(now);
   } catch (err) {
@@ -60469,7 +60706,127 @@ function frameBody(now) {
   requestAnimationFrame(frame);
 }
 __name(frameBody, "frameBody");
-requestAnimationFrame(frame);
+var started = false;
+var loading = { state: "loading", bytes: 0, total: 0, failed: [], ms: {} };
+window.game.loading = loading;
+var startEl = document.getElementById("start");
+var startBar = document.getElementById("start-fill");
+var startText = document.getElementById("start-text");
+var nextFrame = /* @__PURE__ */ __name(() => new Promise((ok) => requestAnimationFrame(ok)), "nextFrame");
+var mb = /* @__PURE__ */ __name((n) => (n / 1048576).toFixed(1), "mb");
+function showLoad(share, text) {
+  startBar.style.width = `${Math.round(share * 1e3) / 10}%`;
+  startEl.querySelector(".bar").setAttribute("aria-valuenow", Math.round(share * 100));
+  startText.textContent = text;
+}
+__name(showLoad, "showLoad");
+function preloadEverything(w2) {
+  for (const z2 of [HUB, ...ZONES]) preloadZone(z2);
+  preloadFor(w2);
+  for (const [path] of ASSETS) {
+    const m = path.match(/^art\/((?:heroes|statues|enemies)\/[a-z0-9-]+)\.webp$/);
+    if (m) preloadTexture(m[1], () => stickerTexture(m[1]));
+  }
+  for (const name3 of ANIMATED) loadSprites(name3);
+}
+__name(preloadEverything, "preloadEverything");
+async function prepare(step2) {
+  gathering = [];
+  preloadEverything(world);
+  const jobs = gathering;
+  gathering = null;
+  let done = 0;
+  const count2 = jobs.length;
+  const each2 = /* @__PURE__ */ __name(async () => {
+    while (jobs.length) {
+      await jobs.shift()().catch(() => {
+      });
+      step2(++done / count2);
+    }
+  }, "each");
+  await Promise.all([each2(), each2(), each2(), each2(), ...tableLoads]);
+  loading.ms.decoded = Math.round(performance.now());
+  let t0 = performance.now();
+  while (toUpload.length) {
+    renderer.initTexture(toUpload.shift());
+    if (performance.now() - t0 > 30) {
+      await nextFrame();
+      t0 = performance.now();
+    }
+  }
+  loading.ms.uploaded = Math.round(performance.now());
+  last3 = performance.now();
+  frameBody(last3);
+  loading.ms.warmed = Math.round(performance.now());
+}
+__name(prepare, "prepare");
+var FONTS = ['800 16px "Baloo 2"', '700 16px "Baloo 2"', "600 16px Nunito", "700 16px Nunito", "800 16px Nunito"];
+async function loadFonts() {
+  if (!document.fonts) return [];
+  const all2 = Promise.all(FONTS.map((f) => document.fonts.load(f))).catch(() => {
+  });
+  await Promise.race([all2, new Promise((ok) => setTimeout(ok, 5e3))]);
+  const have = /* @__PURE__ */ __name((family) => [...document.fonts].some((f) => f.family.replace(/"/g, "") === family && f.status === "loaded"), "have");
+  return ["Baloo 2", "Nunito"].filter((f) => !have(f)).map((f) => `font: ${f}`);
+}
+__name(loadFonts, "loadFonts");
+async function boot() {
+  const fonts = loadFonts();
+  const failed = await downloadAll((n, total) => {
+    Object.assign(loading, { bytes: n, total });
+    showLoad(0.9 * (n / total), `Loading pictures \xB7 ${mb(n)} of ${mb(total)} MB`);
+  });
+  loading.ms.downloaded = Math.round(performance.now());
+  showLoad(0.9, "Getting the pictures ready");
+  await nextFrame();
+  await prepare((share) => showLoad(0.9 + 0.1 * share, "Getting the pictures ready"));
+  failed.push(...await fonts);
+  loading.failed = failed;
+  ready();
+}
+__name(boot, "boot");
+function ready() {
+  loading.state = "ready";
+  showLoad(1, "");
+  startEl.classList.add("ready");
+  if (loading.failed.length) {
+    const el2 = document.getElementById("start-failed");
+    const fonts = loading.failed.filter((f) => f.startsWith("font: ")).map((f) => f.slice(6)), files = loading.failed.filter((f) => !f.startsWith("font: "));
+    el2.textContent = [
+      files.length ? `Could not load ${files.join(", ")}. ${files.length === 1 ? "It is" : "They are"} drawn blank.` : "",
+      fonts.length ? `The ${fonts.join(" and ")} font${fonts.length > 1 ? "s" : ""} did not load: text uses a stand-in.` : ""
+    ].filter(Boolean).join(" ");
+    el2.hidden = false;
+  }
+  let held = false;
+  const pad = /* @__PURE__ */ __name(() => {
+    if (loading.state !== "ready") return;
+    const down = [...navigator.getGamepads()].some((g) => g && g.buttons.some((b) => b.pressed));
+    if (held && !down) return start();
+    held ||= down;
+    requestAnimationFrame(pad);
+  }, "pad");
+  requestAnimationFrame(pad);
+}
+__name(ready, "ready");
+function start() {
+  if (loading.state !== "ready") return;
+  loading.state = "playing";
+  wake();
+  startEl.classList.add("gone");
+  setTimeout(() => startEl.remove(), 400);
+  started = true;
+  last3 = performance.now();
+  requestAnimationFrame(frame);
+}
+__name(start, "start");
+window.game.start = start;
+startEl.addEventListener("pointerup", start);
+boot().catch((err) => {
+  console.error(err);
+  loading.failed.push(String(err?.message ?? err));
+  if (loading.state === "loading") ready();
+});
 /**
  * @license
  * Copyright 2010-2024 Three.js Authors
