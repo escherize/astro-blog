@@ -43,6 +43,9 @@
       #start.ready #start-go { display: block; }
       #start-failed { max-width: min(34rem, 86vw); margin: 0; color: var(--red); font-size: 0.85rem; overflow-wrap: anywhere; }
       @media (prefers-reduced-motion: reduce) { #start-go { animation: none; } #start, #start-fill { transition: none; } }
+      /* a held frame (TRIP-184): the game waits for a picture rather than draw it blank */
+      #hold { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); padding: 6px 16px; z-index: 5;
+        font: 800 1rem/1.2 "Baloo 2", system-ui, sans-serif; color: var(--strong); }
       #fatal b { font-size: 1.15rem; color: var(--ink); }
       #fatal p { margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 
@@ -252,6 +255,7 @@
     <div id="hud" class="sticker"></div>
     <div id="dashhint" class="float lvl"></div>
     <div id="mini"></div>
+    <div id="hold" class="sticker" role="status">Loading…</div>
     </div>
     <div id="start">
       <!-- the class triangle: Fighter, Rogue and Mage at its corners -->
