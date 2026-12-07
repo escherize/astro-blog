@@ -13199,6 +13199,7 @@ __export(enemy_exports, {
   contact_damage: () => contact_damage,
   corpse: () => corpse,
   corpse_cap: () => corpse_cap,
+  cramped: () => cramped,
   dart_damage: () => dart_damage,
   detonate: () => detonate,
   dig: () => dig,
@@ -13210,6 +13211,7 @@ __export(enemy_exports, {
   dying_time: () => dying_time,
   elite_xp: () => elite_xp,
   envenom: () => envenom,
+  floor_width: () => floor_width,
   fly: () => fly,
   grow: () => grow,
   guard_time: () => guard_time,
@@ -13229,6 +13231,7 @@ __export(enemy_exports, {
   mend_reach: () => mend_reach,
   mend_tick: () => mend_tick,
   pace: () => pace,
+  patrol_floor: () => patrol_floor,
   piglet_hit: () => piglet_hit,
   piglet_hp: () => piglet_hp,
   piglet_speed: () => piglet_speed,
@@ -13292,6 +13295,7 @@ __export(enemy_exports, {
   thorny: () => thorny,
   tick: () => tick,
   top_tier_windup: () => top_tier_windup,
+  walk_floor: () => walk_floor,
   ward_time: () => ward_time,
   whole_room: () => whole_room,
   xp: () => xp,
@@ -14021,7 +14025,7 @@ var Enemy = class extends CustomType {
   static {
     __name(this, "Enemy");
   }
-  constructor(id2, kind2, x, y2, vx, vy, home_x, home_y, facing, grounded, wall, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite) {
+  constructor(id2, kind2, x, y2, vx, vy, home_x, home_y, facing, grounded, wall, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite) {
     super();
     this.id = id2;
     this.kind = kind2;
@@ -14046,7 +14050,7 @@ var Enemy = class extends CustomType {
     this.ail = ail;
     this.robbed = robbed;
     this.ward = ward;
-    this.stroll = stroll;
+    this.stroll = stroll2;
     this.seed = seed;
     this.tether = tether;
     this.mend = mend3;
@@ -14060,7 +14064,7 @@ var Enemy = class extends CustomType {
     this.elite = elite;
   }
 };
-var Enemy$Enemy = /* @__PURE__ */ __name((id2, kind2, x, y2, vx, vy, home_x, home_y, facing, grounded, wall, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite) => new Enemy(
+var Enemy$Enemy = /* @__PURE__ */ __name((id2, kind2, x, y2, vx, vy, home_x, home_y, facing, grounded, wall, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite) => new Enemy(
   id2,
   kind2,
   x,
@@ -14084,7 +14088,7 @@ var Enemy$Enemy = /* @__PURE__ */ __name((id2, kind2, x, y2, vx, vy, home_x, hom
   ail,
   robbed,
   ward,
-  stroll,
+  stroll2,
   seed,
   tether,
   mend3,
@@ -14405,6 +14409,8 @@ var stroll_walk = [0.8, 2.2];
 var stroll_speed = 1.2;
 var stroll_pause = [0.7, 2];
 var stroll_leash = 3;
+var stand_turn = 0.3;
+var cramped_step = 0.3;
 var shooter_back = 3;
 var ledge_walk = 2.5;
 var fire_windup = 0.4;
@@ -14484,6 +14490,8 @@ var splinter_share = 30;
 var whole_room = 1e6;
 var top_tier_windup = 0.85;
 var litter = 2;
+var patrol_floor = 3;
+var walk_floor = 2;
 function is_boss(kind2) {
   return kind2 instanceof Boss || kind2 instanceof Thornmother;
 }
@@ -14652,29 +14660,29 @@ function max_hp(kind2) {
   if (kind2 instanceof Dummy) {
     return 40;
   } else if (kind2 instanceof Charger) {
-    return 30;
+    return 36;
   } else if (kind2 instanceof Shooter) {
-    return 20;
+    return 24;
   } else if (kind2 instanceof Flyer) {
-    return 18;
-  } else if (kind2 instanceof Wisp) {
-    return 9;
-  } else if (kind2 instanceof Bouncer) {
-    return 25;
-  } else if (kind2 instanceof Hexer) {
     return 22;
-  } else if (kind2 instanceof Mender) {
-    return 16;
-  } else if (kind2 instanceof Linker) {
-    return 16;
-  } else if (kind2 instanceof Totem) {
+  } else if (kind2 instanceof Wisp) {
+    return 11;
+  } else if (kind2 instanceof Bouncer) {
     return 30;
+  } else if (kind2 instanceof Hexer) {
+    return 26;
+  } else if (kind2 instanceof Mender) {
+    return 19;
+  } else if (kind2 instanceof Linker) {
+    return 19;
+  } else if (kind2 instanceof Totem) {
+    return 36;
   } else if (kind2 instanceof Gravedigger) {
-    return 20;
+    return 24;
   } else if (kind2 instanceof Poisoner) {
-    return 20;
+    return 24;
   } else if (kind2 instanceof Crawler) {
-    return 12;
+    return 14;
   } else if (kind2 instanceof Boss) {
     return 1e3;
   } else if (kind2 instanceof Thornmother) {
@@ -15936,13 +15944,13 @@ function sow(e, level, px, dt2) {
         return e.x - a;
       }
     })() - w2 / 2;
-    let cramped = sow_move(e) instanceof Charge && ahead2 < sow_runup && rest > 0 - sow_backoff && !edge(
+    let cramped$1 = sow_move(e) instanceof Charge && ahead2 < sow_runup && rest > 0 - sow_backoff && !edge(
       negate(toward)
     );
     let $3 = rest <= 0;
     let $4 = edge(toward);
     if ($3) {
-      if (cramped) {
+      if (cramped$1) {
         return [
           new Enemy(
             e.id,
@@ -17223,7 +17231,7 @@ function boss(e, level, px, py, dt2) {
   }
 }
 __name(boss, "boss");
-function wander(e, level, dt2) {
+function stroll(e, level, dt2) {
   let $ = size2(e.kind);
   let w2 = $[0];
   let open = /* @__PURE__ */ __name((dir) => {
@@ -17277,8 +17285,8 @@ function wander(e, level, dt2) {
   }, "pause");
   let $1 = e.stroll > 0;
   if ($1) {
-    let stroll = e.stroll - dt2;
-    let $2 = stroll > 0;
+    let stroll$1 = e.stroll - dt2;
+    let $2 = stroll$1 > 0;
     let $3 = e.grounded && open(e.facing);
     if ($2) {
       if ($3) {
@@ -17306,7 +17314,7 @@ function wander(e, level, dt2) {
           e.ail,
           e.robbed,
           e.ward,
-          stroll,
+          stroll$1,
           e.seed,
           e.tether,
           e.mend,
@@ -17326,8 +17334,8 @@ function wander(e, level, dt2) {
       return pause(e, e.facing);
     }
   } else {
-    let stroll = e.stroll + dt2;
-    let $2 = stroll < 0 || !e.grounded;
+    let stroll$1 = e.stroll + dt2;
+    let $2 = stroll$1 < 0 || !e.grounded;
     if ($2) {
       return new Enemy(
         e.id,
@@ -17353,7 +17361,7 @@ function wander(e, level, dt2) {
         e.ail,
         e.robbed,
         e.ward,
-        min2(stroll, 0),
+        min2(stroll$1, 0),
         e.seed,
         e.tether,
         e.mend,
@@ -17464,6 +17472,115 @@ function wander(e, level, dt2) {
         );
       }
     }
+  }
+}
+__name(stroll, "stroll");
+function stand(e, px) {
+  let dx = px - e.x;
+  return new Enemy(
+    e.id,
+    e.kind,
+    e.x,
+    e.y,
+    0,
+    e.vy,
+    e.home_x,
+    e.home_y,
+    (() => {
+      let $ = absolute_value2(dx) < stand_turn;
+      if ($) {
+        return e.facing;
+      } else {
+        return sign(dx);
+      }
+    })(),
+    e.grounded,
+    e.wall,
+    e.hp,
+    e.max_hp,
+    e.respawn,
+    e.flash,
+    e.mode,
+    e.cooldown,
+    e.pattern,
+    e.awake,
+    e.tier,
+    e.ail,
+    e.robbed,
+    e.ward,
+    e.stroll,
+    e.seed,
+    e.tether,
+    e.mend,
+    e.mended,
+    e.dead,
+    e.grace,
+    e.linked,
+    e.guard,
+    e.risen,
+    e.halved,
+    e.elite
+  );
+}
+__name(stand, "stand");
+function cramped(e, level) {
+  let $ = size2(e.kind);
+  let w2 = $[0];
+  let shut = /* @__PURE__ */ __name((dir) => {
+    return e.wall === dir || !ground_at(
+      level,
+      e.x + dir * (w2 / 2 + cramped_step),
+      e.y
+    );
+  }, "shut");
+  return e.grounded && shut(1) && shut(-1);
+}
+__name(cramped, "cramped");
+function wander(e, level, px, dt2) {
+  let $ = cramped(e, level);
+  if ($) {
+    return stand(
+      new Enemy(
+        e.id,
+        e.kind,
+        e.x,
+        e.y,
+        e.vx,
+        e.vy,
+        e.home_x,
+        e.home_y,
+        e.facing,
+        e.grounded,
+        e.wall,
+        e.hp,
+        e.max_hp,
+        e.respawn,
+        e.flash,
+        e.mode,
+        e.cooldown,
+        e.pattern,
+        e.awake,
+        e.tier,
+        e.ail,
+        e.robbed,
+        e.ward,
+        min2(e.stroll, 0),
+        e.seed,
+        e.tether,
+        e.mend,
+        e.mended,
+        e.dead,
+        e.grace,
+        e.linked,
+        e.guard,
+        e.risen,
+        e.halved,
+        e.elite
+      ),
+      px
+    );
+  } else {
+    return stroll(e, level, dt2);
   }
 }
 __name(wander, "wander");
@@ -18170,6 +18287,7 @@ function shooter(e, level, px, py, dt2) {
             e$1.elite
           ),
           level,
+          px,
           dt2
         ),
         List$Empty$const
@@ -18444,7 +18562,7 @@ function keep_away(e, level, px, py, dt2) {
   }
 }
 __name(keep_away, "keep_away");
-function crawler(e, level, dt2) {
+function crawler(e, level, px, dt2) {
   let $ = size2(Kind$Crawler$const);
   let w2 = $[0];
   let blocked = e.grounded && (e.wall === e.facing || !ground_at(
@@ -18538,43 +18656,87 @@ function crawler(e, level, dt2) {
       e.elite
     );
   } else if (blocked) {
-    return new Enemy(
-      e.id,
-      e.kind,
-      e.x,
-      e.y,
-      0,
-      e.vy,
-      e.home_x,
-      e.home_y,
-      negate(e.facing),
-      e.grounded,
-      e.wall,
-      e.hp,
-      e.max_hp,
-      e.respawn,
-      e.flash,
-      Mode$Idle$const,
-      e.cooldown,
-      e.pattern,
-      e.awake,
-      e.tier,
-      e.ail,
-      e.robbed,
-      e.ward,
-      e.stroll,
-      e.seed,
-      e.tether,
-      e.mend,
-      e.mended,
-      e.dead,
-      e.grace,
-      e.linked,
-      e.guard,
-      e.risen,
-      e.halved,
-      e.elite
-    );
+    let $2 = cramped(e, level);
+    if ($2) {
+      return stand(
+        new Enemy(
+          e.id,
+          e.kind,
+          e.x,
+          e.y,
+          e.vx,
+          e.vy,
+          e.home_x,
+          e.home_y,
+          e.facing,
+          e.grounded,
+          e.wall,
+          e.hp,
+          e.max_hp,
+          e.respawn,
+          e.flash,
+          Mode$Idle$const,
+          e.cooldown,
+          e.pattern,
+          e.awake,
+          e.tier,
+          e.ail,
+          e.robbed,
+          e.ward,
+          e.stroll,
+          e.seed,
+          e.tether,
+          e.mend,
+          e.mended,
+          e.dead,
+          e.grace,
+          e.linked,
+          e.guard,
+          e.risen,
+          e.halved,
+          e.elite
+        ),
+        px
+      );
+    } else {
+      return new Enemy(
+        e.id,
+        e.kind,
+        e.x,
+        e.y,
+        0,
+        e.vy,
+        e.home_x,
+        e.home_y,
+        negate(e.facing),
+        e.grounded,
+        e.wall,
+        e.hp,
+        e.max_hp,
+        e.respawn,
+        e.flash,
+        Mode$Idle$const,
+        e.cooldown,
+        e.pattern,
+        e.awake,
+        e.tier,
+        e.ail,
+        e.robbed,
+        e.ward,
+        e.stroll,
+        e.seed,
+        e.tether,
+        e.mend,
+        e.mended,
+        e.dead,
+        e.grace,
+        e.linked,
+        e.guard,
+        e.risen,
+        e.halved,
+        e.elite
+      );
+    }
   } else {
     return new Enemy(
       e.id,
@@ -18735,43 +18897,48 @@ function charger(e, level, px, py, dt2) {
         e$1.elite
       );
     } else if (blocked) {
-      return new Enemy(
-        e$1.id,
-        e$1.kind,
-        e$1.x,
-        e$1.y,
-        0,
-        e$1.vy,
-        e$1.home_x,
-        e$1.home_y,
-        negate(e$1.facing),
-        e$1.grounded,
-        e$1.wall,
-        e$1.hp,
-        e$1.max_hp,
-        e$1.respawn,
-        e$1.flash,
-        e$1.mode,
-        e$1.cooldown,
-        e$1.pattern,
-        e$1.awake,
-        e$1.tier,
-        e$1.ail,
-        e$1.robbed,
-        e$1.ward,
-        e$1.stroll,
-        e$1.seed,
-        e$1.tether,
-        e$1.mend,
-        e$1.mended,
-        e$1.dead,
-        e$1.grace,
-        e$1.linked,
-        e$1.guard,
-        e$1.risen,
-        e$1.halved,
-        e$1.elite
-      );
+      let $2 = cramped(e$1, level);
+      if ($2) {
+        return stand(e$1, px);
+      } else {
+        return new Enemy(
+          e$1.id,
+          e$1.kind,
+          e$1.x,
+          e$1.y,
+          0,
+          e$1.vy,
+          e$1.home_x,
+          e$1.home_y,
+          negate(e$1.facing),
+          e$1.grounded,
+          e$1.wall,
+          e$1.hp,
+          e$1.max_hp,
+          e$1.respawn,
+          e$1.flash,
+          e$1.mode,
+          e$1.cooldown,
+          e$1.pattern,
+          e$1.awake,
+          e$1.tier,
+          e$1.ail,
+          e$1.robbed,
+          e$1.ward,
+          e$1.stroll,
+          e$1.seed,
+          e$1.tether,
+          e$1.mend,
+          e$1.mended,
+          e$1.dead,
+          e$1.grace,
+          e$1.linked,
+          e$1.guard,
+          e$1.risen,
+          e$1.halved,
+          e$1.elite
+        );
+      }
     } else {
       return new Enemy(
         e$1.id,
@@ -19924,6 +20091,7 @@ function think(e, level, px, py, dt2, alert) {
                 e.elite
               ),
               level,
+              px,
               dt2
             );
             return fall(_pipe, level, dt2);
@@ -20124,6 +20292,7 @@ function think(e, level, px, py, dt2, alert) {
                 e.elite
               ),
               level,
+              px,
               dt2
             );
             return fall(_pipe, level, dt2);
@@ -20841,6 +21010,7 @@ function think(e, level, px, py, dt2, alert) {
                 e.elite
               ),
               level,
+              px,
               dt2
             );
             return fall(_pipe, level, dt2);
@@ -21038,6 +21208,7 @@ function think(e, level, px, py, dt2, alert) {
                 e.elite
               ),
               level,
+              px,
               dt2
             );
             return fall(_pipe, level, dt2);
@@ -21238,6 +21409,7 @@ function think(e, level, px, py, dt2, alert) {
                 e.elite
               ),
               level,
+              px,
               dt2
             );
             return fall(_pipe, level, dt2);
@@ -21535,6 +21707,7 @@ function think(e, level, px, py, dt2, alert) {
                 e.elite
               ),
               level,
+              px,
               dt2
             );
             return fall(_pipe, level, dt2);
@@ -21780,6 +21953,7 @@ function think(e, level, px, py, dt2, alert) {
                 e.elite
               ),
               level,
+              px,
               dt2
             );
             return fall(_pipe, level, dt2);
@@ -21977,6 +22151,7 @@ function think(e, level, px, py, dt2, alert) {
                 e.elite
               ),
               level,
+              px,
               dt2
             );
             return fall(_pipe, level, dt2);
@@ -22076,7 +22251,7 @@ function think(e, level, px, py, dt2, alert) {
       } else {
         return [
           (() => {
-            let _pipe = crawler(e, level, dt2);
+            let _pipe = crawler(e, level, px, dt2);
             return fall(_pipe, level, dt2);
           })(),
           List$Empty$const
@@ -22828,7 +23003,7 @@ function walk_to_pack(m, enemies, level, px) {
       }
     }
   );
-  let stand = /* @__PURE__ */ __name((m2) => {
+  let stand$1 = /* @__PURE__ */ __name((m2) => {
     let $1 = m2.pattern;
     if ($1 === 2) {
       return new Enemy(
@@ -22871,7 +23046,7 @@ function walk_to_pack(m, enemies, level, px) {
     } else {
       return m2;
     }
-  }, "stand");
+  }, "stand$1");
   if (nearest2 instanceof Some) {
     let f = nearest2[0];
     let pack = filter(
@@ -22955,10 +23130,10 @@ function walk_to_pack(m, enemies, level, px) {
         m.elite
       );
     } else {
-      return stand(m);
+      return stand$1(m);
     }
   } else {
-    return stand(m);
+    return stand$1(m);
   }
 }
 __name(walk_to_pack, "walk_to_pack");
@@ -24049,6 +24224,13 @@ function bury(enemies) {
   }
 }
 __name(bury, "bury");
+function floor_width(level, x, y2) {
+  let $ = floor_span(level, x, y2);
+  let a = $[0];
+  let b = $[1];
+  return b - a;
+}
+__name(floor_width, "floor_width");
 function lay(enemies, level, dt2) {
   let lying = /* @__PURE__ */ __name((e) => {
     return corpse(e) && e.grounded && !(e.kind instanceof Dummy);
@@ -25663,7 +25845,7 @@ function drift() {
         prepend(
           [48, 0, Kind$Charger$const],
           prepend(
-            [30.7, 2.4, Kind$Hexer$const],
+            [33, 0, Kind$Hexer$const],
             prepend(
               [40, 0, Kind$Charger$const],
               prepend(
@@ -25717,7 +25899,7 @@ function hall() {
               [66, 0, Kind$Shooter$const],
               prepend(
                 [52, 0, Kind$Charger$const],
-                prepend([22.7, 2.4, Kind$Shooter$const], List$Empty$const)
+                prepend([25, 0, Kind$Shooter$const], List$Empty$const)
               )
             )
           )
@@ -35925,10 +36107,15 @@ var xp_steep = 10;
 var xp_per_level = 15;
 var xp_steep_from = 5;
 var no_dash = -1;
-var elite_chance = /* @__PURE__ */ prepend(
+var second_elite = /* @__PURE__ */ prepend(
   0,
-  prepend(0.35, prepend(0.5, prepend(0.65, List$Empty$const)))
+  prepend(0, prepend(0.3, prepend(0.5, List$Empty$const)))
 );
+var elite_chance = /* @__PURE__ */ prepend(
+  0.3,
+  prepend(0.5, prepend(0.65, prepend(0.8, List$Empty$const)))
+);
+var forest_elites = 4;
 var pace_tenths = 25;
 var support_step = 0.8;
 var support_min_x = 12.5;
@@ -36197,15 +36384,15 @@ function player(world2) {
       "let_assert",
       FILEPATH3,
       "game",
-      1229,
+      1227,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 37701,
-        end: 37735,
-        pattern_start: 37712,
-        pattern_end: 37719
+        start: 37685,
+        end: 37719,
+        pattern_start: 37696,
+        pattern_end: 37703
       }
     );
   } else {
@@ -36511,10 +36698,12 @@ __name(prizes, "prizes");
 function elite_pool(depth) {
   let $ = zone_at(depth);
   if ($ === 0) {
-    return List$Empty$const;
+    if (depth > 0) {
+      return prepend(Elite$Swift$const, List$Empty$const);
+    } else {
+      return List$Empty$const;
+    }
   } else if ($ === 1) {
-    return prepend(Elite$Swift$const, List$Empty$const);
-  } else if ($ === 2) {
     return prepend(
       Elite$Swift$const,
       prepend(Elite$Splitting$const, List$Empty$const)
@@ -36531,41 +36720,53 @@ function elite_pool(depth) {
 }
 __name(elite_pool, "elite_pool");
 function make_elite(enemies, seed, depth) {
-  let fights2 = depth > 0 && !is_boss2(depth) && !is_rest(depth);
-  let _block;
-  let $ = drop(elite_chance, zone_at(depth));
-  if ($ instanceof Empty) {
-    _block = 0;
-  } else {
-    let c = $.head;
-    _block = c;
-  }
-  let chance = _block;
+  let fights2 = depth > 0 && !is_boss2(depth) && !is_rest(depth) && (zone_at(
+    depth
+  ) > 0 || place(depth) >= forest_elites);
+  let of_zone = /* @__PURE__ */ __name((xs2) => {
+    let $9 = drop(xs2, zone_at(depth));
+    if ($9 instanceof Empty) {
+      return 0;
+    } else {
+      let c = $9.head;
+      return c;
+    }
+  }, "of_zone");
+  let chance = of_zone(elite_chance);
   let pool2 = elite_pool(depth);
-  let _block$1;
+  let _block;
   let _pipe = filter(
     enemies,
     (e) => {
       return can_be_elite(e.kind);
     }
   );
-  _block$1 = map3(_pipe, (e) => {
+  _block = map3(_pipe, (e) => {
     return e.id;
   });
-  let picks = _block$1;
-  let _block$2;
+  let picks = _block;
+  let _block$1;
   let _pipe$1 = absolute_value(seed * 31 + depth * 7919) % 2147483646 + 1;
   let _pipe$2 = next(_pipe$1);
-  _block$2 = next(_pipe$2);
-  let seed$1 = _block$2;
-  let $1 = unit(seed$1);
-  let seed$2 = $1[0];
-  let roll3 = $1[1];
-  let $2 = unit(seed$2);
-  let seed$3 = $2[0];
-  let which = $2[1];
-  let $3 = unit(seed$3);
-  let mod = $3[1];
+  _block$1 = next(_pipe$2);
+  let seed$1 = _block$1;
+  let $ = unit(seed$1);
+  let seed$2 = $[0];
+  let roll3 = $[1];
+  let $1 = unit(seed$2);
+  let seed$3 = $1[0];
+  let which = $1[1];
+  let $2 = unit(seed$3);
+  let seed$4 = $2[0];
+  let mod = $2[1];
+  let $3 = unit(seed$4);
+  let seed$5 = $3[0];
+  let roll22 = $3[1];
+  let $4 = unit(seed$5);
+  let seed$6 = $4[0];
+  let which2 = $4[1];
+  let $5 = unit(seed$6);
+  let mod2 = $5[1];
   let nth3 = /* @__PURE__ */ __name((xs2, u2) => {
     let _pipe$3 = drop(
       xs2,
@@ -36573,17 +36774,12 @@ function make_elite(enemies, seed, depth) {
     );
     return first(_pipe$3);
   }, "nth");
-  let $4 = fights2 && roll3 < chance;
-  let $5 = nth3(picks, which);
-  let $6 = nth3(pool2, mod);
-  if ($4 && $5 instanceof Ok && $6 instanceof Ok) {
-    let id2 = $5[0];
-    let elite = $6[0];
+  let crown = /* @__PURE__ */ __name((enemies2, id2, elite) => {
     return map3(
-      enemies,
+      enemies2,
       (e) => {
-        let $7 = e.id === id2;
-        if ($7) {
+        let $62 = e.id === id2;
+        if ($62) {
           return new Enemy(
             e.id,
             e.kind,
@@ -36626,6 +36822,27 @@ function make_elite(enemies, seed, depth) {
         }
       }
     );
+  }, "crown");
+  let $6 = fights2 && roll3 < chance;
+  let $7 = nth3(picks, which);
+  let $8 = nth3(pool2, mod);
+  if ($6 && $7 instanceof Ok && $8 instanceof Ok) {
+    let id2 = $7[0];
+    let elite = $8[0];
+    let enemies$1 = crown(enemies, id2, elite);
+    let rest = filter(picks, (p2) => {
+      return p2 !== id2;
+    });
+    let $9 = roll22 < of_zone(second_elite);
+    let $10 = nth3(rest, which2);
+    let $11 = nth3(pool2, mod2);
+    if ($9 && $10 instanceof Ok && $11 instanceof Ok) {
+      let id22 = $10[0];
+      let elite2 = $11[0];
+      return crown(enemies$1, id22, elite2);
+    } else {
+      return enemies$1;
+    }
   } else {
     return enemies;
   }
@@ -36922,7 +37139,74 @@ function with_poisoner(spawns, depth) {
   return spawns$1;
 }
 __name(with_poisoner, "with_poisoner");
+function cramped_spot(s, level, width3) {
+  let $ = s[2];
+  if ($ instanceof Charger) {
+    return floor_width(level, s[0], s[1]) < width3;
+  } else if ($ instanceof Shooter) {
+    return floor_width(level, s[0], s[1]) < width3;
+  } else if ($ instanceof Hexer) {
+    return floor_width(level, s[0], s[1]) < width3;
+  } else {
+    return false;
+  }
+}
+__name(cramped_spot, "cramped_spot");
+function walk_room(s, spawns, level) {
+  let fits2 = /* @__PURE__ */ __name((x, y2) => {
+    return floor_width(level, x, y2) >= patrol_floor;
+  }, "fits");
+  let roomy = filter(
+    spawns,
+    (o) => {
+      return !cramped_spot(o, level, patrol_floor) && !(o[2] instanceof Bouncer);
+    }
+  );
+  let $ = cramped_spot(s, level, walk_floor);
+  if ($) {
+    if (roomy instanceof Empty) {
+      return s;
+    } else {
+      let o = roomy.head;
+      let $1 = fits2(o[0] + 1, o[1]);
+      let $2 = fits2(o[0] - 1, o[1]);
+      if ($1) {
+        return [o[0] + 1, o[1], s[2]];
+      } else if ($2) {
+        return [o[0] - 1, o[1], s[2]];
+      } else {
+        return s;
+      }
+    }
+  } else {
+    return s;
+  }
+}
+__name(walk_room, "walk_room");
+function roomy_first(spawns, level) {
+  let $ = partition(
+    spawns,
+    (_capture) => {
+      return cramped_spot(_capture, level, patrol_floor);
+    }
+  );
+  let cramped2 = $[0];
+  let roomy = $[1];
+  return append(roomy, cramped2);
+}
+__name(roomy_first, "roomy_first");
 function load(world2, t2, depth) {
+  let t$1 = new Template(
+    t2.level,
+    t2.entry,
+    roomy_first(t2.spawns, t2.level),
+    t2.doors,
+    t2.npcs,
+    t2.air,
+    t2.tier,
+    t2.prizes,
+    t2.extras
+  );
   let pace$1 = pace2(depth);
   let quiet2 = is_boss2(depth) || is_rest(depth) || depth === 0;
   let _block;
@@ -36936,14 +37220,14 @@ function load(world2, t2, depth) {
   let _block$1;
   let $1 = depth === 0 || is_rest(depth);
   if ($1) {
-    _block$1 = length(t2.spawns);
+    _block$1 = length(t$1.spawns);
   } else {
     _block$1 = 2 + globalThis.Math.trunc(pace$1 / 2);
   }
   let count2 = _block$1;
   let _block$2;
-  let $2 = drop(t2.spawns, count2);
-  let $3 = t2.spawns;
+  let $2 = drop(t$1.spawns, count2);
+  let $3 = t$1.spawns;
   if (more === 0) {
     _block$2 = List$Empty$const;
   } else if ($2 instanceof Empty) {
@@ -36958,7 +37242,7 @@ function load(world2, t2, depth) {
     _block$2 = prepend(s, List$Empty$const);
   }
   let extra = _block$2;
-  let $4 = t2.air;
+  let $4 = t$1.air;
   let ax = $4[0];
   let ay = $4[1];
   let _block$3;
@@ -37052,22 +37336,34 @@ function load(world2, t2, depth) {
     );
   }, "sturdy");
   let _block$6;
-  let _pipe = t2.spawns;
+  let _pipe = t$1.spawns;
   let _pipe$1 = take2(_pipe, count2);
-  let _pipe$2 = with_poisoner(_pipe$1, depth);
-  let _pipe$3 = append(_pipe$2, extra);
-  let _pipe$4 = append(_pipe$3, roamers);
-  let _pipe$5 = append(
-    _pipe$4,
-    support2(t2, depth, count2 + more, world2.peak)
+  let _pipe$2 = map3(
+    _pipe$1,
+    (_capture) => {
+      return walk_room(_capture, t$1.spawns, t$1.level);
+    }
+  );
+  let _pipe$3 = with_poisoner(_pipe$2, depth);
+  let _pipe$4 = append(_pipe$3, extra);
+  let _pipe$5 = append(_pipe$4, roamers);
+  let _pipe$6 = append(
+    _pipe$5,
+    support2(t$1, depth, count2 + more, world2.peak)
   );
   _block$6 = append(
-    _pipe$5,
+    _pipe$6,
     (() => {
-      let _pipe$62 = drop(t2.spawns, count2 + 2);
-      let _pipe$7 = take2(_pipe$62, crawlers(depth));
+      let _pipe$72 = drop(t$1.spawns, count2 + 2);
+      let _pipe$8 = filter(
+        _pipe$72,
+        (s) => {
+          return floor_width(t$1.level, s[0], s[1]) >= patrol_floor;
+        }
+      );
+      let _pipe$9 = take2(_pipe$8, crawlers(depth));
       return map3(
-        _pipe$7,
+        _pipe$9,
         (s) => {
           return [s[0], s[1], Kind$Crawler$const];
         }
@@ -37189,9 +37485,9 @@ function load(world2, t2, depth) {
       let e = pair[0];
       let more$1 = pair[1];
       let _block$72;
-      let _pipe$62 = repeat(void 0, more$1);
+      let _pipe$72 = repeat(void 0, more$1);
       _block$72 = index_map(
-        _pipe$62,
+        _pipe$72,
         (_, k2) => {
           let _block$8;
           let $8 = k2 % 2;
@@ -37212,21 +37508,21 @@ function load(world2, t2, depth) {
   );
   let joined = $7[1];
   let _block$7;
-  let _pipe$6 = append(
+  let _pipe$7 = append(
     map3(placed, (pair) => {
       return pair[0];
     }),
     flatten(joined)
   );
-  _block$7 = make_elite(_pipe$6, world2.seed, depth);
+  _block$7 = make_elite(_pipe$7, world2.seed, depth);
   let enemies = _block$7;
   return new World(
     map3(
       world2.players,
       (p2) => {
         return new Player(
-          t2.entry[0],
-          t2.entry[1],
+          t$1.entry[0],
+          t$1.entry[1],
           0,
           0,
           p2.grounded,
@@ -37300,13 +37596,16 @@ function load(world2, t2, depth) {
     ),
     (() => {
       let $8 = depth === 0;
-      let $9 = quiet2 || !t2.extras;
+      let $9 = quiet2 || !t$1.extras;
       if ($8) {
-        return t2.level;
+        return t$1.level;
       } else if ($9) {
-        return prepend(tunnel(), t2.level);
+        return prepend(tunnel(), t$1.level);
       } else {
-        return prepend(tunnel(), furnish(t2, world2.seed).level);
+        return prepend(
+          tunnel(),
+          furnish(t$1, world2.seed).level
+        );
       }
     })(),
     enemies,
@@ -37316,12 +37615,12 @@ function load(world2, t2, depth) {
     depth,
     false,
     List$Empty$const,
-    t2.doors,
-    spare_door(t2),
+    t$1.doors,
+    spare_door(t$1),
     world2.seed,
     world2.tree,
     world2.unlocked,
-    t2.npcs,
+    t$1.npcs,
     world2.time,
     world2.kills,
     0,
@@ -37336,7 +37635,7 @@ function load(world2, t2, depth) {
     world2.map,
     world2.lane,
     world2.run_seed,
-    prizes(t2, player(world2)),
+    prizes(t$1, player(world2)),
     world2.trail,
     world2.trails_done,
     Option$None$const,
@@ -41499,15 +41798,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6738,
+      6828,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 220043,
-        end: 220093,
-        pattern_start: 220054,
-        pattern_end: 220061
+        start: 223557,
+        end: 223607,
+        pattern_start: 223568,
+        pattern_end: 223575
       }
     );
   } else {
@@ -43487,15 +43786,15 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        2334,
+        2332,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 72687,
-          end: 72743,
-          pattern_start: 72698,
-          pattern_end: 72703
+          start: 72671,
+          end: 72727,
+          pattern_start: 72682,
+          pattern_end: 72687
         }
       );
     }
@@ -44867,15 +45166,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH3,
       "game",
-      6378,
+      6468,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 208487,
-        end: 208538,
-        pattern_start: 208498,
-        pattern_end: 208508
+        start: 212001,
+        end: 212052,
+        pattern_start: 212012,
+        pattern_end: 212022
       }
     );
   }
@@ -44924,15 +45223,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH3,
         "game",
-        6420,
+        6510,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 209716,
-          end: 209847,
-          pattern_start: 209727,
-          pattern_end: 209740
+          start: 213230,
+          end: 213361,
+          pattern_start: 213241,
+          pattern_end: 213254
         }
       );
     }
@@ -47168,15 +47467,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3830,
+            3828,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 123448,
-              end: 123472,
-              pattern_start: 123459,
-              pattern_end: 123464
+              start: 123432,
+              end: 123456,
+              pattern_start: 123443,
+              pattern_end: 123448
             }
           );
         }
@@ -54000,15 +54299,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6535,
+        6625,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 213449,
-          end: 213500,
-          pattern_start: 213460,
-          pattern_end: 213468
+          start: 216963,
+          end: 217014,
+          pattern_start: 216974,
+          pattern_end: 216982
         }
       );
     }
@@ -54020,15 +54319,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6537,
+        6627,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 213565,
-          end: 213626,
-          pattern_start: 213576,
-          pattern_end: 213593
+          start: 217079,
+          end: 217140,
+          pattern_start: 217090,
+          pattern_end: 217107
         }
       );
     } else {
@@ -54038,15 +54337,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6537,
+          6627,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 213565,
-            end: 213626,
-            pattern_start: 213576,
-            pattern_end: 213593
+            start: 217079,
+            end: 217140,
+            pattern_start: 217090,
+            pattern_end: 217107
           }
         );
       } else {
@@ -59314,7 +59613,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "cc5b30ebf192" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "db6c6428d39a" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -59366,7 +59665,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"851bd9a"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "cc5b30ebf192" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"444c41c"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "db6c6428d39a" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -59839,7 +60138,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "cc5b30ebf192" : "dev";
+var BUILD = true ? "db6c6428d39a" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -60299,7 +60598,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "cc5b30ebf192" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "db6c6428d39a" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
