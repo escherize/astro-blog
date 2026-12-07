@@ -29445,7 +29445,8 @@ var rows = 11;
 var start_lane = 1;
 var lanes = 3;
 var camp_rows = [6, 10];
-var special_chance = 0.45;
+var catch_up = 1.2;
+var special_chance = 0.1;
 var fork_chance = 0.46;
 function mix(seed, zone) {
   let s = absolute_value(seed * 7919 + (zone + 1) * 104729);
@@ -29794,17 +29795,17 @@ function pick2(r, zone, easy, tally, seed) {
   let _block;
   let $1 = tally.dangerous;
   if ($1 === 0) {
-    _block = 0.35;
+    _block = 0.4;
   } else {
-    _block = 0.1;
+    _block = 0.15;
   }
   let d_weight = _block;
   let _block$1;
   let _pipe = prepend(
-    [Kind$Cache$const, 0.3, cache],
+    [Kind$Cache$const, 0.35, cache],
     prepend(
       [Kind$Dangerous$const, d_weight, dangerous],
-      prepend([Kind$RedShrine$const, 0.15, shrine], List$Empty$const)
+      prepend([Kind$RedShrine$const, 0.2, shrine], List$Empty$const)
     )
   );
   _block$1 = filter(_pipe, (w2) => {
@@ -29895,12 +29896,18 @@ function assign(shape3, zone, easy, seed) {
           let $2 = unit(seed$22);
           let seed$3 = $2[0];
           let u2 = $2[1];
+          let need = rows - most_fights;
+          let behind = divideFloat(
+            identity(need * r),
+            identity(rows)
+          ) - identity(lo$1);
+          let chance = special_chance + catch_up * behind;
           let _block$2;
           let $3 = r === 1 || after_special || hi2 >= rows - fewest_fights;
           if ($3) {
             _block$2 = false;
           } else {
-            _block$2 = lo$1 + globalThis.Math.trunc((left + 1) / 2) < rows - most_fights || u2 < special_chance;
+            _block$2 = lo$1 + globalThis.Math.trunc((left + 1) / 2) < need || u2 < chance;
           }
           let special = _block$2;
           let _block$3;
@@ -57288,7 +57295,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "338adf2c9a17" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "d5aab6718fa6" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -57338,7 +57345,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"904161e"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "338adf2c9a17" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"e40f7b6"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "d5aab6718fa6" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -57811,7 +57818,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "338adf2c9a17" : "dev";
+var BUILD = true ? "d5aab6718fa6" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -58270,7 +58277,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "338adf2c9a17" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "d5aab6718fa6" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
