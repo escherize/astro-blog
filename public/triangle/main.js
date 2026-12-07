@@ -1,5 +1,9 @@
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
+var __export = (target, all2) => {
+  for (var name3 in all2)
+    __defProp(target, name3, { get: all2[name3], enumerable: true });
+};
 
 // vendor/three.module.min.js
 var t = "170";
@@ -12931,6 +12935,429 @@ function is_subset(first2, second) {
 }
 __name(is_subset, "is_subset");
 
+// build/dev/javascript/triangle_platformer/enemy.mjs
+var enemy_exports = {};
+__export(enemy_exports, {
+  Ailments: () => Ailments,
+  Ailments$Ailments: () => Ailments$Ailments,
+  Ailments$Ailments$0: () => Ailments$Ailments$0,
+  Ailments$Ailments$1: () => Ailments$Ailments$1,
+  Ailments$Ailments$2: () => Ailments$Ailments$2,
+  Ailments$Ailments$3: () => Ailments$Ailments$3,
+  Ailments$Ailments$4: () => Ailments$Ailments$4,
+  Ailments$Ailments$5: () => Ailments$Ailments$5,
+  Ailments$Ailments$6: () => Ailments$Ailments$6,
+  Ailments$Ailments$chill: () => Ailments$Ailments$chill,
+  Ailments$Ailments$poison: () => Ailments$Ailments$poison,
+  Ailments$Ailments$root: () => Ailments$Ailments$root,
+  Ailments$Ailments$stacks: () => Ailments$Ailments$stacks,
+  Ailments$Ailments$stun: () => Ailments$Ailments$stun,
+  Ailments$Ailments$venom: () => Ailments$Ailments$venom,
+  Ailments$Ailments$weak: () => Ailments$Ailments$weak,
+  Ailments$isAilments: () => Ailments$isAilments,
+  Blame: () => Blame,
+  Blame$Blame: () => Blame$Blame,
+  Blame$Blame$0: () => Blame$Blame$0,
+  Blame$Blame$1: () => Blame$Blame$1,
+  Blame$Blame$2: () => Blame$Blame$2,
+  Blame$Blame$3: () => Blame$Blame$3,
+  Blame$Blame$elite: () => Blame$Blame$elite,
+  Blame$Blame$id: () => Blame$Blame$id,
+  Blame$Blame$kind: () => Blame$Blame$kind,
+  Blame$Blame$tier: () => Blame$Blame$tier,
+  Blame$isBlame: () => Blame$isBlame,
+  Boss: () => Boss,
+  Bouncer: () => Bouncer,
+  Call: () => Call,
+  Charge: () => Charge,
+  Charger: () => Charger,
+  Charging: () => Charging,
+  Chill: () => Chill,
+  Crawler: () => Crawler,
+  Dummy: () => Dummy,
+  Element$Magic: () => Element$Magic,
+  Element$Magic$const: () => Element$Magic$const,
+  Element$Physical: () => Element$Physical,
+  Element$Physical$const: () => Element$Physical$const,
+  Element$isMagic: () => Element$isMagic,
+  Element$isPhysical: () => Element$isPhysical,
+  Elite$Plain: () => Elite$Plain,
+  Elite$Plain$const: () => Elite$Plain$const,
+  Elite$Splinter: () => Elite$Splinter,
+  Elite$Splinter$const: () => Elite$Splinter$const,
+  Elite$Splitting: () => Elite$Splitting,
+  Elite$Splitting$const: () => Elite$Splitting$const,
+  Elite$Swift: () => Elite$Swift,
+  Elite$Swift$const: () => Elite$Swift$const,
+  Elite$Thorned: () => Elite$Thorned,
+  Elite$Thorned$const: () => Elite$Thorned$const,
+  Elite$isPlain: () => Elite$isPlain,
+  Elite$isSplinter: () => Elite$isSplinter,
+  Elite$isSplitting: () => Elite$isSplitting,
+  Elite$isSwift: () => Elite$isSwift,
+  Elite$isThorned: () => Elite$isThorned,
+  Enemy: () => Enemy,
+  Enemy$Enemy: () => Enemy$Enemy,
+  Enemy$Enemy$0: () => Enemy$Enemy$0,
+  Enemy$Enemy$1: () => Enemy$Enemy$1,
+  Enemy$Enemy$10: () => Enemy$Enemy$10,
+  Enemy$Enemy$11: () => Enemy$Enemy$11,
+  Enemy$Enemy$12: () => Enemy$Enemy$12,
+  Enemy$Enemy$13: () => Enemy$Enemy$13,
+  Enemy$Enemy$14: () => Enemy$Enemy$14,
+  Enemy$Enemy$15: () => Enemy$Enemy$15,
+  Enemy$Enemy$16: () => Enemy$Enemy$16,
+  Enemy$Enemy$17: () => Enemy$Enemy$17,
+  Enemy$Enemy$18: () => Enemy$Enemy$18,
+  Enemy$Enemy$19: () => Enemy$Enemy$19,
+  Enemy$Enemy$2: () => Enemy$Enemy$2,
+  Enemy$Enemy$20: () => Enemy$Enemy$20,
+  Enemy$Enemy$21: () => Enemy$Enemy$21,
+  Enemy$Enemy$22: () => Enemy$Enemy$22,
+  Enemy$Enemy$23: () => Enemy$Enemy$23,
+  Enemy$Enemy$24: () => Enemy$Enemy$24,
+  Enemy$Enemy$25: () => Enemy$Enemy$25,
+  Enemy$Enemy$26: () => Enemy$Enemy$26,
+  Enemy$Enemy$27: () => Enemy$Enemy$27,
+  Enemy$Enemy$28: () => Enemy$Enemy$28,
+  Enemy$Enemy$29: () => Enemy$Enemy$29,
+  Enemy$Enemy$3: () => Enemy$Enemy$3,
+  Enemy$Enemy$30: () => Enemy$Enemy$30,
+  Enemy$Enemy$31: () => Enemy$Enemy$31,
+  Enemy$Enemy$32: () => Enemy$Enemy$32,
+  Enemy$Enemy$33: () => Enemy$Enemy$33,
+  Enemy$Enemy$34: () => Enemy$Enemy$34,
+  Enemy$Enemy$4: () => Enemy$Enemy$4,
+  Enemy$Enemy$5: () => Enemy$Enemy$5,
+  Enemy$Enemy$6: () => Enemy$Enemy$6,
+  Enemy$Enemy$7: () => Enemy$Enemy$7,
+  Enemy$Enemy$8: () => Enemy$Enemy$8,
+  Enemy$Enemy$9: () => Enemy$Enemy$9,
+  Enemy$Enemy$ail: () => Enemy$Enemy$ail,
+  Enemy$Enemy$awake: () => Enemy$Enemy$awake,
+  Enemy$Enemy$cooldown: () => Enemy$Enemy$cooldown,
+  Enemy$Enemy$dead: () => Enemy$Enemy$dead,
+  Enemy$Enemy$elite: () => Enemy$Enemy$elite,
+  Enemy$Enemy$facing: () => Enemy$Enemy$facing,
+  Enemy$Enemy$flash: () => Enemy$Enemy$flash,
+  Enemy$Enemy$grace: () => Enemy$Enemy$grace,
+  Enemy$Enemy$grounded: () => Enemy$Enemy$grounded,
+  Enemy$Enemy$guard: () => Enemy$Enemy$guard,
+  Enemy$Enemy$halved: () => Enemy$Enemy$halved,
+  Enemy$Enemy$home_x: () => Enemy$Enemy$home_x,
+  Enemy$Enemy$home_y: () => Enemy$Enemy$home_y,
+  Enemy$Enemy$hp: () => Enemy$Enemy$hp,
+  Enemy$Enemy$id: () => Enemy$Enemy$id,
+  Enemy$Enemy$kind: () => Enemy$Enemy$kind,
+  Enemy$Enemy$linked: () => Enemy$Enemy$linked,
+  Enemy$Enemy$max_hp: () => Enemy$Enemy$max_hp,
+  Enemy$Enemy$mend: () => Enemy$Enemy$mend,
+  Enemy$Enemy$mended: () => Enemy$Enemy$mended,
+  Enemy$Enemy$mode: () => Enemy$Enemy$mode,
+  Enemy$Enemy$pattern: () => Enemy$Enemy$pattern,
+  Enemy$Enemy$respawn: () => Enemy$Enemy$respawn,
+  Enemy$Enemy$risen: () => Enemy$Enemy$risen,
+  Enemy$Enemy$robbed: () => Enemy$Enemy$robbed,
+  Enemy$Enemy$seed: () => Enemy$Enemy$seed,
+  Enemy$Enemy$stroll: () => Enemy$Enemy$stroll,
+  Enemy$Enemy$tether: () => Enemy$Enemy$tether,
+  Enemy$Enemy$tier: () => Enemy$Enemy$tier,
+  Enemy$Enemy$vx: () => Enemy$Enemy$vx,
+  Enemy$Enemy$vy: () => Enemy$Enemy$vy,
+  Enemy$Enemy$wall: () => Enemy$Enemy$wall,
+  Enemy$Enemy$ward: () => Enemy$Enemy$ward,
+  Enemy$Enemy$x: () => Enemy$Enemy$x,
+  Enemy$Enemy$y: () => Enemy$Enemy$y,
+  Enemy$isEnemy: () => Enemy$isEnemy,
+  Flyer: () => Flyer,
+  Gravedigger: () => Gravedigger,
+  Hexer: () => Hexer,
+  Idle: () => Idle,
+  Kind$Boss: () => Kind$Boss,
+  Kind$Boss$const: () => Kind$Boss$const,
+  Kind$Bouncer: () => Kind$Bouncer,
+  Kind$Bouncer$const: () => Kind$Bouncer$const,
+  Kind$Charger: () => Kind$Charger,
+  Kind$Charger$const: () => Kind$Charger$const,
+  Kind$Crawler: () => Kind$Crawler,
+  Kind$Crawler$const: () => Kind$Crawler$const,
+  Kind$Dummy: () => Kind$Dummy,
+  Kind$Dummy$const: () => Kind$Dummy$const,
+  Kind$Flyer: () => Kind$Flyer,
+  Kind$Flyer$const: () => Kind$Flyer$const,
+  Kind$Gravedigger: () => Kind$Gravedigger,
+  Kind$Gravedigger$const: () => Kind$Gravedigger$const,
+  Kind$Hexer: () => Kind$Hexer,
+  Kind$Hexer$const: () => Kind$Hexer$const,
+  Kind$Linker: () => Kind$Linker,
+  Kind$Linker$const: () => Kind$Linker$const,
+  Kind$Mender: () => Kind$Mender,
+  Kind$Mender$const: () => Kind$Mender$const,
+  Kind$Piglet: () => Kind$Piglet,
+  Kind$Piglet$const: () => Kind$Piglet$const,
+  Kind$Poisoner: () => Kind$Poisoner,
+  Kind$Poisoner$const: () => Kind$Poisoner$const,
+  Kind$Shooter: () => Kind$Shooter,
+  Kind$Shooter$const: () => Kind$Shooter$const,
+  Kind$Thornmother: () => Kind$Thornmother,
+  Kind$Thornmother$const: () => Kind$Thornmother$const,
+  Kind$Totem: () => Kind$Totem,
+  Kind$Totem$const: () => Kind$Totem$const,
+  Kind$Wisp: () => Kind$Wisp,
+  Kind$Wisp$const: () => Kind$Wisp$const,
+  Kind$isBoss: () => Kind$isBoss,
+  Kind$isBouncer: () => Kind$isBouncer,
+  Kind$isCharger: () => Kind$isCharger,
+  Kind$isCrawler: () => Kind$isCrawler,
+  Kind$isDummy: () => Kind$isDummy,
+  Kind$isFlyer: () => Kind$isFlyer,
+  Kind$isGravedigger: () => Kind$isGravedigger,
+  Kind$isHexer: () => Kind$isHexer,
+  Kind$isLinker: () => Kind$isLinker,
+  Kind$isMender: () => Kind$isMender,
+  Kind$isPiglet: () => Kind$isPiglet,
+  Kind$isPoisoner: () => Kind$isPoisoner,
+  Kind$isShooter: () => Kind$isShooter,
+  Kind$isThornmother: () => Kind$isThornmother,
+  Kind$isTotem: () => Kind$isTotem,
+  Kind$isWisp: () => Kind$isWisp,
+  Leaping: () => Leaping,
+  Linker: () => Linker,
+  Litter: () => Litter,
+  Magic: () => Magic,
+  Mender: () => Mender,
+  Mode$Charging: () => Mode$Charging,
+  Mode$Charging$0: () => Mode$Charging$0,
+  Mode$Charging$t: () => Mode$Charging$t,
+  Mode$Idle: () => Mode$Idle,
+  Mode$Idle$const: () => Mode$Idle$const,
+  Mode$Leaping: () => Mode$Leaping,
+  Mode$Leaping$0: () => Mode$Leaping$0,
+  Mode$Leaping$t: () => Mode$Leaping$t,
+  Mode$Recover: () => Mode$Recover,
+  Mode$Recover$0: () => Mode$Recover$0,
+  Mode$Recover$t: () => Mode$Recover$t,
+  Mode$Stunned: () => Mode$Stunned,
+  Mode$Stunned$0: () => Mode$Stunned$0,
+  Mode$Stunned$t: () => Mode$Stunned$t,
+  Mode$Windup: () => Mode$Windup,
+  Mode$Windup$0: () => Mode$Windup$0,
+  Mode$Windup$t: () => Mode$Windup$t,
+  Mode$isCharging: () => Mode$isCharging,
+  Mode$isIdle: () => Mode$isIdle,
+  Mode$isLeaping: () => Mode$isLeaping,
+  Mode$isRecover: () => Mode$isRecover,
+  Mode$isStunned: () => Mode$isStunned,
+  Mode$isWindup: () => Mode$isWindup,
+  Physical: () => Physical,
+  Piglet: () => Piglet,
+  Plain: () => Plain,
+  Poison: () => Poison,
+  Poisoner: () => Poisoner,
+  Projectile: () => Projectile,
+  Projectile$Projectile: () => Projectile$Projectile,
+  Projectile$Projectile$0: () => Projectile$Projectile$0,
+  Projectile$Projectile$1: () => Projectile$Projectile$1,
+  Projectile$Projectile$2: () => Projectile$Projectile$2,
+  Projectile$Projectile$3: () => Projectile$Projectile$3,
+  Projectile$Projectile$4: () => Projectile$Projectile$4,
+  Projectile$Projectile$5: () => Projectile$Projectile$5,
+  Projectile$Projectile$6: () => Projectile$Projectile$6,
+  Projectile$Projectile$7: () => Projectile$Projectile$7,
+  Projectile$Projectile$8: () => Projectile$Projectile$8,
+  Projectile$Projectile$by: () => Projectile$Projectile$by,
+  Projectile$Projectile$damage: () => Projectile$Projectile$damage,
+  Projectile$Projectile$hex: () => Projectile$Projectile$hex,
+  Projectile$Projectile$poison: () => Projectile$Projectile$poison,
+  Projectile$Projectile$ttl: () => Projectile$Projectile$ttl,
+  Projectile$Projectile$vx: () => Projectile$Projectile$vx,
+  Projectile$Projectile$vy: () => Projectile$Projectile$vy,
+  Projectile$Projectile$x: () => Projectile$Projectile$x,
+  Projectile$Projectile$y: () => Projectile$Projectile$y,
+  Projectile$isProjectile: () => Projectile$isProjectile,
+  Raise: () => Raise,
+  Recover: () => Recover,
+  Root: () => Root,
+  Shooter: () => Shooter,
+  SowMove$Call: () => SowMove$Call,
+  SowMove$Call$const: () => SowMove$Call$const,
+  SowMove$Charge: () => SowMove$Charge,
+  SowMove$Charge$const: () => SowMove$Charge$const,
+  SowMove$Thorns: () => SowMove$Thorns,
+  SowMove$Thorns$const: () => SowMove$Thorns$const,
+  SowMove$isCall: () => SowMove$isCall,
+  SowMove$isCharge: () => SowMove$isCharge,
+  SowMove$isThorns: () => SowMove$isThorns,
+  Splinter: () => Splinter,
+  Splitting: () => Splitting,
+  Status$Chill: () => Status$Chill,
+  Status$Chill$const: () => Status$Chill$const,
+  Status$Poison: () => Status$Poison,
+  Status$Poison$const: () => Status$Poison$const,
+  Status$Root: () => Status$Root,
+  Status$Root$const: () => Status$Root$const,
+  Status$Stun: () => Status$Stun,
+  Status$Stun$const: () => Status$Stun$const,
+  Status$Weak: () => Status$Weak,
+  Status$Weak$const: () => Status$Weak$const,
+  Status$isChill: () => Status$isChill,
+  Status$isPoison: () => Status$isPoison,
+  Status$isRoot: () => Status$isRoot,
+  Status$isStun: () => Status$isStun,
+  Status$isWeak: () => Status$isWeak,
+  Stun: () => Stun,
+  Stunned: () => Stunned,
+  Summon$Litter: () => Summon$Litter,
+  Summon$Litter$0: () => Summon$Litter$0,
+  Summon$Litter$1: () => Summon$Litter$1,
+  Summon$Litter$x: () => Summon$Litter$x,
+  Summon$Litter$y: () => Summon$Litter$y,
+  Summon$Raise: () => Summon$Raise,
+  Summon$Raise$0: () => Summon$Raise$0,
+  Summon$Raise$1: () => Summon$Raise$1,
+  Summon$Raise$x: () => Summon$Raise$x,
+  Summon$Raise$y: () => Summon$Raise$y,
+  Summon$isLitter: () => Summon$isLitter,
+  Summon$isRaise: () => Summon$isRaise,
+  Summon$x: () => Summon$x,
+  Summon$y: () => Summon$y,
+  Swift: () => Swift,
+  Thorn: () => Thorn,
+  Thorn$Thorn: () => Thorn$Thorn,
+  Thorn$Thorn$0: () => Thorn$Thorn$0,
+  Thorn$Thorn$1: () => Thorn$Thorn$1,
+  Thorn$Thorn$2: () => Thorn$Thorn$2,
+  Thorn$Thorn$3: () => Thorn$Thorn$3,
+  Thorn$Thorn$4: () => Thorn$Thorn$4,
+  Thorn$Thorn$5: () => Thorn$Thorn$5,
+  Thorn$Thorn$by: () => Thorn$Thorn$by,
+  Thorn$Thorn$damage: () => Thorn$Thorn$damage,
+  Thorn$Thorn$rise: () => Thorn$Thorn$rise,
+  Thorn$Thorn$ttl: () => Thorn$Thorn$ttl,
+  Thorn$Thorn$x: () => Thorn$Thorn$x,
+  Thorn$Thorn$y: () => Thorn$Thorn$y,
+  Thorn$isThorn: () => Thorn$isThorn,
+  Thorned: () => Thorned,
+  Thornmother: () => Thornmother,
+  Thorns: () => Thorns,
+  Totem: () => Totem,
+  Weak: () => Weak,
+  Windup: () => Windup,
+  Wisp: () => Wisp,
+  act: () => act,
+  afflict: () => afflict,
+  alive: () => alive,
+  alone: () => alone,
+  armor: () => armor,
+  armor_at: () => armor_at,
+  back_gap: () => back_gap,
+  blame: () => blame,
+  body: () => body,
+  bury: () => bury,
+  can_be_elite: () => can_be_elite,
+  catalyst_burst: () => catalyst_burst,
+  contact_damage: () => contact_damage,
+  corpse: () => corpse,
+  corpse_cap: () => corpse_cap,
+  dart_damage: () => dart_damage,
+  detonate: () => detonate,
+  dig: () => dig,
+  dig_break: () => dig_break,
+  dig_rest: () => dig_rest,
+  dig_time: () => dig_time,
+  dig_walk: () => dig_walk,
+  dying: () => dying,
+  dying_time: () => dying_time,
+  elite_xp: () => elite_xp,
+  envenom: () => envenom,
+  fly: () => fly,
+  grow: () => grow,
+  guard_time: () => guard_time,
+  is_boss: () => is_boss,
+  is_elite: () => is_elite,
+  lay: () => lay,
+  link: () => link,
+  link_break: () => link_break,
+  link_reach: () => link_reach,
+  litter: () => litter,
+  litter_cap: () => litter_cap,
+  lying_length: () => lying_length,
+  mend: () => mend,
+  mend_break: () => mend_break,
+  mend_budget: () => mend_budget,
+  mend_pct: () => mend_pct,
+  mend_reach: () => mend_reach,
+  mend_tick: () => mend_tick,
+  pace: () => pace,
+  piglet_hit: () => piglet_hit,
+  piglet_hp: () => piglet_hp,
+  piglet_speed: () => piglet_speed,
+  piglets: () => piglets,
+  poison_bite: () => poison_bite,
+  poison_cap: () => poison_cap,
+  present: () => present,
+  promote: () => promote,
+  pulse: () => pulse,
+  pulse_every: () => pulse_every,
+  pulse_reach: () => pulse_reach,
+  raisable: () => raisable,
+  raise: () => raise,
+  raise_pct: () => raise_pct,
+  rally: () => rally,
+  rally_walk: () => rally_walk,
+  shot_box: () => shot_box,
+  shot_damage: () => shot_damage,
+  shot_size: () => shot_size,
+  size: () => size2,
+  sow_backoff: () => sow_backoff,
+  sow_call_windup: () => sow_call_windup,
+  sow_cast_recover: () => sow_cast_recover,
+  sow_charge_hit: () => sow_charge_hit,
+  sow_charge_speed: () => sow_charge_speed,
+  sow_charge_time: () => sow_charge_time,
+  sow_charge_windup: () => sow_charge_windup,
+  sow_last: () => sow_last,
+  sow_move: () => sow_move,
+  sow_pattern: () => sow_pattern,
+  sow_rest: () => sow_rest,
+  sow_runup: () => sow_runup,
+  sow_stub: () => sow_stub,
+  sow_thorn_windup: () => sow_thorn_windup,
+  sow_walk: () => sow_walk,
+  sow_winded: () => sow_winded,
+  spare_litter: () => spare_litter,
+  spawn: () => spawn,
+  spawn_grace: () => spawn_grace,
+  splinter_share: () => splinter_share,
+  split: () => split2,
+  spread_wards: () => spread_wards,
+  sprout: () => sprout,
+  statuses: () => statuses,
+  supports: () => supports,
+  swift_pace: () => swift_pace,
+  take_hit: () => take_hit,
+  telegraphing: () => telegraphing,
+  think: () => think,
+  thorn_box: () => thorn_box,
+  thorn_h: () => thorn_h,
+  thorn_hit: () => thorn_hit,
+  thorn_prick: () => thorn_prick,
+  thorn_rise: () => thorn_rise,
+  thorn_room: () => thorn_room,
+  thorn_spots: () => thorn_spots,
+  thorn_spread: () => thorn_spread,
+  thorn_up: () => thorn_up,
+  thorn_w: () => thorn_w,
+  thorns: () => thorns,
+  thorny: () => thorny,
+  tick: () => tick,
+  top_tier_windup: () => top_tier_windup,
+  ward_time: () => ward_time,
+  whole_room: () => whole_room,
+  xp: () => xp,
+  xp_value: () => xp_value
+});
+
 // build/dev/javascript/triangle_platformer/physics.mjs
 var Rect = class extends CustomType {
   static {
@@ -13384,102 +13811,136 @@ var Dummy = class extends CustomType {
   }
 };
 var Kind$Dummy$const = new Dummy();
+var Kind$Dummy = /* @__PURE__ */ __name(() => Kind$Dummy$const, "Kind$Dummy");
+var Kind$isDummy = /* @__PURE__ */ __name((value) => value instanceof Dummy, "Kind$isDummy");
 var Charger = class extends CustomType {
   static {
     __name(this, "Charger");
   }
 };
 var Kind$Charger$const = new Charger();
+var Kind$Charger = /* @__PURE__ */ __name(() => Kind$Charger$const, "Kind$Charger");
+var Kind$isCharger = /* @__PURE__ */ __name((value) => value instanceof Charger, "Kind$isCharger");
 var Shooter = class extends CustomType {
   static {
     __name(this, "Shooter");
   }
 };
 var Kind$Shooter$const = new Shooter();
+var Kind$Shooter = /* @__PURE__ */ __name(() => Kind$Shooter$const, "Kind$Shooter");
+var Kind$isShooter = /* @__PURE__ */ __name((value) => value instanceof Shooter, "Kind$isShooter");
 var Flyer = class extends CustomType {
   static {
     __name(this, "Flyer");
   }
 };
 var Kind$Flyer$const = new Flyer();
+var Kind$Flyer = /* @__PURE__ */ __name(() => Kind$Flyer$const, "Kind$Flyer");
+var Kind$isFlyer = /* @__PURE__ */ __name((value) => value instanceof Flyer, "Kind$isFlyer");
 var Wisp = class extends CustomType {
   static {
     __name(this, "Wisp");
   }
 };
 var Kind$Wisp$const = new Wisp();
+var Kind$Wisp = /* @__PURE__ */ __name(() => Kind$Wisp$const, "Kind$Wisp");
+var Kind$isWisp = /* @__PURE__ */ __name((value) => value instanceof Wisp, "Kind$isWisp");
 var Bouncer = class extends CustomType {
   static {
     __name(this, "Bouncer");
   }
 };
 var Kind$Bouncer$const = new Bouncer();
+var Kind$Bouncer = /* @__PURE__ */ __name(() => Kind$Bouncer$const, "Kind$Bouncer");
+var Kind$isBouncer = /* @__PURE__ */ __name((value) => value instanceof Bouncer, "Kind$isBouncer");
 var Hexer = class extends CustomType {
   static {
     __name(this, "Hexer");
   }
 };
 var Kind$Hexer$const = new Hexer();
+var Kind$Hexer = /* @__PURE__ */ __name(() => Kind$Hexer$const, "Kind$Hexer");
+var Kind$isHexer = /* @__PURE__ */ __name((value) => value instanceof Hexer, "Kind$isHexer");
 var Mender = class extends CustomType {
   static {
     __name(this, "Mender");
   }
 };
 var Kind$Mender$const = new Mender();
+var Kind$Mender = /* @__PURE__ */ __name(() => Kind$Mender$const, "Kind$Mender");
+var Kind$isMender = /* @__PURE__ */ __name((value) => value instanceof Mender, "Kind$isMender");
 var Linker = class extends CustomType {
   static {
     __name(this, "Linker");
   }
 };
 var Kind$Linker$const = new Linker();
+var Kind$Linker = /* @__PURE__ */ __name(() => Kind$Linker$const, "Kind$Linker");
+var Kind$isLinker = /* @__PURE__ */ __name((value) => value instanceof Linker, "Kind$isLinker");
 var Totem = class extends CustomType {
   static {
     __name(this, "Totem");
   }
 };
 var Kind$Totem$const = new Totem();
+var Kind$Totem = /* @__PURE__ */ __name(() => Kind$Totem$const, "Kind$Totem");
+var Kind$isTotem = /* @__PURE__ */ __name((value) => value instanceof Totem, "Kind$isTotem");
 var Gravedigger = class extends CustomType {
   static {
     __name(this, "Gravedigger");
   }
 };
 var Kind$Gravedigger$const = new Gravedigger();
+var Kind$Gravedigger = /* @__PURE__ */ __name(() => Kind$Gravedigger$const, "Kind$Gravedigger");
+var Kind$isGravedigger = /* @__PURE__ */ __name((value) => value instanceof Gravedigger, "Kind$isGravedigger");
 var Poisoner = class extends CustomType {
   static {
     __name(this, "Poisoner");
   }
 };
 var Kind$Poisoner$const = new Poisoner();
+var Kind$Poisoner = /* @__PURE__ */ __name(() => Kind$Poisoner$const, "Kind$Poisoner");
+var Kind$isPoisoner = /* @__PURE__ */ __name((value) => value instanceof Poisoner, "Kind$isPoisoner");
 var Crawler = class extends CustomType {
   static {
     __name(this, "Crawler");
   }
 };
 var Kind$Crawler$const = new Crawler();
+var Kind$Crawler = /* @__PURE__ */ __name(() => Kind$Crawler$const, "Kind$Crawler");
+var Kind$isCrawler = /* @__PURE__ */ __name((value) => value instanceof Crawler, "Kind$isCrawler");
 var Boss = class extends CustomType {
   static {
     __name(this, "Boss");
   }
 };
 var Kind$Boss$const = new Boss();
+var Kind$Boss = /* @__PURE__ */ __name(() => Kind$Boss$const, "Kind$Boss");
+var Kind$isBoss = /* @__PURE__ */ __name((value) => value instanceof Boss, "Kind$isBoss");
 var Thornmother = class extends CustomType {
   static {
     __name(this, "Thornmother");
   }
 };
 var Kind$Thornmother$const = new Thornmother();
+var Kind$Thornmother = /* @__PURE__ */ __name(() => Kind$Thornmother$const, "Kind$Thornmother");
+var Kind$isThornmother = /* @__PURE__ */ __name((value) => value instanceof Thornmother, "Kind$isThornmother");
 var Piglet = class extends CustomType {
   static {
     __name(this, "Piglet");
   }
 };
 var Kind$Piglet$const = new Piglet();
+var Kind$Piglet = /* @__PURE__ */ __name(() => Kind$Piglet$const, "Kind$Piglet");
+var Kind$isPiglet = /* @__PURE__ */ __name((value) => value instanceof Piglet, "Kind$isPiglet");
 var Idle = class extends CustomType {
   static {
     __name(this, "Idle");
   }
 };
 var Mode$Idle$const = new Idle();
+var Mode$Idle = /* @__PURE__ */ __name(() => Mode$Idle$const, "Mode$Idle");
+var Mode$isIdle = /* @__PURE__ */ __name((value) => value instanceof Idle, "Mode$isIdle");
 var Windup = class extends CustomType {
   static {
     __name(this, "Windup");
@@ -13489,6 +13950,10 @@ var Windup = class extends CustomType {
     this.t = t2;
   }
 };
+var Mode$Windup = /* @__PURE__ */ __name((t2) => new Windup(t2), "Mode$Windup");
+var Mode$isWindup = /* @__PURE__ */ __name((value) => value instanceof Windup, "Mode$isWindup");
+var Mode$Windup$t = /* @__PURE__ */ __name((value) => value.t, "Mode$Windup$t");
+var Mode$Windup$0 = /* @__PURE__ */ __name((value) => value.t, "Mode$Windup$0");
 var Charging = class extends CustomType {
   static {
     __name(this, "Charging");
@@ -13498,6 +13963,10 @@ var Charging = class extends CustomType {
     this.t = t2;
   }
 };
+var Mode$Charging = /* @__PURE__ */ __name((t2) => new Charging(t2), "Mode$Charging");
+var Mode$isCharging = /* @__PURE__ */ __name((value) => value instanceof Charging, "Mode$isCharging");
+var Mode$Charging$t = /* @__PURE__ */ __name((value) => value.t, "Mode$Charging$t");
+var Mode$Charging$0 = /* @__PURE__ */ __name((value) => value.t, "Mode$Charging$0");
 var Recover = class extends CustomType {
   static {
     __name(this, "Recover");
@@ -13507,6 +13976,10 @@ var Recover = class extends CustomType {
     this.t = t2;
   }
 };
+var Mode$Recover = /* @__PURE__ */ __name((t2) => new Recover(t2), "Mode$Recover");
+var Mode$isRecover = /* @__PURE__ */ __name((value) => value instanceof Recover, "Mode$isRecover");
+var Mode$Recover$t = /* @__PURE__ */ __name((value) => value.t, "Mode$Recover$t");
+var Mode$Recover$0 = /* @__PURE__ */ __name((value) => value.t, "Mode$Recover$0");
 var Stunned = class extends CustomType {
   static {
     __name(this, "Stunned");
@@ -13516,6 +13989,10 @@ var Stunned = class extends CustomType {
     this.t = t2;
   }
 };
+var Mode$Stunned = /* @__PURE__ */ __name((t2) => new Stunned(t2), "Mode$Stunned");
+var Mode$isStunned = /* @__PURE__ */ __name((value) => value instanceof Stunned, "Mode$isStunned");
+var Mode$Stunned$t = /* @__PURE__ */ __name((value) => value.t, "Mode$Stunned$t");
+var Mode$Stunned$0 = /* @__PURE__ */ __name((value) => value.t, "Mode$Stunned$0");
 var Leaping = class extends CustomType {
   static {
     __name(this, "Leaping");
@@ -13525,36 +14002,50 @@ var Leaping = class extends CustomType {
     this.t = t2;
   }
 };
+var Mode$Leaping = /* @__PURE__ */ __name((t2) => new Leaping(t2), "Mode$Leaping");
+var Mode$isLeaping = /* @__PURE__ */ __name((value) => value instanceof Leaping, "Mode$isLeaping");
+var Mode$Leaping$t = /* @__PURE__ */ __name((value) => value.t, "Mode$Leaping$t");
+var Mode$Leaping$0 = /* @__PURE__ */ __name((value) => value.t, "Mode$Leaping$0");
 var Chill = class extends CustomType {
   static {
     __name(this, "Chill");
   }
 };
 var Status$Chill$const = new Chill();
+var Status$Chill = /* @__PURE__ */ __name(() => Status$Chill$const, "Status$Chill");
+var Status$isChill = /* @__PURE__ */ __name((value) => value instanceof Chill, "Status$isChill");
 var Root = class extends CustomType {
   static {
     __name(this, "Root");
   }
 };
 var Status$Root$const = new Root();
+var Status$Root = /* @__PURE__ */ __name(() => Status$Root$const, "Status$Root");
+var Status$isRoot = /* @__PURE__ */ __name((value) => value instanceof Root, "Status$isRoot");
 var Weak = class extends CustomType {
   static {
     __name(this, "Weak");
   }
 };
 var Status$Weak$const = new Weak();
+var Status$Weak = /* @__PURE__ */ __name(() => Status$Weak$const, "Status$Weak");
+var Status$isWeak = /* @__PURE__ */ __name((value) => value instanceof Weak, "Status$isWeak");
 var Poison = class extends CustomType {
   static {
     __name(this, "Poison");
   }
 };
 var Status$Poison$const = new Poison();
+var Status$Poison = /* @__PURE__ */ __name(() => Status$Poison$const, "Status$Poison");
+var Status$isPoison = /* @__PURE__ */ __name((value) => value instanceof Poison, "Status$isPoison");
 var Stun = class extends CustomType {
   static {
     __name(this, "Stun");
   }
 };
 var Status$Stun$const = new Stun();
+var Status$Stun = /* @__PURE__ */ __name(() => Status$Stun$const, "Status$Stun");
+var Status$isStun = /* @__PURE__ */ __name((value) => value instanceof Stun, "Status$isStun");
 var Ailments = class extends CustomType {
   static {
     __name(this, "Ailments");
@@ -13570,6 +14061,22 @@ var Ailments = class extends CustomType {
     this.venom = venom;
   }
 };
+var Ailments$Ailments = /* @__PURE__ */ __name((chill, root, weak, poison, stun, stacks, venom) => new Ailments(chill, root, weak, poison, stun, stacks, venom), "Ailments$Ailments");
+var Ailments$isAilments = /* @__PURE__ */ __name((value) => value instanceof Ailments, "Ailments$isAilments");
+var Ailments$Ailments$chill = /* @__PURE__ */ __name((value) => value.chill, "Ailments$Ailments$chill");
+var Ailments$Ailments$0 = /* @__PURE__ */ __name((value) => value.chill, "Ailments$Ailments$0");
+var Ailments$Ailments$root = /* @__PURE__ */ __name((value) => value.root, "Ailments$Ailments$root");
+var Ailments$Ailments$1 = /* @__PURE__ */ __name((value) => value.root, "Ailments$Ailments$1");
+var Ailments$Ailments$weak = /* @__PURE__ */ __name((value) => value.weak, "Ailments$Ailments$weak");
+var Ailments$Ailments$2 = /* @__PURE__ */ __name((value) => value.weak, "Ailments$Ailments$2");
+var Ailments$Ailments$poison = /* @__PURE__ */ __name((value) => value.poison, "Ailments$Ailments$poison");
+var Ailments$Ailments$3 = /* @__PURE__ */ __name((value) => value.poison, "Ailments$Ailments$3");
+var Ailments$Ailments$stun = /* @__PURE__ */ __name((value) => value.stun, "Ailments$Ailments$stun");
+var Ailments$Ailments$4 = /* @__PURE__ */ __name((value) => value.stun, "Ailments$Ailments$4");
+var Ailments$Ailments$stacks = /* @__PURE__ */ __name((value) => value.stacks, "Ailments$Ailments$stacks");
+var Ailments$Ailments$5 = /* @__PURE__ */ __name((value) => value.stacks, "Ailments$Ailments$5");
+var Ailments$Ailments$venom = /* @__PURE__ */ __name((value) => value.venom, "Ailments$Ailments$venom");
+var Ailments$Ailments$6 = /* @__PURE__ */ __name((value) => value.venom, "Ailments$Ailments$6");
 var Enemy = class extends CustomType {
   static {
     __name(this, "Enemy");
@@ -13613,36 +14120,154 @@ var Enemy = class extends CustomType {
     this.elite = elite;
   }
 };
+var Enemy$Enemy = /* @__PURE__ */ __name((id2, kind2, x, y2, vx, vy, home_x, home_y, facing, grounded, wall, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite) => new Enemy(
+  id2,
+  kind2,
+  x,
+  y2,
+  vx,
+  vy,
+  home_x,
+  home_y,
+  facing,
+  grounded,
+  wall,
+  hp2,
+  max_hp4,
+  respawn,
+  flash,
+  mode,
+  cooldown,
+  pattern,
+  awake,
+  tier,
+  ail,
+  robbed,
+  ward,
+  stroll,
+  seed,
+  tether,
+  mend3,
+  mended,
+  dead2,
+  grace,
+  linked,
+  guard2,
+  risen,
+  halved,
+  elite
+), "Enemy$Enemy");
+var Enemy$isEnemy = /* @__PURE__ */ __name((value) => value instanceof Enemy, "Enemy$isEnemy");
+var Enemy$Enemy$id = /* @__PURE__ */ __name((value) => value.id, "Enemy$Enemy$id");
+var Enemy$Enemy$0 = /* @__PURE__ */ __name((value) => value.id, "Enemy$Enemy$0");
+var Enemy$Enemy$kind = /* @__PURE__ */ __name((value) => value.kind, "Enemy$Enemy$kind");
+var Enemy$Enemy$1 = /* @__PURE__ */ __name((value) => value.kind, "Enemy$Enemy$1");
+var Enemy$Enemy$x = /* @__PURE__ */ __name((value) => value.x, "Enemy$Enemy$x");
+var Enemy$Enemy$2 = /* @__PURE__ */ __name((value) => value.x, "Enemy$Enemy$2");
+var Enemy$Enemy$y = /* @__PURE__ */ __name((value) => value.y, "Enemy$Enemy$y");
+var Enemy$Enemy$3 = /* @__PURE__ */ __name((value) => value.y, "Enemy$Enemy$3");
+var Enemy$Enemy$vx = /* @__PURE__ */ __name((value) => value.vx, "Enemy$Enemy$vx");
+var Enemy$Enemy$4 = /* @__PURE__ */ __name((value) => value.vx, "Enemy$Enemy$4");
+var Enemy$Enemy$vy = /* @__PURE__ */ __name((value) => value.vy, "Enemy$Enemy$vy");
+var Enemy$Enemy$5 = /* @__PURE__ */ __name((value) => value.vy, "Enemy$Enemy$5");
+var Enemy$Enemy$home_x = /* @__PURE__ */ __name((value) => value.home_x, "Enemy$Enemy$home_x");
+var Enemy$Enemy$6 = /* @__PURE__ */ __name((value) => value.home_x, "Enemy$Enemy$6");
+var Enemy$Enemy$home_y = /* @__PURE__ */ __name((value) => value.home_y, "Enemy$Enemy$home_y");
+var Enemy$Enemy$7 = /* @__PURE__ */ __name((value) => value.home_y, "Enemy$Enemy$7");
+var Enemy$Enemy$facing = /* @__PURE__ */ __name((value) => value.facing, "Enemy$Enemy$facing");
+var Enemy$Enemy$8 = /* @__PURE__ */ __name((value) => value.facing, "Enemy$Enemy$8");
+var Enemy$Enemy$grounded = /* @__PURE__ */ __name((value) => value.grounded, "Enemy$Enemy$grounded");
+var Enemy$Enemy$9 = /* @__PURE__ */ __name((value) => value.grounded, "Enemy$Enemy$9");
+var Enemy$Enemy$wall = /* @__PURE__ */ __name((value) => value.wall, "Enemy$Enemy$wall");
+var Enemy$Enemy$10 = /* @__PURE__ */ __name((value) => value.wall, "Enemy$Enemy$10");
+var Enemy$Enemy$hp = /* @__PURE__ */ __name((value) => value.hp, "Enemy$Enemy$hp");
+var Enemy$Enemy$11 = /* @__PURE__ */ __name((value) => value.hp, "Enemy$Enemy$11");
+var Enemy$Enemy$max_hp = /* @__PURE__ */ __name((value) => value.max_hp, "Enemy$Enemy$max_hp");
+var Enemy$Enemy$12 = /* @__PURE__ */ __name((value) => value.max_hp, "Enemy$Enemy$12");
+var Enemy$Enemy$respawn = /* @__PURE__ */ __name((value) => value.respawn, "Enemy$Enemy$respawn");
+var Enemy$Enemy$13 = /* @__PURE__ */ __name((value) => value.respawn, "Enemy$Enemy$13");
+var Enemy$Enemy$flash = /* @__PURE__ */ __name((value) => value.flash, "Enemy$Enemy$flash");
+var Enemy$Enemy$14 = /* @__PURE__ */ __name((value) => value.flash, "Enemy$Enemy$14");
+var Enemy$Enemy$mode = /* @__PURE__ */ __name((value) => value.mode, "Enemy$Enemy$mode");
+var Enemy$Enemy$15 = /* @__PURE__ */ __name((value) => value.mode, "Enemy$Enemy$15");
+var Enemy$Enemy$cooldown = /* @__PURE__ */ __name((value) => value.cooldown, "Enemy$Enemy$cooldown");
+var Enemy$Enemy$16 = /* @__PURE__ */ __name((value) => value.cooldown, "Enemy$Enemy$16");
+var Enemy$Enemy$pattern = /* @__PURE__ */ __name((value) => value.pattern, "Enemy$Enemy$pattern");
+var Enemy$Enemy$17 = /* @__PURE__ */ __name((value) => value.pattern, "Enemy$Enemy$17");
+var Enemy$Enemy$awake = /* @__PURE__ */ __name((value) => value.awake, "Enemy$Enemy$awake");
+var Enemy$Enemy$18 = /* @__PURE__ */ __name((value) => value.awake, "Enemy$Enemy$18");
+var Enemy$Enemy$tier = /* @__PURE__ */ __name((value) => value.tier, "Enemy$Enemy$tier");
+var Enemy$Enemy$19 = /* @__PURE__ */ __name((value) => value.tier, "Enemy$Enemy$19");
+var Enemy$Enemy$ail = /* @__PURE__ */ __name((value) => value.ail, "Enemy$Enemy$ail");
+var Enemy$Enemy$20 = /* @__PURE__ */ __name((value) => value.ail, "Enemy$Enemy$20");
+var Enemy$Enemy$robbed = /* @__PURE__ */ __name((value) => value.robbed, "Enemy$Enemy$robbed");
+var Enemy$Enemy$21 = /* @__PURE__ */ __name((value) => value.robbed, "Enemy$Enemy$21");
+var Enemy$Enemy$ward = /* @__PURE__ */ __name((value) => value.ward, "Enemy$Enemy$ward");
+var Enemy$Enemy$22 = /* @__PURE__ */ __name((value) => value.ward, "Enemy$Enemy$22");
+var Enemy$Enemy$stroll = /* @__PURE__ */ __name((value) => value.stroll, "Enemy$Enemy$stroll");
+var Enemy$Enemy$23 = /* @__PURE__ */ __name((value) => value.stroll, "Enemy$Enemy$23");
+var Enemy$Enemy$seed = /* @__PURE__ */ __name((value) => value.seed, "Enemy$Enemy$seed");
+var Enemy$Enemy$24 = /* @__PURE__ */ __name((value) => value.seed, "Enemy$Enemy$24");
+var Enemy$Enemy$tether = /* @__PURE__ */ __name((value) => value.tether, "Enemy$Enemy$tether");
+var Enemy$Enemy$25 = /* @__PURE__ */ __name((value) => value.tether, "Enemy$Enemy$25");
+var Enemy$Enemy$mend = /* @__PURE__ */ __name((value) => value.mend, "Enemy$Enemy$mend");
+var Enemy$Enemy$26 = /* @__PURE__ */ __name((value) => value.mend, "Enemy$Enemy$26");
+var Enemy$Enemy$mended = /* @__PURE__ */ __name((value) => value.mended, "Enemy$Enemy$mended");
+var Enemy$Enemy$27 = /* @__PURE__ */ __name((value) => value.mended, "Enemy$Enemy$27");
+var Enemy$Enemy$dead = /* @__PURE__ */ __name((value) => value.dead, "Enemy$Enemy$dead");
+var Enemy$Enemy$28 = /* @__PURE__ */ __name((value) => value.dead, "Enemy$Enemy$28");
+var Enemy$Enemy$grace = /* @__PURE__ */ __name((value) => value.grace, "Enemy$Enemy$grace");
+var Enemy$Enemy$29 = /* @__PURE__ */ __name((value) => value.grace, "Enemy$Enemy$29");
+var Enemy$Enemy$linked = /* @__PURE__ */ __name((value) => value.linked, "Enemy$Enemy$linked");
+var Enemy$Enemy$30 = /* @__PURE__ */ __name((value) => value.linked, "Enemy$Enemy$30");
+var Enemy$Enemy$guard = /* @__PURE__ */ __name((value) => value.guard, "Enemy$Enemy$guard");
+var Enemy$Enemy$31 = /* @__PURE__ */ __name((value) => value.guard, "Enemy$Enemy$31");
+var Enemy$Enemy$risen = /* @__PURE__ */ __name((value) => value.risen, "Enemy$Enemy$risen");
+var Enemy$Enemy$32 = /* @__PURE__ */ __name((value) => value.risen, "Enemy$Enemy$32");
+var Enemy$Enemy$halved = /* @__PURE__ */ __name((value) => value.halved, "Enemy$Enemy$halved");
+var Enemy$Enemy$33 = /* @__PURE__ */ __name((value) => value.halved, "Enemy$Enemy$33");
+var Enemy$Enemy$elite = /* @__PURE__ */ __name((value) => value.elite, "Enemy$Enemy$elite");
+var Enemy$Enemy$34 = /* @__PURE__ */ __name((value) => value.elite, "Enemy$Enemy$34");
 var Plain = class extends CustomType {
   static {
     __name(this, "Plain");
   }
 };
 var Elite$Plain$const = new Plain();
+var Elite$Plain = /* @__PURE__ */ __name(() => Elite$Plain$const, "Elite$Plain");
+var Elite$isPlain = /* @__PURE__ */ __name((value) => value instanceof Plain, "Elite$isPlain");
 var Swift = class extends CustomType {
   static {
     __name(this, "Swift");
   }
 };
 var Elite$Swift$const = new Swift();
+var Elite$Swift = /* @__PURE__ */ __name(() => Elite$Swift$const, "Elite$Swift");
+var Elite$isSwift = /* @__PURE__ */ __name((value) => value instanceof Swift, "Elite$isSwift");
 var Thorned = class extends CustomType {
   static {
     __name(this, "Thorned");
   }
 };
 var Elite$Thorned$const = new Thorned();
+var Elite$Thorned = /* @__PURE__ */ __name(() => Elite$Thorned$const, "Elite$Thorned");
+var Elite$isThorned = /* @__PURE__ */ __name((value) => value instanceof Thorned, "Elite$isThorned");
 var Splitting = class extends CustomType {
   static {
     __name(this, "Splitting");
   }
 };
 var Elite$Splitting$const = new Splitting();
+var Elite$Splitting = /* @__PURE__ */ __name(() => Elite$Splitting$const, "Elite$Splitting");
+var Elite$isSplitting = /* @__PURE__ */ __name((value) => value instanceof Splitting, "Elite$isSplitting");
 var Splinter = class extends CustomType {
   static {
     __name(this, "Splinter");
   }
 };
 var Elite$Splinter$const = new Splinter();
+var Elite$Splinter = /* @__PURE__ */ __name(() => Elite$Splinter$const, "Elite$Splinter");
+var Elite$isSplinter = /* @__PURE__ */ __name((value) => value instanceof Splinter, "Elite$isSplinter");
 var Projectile = class extends CustomType {
   static {
     __name(this, "Projectile");
@@ -13660,6 +14285,26 @@ var Projectile = class extends CustomType {
     this.by = by;
   }
 };
+var Projectile$Projectile = /* @__PURE__ */ __name((x, y2, vx, vy, ttl, damage3, hex, poison, by) => new Projectile(x, y2, vx, vy, ttl, damage3, hex, poison, by), "Projectile$Projectile");
+var Projectile$isProjectile = /* @__PURE__ */ __name((value) => value instanceof Projectile, "Projectile$isProjectile");
+var Projectile$Projectile$x = /* @__PURE__ */ __name((value) => value.x, "Projectile$Projectile$x");
+var Projectile$Projectile$0 = /* @__PURE__ */ __name((value) => value.x, "Projectile$Projectile$0");
+var Projectile$Projectile$y = /* @__PURE__ */ __name((value) => value.y, "Projectile$Projectile$y");
+var Projectile$Projectile$1 = /* @__PURE__ */ __name((value) => value.y, "Projectile$Projectile$1");
+var Projectile$Projectile$vx = /* @__PURE__ */ __name((value) => value.vx, "Projectile$Projectile$vx");
+var Projectile$Projectile$2 = /* @__PURE__ */ __name((value) => value.vx, "Projectile$Projectile$2");
+var Projectile$Projectile$vy = /* @__PURE__ */ __name((value) => value.vy, "Projectile$Projectile$vy");
+var Projectile$Projectile$3 = /* @__PURE__ */ __name((value) => value.vy, "Projectile$Projectile$3");
+var Projectile$Projectile$ttl = /* @__PURE__ */ __name((value) => value.ttl, "Projectile$Projectile$ttl");
+var Projectile$Projectile$4 = /* @__PURE__ */ __name((value) => value.ttl, "Projectile$Projectile$4");
+var Projectile$Projectile$damage = /* @__PURE__ */ __name((value) => value.damage, "Projectile$Projectile$damage");
+var Projectile$Projectile$5 = /* @__PURE__ */ __name((value) => value.damage, "Projectile$Projectile$5");
+var Projectile$Projectile$hex = /* @__PURE__ */ __name((value) => value.hex, "Projectile$Projectile$hex");
+var Projectile$Projectile$6 = /* @__PURE__ */ __name((value) => value.hex, "Projectile$Projectile$6");
+var Projectile$Projectile$poison = /* @__PURE__ */ __name((value) => value.poison, "Projectile$Projectile$poison");
+var Projectile$Projectile$7 = /* @__PURE__ */ __name((value) => value.poison, "Projectile$Projectile$7");
+var Projectile$Projectile$by = /* @__PURE__ */ __name((value) => value.by, "Projectile$Projectile$by");
+var Projectile$Projectile$8 = /* @__PURE__ */ __name((value) => value.by, "Projectile$Projectile$8");
 var Blame = class extends CustomType {
   static {
     __name(this, "Blame");
@@ -13672,18 +14317,32 @@ var Blame = class extends CustomType {
     this.elite = elite;
   }
 };
+var Blame$Blame = /* @__PURE__ */ __name((id2, kind2, tier, elite) => new Blame(id2, kind2, tier, elite), "Blame$Blame");
+var Blame$isBlame = /* @__PURE__ */ __name((value) => value instanceof Blame, "Blame$isBlame");
+var Blame$Blame$id = /* @__PURE__ */ __name((value) => value.id, "Blame$Blame$id");
+var Blame$Blame$0 = /* @__PURE__ */ __name((value) => value.id, "Blame$Blame$0");
+var Blame$Blame$kind = /* @__PURE__ */ __name((value) => value.kind, "Blame$Blame$kind");
+var Blame$Blame$1 = /* @__PURE__ */ __name((value) => value.kind, "Blame$Blame$1");
+var Blame$Blame$tier = /* @__PURE__ */ __name((value) => value.tier, "Blame$Blame$tier");
+var Blame$Blame$2 = /* @__PURE__ */ __name((value) => value.tier, "Blame$Blame$2");
+var Blame$Blame$elite = /* @__PURE__ */ __name((value) => value.elite, "Blame$Blame$elite");
+var Blame$Blame$3 = /* @__PURE__ */ __name((value) => value.elite, "Blame$Blame$3");
 var Physical = class extends CustomType {
   static {
     __name(this, "Physical");
   }
 };
 var Element$Physical$const = new Physical();
+var Element$Physical = /* @__PURE__ */ __name(() => Element$Physical$const, "Element$Physical");
+var Element$isPhysical = /* @__PURE__ */ __name((value) => value instanceof Physical, "Element$isPhysical");
 var Magic = class extends CustomType {
   static {
     __name(this, "Magic");
   }
 };
 var Element$Magic$const = new Magic();
+var Element$Magic = /* @__PURE__ */ __name(() => Element$Magic$const, "Element$Magic");
+var Element$isMagic = /* @__PURE__ */ __name((value) => value instanceof Magic, "Element$isMagic");
 var Raise = class extends CustomType {
   static {
     __name(this, "Raise");
@@ -13694,6 +14353,12 @@ var Raise = class extends CustomType {
     this.y = y2;
   }
 };
+var Summon$Raise = /* @__PURE__ */ __name((x, y2) => new Raise(x, y2), "Summon$Raise");
+var Summon$isRaise = /* @__PURE__ */ __name((value) => value instanceof Raise, "Summon$isRaise");
+var Summon$Raise$x = /* @__PURE__ */ __name((value) => value.x, "Summon$Raise$x");
+var Summon$Raise$0 = /* @__PURE__ */ __name((value) => value.x, "Summon$Raise$0");
+var Summon$Raise$y = /* @__PURE__ */ __name((value) => value.y, "Summon$Raise$y");
+var Summon$Raise$1 = /* @__PURE__ */ __name((value) => value.y, "Summon$Raise$1");
 var Litter = class extends CustomType {
   static {
     __name(this, "Litter");
@@ -13704,24 +14369,38 @@ var Litter = class extends CustomType {
     this.y = y2;
   }
 };
+var Summon$Litter = /* @__PURE__ */ __name((x, y2) => new Litter(x, y2), "Summon$Litter");
+var Summon$isLitter = /* @__PURE__ */ __name((value) => value instanceof Litter, "Summon$isLitter");
+var Summon$Litter$x = /* @__PURE__ */ __name((value) => value.x, "Summon$Litter$x");
+var Summon$Litter$0 = /* @__PURE__ */ __name((value) => value.x, "Summon$Litter$0");
+var Summon$Litter$y = /* @__PURE__ */ __name((value) => value.y, "Summon$Litter$y");
+var Summon$Litter$1 = /* @__PURE__ */ __name((value) => value.y, "Summon$Litter$1");
+var Summon$x = /* @__PURE__ */ __name((value) => value.x, "Summon$x");
+var Summon$y = /* @__PURE__ */ __name((value) => value.y, "Summon$y");
 var Charge = class extends CustomType {
   static {
     __name(this, "Charge");
   }
 };
 var SowMove$Charge$const = new Charge();
+var SowMove$Charge = /* @__PURE__ */ __name(() => SowMove$Charge$const, "SowMove$Charge");
+var SowMove$isCharge = /* @__PURE__ */ __name((value) => value instanceof Charge, "SowMove$isCharge");
 var Thorns = class extends CustomType {
   static {
     __name(this, "Thorns");
   }
 };
 var SowMove$Thorns$const = new Thorns();
+var SowMove$Thorns = /* @__PURE__ */ __name(() => SowMove$Thorns$const, "SowMove$Thorns");
+var SowMove$isThorns = /* @__PURE__ */ __name((value) => value instanceof Thorns, "SowMove$isThorns");
 var Call = class extends CustomType {
   static {
     __name(this, "Call");
   }
 };
 var SowMove$Call$const = new Call();
+var SowMove$Call = /* @__PURE__ */ __name(() => SowMove$Call$const, "SowMove$Call");
+var SowMove$isCall = /* @__PURE__ */ __name((value) => value instanceof Call, "SowMove$isCall");
 var Thorn = class extends CustomType {
   static {
     __name(this, "Thorn");
@@ -13736,6 +14415,20 @@ var Thorn = class extends CustomType {
     this.by = by;
   }
 };
+var Thorn$Thorn = /* @__PURE__ */ __name((x, y2, rise, ttl, damage3, by) => new Thorn(x, y2, rise, ttl, damage3, by), "Thorn$Thorn");
+var Thorn$isThorn = /* @__PURE__ */ __name((value) => value instanceof Thorn, "Thorn$isThorn");
+var Thorn$Thorn$x = /* @__PURE__ */ __name((value) => value.x, "Thorn$Thorn$x");
+var Thorn$Thorn$0 = /* @__PURE__ */ __name((value) => value.x, "Thorn$Thorn$0");
+var Thorn$Thorn$y = /* @__PURE__ */ __name((value) => value.y, "Thorn$Thorn$y");
+var Thorn$Thorn$1 = /* @__PURE__ */ __name((value) => value.y, "Thorn$Thorn$1");
+var Thorn$Thorn$rise = /* @__PURE__ */ __name((value) => value.rise, "Thorn$Thorn$rise");
+var Thorn$Thorn$2 = /* @__PURE__ */ __name((value) => value.rise, "Thorn$Thorn$2");
+var Thorn$Thorn$ttl = /* @__PURE__ */ __name((value) => value.ttl, "Thorn$Thorn$ttl");
+var Thorn$Thorn$3 = /* @__PURE__ */ __name((value) => value.ttl, "Thorn$Thorn$3");
+var Thorn$Thorn$damage = /* @__PURE__ */ __name((value) => value.damage, "Thorn$Thorn$damage");
+var Thorn$Thorn$4 = /* @__PURE__ */ __name((value) => value.damage, "Thorn$Thorn$4");
+var Thorn$Thorn$by = /* @__PURE__ */ __name((value) => value.by, "Thorn$Thorn$by");
+var Thorn$Thorn$5 = /* @__PURE__ */ __name((value) => value.by, "Thorn$Thorn$5");
 var catalyst_burst = 1.5;
 var thorn_prick = 6;
 var piglet_hp = 14;
@@ -13828,6 +14521,7 @@ var side_margin = 2;
 var pack_span = 6;
 var mend_pct = 32;
 var mend_tick = 0.5;
+var mend_budget = 2;
 var link_reach = 9;
 var link_break = 2;
 var guard_time = 3.5;
@@ -14715,6 +15409,10 @@ function armor_at(e, element2, hardened) {
   }
 }
 __name(armor_at, "armor_at");
+function armor(e, element2) {
+  return armor_at(e, element2, false);
+}
+__name(armor, "armor");
 function telegraphing(e) {
   let $ = e.mode;
   if ($ instanceof Windup) {
@@ -22357,6 +23055,12 @@ function rally(enemies, level, you) {
   }
 }
 __name(rally, "rally");
+function alone(m, enemies, level) {
+  return !any(enemies, (e) => {
+    return in_beam(m, e, level);
+  });
+}
+__name(alone, "alone");
 function mend(enemies, level, dt2) {
   let menders = filter(
     enemies,
@@ -34664,13 +35368,13 @@ var Hit = class extends CustomType {
   static {
     __name(this, "Hit");
   }
-  constructor(x, y2, damage3, crit2, armor) {
+  constructor(x, y2, damage3, crit2, armor2) {
     super();
     this.x = x;
     this.y = y2;
     this.damage = damage3;
     this.crit = crit2;
-    this.armor = armor;
+    this.armor = armor2;
   }
 };
 var Poisoned = class extends CustomType {
@@ -54760,6 +55464,17 @@ window.game.camp = () => {
 window.game.cache = () => {
   world = load_cache(world, Math.max(1, world.depth));
 };
+window.game.crowd = () => {
+  const p2 = world.players.head, many = [];
+  for (const kind2 of Object.keys(ENEMY_ART)) {
+    for (const tier of ENEMY_ART[kind2].tiers ? TIERS : [1]) {
+      const at2 = many.length, e = spawn(9e3 + at2, new enemy_exports[kind2](), p2.x - 12 + at2 % 24, p2.y + 1 + Math.floor(at2 / 24) * 2);
+      many.push(tier > 1 ? promote(e, tier) : e);
+    }
+  }
+  world = world.withFields({ enemies: toList([...world.enemies.toArray(), ...many]) });
+  return world.enemies.toArray().length;
+};
 window.game.trailhead = () => trailhead2(world);
 var box2 = /* @__PURE__ */ __name((w2, h, color, opts = {}) => new Bs(new ks(w2, h, 1), new es({ color, ...opts })), "box");
 var player2 = box2(width2, height2, 16777215);
@@ -55481,7 +56196,7 @@ var FACES_LEFT = /* @__PURE__ */ new Set(["Hunter", "Duelist", "Thief", "Cavalie
 var ME_H = 1.6;
 var showBox = false;
 var turn = 1;
-var ANIMATED = /* @__PURE__ */ new Set(["Knight", "Paladin", "Wizard", "Cleric", "Thief", "Hunter", "Sorcerer", "Trickster", "Warrior", "Bandit", "Bard"]);
+var ANIMATED = /* @__PURE__ */ new Set(["Knight", "Paladin", "Wizard", "Cleric", "Thief", "Hunter", "Sorcerer", "Trickster", "Warrior", "Bandit", "Bard", "Alchemist", "Duelist"]);
 var SPRITES = {};
 var asked = /* @__PURE__ */ new Set();
 function loadSprites(name3) {
@@ -57345,7 +58060,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"e40f7b6"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "d5aab6718fa6" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"d6a7510"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "d5aab6718fa6" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -58341,8 +59056,8 @@ function frameBody(now) {
     if (events.toArray().some((ev) => ev instanceof Died)) world = startDeath(prior, world, now);
     for (const ev of events) {
       if (ev instanceof Hit) {
-        const armor = ev.armor < 100 ? " guard" : ev.armor > 100 ? " open" : "";
-        damageText(ev.x, ev.y, ev.crit ? `${ev.damage}!` : ev.damage, (ev.crit ? "dmg crit" : "dmg") + armor);
+        const armor2 = ev.armor < 100 ? " guard" : ev.armor > 100 ? " open" : "";
+        damageText(ev.x, ev.y, ev.crit ? `${ev.damage}!` : ev.damage, (ev.crit ? "dmg crit" : "dmg") + armor2);
         play(ev.armor < 100 ? "clank" : ev.crit ? "crit" : "hit");
         if (ev.crit) stopUntil = now + HIT_STOP;
       }

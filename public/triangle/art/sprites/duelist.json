@@ -1,0 +1,1 @@
+{"cols": 6, "rows": 6, "cell": [550, 410], "feet": 30, "px": 280, "stride": 3.2, "breath": 0.28, "run": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "idle": [10, 11, 12, 13, 14, 15, 16], "jump": 17, "fall": 18, "hurt": 19, "windup": 20, "smear": 21, "slash": 22, "dash": 23, "follow": 24, "up": 25, "down": 26, "land": 27, "skid": 28, "wall": 29, "tuck": 30, "block": 31, "slam": 32, "kick": 33}
