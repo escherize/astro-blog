@@ -56306,13 +56306,12 @@ var ZONE_W = 36;
 var ZONE_H = ZONE_W * 9 / 16;
 var FAR_W = 48;
 var FAR_H = FAR_W * 9 / 16;
-var NEAR_W = 18;
+var NEAR_W = 12;
 var NEAR_H = NEAR_W * 9 / 16;
 var FAR_FOOT = 7;
 var FAR_DRIFT = 0.1;
-var NEAR_DRIFT = 0.4;
+var NEAR_DRIFT = 0.3;
 var HUB_DRIFT = 0.25;
-var NEAR_ALPHA = 0.6;
 var FAR_WASH = 0.25;
 var backdrop = null;
 var zoneTextures = /* @__PURE__ */ new Map();
@@ -56331,28 +56330,40 @@ function backdropLayer(art, w2, h, copies, foot, drift2, { mirror: mirror2 = fal
   const m = new Bs(geo, new es({ map: zoneTexture(art, mirror2), transparent: !mirror2, opacity, depthWrite: false }));
   m.userData.drift = drift2;
   m.scale.set(scale, scale, 1);
-  m.position.y = h * scale / 2 - foot;
+  m.position.y = m.userData.y = h * scale / 2 - foot;
   return m;
 }
 __name(backdropLayer, "backdropLayer");
+function cameraRange(box3) {
+  const lo2 = box3.y0 - 1 + VIEW_H / 2, hi2 = box3.y1 - VIEW_H / 2;
+  return lo2 > hi2 ? [(lo2 + hi2) / 2, (lo2 + hi2) / 2] : [lo2, hi2];
+}
+__name(cameraRange, "cameraRange");
+var buried = /* @__PURE__ */ __name((foot, drift2, box3) => foot + (1 - drift2) * Math.max(0, VIEW_H / 2 - cameraRange(box3)[0]), "buried");
+function reaching(h, foot, drift2, box3) {
+  const [lo2, hi2] = cameraRange(box3);
+  return Math.max(1, (hi2 + VIEW_H / 2 + foot - (1 - drift2) * (hi2 - lo2)) / h);
+}
+__name(reaching, "reaching");
 function zoneBackdrop(zone, box3) {
   const group2 = new jl(), wide = box3.x1 - box3.x0;
   if (!zone.far) {
-    const s2 = Math.max(1, (box3.y1 + 4) / ZONE_H), plate = backdropLayer(zone.art, ZONE_W, ZONE_H, 4, 4, HUB_DRIFT, { mirror: true, scale: s2 });
+    const foot = buried(4, HUB_DRIFT, box3), s2 = reaching(ZONE_H, foot, HUB_DRIFT, box3);
+    const plate = backdropLayer(zone.art, ZONE_W, ZONE_H, 4, foot, HUB_DRIFT, { mirror: true, scale: s2 });
     plate.add(washOver(zone, ZONE_W * 4, ZONE_H, 0.3));
     plate.position.z = -6;
     group2.add(plate);
-    return { group: group2, mid: 0, layers: [plate] };
+    return { group: group2, mid: 0, low: cameraRange(box3)[0], layers: [plate] };
   }
-  const s = Math.max(1, (box3.y1 + FAR_FOOT) / FAR_H);
+  const farFoot = buried(FAR_FOOT, FAR_DRIFT, box3), s = reaching(FAR_H, farFoot, FAR_DRIFT, box3);
   const copies = /* @__PURE__ */ __name((w2, drift2) => 1 + 2 * Math.ceil((drift2 * wide + 2 * VIEW_H) / (2 * w2)), "copies");
-  const far3 = backdropLayer(zone.far, FAR_W, FAR_H, copies(FAR_W * s, FAR_DRIFT), FAR_FOOT, FAR_DRIFT, { scale: s });
+  const far3 = backdropLayer(zone.far, FAR_W, FAR_H, copies(FAR_W * s, FAR_DRIFT), farFoot, FAR_DRIFT, { scale: s });
   far3.position.z = -6;
   far3.add(washOver(zone, FAR_W * copies(FAR_W * s, FAR_DRIFT), FAR_H, FAR_WASH));
-  const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W, NEAR_DRIFT), 1, NEAR_DRIFT, { opacity: NEAR_ALPHA });
+  const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W, NEAR_DRIFT), buried(0.5, NEAR_DRIFT, box3), NEAR_DRIFT);
   near.position.z = -5;
   group2.add(far3, near);
-  return { group: group2, mid: (box3.x0 + box3.x1) / 2, layers: [far3, near] };
+  return { group: group2, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3)[0], layers: [far3, near] };
 }
 __name(zoneBackdrop, "zoneBackdrop");
 function washOver(zone, w2, h, opacity) {
@@ -56363,7 +56374,10 @@ function washOver(zone, w2, h, opacity) {
 __name(washOver, "washOver");
 function driftBackdrop() {
   if (!backdrop) return;
-  for (const l of backdrop.layers) l.position.x = backdrop.mid + (camera.position.x - backdrop.mid) * (1 - l.userData.drift);
+  for (const l of backdrop.layers) {
+    l.position.x = backdrop.mid + (camera.position.x - backdrop.mid) * (1 - l.userData.drift);
+    l.position.y = l.userData.y + Math.max(0, camera.position.y - backdrop.low) * (1 - l.userData.drift);
+  }
 }
 __name(driftBackdrop, "driftBackdrop");
 var TILES = {
@@ -58955,7 +58969,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"428749f"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "1f61d4f21573" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"2986447"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "1f61d4f21573" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
