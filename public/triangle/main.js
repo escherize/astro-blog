@@ -56063,8 +56063,9 @@ function loadTexture(url) {
 __name(loadTexture, "loadTexture");
 function stickerTexture(path) {
   if (!stickerTextures.has(path)) {
-    const kin = path.match(/^enemies\/(mender|linker|gravedigger|totem|poisoner|crawler|thornmother|piglet)(?:-(\d))?$/);
-    stickerTextures.set(path, kin ? recoloured(...RECOLOUR[kin[1]](kin[2])) : loadTexture(`art/${path}.webp`));
+    const kin = path.match(/^(sprites\/)?enemies\/(mender|linker|gravedigger|totem|poisoner|crawler|thornmother|piglet)(?:-(\d))?$/);
+    const recolour = kin && RECOLOUR[kin[2]](kin[3]);
+    stickerTextures.set(path, kin ? recoloured((kin[1] ?? "") + recolour[0], recolour[1]) : loadTexture(`art/${path}.webp`));
   }
   return stickerTextures.get(path);
 }
@@ -56275,6 +56276,12 @@ function preloadFor(w2) {
   const cells2 = w2.tree.cells.toArray(), p2 = w2.players.head;
   for (const k2 of [...p2.class instanceof Some ? [p2.class[0]] : [], ...w2.unlocked.toArray()]) if (!parked(cells2[k2].name)) preloadHero(cells2[k2].name);
   for (const tier of TIERS) for (const k2 of kinds) preloadTexture(enemyPath(k2, tier), () => stickerTexture(enemyPath(k2, tier)));
+  for (const tier of TIERS) for (const k2 of kinds) {
+    const path = enemyPath(k2, tier);
+    if (!enemyLook(path)) continue;
+    enemySheet(path);
+    preloadTexture(`sprites/${path}`, () => stickerTexture(`sprites/${path}`));
+  }
   if (!preloaded.has("strikes")) {
     preloaded.add("strikes");
     Object.values(ART).forEach(upload);
@@ -56398,6 +56405,7 @@ for (const [x, len] of [[-0.28, 0.8], [0, 1.2], [0.28, 0.8]]) {
 speedLines.visible = false;
 scene.add(speedLines);
 window.game.view = { camera, me: me2, player: player2, speedLines };
+window.game.view.enemyFrames = () => [...enemyMeshes].map(([id2, m]) => ({ id: id2, art: m.art, frame: m.body.userData.frame ?? null, flip: Math.sign(m.body.scale.x) }));
 function tint(cell) {
   const c = new Kr(0, 0, 0), n = cell.f + cell.r + cell.m;
   [cell.f, cell.r, cell.m].forEach((w2, i) => c.add(new Kr(AXIS[i]).multiplyScalar(w2 / n)));
@@ -56997,6 +57005,57 @@ function enemyPose(e, now, dt2) {
   return { sx, sy, tilt, dx, dy };
 }
 __name(enemyPose, "enemyPose");
+var ENEMY_ANIMATED = new Set(["bouncer", "charger", "flyer", "hexer", "shooter", "wisp"].flatMap((k2) => TIERS.map((t2) => `${k2}-${t2}`)));
+var ENEMY_KIN = { mender: "hexer", linker: "hexer", gravedigger: "hexer", poisoner: "shooter", crawler: "bouncer-1" };
+var ENEMY_SPRITES = {};
+function enemyLook(art) {
+  const [, kind2, tier] = art.match(/^enemies\/([a-z]+)(?:-(\d))?$/) ?? [];
+  const src = ENEMY_KIN[kind2];
+  const look = src ? src.includes("-") ? src : `${src}-${tier}` : tier ? `${kind2}-${tier}` : kind2;
+  return ENEMY_ANIMATED.has(look) ? look : null;
+}
+__name(enemyLook, "enemyLook");
+function enemySheet(art) {
+  const look = enemyLook(art);
+  if (!look) return null;
+  if (!(look in ENEMY_SPRITES)) {
+    ENEMY_SPRITES[look] = null;
+    fetch(`art/sprites/enemies/${look}.json`).then((r) => r.ok ? r.json() : null).then((t2) => {
+      ENEMY_SPRITES[look] = t2;
+    }).catch(() => {
+    });
+  }
+  return ENEMY_SPRITES[look];
+}
+__name(enemySheet, "enemySheet");
+function enemyFrame(e, s, now) {
+  const m = enemyMood.get(e.id), mode = death?.idle ? "Idle" : e.mode.constructor.name;
+  const t2 = m ? (now - m.since) / 1e3 : 0, loop = /* @__PURE__ */ __name((cells2, fps, at2) => cells2[Math.floor(at2 * fps) % cells2.length], "loop");
+  const once = /* @__PURE__ */ __name((at2) => s.attack[Math.min(s.attack.length - 1, Math.floor(at2 * s.fps.attack))], "once");
+  if (e.hp <= 0 || e.flash > 0 || mode === "Stunned") return s.hurt;
+  if (m?.kick > 0) return once((1 - m.kick) * 0.2);
+  if (mode === "Windup") return loop(s.windup, s.fps.windup, t2);
+  if (mode === "Charging" || mode === "Leaping") return once(t2);
+  if (e.kind.constructor.name === "Bouncer" && !e.grounded) {
+    const u2 = Math.min(1, Math.max(0, (15 - e.vy) / 30));
+    return s.attack[Math.min(s.attack.length - 1, Math.floor(u2 * s.attack.length))];
+  }
+  const own2 = now / 1e3 + e.id % 7 * 0.37;
+  const flies = artOf(e).flies, moving = flies || Math.abs(death?.idle ? 0 : e.vx) > 0.3 || !e.grounded;
+  return moving ? loop(s.move, s.fps.move, own2) : loop(s.idle, s.fps.idle, own2);
+}
+__name(enemyFrame, "enemyFrame");
+function enemyAtlas(mesh, art) {
+  const path = `sprites/${art}`;
+  if (mesh.atlas?.userData.path === path) return mesh.atlas;
+  const t2 = stickerTexture(path);
+  if (!t2.image?.width) return null;
+  mesh.atlas = t2.clone();
+  mesh.atlas.userData.path = path;
+  mesh.atlas.needsUpdate = true;
+  return mesh.atlas;
+}
+__name(enemyAtlas, "enemyAtlas");
 var SQUASH = 0.35;
 function deathPose(e) {
   const u2 = Math.min(1, e.dead / dying_time);
@@ -58060,7 +58119,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"d6a7510"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "d5aab6718fa6" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"bc12d32"} \xB7 built ${true ? "2026-12-06" : "?"} \xB7 sim ${true ? "d5aab6718fa6" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -59230,15 +59289,31 @@ function frameBody(now) {
     const ex = old ? between2(old.x, e.x, part) : e.x, ey = old ? between2(old.y, e.y, part) : e.y;
     const pose = enemyPose(e, now, frameDt);
     const small2 = e.elite.constructor.name === "Splinter" ? 0.7 : 1;
-    const img = body2.material.map.image, wide = w2 * artOf(e).wide * small2, tall = (img ? wide * img.height / img.width : wide) * pose.sy;
+    const mesh = enemyMeshes.get(e.id), sheet = lying ? null : enemySheet(mesh.art), atlas = sheet && enemyAtlas(mesh, mesh.art);
+    const still = stickerTexture(mesh.art), map5 = atlas ?? still;
+    if (body2.material.map !== map5) {
+      body2.material.map = map5;
+      body2.material.needsUpdate = true;
+    }
+    const img = still.image, wide = w2 * artOf(e).wide * small2;
+    let tall = (img ? wide * img.height / img.width : wide) * pose.sy, lift = tall / 2;
+    if (atlas) {
+      const f = enemyFrame(e, sheet, now), k2 = wide / sheet.unit;
+      atlas.repeat.set(1 / sheet.cols, 1 / sheet.rows);
+      atlas.offset.set(f % sheet.cols / sheet.cols, 1 - (Math.floor(f / sheet.cols) + 1) / sheet.rows);
+      body2.userData.frame = f;
+      tall = sheet.fig * k2 * pose.sy;
+      lift = sheet.below * k2 * pose.sy;
+      body2.scale.set(sheet.cell[0] * k2 * pose.sx * (e.facing > 0 ? -1 : 1), sheet.cell[1] * k2 * pose.sy, 1);
+    } else body2.userData.frame = null;
     const thick = lying ? lying_length(e) * pose.sx * (img ? img.width / img.height : 1) / pose.sy : wide * pose.sx;
-    body2.scale.set(thick * (e.facing > 0 ? -1 : 1), lying ? lying_length(e) : tall, 1);
+    if (!atlas) body2.scale.set(thick * (e.facing > 0 ? -1 : 1), lying ? lying_length(e) : tall, 1);
     body2.rotation.z = pose.tilt;
     if (lying) {
       body2.position.set(ex, ey + thick / 2 - SINK, BODY_Z);
       bodies.push({ x0: ex - lying_length(e) / 2, x1: ex + lying_length(e) / 2, y0: ey - SINK, y1: ey + thick - SINK });
-    } else if (artOf(e).flies) body2.position.set(ex + pose.dx, ey + h / 2 + pose.dy, 0.55);
-    else body2.position.set(ex + pose.dx - Math.sin(pose.tilt) * (tall / 2), ey + pose.dy + Math.cos(pose.tilt) * (tall / 2), 0.55);
+    } else if (artOf(e).flies) body2.position.set(ex + pose.dx, ey + h / 2 + pose.dy + (atlas ? lift : 0), 0.55);
+    else body2.position.set(ex + pose.dx - Math.sin(pose.tilt) * lift, ey + pose.dy + Math.cos(pose.tilt) * lift, 0.55);
     const warn = e.hp > 0 && telegraphing(e) && !death?.idle;
     alert.visible = warn;
     alert.position.set(ex, (artOf(e).flies ? ey + h / 2 + tall / 2 : ey + tall) + 0.7, 0.7);
