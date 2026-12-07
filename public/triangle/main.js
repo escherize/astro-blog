@@ -33580,7 +33580,7 @@ function grant_name(g) {
     } else if ($ instanceof Tempo) {
       return "Tempo: Hits within 0.3s of landing deal double. Other hits on the ground deal \u221215%.";
     } else if ($ instanceof Flask) {
-      return "Acid flask: Lob poison acid. Move to aim. Blasts push you; splash your feet to jump. Only bottles that break on you hurt you.";
+      return "Acid flask: Lob poison acid. Move to aim. Your acid never hurts you. Its pale core throws you: drop one at your feet (down + attack) to rocket jump.";
     } else if ($ instanceof RicochetFlask) {
       return "Ricochet flask: Bottles bounce once before breaking. Each bounce splashes acid.";
     } else if ($ instanceof AcidPools) {
@@ -36041,9 +36041,8 @@ var shatter_chill = 3;
 var scald_wait = 1.5;
 var jump_speed = 20;
 var blast_push = 13;
-var splash_scald = 3;
-var burst_scald = 5;
-var splash_core = 0.35;
+var rocket_speed = 26;
+var splash_core = 0.5;
 var burst_reach = 1.6;
 var encore_stun = 0.75;
 var venom_keep = 0.85;
@@ -36211,10 +36210,10 @@ function player(world2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 37700,
-        end: 37734,
-        pattern_start: 37711,
-        pattern_end: 37718
+        start: 37701,
+        end: 37735,
+        pattern_start: 37712,
+        pattern_end: 37719
       }
     );
   } else {
@@ -41508,15 +41507,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6724,
+      6734,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 219469,
-        end: 219519,
-        pattern_start: 219480,
-        pattern_end: 219487
+        start: 219723,
+        end: 219773,
+        pattern_start: 219734,
+        pattern_end: 219741
       }
     );
   } else {
@@ -43496,15 +43495,15 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        2330,
+        2334,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 72484,
-          end: 72540,
-          pattern_start: 72495,
-          pattern_end: 72500
+          start: 72687,
+          end: 72743,
+          pattern_start: 72698,
+          pattern_end: 72703
         }
       );
     }
@@ -44876,15 +44875,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH3,
       "game",
-      6364,
+      6374,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 207913,
-        end: 207964,
-        pattern_start: 207924,
-        pattern_end: 207934
+        start: 208167,
+        end: 208218,
+        pattern_start: 208178,
+        pattern_end: 208188
       }
     );
   }
@@ -44933,15 +44932,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH3,
         "game",
-        6406,
+        6416,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 209142,
-          end: 209273,
-          pattern_start: 209153,
-          pattern_end: 209166
+          start: 209396,
+          end: 209527,
+          pattern_start: 209407,
+          pattern_end: 209420
         }
       );
     }
@@ -47177,15 +47176,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3816,
+            3826,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 122874,
-              end: 122898,
-              pattern_start: 122885,
-              pattern_end: 122890
+              start: 123128,
+              end: 123152,
+              pattern_start: 123139,
+              pattern_end: 123144
             }
           );
         }
@@ -47767,11 +47766,20 @@ function element(effect) {
   }
 }
 __name(element, "element");
+function touches_core(box3, me3) {
+  let cx = box3.x + box3.w / 2;
+  let cy = box3.y + box3.h / 2;
+  let r = box3.w * splash_core / 2;
+  let dx = cx - clamp2(cx, me3.x, me3.x + me3.w);
+  let dy = cy - clamp2(cy, me3.y, me3.y + me3.h);
+  return dx * dx + dy * dy <= r * r;
+}
+__name(touches_core, "touches_core");
 function scald(world2, s, box3, blasts) {
   let p2 = player(world2);
   let me3 = box(p2.x, p2.y, width2, height2);
   let mid = [p2.x, p2.y + height2 / 2];
-  let near = filter(
+  let near = find(
     blasts,
     (b) => {
       let dx = b[0] - mid[0];
@@ -47780,156 +47788,196 @@ function scald(world2, s, box3, blasts) {
     }
   );
   let centre = [box3.x + box3.w / 2, box3.y + box3.h / 2];
-  let core = box3.w * splash_core;
-  let heart = new Rect(
-    centre[0] - core / 2,
-    centre[1] - core / 2,
-    core,
-    core,
-    false
-  );
-  let on_you = centre[0] > me3.x && centre[0] < me3.x + me3.w && centre[1] > me3.y && centre[1] < me3.y + me3.h;
   let _block;
   let $ = s.effect;
-  if (near instanceof Empty) {
-    if ($ instanceof Acid && s.pierce && s.wait <= 0) {
-      let $1 = overlaps(heart, me3);
-      if ($1) {
-        if (on_you) {
-          _block = new Some([splash_scald, centre]);
-        } else {
-          _block = new Some([0, centre]);
-        }
-      } else {
-        _block = Option$None$const;
-      }
+  if (near instanceof Ok) {
+    let b = near[0];
+    _block = new Some(b);
+  } else if ($ instanceof Acid && s.pierce && s.wait <= 0) {
+    let $1 = touches_core(box3, me3);
+    if ($1) {
+      _block = new Some(centre);
     } else {
       _block = Option$None$const;
     }
   } else {
-    let b = near.head;
-    _block = new Some([burst_scald, b]);
+    _block = Option$None$const;
   }
-  let hit = _block;
+  let from = _block;
   let safe = p2.invuln > 0 || p2.scalded > 0 || p2.dash_time > 0 || p2.hp <= 0;
-  if (hit instanceof Some) {
+  if (from instanceof Some) {
     if (safe) {
       return world2;
     } else {
-      let pct$1 = hit[0][0];
-      let x = hit[0][1][0];
-      let y2 = hit[0][1][1];
-      let _block$1;
-      if (pct$1 === 0) {
-        _block$1 = pct$1;
-      } else {
-        _block$1 = max(1, globalThis.Math.trunc(max_hp3(p2) * pct$1 / 100));
-      }
-      let damage$1 = _block$1;
-      let damage$2 = max(0, min(damage$1, p2.hp - 1));
+      let x = from[0][0];
+      let y2 = from[0][1];
       let $1 = normalize(mid[0] - x, mid[1] - y2);
       let nx = $1[0];
       let ny = $1[1];
-      let vx = p2.vx + nx * blast_push;
-      let vy = min2(p2.vy + ny * blast_push, jump_speed);
-      let p$1 = new Player(
-        p2.x,
-        p2.y,
-        vx,
-        vy,
-        p2.grounded,
-        p2.on_platform,
-        p2.wall,
-        p2.facing,
-        p2.coyote,
-        p2.jump_buffer,
-        p2.air_jumps,
-        p2.dash_time,
-        p2.carry,
-        p2.dashes,
-        p2.can_cut,
-        p2.up_held,
-        p2.down_held,
-        p2.jumped,
-        p2.dashed,
-        p2.struck,
-        p2.landed,
-        p2.plunged,
-        p2.encore,
-        p2.pogos,
-        p2.slam,
-        p2.grudge,
-        p2.conduit,
-        p2.quick,
-        p2.rebound,
-        p2.air_hits,
-        p2.touchdown,
-        p2.poise,
-        p2.run,
-        p2.crescendo,
-        p2.weapon,
-        p2.loadout,
-        p2.trained,
-        p2.class,
-        p2.allocated,
-        p2.mods,
-        p2.tree_stats,
-        p2.shield,
-        p2.block_charge,
-        p2.crash_wait,
-        p2.swings,
-        p2.risen,
-        p2.attack,
-        p2.stats,
-        p2.lvl,
-        p2.xp,
-        p2.points,
-        p2.hp - damage$2,
-        p2.invuln,
-        p2.hurt,
-        scald_wait,
-        p2.hexed,
-        p2.venom,
-        p2.doses,
-        p2.rush,
-        p2.through,
-        p2.lunge,
-        p2.shadow,
-        p2.ambush,
-        p2.orbs_away,
-        p2.curses,
-        p2.opened,
-        p2.footholds,
-        p2.offer,
-        p2.route,
-        p2.banked
-      );
-      let _block$2;
-      let $2 = damage$2 > 0;
-      if ($2) {
-        _block$2 = prepend(
-          new Hurt(p$1.x, p$1.y + height2, damage$2),
-          List$Empty$const
+      let rocket = y2 < p2.y + height2 / 4 && ny > 0.5;
+      let _block$1;
+      if (rocket) {
+        _block$1 = new Player(
+          p2.x,
+          p2.y,
+          p2.vx,
+          max3(p2.vy, rocket_speed),
+          false,
+          p2.on_platform,
+          p2.wall,
+          p2.facing,
+          0,
+          p2.jump_buffer,
+          p2.air_jumps,
+          p2.dash_time,
+          p2.carry,
+          p2.dashes,
+          false,
+          p2.up_held,
+          p2.down_held,
+          p2.jumped,
+          p2.dashed,
+          p2.struck,
+          p2.landed,
+          p2.plunged,
+          p2.encore,
+          p2.pogos,
+          p2.slam,
+          p2.grudge,
+          p2.conduit,
+          p2.quick,
+          p2.rebound,
+          p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          p2.run,
+          p2.crescendo,
+          p2.weapon,
+          p2.loadout,
+          p2.trained,
+          p2.class,
+          p2.allocated,
+          p2.mods,
+          p2.tree_stats,
+          p2.shield,
+          p2.block_charge,
+          p2.crash_wait,
+          p2.swings,
+          p2.risen,
+          p2.attack,
+          p2.stats,
+          p2.lvl,
+          p2.xp,
+          p2.points,
+          p2.hp,
+          p2.invuln,
+          p2.hurt,
+          scald_wait,
+          p2.hexed,
+          p2.venom,
+          p2.doses,
+          p2.rush,
+          p2.through,
+          p2.lunge,
+          p2.shadow,
+          p2.ambush,
+          p2.orbs_away,
+          p2.curses,
+          p2.opened,
+          p2.footholds,
+          p2.offer,
+          p2.route,
+          p2.banked
         );
+      } else {
+        _block$1 = new Player(
+          p2.x,
+          p2.y,
+          p2.vx + nx * blast_push,
+          min2(p2.vy + ny * blast_push, jump_speed),
+          p2.grounded,
+          p2.on_platform,
+          p2.wall,
+          p2.facing,
+          p2.coyote,
+          p2.jump_buffer,
+          p2.air_jumps,
+          p2.dash_time,
+          p2.carry,
+          p2.dashes,
+          false,
+          p2.up_held,
+          p2.down_held,
+          p2.jumped,
+          p2.dashed,
+          p2.struck,
+          p2.landed,
+          p2.plunged,
+          p2.encore,
+          p2.pogos,
+          p2.slam,
+          p2.grudge,
+          p2.conduit,
+          p2.quick,
+          p2.rebound,
+          p2.air_hits,
+          p2.touchdown,
+          p2.poise,
+          p2.run,
+          p2.crescendo,
+          p2.weapon,
+          p2.loadout,
+          p2.trained,
+          p2.class,
+          p2.allocated,
+          p2.mods,
+          p2.tree_stats,
+          p2.shield,
+          p2.block_charge,
+          p2.crash_wait,
+          p2.swings,
+          p2.risen,
+          p2.attack,
+          p2.stats,
+          p2.lvl,
+          p2.xp,
+          p2.points,
+          p2.hp,
+          p2.invuln,
+          p2.hurt,
+          scald_wait,
+          p2.hexed,
+          p2.venom,
+          p2.doses,
+          p2.rush,
+          p2.through,
+          p2.lunge,
+          p2.shadow,
+          p2.ambush,
+          p2.orbs_away,
+          p2.curses,
+          p2.opened,
+          p2.footholds,
+          p2.offer,
+          p2.route,
+          p2.banked
+        );
+      }
+      let p$1 = _block$1;
+      let _block$2;
+      if (rocket) {
+        _block$2 = prepend(new Said("Rocket jump"), List$Empty$const);
       } else {
         _block$2 = List$Empty$const;
       }
-      let ouch = _block$2;
-      let _block$3;
-      let $3 = ny > 0.5 && vy > 0;
-      if ($3) {
-        _block$3 = prepend(new Said("Rocket jump"), List$Empty$const);
-      } else {
-        _block$3 = List$Empty$const;
-      }
-      let lift = _block$3;
+      let lift = _block$2;
       return new World(
         prepend(p$1, others(world2)),
         world2.level,
         world2.enemies,
         world2.projectiles,
         world2.strikes,
-        append(world2.events, append(ouch, lift)),
+        append(world2.events, lift),
         world2.depth,
         world2.cleared,
         world2.doors,
@@ -51513,12 +51561,15 @@ function start_attack(p2, input) {
   let $ = p2.attack;
   let $1 = p2.dash_time <= 0;
   if (pressed && $ instanceof None && $1) {
+    let down = input.move_y < -0.5 && (!p2.grounded || isEqual(
+      shot(p2),
+      new Some(Effect$Acid$const)
+    ));
     let _block;
     let $2 = input.move_y > 0.5;
-    let $3 = input.move_y < -0.5 && !p2.grounded;
     if ($2) {
       _block = Dir$Up$const;
-    } else if ($3) {
+    } else if (down) {
       _block = Dir$Down$const;
     } else {
       _block = Dir$Forward$const;
@@ -53957,15 +54008,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6521,
+        6531,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 212875,
-          end: 212926,
-          pattern_start: 212886,
-          pattern_end: 212894
+          start: 213129,
+          end: 213180,
+          pattern_start: 213140,
+          pattern_end: 213148
         }
       );
     }
@@ -53977,15 +54028,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6523,
+        6533,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 212991,
-          end: 213052,
-          pattern_start: 213002,
-          pattern_end: 213019
+          start: 213245,
+          end: 213306,
+          pattern_start: 213256,
+          pattern_end: 213273
         }
       );
     } else {
@@ -53995,15 +54046,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6523,
+          6533,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 212991,
-            end: 213052,
-            pattern_start: 213002,
-            pattern_end: 213019
+            start: 213245,
+            end: 213306,
+            pattern_start: 213256,
+            pattern_end: 213273
           }
         );
       } else {
@@ -58815,15 +58866,19 @@ var ART = {
       g.stroke();
     }
   }),
-  // where it breaks: a green splat
+  // where it breaks: a green splat. Its pale core, ringed in white, is exactly the part that throws
+  // you (the sim's `splash_core`, TRIP-190): touch it and you are thrown, under your feet a rocket
+  // jump; the rest of the splat hits enemies only. Your own acid never hurts you
   splash: drawn((g) => {
     shape2(g, star2(9, 48, 48, 44, 24, 0.2), "#7ed957");
-    g.lineWidth = 0;
+    const r = 48 * splash_core;
     g.beginPath();
-    star2(9, 48, 48, 26, 14).forEach(([x, y2], i) => i ? g.lineTo(x, y2) : g.moveTo(x, y2));
-    g.closePath();
+    g.arc(48, 48, r - 2, 0, Math.PI * 2);
     g.fillStyle = "#d7ffb8";
     g.fill();
+    g.lineWidth = 4;
+    g.strokeStyle = "#ffffff";
+    g.stroke();
   }),
   // poison: the drop, with the number of doses on it (one too, TRIP-91: "i dont see a poison buff")
   ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`Poison${n}`, drawn((g) => {
@@ -59275,7 +59330,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "f7787eab534e" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "a6ad16cfa3ec" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -59327,7 +59382,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"76657c1"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "f7787eab534e" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"09c2bf2"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "a6ad16cfa3ec" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -59800,7 +59855,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "f7787eab534e" : "dev";
+var BUILD = true ? "a6ad16cfa3ec" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -60260,7 +60315,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "f7787eab534e" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "a6ad16cfa3ec" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
