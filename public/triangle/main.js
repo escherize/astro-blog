@@ -35988,7 +35988,6 @@ var block_kills = 3;
 var crescendo_hits = 15;
 var shatter_pct = 80;
 var duel_reach = 6;
-var dash_grace = 0.15;
 var venom_share = 0.15;
 var skill_poison = 3;
 var shatter_chill = 3;
@@ -36033,7 +36032,7 @@ var air_drag = 10;
 var air_accel = 35;
 var ground_friction = 60;
 var ground_accel = 80;
-var dash_recharge = 0.5;
+var dash_recharge = 1;
 var buffer_time = 0.12;
 var coyote_time = 0.1;
 var dash_exit = 0.45;
@@ -36192,15 +36191,15 @@ function player(world2) {
       "let_assert",
       FILEPATH3,
       "game",
-      1084,
+      1082,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 34036,
-        end: 34070,
-        pattern_start: 34047,
-        pattern_end: 34054
+        start: 34034,
+        end: 34068,
+        pattern_start: 34045,
+        pattern_end: 34052
       }
     );
   } else {
@@ -41079,15 +41078,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6445,
+      6440,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 211252,
-        end: 211302,
-        pattern_start: 211263,
-        pattern_end: 211270
+        start: 211156,
+        end: 211206,
+        pattern_start: 211167,
+        pattern_end: 211174
       }
     );
   } else {
@@ -43175,15 +43174,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH3,
       "game",
-      6085,
+      6080,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 199696,
-        end: 199747,
-        pattern_start: 199707,
-        pattern_end: 199717
+        start: 199600,
+        end: 199651,
+        pattern_start: 199611,
+        pattern_end: 199621
       }
     );
   }
@@ -43232,15 +43231,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH3,
         "game",
-        6127,
+        6122,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 200925,
-          end: 201056,
-          pattern_start: 200936,
-          pattern_end: 200949
+          start: 200829,
+          end: 200960,
+          pattern_start: 200840,
+          pattern_end: 200853
         }
       );
     }
@@ -45782,15 +45781,15 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        2074,
+        2072,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 65579,
-          end: 65635,
-          pattern_start: 65590,
-          pattern_end: 65595
+          start: 65569,
+          end: 65625,
+          pattern_start: 65580,
+          pattern_end: 65585
         }
       );
     }
@@ -46480,7 +46479,7 @@ function take_damage(world2) {
       );
       let shot_hits = $[0];
       let shots_left = $[1];
-      let safe = p2.invuln > 0 || p2.dash_time > 0 - dash_grace;
+      let safe = p2.invuln > 0 || p2.dash_time > 0;
       if (safe) {
         return world2;
       } else if (contact instanceof Ok) {
@@ -46523,15 +46522,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3534,
+            3529,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 114670,
-              end: 114694,
-              pattern_start: 114681,
-              pattern_end: 114686
+              start: 114574,
+              end: 114598,
+              pattern_start: 114585,
+              pattern_end: 114590
             }
           );
         }
@@ -47209,7 +47208,7 @@ function scald(world2, s, box3, blasts) {
     _block = new Some([burst_scald, b]);
   }
   let hit = _block;
-  let safe = p2.invuln > 0 || p2.scalded > 0 || p2.dash_time > 0 - dash_grace || p2.hp <= 0;
+  let safe = p2.invuln > 0 || p2.scalded > 0 || p2.dash_time > 0 || p2.hp <= 0;
   if (hit instanceof Some) {
     if (safe) {
       return world2;
@@ -48017,7 +48016,7 @@ function pricked(world2, targets) {
       return compare(thorns(b), thorns(a));
     }
   );
-  let safe = p2.invuln > 0 || p2.dash_time > 0 - dash_grace || p2.hp <= 0;
+  let safe = p2.invuln > 0 || p2.dash_time > 0 || p2.hp <= 0;
   if (worst instanceof Empty) {
     return world2;
   } else if (!safe) {
@@ -50373,7 +50372,7 @@ function fire_skills(world2, before, me3, dt2) {
   let said = $[1];
   let aim = aim_at_nearest(world2);
   let conduit = has2(p$1, Rule$Conduit$const);
-  let through2 = !p$1.through && p$1.dash_time > 0 - dash_grace && (() => {
+  let through2 = !p$1.through && p$1.dash_time > 0 && (() => {
     let me$1 = box(p$1.x, p$1.y, width2, height2);
     return any(
       world2.enemies,
@@ -53212,15 +53211,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6242,
+        6237,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 204658,
-          end: 204709,
-          pattern_start: 204669,
-          pattern_end: 204677
+          start: 204562,
+          end: 204613,
+          pattern_start: 204573,
+          pattern_end: 204581
         }
       );
     }
@@ -53232,15 +53231,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6244,
+        6239,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 204774,
-          end: 204835,
-          pattern_start: 204785,
-          pattern_end: 204802
+          start: 204678,
+          end: 204739,
+          pattern_start: 204689,
+          pattern_end: 204706
         }
       );
     } else {
@@ -53250,15 +53249,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6244,
+          6239,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 204774,
-            end: 204835,
-            pattern_start: 204785,
-            pattern_end: 204802
+            start: 204678,
+            end: 204739,
+            pattern_start: 204689,
+            pattern_end: 204706
           }
         );
       } else {
@@ -58112,7 +58111,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "3e80ef506f3a" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "e5c867a0625f" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -58162,7 +58161,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"c08d734"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "3e80ef506f3a" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"f4b0cb7"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "e5c867a0625f" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -58635,7 +58634,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "3e80ef506f3a" : "dev";
+var BUILD = true ? "e5c867a0625f" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -59094,7 +59093,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "3e80ef506f3a" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "e5c867a0625f" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
