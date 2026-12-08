@@ -202,6 +202,34 @@
       #summary h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: var(--strong); background: var(--gold); border-bottom: 3px solid var(--ink); }
       #summary p { margin: 10px 18px; }
       #summary .dim { color: var(--section); font-size: 0.85rem; }
+      /* the hub shop (TRIP-201, shopscreen.js): a wall of looks */
+      #shop { position: fixed; top: 12%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; width: min(720px, 94vw); }
+      #shop h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--red); border-bottom: 3px solid var(--ink); }
+      #shop .bank { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 18px 4px; font: 800 1.1rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
+      #shop .wall { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 10px 18px; }
+      #shop .tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px 8px; background: var(--page); border: 3px solid var(--ink); border-radius: 12px; font: var(--text); color: var(--body); cursor: pointer; }
+      #shop .tile b { font: var(--title); color: var(--strong); font-size: 0.95rem; }
+      #shop .tile .tag { position: absolute; top: -10px; left: 8px; font: 800 10px/1 Nunito, sans-serif; background: var(--ink); color: #fff; border-radius: 999px; padding: 3px 7px; }
+      #shop .tile .sw { width: 40px; height: 40px; border-radius: 10px; border: 3px solid var(--ink); }
+      #shop .tile .sw.trim { background: #fff; border-width: 6px; border-radius: 12px; outline: 2px solid var(--ink); }
+      #shop .tile .price { display: inline-flex; align-items: center; gap: 3px; font-weight: 800; color: var(--strong); background: #efe5d8; border-radius: 999px; padding: 1px 8px; }
+      #shop .tile.worn { background: #e7f7d6; }
+      #shop .tile.worn .price { background: var(--green); color: #fff; }
+      #shop .tile.dear { opacity: 0.6; }
+      #shop .tile.feat { opacity: 0.75; border-style: dashed; }
+      #shop .tile.on { box-shadow: 0 0 0 3px var(--gold); background: #fff3cf; }
+      #shop .what { margin: 4px 18px; }
+      #shop .dim { margin: 6px 18px 12px; color: var(--section); font-size: 0.85rem; }
+      @media (max-width: 560px) { #shop .wall { grid-template-columns: repeat(3, 1fr); } }
+      /* the feat board (TRIP-201, featboard.js): three notes pinned to cork */
+      #feats { position: fixed; top: 14%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; width: min(680px, 94vw); }
+      #feats h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--green); border-bottom: 3px solid var(--ink); }
+      #feats .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 14px 18px 4px; padding: 14px; background: #c99a63; border: 3px solid var(--ink); border-radius: 10px; }
+      #feats .note { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: #fffbe8; border: 2px solid var(--ink); border-radius: 6px; text-align: left; transform: rotate(var(--r)); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25); }
+      #feats .note b { font: var(--title); color: var(--strong); }
+      #feats .note em { display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; font-style: normal; font-weight: 800; color: var(--strong); background: var(--gold); border-radius: 6px; padding: 1px 7px; }
+      #feats .dim { margin: 8px 18px 12px; color: var(--section); font-size: 0.85rem; }
+      @media (max-width: 560px) { #feats .notes { grid-template-columns: 1fr; } }
       /* the run-end tally (TRIP-201, deltaui.js): a run's Delta, a line at a time */
       #summary.fell h2 { background: #efe5d8; }
       #summary .tally { margin: 10px 18px 0; text-align: left; }
@@ -213,6 +241,9 @@
       #summary .ln.tot > span:last-child { display: inline-flex; align-items: center; gap: 6px; }
       #summary .bank { display: flex; align-items: center; justify-content: center; gap: 5px; }
       .delta-ic { flex: none; vertical-align: middle; }
+      #summary .next { margin: 4px 18px 0; font-size: 0.85rem; text-align: left; }
+      #summary .next .track { display: block; height: 12px; margin-top: 3px; background: #efe5d8; border: 2px solid var(--ink); border-radius: 7px; overflow: hidden; }
+      #summary .next .track i { display: block; height: 100%; background: var(--green); }
       @keyframes tallyin { from { opacity: 0; transform: translateY(6px); } }
       @media (prefers-reduced-motion: reduce) { #summary .ln { animation: none; } }
 
