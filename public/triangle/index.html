@@ -122,10 +122,10 @@
       /* a plan on the tree (TRIP-110): quiet, since it needs nothing from you */
       .pill.plan { background: var(--page); color: var(--body); border: 2px dashed var(--gold); }
       .pill + .pill.plan { margin-left: 6px; }
-      /* the Red Shrine (TRIP-43, TRIP-161): its curse is purple like its door's label; a boon would be green */
+      /* the Red Shrine (TRIP-43, TRIP-161): its curse is red like its door's label (TRIP-198); a boon would be green */
       #curses { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 6px; }
       #curses:empty { display: none; }
-      .pill.curse { background: #6b2f8f; }
+      .pill.curse { background: #b3261e; }
       .pill.boon { background: var(--green); }
       .pill.urgent { font-size: 0.95rem; padding: 7px 13px; animation: nudge 1.2s ease-in-out infinite; }
       @keyframes nudge { 50% { transform: scale(1.08); box-shadow: 0 0 0 4px rgba(245, 185, 40, 0.45); } }
@@ -202,6 +202,19 @@
       #summary h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: var(--strong); background: var(--gold); border-bottom: 3px solid var(--ink); }
       #summary p { margin: 10px 18px; }
       #summary .dim { color: var(--section); font-size: 0.85rem; }
+      /* the run-end tally (TRIP-201, deltaui.js): a run's Delta, a line at a time */
+      #summary.fell h2 { background: #efe5d8; }
+      #summary .tally { margin: 10px 18px 0; text-align: left; }
+      #summary .ln { display: flex; justify-content: space-between; gap: 14px; padding: 4px 0; border-bottom: 1.5px dashed #e6d9ca; animation: tallyin 0.3s ease-out both; animation-delay: calc(var(--i) * 120ms); }
+      #summary .ln b { color: var(--strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      #summary .ln.step { color: var(--strong); font-weight: 800; }
+      #summary .ln.step b { background: var(--gold); border-radius: 6px; padding: 0 6px; }
+      #summary .ln.tot { border: 0; font: 800 1.25rem/1.3 "Baloo 2", system-ui; color: var(--strong); padding-top: 8px; }
+      #summary .ln.tot > span:last-child { display: inline-flex; align-items: center; gap: 6px; }
+      #summary .bank { display: flex; align-items: center; justify-content: center; gap: 5px; }
+      .delta-ic { flex: none; vertical-align: middle; }
+      @keyframes tallyin { from { opacity: 0; transform: translateY(6px); } }
+      @media (prefers-reduced-motion: reduce) { #summary .ln { animation: none; } }
 
       /* options (options.js, TRIP-70): a sticker card over a dimmed game, the cursor an ink cell */
       #options { position: fixed; inset: 0; display: none; z-index: 60; background: rgba(11, 11, 11, 0.55); font: var(--text); color: var(--body); }

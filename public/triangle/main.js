@@ -28103,6 +28103,7 @@ var Section = class extends CustomType {
 var hub_step = 3;
 var hub_centre = 18;
 var hub_gap = 3;
+var boss_ceiling = 17;
 var tunnel_end = 10;
 var mirrored = /* @__PURE__ */ prepend(
   "meadow",
@@ -28274,6 +28275,16 @@ function walls(w2, h) {
   );
 }
 __name(walls, "walls");
+function tunnel() {
+  return new Rect(-1, 3.2, 11, 1, false);
+}
+__name(tunnel, "tunnel");
+function boss_plug() {
+  let roof = tunnel();
+  let top = roof.y + roof.h;
+  return new Rect(roof.x, top, roof.w, boss_ceiling - top, false);
+}
+__name(boss_plug, "boss_plug");
 function spire_perches() {
   return prepend(
     new Rect(15, 4.6, 4, 0.3, true),
@@ -28307,7 +28318,7 @@ function boss_room_in(zone) {
       new Rect(13, 2.2, 6, 0.3, true),
       prepend(
         new Rect(28, 2.2, 6, 0.3, true),
-        append(perches3, walls(44, 20))
+        prepend(boss_plug(), append(perches3, walls(44, 20)))
       )
     ),
     [2, 0],
@@ -28324,10 +28335,6 @@ function boss_room_in(zone) {
   );
 }
 __name(boss_room_in, "boss_room_in");
-function tunnel() {
-  return new Rect(-1, 3.2, 11, 1, false);
-}
-__name(tunnel, "tunnel");
 function gate() {
   return new Rect(9.4, 0, 0.6, 3.2, false);
 }
@@ -34771,7 +34778,7 @@ function kind_name(k2) {
   if (k2 instanceof Fight) {
     return "Fight";
   } else if (k2 instanceof Dangerous) {
-    return "Dangerous";
+    return "Challenge";
   } else if (k2 instanceof RedShrine) {
     return "Red Shrine";
   } else if (k2 instanceof Camp) {
@@ -38046,17 +38053,17 @@ function footholds_past(t2, opened, clear3, seed) {
         let seed$2 = acc2[2];
         let r = nth2(closed$1, remainderInt(i, length(closed$1)));
         let rings2 = foothold_rings(t2, r, clear3);
-        let fresh = filter(
+        let fresh2 = filter(
           rings2,
           (ring) => {
             return !contains(used, ring);
           }
         );
         let _block;
-        if (fresh instanceof Empty) {
+        if (fresh2 instanceof Empty) {
           _block = rings2;
         } else {
-          _block = fresh;
+          _block = fresh2;
         }
         let pool$1 = _block;
         if (pool$1 instanceof Empty) {
@@ -40263,15 +40270,15 @@ function player(world2) {
       "let_assert",
       FILEPATH3,
       "game",
-      1311,
+      1339,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 40805,
-        end: 40839,
-        pattern_start: 40816,
-        pattern_end: 40823
+        start: 41882,
+        end: 41916,
+        pattern_start: 41893,
+        pattern_end: 41900
       }
     );
   } else {
@@ -41999,9 +42006,9 @@ function door_kind(d2) {
     } else if ($1 instanceof Enter) {
       let $2 = $1.kind;
       if ($2 instanceof Dangerous) {
-        return "danger";
+        return "challenge";
       } else if ($2 instanceof RedShrine) {
-        return "risk";
+        return "shrine";
       } else if ($2 instanceof Camp) {
         return "camp";
       } else if ($2 instanceof Cache2) {
@@ -42017,6 +42024,61 @@ function door_kind(d2) {
   }
 }
 __name(door_kind, "door_kind");
+function reward_note(r) {
+  if (r instanceof Some) {
+    let $ = r[0];
+    if ($ instanceof Run) {
+      let $1 = $[0];
+      if ($1 instanceof Easy) {
+        return "Enemy damage halved \xB7 no room scaling";
+      } else if ($1 instanceof Normal) {
+        return "Enemy damage +7% per fight room";
+      } else {
+        return "Enemies +1 tier \xB7 damage +9% per fight room \xB7 10% shorter wind-ups";
+      }
+    } else if ($ instanceof Locked) {
+      return "Win on Normal to unlock";
+    } else {
+      let $1 = $.kind;
+      if ($1 instanceof Fight) {
+        return "Enemies for experience";
+      } else if ($1 instanceof Dangerous) {
+        return "+2 tree points for a harder room";
+      } else if ($1 instanceof RedShrine) {
+        return "+2 tree points for \u221220% max HP until the rest stop";
+      } else if ($1 instanceof Camp) {
+        return "Rest (heal 30%) or train (+2 to one stat)";
+      } else {
+        return "A climb with no enemies for up to 2 tree points";
+      }
+    }
+  } else {
+    return "";
+  }
+}
+__name(reward_note, "reward_note");
+function door_note(world2, d2) {
+  let $ = world2.depth === 0 && world2.trail instanceof None && d2.reward instanceof None;
+  if ($) {
+    return reward_note(new Some(new Run(Difficulty$Normal$const)));
+  } else {
+    return reward_note(d2.reward);
+  }
+}
+__name(door_note, "door_note");
+function map_room_here(world2) {
+  let off_map = world2.depth === 0 || !(world2.trail instanceof None) || !(world2.hideaway instanceof None) || is_boss2(
+    world2.depth
+  ) || is_rest(world2.depth);
+  let $ = room3(world2.map, place(world2.depth), world2.lane);
+  if (!off_map && $ instanceof Ok) {
+    let here = $[0];
+    return kind_name(here.kind);
+  } else {
+    return "";
+  }
+}
+__name(map_room_here, "map_room_here");
 function with_route(world2, route) {
   let _block;
   if (route instanceof Empty) {
@@ -42185,11 +42247,11 @@ function spread_clear(loop$t, loop$built, loop$queue, loop$clear) {
       } else {
         _block = List$Empty$const;
       }
-      let fresh = _block;
+      let fresh2 = _block;
       loop$t = t2;
       loop$built = built;
-      loop$queue = append(rest, fresh);
-      loop$clear = append(clear3, fresh);
+      loop$queue = append(rest, fresh2);
+      loop$clear = append(clear3, fresh2);
     }
   }
 }
@@ -42208,34 +42270,32 @@ function clear_cells(world2) {
         }
       )
     );
-    let start2 = prepend(home$1, cell_neighbours(t2, home$1));
+    let _block;
+    let _pipe = prepend(
+      home$1,
+      map3(
+        p2.footholds,
+        (_capture) => {
+          return cell_of(t2, _capture);
+        }
+      )
+    );
+    let _pipe$1 = flat_map(
+      _pipe,
+      (c) => {
+        return prepend(c, cell_neighbours(t2, c));
+      }
+    );
+    _block = unique(_pipe$1);
+    let start2 = _block;
     return spread_clear(t2, built, start2, start2);
   } else {
     return List$Empty$const;
   }
 }
 __name(clear_cells, "clear_cells");
-function home_region(world2) {
-  let $ = find(
-    world2.tree.cells,
-    (c) => {
-      return isEqual(new Some(c.id), player(world2).class);
-    }
-  );
-  if ($ instanceof Ok) {
-    let c = $[0];
-    return cell_region(c);
-  } else {
-    return Region$Centre$const;
-  }
-}
-__name(home_region, "home_region");
 function is_open(world2, id2) {
-  let r = region_of(world2.tree, id2);
-  return contains(player(world2).opened, r) && !isEqual(
-    r,
-    home_region(world2)
-  ) || contains(clear_cells(world2), cell_of(world2.tree, id2));
+  return contains(clear_cells(world2), cell_of(world2.tree, id2));
 }
 __name(is_open, "is_open");
 function passable(world2, id2) {
@@ -42323,11 +42383,11 @@ function unlock_rings(world2) {
   _block = ((_capture) => {
     return playable(world2, _capture);
   })(_pipe$1);
-  let fresh = _block;
+  let fresh2 = _block;
   let names = filter_map(
     world2.tree.cells,
     (c) => {
-      let $ = contains(fresh, c.id);
+      let $ = contains(fresh2, c.id);
       if ($) {
         return new Ok(new Unlocked(c.name));
       } else {
@@ -42349,7 +42409,7 @@ function unlock_rings(world2) {
     world2.spare,
     world2.seed,
     world2.tree,
-    append(world2.unlocked, fresh),
+    append(world2.unlocked, fresh2),
     world2.npcs,
     world2.time,
     world2.kills,
@@ -46094,15 +46154,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      7010,
+      7039,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 230026,
-        end: 230076,
-        pattern_start: 230037,
-        pattern_end: 230044
+        start: 231208,
+        end: 231258,
+        pattern_start: 231219,
+        pattern_end: 231226
       }
     );
   } else {
@@ -46813,13 +46873,13 @@ function home2(world2) {
     _record.hideaway,
     _record.hollow_zone
   );
-  let fresh = _block;
+  let fresh2 = _block;
   let _block$1;
   let $ = world2.hard_open;
   if ($) {
-    _block$1 = open_hard(fresh);
+    _block$1 = open_hard(fresh2);
   } else {
-    _block$1 = fresh;
+    _block$1 = fresh2;
   }
   let fresh$1 = _block$1;
   let fresh$2 = open_peaks(fresh$1, world2.peaks_open);
@@ -48184,15 +48244,15 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        2447,
+        2475,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 76666,
-          end: 76722,
-          pattern_start: 76677,
-          pattern_end: 76682
+          start: 77743,
+          end: 77799,
+          pattern_start: 77754,
+          pattern_end: 77759
         }
       );
     }
@@ -50195,15 +50255,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH3,
       "game",
-      6608,
+      6637,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 216990,
-        end: 217041,
-        pattern_start: 217001,
-        pattern_end: 217011
+        start: 218172,
+        end: 218223,
+        pattern_start: 218183,
+        pattern_end: 218193
       }
     );
   }
@@ -50248,15 +50308,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH3,
         "game",
-        6650,
+        6679,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 218219,
-          end: 218350,
-          pattern_start: 218230,
-          pattern_end: 218243
+          start: 219401,
+          end: 219532,
+          pattern_start: 219412,
+          pattern_end: 219425
         }
       );
     }
@@ -52565,15 +52625,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3963,
+            3991,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 128273,
-              end: 128297,
-              pattern_start: 128284,
-              pattern_end: 128289
+              start: 129350,
+              end: 129374,
+              pattern_start: 129361,
+              pattern_end: 129366
             }
           );
         }
@@ -59000,39 +59060,6 @@ function peak_card(n) {
   });
 }
 __name(peak_card, "peak_card");
-function reward_note(r) {
-  if (r instanceof Some) {
-    let $ = r[0];
-    if ($ instanceof Run) {
-      let $1 = $[0];
-      if ($1 instanceof Easy) {
-        return "Enemy damage halved \xB7 no room scaling";
-      } else if ($1 instanceof Normal) {
-        return "Enemy damage +7% per fight room";
-      } else {
-        return "Enemies +1 tier \xB7 damage +9% per fight room \xB7 10% shorter wind-ups";
-      }
-    } else if ($ instanceof Locked) {
-      return "Win on Normal to unlock";
-    } else {
-      let $1 = $.kind;
-      if ($1 instanceof Fight) {
-        return "Enemies for experience";
-      } else if ($1 instanceof Dangerous) {
-        return "+2 tree points for a harder room";
-      } else if ($1 instanceof RedShrine) {
-        return "+2 tree points for \u221220% max HP until the rest stop";
-      } else if ($1 instanceof Camp) {
-        return "Rest (heal 30%) or train (+2 to one stat)";
-      } else {
-        return "A climb with no enemies for up to 2 tree points";
-      }
-    }
-  } else {
-    return "";
-  }
-}
-__name(reward_note, "reward_note");
 function foothold_points(p2) {
   let $ = drop(boss_points, length(p2.footholds));
   if ($ instanceof Empty) {
@@ -59147,9 +59174,23 @@ function take_foothold(world2, id2) {
       p2.banked
     );
     let q$1 = apply_node(q2, node3.kind);
-    let label2 = region_name(region2) + " opened \xB7 +" + to_string(
-      gift
-    ) + " tree points \xB7 Weapon +" + to_string(weapon_step) + "%";
+    let _block;
+    let $2 = find(
+      world2.tree.cells,
+      (c) => {
+        return c.id === cell_of(world2.tree, id2);
+      }
+    );
+    if ($2 instanceof Ok) {
+      let c = $2[0];
+      _block = c.name + "'s ground";
+    } else {
+      _block = region_name(region2);
+    }
+    let opens2 = _block;
+    let label2 = opens2 + " opened \xB7 +" + to_string(gift) + " tree points \xB7 Weapon +" + to_string(
+      weapon_step
+    ) + "%";
     let _pipe = new World(
       prepend(q$1, others(world2)),
       world2.level,
@@ -59684,15 +59725,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6765,
+        6794,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 221952,
-          end: 222003,
-          pattern_start: 221963,
-          pattern_end: 221971
+          start: 223134,
+          end: 223185,
+          pattern_start: 223145,
+          pattern_end: 223153
         }
       );
     }
@@ -59704,15 +59745,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6767,
+        6796,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 222068,
-          end: 222129,
-          pattern_start: 222079,
-          pattern_end: 222096
+          start: 223250,
+          end: 223311,
+          pattern_start: 223261,
+          pattern_end: 223278
         }
       );
     } else {
@@ -59722,15 +59763,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6767,
+          6796,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 222068,
-            end: 222129,
-            pattern_start: 222079,
-            pattern_end: 222096
+            start: 223250,
+            end: 223311,
+            pattern_start: 223261,
+            pattern_end: 223278
           }
         );
       } else {
@@ -60628,6 +60669,21 @@ function heroImage(name3) {
   return heroImages.get(key4);
 }
 __name(heroImage, "heroImage");
+var ATLASES = new Set(ASSETS.map(([path]) => path));
+var heroSheets = /* @__PURE__ */ new Map();
+function heroSheet(name3) {
+  const key4 = name3.toLowerCase(), path = `art/sprites/${key4}`;
+  if (!ATLASES.has(`${path}.json`)) return null;
+  if (!heroSheets.has(key4)) {
+    const sheet = { table: null, img: new Image() };
+    want(`${path}.json`).then((u2) => fetch(u2)).then((r) => r.ok ? r.json() : null).then((t2) => sheet.table = t2).catch(() => {
+    });
+    want(`${path}.webp`).then((u2) => sheet.img.src = u2);
+    heroSheets.set(key4, sheet);
+  }
+  return heroSheets.get(key4);
+}
+__name(heroSheet, "heroSheet");
 var ALL_LAYERS = { has: /* @__PURE__ */ __name(() => true, "has"), note: /* @__PURE__ */ __name(() => [], "note") };
 var NEW_LAYER = { plan: "New: plans \xB7 A on a far node plans the way there", fog: "New: fog \xB7 build next to a class to clear it" };
 function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE__ */ __name(() => ["KeyT", "Tab"], "treeKeys"), treeButtons = /* @__PURE__ */ __name(() => [8], "treeButtons"), watching = /* @__PURE__ */ __name(() => false, "watching"), layers: layers2 = ALL_LAYERS }) {
@@ -60681,6 +60737,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     return [A2.x + ta2[0] / 3, A2.y + ta2[1] / 3, B2.x + tb[0] / 3, B2.y + tb[1] / 3];
   });
   const regionOf = new Map(nodes2.map((n) => [n.id, region_of(w0.tree, n.id)]));
+  const cellOf = new Map(nodes2.map((n) => [n.id, cell_of(w0.tree, n.id)]));
   let burn = null;
   const xs2 = nodes2.map((n) => n.x), ys2 = nodes2.map((n) => n.y);
   const bounds = { x0: Math.min(...xs2), x1: Math.max(...xs2), y0: Math.min(...ys2), y1: Math.max(...ys2) };
@@ -60881,7 +60938,12 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       return best;
     }, "pick");
     const { offer } = derive();
-    const next3 = offer.length ? pick3(offer, 0) ?? pick3(offer, -1) : pick3(neighbours.get(focusId), 0.35) ?? pick3(nodes2.map((n) => n.id), 0.7);
+    if (offer.length) {
+      const order = cardOrder(offer), i = Math.max(0, order.indexOf(focusId));
+      if (dx) focusId = order[Math.min(order.length - 1, Math.max(0, i + Math.sign(dx)))];
+      return;
+    }
+    const next3 = pick3(neighbours.get(focusId), 0.35) ?? pick3(nodes2.map((n) => n.id), 0.7);
     if (next3 != null) focusId = next3;
   }
   __name(moveFocus, "moveFocus");
@@ -60891,11 +60953,14 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     const n = byId.get(focusId);
     if (choosing) {
       if (!offered(n)) return;
-      const gift = foothold_points(w2.players.head);
+      const gift = foothold_points(w2.players.head), opens2 = footholdOpens(w2, n.id);
       const after2 = take_foothold(w2, n.id);
       setWorld(after2, ["f", n.id]);
-      burn = { region: regionOf.get(n.id), x: n.x, y: n.y, t0: performance.now() };
-      teaching = `${region_name(regionOf.get(n.id))} opened \xB7 +${gift} points`;
+      burn = { cells: new Set(opens2), x: n.x, y: n.y, t0: performance.now() };
+      teaching = fit(`${opens2.length ? opens2.map((c) => byId.get(c).kind.name).join(", ") + " out of the fog" : "Taken"} \xB7 +${gift} points`, F2.label, PANE_AREA.w - 220);
+      wholeTree = false;
+      focusId = n.id;
+      cam2 = null;
       if (after2.events.toArray().some((ev) => ev instanceof Unlocked)) onUnlock();
       return;
     }
@@ -60956,9 +61021,8 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   function chooseFoothold() {
     const { offer } = derive();
     if (!offer.length) return false;
-    wholeTree = true;
-    if (!offer.includes(focusId)) focusId = offer[0];
-    teaching = "Pick a foothold to reveal a triangle";
+    if (!offer.includes(focusId)) focusId = cardOrder(offer)[0];
+    teaching = false;
     graceUntil = performance.now() + 400;
     return true;
   }
@@ -60973,8 +61037,8 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (!open) toggle();
     const { w: w2, p: p2, owned: owned2 } = derive();
     const home3 = byId.get(p2.class[0] ?? focusId) ?? byId.get(focusId);
-    const fresh = nodes2.filter((n) => !(n.kind instanceof Keystone) && !owned2.has(n.id) && can_take(w2, n.id));
-    const pool2 = fresh.length ? fresh : nodes2.filter((n) => !(n.kind instanceof Keystone) && can_level(w2, n.id));
+    const fresh2 = nodes2.filter((n) => !(n.kind instanceof Keystone) && !owned2.has(n.id) && can_take(w2, n.id));
+    const pool2 = fresh2.length ? fresh2 : nodes2.filter((n) => !(n.kind instanceof Keystone) && can_level(w2, n.id));
     const near = /* @__PURE__ */ __name((n) => Math.hypot(n.x - home3.x, n.y - home3.y), "near");
     const best = pool2.sort((a, b) => near(a) - near(b))[0];
     if (best) focusId = best.id;
@@ -61067,6 +61131,11 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (watching() || confirm) return;
     const [mx, my] = toDesign(e);
     mouseNode = null;
+    if (derive().choosing) {
+      const hit = cardRects.find((c) => mx > c.x && mx < c.x + c.w && my > c.y && my < c.y + c.h);
+      if (hit) focusId = mouseNode = hit.id;
+      return;
+    }
     for (const n of nodes2) {
       const [x, y2] = project(n.x, n.y);
       if (Math.hypot(mx - x, my - y2) < radiusOf(kindOf(n)) + 6 && inPane(mx, my)) {
@@ -61259,7 +61328,8 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       body3 = [...wrap(rest.join(": "), F2.body, 430), ...body3];
     }
     body3 = body3.flatMap((l) => wrap(l, F2.body, 430)).slice(0, 10);
-    let status, go2 = false;
+    let status, go2 = false, plan = null;
+    const points = /* @__PURE__ */ __name((n) => `${n} point${n === 1 ? "" : "s"}`, "points"), pressA = /* @__PURE__ */ __name(() => padNow ? `Press ${padName("A", padNow)}` : "Press Enter", "pressA");
     const lv = d2.levelOf(f);
     const price = d2.picking ? 1 : cost(d2.w, f.id), priced = price > 1 ? ` \xB7 ${price} points` : "";
     if (lv > 0) {
@@ -61286,15 +61356,15 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       const n = plan_points(d2.w);
       status = "Cancel plan";
       go2 = true;
-      body3.push(...wrap(`Planned \xB7 ${n} more point${n > 1 ? "s" : ""}. New points buy nodes along this path.`, F2.body, 430));
+      plan = `Planned: ${points(n)} more to reach it. Each point you earn buys the next node on the gold path.`;
     } else if (plan_ways(d2.w, f.id) === 1) {
-      const n = path_cost(d2.w, plan_path(d2.w, f.id));
-      status = `Plan \xB7 ${n} point${n > 1 ? "s" : ""}`;
+      const n = path_cost(d2.w, plan_path(d2.w, f.id)), buys = plan_spend(d2.w, f.id).toArray().length, nodes3 = plan_path(d2.w, f.id).toArray().length;
+      status = `Plan \xB7 ${points(n)}`;
       go2 = true;
-      body3.push(...wrap(d2.p.points > 0 ? `Spend ${d2.p.points} point${d2.p.points > 1 ? "s" : ""} on this path now. Future points follow it.` : "Plan a path for future points.", F2.body, 430));
+      plan = buys === 0 ? `${pressA()} to plan the gold path (${points(n)}). Each point you earn buys its next node.` : buys >= nodes3 ? `${pressA()} to buy all ${nodes3} node${nodes3 > 1 ? "s" : ""} on the gold path now.` : `${pressA()} to buy the first ${buys} node${buys > 1 ? "s" : ""} on the gold path now. Each point you earn after buys the next one.`;
     } else if (plan_ways(d2.w, f.id) === 2) {
       status = "Two equal paths";
-      body3.push(...wrap("Two equally short paths. Plan an intermediate node first.", F2.body, 430));
+      plan = "Two paths here are equally short. Plan a node partway along one first.";
     } else {
       const dist = distance(d2.w.tree, d2.p.allocated, f.id);
       status = dist > 0 ? `${dist} points away` : "Unreachable";
@@ -61303,7 +61373,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (fog) {
       const clear3 = clear_cells(d2.w).toArray(), t2 = d2.w.tree;
       const near = cell_neighbours(t2, cell_of(t2, f.id)).toArray().some((c) => clear3.includes(c));
-      const boss2 = shown("regions") ? `Beat a zone boss to reveal ${region_name(regionOf.get(f.id))}` : "Beat a zone boss to reveal this";
+      const boss2 = shown("regions") ? `Beat a zone boss and take a foothold on ${byId.get(cellOf.get(f.id))?.kind.name ?? "this"}'s ring or next to it` : "Beat a zone boss to reveal this";
       title = "In the fog";
       body3 = shown("fog") ? [near ? "Take a node in a neighboring clear class to reveal this" : boss2] : [];
       status = "Closed";
@@ -61317,6 +61387,24 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     } else if (d2.choosing) {
       status = "Choose a foothold first";
       go2 = false;
+    }
+    if (plan && !fog && !teaching) {
+      const lines2 = wrap(plan, F2.hint, PANE_AREA.w - 270), lx = PANE_AREA.x + 22, ly = PANE_AREA.y + 34;
+      const bh = 16 + lines2.length * 20;
+      ctx2.fillStyle = "rgba(251,246,238,0.92)";
+      ctx2.beginPath();
+      ctx2.roundRect(lx - 10, ly - 22, PANE_AREA.w - 196, bh, 10);
+      ctx2.fill();
+      ctx2.save();
+      ctx2.strokeStyle = GOLD;
+      ctx2.lineWidth = 3;
+      ctx2.setLineDash([8, 7]);
+      ctx2.beginPath();
+      ctx2.moveTo(lx, ly - 6);
+      ctx2.lineTo(lx + 26, ly - 6);
+      ctx2.stroke();
+      ctx2.restore();
+      lines2.forEach((l, i) => say(l, lx + (i ? 0 : 36), ly + i * 20, F2.hint, BODY));
     }
     if (wholeTree && !d2.offered(f) && !fog) body3 = [];
     const cw = 560, ch2 = wholeTree ? WHOLE_CARD_H : 64 + body3.length * 20, cx = PANE_AREA.x + 20, cy = PANE_AREA.y + PANE_AREA.h - ch2 - 20;
@@ -61376,7 +61464,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     ctx2.fillStyle = "rgba(214,205,197,0.82)";
     ctx2.beginPath();
     for (const n of nodes2) {
-      const burning = burn && regionOf.get(n.id).constructor === burn.region.constructor;
+      const burning = burn && burn.cells.has(cellOf.get(n.id));
       if (!burning && (!d2.fogged(n) || d2.offered(n))) continue;
       if (burning && Math.hypot(n.x - burn.x, n.y - burn.y) < t2 * 90) continue;
       const [x, y2] = project(n.x, n.y), r = sc2 * 6;
@@ -61387,6 +61475,232 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     ctx2.restore();
   }
   __name(drawFog, "drawFog");
+  const cardOrder = /* @__PURE__ */ __name((offer) => [...offer].sort((a, b) => byId.get(a).x - byId.get(b).x), "cardOrder");
+  let cardRects = [];
+  const opensCache = /* @__PURE__ */ new Map();
+  function footholdOpens(w2, id2) {
+    const key5 = `${id2}:${w2.players.head.allocated.toArray().length}:${w2.players.head.footholds.toArray().length}`;
+    if (!opensCache.has(key5)) {
+      const before = new Set(clear_cells(w2).toArray());
+      opensCache.set(key5, clear_cells(take_foothold(w2, id2)).toArray().filter((c) => !before.has(c)));
+    }
+    return opensCache.get(key5);
+  }
+  __name(footholdOpens, "footholdOpens");
+  const CARD = { x: 16, y: 92, h: 588, gap: 18 };
+  function drawFootholds(d2) {
+    const order = cardOrder(d2.offer), n = order.length;
+    const cw = (W2 - 2 * CARD.x - (n - 1) * CARD.gap) / n;
+    say("Pick a foothold", CARD.x + 4, 46, '800 32px "Baloo 2"', STRONG);
+    const gift = `Whichever you pick: the node is yours free, +${foothold_points(d2.p)} points, Weapon +${weapon_step}%. Its class and the classes next to it come out of the fog.`;
+    say(fit(gift, F2.hint, W2 - 40), CARD.x + 4, 74, F2.hint, BODY);
+    cardRects = order.map((id2, i) => ({ id: id2, x: CARD.x + i * (cw + CARD.gap), y: CARD.y, w: cw, h: CARD.h }));
+    for (const r of cardRects) drawFootholdCard(d2, r, r.id === focusId);
+  }
+  __name(drawFootholds, "drawFootholds");
+  function drawFootholdCard(d2, r, on) {
+    const f = byId.get(r.id), K = byId.get(f.cell), cls = K.kind.name, opens2 = footholdOpens(d2.w, f.id);
+    const willOpen = new Set(opens2);
+    const { x, y: y2, w: w2, h } = r, ix = x + 16, iw = w2 - 32;
+    card(x, y2, w2, h, on ? "#fffaf0" : "#fff");
+    if (on) {
+      ctx2.strokeStyle = GOLD;
+      ctx2.lineWidth = 5;
+      ctx2.beginPath();
+      ctx2.roundRect(x - 5, y2 - 5, w2 + 10, h + 10, 18);
+      ctx2.stroke();
+    }
+    say(`${cls}'s ring`, ix, y2 + 34, '800 24px "Baloo 2"', STRONG);
+    const region2 = region_name(regionOf.get(f.id));
+    ctx2.font = F2.chip;
+    chip(region2, x + w2 - 16 - (ctx2.measureText(region2).width + 20), y2 + 30, SECTION);
+    const zb = { x: ix, y: y2 + 48, w: iw, h: 132 };
+    drawZoom(d2, f, K, zb, willOpen);
+    const lines = details(d2.w.tree, f).toArray();
+    let yy = zb.y + zb.h + 14;
+    const effect = wrap(lines[0], '800 22px "Baloo 2"', iw - 24), more = lines.slice(1).flatMap((l) => wrap(l, F2.body, iw - 24)).slice(0, 2);
+    const bh = 30 + effect.length * 24 + more.length * 18;
+    ctx2.fillStyle = "#fdf0cf";
+    ctx2.strokeStyle = GOLD;
+    ctx2.lineWidth = 2.5;
+    ctx2.beginPath();
+    ctx2.roundRect(ix, yy, iw, bh, 10);
+    ctx2.fill();
+    ctx2.stroke();
+    say("THIS NODE", ix + 12, yy + 18, F2.section, "#8a5a00");
+    effect.forEach((l, i) => say(l, ix + 12, yy + 42 + i * 24, '800 22px "Baloo 2"', STRONG));
+    more.forEach((l, i) => say(l, ix + 12, yy + 38 + effect.length * 24 + i * 18, F2.small, BODY));
+    yy += bh + 22;
+    const mapY = y2 + h - 196;
+    say(`On ${cls}'s ring`, ix, yy, F2.section, SECTION);
+    yy += 20;
+    const notables = nodes2.filter((n) => n.cell === K.id && n.kind instanceof Notable);
+    for (const nb of notables) {
+      if (yy > mapY - 44) break;
+      const k2 = kindOf(nb), text = grant_name(nb.kind.grant), named = text.includes(": ");
+      const name3 = named ? text.split(": ")[0] : notableName(nb), what = named ? text.split(": ").slice(1).join(": ") : text;
+      shapePath(k2, ix + 7, yy - 5, 6);
+      ctx2.fillStyle = KIND[k2];
+      ctx2.fill();
+      say(fit(name3, F2.strong, iw - 24), ix + 20, yy, F2.strong, STRONG);
+      yy += 17;
+      for (const l of wrap(what, F2.small, iw - 20).slice(0, 2)) {
+        if (yy > mapY - 30) break;
+        say(l, ix + 20, yy, F2.small, BODY);
+        yy += 15;
+      }
+      yy += 5;
+    }
+    const names = opens2.map((c) => byId.get(c).kind.name);
+    say(fit(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), ix, mapY - 12, F2.strong, "#16707f");
+    drawMinimap(d2, f, { x: ix, y: mapY, w: iw, h: 152 }, willOpen);
+    if (on) {
+      const by = y2 + h - 18;
+      button("A", ix, by);
+      say("Pick this foothold", ix + 32, by, F2.strong, "#1d5b2a");
+    }
+  }
+  __name(drawFootholdCard, "drawFootholdCard");
+  const clearNow = /* @__PURE__ */ __name((d2, n) => !d2.fogged(n), "clearNow");
+  function drawZoom(d2, f, K, b, willOpen) {
+    const rr2 = Math.hypot(f.x - K.x, f.y - K.y) || 10;
+    const c = [(f.x + K.x) / 2, (f.y + K.y) / 2], sc2 = Math.min(b.h, b.w) / 2 / (rr2 * 1.55);
+    const P2 = /* @__PURE__ */ __name((px, py) => [b.x + b.w / 2 + (px - c[0]) * sc2, b.y + b.h / 2 - (py - c[1]) * sc2], "P");
+    const lit = /* @__PURE__ */ __name((n) => clearNow(d2, n) || willOpen.has(cellOf.get(n.id)), "lit");
+    ctx2.save();
+    ctx2.fillStyle = PANE;
+    ctx2.strokeStyle = "rgba(59,43,37,0.3)";
+    ctx2.lineWidth = 1.5;
+    ctx2.beginPath();
+    ctx2.roundRect(b.x, b.y, b.w, b.h, 10);
+    ctx2.fill();
+    ctx2.stroke();
+    ctx2.clip();
+    edges3.forEach(([a, e], i) => {
+      const A2 = byId.get(a), B2 = byId.get(e);
+      ctx2.globalAlpha = lit(A2) && lit(B2) ? 1 : 0.25;
+      ctx2.strokeStyle = d2.owned.has(a) && d2.owned.has(e) ? INK : "rgba(60,40,35,0.35)";
+      ctx2.lineWidth = 1.6;
+      ctx2.beginPath();
+      ctx2.moveTo(...P2(A2.x, A2.y));
+      const q2 = bends[i];
+      if (q2) ctx2.bezierCurveTo(...P2(q2[0], q2[1]), ...P2(q2[2], q2[3]), ...P2(B2.x, B2.y));
+      else ctx2.lineTo(...P2(B2.x, B2.y));
+      ctx2.stroke();
+    });
+    for (const n of nodes2) {
+      const [x, y2] = P2(n.x, n.y);
+      if (x < b.x - 20 || x > b.x + b.w + 20 || y2 < b.y - 20 || y2 > b.y + b.h + 20) continue;
+      const k3 = kindOf(n), r = k3 === "bonus" ? 9 : k3 === "key" ? 12 : R2[k3] * 1.3, has5 = d2.owned.has(n.id);
+      ctx2.globalAlpha = lit(n) ? 1 : 0.25;
+      const col = k3 === "key" ? INK : colorOf(n);
+      shapePath(k3, x, y2, r);
+      ctx2.fillStyle = has5 ? col : "#fffdf8";
+      ctx2.fill();
+      ctx2.lineWidth = 2;
+      ctx2.strokeStyle = col;
+      ctx2.stroke();
+      if (k3 === "bonus") bonusGlyph(ctx2, bonusOf(n.kind.bonus)[1], x, y2, r * 0.64, has5 ? "#fff" : col);
+    }
+    ctx2.globalAlpha = 1;
+    const [kx, ky] = P2(K.x, K.y);
+    ctx2.font = '800 15px "Baloo 2"';
+    ctx2.textAlign = "center";
+    ctx2.lineJoin = "round";
+    ctx2.strokeStyle = PANE;
+    ctx2.lineWidth = 4;
+    ctx2.strokeText(K.kind.name, kx, ky + 28);
+    ctx2.fillStyle = STRONG;
+    ctx2.fillText(K.kind.name, kx, ky + 28);
+    const [fx, fy] = P2(f.x, f.y), k2 = kindOf(f), fr2 = k2 === "bonus" ? 14 : 11;
+    const pulse2 = (Math.sin(performance.now() / 180) + 1) / 2;
+    ctx2.beginPath();
+    ctx2.arc(fx, fy, fr2 + 8 + pulse2 * 5, 0, Math.PI * 2);
+    ctx2.strokeStyle = GOLD;
+    ctx2.lineWidth = 3;
+    ctx2.globalAlpha = 1 - pulse2 * 0.5;
+    ctx2.stroke();
+    ctx2.globalAlpha = 1;
+    shapePath(k2, fx, fy, fr2);
+    ctx2.fillStyle = "#fffdf8";
+    ctx2.fill();
+    ctx2.lineWidth = 3.5;
+    ctx2.strokeStyle = TEAL;
+    ctx2.stroke();
+    if (k2 === "bonus") bonusGlyph(ctx2, bonusOf(f.kind.bonus)[1], fx, fy, fr2 * 0.64, colorOf(f));
+    ctx2.restore();
+  }
+  __name(drawZoom, "drawZoom");
+  function drawMinimap(d2, f, b, willOpen) {
+    const sc2 = Math.min((b.w - 16) / (bounds.x1 - bounds.x0), (b.h - 16) / (bounds.y1 - bounds.y0));
+    const c = [(bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2];
+    const P2 = /* @__PURE__ */ __name((px, py) => [b.x + b.w / 2 + (px - c[0]) * sc2, b.y + b.h / 2 - (py - c[1]) * sc2], "P");
+    ctx2.save();
+    ctx2.fillStyle = PANE;
+    ctx2.strokeStyle = "rgba(59,43,37,0.3)";
+    ctx2.lineWidth = 1.5;
+    ctx2.beginPath();
+    ctx2.roundRect(b.x, b.y, b.w, b.h, 10);
+    ctx2.fill();
+    ctx2.stroke();
+    ctx2.clip();
+    for (const [a, e] of edges3) {
+      const [ax, ay] = P2(byId.get(a).x, byId.get(a).y), [bx, by] = P2(byId.get(e).x, byId.get(e).y);
+      ctx2.strokeStyle = d2.owned.has(a) && d2.owned.has(e) ? INK : "rgba(60,40,35,0.18)";
+      ctx2.lineWidth = d2.owned.has(a) && d2.owned.has(e) ? 1.5 : 0.8;
+      ctx2.beginPath();
+      ctx2.moveTo(ax, ay);
+      ctx2.lineTo(bx, by);
+      ctx2.stroke();
+    }
+    for (const n of nodes2) {
+      const [x, y2] = P2(n.x, n.y), now = clearNow(d2, n), soon = !now && willOpen.has(cellOf.get(n.id));
+      ctx2.fillStyle = d2.owned.has(n.id) ? INK : soon ? TEAL : now ? colorOf(n) : "#cfc5bc";
+      ctx2.globalAlpha = now || soon ? 1 : 0.7;
+      ctx2.beginPath();
+      ctx2.arc(x, y2, n.kind instanceof Keystone ? 3 : 1.6, 0, Math.PI * 2);
+      ctx2.fill();
+    }
+    ctx2.globalAlpha = 1;
+    const [fx, fy] = P2(f.x, f.y), pulse2 = (Math.sin(performance.now() / 180) + 1) / 2;
+    ctx2.strokeStyle = "rgba(224,162,27,0.7)";
+    ctx2.lineWidth = 1.5;
+    ctx2.setLineDash([4, 4]);
+    ctx2.beginPath();
+    ctx2.moveTo(b.x, fy);
+    ctx2.lineTo(b.x + b.w, fy);
+    ctx2.moveTo(fx, b.y);
+    ctx2.lineTo(fx, b.y + b.h);
+    ctx2.stroke();
+    ctx2.setLineDash([]);
+    ctx2.beginPath();
+    ctx2.arc(fx, fy, 6 + pulse2 * 3, 0, Math.PI * 2);
+    ctx2.strokeStyle = GOLD;
+    ctx2.lineWidth = 3;
+    ctx2.stroke();
+    ctx2.beginPath();
+    ctx2.arc(fx, fy, 3, 0, Math.PI * 2);
+    ctx2.fillStyle = STRONG;
+    ctx2.fill();
+    const home3 = byId.get(d2.p.class[0]);
+    if (home3) {
+      const [hx, hy] = P2(home3.x, home3.y);
+      say("You", hx, hy - 7, "800 11px Nunito", INK, "center");
+    }
+    ctx2.restore();
+    say("Whole tree", b.x + 8, b.y + 15, F2.small, SECTION);
+    ctx2.fillStyle = TEAL;
+    ctx2.beginPath();
+    ctx2.arc(b.x + b.w - 112, b.y + 11, 4, 0, Math.PI * 2);
+    ctx2.fill();
+    say("opens", b.x + b.w - 104, b.y + 15, F2.small, SECTION);
+    ctx2.fillStyle = GOLD;
+    ctx2.beginPath();
+    ctx2.arc(b.x + b.w - 56, b.y + 11, 4, 0, Math.PI * 2);
+    ctx2.fill();
+    say("here", b.x + b.w - 48, b.y + 15, F2.small, SECTION);
+  }
+  __name(drawMinimap, "drawMinimap");
   function kitTiles(p2) {
     const tiles = [];
     for (const s of p2.loadout.toArray()) {
@@ -61419,8 +61733,19 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     ctx2.roundRect(x + 16, 32, 104, 124, 14);
     ctx2.fill();
     ctx2.stroke();
-    const img = d2.picking ? null : heroImage(name3);
-    if (img && img.complete && img.naturalWidth) {
+    const sheet = d2.picking ? null : heroSheet(name3), img = d2.picking ? null : heroImage(name3);
+    const t2 = sheet?.table;
+    if (t2 && sheet.img.complete && sheet.img.naturalWidth) {
+      const f = t2.idle[Math.floor(performance.now() / 1e3 / t2.breath) % t2.idle.length];
+      const [cw, ch2] = t2.cell, s = 104 / t2.px;
+      const sx = f % t2.cols * cw, sy = Math.floor(f / t2.cols) * ch2;
+      ctx2.save();
+      ctx2.beginPath();
+      ctx2.roundRect(x + 17.5, 33.5, 101, 121, 12.5);
+      ctx2.clip();
+      ctx2.drawImage(sheet.img, sx, sy, cw, ch2, x + 68 - cw * s / 2, 150 - (ch2 - t2.feet) * s, cw * s, ch2 * s);
+      ctx2.restore();
+    } else if (img && img.complete && img.naturalWidth) {
       const s = Math.min(94 / img.naturalWidth, 114 / img.naturalHeight), iw = img.naturalWidth * s, ih2 = img.naturalHeight * s;
       ctx2.drawImage(img, x + 68 - iw / 2, 94 - ih2 / 2, iw, ih2);
     } else say(d2.picking ? "?" : name3[0], x + 68, 116, '800 60px "Baloo 2"', "#fff", "center");
@@ -61530,7 +61855,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (!tiles.length) say("Choose a class to gain your kit.", x + 18, 466, F2.body, SECTION);
     const ki2 = tiles.length ? kitIndex % tiles.length : 0;
     const start2 = Math.max(0, Math.min(ki2 - 2, tiles.length - 5));
-    tiles.slice(start2, start2 + 5).forEach((t2, j2) => {
+    tiles.slice(start2, start2 + 5).forEach((t3, j2) => {
       const i = start2 + j2, kx = x + 16 + j2 * 82, ky = 434, on = i === ki2;
       ctx2.fillStyle = "#fff";
       ctx2.strokeStyle = on ? INK : "rgba(59,43,37,0.35)";
@@ -61539,11 +61864,11 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       ctx2.roundRect(kx, ky, 74, 74, 12);
       ctx2.fill();
       ctx2.stroke();
-      shapePath(t2.k, kx + 37, ky + 28, 11);
-      ctx2.fillStyle = KIND[t2.k];
+      shapePath(t3.k, kx + 37, ky + 28, 11);
+      ctx2.fillStyle = KIND[t3.k];
       ctx2.fill();
-      say(fit(t2.name, "800 12px Nunito", 68), kx + 37, ky + 56, "800 12px Nunito", STRONG, "center");
-      say(fit(t2.sub, "600 10px Nunito", 68), kx + 37, ky + 69, "600 10px Nunito", SECTION, "center");
+      say(fit(t3.name, "800 12px Nunito", 68), kx + 37, ky + 56, "800 12px Nunito", STRONG, "center");
+      say(fit(t3.sub, "600 10px Nunito", 68), kx + 37, ky + 69, "600 10px Nunito", SECTION, "center");
     });
     if (tiles.length) say(fit(tiles[ki2].detail, F2.body, sw - 36), x + 18, 530, F2.body, BODY);
     const m = p2.mods, tabs = ["Offense", "Defense", "Movement"];
@@ -61579,13 +61904,13 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     let tabX = x + 16;
     const ty2 = 562;
     tabX += button("LT", tabX, ty2 + 2) + 2;
-    tabs.forEach((t2, i) => {
-      const tw = width3(t2, F2.tab) + 24, on = i === tab;
+    tabs.forEach((t3, i) => {
+      const tw = width3(t3, F2.tab) + 24, on = i === tab;
       ctx2.fillStyle = on ? INK : "#f1e9df";
       ctx2.beginPath();
       ctx2.roundRect(tabX, ty2 - 15, tw, 26, 13);
       ctx2.fill();
-      say(t2, tabX + tw / 2, ty2 + 4, F2.tab, on ? "#fff" : BODY, "center");
+      say(t3, tabX + tw / 2, ty2 + 4, F2.tab, on ? "#fff" : BODY, "center");
       tabX += tw + 6;
     });
     button("RT", tabX + 2, ty2 + 2);
@@ -61623,19 +61948,20 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   __name(drawConfirm, "drawConfirm");
   function drawPrompts(d2) {
     let px = 24;
-    for (const [bs2, label2] of [[["A"], shown("plan") ? "Take \xB7 Plan" : "Take"], [["B"], "Close"], [["LB", "RB"], "Next class"], [["LT", "RT"], "Stats"], [["X"], "Kit"], [["L"], "Move"]]) {
+    const rows2 = d2.choosing ? [[["A"], "Pick this foothold"], [["L"], "Left / right: other cards"], [["B"], "Close (pick later at the beacon)"]] : [[["A"], shown("plan") ? "Take \xB7 Plan" : "Take"], [["B"], "Close"], [["LB", "RB"], "Next class"], [["LT", "RT"], "Stats"], [["X"], "Kit"], [["L"], "Move"]];
+    for (const [bs2, label2] of rows2) {
       for (const b of bs2) px += button(b, px, 704);
       say(label2, px + 6, 704, F2.hint, BODY);
       px += 6 + width3(label2, F2.hint) + 22;
     }
-    say("Keys: arrows \xB7 Enter \xB7 Esc \xB7 Q/E \xB7 Z/C \xB7 X \xB7 Y", W2 - 24, 704, F2.small, SECTION, "right");
+    say(d2.choosing ? "Keys: \u2190 \u2192 \xB7 Enter \xB7 Esc" : "Keys: arrows \xB7 Enter \xB7 Esc \xB7 Q/E \xB7 Z/C \xB7 X \xB7 Y", W2 - 24, 704, F2.small, SECTION, "right");
   }
   __name(drawPrompts, "drawPrompts");
   function noteLayers(d2) {
     if (watching() || d2.picking) return;
     const fogNext = [...d2.owned].some((id2) => (neighbours.get(id2) ?? []).some((n) => d2.fogged(byId.get(n))));
-    const fresh = layers2.note({ spent: build_points(d2.w), fogNext, bossBeaten: d2.p.footholds.toArray().length > 0 || d2.offer.length > 0 });
-    const line2 = fresh.map((l) => NEW_LAYER[l]).find(Boolean);
+    const fresh2 = layers2.note({ spent: build_points(d2.w), fogNext, bossBeaten: d2.p.footholds.toArray().length > 0 || d2.offer.length > 0 });
+    const line2 = fresh2.map((l) => NEW_LAYER[l]).find(Boolean);
     if (line2 && !d2.choosing) teaching = line2;
   }
   __name(noteLayers, "noteLayers");
@@ -61656,8 +61982,11 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (focusId == null || !byId.has(focusId)) focusId = defaultFocus();
     const d2 = derive();
     noteLayers(d2);
-    drawPane(d2);
-    drawSheet(d2);
+    if (d2.choosing) drawFootholds(d2);
+    else {
+      drawPane(d2);
+      drawSheet(d2);
+    }
     drawPrompts(d2);
     if (confirm) drawConfirm(d2);
     cv.style.cursor = mouseNode != null && d2.available(byId.get(mouseNode)) ? "pointer" : "default";
@@ -61710,10 +62039,10 @@ function createDisclosure(storage, opts = {}) {
   return {
     has: /* @__PURE__ */ __name((layer) => on.has(layer), "has"),
     note(facts) {
-      const fresh = reached(facts).filter((l) => !on.has(l));
-      fresh.forEach((l) => on.add(l));
-      if (fresh.length) save2();
-      return fresh;
+      const fresh2 = reached(facts).filter((l) => !on.has(l));
+      fresh2.forEach((l) => on.add(l));
+      if (fresh2.length) save2();
+      return fresh2;
     }
   };
 }
@@ -62306,6 +62635,190 @@ function createCampScreen({ getWorld, choose }) {
 }
 __name(createCampScreen, "createCampScreen");
 
+// delta.js
+var KEY2 = "trip.save";
+var VERSION = 1;
+var PAY = {
+  room: 1,
+  // each ordinary room cleared
+  boss: 10,
+  // each boss beaten
+  zones: [0, 5, 10, 20],
+  // reaching zone 2, 3 and 4 (Mine, Castle, Spire)
+  win: 40,
+  easy: 0.5,
+  hard: 1.5,
+  peakStep: 0.15
+  // Peak N: Hard x (1 + 0.15 N)
+};
+var ZONES = ["Forest", "Mine", "Castle", "Spire"];
+function multiplier(difficulty, peak = 0) {
+  if (difficulty === "easy") return PAY.easy;
+  if (difficulty === "hard") return PAY.hard * (1 + PAY.peakStep * (peak || 0));
+  return 1;
+}
+__name(multiplier, "multiplier");
+function payLines({ rooms = 0, bosses = 0, zone = 0, won = false, difficulty = "normal", peak = 0 } = {}) {
+  const lines = [];
+  if (rooms) lines.push({ label: `Rooms cleared (${rooms})`, amount: rooms * PAY.room });
+  if (bosses) lines.push({ label: bosses === 1 ? "Boss beaten" : `Bosses beaten (${bosses})`, amount: bosses * PAY.boss });
+  for (let z2 = 1; z2 <= Math.min(zone, ZONES.length - 1); z2++) lines.push({ label: `Reached the ${ZONES[z2]}`, amount: PAY.zones[z2], step: true });
+  if (won) lines.push({ label: "Won", amount: PAY.win, step: true });
+  const base = lines.reduce((s, l) => s + l.amount, 0), m = multiplier(difficulty, peak);
+  const total = Math.round(base * m);
+  if (total !== base) {
+    const name3 = difficulty === "easy" ? "Easy pays half" : peak ? `Peak ${peak} \xD7${+m.toFixed(3)}` : `Hard \xD7${m}`;
+    lines.push({ label: name3, amount: total - base });
+  }
+  return { lines, total };
+}
+__name(payLines, "payLines");
+var STRIDE = 13;
+var BOSS = 12;
+var FINAL = 51;
+var zoneAt = /* @__PURE__ */ __name((d2) => Math.min(Math.max(Math.floor((d2 - 1) / STRIDE), 0), ZONES.length - 1), "zoneAt");
+var placeOf = /* @__PURE__ */ __name((d2) => (d2 - 1) % STRIDE + 1, "placeOf");
+function factsAt(depth, won) {
+  const d2 = won ? FINAL + 1 : Math.max(0, depth || 0);
+  let rooms = 0, bosses = 0;
+  for (let i = 1; i < d2 && i <= FINAL; i++) {
+    const p2 = placeOf(i);
+    if (p2 === BOSS) bosses++;
+    else if (p2 < BOSS) rooms++;
+  }
+  return { rooms, bosses, zone: depth > 0 || won ? zoneAt(won ? FINAL : depth) : 0, won: !!won };
+}
+__name(factsAt, "factsAt");
+function backPay(runs) {
+  let total = 0, count2 = 0;
+  for (const r of Array.isArray(runs) ? runs : []) {
+    if (!r || !["died", "won", "left"].includes(r.end)) continue;
+    const won = r.end === "won";
+    total += payLines({ ...factsAt(r.room, won), difficulty: r.difficulty ?? (r.easy ? "easy" : "normal"), peak: r.peak ?? 0 }).total;
+    count2++;
+  }
+  return { total, count: count2 };
+}
+__name(backPay, "backPay");
+var winTier = /* @__PURE__ */ __name((difficulty, peak = 0) => difficulty === "easy" ? 0 : difficulty === "hard" ? 2 + (peak || 0) : 1, "winTier");
+function bestFrom(runs) {
+  const best = {};
+  for (const r of Array.isArray(runs) ? runs : []) {
+    if (r?.end !== "won" || !r.class) continue;
+    const t2 = winTier(r.difficulty ?? (r.easy ? "easy" : "normal"), r.peak);
+    best[r.class] = Math.max(best[r.class] ?? -1, t2);
+  }
+  return best;
+}
+__name(bestFrom, "bestFrom");
+var fresh = /* @__PURE__ */ __name(() => ({ v: VERSION, delta: 0, earned: 0, runs: 0, owned: [], wear: {}, feats: { done: [] }, best: {} }), "fresh");
+function migrate(saved, { runs = [] } = {}) {
+  let s = saved && typeof saved === "object" && !Array.isArray(saved) ? { ...saved } : null;
+  if (!s) {
+    const back2 = backPay(runs);
+    s = { ...fresh(), delta: back2.total, earned: back2.total, runs: back2.count, best: bestFrom(runs), back: back2 };
+  }
+  if (!(s.v >= 1)) s = { ...fresh(), ...s, v: 1 };
+  s.delta = Math.max(0, Math.floor(Number(s.delta) || 0));
+  s.earned = Math.max(s.delta, Math.floor(Number(s.earned) || 0));
+  s.runs = Math.max(0, Math.floor(Number(s.runs) || 0));
+  if (!Array.isArray(s.owned)) s.owned = [];
+  if (!s.wear || typeof s.wear !== "object") s.wear = {};
+  if (!s.feats || typeof s.feats !== "object") s.feats = { done: [] };
+  if (!Array.isArray(s.feats.done)) s.feats.done = [];
+  if (!s.best || typeof s.best !== "object") s.best = {};
+  return s;
+}
+__name(migrate, "migrate");
+function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), readOnly = false } = {}) {
+  let raw = null;
+  try {
+    raw = storage.getItem(KEY2);
+  } catch {
+  }
+  let parsed = null, broken2 = false;
+  if (raw != null) try {
+    parsed = JSON.parse(raw);
+  } catch {
+    broken2 = true;
+  }
+  if (broken2 || raw != null && (!parsed || typeof parsed !== "object")) {
+    try {
+      storage.setItem(`${KEY2}.unread.${Date.now()}`, raw);
+    } catch {
+    }
+    parsed = null;
+  }
+  const s = migrate(parsed, { runs: parsed ? [] : runs() });
+  const write = /* @__PURE__ */ __name(() => {
+    if (!readOnly) try {
+      storage.setItem(KEY2, JSON.stringify(s));
+    } catch {
+    }
+  }, "write");
+  if (raw == null || broken2 || parsed?.v !== s.v) write();
+  return {
+    get: /* @__PURE__ */ __name(() => s, "get"),
+    // a run ended: bank its pay and remember how high its class won. Returns the tally.
+    endRun(facts, cls) {
+      const tally2 = payLines(facts);
+      const before = s.delta;
+      s.delta += tally2.total;
+      s.earned += tally2.total;
+      s.runs += 1;
+      if (facts.won && cls) s.best[cls] = Math.max(s.best[cls] ?? -1, winTier(facts.difficulty, facts.peak));
+      write();
+      return { ...tally2, before, bank: s.delta };
+    },
+    // the back pay from the run log, once: shown as a tally the first time, then forgotten
+    takeBackPay() {
+      const b = s.back;
+      if (!b) return null;
+      delete s.back;
+      write();
+      return b.total > 0 ? b : null;
+    },
+    spend(n) {
+      if (n > s.delta) return false;
+      s.delta -= n;
+      write();
+      return true;
+    },
+    update(fn) {
+      fn(s);
+      write();
+    }
+  };
+}
+__name(createSave, "createSave");
+
+// deltaui.js
+function deltaIcon(px = 18, cls = "delta-ic") {
+  return `<svg class="${cls}" width="${px}" height="${Math.round(px * 4 / 3)}" viewBox="0 0 24 32" aria-hidden="true"><path d="M2.5 3 H21.5 L13.6 30 H10.4Z" fill="#e0a21b" stroke="#3b2b25" stroke-width="2.6" stroke-linejoin="round"/><path d="M6.5 6 L10.6 25" stroke="#fff1c2" stroke-width="1.8" stroke-linecap="round"/><circle cx="12.6" cy="9.5" r="3.1" fill="#fbf6ee" stroke="#3b2b25" stroke-width="2.2"/></svg>`;
+}
+__name(deltaIcon, "deltaIcon");
+var esc = /* @__PURE__ */ __name((s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), "esc");
+var signed = /* @__PURE__ */ __name((n) => n < 0 ? `\u2212${-n}` : `+${n}`, "signed");
+function tallyHtml(t2) {
+  const rows2 = t2.lines.map((l, i) => `<div class="ln${l.step ? " step" : ""}" style="--i:${i}"><span>${esc(l.label)}</span><b>${signed(l.amount)}</b></div>`).join("");
+  return `<h2>${esc(t2.title)}</h2>` + (t2.sub ? `<p class="dim">${esc(t2.sub)}</p>` : "") + (t2.more ?? []).map((m) => `<p>${esc(m)}</p>`).join("") + `<div class="tally">${rows2 || '<div class="ln"><span>Nothing cleared this time</span><b>+0</b></div>'}<div class="ln tot" style="--i:${t2.lines.length}"><span>Delta</span><span>${deltaIcon(16)}<b class="count" data-to="${t2.total}">${signed(t2.total)}</b></span></div></div><p class="bank">Banked: ${deltaIcon(14)} <b>${t2.bank}</b>${t2.note ? ` \xB7 ${esc(t2.note)}` : ""}</p><p class="dim">${esc(t2.hint ?? "Esc or Enter to close")}</p>`;
+}
+__name(tallyHtml, "tallyHtml");
+function countUp(el2, calm2) {
+  const b = el2.querySelector(".count");
+  if (!b || calm2) return;
+  const to2 = Number(b.dataset.to), lines = el2.querySelectorAll(".tally .ln").length;
+  const start2 = performance.now() + 120 * Math.max(0, lines - 1), dur = 600;
+  const tick3 = /* @__PURE__ */ __name((now) => {
+    const k2 = Math.min(1, Math.max(0, (now - start2) / dur));
+    b.textContent = `+${Math.round(to2 * k2 * (2 - k2))}`;
+    if (k2 < 1 && b.isConnected) requestAnimationFrame(tick3);
+  }, "tick");
+  b.textContent = "+0";
+  requestAnimationFrame(tick3);
+}
+__name(countUp, "countUp");
+
 // main.js
 var DT = 1 / 60;
 var VIEW_H = 16;
@@ -62413,6 +62926,7 @@ function crossHidden(now) {
   if (veil.style.opacity !== String(o)) veil.style.opacity = o;
 }
 __name(crossHidden, "crossHidden");
+var aheadCards = [];
 var doorStacks = [];
 var builtDepth = -1;
 var builtLevel = null;
@@ -62421,13 +62935,13 @@ var enemyMeshes = /* @__PURE__ */ new Map();
 var npcMeshes = [];
 var npcLabels = [];
 var HUB = { name: "Outpost", bg: 15984332, solid: 16777215, oneway: 15260879, edge: 3877669, art: "outpost", tiles: "hedgelands" };
-var ZONES = [
+var ZONES2 = [
   { name: "Forest", bg: 14075350, solid: 16051414, oneway: 13215098, edge: 3877669, art: "hedgelands", far: "forest-far", near: "forest-near" },
   { name: "Mine", bg: 6373959, solid: 14861468, oneway: 11108954, edge: 3877669, art: "warren", far: "mine-far", near: "mine-near" },
   { name: "Castle", bg: 15654866, solid: 16776695, oneway: 15260879, edge: 3877669, art: "spire", far: "castle-far", near: "castle-near" },
   { name: "Spire", bg: 15654866, solid: 16776695, oneway: 15260879, edge: 3877669, art: "spire", far: "spire-far", near: "spire-near" }
 ];
-var zoneAt = /* @__PURE__ */ __name((depth) => ZONES[Math.min(zone_at(depth), ZONES.length - 1)], "zoneAt");
+var zoneAt2 = /* @__PURE__ */ __name((depth) => ZONES2[Math.min(zone_at(depth), ZONES2.length - 1)], "zoneAt");
 var pal = HUB;
 var ZONE_W = 36;
 var ZONE_H = ZONE_W * 9 / 16;
@@ -63254,7 +63768,7 @@ function preloadHero(name3) {
 __name(preloadHero, "preloadHero");
 function preloadFor(w2) {
   const depth = w2.depth, kinds = Object.keys(ENEMY_ART);
-  for (const d2 of [depth + 1, depth + 2]) preloadZone(zoneAt(d2));
+  for (const d2 of [depth + 1, depth + 2]) preloadZone(zoneAt2(d2));
   if (depth !== 0) return;
   for (const k2 of kinds) preloadTexture(enemyPath(k2, 1), () => stickerTexture(enemyPath(k2, 1)));
   preloadTexture("door", () => stickerTexture("door"));
@@ -63442,6 +63956,59 @@ function campfire(n) {
   return { hero, n, fire: true, lift: 0, name: "Camp fire", y: hero.position.y };
 }
 __name(campfire, "campfire");
+function redShrine(x, y2) {
+  const c = document.createElement("canvas"), g2 = c.getContext("2d"), W3 = 280, H3 = 260;
+  c.width = W3;
+  c.height = H3;
+  const red = "#c8281e", dark = "#3b2b25";
+  g2.lineJoin = "round";
+  g2.strokeStyle = dark;
+  g2.lineWidth = 6;
+  const part = /* @__PURE__ */ __name((fill, draw) => {
+    g2.beginPath();
+    draw();
+    g2.fillStyle = fill;
+    g2.fill();
+    g2.stroke();
+  }, "part");
+  part(red, () => {
+    g2.rect(52, 60, 22, 196);
+    g2.rect(206, 60, 22, 196);
+  });
+  part(red, () => g2.rect(30, 92, 220, 18));
+  part(red, () => {
+    g2.moveTo(8, 34);
+    g2.quadraticCurveTo(140, 54, 272, 34);
+    g2.lineTo(264, 62);
+    g2.quadraticCurveTo(140, 78, 16, 62);
+    g2.closePath();
+  });
+  part("#2b1d18", () => {
+    g2.moveTo(2, 24);
+    g2.quadraticCurveTo(140, 44, 278, 24);
+    g2.lineTo(272, 38);
+    g2.quadraticCurveTo(140, 58, 8, 38);
+    g2.closePath();
+  });
+  part(red, () => g2.rect(130, 62, 20, 30));
+  part("#9c948a", () => g2.rect(96, 236, 88, 20));
+  part(red, () => g2.rect(106, 176, 68, 60));
+  part("#2b1d18", () => {
+    g2.moveTo(94, 180);
+    g2.lineTo(140, 148);
+    g2.lineTo(186, 180);
+    g2.closePath();
+  });
+  part("#ffd166", () => g2.rect(128, 196, 24, 30));
+  const map5 = new Vh(c);
+  map5.colorSpace = Je;
+  const tall = 2.6;
+  const m = new Bs(new ha(tall * W3 / H3, tall), new es({ map: map5, transparent: true }));
+  m.userData = { ownsMap: true };
+  m.position.set(x, y2 + tall / 2, -0.65);
+  return m;
+}
+__name(redShrine, "redShrine");
 function empty(group2) {
   group2.traverse((o) => {
     if (o.geometry) o.geometry.dispose();
@@ -63451,10 +64018,11 @@ function empty(group2) {
 }
 __name(empty, "empty");
 var DOOR_H = 2.3;
-var RISK_PILL = "#6b2f8f";
+var SHRINE_RED = "#b3261e";
+var CHALLENGE_PURPLE = "#6b2f8f";
 var LABEL_Z = 0.2;
 function nameLabel(text, small2, fill = false) {
-  const danger = fill === true ? "#b3261e" : fill;
+  const danger = fill;
   const c = document.createElement("canvas"), g2 = c.getContext("2d");
   const font = `800 ${small2 ? 31 : 34}px "Baloo 2", system-ui, sans-serif`, h = 58;
   g2.font = font;
@@ -63481,7 +64049,7 @@ function nameLabel(text, small2, fill = false) {
   return m;
 }
 __name(nameLabel, "nameLabel");
-function doorBadge(icon, ring = RISK_PILL) {
+function doorBadge(icon, ring) {
   const c = document.createElement("canvas"), g2 = c.getContext("2d"), s = 160;
   c.width = c.height = s;
   g2.beginPath();
@@ -63508,21 +64076,29 @@ function doorBadge(icon, ring = RISK_PILL) {
 __name(doorBadge, "doorBadge");
 var ROOM_STICKER = {
   Fight: ["\u2694\uFE0F", "#3b2b25"],
-  Dangerous: ["\u2620\uFE0F", "#b3261e"],
-  RedShrine: ["\u26E9\uFE0F", RISK_PILL],
+  Dangerous: ["\u2620\uFE0F", CHALLENGE_PURPLE],
+  RedShrine: ["\u26E9\uFE0F", SHRINE_RED],
   Camp: ["\u{1F525}", "#d9822b"],
   Cache: ["\u{1F48E}", "#1f8a8a"],
   Boss: ["\u{1F451}", "#c9a227"]
 };
-function lookAhead(rows2) {
+var ROOM_NAME = { Fight: "Fight", Dangerous: "Challenge", RedShrine: "Red Shrine", Camp: "Camp", Cache: "Cache", Boss: "Boss" };
+function aheadLine(row, i) {
+  const names = row.map((k2) => `${ROOM_STICKER[k2][0]} ${ROOM_NAME[k2]}`);
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : names[0];
+  return [i === 0 ? "Then:" : "After:", list];
+}
+__name(aheadLine, "aheadLine");
+function aheadStrip(rows2) {
   const text = rows2.map((r) => r.map((k2) => ROOM_STICKER[k2][0]).join("")).join(" \u203A ");
   const c = document.createElement("canvas"), g2 = c.getContext("2d"), h = 64;
-  const font = "44px system-ui, sans-serif";
+  const head = '700 34px "Baloo 2", system-ui, sans-serif', font = "44px system-ui, sans-serif";
+  g2.font = head;
+  const wh2 = g2.measureText("Then").width;
   g2.font = font;
-  const w2 = Math.ceil(g2.measureText(text).width) + 36;
+  const w2 = Math.ceil(wh2 + 12 + g2.measureText(text).width) + 36;
   c.width = w2;
   c.height = h;
-  g2.font = font;
   g2.fillStyle = "rgba(255, 250, 240, 0.92)";
   g2.strokeStyle = "#3b2b25";
   g2.lineWidth = 4;
@@ -63530,15 +64106,58 @@ function lookAhead(rows2) {
   g2.roundRect(2, 2, w2 - 4, h - 4, (h - 4) / 2);
   g2.fill();
   g2.stroke();
-  g2.fillStyle = "#3b2b25";
-  g2.textAlign = "center";
   g2.textBaseline = "middle";
-  g2.fillText(text, w2 / 2, h / 2 + 3);
+  g2.font = head;
+  g2.fillStyle = "#8a7468";
+  g2.fillText("Then", 18, h / 2 + 3);
+  g2.font = font;
+  g2.fillStyle = "#3b2b25";
+  g2.fillText(text, 18 + wh2 + 12, h / 2 + 3);
   const map5 = new Vh(c);
   map5.colorSpace = Je;
   const tall = 0.5;
   const m = new Bs(new ha(tall * w2 / h, tall), new es({ map: map5, transparent: true }));
   m.userData = { ownsMap: true, tall };
+  return m;
+}
+__name(aheadStrip, "aheadStrip");
+function lookAhead(rows2) {
+  const lines = rows2.map(aheadLine);
+  const c = document.createElement("canvas"), g2 = c.getContext("2d"), line2 = 40, pad = 10;
+  const head = '700 26px "Baloo 2", system-ui, sans-serif', body3 = '600 28px "Baloo 2", system-ui, sans-serif';
+  const widthOf = /* @__PURE__ */ __name(([a, b]) => {
+    g2.font = head;
+    const wa2 = g2.measureText(a).width;
+    g2.font = body3;
+    return wa2 + 8 + g2.measureText(b).width;
+  }, "widthOf");
+  const w2 = Math.ceil(Math.max(...lines.map(widthOf))) + 36, h = lines.length * line2 + 2 * pad;
+  c.width = w2;
+  c.height = h;
+  g2.fillStyle = "rgba(255, 250, 240, 0.94)";
+  g2.strokeStyle = "#3b2b25";
+  g2.lineWidth = 4;
+  g2.beginPath();
+  g2.roundRect(2, 2, w2 - 4, h - 4, 18);
+  g2.fill();
+  g2.stroke();
+  g2.textBaseline = "middle";
+  lines.forEach(([a, b], i) => {
+    const y2 = pad + line2 * i + line2 / 2 + 2;
+    g2.font = head;
+    g2.fillStyle = "#8a7468";
+    g2.fillText(a, 18, y2);
+    const x = 18 + g2.measureText(a).width + 8;
+    g2.font = body3;
+    g2.fillStyle = "#2b1d18";
+    g2.fillText(b, x, y2);
+  });
+  const map5 = new Vh(c);
+  map5.colorSpace = Je;
+  const tall = 0.36 * lines.length + 0.18;
+  const m = new Bs(new ha(tall * w2 / h, tall), new es({ map: map5, transparent: true, depthTest: false }));
+  m.userData = { ownsMap: true, tall };
+  m.renderOrder = 10;
   return m;
 }
 __name(lookAhead, "lookAhead");
@@ -63888,7 +64507,7 @@ document.fonts?.ready.then(() => {
 function syncRoom() {
   if (world.depth !== builtDepth || world.level !== builtLevel) {
     [builtDepth, builtLevel] = [world.depth, world.level];
-    pal = world.trail instanceof Some ? zoneAt(world.depth + 1) : world.depth === 0 ? HUB : zoneAt(world.depth);
+    pal = world.trail instanceof Some ? zoneAt2(world.depth + 1) : world.depth === 0 ? HUB : zoneAt2(world.depth);
     scene.background.set(pal.bg);
     empty(roomGroup);
     const rs = world.level.toArray();
@@ -63901,6 +64520,7 @@ function syncRoom() {
     roomBox = { x0: Math.min(...rs.map((r) => r.x)), x1: Math.max(...rs.map((r) => r.x + r.w)), y0: Math.min(...rs.map((r) => r.y)), y1: Math.max(...rs.map((r) => r.y + r.h)) };
     backdrop = pal.art ? zoneBackdrop(pal, roomBox) : null;
     if (backdrop) roomGroup.add(backdrop.group);
+    if (map_room_here(world) === kind_name(new RedShrine())) roomGroup.add(redShrine(4.5, 0));
     enemyMood.clear();
     enemyMeshes = new Map(world.enemies.toArray().map((e) => [e.id, enemyMesh(e)]));
     const cells3 = world.tree.cells.toArray();
@@ -63936,12 +64556,13 @@ function syncRoom() {
     builtDoors = world.doors;
     empty(doorGroup);
     doorStacks = [];
+    aheadCards = [];
     for (const d2 of world.doors.toArray()) {
       const b = door_box(d2);
       const m = new Bs(new ha(DOOR_H * 299 / 420, DOOR_H), new es({ map: stickerTexture("door"), transparent: true }));
       m.position.set(d2.x, b.y + DOOR_H / 2, -0.5);
       const kind2 = door_kind(d2);
-      const tint2 = { locked: 5592405, risk: 12946687, danger: 16742246 }[kind2];
+      const tint2 = { locked: 5592405, challenge: 12946687, shrine: 16742246 }[kind2];
       if (tint2) m.material.color.set(tint2);
       const room4 = doorRoom(world, d2);
       if (room4) {
@@ -63949,13 +64570,16 @@ function syncRoom() {
         badge.position.set(d2.x, b.y + DOOR_H * 0.62, -0.45);
         doorGroup.add(badge);
         if (room4.rows.length) {
-          const strip = lookAhead(room4.rows);
+          const strip = aheadStrip(room4.rows), card = lookAhead(room4.rows);
           strip.position.set(d2.x, b.y + DOOR_H * 0.3, -0.44);
-          doorGroup.add(strip);
+          card.position.set(d2.x, b.y + DOOR_H * 0.3, 0.9);
+          card.visible = false;
+          doorGroup.add(strip, card);
+          aheadCards.push({ x: d2.x, y: b.y, strip, card });
         }
       }
       let top = b.y + DOOR_H + 0.12;
-      const note = reward_note(d2.reward), stack = [], dial = has_dial(world, d2);
+      const note = door_note(world, d2), stack = [], dial = has_dial(world, d2);
       for (const card of [note && noteCard(note), dial && peakCard(world)]) {
         if (!card) continue;
         card.position.set(d2.x, top + card.userData.tall / 2, LABEL_Z);
@@ -63965,7 +64589,7 @@ function syncRoom() {
       }
       const icon = { locked: "\u{1F512} " }[kind2] ?? "";
       const named = (world.depth > 0 || world.trail instanceof Some) && d2.reward instanceof None ? onward_label(world) : reward_label(d2.reward);
-      const label2 = nameLabel(icon + named + (dial && world.peak > 0 ? ` \xB7 Peak ${world.peak}` : ""), false, kind2 === "danger" || kind2 === "risk" && RISK_PILL);
+      const label2 = nameLabel(icon + named + (dial && world.peak > 0 ? ` \xB7 Peak ${world.peak}` : ""), false, { shrine: SHRINE_RED, challenge: CHALLENGE_PURPLE }[kind2] || false);
       label2.position.set(d2.x, top + label2.userData.tall / 2, LABEL_Z);
       doorGroup.add(m, label2);
       stack.push(label2);
@@ -65246,6 +65870,11 @@ addEventListener("keydown", (e) => {
   if (options.key(e)) return;
   if (treeScreen.key(e)) return;
   if (camp.key(e)) return;
+  if (!e.repeat && (e.code === "Escape" || e.code === "Enter") && summary.style.display === "block") {
+    e.preventDefault();
+    summary.style.display = "none";
+    return;
+  }
   keys2.add(e.code);
   if (ACTION_IDS.some((id2) => boundKeys(id2).includes(e.code))) e.preventDefault();
   if (!e.repeat) {
@@ -65428,7 +66057,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "2e22e6f91ae7" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "d358791892db" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -65480,8 +66109,8 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"a6a4c71"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "2e22e6f91ae7" : "dev"}` : "Version: local dev build";
-var options = createOptionsScreen({ version: VERSION, toggles: [
+var VERSION2 = true ? `Version ${"64bba90"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "d358791892db" : "dev"}` : "Version: local dev build";
+var options = createOptionsScreen({ version: VERSION2, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
   { name: "Run uploads", key: "O", value: /* @__PURE__ */ __name(() => canShare ? sharing ? "On" : "Off" : "Not available", "value"), flip: /* @__PURE__ */ __name(() => toggleSharing(), "flip") },
@@ -65602,13 +66231,36 @@ var summary = document.getElementById("summary");
 function showSummary(ev) {
   const m = Math.floor(ev.seconds / 60), s = Math.floor(ev.seconds % 60).toString().padStart(2, "0");
   const skills = world.players.head.loadout.toArray().length;
-  summary.innerHTML = `<h2>Spire cleared!</h2>
-    <p>${class_name(world)} \xB7 level ${ev.level} \xB7 ${difficulty_name(world)} run${world.peak ? ` \xB7 Peak ${world.peak}` : ""}</p>
-    <p>Time ${m}:${s} \xB7 ${ev.kills} kills \xB7 ${skills} skill${skills === 1 ? "" : "s"}</p>
-    <p class="dim">Take the door back to the hub.</p>`;
-  summary.style.display = "block";
+  showTally({
+    title: "Spire cleared!",
+    more: [
+      `${class_name(world)} \xB7 level ${ev.level} \xB7 ${difficulty_name(world)} run${world.peak ? ` \xB7 Peak ${world.peak}` : ""}`,
+      `Time ${m}:${s} \xB7 ${ev.kills} kills \xB7 ${skills} skill${skills === 1 ? "" : "s"}`
+    ],
+    hint: "Take the door back to the hub."
+  });
 }
 __name(showSummary, "showSummary");
+var runPay = null;
+var lastTally = null;
+function payFacts(w2) {
+  return { ...runPay, difficulty: difficulty_name(w2), peak: w2.peak };
+}
+__name(payFacts, "payFacts");
+window.game.view.tally = (facts, title = "Spire cleared!") => {
+  lastTally = { ...payLines(facts), bank: delta.get().delta, title, fell: !facts.won, sub: "browser check" };
+  showTally();
+};
+function showTally(extra = {}) {
+  const t2 = lastTally;
+  if (!t2) return;
+  lastTally = null;
+  summary.innerHTML = tallyHtml({ ...t2, ...extra, sub: extra.sub ?? t2.sub });
+  summary.classList.toggle("fell", !!t2.fell);
+  summary.style.display = "block";
+  countUp(summary, calm);
+}
+__name(showTally, "showTally");
 var LEVEL_UP = { slow: 0.35, slowFor: 0.3, ringLive: 0.55, ringFrom: 0.6, ringTo: 4.2, ringCalm: 2.2, banner: 1300 };
 var levelSlow = 0;
 var levelBorn = -1e9;
@@ -65882,6 +66534,8 @@ var savedRuns = /* @__PURE__ */ __name(() => {
   }
 }, "savedRuns");
 window.game.runs = savedRuns;
+var delta = createSave(localStorage, { runs: savedRuns });
+window.game.save = () => delta.get();
 function saveRun(r) {
   try {
     localStorage.setItem(RUNS_KEY, JSON.stringify([...savedRuns(), r].slice(-200)));
@@ -65891,8 +66545,11 @@ function saveRun(r) {
 }
 __name(saveRun, "saveRun");
 function track(before, after) {
+  if (runPay && after.depth > 0 && after.depth === before.depth && room_cleared(after) && !room_cleared(before) && !is_rest(after.depth)) runPay[is_boss2(after.depth) ? "bosses" : "rooms"]++;
   for (const ev of after.events.toArray()) {
     if (ev instanceof EnteredRoom && ev.depth === 1) run = { v: 1, at: (/* @__PURE__ */ new Date()).toISOString(), class: class_name(after), easy: difficulty_name(after) === "easy", difficulty: difficulty_name(after), peak: after.peak, hits: 0, damage: 0, rooms: [], replay: replay.id, from: replay.steps - 1 };
+    if (ev instanceof EnteredRoom && ev.depth === 1) runPay = { rooms: 0, bosses: 0, zone: 0 };
+    if (ev instanceof EnteredRoom && ev.depth > 0 && runPay && !(after.trail instanceof Some)) runPay.zone = Math.max(runPay.zone, zone_at(ev.depth));
     if (!run) continue;
     if (ev instanceof EnteredRoom && ev.depth > 0) run.rooms.push([room_name(after), Math.round(after.time), after.players.head.hp, after.players.head.lvl, after.players.head.points, build_points(after)]);
     if (ev instanceof Hurt) {
@@ -65930,6 +66587,16 @@ __name(runRecord, "runRecord");
 function endRun(end, w2) {
   if (!run) return;
   saveRun(runRecord(end, w2));
+  if (runPay) {
+    const t2 = delta.endRun({ ...payFacts(w2), won: end === "won" }, class_name(w2));
+    lastTally = {
+      ...t2,
+      fell: end !== "won",
+      title: end === "won" ? "Spire cleared!" : `You fell in the ${zoneAt2(w2.depth).name}`,
+      sub: `${class_name(w2)} \xB7 ${difficulty_name(w2)}${w2.peak ? ` \xB7 Peak ${w2.peak}` : ""} \xB7 ${room_label(w2)}`
+    };
+    runPay = null;
+  }
   layers.note({ runsEnded: 1 });
   run = null;
   saveReplay();
@@ -65959,7 +66626,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "2e22e6f91ae7" : "dev";
+var BUILD = true ? "d358791892db" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -66143,6 +66810,7 @@ function endDeath() {
   camera.zoom = 1;
   camera.updateProjectionMatrix();
   sayRunOver = true;
+  showTally();
 }
 __name(endDeath, "endDeath");
 var deathSkippable = /* @__PURE__ */ __name((now) => death && (now - death.at) / 1e3 >= DEATH.skipAfter, "deathSkippable");
@@ -66419,7 +67087,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "2e22e6f91ae7" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "d358791892db" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -66873,6 +67541,11 @@ function frameBody(now) {
     floatText(p2.x, p2.y + 2.5, "RUN OVER \xB7 BACK IN HUB", "hurt");
   }
   driftBackdrop();
+  for (const a of aheadCards) {
+    const near2 = Math.abs(p2.x - a.x) < 1.3 && Math.abs(p2.y - a.y) < 1.5;
+    a.card.visible = near2;
+    a.strip.visible = !near2;
+  }
   for (const { stack, top } of doorStacks) {
     const over = Math.max(0, top - (camera.position.y + halfH - 0.15));
     for (const it of stack) it.position.y = it.userData.y - over;
@@ -67004,7 +67677,7 @@ function letGo(now) {
 __name(letGo, "letGo");
 function preloadEverything(w2) {
   preloadFor(w2);
-  for (const z2 of [HUB, ...ZONES]) preloadZone(z2);
+  for (const z2 of [HUB, ...ZONES2]) preloadZone(z2);
   for (const [path] of ASSETS) {
     const m = path.match(/^art\/((?:heroes|statues|enemies)\/[a-z0-9-]+)\.webp$/);
     if (m) preloadTexture(m[1], () => stickerTexture(m[1]));
@@ -67020,7 +67693,7 @@ async function prepare() {
   frameBody(last3);
   const sizeOf = new Map(ASSETS);
   const needed = /* @__PURE__ */ new Set();
-  const z2 = zoneAt(1), set = TILES[z2.art];
+  const z2 = zoneAt2(1), set = TILES[z2.art];
   const ahead2 = [zoneTexture(z2.far, false), zoneTexture(z2.near, false), ...[...set.deco.top, ...set.deco.under].map(([n]) => decoTexture(`art/tiles/${z2.art}-deco/${n}.webp`))];
   ["fill", "cap"].forEach((part) => tileImage(`${z2.art}-${part}`));
   const aheadFiles = /* @__PURE__ */ __name(() => [...ahead2.filter((t2) => !t2.userData.ready).map((t2) => t2.userData.path), ...["fill", "cap"].map((part) => `art/tiles/${z2.art}-${part}.webp`).filter((f) => !tilesIn.has(f.slice(10, -5)))], "aheadFiles");
@@ -67100,6 +67773,17 @@ function start() {
   started = true;
   last3 = performance.now();
   requestAnimationFrame(frame);
+  const back2 = delta.takeBackPay();
+  if (back2) {
+    lastTally = {
+      title: "Delta for your earlier climbs",
+      sub: `${back2.count} run${back2.count === 1 ? "" : "s"} played before Delta came`,
+      lines: [{ label: "Paid as each run would be now", amount: back2.total }],
+      total: back2.total,
+      bank: delta.get().delta
+    };
+    showTally();
+  }
 }
 __name(start, "start");
 window.game.start = start;
