@@ -60089,6 +60089,7 @@ var padName = /* @__PURE__ */ __name((b, gp) => NAMES[padFamily(gp)]?.[b] ?? b, 
 // assetlist.js
 var assetlist_default = [
   ["art/door.webp", 22994],
+  ["art/enemies/bellkeeper.webp", 26016],
   ["art/enemies/boss.webp", 21626],
   ["art/enemies/bouncer-1.webp", 16324],
   ["art/enemies/bouncer-2.webp", 15786],
@@ -60100,6 +60101,7 @@ var assetlist_default = [
   ["art/enemies/flyer-1.webp", 21048],
   ["art/enemies/flyer-2.webp", 21692],
   ["art/enemies/flyer-3.webp", 23696],
+  ["art/enemies/foreman.webp", 20226],
   ["art/enemies/hexer-1.webp", 25286],
   ["art/enemies/hexer-2.webp", 26096],
   ["art/enemies/hexer-3.webp", 25684],
@@ -60136,6 +60138,8 @@ var assetlist_default = [
   ["art/sprites/cleric.webp", 414892],
   ["art/sprites/duelist.json", 388],
   ["art/sprites/duelist.webp", 404274],
+  ["art/sprites/enemies/bellkeeper.json", 297],
+  ["art/sprites/enemies/bellkeeper.webp", 422300],
   ["art/sprites/enemies/bouncer-1.json", 313],
   ["art/sprites/enemies/bouncer-1.webp", 150436],
   ["art/sprites/enemies/bouncer-2.json", 295],
@@ -60154,6 +60158,8 @@ var assetlist_default = [
   ["art/sprites/enemies/flyer-2.webp", 122458],
   ["art/sprites/enemies/flyer-3.json", 289],
   ["art/sprites/enemies/flyer-3.webp", 111966],
+  ["art/sprites/enemies/foreman.json", 294],
+  ["art/sprites/enemies/foreman.webp", 321170],
   ["art/sprites/enemies/hexer-1.json", 310],
   ["art/sprites/enemies/hexer-1.webp", 289650],
   ["art/sprites/enemies/hexer-2.json", 308],
@@ -62905,7 +62911,7 @@ function loadTexture(url) {
 __name(loadTexture, "loadTexture");
 function stickerTexture(path) {
   if (!stickerTextures.has(path)) {
-    const kin = path.match(/^(sprites\/)?enemies\/(mender|linker|gravedigger|totem|poisoner|crawler|thornmother|piglet|foreman|slinger|bellkeeper)(?:-(\d))?$/);
+    const kin = path.match(/^(sprites\/)?enemies\/(mender|linker|gravedigger|totem|poisoner|crawler|thornmother|piglet|slinger)(?:-(\d))?$/);
     const recolour = kin && RECOLOUR[kin[2]](kin[3]);
     stickerTextures.set(path, kin ? recoloured((kin[1] ?? "") + recolour[0], recolour[1]) : loadTexture(`art/${path}.webp`));
   }
@@ -62956,18 +62962,8 @@ var RECOLOUR = {
     if (s < 0.12 || l < 0.1 || l > 0.75 || h < 14 || h > 45) return null;
     return rgb(348, Math.min(1, s + 0.2), Math.min(0.85, l * 0.8 + 0.38));
   }], "piglet"),
-  // the Foreman (TRIP-140), a placeholder until his art is made: the crowned slingshot goblin, his
-  // skin a sooty grey-green, standing in an iron cart drawn in code (`foremanMarks`); his slingers
-  // are the slingshot goblin as it is
-  foreman: /* @__PURE__ */ __name(() => ["enemies/shooter-3", (r, gr2, b) => {
-    if (!skin2(r, gr2, b)) return null;
-    const [, s, l] = hsl(r, gr2, b);
-    return rgb(95, s * 0.45, l * 0.85);
-  }], "foreman"),
+  // the Foreman's slingers (TRIP-140) are the slingshot goblin as it is
   slinger: /* @__PURE__ */ __name(() => ["enemies/shooter-1", () => null], "slinger"),
-  // the Bell-Keeper (TRIP-140), a placeholder until his art is made: the top hexer in a bronze robe,
-  // his shield and bell drawn in code (`keeperMarks`)
-  bellkeeper: /* @__PURE__ */ __name(() => ["enemies/hexer-3", robe((hi2, lo2) => [hi2, hi2 * 0.78, lo2 * 0.4], (l) => [l * 1.15 + 60, l * 0.9 + 38, l * 0.5 + 12])], "bellkeeper"),
   crawler: /* @__PURE__ */ __name(() => ["enemies/bouncer-1", (r, gr2, b) => {
     if (!skin2(r, gr2, b)) return null;
     const [, s, l] = hsl(r, gr2, b);
@@ -63046,12 +63042,12 @@ var ENEMY_ART = {
   // the big boar's, recoloured (TRIP-140)
   Piglet: { wide: 1.45 },
   // the little boar's, recoloured
-  Foreman: { wide: 1 },
-  // the crowned slingshot goblin's, recoloured, in a drawn cart (TRIP-140)
+  Foreman: { wide: 0.9 },
+  // his own, in his cart (TRIP-140)
   Slinger: { wide: 1.85 },
   // the slingshot goblin's
-  BellKeeper: { wide: 1.6 },
-  // the top hexer's, recoloured, with a drawn shield and bell (TRIP-140)
+  BellKeeper: { wide: 2 },
+  // his own; his shield and the bell over his head are drawn (TRIP-140)
   Dummy: { wide: 1.25 }
 };
 var artOf = /* @__PURE__ */ __name((e) => ENEMY_ART[e.kind.constructor.name], "artOf");
@@ -63975,8 +63971,10 @@ function enemyPose(e, now, dt2) {
     }
   } else if (kind2 === "Foreman") {
     const move2 = foreman_move(e).constructor.name, u2 = Math.min(1, t2 / 0.25);
-    if (foreman_open(e)) dy += 0.75 * (mode === "Windup" ? u2 : 1);
-    else if (mode === "Windup" && move2 === "Rocks") {
+    if (foreman_open(e)) {
+      sy += 0.1 * (mode === "Windup" ? u2 : 1);
+      dy += Math.sin(now / 50) * 0.03;
+    } else if (mode === "Windup" && move2 === "Rocks") {
       dy -= Math.abs(Math.sin(now / 60)) * 0.12;
       tilt += f * 0.1 * Math.sin(now / 60);
     } else if (mode === "Windup") {
@@ -64019,7 +64017,7 @@ function enemyPose(e, now, dt2) {
   return { sx, sy, tilt, dx, dy };
 }
 __name(enemyPose, "enemyPose");
-var ENEMY_ANIMATED = new Set(["bouncer", "charger", "flyer", "hexer", "shooter", "wisp"].flatMap((k2) => TIERS.map((t2) => `${k2}-${t2}`)));
+var ENEMY_ANIMATED = /* @__PURE__ */ new Set([...["bouncer", "charger", "flyer", "hexer", "shooter", "wisp"].flatMap((k2) => TIERS.map((t2) => `${k2}-${t2}`)), "foreman", "bellkeeper"]);
 var ENEMY_KIN = { mender: "hexer", linker: "hexer", gravedigger: "hexer", poisoner: "shooter", crawler: "bouncer-1" };
 var ENEMY_SPRITES = {};
 function enemyLook(art) {
@@ -64109,8 +64107,7 @@ function sowMarks(e, ex, ey, w2, h, tall, marks2, now) {
 }
 __name(sowMarks, "sowMarks");
 function foremanMarks(e, ex, ey, w2, h, marks2, now) {
-  const f = e.facing > 0 ? 1 : -1, roll3 = calm ? 0 : Math.sin(now / 70) * 0.03 * Math.min(1, Math.abs(e.vx));
-  marks2.push({ art: "cart", x: ex, y: ey + 0.62 + roll3, w: w2 * 1.08, h: 1.25, flip: f < 0, z: 0.56 });
+  const f = e.facing > 0 ? 1 : -1;
   if (e.mode.constructor.name !== "Windup" || death?.idle) return;
   const move2 = foreman_move(e).constructor.name, bob = calm ? 0 : Math.sin(now / 90) * 0.08;
   const art = { Rocks: "rock", Dynamite: "stick", Whistle: "whistle" }[move2];
@@ -64826,26 +64823,8 @@ var ART = {
     blob(g2, 34, 50, 8, "#3b2b25");
     blob(g2, 62, 50, 8, "#3b2b25");
   }),
-  // the Foreman's (TRIP-140): his iron mine cart (riveted, on two wheels; drawn facing right); a rock
-  // from the roof and the shadow it throws; a stick of dynamite with its fuse; the faint red reach of
+  // the Foreman's (TRIP-140): a rock from the roof and the shadow it throws; a stick of dynamite with its fuse; the faint red reach of
   // its blast on the floor and the blast; his whistle
-  cart: drawn((g2) => {
-    shape2(g2, [[6, 30], [90, 30], [80, 74], [16, 74]], "#6d737c");
-    g2.lineWidth = 4;
-    g2.beginPath();
-    g2.moveTo(12, 44);
-    g2.lineTo(84, 44);
-    g2.stroke();
-    for (const x of [20, 36, 60, 76]) blob(g2, x, 37, 3.5, "#c9ced6");
-    g2.lineWidth = 6;
-    for (const x of [28, 68]) {
-      blob(g2, x, 80, 12, "#3f434a");
-      g2.beginPath();
-      g2.arc(x, 80, 12, 0, Math.PI * 2);
-      g2.stroke();
-      blob(g2, x, 80, 4, "#c9ced6");
-    }
-  }),
   // the Bell-Keeper's (TRIP-140): his shield, his bell, a piece of his toll's wave, his ring
   shield: drawn((g2) => {
     g2.beginPath();
@@ -65373,7 +65352,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"27699da"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "0080edbc58b4" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"debf04b"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "0080edbc58b4" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
