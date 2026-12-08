@@ -12840,6 +12840,7 @@ __export(enemy_exports, {
   Blame$Blame$kind: () => Blame$Blame$kind,
   Blame$Blame$tier: () => Blame$Blame$tier,
   Blame$isBlame: () => Blame$isBlame,
+  Blast: () => Blast,
   Boss: () => Boss,
   Bouncer: () => Bouncer,
   Call: () => Call,
@@ -12848,7 +12849,9 @@ __export(enemy_exports, {
   Charging: () => Charging,
   Chill: () => Chill,
   Crawler: () => Crawler,
+  Drop: () => Drop,
   Dummy: () => Dummy,
+  Dynamite: () => Dynamite,
   Element$Magic: () => Element$Magic,
   Element$Magic$const: () => Element$Magic$const,
   Element$Physical: () => Element$Physical,
@@ -12944,8 +12947,29 @@ __export(enemy_exports, {
   Enemy$Enemy$y: () => Enemy$Enemy$y,
   Enemy$isEnemy: () => Enemy$isEnemy,
   Flyer: () => Flyer,
+  Foreman: () => Foreman,
+  ForemanMove$Dynamite: () => ForemanMove$Dynamite,
+  ForemanMove$Dynamite$const: () => ForemanMove$Dynamite$const,
+  ForemanMove$Rocks: () => ForemanMove$Rocks,
+  ForemanMove$Rocks$const: () => ForemanMove$Rocks$const,
+  ForemanMove$Whistle: () => ForemanMove$Whistle,
+  ForemanMove$Whistle$const: () => ForemanMove$Whistle$const,
+  ForemanMove$isDynamite: () => ForemanMove$isDynamite,
+  ForemanMove$isRocks: () => ForemanMove$isRocks,
+  ForemanMove$isWhistle: () => ForemanMove$isWhistle,
   Gravedigger: () => Gravedigger,
+  Hazard$Blast: () => Hazard$Blast,
+  Hazard$Blast$const: () => Hazard$Blast$const,
+  Hazard$Hedge: () => Hazard$Hedge,
+  Hazard$Hedge$const: () => Hazard$Hedge$const,
+  Hazard$Rock: () => Hazard$Rock,
+  Hazard$Rock$const: () => Hazard$Rock$const,
+  Hazard$isBlast: () => Hazard$isBlast,
+  Hazard$isHedge: () => Hazard$isHedge,
+  Hazard$isRock: () => Hazard$isRock,
+  Hedge: () => Hedge,
   Hexer: () => Hexer,
+  Hire: () => Hire,
   Idle: () => Idle,
   Kind$Boss: () => Kind$Boss,
   Kind$Boss$const: () => Kind$Boss$const,
@@ -12959,6 +12983,8 @@ __export(enemy_exports, {
   Kind$Dummy$const: () => Kind$Dummy$const,
   Kind$Flyer: () => Kind$Flyer,
   Kind$Flyer$const: () => Kind$Flyer$const,
+  Kind$Foreman: () => Kind$Foreman,
+  Kind$Foreman$const: () => Kind$Foreman$const,
   Kind$Gravedigger: () => Kind$Gravedigger,
   Kind$Gravedigger$const: () => Kind$Gravedigger$const,
   Kind$Hexer: () => Kind$Hexer,
@@ -12973,6 +12999,8 @@ __export(enemy_exports, {
   Kind$Poisoner$const: () => Kind$Poisoner$const,
   Kind$Shooter: () => Kind$Shooter,
   Kind$Shooter$const: () => Kind$Shooter$const,
+  Kind$Slinger: () => Kind$Slinger,
+  Kind$Slinger$const: () => Kind$Slinger$const,
   Kind$Thornmother: () => Kind$Thornmother,
   Kind$Thornmother$const: () => Kind$Thornmother$const,
   Kind$Totem: () => Kind$Totem,
@@ -12985,6 +13013,7 @@ __export(enemy_exports, {
   Kind$isCrawler: () => Kind$isCrawler,
   Kind$isDummy: () => Kind$isDummy,
   Kind$isFlyer: () => Kind$isFlyer,
+  Kind$isForeman: () => Kind$isForeman,
   Kind$isGravedigger: () => Kind$isGravedigger,
   Kind$isHexer: () => Kind$isHexer,
   Kind$isLinker: () => Kind$isLinker,
@@ -12992,6 +13021,7 @@ __export(enemy_exports, {
   Kind$isPiglet: () => Kind$isPiglet,
   Kind$isPoisoner: () => Kind$isPoisoner,
   Kind$isShooter: () => Kind$isShooter,
+  Kind$isSlinger: () => Kind$isSlinger,
   Kind$isThornmother: () => Kind$isThornmother,
   Kind$isTotem: () => Kind$isTotem,
   Kind$isWisp: () => Kind$isWisp,
@@ -13051,8 +13081,11 @@ __export(enemy_exports, {
   Projectile$isProjectile: () => Projectile$isProjectile,
   Raise: () => Raise,
   Recover: () => Recover,
+  Rock: () => Rock,
+  Rocks: () => Rocks,
   Root: () => Root,
   Shooter: () => Shooter,
+  Slinger: () => Slinger,
   SowMove$Call: () => SowMove$Call,
   SowMove$Call$const: () => SowMove$Call$const,
   SowMove$Charge: () => SowMove$Charge,
@@ -13081,6 +13114,18 @@ __export(enemy_exports, {
   Status$isWeak: () => Status$isWeak,
   Stun: () => Stun,
   Stunned: () => Stunned,
+  Summon$Drop: () => Summon$Drop,
+  Summon$Drop$0: () => Summon$Drop$0,
+  Summon$Drop$1: () => Summon$Drop$1,
+  Summon$Drop$2: () => Summon$Drop$2,
+  Summon$Drop$what: () => Summon$Drop$what,
+  Summon$Drop$x: () => Summon$Drop$x,
+  Summon$Drop$y: () => Summon$Drop$y,
+  Summon$Hire: () => Summon$Hire,
+  Summon$Hire$0: () => Summon$Hire$0,
+  Summon$Hire$1: () => Summon$Hire$1,
+  Summon$Hire$x: () => Summon$Hire$x,
+  Summon$Hire$y: () => Summon$Hire$y,
   Summon$Litter: () => Summon$Litter,
   Summon$Litter$0: () => Summon$Litter$0,
   Summon$Litter$1: () => Summon$Litter$1,
@@ -13091,6 +13136,8 @@ __export(enemy_exports, {
   Summon$Raise$1: () => Summon$Raise$1,
   Summon$Raise$x: () => Summon$Raise$x,
   Summon$Raise$y: () => Summon$Raise$y,
+  Summon$isDrop: () => Summon$isDrop,
+  Summon$isHire: () => Summon$isHire,
   Summon$isLitter: () => Summon$isLitter,
   Summon$isRaise: () => Summon$isRaise,
   Summon$x: () => Summon$x,
@@ -13104,10 +13151,12 @@ __export(enemy_exports, {
   Thorn$Thorn$3: () => Thorn$Thorn$3,
   Thorn$Thorn$4: () => Thorn$Thorn$4,
   Thorn$Thorn$5: () => Thorn$Thorn$5,
+  Thorn$Thorn$6: () => Thorn$Thorn$6,
   Thorn$Thorn$by: () => Thorn$Thorn$by,
   Thorn$Thorn$damage: () => Thorn$Thorn$damage,
   Thorn$Thorn$rise: () => Thorn$Thorn$rise,
   Thorn$Thorn$ttl: () => Thorn$Thorn$ttl,
+  Thorn$Thorn$what: () => Thorn$Thorn$what,
   Thorn$Thorn$x: () => Thorn$Thorn$x,
   Thorn$Thorn$y: () => Thorn$Thorn$y,
   Thorn$isThorn: () => Thorn$isThorn,
@@ -13116,6 +13165,7 @@ __export(enemy_exports, {
   Thorns: () => Thorns,
   Totem: () => Totem,
   Weak: () => Weak,
+  Whistle: () => Whistle,
   Windup: () => Windup,
   Wisp: () => Wisp,
   act: () => act,
@@ -13126,6 +13176,10 @@ __export(enemy_exports, {
   armor_at: () => armor_at,
   back_gap: () => back_gap,
   blame: () => blame,
+  blast_h: () => blast_h,
+  blast_hit: () => blast_hit,
+  blast_time: () => blast_time,
+  blast_w: () => blast_w,
   body: () => body,
   bury: () => bury,
   can_be_elite: () => can_be_elite,
@@ -13134,6 +13188,7 @@ __export(enemy_exports, {
   corpse: () => corpse,
   corpse_cap: () => corpse_cap,
   cramped: () => cramped,
+  crew_cap: () => crew_cap,
   dart_damage: () => dart_damage,
   detonate: () => detonate,
   dig: () => dig,
@@ -13143,12 +13198,22 @@ __export(enemy_exports, {
   dig_walk: () => dig_walk,
   dying: () => dying,
   dying_time: () => dying_time,
+  dynamite_windup: () => dynamite_windup,
   elite_xp: () => elite_xp,
   envenom: () => envenom,
   floor_width: () => floor_width,
   fly: () => fly,
+  foreman_move: () => foreman_move,
+  foreman_open: () => foreman_open,
+  foreman_recover: () => foreman_recover,
+  foreman_rest: () => foreman_rest,
+  foreman_roll: () => foreman_roll,
+  foreman_stand: () => foreman_stand,
+  fuse: () => fuse,
   grow: () => grow,
   guard_time: () => guard_time,
+  hazard: () => hazard,
+  hazard_size: () => hazard_size,
   is_boss: () => is_boss,
   is_elite: () => is_elite,
   lay: () => lay,
@@ -13182,10 +13247,19 @@ __export(enemy_exports, {
   raise_pct: () => raise_pct,
   rally: () => rally,
   rally_walk: () => rally_walk,
+  rock_fall: () => rock_fall,
+  rock_gap: () => rock_gap,
+  rock_h: () => rock_h,
+  rock_hit: () => rock_hit,
+  rock_land: () => rock_land,
+  rock_w: () => rock_w,
+  rocks_windup: () => rocks_windup,
   shot_box: () => shot_box,
   shot_damage: () => shot_damage,
   shot_size: () => shot_size,
   size: () => size2,
+  slinger: () => slinger,
+  slinger_hp: () => slinger_hp,
   sow_backoff: () => sow_backoff,
   sow_call_windup: () => sow_call_windup,
   sow_cast_recover: () => sow_cast_recover,
@@ -13210,6 +13284,7 @@ __export(enemy_exports, {
   spread_wards: () => spread_wards,
   sprout: () => sprout,
   statuses: () => statuses,
+  stick_gap: () => stick_gap,
   supports: () => supports,
   swift_pace: () => swift_pace,
   take_hit: () => take_hit,
@@ -13231,6 +13306,7 @@ __export(enemy_exports, {
   top_tier_windup: () => top_tier_windup,
   walk_floor: () => walk_floor,
   ward_time: () => ward_time,
+  whistle_windup: () => whistle_windup,
   whole_room: () => whole_room,
   xp: () => xp,
   xp_value: () => xp_value
@@ -13811,6 +13887,22 @@ var Piglet = class extends CustomType {
 var Kind$Piglet$const = new Piglet();
 var Kind$Piglet = /* @__PURE__ */ __name(() => Kind$Piglet$const, "Kind$Piglet");
 var Kind$isPiglet = /* @__PURE__ */ __name((value) => value instanceof Piglet, "Kind$isPiglet");
+var Foreman = class extends CustomType {
+  static {
+    __name(this, "Foreman");
+  }
+};
+var Kind$Foreman$const = new Foreman();
+var Kind$Foreman = /* @__PURE__ */ __name(() => Kind$Foreman$const, "Kind$Foreman");
+var Kind$isForeman = /* @__PURE__ */ __name((value) => value instanceof Foreman, "Kind$isForeman");
+var Slinger = class extends CustomType {
+  static {
+    __name(this, "Slinger");
+  }
+};
+var Kind$Slinger$const = new Slinger();
+var Kind$Slinger = /* @__PURE__ */ __name(() => Kind$Slinger$const, "Kind$Slinger");
+var Kind$isSlinger = /* @__PURE__ */ __name((value) => value instanceof Slinger, "Kind$isSlinger");
 var Idle = class extends CustomType {
   static {
     __name(this, "Idle");
@@ -14253,6 +14345,41 @@ var Summon$Litter$x = /* @__PURE__ */ __name((value) => value.x, "Summon$Litter$
 var Summon$Litter$0 = /* @__PURE__ */ __name((value) => value.x, "Summon$Litter$0");
 var Summon$Litter$y = /* @__PURE__ */ __name((value) => value.y, "Summon$Litter$y");
 var Summon$Litter$1 = /* @__PURE__ */ __name((value) => value.y, "Summon$Litter$1");
+var Drop = class extends CustomType {
+  static {
+    __name(this, "Drop");
+  }
+  constructor(x, y2, what) {
+    super();
+    this.x = x;
+    this.y = y2;
+    this.what = what;
+  }
+};
+var Summon$Drop = /* @__PURE__ */ __name((x, y2, what) => new Drop(x, y2, what), "Summon$Drop");
+var Summon$isDrop = /* @__PURE__ */ __name((value) => value instanceof Drop, "Summon$isDrop");
+var Summon$Drop$x = /* @__PURE__ */ __name((value) => value.x, "Summon$Drop$x");
+var Summon$Drop$0 = /* @__PURE__ */ __name((value) => value.x, "Summon$Drop$0");
+var Summon$Drop$y = /* @__PURE__ */ __name((value) => value.y, "Summon$Drop$y");
+var Summon$Drop$1 = /* @__PURE__ */ __name((value) => value.y, "Summon$Drop$1");
+var Summon$Drop$what = /* @__PURE__ */ __name((value) => value.what, "Summon$Drop$what");
+var Summon$Drop$2 = /* @__PURE__ */ __name((value) => value.what, "Summon$Drop$2");
+var Hire = class extends CustomType {
+  static {
+    __name(this, "Hire");
+  }
+  constructor(x, y2) {
+    super();
+    this.x = x;
+    this.y = y2;
+  }
+};
+var Summon$Hire = /* @__PURE__ */ __name((x, y2) => new Hire(x, y2), "Summon$Hire");
+var Summon$isHire = /* @__PURE__ */ __name((value) => value instanceof Hire, "Summon$isHire");
+var Summon$Hire$x = /* @__PURE__ */ __name((value) => value.x, "Summon$Hire$x");
+var Summon$Hire$0 = /* @__PURE__ */ __name((value) => value.x, "Summon$Hire$0");
+var Summon$Hire$y = /* @__PURE__ */ __name((value) => value.y, "Summon$Hire$y");
+var Summon$Hire$1 = /* @__PURE__ */ __name((value) => value.y, "Summon$Hire$1");
 var Summon$x = /* @__PURE__ */ __name((value) => value.x, "Summon$x");
 var Summon$y = /* @__PURE__ */ __name((value) => value.y, "Summon$y");
 var Charge = class extends CustomType {
@@ -14283,7 +14410,7 @@ var Thorn = class extends CustomType {
   static {
     __name(this, "Thorn");
   }
-  constructor(x, y2, rise, ttl, damage3, by) {
+  constructor(x, y2, rise, ttl, damage3, by, what) {
     super();
     this.x = x;
     this.y = y2;
@@ -14291,9 +14418,10 @@ var Thorn = class extends CustomType {
     this.ttl = ttl;
     this.damage = damage3;
     this.by = by;
+    this.what = what;
   }
 };
-var Thorn$Thorn = /* @__PURE__ */ __name((x, y2, rise, ttl, damage3, by) => new Thorn(x, y2, rise, ttl, damage3, by), "Thorn$Thorn");
+var Thorn$Thorn = /* @__PURE__ */ __name((x, y2, rise, ttl, damage3, by, what) => new Thorn(x, y2, rise, ttl, damage3, by, what), "Thorn$Thorn");
 var Thorn$isThorn = /* @__PURE__ */ __name((value) => value instanceof Thorn, "Thorn$isThorn");
 var Thorn$Thorn$x = /* @__PURE__ */ __name((value) => value.x, "Thorn$Thorn$x");
 var Thorn$Thorn$0 = /* @__PURE__ */ __name((value) => value.x, "Thorn$Thorn$0");
@@ -14307,8 +14435,59 @@ var Thorn$Thorn$damage = /* @__PURE__ */ __name((value) => value.damage, "Thorn$
 var Thorn$Thorn$4 = /* @__PURE__ */ __name((value) => value.damage, "Thorn$Thorn$4");
 var Thorn$Thorn$by = /* @__PURE__ */ __name((value) => value.by, "Thorn$Thorn$by");
 var Thorn$Thorn$5 = /* @__PURE__ */ __name((value) => value.by, "Thorn$Thorn$5");
+var Thorn$Thorn$what = /* @__PURE__ */ __name((value) => value.what, "Thorn$Thorn$what");
+var Thorn$Thorn$6 = /* @__PURE__ */ __name((value) => value.what, "Thorn$Thorn$6");
+var Hedge = class extends CustomType {
+  static {
+    __name(this, "Hedge");
+  }
+};
+var Hazard$Hedge$const = new Hedge();
+var Hazard$Hedge = /* @__PURE__ */ __name(() => Hazard$Hedge$const, "Hazard$Hedge");
+var Hazard$isHedge = /* @__PURE__ */ __name((value) => value instanceof Hedge, "Hazard$isHedge");
+var Rock = class extends CustomType {
+  static {
+    __name(this, "Rock");
+  }
+};
+var Hazard$Rock$const = new Rock();
+var Hazard$Rock = /* @__PURE__ */ __name(() => Hazard$Rock$const, "Hazard$Rock");
+var Hazard$isRock = /* @__PURE__ */ __name((value) => value instanceof Rock, "Hazard$isRock");
+var Blast = class extends CustomType {
+  static {
+    __name(this, "Blast");
+  }
+};
+var Hazard$Blast$const = new Blast();
+var Hazard$Blast = /* @__PURE__ */ __name(() => Hazard$Blast$const, "Hazard$Blast");
+var Hazard$isBlast = /* @__PURE__ */ __name((value) => value instanceof Blast, "Hazard$isBlast");
+var Rocks = class extends CustomType {
+  static {
+    __name(this, "Rocks");
+  }
+};
+var ForemanMove$Rocks$const = new Rocks();
+var ForemanMove$Rocks = /* @__PURE__ */ __name(() => ForemanMove$Rocks$const, "ForemanMove$Rocks");
+var ForemanMove$isRocks = /* @__PURE__ */ __name((value) => value instanceof Rocks, "ForemanMove$isRocks");
+var Dynamite = class extends CustomType {
+  static {
+    __name(this, "Dynamite");
+  }
+};
+var ForemanMove$Dynamite$const = new Dynamite();
+var ForemanMove$Dynamite = /* @__PURE__ */ __name(() => ForemanMove$Dynamite$const, "ForemanMove$Dynamite");
+var ForemanMove$isDynamite = /* @__PURE__ */ __name((value) => value instanceof Dynamite, "ForemanMove$isDynamite");
+var Whistle = class extends CustomType {
+  static {
+    __name(this, "Whistle");
+  }
+};
+var ForemanMove$Whistle$const = new Whistle();
+var ForemanMove$Whistle = /* @__PURE__ */ __name(() => ForemanMove$Whistle$const, "ForemanMove$Whistle");
+var ForemanMove$isWhistle = /* @__PURE__ */ __name((value) => value instanceof Whistle, "ForemanMove$isWhistle");
 var catalyst_burst = 1.5;
 var thorn_prick = 6;
+var slinger_hp = 16;
 var piglet_hp = 14;
 var poison_cap = 5;
 var swift_pace = 1.4;
@@ -14318,6 +14497,18 @@ var dying_time = 0.2;
 var hair = 1e-3;
 var piglet_hit = 6;
 var sow_charge_hit = 22;
+var foreman_rest = 1.1;
+var body_thin = 0.2;
+var foreman_recover = 0.5;
+var stick_gap = 5;
+var foreman_stand = 1.8;
+var rock_w = 1.2;
+var rock_gap = 3.5;
+var foreman_roll = 2.5;
+var whistle_windup = 0.8;
+var dynamite_windup = 0.8;
+var rocks_windup = 0.8;
+var foreman_near = 1.5;
 var piglet_speed = 3.2;
 var sow_rest = 1.2;
 var sow_winded = 1.5;
@@ -14328,7 +14519,6 @@ var sow_cast_recover = 0.6;
 var thorn_room = 2.5;
 var thorn_w = 0.7;
 var thorn_spread = 4.5;
-var body_thin = 0.2;
 var sow_walk = 2;
 var sow_call_windup = 0.9;
 var sow_thorn_windup = 0.9;
@@ -14385,10 +14575,20 @@ var flyer_drift = 2.5;
 var flyer_stalk = 5;
 var flyer_perch = 3.2;
 var flyer_sight = 9;
+var crew_cap = 2;
 var litter_cap = 3;
+var blast_hit = 16;
+var blast_time = 0.2;
+var fuse = 1.4;
+var rock_hit = 14;
+var rock_land = 0.15;
+var rock_fall = 1;
 var thorn_hit = 10;
 var thorn_up = 5;
 var thorn_rise = 0.8;
+var blast_h = 2.6;
+var blast_w = 3.5;
+var rock_h = 3;
 var thorn_h = 1.3;
 var spawn_grace = 0.2;
 var mend_reach = 9;
@@ -14427,7 +14627,7 @@ var litter = 2;
 var patrol_floor = 3;
 var walk_floor = 2;
 function is_boss(kind2) {
-  return kind2 instanceof Boss || kind2 instanceof Thornmother;
+  return kind2 instanceof Boss || kind2 instanceof Thornmother || kind2 instanceof Foreman;
 }
 __name(is_boss, "is_boss");
 function poison_bite(e) {
@@ -14621,8 +14821,12 @@ function max_hp(kind2) {
     return 1e3;
   } else if (kind2 instanceof Thornmother) {
     return 1e3;
-  } else {
+  } else if (kind2 instanceof Piglet) {
     return piglet_hp;
+  } else if (kind2 instanceof Foreman) {
+    return 1e3;
+  } else {
+    return slinger_hp;
   }
 }
 __name(max_hp, "max_hp");
@@ -14661,6 +14865,8 @@ function spawn(id2, kind2, x, y2) {
     1,
     (() => {
       if (kind2 instanceof Thornmother) {
+        return 12;
+      } else if (kind2 instanceof Foreman) {
         return 12;
       } else {
         return 0;
@@ -14995,6 +15201,10 @@ function xp_value(kind2) {
     return 150;
   } else if (kind2 instanceof Thornmother) {
     return 150;
+  } else if (kind2 instanceof Piglet) {
+    return 0;
+  } else if (kind2 instanceof Foreman) {
+    return 150;
   } else {
     return 0;
   }
@@ -15055,8 +15265,12 @@ function size2(kind2) {
     return [2.4, 2.4];
   } else if (kind2 instanceof Thornmother) {
     return [2.8, 1.9];
-  } else {
+  } else if (kind2 instanceof Piglet) {
     return [0.8, 0.7];
+  } else if (kind2 instanceof Foreman) {
+    return [2.4, 2.2];
+  } else {
+    return [0.8, 1.4];
   }
 }
 __name(size2, "size");
@@ -15112,8 +15326,12 @@ function lying_length(e) {
     _block = 3;
   } else if ($ instanceof Thornmother) {
     _block = 3;
-  } else {
+  } else if ($ instanceof Piglet) {
     _block = 0.8;
+  } else if ($ instanceof Foreman) {
+    _block = 3;
+  } else {
+    _block = 1.4;
   }
   let length3 = _block;
   let $1 = e.elite;
@@ -15162,6 +15380,8 @@ function contact_damage(e) {
         }
       } else if ($ instanceof Piglet) {
         return piglet_hit;
+      } else if ($ instanceof Foreman) {
+        return 12;
       } else {
         return 10;
       }
@@ -15169,13 +15389,47 @@ function contact_damage(e) {
   );
 }
 __name(contact_damage, "contact_damage");
+function foreman_open(e) {
+  let $ = e.mode;
+  if ($ instanceof Windup) {
+    return e.pattern % 4 === 1;
+  } else if ($ instanceof Recover) {
+    return globalThis.Math.trunc(e.pattern / 4) === 1;
+  } else {
+    return false;
+  }
+}
+__name(foreman_open, "foreman_open");
+function own_cart(element2) {
+  if (element2 instanceof Physical) {
+    return 50;
+  } else {
+    return 100;
+  }
+}
+__name(own_cart, "own_cart");
 function own_armor(e, element2) {
   let $ = e.kind;
   let $1 = e.mode;
   if (element2 instanceof Physical) {
-    if ($1 instanceof Windup) {
+    if ($1 instanceof Idle) {
+      if ($ instanceof Wisp) {
+        return 50;
+      } else if ($ instanceof Foreman) {
+        return own_cart(element2);
+      } else {
+        return 100;
+      }
+    } else if ($1 instanceof Windup) {
       if ($ instanceof Wisp) {
         return 100;
+      } else if ($ instanceof Foreman) {
+        let $2 = foreman_open(e);
+        if ($2) {
+          return 150;
+        } else {
+          return 100;
+        }
       } else {
         return 100;
       }
@@ -15184,6 +15438,13 @@ function own_armor(e, element2) {
         return 50;
       } else if ($ instanceof Wisp) {
         return 100;
+      } else if ($ instanceof Foreman) {
+        let $2 = foreman_open(e);
+        if ($2) {
+          return 150;
+        } else {
+          return 100;
+        }
       } else {
         return 100;
       }
@@ -15196,10 +15457,36 @@ function own_armor(e, element2) {
         return 150;
       } else if ($ instanceof Thornmother && divideInt(e.pattern, 4) === 0) {
         return 150;
+      } else if ($ instanceof Foreman) {
+        let $2 = foreman_open(e);
+        if ($2) {
+          return 150;
+        } else {
+          return 100;
+        }
       } else {
         return 100;
       }
     } else if ($ instanceof Wisp) {
+      return 50;
+    } else if ($ instanceof Foreman) {
+      let $2 = foreman_open(e);
+      if ($2) {
+        return 150;
+      } else {
+        return 100;
+      }
+    } else {
+      return 100;
+    }
+  } else if ($1 instanceof Idle) {
+    if ($ instanceof Wisp) {
+      return 150;
+    } else if ($ instanceof Hexer) {
+      return 50;
+    } else if ($ instanceof Foreman) {
+      return own_cart(element2);
+    } else if (e.ward > 0) {
       return 50;
     } else {
       return 100;
@@ -15213,6 +15500,13 @@ function own_armor(e, element2) {
       return 150;
     } else if ($ instanceof Thornmother && divideInt(e.pattern, 4) === 0) {
       return 150;
+    } else if ($ instanceof Foreman) {
+      let $2 = foreman_open(e);
+      if ($2) {
+        return 150;
+      } else {
+        return 100;
+      }
     } else if (e.ward > 0) {
       return 50;
     } else {
@@ -15222,6 +15516,13 @@ function own_armor(e, element2) {
     return 150;
   } else if ($ instanceof Hexer) {
     return 50;
+  } else if ($ instanceof Foreman) {
+    let $2 = foreman_open(e);
+    if ($2) {
+      return 150;
+    } else {
+      return 100;
+    }
   } else if (e.ward > 0) {
     return 50;
   } else {
@@ -15232,18 +15533,34 @@ __name(own_armor, "own_armor");
 function opening(e) {
   let $ = e.kind;
   let $1 = e.mode;
-  if ($1 instanceof Windup && $ instanceof Wisp) {
-    return true;
-  } else if ($1 instanceof Charging && $ instanceof Wisp) {
-    return true;
+  if ($1 instanceof Windup) {
+    if ($ instanceof Wisp) {
+      return true;
+    } else if ($ instanceof Foreman) {
+      return foreman_open(e);
+    } else {
+      return false;
+    }
+  } else if ($1 instanceof Charging) {
+    if ($ instanceof Wisp) {
+      return true;
+    } else if ($ instanceof Foreman) {
+      return foreman_open(e);
+    } else {
+      return false;
+    }
   } else if ($1 instanceof Recover) {
     if ($ instanceof Charger) {
       return true;
     } else if ($ instanceof Hexer) {
       return true;
+    } else if ($ instanceof Foreman) {
+      return foreman_open(e);
     } else {
       return false;
     }
+  } else if ($ instanceof Foreman) {
+    return foreman_open(e);
   } else {
     return false;
   }
@@ -15256,6 +15573,8 @@ function guards(kind2) {
     return new Some(Element$Physical$const);
   } else if (kind2 instanceof Hexer) {
     return new Some(Element$Magic$const);
+  } else if (kind2 instanceof Foreman) {
+    return new Some(Element$Physical$const);
   } else {
     return Option$None$const;
   }
@@ -15355,6 +15674,812 @@ function fall(e, level, dt2) {
   );
 }
 __name(fall, "fall");
+function join_tops(loop$tops, loop$a, loop$b) {
+  while (true) {
+    let tops = loop$tops;
+    let a = loop$a;
+    let b = loop$b;
+    let $ = fold2(
+      tops,
+      [a, b],
+      (span, r) => {
+        let a$1 = span[0];
+        let b$1 = span[1];
+        let $12 = r.x <= b$1 + 0.01 && r.x + r.w >= a$1 - 0.01;
+        if ($12) {
+          return [min2(a$1, r.x), max3(b$1, r.x + r.w)];
+        } else {
+          return span;
+        }
+      }
+    );
+    let a2 = $[0];
+    let b2 = $[1];
+    let $1 = a2 === a && b2 === b;
+    if ($1) {
+      return [a, b];
+    } else {
+      loop$tops = tops;
+      loop$a = a2;
+      loop$b = b2;
+    }
+  }
+}
+__name(join_tops, "join_tops");
+function floor_span(level, x, y2) {
+  let near = body_thin / 2;
+  let tops = filter(
+    level,
+    (r) => {
+      return absolute_value2(r.y + r.h - y2) < 0.05;
+    }
+  );
+  let under = filter(
+    tops,
+    (r) => {
+      return r.x <= x + near && r.x + r.w >= x - near;
+    }
+  );
+  let wall2 = /* @__PURE__ */ __name((r) => {
+    return !r.one_way && r.y < y2 + 0.5 && r.y + r.h > y2 + 0.05;
+  }, "wall");
+  let walled = /* @__PURE__ */ __name((at2) => {
+    return any(
+      level,
+      (r) => {
+        return wall2(r) && r.x - 0.01 <= at2 && r.x + r.w + 0.01 >= at2;
+      }
+    );
+  }, "walled");
+  if (under instanceof Empty) {
+    return [x, x, true, true];
+  } else {
+    let a = fold2(under, x, (a2, r) => {
+      return min2(a2, r.x);
+    });
+    let b = fold2(under, x, (b2, r) => {
+      return max3(b2, r.x + r.w);
+    });
+    let $ = join_tops(tops, a, b);
+    let a$1 = $[0];
+    let b$1 = $[1];
+    let $1 = fold2(
+      level,
+      [a$1, b$1],
+      (span, r) => {
+        let a$22 = span[0];
+        let b$22 = span[1];
+        let $2 = wall2(r);
+        if ($2) {
+          let $3 = r.x + r.w <= x + near;
+          let $4 = r.x >= x - near;
+          if ($3) {
+            return [max3(a$22, r.x + r.w), b$22];
+          } else if ($4) {
+            return [a$22, min2(b$22, r.x)];
+          } else {
+            return span;
+          }
+        } else {
+          return span;
+        }
+      }
+    );
+    let a$2 = $1[0];
+    let b$2 = $1[1];
+    return [a$2, b$2, walled(a$2), walled(b$2)];
+  }
+}
+__name(floor_span, "floor_span");
+function crew_spots(level, e) {
+  let $ = filter(level, (r) => {
+    return r.one_way;
+  });
+  if ($ instanceof Empty) {
+    let $1 = floor_span(level, e.x, e.y);
+    let a = $1[0];
+    let b = $1[1];
+    return prepend(
+      new Hire(a + 1.5, e.y),
+      prepend(new Hire(b - 1.5, e.y), List$Empty$const)
+    );
+  } else {
+    let planks = $;
+    return map3(
+      planks,
+      (r) => {
+        return new Hire(r.x + r.w / 2, r.y + r.h);
+      }
+    );
+  }
+}
+__name(crew_spots, "crew_spots");
+function sow_done(e) {
+  let now = e.pattern % 4;
+  let others2 = filter(
+    prepend(0, prepend(1, prepend(2, List$Empty$const))),
+    (m) => {
+      return m !== now;
+    }
+  );
+  let $ = unit(e.seed);
+  let seed = $[0];
+  let u2 = $[1];
+  let _block;
+  let $1 = u2 < 0.5;
+  if (others2 instanceof Empty) {
+    _block = 0;
+  } else if ($1) {
+    let a = others2.head;
+    _block = a;
+  } else {
+    let $2 = others2.tail;
+    if ($2 instanceof Empty) {
+      _block = 0;
+    } else if ($2.tail instanceof Empty) {
+      let b = $2.head;
+      _block = b;
+    } else {
+      _block = 0;
+    }
+  }
+  let next3 = _block;
+  return new Enemy(
+    e.id,
+    e.kind,
+    e.x,
+    e.y,
+    e.vx,
+    e.vy,
+    e.home_x,
+    e.home_y,
+    e.facing,
+    e.grounded,
+    e.wall,
+    e.hp,
+    e.max_hp,
+    e.respawn,
+    e.flash,
+    e.mode,
+    e.cooldown,
+    now * 4 + next3,
+    e.awake,
+    e.tier,
+    e.ail,
+    e.robbed,
+    e.ward,
+    e.stroll,
+    seed,
+    e.tether,
+    e.mend,
+    e.mended,
+    e.dead,
+    e.grace,
+    e.linked,
+    e.guard,
+    e.risen,
+    e.halved,
+    e.elite
+  );
+}
+__name(sow_done, "sow_done");
+function surface(level, x, y2, default$) {
+  return fold2(
+    level,
+    default$,
+    (top, r) => {
+      let t2 = r.y + r.h;
+      let $ = r.x <= x && x <= r.x + r.w && t2 <= y2 + 0.05 && t2 > top;
+      if ($) {
+        return t2;
+      } else {
+        return top;
+      }
+    }
+  );
+}
+__name(surface, "surface");
+function drops(level, e, xs2, py, margin, what) {
+  let $ = floor_span(level, e.x, e.y);
+  let a = $[0];
+  let b = $[1];
+  let _pipe = xs2;
+  let _pipe$1 = filter(
+    _pipe,
+    (x) => {
+      return x >= a + margin && x <= b - margin;
+    }
+  );
+  return map3(
+    _pipe$1,
+    (x) => {
+      return new Drop(x, surface(level, x, py, e.y), what);
+    }
+  );
+}
+__name(drops, "drops");
+function foreman_move(e) {
+  let $ = e.pattern % 4;
+  if ($ === 1) {
+    return ForemanMove$Dynamite$const;
+  } else if ($ === 2) {
+    return ForemanMove$Whistle$const;
+  } else {
+    return ForemanMove$Rocks$const;
+  }
+}
+__name(foreman_move, "foreman_move");
+function foreman_windup(e) {
+  let $ = foreman_move(e);
+  if ($ instanceof Rocks) {
+    return rocks_windup;
+  } else if ($ instanceof Dynamite) {
+    return dynamite_windup;
+  } else {
+    return whistle_windup;
+  }
+}
+__name(foreman_windup, "foreman_windup");
+function sign(x) {
+  let $ = x < 0;
+  if ($) {
+    return -1;
+  } else {
+    return 1;
+  }
+}
+__name(sign, "sign");
+function foreman(e, level, px, py, dt2) {
+  let $ = size2(Kind$Foreman$const);
+  let w2 = $[0];
+  let toward = sign(px - e.x);
+  let edge = e.grounded && (e.wall === toward || !ground_at(
+    level,
+    e.x + toward * (w2 / 2 + 0.1),
+    e.y
+  ));
+  let near = absolute_value2(px - e.x) < foreman_near;
+  let $1 = e.mode;
+  if ($1 instanceof Idle) {
+    let rest = e.cooldown - dt2;
+    let $2 = rest <= 0;
+    let $3 = edge || near;
+    if ($2) {
+      return [
+        new Enemy(
+          e.id,
+          e.kind,
+          e.x,
+          e.y,
+          0,
+          e.vy,
+          e.home_x,
+          e.home_y,
+          toward,
+          e.grounded,
+          e.wall,
+          e.hp,
+          e.max_hp,
+          e.respawn,
+          e.flash,
+          new Windup(foreman_windup(e)),
+          e.cooldown,
+          e.pattern,
+          e.awake,
+          e.tier,
+          e.ail,
+          e.robbed,
+          e.ward,
+          e.stroll,
+          e.seed,
+          e.tether,
+          e.mend,
+          e.mended,
+          e.dead,
+          e.grace,
+          e.linked,
+          e.guard,
+          e.risen,
+          e.halved,
+          e.elite
+        ),
+        List$Empty$const
+      ];
+    } else if ($3) {
+      return [
+        new Enemy(
+          e.id,
+          e.kind,
+          e.x,
+          e.y,
+          0,
+          e.vy,
+          e.home_x,
+          e.home_y,
+          toward,
+          e.grounded,
+          e.wall,
+          e.hp,
+          e.max_hp,
+          e.respawn,
+          e.flash,
+          e.mode,
+          rest,
+          e.pattern,
+          e.awake,
+          e.tier,
+          e.ail,
+          e.robbed,
+          e.ward,
+          e.stroll,
+          e.seed,
+          e.tether,
+          e.mend,
+          e.mended,
+          e.dead,
+          e.grace,
+          e.linked,
+          e.guard,
+          e.risen,
+          e.halved,
+          e.elite
+        ),
+        List$Empty$const
+      ];
+    } else {
+      return [
+        new Enemy(
+          e.id,
+          e.kind,
+          e.x,
+          e.y,
+          toward * foreman_roll,
+          e.vy,
+          e.home_x,
+          e.home_y,
+          toward,
+          e.grounded,
+          e.wall,
+          e.hp,
+          e.max_hp,
+          e.respawn,
+          e.flash,
+          e.mode,
+          rest,
+          e.pattern,
+          e.awake,
+          e.tier,
+          e.ail,
+          e.robbed,
+          e.ward,
+          e.stroll,
+          e.seed,
+          e.tether,
+          e.mend,
+          e.mended,
+          e.dead,
+          e.grace,
+          e.linked,
+          e.guard,
+          e.risen,
+          e.halved,
+          e.elite
+        ),
+        List$Empty$const
+      ];
+    }
+  } else if ($1 instanceof Windup) {
+    let t2 = $1.t;
+    let $2 = t2 - dt2 <= 0;
+    let $3 = foreman_move(e);
+    if ($2) {
+      if ($3 instanceof Rocks) {
+        return [
+          (() => {
+            let _record = sow_done(e);
+            return new Enemy(
+              _record.id,
+              _record.kind,
+              _record.x,
+              _record.y,
+              _record.vx,
+              _record.vy,
+              _record.home_x,
+              _record.home_y,
+              _record.facing,
+              _record.grounded,
+              _record.wall,
+              _record.hp,
+              _record.max_hp,
+              _record.respawn,
+              _record.flash,
+              new Recover(foreman_recover),
+              _record.cooldown,
+              _record.pattern,
+              _record.awake,
+              _record.tier,
+              _record.ail,
+              _record.robbed,
+              _record.ward,
+              _record.stroll,
+              _record.seed,
+              _record.tether,
+              _record.mend,
+              _record.mended,
+              _record.dead,
+              _record.grace,
+              _record.linked,
+              _record.guard,
+              _record.risen,
+              _record.halved,
+              _record.elite
+            );
+          })(),
+          drops(
+            level,
+            e,
+            prepend(
+              px - rock_gap,
+              prepend(px, prepend(px + rock_gap, List$Empty$const))
+            ),
+            py,
+            rock_w / 2,
+            Hazard$Rock$const
+          )
+        ];
+      } else if ($3 instanceof Dynamite) {
+        return [
+          (() => {
+            let _record = sow_done(e);
+            return new Enemy(
+              _record.id,
+              _record.kind,
+              _record.x,
+              _record.y,
+              _record.vx,
+              _record.vy,
+              _record.home_x,
+              _record.home_y,
+              _record.facing,
+              _record.grounded,
+              _record.wall,
+              _record.hp,
+              _record.max_hp,
+              _record.respawn,
+              _record.flash,
+              new Recover(foreman_stand),
+              _record.cooldown,
+              _record.pattern,
+              _record.awake,
+              _record.tier,
+              _record.ail,
+              _record.robbed,
+              _record.ward,
+              _record.stroll,
+              _record.seed,
+              _record.tether,
+              _record.mend,
+              _record.mended,
+              _record.dead,
+              _record.grace,
+              _record.linked,
+              _record.guard,
+              _record.risen,
+              _record.halved,
+              _record.elite
+            );
+          })(),
+          drops(
+            level,
+            e,
+            prepend(
+              px - stick_gap,
+              prepend(px, prepend(px + stick_gap, List$Empty$const))
+            ),
+            py,
+            0,
+            Hazard$Blast$const
+          )
+        ];
+      } else {
+        return [
+          (() => {
+            let _record = sow_done(e);
+            return new Enemy(
+              _record.id,
+              _record.kind,
+              _record.x,
+              _record.y,
+              _record.vx,
+              _record.vy,
+              _record.home_x,
+              _record.home_y,
+              _record.facing,
+              _record.grounded,
+              _record.wall,
+              _record.hp,
+              _record.max_hp,
+              _record.respawn,
+              _record.flash,
+              new Recover(foreman_recover),
+              _record.cooldown,
+              _record.pattern,
+              _record.awake,
+              _record.tier,
+              _record.ail,
+              _record.robbed,
+              _record.ward,
+              _record.stroll,
+              _record.seed,
+              _record.tether,
+              _record.mend,
+              _record.mended,
+              _record.dead,
+              _record.grace,
+              _record.linked,
+              _record.guard,
+              _record.risen,
+              _record.halved,
+              _record.elite
+            );
+          })(),
+          crew_spots(level, e)
+        ];
+      }
+    } else {
+      return [
+        new Enemy(
+          e.id,
+          e.kind,
+          e.x,
+          e.y,
+          0,
+          e.vy,
+          e.home_x,
+          e.home_y,
+          e.facing,
+          e.grounded,
+          e.wall,
+          e.hp,
+          e.max_hp,
+          e.respawn,
+          e.flash,
+          new Windup(t2 - dt2),
+          e.cooldown,
+          e.pattern,
+          e.awake,
+          e.tier,
+          e.ail,
+          e.robbed,
+          e.ward,
+          e.stroll,
+          e.seed,
+          e.tether,
+          e.mend,
+          e.mended,
+          e.dead,
+          e.grace,
+          e.linked,
+          e.guard,
+          e.risen,
+          e.halved,
+          e.elite
+        ),
+        List$Empty$const
+      ];
+    }
+  } else if ($1 instanceof Charging) {
+    return [
+      new Enemy(
+        e.id,
+        e.kind,
+        e.x,
+        e.y,
+        e.vx,
+        e.vy,
+        e.home_x,
+        e.home_y,
+        e.facing,
+        e.grounded,
+        e.wall,
+        e.hp,
+        e.max_hp,
+        e.respawn,
+        e.flash,
+        Mode$Idle$const,
+        e.cooldown,
+        e.pattern,
+        e.awake,
+        e.tier,
+        e.ail,
+        e.robbed,
+        e.ward,
+        e.stroll,
+        e.seed,
+        e.tether,
+        e.mend,
+        e.mended,
+        e.dead,
+        e.grace,
+        e.linked,
+        e.guard,
+        e.risen,
+        e.halved,
+        e.elite
+      ),
+      List$Empty$const
+    ];
+  } else if ($1 instanceof Recover) {
+    let t2 = $1.t;
+    let $2 = t2 - dt2 <= 0;
+    if ($2) {
+      return [
+        new Enemy(
+          e.id,
+          e.kind,
+          e.x,
+          e.y,
+          0,
+          e.vy,
+          e.home_x,
+          e.home_y,
+          e.facing,
+          e.grounded,
+          e.wall,
+          e.hp,
+          e.max_hp,
+          e.respawn,
+          e.flash,
+          Mode$Idle$const,
+          foreman_rest,
+          e.pattern,
+          e.awake,
+          e.tier,
+          e.ail,
+          e.robbed,
+          e.ward,
+          e.stroll,
+          e.seed,
+          e.tether,
+          e.mend,
+          e.mended,
+          e.dead,
+          e.grace,
+          e.linked,
+          e.guard,
+          e.risen,
+          e.halved,
+          e.elite
+        ),
+        List$Empty$const
+      ];
+    } else {
+      return [
+        new Enemy(
+          e.id,
+          e.kind,
+          e.x,
+          e.y,
+          0,
+          e.vy,
+          e.home_x,
+          e.home_y,
+          e.facing,
+          e.grounded,
+          e.wall,
+          e.hp,
+          e.max_hp,
+          e.respawn,
+          e.flash,
+          new Recover(t2 - dt2),
+          e.cooldown,
+          e.pattern,
+          e.awake,
+          e.tier,
+          e.ail,
+          e.robbed,
+          e.ward,
+          e.stroll,
+          e.seed,
+          e.tether,
+          e.mend,
+          e.mended,
+          e.dead,
+          e.grace,
+          e.linked,
+          e.guard,
+          e.risen,
+          e.halved,
+          e.elite
+        ),
+        List$Empty$const
+      ];
+    }
+  } else if ($1 instanceof Stunned) {
+    return [
+      new Enemy(
+        e.id,
+        e.kind,
+        e.x,
+        e.y,
+        e.vx,
+        e.vy,
+        e.home_x,
+        e.home_y,
+        e.facing,
+        e.grounded,
+        e.wall,
+        e.hp,
+        e.max_hp,
+        e.respawn,
+        e.flash,
+        Mode$Idle$const,
+        e.cooldown,
+        e.pattern,
+        e.awake,
+        e.tier,
+        e.ail,
+        e.robbed,
+        e.ward,
+        e.stroll,
+        e.seed,
+        e.tether,
+        e.mend,
+        e.mended,
+        e.dead,
+        e.grace,
+        e.linked,
+        e.guard,
+        e.risen,
+        e.halved,
+        e.elite
+      ),
+      List$Empty$const
+    ];
+  } else {
+    return [
+      new Enemy(
+        e.id,
+        e.kind,
+        e.x,
+        e.y,
+        e.vx,
+        e.vy,
+        e.home_x,
+        e.home_y,
+        e.facing,
+        e.grounded,
+        e.wall,
+        e.hp,
+        e.max_hp,
+        e.respawn,
+        e.flash,
+        Mode$Idle$const,
+        e.cooldown,
+        e.pattern,
+        e.awake,
+        e.tier,
+        e.ail,
+        e.robbed,
+        e.ward,
+        e.stroll,
+        e.seed,
+        e.tether,
+        e.mend,
+        e.mended,
+        e.dead,
+        e.grace,
+        e.linked,
+        e.guard,
+        e.risen,
+        e.halved,
+        e.elite
+      ),
+      List$Empty$const
+    ];
+  }
+}
+__name(foreman, "foreman");
 function countdown(e, t2, dt2, mode) {
   let $ = t2 - dt2 <= 0;
   if ($) {
@@ -15436,15 +16561,6 @@ function countdown(e, t2, dt2, mode) {
   }
 }
 __name(countdown, "countdown");
-function sign(x) {
-  let $ = x < 0;
-  if ($) {
-    return -1;
-  } else {
-    return 1;
-  }
-}
-__name(sign, "sign");
 function piglet(e, level, px, dt2) {
   let $ = size2(Kind$Piglet$const);
   let w2 = $[0];
@@ -15618,214 +16734,6 @@ function piglet(e, level, px, dt2) {
   }
 }
 __name(piglet, "piglet");
-function move_number(m) {
-  if (m instanceof Charge) {
-    return 0;
-  } else if (m instanceof Thorns) {
-    return 1;
-  } else {
-    return 2;
-  }
-}
-__name(move_number, "move_number");
-function sow_pattern(last4, next3) {
-  let _block;
-  if (last4 instanceof Some) {
-    let m = last4[0];
-    _block = move_number(m);
-  } else {
-    _block = 3;
-  }
-  let l = _block;
-  return l * 4 + move_number(next3);
-}
-__name(sow_pattern, "sow_pattern");
-function move_of(n) {
-  if (n === 1) {
-    return SowMove$Thorns$const;
-  } else if (n === 2) {
-    return SowMove$Call$const;
-  } else {
-    return SowMove$Charge$const;
-  }
-}
-__name(move_of, "move_of");
-function sow_move(e) {
-  return move_of(e.pattern % 4);
-}
-__name(sow_move, "sow_move");
-function sow_done(e) {
-  let now = sow_move(e);
-  let others2 = filter(
-    prepend(
-      SowMove$Charge$const,
-      prepend(
-        SowMove$Thorns$const,
-        prepend(SowMove$Call$const, List$Empty$const)
-      )
-    ),
-    (m) => {
-      return !isEqual(m, now);
-    }
-  );
-  let $ = unit(e.seed);
-  let seed = $[0];
-  let u2 = $[1];
-  let _block;
-  let $1 = u2 < 0.5;
-  if (others2 instanceof Empty) {
-    _block = SowMove$Charge$const;
-  } else if ($1) {
-    let a = others2.head;
-    _block = a;
-  } else {
-    let $2 = others2.tail;
-    if ($2 instanceof Empty) {
-      _block = SowMove$Charge$const;
-    } else if ($2.tail instanceof Empty) {
-      let b = $2.head;
-      _block = b;
-    } else {
-      _block = SowMove$Charge$const;
-    }
-  }
-  let next3 = _block;
-  return new Enemy(
-    e.id,
-    e.kind,
-    e.x,
-    e.y,
-    e.vx,
-    e.vy,
-    e.home_x,
-    e.home_y,
-    e.facing,
-    e.grounded,
-    e.wall,
-    e.hp,
-    e.max_hp,
-    e.respawn,
-    e.flash,
-    e.mode,
-    e.cooldown,
-    sow_pattern(new Some(now), next3),
-    e.awake,
-    e.tier,
-    e.ail,
-    e.robbed,
-    e.ward,
-    e.stroll,
-    seed,
-    e.tether,
-    e.mend,
-    e.mended,
-    e.dead,
-    e.grace,
-    e.linked,
-    e.guard,
-    e.risen,
-    e.halved,
-    e.elite
-  );
-}
-__name(sow_done, "sow_done");
-function join_tops(loop$tops, loop$a, loop$b) {
-  while (true) {
-    let tops = loop$tops;
-    let a = loop$a;
-    let b = loop$b;
-    let $ = fold2(
-      tops,
-      [a, b],
-      (span, r) => {
-        let a$1 = span[0];
-        let b$1 = span[1];
-        let $12 = r.x <= b$1 + 0.01 && r.x + r.w >= a$1 - 0.01;
-        if ($12) {
-          return [min2(a$1, r.x), max3(b$1, r.x + r.w)];
-        } else {
-          return span;
-        }
-      }
-    );
-    let a2 = $[0];
-    let b2 = $[1];
-    let $1 = a2 === a && b2 === b;
-    if ($1) {
-      return [a, b];
-    } else {
-      loop$tops = tops;
-      loop$a = a2;
-      loop$b = b2;
-    }
-  }
-}
-__name(join_tops, "join_tops");
-function floor_span(level, x, y2) {
-  let near = body_thin / 2;
-  let tops = filter(
-    level,
-    (r) => {
-      return absolute_value2(r.y + r.h - y2) < 0.05;
-    }
-  );
-  let under = filter(
-    tops,
-    (r) => {
-      return r.x <= x + near && r.x + r.w >= x - near;
-    }
-  );
-  let wall2 = /* @__PURE__ */ __name((r) => {
-    return !r.one_way && r.y < y2 + 0.5 && r.y + r.h > y2 + 0.05;
-  }, "wall");
-  let walled = /* @__PURE__ */ __name((at2) => {
-    return any(
-      level,
-      (r) => {
-        return wall2(r) && r.x - 0.01 <= at2 && r.x + r.w + 0.01 >= at2;
-      }
-    );
-  }, "walled");
-  if (under instanceof Empty) {
-    return [x, x, true, true];
-  } else {
-    let a = fold2(under, x, (a2, r) => {
-      return min2(a2, r.x);
-    });
-    let b = fold2(under, x, (b2, r) => {
-      return max3(b2, r.x + r.w);
-    });
-    let $ = join_tops(tops, a, b);
-    let a$1 = $[0];
-    let b$1 = $[1];
-    let $1 = fold2(
-      level,
-      [a$1, b$1],
-      (span, r) => {
-        let a$22 = span[0];
-        let b$22 = span[1];
-        let $2 = wall2(r);
-        if ($2) {
-          let $3 = r.x + r.w <= x + near;
-          let $4 = r.x >= x - near;
-          if ($3) {
-            return [max3(a$22, r.x + r.w), b$22];
-          } else if ($4) {
-            return [a$22, min2(b$22, r.x)];
-          } else {
-            return span;
-          }
-        } else {
-          return span;
-        }
-      }
-    );
-    let a$2 = $1[0];
-    let b$2 = $1[1];
-    return [a$2, b$2, walled(a$2), walled(b$2)];
-  }
-}
-__name(floor_span, "floor_span");
 function thorn_spots(level, x, y2, px) {
   let $ = floor_span(level, x, y2);
   let a = $[0];
@@ -15842,6 +16750,20 @@ function thorn_spots(level, x, y2, px) {
   );
 }
 __name(thorn_spots, "thorn_spots");
+function move_of(n) {
+  if (n === 1) {
+    return SowMove$Thorns$const;
+  } else if (n === 2) {
+    return SowMove$Call$const;
+  } else {
+    return SowMove$Charge$const;
+  }
+}
+__name(move_of, "move_of");
+function sow_move(e) {
+  return move_of(e.pattern % 4);
+}
+__name(sow_move, "sow_move");
 function sow_windup(e) {
   let $ = sow_move(e);
   if ($ instanceof Charge) {
@@ -22539,8 +23461,357 @@ function think(e, level, px, py, dt2, alert) {
         return [e, List$Empty$const];
       }
     }
+  } else if ($ instanceof Piglet) {
+    if ($1) {
+      if (!e.awake) {
+        return [
+          fall(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              0,
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.mended,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else if (e.ail.stun > 0) {
+        return [
+          fall(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              approach(e.vx, 0, 20 * dt2),
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.mended,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else {
+        return [
+          (() => {
+            let _pipe = piglet(e, level, px, dt2);
+            return fall(_pipe, level, dt2);
+          })(),
+          List$Empty$const
+        ];
+      }
+    } else {
+      let $2 = corpse(e);
+      if ($2) {
+        return [
+          drop_body(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              approach(e.vx, 0, 20 * dt2),
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.mended,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else {
+        return [e, List$Empty$const];
+      }
+    }
+  } else if ($ instanceof Foreman) {
+    if ($1) {
+      if (!e.awake) {
+        return [
+          fall(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              0,
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.mended,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else if (e.ail.stun > 0) {
+        return [
+          fall(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              approach(e.vx, 0, 20 * dt2),
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.mended,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else {
+        let $2 = foreman(e, level, px, py, dt2);
+        let e$1 = $2[0];
+        return [fall(e$1, level, dt2), List$Empty$const];
+      }
+    } else {
+      let $2 = corpse(e);
+      if ($2) {
+        return [
+          drop_body(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              approach(e.vx, 0, 20 * dt2),
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.mended,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else {
+        return [e, List$Empty$const];
+      }
+    }
   } else if ($1) {
-    if (!e.awake) {
+    if (!e.awake && e.ail.stun <= 0) {
+      return [
+        (() => {
+          let _pipe = wander(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              e.vx,
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              0,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.mended,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite
+            ),
+            level,
+            px,
+            dt2
+          );
+          return fall(_pipe, level, dt2);
+        })(),
+        List$Empty$const
+      ];
+    } else if (!e.awake) {
       return [
         fall(
           new Enemy(
@@ -22631,13 +23902,10 @@ function think(e, level, px, py, dt2, alert) {
         List$Empty$const
       ];
     } else {
-      return [
-        (() => {
-          let _pipe = piglet(e, level, px, dt2);
-          return fall(_pipe, level, dt2);
-        })(),
-        List$Empty$const
-      ];
+      let $2 = shooter(e, level, px, py, dt2);
+      let e$1 = $2[0];
+      let shots = $2[1];
+      return [fall(e$1, level, dt2), shots];
     }
   } else {
     let $2 = corpse(e);
@@ -22693,16 +23961,29 @@ function think(e, level, px, py, dt2, alert) {
 }
 __name(think, "think");
 function act(e, level, px, py, dt2, alert) {
-  let $ = e.kind instanceof Thornmother && alive(e) && e.awake;
-  if ($) {
-    let $1 = sow(e, level, px, dt2);
-    let e$1 = $1[0];
-    let summons = $1[1];
-    return [fall(e$1, level, dt2), List$Empty$const, summons];
+  let $ = e.kind;
+  let $1 = alive(e) && e.awake;
+  if ($1) {
+    if ($ instanceof Thornmother) {
+      let $2 = sow(e, level, px, dt2);
+      let e$1 = $2[0];
+      let summons = $2[1];
+      return [fall(e$1, level, dt2), List$Empty$const, summons];
+    } else if ($ instanceof Foreman) {
+      let $2 = foreman(e, level, px, py, dt2);
+      let e$1 = $2[0];
+      let summons = $2[1];
+      return [fall(e$1, level, dt2), List$Empty$const, summons];
+    } else {
+      let $2 = think(e, level, px, py, dt2, alert);
+      let e$1 = $2[0];
+      let shots = $2[1];
+      return [e$1, shots, List$Empty$const];
+    }
   } else {
-    let $1 = think(e, level, px, py, dt2, alert);
-    let e$1 = $1[0];
-    let shots = $1[1];
+    let $2 = think(e, level, px, py, dt2, alert);
+    let e$1 = $2[0];
+    let shots = $2[1];
     return [e$1, shots, List$Empty$const];
   }
 }
@@ -22717,36 +23998,60 @@ function sow_last(e) {
   }
 }
 __name(sow_last, "sow_last");
+function move_number(m) {
+  if (m instanceof Charge) {
+    return 0;
+  } else if (m instanceof Thorns) {
+    return 1;
+  } else {
+    return 2;
+  }
+}
+__name(move_number, "move_number");
+function sow_pattern(last4, next3) {
+  let _block;
+  if (last4 instanceof Some) {
+    let m = last4[0];
+    _block = move_number(m);
+  } else {
+    _block = 3;
+  }
+  let l = _block;
+  return l * 4 + move_number(next3);
+}
+__name(sow_pattern, "sow_pattern");
 function spare_litter(enemies) {
-  let full = count(
-    enemies,
-    (e) => {
-      return e.kind instanceof Piglet && alive(e);
+  let about = /* @__PURE__ */ __name((kind2) => {
+    return count(
+      enemies,
+      (e) => {
+        return isEqual(e.kind, kind2) && alive(e);
+      }
+    );
+  }, "about");
+  let full = /* @__PURE__ */ __name((boss2) => {
+    if (boss2 instanceof Thornmother) {
+      return about(Kind$Piglet$const) >= litter_cap;
+    } else if (boss2 instanceof Foreman) {
+      return about(Kind$Slinger$const) >= crew_cap;
+    } else {
+      return false;
     }
-  ) >= litter_cap;
+  }, "full");
   return map3(
     enemies,
     (e) => {
-      let $ = full && e.kind instanceof Thornmother && e.mode instanceof Idle && sow_move(
-        e
-      ) instanceof Call;
+      let $ = e.mode instanceof Idle && e.pattern % 4 === 2 && full(
+        e.kind
+      );
       if ($) {
-        let last4 = sow_last(e);
+        let last4 = globalThis.Math.trunc(e.pattern / 4);
         let _block;
-        let $1 = find(
-          prepend(
-            SowMove$Charge$const,
-            prepend(SowMove$Thorns$const, List$Empty$const)
-          ),
-          (m) => {
-            return !isEqual(new Some(m), last4);
-          }
-        );
-        if ($1 instanceof Ok) {
-          let m = $1[0];
-          _block = m;
+        let $1 = last4 === 0;
+        if ($1) {
+          _block = 1;
         } else {
-          _block = SowMove$Charge$const;
+          _block = 0;
         }
         let next3 = _block;
         return new Enemy(
@@ -22767,7 +24072,7 @@ function spare_litter(enemies) {
           e.flash,
           e.mode,
           e.cooldown,
-          sow_pattern(last4, next3),
+          last4 * 4 + next3,
           e.awake,
           e.tier,
           e.ail,
@@ -22793,12 +24098,41 @@ function spare_litter(enemies) {
   );
 }
 __name(spare_litter, "spare_litter");
+function hazard(x, y2, what, by) {
+  let _block;
+  if (what instanceof Hedge) {
+    _block = [thorn_rise, thorn_up, thorn_hit];
+  } else if (what instanceof Rock) {
+    _block = [rock_fall, rock_land, rock_hit];
+  } else {
+    _block = [fuse, blast_time, blast_hit];
+  }
+  let $ = _block;
+  let rise = $[0];
+  let ttl = $[1];
+  let damage3 = $[2];
+  return new Thorn(x, y2, rise, ttl, damage3, by, what);
+}
+__name(hazard, "hazard");
 function sprout(x, y2, by) {
-  return new Thorn(x, y2, thorn_rise, thorn_up, thorn_hit, by);
+  return hazard(x, y2, Hazard$Hedge$const, by);
 }
 __name(sprout, "sprout");
+function hazard_size(what) {
+  if (what instanceof Hedge) {
+    return [thorn_w, thorn_h];
+  } else if (what instanceof Rock) {
+    return [rock_w, rock_h];
+  } else {
+    return [blast_w, blast_h];
+  }
+}
+__name(hazard_size, "hazard_size");
 function thorn_box(t2) {
-  return box(t2.x, t2.y, thorn_w, thorn_h);
+  let $ = hazard_size(t2.what);
+  let w2 = $[0];
+  let h = $[1];
+  return box(t2.x, t2.y, w2, h);
 }
 __name(thorn_box, "thorn_box");
 function thorny(t2) {
@@ -22808,13 +24142,17 @@ __name(thorny, "thorny");
 function grow(t2, dt2) {
   let $ = t2.rise > 0;
   if ($) {
-    return new Some(new Thorn(t2.x, t2.y, t2.rise - dt2, t2.ttl, t2.damage, t2.by));
+    return new Some(
+      new Thorn(t2.x, t2.y, t2.rise - dt2, t2.ttl, t2.damage, t2.by, t2.what)
+    );
   } else {
     let $1 = t2.ttl - dt2 <= 0;
     if ($1) {
       return Option$None$const;
     } else {
-      return new Some(new Thorn(t2.x, t2.y, t2.rise, t2.ttl - dt2, t2.damage, t2.by));
+      return new Some(
+        new Thorn(t2.x, t2.y, t2.rise, t2.ttl - dt2, t2.damage, t2.by, t2.what)
+      );
     }
   }
 }
@@ -22874,6 +24212,47 @@ function piglets(id2, x, y2, n) {
   );
 }
 __name(piglets, "piglets");
+function slinger(id2, x, y2) {
+  let _record = spawn(id2, Kind$Slinger$const, x, y2);
+  return new Enemy(
+    _record.id,
+    _record.kind,
+    _record.x,
+    _record.y,
+    _record.vx,
+    _record.vy,
+    _record.home_x,
+    _record.home_y,
+    _record.facing,
+    _record.grounded,
+    _record.wall,
+    _record.hp,
+    _record.max_hp,
+    _record.respawn,
+    _record.flash,
+    _record.mode,
+    _record.cooldown,
+    _record.pattern,
+    true,
+    _record.tier,
+    _record.ail,
+    _record.robbed,
+    _record.ward,
+    _record.stroll,
+    _record.seed,
+    _record.tether,
+    _record.mend,
+    _record.mended,
+    _record.dead,
+    spawn_grace,
+    _record.linked,
+    _record.guard,
+    _record.risen,
+    _record.halved,
+    _record.elite
+  );
+}
+__name(slinger, "slinger");
 function on_field(e) {
   return present(e);
 }
@@ -25431,6 +26810,8 @@ function boss_room_in(zone) {
   let _block;
   if (zone === 0) {
     _block = Kind$Thornmother$const;
+  } else if (zone === 1) {
+    _block = Kind$Foreman$const;
   } else {
     _block = Kind$Boss$const;
   }
@@ -36809,7 +38190,7 @@ var World = class extends CustomType {
   static {
     __name(this, "World");
   }
-  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, peak, peaks_open, danger, map5, lane, run_seed, drops, trail, trails_done, beacon2, thorns2, climb2, ahead2, hollow, hideaway2, hollow_zone) {
+  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, peak, peaks_open, danger, map5, lane, run_seed, drops2, trail, trails_done, beacon2, thorns2, climb2, ahead2, hollow, hideaway2, hollow_zone) {
     super();
     this.players = players;
     this.level = level;
@@ -36840,7 +38221,7 @@ var World = class extends CustomType {
     this.map = map5;
     this.lane = lane;
     this.run_seed = run_seed;
-    this.drops = drops;
+    this.drops = drops2;
     this.trail = trail;
     this.trails_done = trails_done;
     this.beacon = beacon2;
@@ -36867,7 +38248,7 @@ var Left = class extends CustomType {
   static {
     __name(this, "Left");
   }
-  constructor(level, enemies, projectiles, doors, exits, spare, npcs, room_time, safe_x, sealed, cleared, drops, thorns2, beacon2, hollow) {
+  constructor(level, enemies, projectiles, doors, exits, spare, npcs, room_time, safe_x, sealed, cleared, drops2, thorns2, beacon2, hollow) {
     super();
     this.level = level;
     this.enemies = enemies;
@@ -36880,7 +38261,7 @@ var Left = class extends CustomType {
     this.safe_x = safe_x;
     this.sealed = sealed;
     this.cleared = cleared;
-    this.drops = drops;
+    this.drops = drops2;
     this.thorns = thorns2;
     this.beacon = beacon2;
     this.hollow = hollow;
@@ -36944,7 +38325,7 @@ var Heart = class extends CustomType {
   }
 };
 var Loot$Heart$const = new Heart();
-var Drop = class extends CustomType {
+var Drop2 = class extends CustomType {
   static {
     __name(this, "Drop");
   }
@@ -37030,7 +38411,7 @@ var support_step = 0.8;
 var support_min_x = 12.5;
 var boss_hp = /* @__PURE__ */ prepend(
   1e3,
-  prepend(2e3, prepend(6e3, prepend(13e3, List$Empty$const)))
+  prepend(2400, prepend(6e3, prepend(13e3, List$Empty$const)))
 );
 var zone_health = /* @__PURE__ */ prepend(
   100,
@@ -37600,7 +38981,7 @@ function prizes(t2, p2) {
             range(0, n, List$Empty$const, prepend2),
             (i) => {
               let off = (identity(i) - identity(n - 1) / 2) * 0.3;
-              return new Drop(x + off, y2, 0, 0, Loot$Heart$const);
+              return new Drop2(x + off, y2, 0, 0, Loot$Heart$const);
             }
           );
         } else {
@@ -37609,7 +38990,7 @@ function prizes(t2, p2) {
       } else {
         let xp2 = what.xp;
         return prepend(
-          new Drop(x, y2, 0, 0, new Shard(xp2)),
+          new Drop2(x, y2, 0, 0, new Shard(xp2)),
           List$Empty$const
         );
       }
@@ -38344,6 +39725,47 @@ function load(world2, t2, depth) {
           0
         ];
       } else if ($72 instanceof Thornmother) {
+        return [
+          new Enemy(
+            e.id,
+            e.kind,
+            e.x,
+            e.y,
+            e.vx,
+            e.vy,
+            e.home_x,
+            e.home_y,
+            e.facing,
+            e.grounded,
+            e.wall,
+            boss_hp$1,
+            boss_hp$1,
+            e.respawn,
+            e.flash,
+            e.mode,
+            e.cooldown,
+            e.pattern,
+            e.awake,
+            boss_tier,
+            e.ail,
+            e.robbed,
+            e.ward,
+            e.stroll,
+            e.seed,
+            e.tether,
+            e.mend,
+            e.mended,
+            e.dead,
+            e.grace,
+            e.linked,
+            e.guard,
+            e.risen,
+            e.halved,
+            e.elite
+          ),
+          0
+        ];
+      } else if ($72 instanceof Foreman) {
         return [
           new Enemy(
             e.id,
@@ -41849,7 +43271,7 @@ function drop_loot(world2, killed) {
     [world2.seed, world2.drops],
     (acc2, e) => {
       let seed2 = acc2[0];
-      let drops2 = acc2[1];
+      let drops3 = acc2[1];
       let xp2 = round(identity(xp(e)) * pct(xp_pct(p2)));
       let _block;
       let $1 = e.x < p2.x;
@@ -41872,18 +43294,18 @@ function drop_loot(world2, killed) {
       let $4 = xp2 > 0;
       if ($4) {
         _block$1 = prepend(
-          new Drop(e.x, y2, vx$1, 6, new Shard(xp2)),
-          drops2
+          new Drop2(e.x, y2, vx$1, 6, new Shard(xp2)),
+          drops3
         );
       } else {
-        _block$1 = drops2;
+        _block$1 = drops3;
       }
       let drops$1 = _block$1;
       let _block$2;
       let $5 = hearts && !(e.kind instanceof Dummy) && u2 < heart_chance;
       if ($5) {
         _block$2 = prepend(
-          new Drop(e.x, y2, vx$1 * 0.5, 7, Loot$Heart$const),
+          new Drop2(e.x, y2, vx$1 * 0.5, 7, Loot$Heart$const),
           drops$1
         );
       } else {
@@ -41894,7 +43316,7 @@ function drop_loot(world2, killed) {
     }
   );
   let seed = $[0];
-  let drops = $[1];
+  let drops2 = $[1];
   return new World(
     world2.players,
     world2.level,
@@ -41925,7 +43347,7 @@ function drop_loot(world2, killed) {
     world2.map,
     world2.lane,
     world2.run_seed,
-    drops,
+    drops2,
     world2.trail,
     world2.trails_done,
     world2.beacon,
@@ -42887,7 +44309,7 @@ function dig_perch(world2, seed) {
       world2.lane,
       world2.run_seed,
       prepend(
-        new Drop(x, y2, 0, 0, new Shard(perch_xp(zone_at(world2.depth)))),
+        new Drop2(x, y2, 0, 0, new Shard(perch_xp(zone_at(world2.depth)))),
         world2.drops
       ),
       world2.trail,
@@ -43042,15 +44464,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6969,
+      6987,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 228341,
-        end: 228391,
-        pattern_start: 228352,
-        pattern_end: 228359
+        start: 229070,
+        end: 229120,
+        pattern_start: 229081,
+        pattern_end: 229088
       }
     );
   } else {
@@ -47142,15 +48564,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH3,
       "game",
-      6567,
+      6585,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 215305,
-        end: 215356,
-        pattern_start: 215316,
-        pattern_end: 215326
+        start: 216034,
+        end: 216085,
+        pattern_start: 216045,
+        pattern_end: 216055
       }
     );
   }
@@ -47195,15 +48617,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH3,
         "game",
-        6609,
+        6627,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 216534,
-          end: 216665,
-          pattern_start: 216545,
-          pattern_end: 216558
+          start: 217263,
+          end: 217394,
+          pattern_start: 217274,
+          pattern_end: 217287
         }
       );
     }
@@ -48105,7 +49527,7 @@ function loot(world2, dt2) {
         let step$1 = magnet_speed * dt2;
         return [
           prepend(
-            new Drop(
+            new Drop2(
               d2.x + nx * step$1,
               d2.y + ny * step$1,
               d2.vx,
@@ -48141,13 +49563,13 @@ function loot(world2, dt2) {
         }
         let vx = _block$2;
         return [
-          prepend(new Drop(m.x, m.y, vx, m.vy, d2.loot), acc2[0]),
+          prepend(new Drop2(m.x, m.y, vx, m.vy, d2.loot), acc2[0]),
           acc2[1]
         ];
       }
     }
   );
-  let drops = $[0];
+  let drops2 = $[0];
   let got = $[1];
   let _block$1;
   let _pipe$1 = index_map(world2.players, (p2, i) => {
@@ -48318,7 +49740,7 @@ function loot(world2, dt2) {
     world2.map,
     world2.lane,
     world2.run_seed,
-    reverse2(drops),
+    reverse2(drops2),
     world2.trail,
     world2.trails_done,
     world2.beacon,
@@ -49511,15 +50933,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3922,
+            3940,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 126623,
-              end: 126647,
-              pattern_start: 126634,
-              pattern_end: 126639
+              start: 127336,
+              end: 127360,
+              pattern_start: 127347,
+              pattern_end: 127352
             }
           );
         }
@@ -52427,13 +53849,13 @@ function off_the_roof(world2) {
 }
 __name(off_the_roof, "off_the_roof");
 function brambles(world2, dt2) {
-  let mother = any(
+  let boss2 = any(
     world2.enemies,
     (e) => {
-      return e.kind instanceof Thornmother && alive(e);
+      return is_boss(e.kind) && alive(e);
     }
   );
-  if (mother) {
+  if (boss2) {
     return new World(
       world2.players,
       world2.level,
@@ -52488,7 +53910,9 @@ function brambles(world2, dt2) {
       map3(
         world2.enemies,
         (e) => {
-          let $ = e.kind instanceof Piglet && alive(e);
+          let $ = (e.kind instanceof Piglet || e.kind instanceof Slinger) && alive(
+            e
+          );
           if ($) {
             return new Enemy(
               e.id,
@@ -52581,16 +54005,41 @@ function summon(world2, summons) {
         let x = $.x;
         let y2 = $.y;
         return new Ok(sprout(x, y2, pair[0]));
+      } else if ($ instanceof Litter) {
+        return new Error2(void 0);
+      } else if ($ instanceof Drop) {
+        let x = $.x;
+        let y2 = $.y;
+        let what = $.what;
+        return new Ok(hazard(x, y2, what, pair[0]));
       } else {
         return new Error2(void 0);
       }
     }
   );
+  let roar = any(
+    raised,
+    (t2) => {
+      return t2.what instanceof Hedge;
+    }
+  );
   let _block;
-  if (raised instanceof Empty) {
-    _block = world2;
+  if (roar) {
+    _block = filter(
+      world2.thorns,
+      (t2) => {
+        return !(t2.what instanceof Hedge);
+      }
+    );
   } else {
-    _block = new World(
+    _block = world2.thorns;
+  }
+  let kept = _block;
+  let _block$1;
+  if (raised instanceof Empty) {
+    _block$1 = world2;
+  } else {
+    _block$1 = new World(
       world2.players,
       world2.level,
       world2.enemies,
@@ -52624,7 +54073,7 @@ function summon(world2, summons) {
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      raised,
+      append(kept, raised),
       world2.climb,
       world2.ahead,
       world2.hollow,
@@ -52632,77 +54081,105 @@ function summon(world2, summons) {
       world2.hollow_zone
     );
   }
-  let world$1 = _block;
+  let world$1 = _block$1;
   return fold2(
     summons,
     world$1,
     (w2, pair) => {
+      let about = /* @__PURE__ */ __name((kind2) => {
+        return count(
+          w2.enemies,
+          (e) => {
+            return isEqual(e.kind, kind2) && alive(e);
+          }
+        );
+      }, "about");
+      let next$1 = fold2(
+        w2.enemies,
+        0,
+        (m, e) => {
+          return max(m, e.id);
+        }
+      ) + 1;
+      let _block$2;
       let $ = pair[1];
       if ($ instanceof Raise) {
-        return w2;
+        _block$2 = List$Empty$const;
+      } else if ($ instanceof Litter) {
+        let x = $.x;
+        let y2 = $.y;
+        _block$2 = piglets(
+          next$1,
+          x,
+          y2,
+          max(
+            0,
+            min(
+              litter,
+              litter_cap - about(Kind$Piglet$const)
+            )
+          )
+        );
+      } else if ($ instanceof Drop) {
+        _block$2 = List$Empty$const;
       } else {
         let x = $.x;
         let y2 = $.y;
-        let about = count(
-          w2.enemies,
-          (e) => {
-            return e.kind instanceof Piglet && alive(e);
-          }
-        );
-        let n = min(litter, litter_cap - about);
-        let next$1 = fold2(
-          w2.enemies,
-          0,
-          (m, e) => {
-            return max(m, e.id);
-          }
-        ) + 1;
-        let $1 = n > 0;
+        let $1 = about(Kind$Slinger$const) < crew_cap;
         if ($1) {
-          return new World(
-            w2.players,
-            w2.level,
-            append(w2.enemies, piglets(next$1, x, y2, n)),
-            w2.projectiles,
-            w2.strikes,
-            w2.events,
-            w2.depth,
-            w2.cleared,
-            w2.doors,
-            w2.exits,
-            w2.spare,
-            w2.seed,
-            w2.tree,
-            w2.unlocked,
-            w2.npcs,
-            w2.time,
-            w2.kills,
-            w2.room_time,
-            w2.safe_x,
-            w2.sealed,
-            w2.plan,
-            w2.difficulty,
-            w2.hard_open,
-            w2.peak,
-            w2.peaks_open,
-            w2.danger,
-            w2.map,
-            w2.lane,
-            w2.run_seed,
-            w2.drops,
-            w2.trail,
-            w2.trails_done,
-            w2.beacon,
-            w2.thorns,
-            w2.climb,
-            w2.ahead,
-            w2.hollow,
-            w2.hideaway,
-            w2.hollow_zone
+          _block$2 = prepend(
+            slinger(next$1, x, y2),
+            List$Empty$const
           );
         } else {
-          return w2;
+          _block$2 = List$Empty$const;
         }
+      }
+      let born = _block$2;
+      if (born instanceof Empty) {
+        return w2;
+      } else {
+        return new World(
+          w2.players,
+          w2.level,
+          append(w2.enemies, born),
+          w2.projectiles,
+          w2.strikes,
+          w2.events,
+          w2.depth,
+          w2.cleared,
+          w2.doors,
+          w2.exits,
+          w2.spare,
+          w2.seed,
+          w2.tree,
+          w2.unlocked,
+          w2.npcs,
+          w2.time,
+          w2.kills,
+          w2.room_time,
+          w2.safe_x,
+          w2.sealed,
+          w2.plan,
+          w2.difficulty,
+          w2.hard_open,
+          w2.peak,
+          w2.peaks_open,
+          w2.danger,
+          w2.map,
+          w2.lane,
+          w2.run_seed,
+          w2.drops,
+          w2.trail,
+          w2.trails_done,
+          w2.beacon,
+          w2.thorns,
+          w2.climb,
+          w2.ahead,
+          w2.hollow,
+          w2.hideaway,
+          w2.hollow_zone
+        );
       }
     }
   );
@@ -56547,15 +58024,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6724,
+        6742,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 220267,
-          end: 220318,
-          pattern_start: 220278,
-          pattern_end: 220286
+          start: 220996,
+          end: 221047,
+          pattern_start: 221007,
+          pattern_end: 221015
         }
       );
     }
@@ -56567,15 +58044,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6726,
+        6744,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 220383,
-          end: 220444,
-          pattern_start: 220394,
-          pattern_end: 220411
+          start: 221112,
+          end: 221173,
+          pattern_start: 221123,
+          pattern_end: 221140
         }
       );
     } else {
@@ -56585,15 +58062,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6726,
+          6744,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 220383,
-            end: 220444,
-            pattern_start: 220394,
-            pattern_end: 220411
+            start: 221112,
+            end: 221173,
+            pattern_start: 221123,
+            pattern_end: 221140
           }
         );
       } else {
@@ -59861,7 +61338,7 @@ function loadTexture(url) {
 __name(loadTexture, "loadTexture");
 function stickerTexture(path) {
   if (!stickerTextures.has(path)) {
-    const kin = path.match(/^(sprites\/)?enemies\/(mender|linker|gravedigger|totem|poisoner|crawler|thornmother|piglet)(?:-(\d))?$/);
+    const kin = path.match(/^(sprites\/)?enemies\/(mender|linker|gravedigger|totem|poisoner|crawler|thornmother|piglet|foreman|slinger)(?:-(\d))?$/);
     const recolour = kin && RECOLOUR[kin[2]](kin[3]);
     stickerTextures.set(path, kin ? recoloured((kin[1] ?? "") + recolour[0], recolour[1]) : loadTexture(`art/${path}.webp`));
   }
@@ -59912,6 +61389,15 @@ var RECOLOUR = {
     if (s < 0.12 || l < 0.1 || l > 0.75 || h < 14 || h > 45) return null;
     return rgb(348, Math.min(1, s + 0.2), Math.min(0.85, l * 0.8 + 0.38));
   }], "piglet"),
+  // the Foreman (TRIP-140), a placeholder until his art is made: the crowned slingshot goblin, his
+  // skin a sooty grey-green, standing in an iron cart drawn in code (`foremanMarks`); his slingers
+  // are the slingshot goblin as it is
+  foreman: /* @__PURE__ */ __name(() => ["enemies/shooter-3", (r, gr2, b) => {
+    if (!skin2(r, gr2, b)) return null;
+    const [, s, l] = hsl(r, gr2, b);
+    return rgb(95, s * 0.45, l * 0.85);
+  }], "foreman"),
+  slinger: /* @__PURE__ */ __name(() => ["enemies/shooter-1", () => null], "slinger"),
   crawler: /* @__PURE__ */ __name(() => ["enemies/bouncer-1", (r, gr2, b) => {
     if (!skin2(r, gr2, b)) return null;
     const [, s, l] = hsl(r, gr2, b);
@@ -59990,6 +61476,10 @@ var ENEMY_ART = {
   // the big boar's, recoloured (TRIP-140)
   Piglet: { wide: 1.45 },
   // the little boar's, recoloured
+  Foreman: { wide: 1 },
+  // the crowned slingshot goblin's, recoloured, in a drawn cart (TRIP-140)
+  Slinger: { wide: 1.85 },
+  // the slingshot goblin's
   Dummy: { wide: 1.25 }
 };
 var artOf = /* @__PURE__ */ __name((e) => ENEMY_ART[e.kind.constructor.name], "artOf");
@@ -60875,7 +62365,7 @@ function enemyPose(e, now, dt2) {
   let m = enemyMood.get(e.id);
   if (!m) enemyMood.set(e.id, m = { mode, since: now, grounded: e.grounded, landed: 0, kick: 0 });
   if (m.mode !== mode) {
-    if (m.mode === "Windup" && (kind2 === "Shooter" || kind2 === "Hexer" || kind2 === "Poisoner")) m.kick = 1;
+    if (m.mode === "Windup" && (kind2 === "Shooter" || kind2 === "Hexer" || kind2 === "Poisoner" || kind2 === "Slinger")) m.kick = 1;
     m.mode = mode;
     m.since = now;
   }
@@ -60910,6 +62400,16 @@ function enemyPose(e, now, dt2) {
       dy += Math.abs(Math.sin(now / 70)) * 0.22 * u2;
       dx += Math.sin(now / 35) * 0.08 * u2;
       sx += 0.06 * u2;
+    }
+  } else if (kind2 === "Foreman") {
+    const move2 = foreman_move(e).constructor.name, u2 = Math.min(1, t2 / 0.25);
+    if (foreman_open(e)) dy += 0.75 * (mode === "Windup" ? u2 : 1);
+    else if (mode === "Windup" && move2 === "Rocks") {
+      dy -= Math.abs(Math.sin(now / 60)) * 0.12;
+      tilt += f * 0.1 * Math.sin(now / 60);
+    } else if (mode === "Windup") {
+      sx += 0.08 * u2 + Math.sin(now / 45) * 0.03;
+      sy += 0.06 * u2;
     }
   } else if (mode === "Windup") {
     const u2 = Math.min(1, t2 / 0.3);
@@ -61036,8 +62536,36 @@ function sowMarks(e, ex, ey, w2, h, tall, marks2, now) {
   }
 }
 __name(sowMarks, "sowMarks");
+function foremanMarks(e, ex, ey, w2, h, marks2, now) {
+  const f = e.facing > 0 ? 1 : -1, roll3 = calm ? 0 : Math.sin(now / 70) * 0.03 * Math.min(1, Math.abs(e.vx));
+  marks2.push({ art: "cart", x: ex, y: ey + 0.62 + roll3, w: w2 * 1.08, h: 1.25, flip: f < 0, z: 0.56 });
+  if (e.mode.constructor.name !== "Windup" || death?.idle) return;
+  const move2 = foreman_move(e).constructor.name, bob = calm ? 0 : Math.sin(now / 90) * 0.08;
+  const art = { Rocks: "rock", Dynamite: "stick", Whistle: "whistle" }[move2];
+  marks2.push({ art, x: ex + f * 0.9, y: ey + h + 1.45 + bob, w: 0.85, h: 0.85, turn: art === "stick" ? 0.6 : 0, z: 0.7 });
+}
+__name(foremanMarks, "foremanMarks");
 function thornMarks(marks2, now) {
   for (const t2 of world.thorns.toArray()) {
+    const what = t2.what.constructor.name;
+    if (what === "Rock") {
+      const [rw] = hazard_size(t2.what), u2 = t2.rise > 0 ? 1 - t2.rise / rock_fall : 1;
+      if (t2.rise > 0) marks2.push({ art: "shadow", x: t2.x, y: t2.y + 0.06, w: rw * (0.5 + 0.7 * u2), h: 0.3, alpha: 0.35 + 0.5 * u2, z: 0.57 });
+      const drop2 = t2.rise > 0 ? Math.min(1, t2.rise / 0.5) : 0;
+      if (t2.rise < 0.5) marks2.push({ art: "rock", x: t2.x, y: t2.y + 0.5 + drop2 * 10, w: rw, h: rw, turn: drop2 * 3, z: 0.59 });
+      if (t2.rise <= 0 && !calm && Math.random() < 0.5) puffs.push({ x: t2.x, y: t2.y, side: Math.random() < 0.5 ? -1 : 1, reach: 0.6, size: 0.6, live: 0.35, born: now });
+      continue;
+    }
+    if (what === "Blast") {
+      const [bw, bh] = hazard_size(t2.what);
+      if (t2.rise > 0) {
+        const left = t2.rise / fuse, fizz = calm ? 1 : 0.8 + 0.4 * Math.random();
+        marks2.push({ art: "zone", x: t2.x, y: t2.y + 0.08, w: bw, h: 0.35, alpha: 0.3 + 0.5 * (1 - left), z: 0.565 });
+        marks2.push({ art: "stick", x: t2.x, y: t2.y + 0.3, w: 0.7, h: 0.7, turn: 0.2, z: 0.58 });
+        marks2.push({ art: "spark", x: t2.x + 0.12, y: t2.y + 0.35 + 0.35 * left, w: 0.35 * fizz, h: 0.35 * fizz, z: 0.59 });
+      } else marks2.push({ art: "boom", x: t2.x, y: t2.y + bh / 2, w: bw * 1.1, h: bh * 1.1, turn: calm ? 0 : now / 300, z: 0.6 });
+      continue;
+    }
     const up2 = thorny(t2), grow3 = up2 ? 1 : 1 - t2.rise / thorn_rise;
     const k2 = up2 ? Math.min(1, t2.ttl / 0.6) : 0.25 + 0.3 * grow3;
     const shake = up2 || calm ? 0 : Math.sin(now / 30 + t2.x) * 0.04;
@@ -61709,6 +63237,93 @@ var ART = {
     blob(g2, 34, 50, 8, "#3b2b25");
     blob(g2, 62, 50, 8, "#3b2b25");
   }),
+  // the Foreman's (TRIP-140): his iron mine cart (riveted, on two wheels; drawn facing right); a rock
+  // from the roof and the shadow it throws; a stick of dynamite with its fuse; the faint red reach of
+  // its blast on the floor and the blast; his whistle
+  cart: drawn((g2) => {
+    shape2(g2, [[6, 30], [90, 30], [80, 74], [16, 74]], "#6d737c");
+    g2.lineWidth = 4;
+    g2.beginPath();
+    g2.moveTo(12, 44);
+    g2.lineTo(84, 44);
+    g2.stroke();
+    for (const x of [20, 36, 60, 76]) blob(g2, x, 37, 3.5, "#c9ced6");
+    g2.lineWidth = 6;
+    for (const x of [28, 68]) {
+      blob(g2, x, 80, 12, "#3f434a");
+      g2.beginPath();
+      g2.arc(x, 80, 12, 0, Math.PI * 2);
+      g2.stroke();
+      blob(g2, x, 80, 4, "#c9ced6");
+    }
+  }),
+  rock: drawn((g2) => {
+    shape2(g2, [[18, 30], [44, 12], [76, 20], [88, 52], [70, 82], [32, 84], [10, 60]], "#8b8580");
+    blob(g2, 40, 34, 9, "#b9b2aa");
+  }),
+  shadow: drawn((g2) => {
+    g2.beginPath();
+    g2.ellipse(48, 48, 46, 40, 0, 0, Math.PI * 2);
+    g2.fillStyle = "rgba(20,14,12,0.85)";
+    g2.fill();
+  }),
+  stick: drawn((g2) => {
+    g2.save();
+    g2.translate(48, 52);
+    g2.rotate(-0.5);
+    g2.beginPath();
+    g2.roundRect(-30, -12, 60, 24, 6);
+    g2.fillStyle = "#d8433f";
+    g2.fill();
+    g2.stroke();
+    g2.lineWidth = 3;
+    g2.beginPath();
+    g2.moveTo(-14, -12);
+    g2.lineTo(-14, 12);
+    g2.moveTo(14, -12);
+    g2.lineTo(14, 12);
+    g2.stroke();
+    g2.lineWidth = 4;
+    g2.beginPath();
+    g2.moveTo(30, 0);
+    g2.quadraticCurveTo(42, -6, 40, -20);
+    g2.stroke();
+    g2.restore();
+  }),
+  zone: drawn((g2) => {
+    g2.beginPath();
+    g2.ellipse(48, 48, 46, 30, 0, 0, Math.PI * 2);
+    g2.fillStyle = "rgba(232,72,63,0.75)";
+    g2.fill();
+  }),
+  boom: drawn((g2) => {
+    shape2(g2, star2(11, 48, 48, 46, 26), "#ffb43d");
+    g2.lineWidth = 0;
+    g2.beginPath();
+    star2(11, 48, 48, 28, 16).forEach(([x, y2], i) => i ? g2.lineTo(x, y2) : g2.moveTo(x, y2));
+    g2.closePath();
+    g2.fillStyle = "#fff1b8";
+    g2.fill();
+  }),
+  whistle: drawn((g2) => {
+    g2.beginPath();
+    g2.roundRect(10, 36, 50, 26, 8);
+    g2.fillStyle = "#e5b84a";
+    g2.fill();
+    g2.stroke();
+    blob(g2, 66, 54, 20, "#e5b84a");
+    g2.beginPath();
+    g2.arc(66, 54, 20, 0, Math.PI * 2);
+    g2.stroke();
+    blob(g2, 66, 54, 7, "#3b2b25");
+    g2.lineWidth = 4;
+    for (const [a, b] of [[[18, 26], [10, 12]], [[32, 24], [32, 8]], [[46, 26], [54, 12]]]) {
+      g2.beginPath();
+      g2.moveTo(...a);
+      g2.lineTo(...b);
+      g2.stroke();
+    }
+  }),
   // healing (TRIP-119): a soft green glow behind what was healed, the mender's green (`healMarks`)
   healGlow: drawn((g2) => {
     const glow = g2.createRadialGradient(48, 48, 4, 48, 48, 47);
@@ -62083,7 +63698,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "66964e6163a5" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "7ec40448b412" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -62135,7 +63750,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"d2e4987"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "66964e6163a5" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"eb20b1e"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "7ec40448b412" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -62245,7 +63860,7 @@ __name(drawXp, "drawXp");
 var bossEl = document.getElementById("boss");
 var bossFill = document.getElementById("boss-fill");
 var bossName = document.getElementById("boss-name");
-var BOSS_NAMES = { Boss: "The Warden", Thornmother: "The Thornmother" };
+var BOSS_NAMES = { Boss: "The Warden", Thornmother: "The Thornmother", Foreman: "The Foreman" };
 function drawBossBar() {
   const b = world.enemies.toArray().find((e) => is_boss(e.kind) && e.hp > 0);
   bossEl.style.display = b ? "block" : "none";
@@ -62608,7 +64223,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "66964e6163a5" : "dev";
+var BUILD = true ? "7ec40448b412" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -63068,7 +64683,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "66964e6163a5" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "7ec40448b412" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -63384,6 +64999,7 @@ function frameBody(now) {
     if (e.hp > 0 && kind2 === "Totem") totemMarks(e, ex, ey, h, marks2);
     if (e.hp > 0 && kind2 === "Gravedigger") diggerMarks(e, ex, ey, w2, h, tall, marks2, now);
     if (e.hp > 0 && kind2 === "Thornmother") sowMarks(e, ex, ey, w2, h, tall, marks2, now);
+    if (e.hp > 0 && kind2 === "Foreman") foremanMarks(e, ex, ey, w2, h, marks2, now);
     if (e.hp > 0 && is_elite(e)) eliteMarks(e, ex, ey, h, wide, tall, barW, marks2, now);
     if (!e.awake) body3.material.color.multiplyScalar(0.45);
     body3.material.opacity = gone ? pose.fade : 1;
