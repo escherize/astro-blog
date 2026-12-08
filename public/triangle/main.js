@@ -12829,6 +12829,7 @@ __export(enemy_exports, {
   Ailments$Ailments$venom: () => Ailments$Ailments$venom,
   Ailments$Ailments$weak: () => Ailments$Ailments$weak,
   Ailments$isAilments: () => Ailments$isAilments,
+  BellKeeper: () => BellKeeper,
   Blame: () => Blame,
   Blame$Blame: () => Blame$Blame,
   Blame$Blame$0: () => Blame$Blame$0,
@@ -12841,6 +12842,7 @@ __export(enemy_exports, {
   Blame$Blame$tier: () => Blame$Blame$tier,
   Blame$isBlame: () => Blame$isBlame,
   Blast: () => Blast,
+  Blink: () => Blink,
   Boss: () => Boss,
   Bouncer: () => Bouncer,
   Call: () => Call,
@@ -12904,6 +12906,7 @@ __export(enemy_exports, {
   Enemy$Enemy$32: () => Enemy$Enemy$32,
   Enemy$Enemy$33: () => Enemy$Enemy$33,
   Enemy$Enemy$34: () => Enemy$Enemy$34,
+  Enemy$Enemy$35: () => Enemy$Enemy$35,
   Enemy$Enemy$4: () => Enemy$Enemy$4,
   Enemy$Enemy$5: () => Enemy$Enemy$5,
   Enemy$Enemy$6: () => Enemy$Enemy$6,
@@ -12912,6 +12915,7 @@ __export(enemy_exports, {
   Enemy$Enemy$9: () => Enemy$Enemy$9,
   Enemy$Enemy$ail: () => Enemy$Enemy$ail,
   Enemy$Enemy$awake: () => Enemy$Enemy$awake,
+  Enemy$Enemy$bare: () => Enemy$Enemy$bare,
   Enemy$Enemy$cooldown: () => Enemy$Enemy$cooldown,
   Enemy$Enemy$dead: () => Enemy$Enemy$dead,
   Enemy$Enemy$elite: () => Enemy$Enemy$elite,
@@ -12962,15 +12966,32 @@ __export(enemy_exports, {
   Hazard$Blast$const: () => Hazard$Blast$const,
   Hazard$Hedge: () => Hazard$Hedge,
   Hazard$Hedge$const: () => Hazard$Hedge$const,
+  Hazard$Peal: () => Hazard$Peal,
+  Hazard$Peal$const: () => Hazard$Peal$const,
   Hazard$Rock: () => Hazard$Rock,
   Hazard$Rock$const: () => Hazard$Rock$const,
+  Hazard$Wave: () => Hazard$Wave,
+  Hazard$Wave$const: () => Hazard$Wave$const,
   Hazard$isBlast: () => Hazard$isBlast,
   Hazard$isHedge: () => Hazard$isHedge,
+  Hazard$isPeal: () => Hazard$isPeal,
   Hazard$isRock: () => Hazard$isRock,
+  Hazard$isWave: () => Hazard$isWave,
   Hedge: () => Hedge,
   Hexer: () => Hexer,
   Hire: () => Hire,
   Idle: () => Idle,
+  KeeperMove$Blink: () => KeeperMove$Blink,
+  KeeperMove$Blink$const: () => KeeperMove$Blink$const,
+  KeeperMove$Ring: () => KeeperMove$Ring,
+  KeeperMove$Ring$const: () => KeeperMove$Ring$const,
+  KeeperMove$Toll: () => KeeperMove$Toll,
+  KeeperMove$Toll$const: () => KeeperMove$Toll$const,
+  KeeperMove$isBlink: () => KeeperMove$isBlink,
+  KeeperMove$isRing: () => KeeperMove$isRing,
+  KeeperMove$isToll: () => KeeperMove$isToll,
+  Kind$BellKeeper: () => Kind$BellKeeper,
+  Kind$BellKeeper$const: () => Kind$BellKeeper$const,
   Kind$Boss: () => Kind$Boss,
   Kind$Boss$const: () => Kind$Boss$const,
   Kind$Bouncer: () => Kind$Bouncer,
@@ -13007,6 +13028,7 @@ __export(enemy_exports, {
   Kind$Totem$const: () => Kind$Totem$const,
   Kind$Wisp: () => Kind$Wisp,
   Kind$Wisp$const: () => Kind$Wisp$const,
+  Kind$isBellKeeper: () => Kind$isBellKeeper,
   Kind$isBoss: () => Kind$isBoss,
   Kind$isBouncer: () => Kind$isBouncer,
   Kind$isCharger: () => Kind$isCharger,
@@ -13025,6 +13047,7 @@ __export(enemy_exports, {
   Kind$isThornmother: () => Kind$isThornmother,
   Kind$isTotem: () => Kind$isTotem,
   Kind$isWisp: () => Kind$isWisp,
+  Late: () => Late,
   Leaping: () => Leaping,
   Linker: () => Linker,
   Litter: () => Litter,
@@ -13053,6 +13076,7 @@ __export(enemy_exports, {
   Mode$isRecover: () => Mode$isRecover,
   Mode$isStunned: () => Mode$isStunned,
   Mode$isWindup: () => Mode$isWindup,
+  Peal: () => Peal,
   Physical: () => Physical,
   Piglet: () => Piglet,
   Plain: () => Plain,
@@ -13081,6 +13105,7 @@ __export(enemy_exports, {
   Projectile$isProjectile: () => Projectile$isProjectile,
   Raise: () => Raise,
   Recover: () => Recover,
+  Ring: () => Ring,
   Rock: () => Rock,
   Rocks: () => Rocks,
   Root: () => Root,
@@ -13126,6 +13151,15 @@ __export(enemy_exports, {
   Summon$Hire$1: () => Summon$Hire$1,
   Summon$Hire$x: () => Summon$Hire$x,
   Summon$Hire$y: () => Summon$Hire$y,
+  Summon$Late: () => Summon$Late,
+  Summon$Late$0: () => Summon$Late$0,
+  Summon$Late$1: () => Summon$Late$1,
+  Summon$Late$2: () => Summon$Late$2,
+  Summon$Late$3: () => Summon$Late$3,
+  Summon$Late$delay: () => Summon$Late$delay,
+  Summon$Late$what: () => Summon$Late$what,
+  Summon$Late$x: () => Summon$Late$x,
+  Summon$Late$y: () => Summon$Late$y,
   Summon$Litter: () => Summon$Litter,
   Summon$Litter$0: () => Summon$Litter$0,
   Summon$Litter$1: () => Summon$Litter$1,
@@ -13138,6 +13172,7 @@ __export(enemy_exports, {
   Summon$Raise$y: () => Summon$Raise$y,
   Summon$isDrop: () => Summon$isDrop,
   Summon$isHire: () => Summon$isHire,
+  Summon$isLate: () => Summon$isLate,
   Summon$isLitter: () => Summon$isLitter,
   Summon$isRaise: () => Summon$isRaise,
   Summon$x: () => Summon$x,
@@ -13163,7 +13198,9 @@ __export(enemy_exports, {
   Thorned: () => Thorned,
   Thornmother: () => Thornmother,
   Thorns: () => Thorns,
+  Toll: () => Toll,
   Totem: () => Totem,
+  Wave: () => Wave,
   Weak: () => Weak,
   Whistle: () => Whistle,
   Windup: () => Windup,
@@ -13175,11 +13212,13 @@ __export(enemy_exports, {
   armor: () => armor,
   armor_at: () => armor_at,
   back_gap: () => back_gap,
+  bare_time: () => bare_time,
   blame: () => blame,
   blast_h: () => blast_h,
   blast_hit: () => blast_hit,
   blast_time: () => blast_time,
   blast_w: () => blast_w,
+  blink_windup: () => blink_windup,
   body: () => body,
   bury: () => bury,
   can_be_elite: () => can_be_elite,
@@ -13216,6 +13255,11 @@ __export(enemy_exports, {
   hazard_size: () => hazard_size,
   is_boss: () => is_boss,
   is_elite: () => is_elite,
+  keeper_climbed: () => keeper_climbed,
+  keeper_move: () => keeper_move,
+  keeper_recover: () => keeper_recover,
+  keeper_rest: () => keeper_rest,
+  keeper_shield: () => keeper_shield,
   lay: () => lay,
   link: () => link,
   link_break: () => link_break,
@@ -13231,6 +13275,14 @@ __export(enemy_exports, {
   mend_tick: () => mend_tick,
   pace: () => pace,
   patrol_floor: () => patrol_floor,
+  peal_h: () => peal_h,
+  peal_hit: () => peal_hit,
+  peal_live: () => peal_live,
+  peal_low: () => peal_low,
+  peal_w: () => peal_w,
+  perch_height: () => perch_height,
+  perch_moves: () => perch_moves,
+  perches: () => perches,
   piglet_hit: () => piglet_hit,
   piglet_hp: () => piglet_hp,
   piglet_speed: () => piglet_speed,
@@ -13247,6 +13299,7 @@ __export(enemy_exports, {
   raise_pct: () => raise_pct,
   rally: () => rally,
   rally_walk: () => rally_walk,
+  ring_windup: () => ring_windup,
   rock_fall: () => rock_fall,
   rock_gap: () => rock_gap,
   rock_h: () => rock_h,
@@ -13303,9 +13356,17 @@ __export(enemy_exports, {
   thorns: () => thorns,
   thorny: () => thorny,
   tick: () => tick,
+  toll_hit: () => toll_hit,
+  toll_windup: () => toll_windup,
   top_tier_windup: () => top_tier_windup,
   walk_floor: () => walk_floor,
   ward_time: () => ward_time,
+  wave_drop: () => wave_drop,
+  wave_h: () => wave_h,
+  wave_live: () => wave_live,
+  wave_speed: () => wave_speed,
+  wave_step: () => wave_step,
+  wave_w: () => wave_w,
   whistle_windup: () => whistle_windup,
   whole_room: () => whole_room,
   xp: () => xp,
@@ -13903,6 +13964,14 @@ var Slinger = class extends CustomType {
 var Kind$Slinger$const = new Slinger();
 var Kind$Slinger = /* @__PURE__ */ __name(() => Kind$Slinger$const, "Kind$Slinger");
 var Kind$isSlinger = /* @__PURE__ */ __name((value) => value instanceof Slinger, "Kind$isSlinger");
+var BellKeeper = class extends CustomType {
+  static {
+    __name(this, "BellKeeper");
+  }
+};
+var Kind$BellKeeper$const = new BellKeeper();
+var Kind$BellKeeper = /* @__PURE__ */ __name(() => Kind$BellKeeper$const, "Kind$BellKeeper");
+var Kind$isBellKeeper = /* @__PURE__ */ __name((value) => value instanceof BellKeeper, "Kind$isBellKeeper");
 var Idle = class extends CustomType {
   static {
     __name(this, "Idle");
@@ -14051,7 +14120,7 @@ var Enemy = class extends CustomType {
   static {
     __name(this, "Enemy");
   }
-  constructor(id2, kind2, x, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite) {
+  constructor(id2, kind2, x, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite, bare2) {
     super();
     this.id = id2;
     this.kind = kind2;
@@ -14088,9 +14157,10 @@ var Enemy = class extends CustomType {
     this.risen = risen;
     this.halved = halved;
     this.elite = elite;
+    this.bare = bare2;
   }
 };
-var Enemy$Enemy = /* @__PURE__ */ __name((id2, kind2, x, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite) => new Enemy(
+var Enemy$Enemy = /* @__PURE__ */ __name((id2, kind2, x, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite, bare2) => new Enemy(
   id2,
   kind2,
   x,
@@ -14125,7 +14195,8 @@ var Enemy$Enemy = /* @__PURE__ */ __name((id2, kind2, x, y2, vx, vy, home_x, hom
   guard2,
   risen,
   halved,
-  elite
+  elite,
+  bare2
 ), "Enemy$Enemy");
 var Enemy$isEnemy = /* @__PURE__ */ __name((value) => value instanceof Enemy, "Enemy$isEnemy");
 var Enemy$Enemy$id = /* @__PURE__ */ __name((value) => value.id, "Enemy$Enemy$id");
@@ -14198,6 +14269,8 @@ var Enemy$Enemy$halved = /* @__PURE__ */ __name((value) => value.halved, "Enemy$
 var Enemy$Enemy$33 = /* @__PURE__ */ __name((value) => value.halved, "Enemy$Enemy$33");
 var Enemy$Enemy$elite = /* @__PURE__ */ __name((value) => value.elite, "Enemy$Enemy$elite");
 var Enemy$Enemy$34 = /* @__PURE__ */ __name((value) => value.elite, "Enemy$Enemy$34");
+var Enemy$Enemy$bare = /* @__PURE__ */ __name((value) => value.bare, "Enemy$Enemy$bare");
+var Enemy$Enemy$35 = /* @__PURE__ */ __name((value) => value.bare, "Enemy$Enemy$35");
 var Plain = class extends CustomType {
   static {
     __name(this, "Plain");
@@ -14380,6 +14453,28 @@ var Summon$Hire$x = /* @__PURE__ */ __name((value) => value.x, "Summon$Hire$x");
 var Summon$Hire$0 = /* @__PURE__ */ __name((value) => value.x, "Summon$Hire$0");
 var Summon$Hire$y = /* @__PURE__ */ __name((value) => value.y, "Summon$Hire$y");
 var Summon$Hire$1 = /* @__PURE__ */ __name((value) => value.y, "Summon$Hire$1");
+var Late = class extends CustomType {
+  static {
+    __name(this, "Late");
+  }
+  constructor(x, y2, what, delay) {
+    super();
+    this.x = x;
+    this.y = y2;
+    this.what = what;
+    this.delay = delay;
+  }
+};
+var Summon$Late = /* @__PURE__ */ __name((x, y2, what, delay) => new Late(x, y2, what, delay), "Summon$Late");
+var Summon$isLate = /* @__PURE__ */ __name((value) => value instanceof Late, "Summon$isLate");
+var Summon$Late$x = /* @__PURE__ */ __name((value) => value.x, "Summon$Late$x");
+var Summon$Late$0 = /* @__PURE__ */ __name((value) => value.x, "Summon$Late$0");
+var Summon$Late$y = /* @__PURE__ */ __name((value) => value.y, "Summon$Late$y");
+var Summon$Late$1 = /* @__PURE__ */ __name((value) => value.y, "Summon$Late$1");
+var Summon$Late$what = /* @__PURE__ */ __name((value) => value.what, "Summon$Late$what");
+var Summon$Late$2 = /* @__PURE__ */ __name((value) => value.what, "Summon$Late$2");
+var Summon$Late$delay = /* @__PURE__ */ __name((value) => value.delay, "Summon$Late$delay");
+var Summon$Late$3 = /* @__PURE__ */ __name((value) => value.delay, "Summon$Late$3");
 var Summon$x = /* @__PURE__ */ __name((value) => value.x, "Summon$x");
 var Summon$y = /* @__PURE__ */ __name((value) => value.y, "Summon$y");
 var Charge = class extends CustomType {
@@ -14461,6 +14556,22 @@ var Blast = class extends CustomType {
 var Hazard$Blast$const = new Blast();
 var Hazard$Blast = /* @__PURE__ */ __name(() => Hazard$Blast$const, "Hazard$Blast");
 var Hazard$isBlast = /* @__PURE__ */ __name((value) => value instanceof Blast, "Hazard$isBlast");
+var Wave = class extends CustomType {
+  static {
+    __name(this, "Wave");
+  }
+};
+var Hazard$Wave$const = new Wave();
+var Hazard$Wave = /* @__PURE__ */ __name(() => Hazard$Wave$const, "Hazard$Wave");
+var Hazard$isWave = /* @__PURE__ */ __name((value) => value instanceof Wave, "Hazard$isWave");
+var Peal = class extends CustomType {
+  static {
+    __name(this, "Peal");
+  }
+};
+var Hazard$Peal$const = new Peal();
+var Hazard$Peal = /* @__PURE__ */ __name(() => Hazard$Peal$const, "Hazard$Peal");
+var Hazard$isPeal = /* @__PURE__ */ __name((value) => value instanceof Peal, "Hazard$isPeal");
 var Rocks = class extends CustomType {
   static {
     __name(this, "Rocks");
@@ -14485,6 +14596,30 @@ var Whistle = class extends CustomType {
 var ForemanMove$Whistle$const = new Whistle();
 var ForemanMove$Whistle = /* @__PURE__ */ __name(() => ForemanMove$Whistle$const, "ForemanMove$Whistle");
 var ForemanMove$isWhistle = /* @__PURE__ */ __name((value) => value instanceof Whistle, "ForemanMove$isWhistle");
+var Toll = class extends CustomType {
+  static {
+    __name(this, "Toll");
+  }
+};
+var KeeperMove$Toll$const = new Toll();
+var KeeperMove$Toll = /* @__PURE__ */ __name(() => KeeperMove$Toll$const, "KeeperMove$Toll");
+var KeeperMove$isToll = /* @__PURE__ */ __name((value) => value instanceof Toll, "KeeperMove$isToll");
+var Ring = class extends CustomType {
+  static {
+    __name(this, "Ring");
+  }
+};
+var KeeperMove$Ring$const = new Ring();
+var KeeperMove$Ring = /* @__PURE__ */ __name(() => KeeperMove$Ring$const, "KeeperMove$Ring");
+var KeeperMove$isRing = /* @__PURE__ */ __name((value) => value instanceof Ring, "KeeperMove$isRing");
+var Blink = class extends CustomType {
+  static {
+    __name(this, "Blink");
+  }
+};
+var KeeperMove$Blink$const = new Blink();
+var KeeperMove$Blink = /* @__PURE__ */ __name(() => KeeperMove$Blink$const, "KeeperMove$Blink");
+var KeeperMove$isBlink = /* @__PURE__ */ __name((value) => value instanceof Blink, "KeeperMove$isBlink");
 var catalyst_burst = 1.5;
 var thorn_prick = 6;
 var slinger_hp = 16;
@@ -14497,8 +14632,23 @@ var dying_time = 0.2;
 var hair = 1e-3;
 var piglet_hit = 6;
 var sow_charge_hit = 22;
-var foreman_rest = 1.1;
+var keeper_shield = 25;
+var keeper_rest = 1.3;
+var keeper_recover = 0.5;
+var perch_height = 4;
+var peal_low = 1.2;
+var wave_w = 1.2;
+var wave_speed = 9;
+var wave_drop = 0.25;
+var wave_step = 1;
 var body_thin = 0.2;
+var blink_windup = 0.7;
+var ring_windup = 0.8;
+var toll_windup = 0.9;
+var perch_moves = 3;
+var bare_time = 4;
+var ring_near = 4.5;
+var foreman_rest = 1.1;
 var foreman_recover = 0.5;
 var stick_gap = 5;
 var foreman_stand = 1.8;
@@ -14577,6 +14727,10 @@ var flyer_perch = 3.2;
 var flyer_sight = 9;
 var crew_cap = 2;
 var litter_cap = 3;
+var peal_hit = 20;
+var peal_live = 0.25;
+var toll_hit = 18;
+var wave_live = 0.14;
 var blast_hit = 16;
 var blast_time = 0.2;
 var fuse = 1.4;
@@ -14586,6 +14740,9 @@ var rock_fall = 1;
 var thorn_hit = 10;
 var thorn_up = 5;
 var thorn_rise = 0.8;
+var peal_h = 4;
+var peal_w = 7;
+var wave_h = 1.1;
 var blast_h = 2.6;
 var blast_w = 3.5;
 var rock_h = 3;
@@ -14627,7 +14784,7 @@ var litter = 2;
 var patrol_floor = 3;
 var walk_floor = 2;
 function is_boss(kind2) {
-  return kind2 instanceof Boss || kind2 instanceof Thornmother || kind2 instanceof Foreman;
+  return kind2 instanceof Boss || kind2 instanceof Thornmother || kind2 instanceof Foreman || kind2 instanceof BellKeeper;
 }
 __name(is_boss, "is_boss");
 function poison_bite(e) {
@@ -14699,7 +14856,8 @@ function detonate(e) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       ),
       burst2
     ];
@@ -14825,8 +14983,10 @@ function max_hp(kind2) {
     return piglet_hp;
   } else if (kind2 instanceof Foreman) {
     return 1e3;
-  } else {
+  } else if (kind2 instanceof Slinger) {
     return slinger_hp;
+  } else {
+    return 1e3;
   }
 }
 __name(max_hp, "max_hp");
@@ -14888,7 +15048,8 @@ function spawn(id2, kind2, x, y2) {
     0,
     false,
     false,
-    Elite$Plain$const
+    Elite$Plain$const,
+    0
   );
 }
 __name(spawn, "spawn");
@@ -15019,7 +15180,8 @@ function afflict(e, status, seconds) {
     e.guard,
     e.risen,
     e.halved,
-    e.elite
+    e.elite,
+    e.bare
   );
 }
 __name(afflict, "afflict");
@@ -15071,7 +15233,8 @@ function envenom(e, seconds, bite) {
     e$1.guard,
     e$1.risen,
     e$1.halved,
-    e$1.elite
+    e$1.elite,
+    e$1.bare
   );
 }
 __name(envenom, "envenom");
@@ -15162,7 +15325,8 @@ function promote(e, tier) {
     e.guard,
     e.risen,
     e.halved,
-    e.elite
+    e.elite,
+    e.bare
   );
 }
 __name(promote, "promote");
@@ -15205,8 +15369,10 @@ function xp_value(kind2) {
     return 0;
   } else if (kind2 instanceof Foreman) {
     return 150;
-  } else {
+  } else if (kind2 instanceof Slinger) {
     return 0;
+  } else {
+    return 150;
   }
 }
 __name(xp_value, "xp_value");
@@ -15269,8 +15435,10 @@ function size2(kind2) {
     return [0.8, 0.7];
   } else if (kind2 instanceof Foreman) {
     return [2.4, 2.2];
-  } else {
+  } else if (kind2 instanceof Slinger) {
     return [0.8, 1.4];
+  } else {
+    return [1.4, 2.4];
   }
 }
 __name(size2, "size");
@@ -15330,8 +15498,10 @@ function lying_length(e) {
     _block = 0.8;
   } else if ($ instanceof Foreman) {
     _block = 3;
-  } else {
+  } else if ($ instanceof Slinger) {
     _block = 1.4;
+  } else {
+    _block = 2.4;
   }
   let length3 = _block;
   let $1 = e.elite;
@@ -15382,6 +15552,8 @@ function contact_damage(e) {
         return piglet_hit;
       } else if ($ instanceof Foreman) {
         return 12;
+      } else if ($ instanceof BellKeeper) {
+        return 12;
       } else {
         return 10;
       }
@@ -15417,6 +15589,13 @@ function own_armor(e, element2) {
         return 50;
       } else if ($ instanceof Foreman) {
         return own_cart(element2);
+      } else if ($ instanceof BellKeeper) {
+        let $2 = e.bare > 0;
+        if ($2) {
+          return 150;
+        } else {
+          return keeper_shield;
+        }
       } else {
         return 100;
       }
@@ -15429,6 +15608,13 @@ function own_armor(e, element2) {
           return 150;
         } else {
           return 100;
+        }
+      } else if ($ instanceof BellKeeper) {
+        let $2 = e.bare > 0;
+        if ($2) {
+          return 150;
+        } else {
+          return keeper_shield;
         }
       } else {
         return 100;
@@ -15444,6 +15630,13 @@ function own_armor(e, element2) {
           return 150;
         } else {
           return 100;
+        }
+      } else if ($ instanceof BellKeeper) {
+        let $2 = e.bare > 0;
+        if ($2) {
+          return 150;
+        } else {
+          return keeper_shield;
         }
       } else {
         return 100;
@@ -15464,6 +15657,13 @@ function own_armor(e, element2) {
         } else {
           return 100;
         }
+      } else if ($ instanceof BellKeeper) {
+        let $2 = e.bare > 0;
+        if ($2) {
+          return 150;
+        } else {
+          return keeper_shield;
+        }
       } else {
         return 100;
       }
@@ -15476,6 +15676,13 @@ function own_armor(e, element2) {
       } else {
         return 100;
       }
+    } else if ($ instanceof BellKeeper) {
+      let $2 = e.bare > 0;
+      if ($2) {
+        return 150;
+      } else {
+        return keeper_shield;
+      }
     } else {
       return 100;
     }
@@ -15486,6 +15693,13 @@ function own_armor(e, element2) {
       return 50;
     } else if ($ instanceof Foreman) {
       return own_cart(element2);
+    } else if ($ instanceof BellKeeper) {
+      let $2 = e.bare > 0;
+      if ($2) {
+        return 150;
+      } else {
+        return keeper_shield;
+      }
     } else if (e.ward > 0) {
       return 50;
     } else {
@@ -15507,6 +15721,13 @@ function own_armor(e, element2) {
       } else {
         return 100;
       }
+    } else if ($ instanceof BellKeeper) {
+      let $2 = e.bare > 0;
+      if ($2) {
+        return 150;
+      } else {
+        return keeper_shield;
+      }
     } else if (e.ward > 0) {
       return 50;
     } else {
@@ -15523,6 +15744,13 @@ function own_armor(e, element2) {
     } else {
       return 100;
     }
+  } else if ($ instanceof BellKeeper) {
+    let $2 = e.bare > 0;
+    if ($2) {
+      return 150;
+    } else {
+      return keeper_shield;
+    }
   } else if (e.ward > 0) {
     return 50;
   } else {
@@ -15538,6 +15766,8 @@ function opening(e) {
       return true;
     } else if ($ instanceof Foreman) {
       return foreman_open(e);
+    } else if ($ instanceof BellKeeper) {
+      return e.bare > 0;
     } else {
       return false;
     }
@@ -15546,6 +15776,8 @@ function opening(e) {
       return true;
     } else if ($ instanceof Foreman) {
       return foreman_open(e);
+    } else if ($ instanceof BellKeeper) {
+      return e.bare > 0;
     } else {
       return false;
     }
@@ -15556,11 +15788,15 @@ function opening(e) {
       return true;
     } else if ($ instanceof Foreman) {
       return foreman_open(e);
+    } else if ($ instanceof BellKeeper) {
+      return e.bare > 0;
     } else {
       return false;
     }
   } else if ($ instanceof Foreman) {
     return foreman_open(e);
+  } else if ($ instanceof BellKeeper) {
+    return e.bare > 0;
   } else {
     return false;
   }
@@ -15670,10 +15906,165 @@ function fall(e, level, dt2) {
     e.guard,
     e.risen,
     e.halved,
-    e.elite
+    e.elite,
+    e.bare
   );
 }
 __name(fall, "fall");
+function keeper_climbed(e, py) {
+  return py > e.y + 0.1;
+}
+__name(keeper_climbed, "keeper_climbed");
+function above(e, p2, py) {
+  return !keeper_climbed(
+    new Enemy(
+      e.id,
+      e.kind,
+      p2[0],
+      p2[1],
+      e.vx,
+      e.vy,
+      e.home_x,
+      e.home_y,
+      e.facing,
+      e.grounded,
+      e.wall,
+      e.hp,
+      e.max_hp,
+      e.respawn,
+      e.flash,
+      e.mode,
+      e.cooldown,
+      e.pattern,
+      e.awake,
+      e.tier,
+      e.ail,
+      e.robbed,
+      e.ward,
+      e.stroll,
+      e.seed,
+      e.tether,
+      e.mend,
+      e.mended,
+      e.dead,
+      e.grace,
+      e.linked,
+      e.guard,
+      e.risen,
+      e.halved,
+      e.elite,
+      e.bare
+    ),
+    py
+  );
+}
+__name(above, "above");
+function perches(level) {
+  let _pipe = level;
+  let _pipe$1 = filter(
+    _pipe,
+    (r) => {
+      return r.one_way && r.y + r.h >= perch_height;
+    }
+  );
+  return map3(_pipe$1, (r) => {
+    return [r.x + r.w / 2, r.y + r.h];
+  });
+}
+__name(perches, "perches");
+function other_perches(e, level) {
+  return filter(
+    perches(level),
+    (p2) => {
+      return absolute_value2(p2[0] - e.x) > 1 || absolute_value2(
+        p2[1] - e.y
+      ) > 0.5;
+    }
+  );
+}
+__name(other_perches, "other_perches");
+function next_perch(e, level, px, py) {
+  let away2 = /* @__PURE__ */ __name((p2) => {
+    let dx = p2[0] - px;
+    let dy = p2[1] - py;
+    return dx * dx + dy * dy;
+  }, "away");
+  let _block;
+  let _pipe = other_perches(e, level);
+  _block = sort(
+    _pipe,
+    (a, b) => {
+      return compare2(away2(b), away2(a));
+    }
+  );
+  let others2 = _block;
+  let higher = filter(others2, (p2) => {
+    return above(e, p2, py);
+  });
+  let _block$1;
+  if (higher instanceof Empty) {
+    _block$1 = take(others2, 2);
+  } else {
+    _block$1 = take(higher, 2);
+  }
+  let others$1 = _block$1;
+  if (others$1 instanceof Empty) {
+    return [e, Option$None$const];
+  } else {
+    let $ = unit(e.seed);
+    let seed = $[0];
+    let u2 = $[1];
+    let i = min(
+      length(others$1) - 1,
+      truncate(u2 * identity(length(others$1)))
+    );
+    return [
+      new Enemy(
+        e.id,
+        e.kind,
+        e.x,
+        e.y,
+        e.vx,
+        e.vy,
+        e.home_x,
+        e.home_y,
+        e.facing,
+        e.grounded,
+        e.wall,
+        e.hp,
+        e.max_hp,
+        e.respawn,
+        e.flash,
+        e.mode,
+        e.cooldown,
+        e.pattern,
+        e.awake,
+        e.tier,
+        e.ail,
+        e.robbed,
+        e.ward,
+        e.stroll,
+        seed,
+        e.tether,
+        e.mend,
+        e.mended,
+        e.dead,
+        e.grace,
+        e.linked,
+        e.guard,
+        e.risen,
+        e.halved,
+        e.elite,
+        e.bare
+      ),
+      (() => {
+        let _pipe$1 = first(drop(others$1, i));
+        return from_result(_pipe$1);
+      })()
+    ];
+  }
+}
+__name(next_perch, "next_perch");
 function join_tops(loop$tops, loop$a, loop$b) {
   while (true) {
     let tops = loop$tops;
@@ -15771,6 +16162,729 @@ function floor_span(level, x, y2) {
   }
 }
 __name(floor_span, "floor_span");
+function ground_under(level, x, y2) {
+  return fold2(
+    level,
+    -1e3,
+    (top, r) => {
+      let t2 = r.y + r.h;
+      let $ = !r.one_way && r.x <= x && x <= r.x + r.w && t2 <= y2 + 0.05 && t2 > top;
+      if ($) {
+        return t2;
+      } else {
+        return top;
+      }
+    }
+  );
+}
+__name(ground_under, "ground_under");
+function toll_wave(level, e) {
+  let y2 = ground_under(level, e.x, e.y);
+  let $ = floor_span(level, e.x, y2);
+  let a = $[0];
+  let b = $[1];
+  let n = round(divideFloat(b - a, wave_step)) + 1;
+  let _pipe = range(0, n + 1, List$Empty$const, prepend2);
+  return flat_map(
+    _pipe,
+    (k2) => {
+      let d2 = identity(k2) * wave_step;
+      let delay = wave_drop + divideFloat(d2, wave_speed);
+      let _block;
+      if (k2 === 0) {
+        _block = prepend(e.x, List$Empty$const);
+      } else {
+        _block = prepend(e.x - d2, prepend(e.x + d2, List$Empty$const));
+      }
+      let _pipe$1 = _block;
+      let _pipe$2 = filter(
+        _pipe$1,
+        (x) => {
+          return x >= a + wave_w / 2 && x <= b - wave_w / 2;
+        }
+      );
+      return map3(
+        _pipe$2,
+        (x) => {
+          return new Late(x, y2, Hazard$Wave$const, delay);
+        }
+      );
+    }
+  );
+}
+__name(toll_wave, "toll_wave");
+function keeper_move(e) {
+  let $ = e.pattern % 4;
+  if ($ === 1) {
+    return KeeperMove$Ring$const;
+  } else if ($ === 2) {
+    return KeeperMove$Blink$const;
+  } else {
+    return KeeperMove$Toll$const;
+  }
+}
+__name(keeper_move, "keeper_move");
+function keeper_windup(e) {
+  let $ = keeper_move(e);
+  if ($ instanceof Toll) {
+    return toll_windup;
+  } else if ($ instanceof Ring) {
+    return ring_windup;
+  } else {
+    return blink_windup;
+  }
+}
+__name(keeper_windup, "keeper_windup");
+function keeper_pick(e, level, px, py) {
+  let moves = globalThis.Math.trunc(e.pattern / 4);
+  let elsewhere = !(other_perches(e, level) instanceof Empty);
+  let higher = any(
+    other_perches(e, level),
+    (p2) => {
+      return above(e, p2, py);
+    }
+  );
+  let close = absolute_value2(px - e.x) < ring_near && py > e.y - 1;
+  let $ = elsewhere && e.bare >= bare_time || higher && moves >= perch_moves;
+  if ($) {
+    return moves * 4 + 2;
+  } else if (close) {
+    return moves * 4 + 1;
+  } else {
+    return moves * 4;
+  }
+}
+__name(keeper_pick, "keeper_pick");
+function sign(x) {
+  let $ = x < 0;
+  if ($) {
+    return -1;
+  } else {
+    return 1;
+  }
+}
+__name(sign, "sign");
+function keeper(e, level, px, py, dt2) {
+  let _block;
+  let $ = e.bare > 0;
+  let $1 = keeper_climbed(e, py);
+  if ($) {
+    _block = e.bare + dt2;
+  } else if ($1) {
+    _block = dt2;
+  } else {
+    _block = 0;
+  }
+  let bare2 = _block;
+  let e$1 = new Enemy(
+    e.id,
+    e.kind,
+    e.x,
+    e.y,
+    0,
+    e.vy,
+    e.home_x,
+    e.home_y,
+    sign(px - e.x),
+    e.grounded,
+    e.wall,
+    e.hp,
+    e.max_hp,
+    e.respawn,
+    e.flash,
+    e.mode,
+    e.cooldown,
+    e.pattern,
+    e.awake,
+    e.tier,
+    e.ail,
+    e.robbed,
+    e.ward,
+    e.stroll,
+    e.seed,
+    e.tether,
+    e.mend,
+    e.mended,
+    e.dead,
+    e.grace,
+    e.linked,
+    e.guard,
+    e.risen,
+    e.halved,
+    e.elite,
+    bare2
+  );
+  let moves = globalThis.Math.trunc(e$1.pattern / 4);
+  let $2 = e$1.mode;
+  if ($2 instanceof Idle) {
+    let $3 = e$1.cooldown - dt2 <= 0;
+    if ($3) {
+      let e$2 = new Enemy(
+        e$1.id,
+        e$1.kind,
+        e$1.x,
+        e$1.y,
+        e$1.vx,
+        e$1.vy,
+        e$1.home_x,
+        e$1.home_y,
+        e$1.facing,
+        e$1.grounded,
+        e$1.wall,
+        e$1.hp,
+        e$1.max_hp,
+        e$1.respawn,
+        e$1.flash,
+        e$1.mode,
+        e$1.cooldown,
+        keeper_pick(e$1, level, px, py),
+        e$1.awake,
+        e$1.tier,
+        e$1.ail,
+        e$1.robbed,
+        e$1.ward,
+        e$1.stroll,
+        e$1.seed,
+        e$1.tether,
+        e$1.mend,
+        e$1.mended,
+        e$1.dead,
+        e$1.grace,
+        e$1.linked,
+        e$1.guard,
+        e$1.risen,
+        e$1.halved,
+        e$1.elite,
+        e$1.bare
+      );
+      return [
+        new Enemy(
+          e$2.id,
+          e$2.kind,
+          e$2.x,
+          e$2.y,
+          e$2.vx,
+          e$2.vy,
+          e$2.home_x,
+          e$2.home_y,
+          e$2.facing,
+          e$2.grounded,
+          e$2.wall,
+          e$2.hp,
+          e$2.max_hp,
+          e$2.respawn,
+          e$2.flash,
+          new Windup(keeper_windup(e$2)),
+          e$2.cooldown,
+          e$2.pattern,
+          e$2.awake,
+          e$2.tier,
+          e$2.ail,
+          e$2.robbed,
+          e$2.ward,
+          e$2.stroll,
+          e$2.seed,
+          e$2.tether,
+          e$2.mend,
+          e$2.mended,
+          e$2.dead,
+          e$2.grace,
+          e$2.linked,
+          e$2.guard,
+          e$2.risen,
+          e$2.halved,
+          e$2.elite,
+          e$2.bare
+        ),
+        List$Empty$const
+      ];
+    } else {
+      return [
+        new Enemy(
+          e$1.id,
+          e$1.kind,
+          e$1.x,
+          e$1.y,
+          e$1.vx,
+          e$1.vy,
+          e$1.home_x,
+          e$1.home_y,
+          e$1.facing,
+          e$1.grounded,
+          e$1.wall,
+          e$1.hp,
+          e$1.max_hp,
+          e$1.respawn,
+          e$1.flash,
+          e$1.mode,
+          e$1.cooldown - dt2,
+          e$1.pattern,
+          e$1.awake,
+          e$1.tier,
+          e$1.ail,
+          e$1.robbed,
+          e$1.ward,
+          e$1.stroll,
+          e$1.seed,
+          e$1.tether,
+          e$1.mend,
+          e$1.mended,
+          e$1.dead,
+          e$1.grace,
+          e$1.linked,
+          e$1.guard,
+          e$1.risen,
+          e$1.halved,
+          e$1.elite,
+          e$1.bare
+        ),
+        List$Empty$const
+      ];
+    }
+  } else if ($2 instanceof Windup) {
+    let t2 = $2.t;
+    let $3 = t2 - dt2 <= 0;
+    let $4 = keeper_move(e$1);
+    if ($3) {
+      if ($4 instanceof Toll) {
+        return [
+          new Enemy(
+            e$1.id,
+            e$1.kind,
+            e$1.x,
+            e$1.y,
+            e$1.vx,
+            e$1.vy,
+            e$1.home_x,
+            e$1.home_y,
+            e$1.facing,
+            e$1.grounded,
+            e$1.wall,
+            e$1.hp,
+            e$1.max_hp,
+            e$1.respawn,
+            e$1.flash,
+            new Recover(keeper_recover),
+            e$1.cooldown,
+            (moves + 1) * 4,
+            e$1.awake,
+            e$1.tier,
+            e$1.ail,
+            e$1.robbed,
+            e$1.ward,
+            e$1.stroll,
+            e$1.seed,
+            e$1.tether,
+            e$1.mend,
+            e$1.mended,
+            e$1.dead,
+            e$1.grace,
+            e$1.linked,
+            e$1.guard,
+            e$1.risen,
+            e$1.halved,
+            e$1.elite,
+            e$1.bare
+          ),
+          toll_wave(level, e$1)
+        ];
+      } else if ($4 instanceof Ring) {
+        return [
+          new Enemy(
+            e$1.id,
+            e$1.kind,
+            e$1.x,
+            e$1.y,
+            e$1.vx,
+            e$1.vy,
+            e$1.home_x,
+            e$1.home_y,
+            e$1.facing,
+            e$1.grounded,
+            e$1.wall,
+            e$1.hp,
+            e$1.max_hp,
+            e$1.respawn,
+            e$1.flash,
+            new Recover(keeper_recover),
+            e$1.cooldown,
+            (moves + 1) * 4,
+            e$1.awake,
+            e$1.tier,
+            e$1.ail,
+            e$1.robbed,
+            e$1.ward,
+            e$1.stroll,
+            e$1.seed,
+            e$1.tether,
+            e$1.mend,
+            e$1.mended,
+            e$1.dead,
+            e$1.grace,
+            e$1.linked,
+            e$1.guard,
+            e$1.risen,
+            e$1.halved,
+            e$1.elite,
+            e$1.bare
+          ),
+          prepend(
+            new Drop(e$1.x, e$1.y - peal_low, Hazard$Peal$const),
+            List$Empty$const
+          )
+        ];
+      } else {
+        let $5 = next_perch(e$1, level, px, py);
+        let e$2 = $5[0];
+        let to2 = $5[1];
+        if (to2 instanceof Some) {
+          let x = to2[0][0];
+          let y2 = to2[0][1];
+          return [
+            new Enemy(
+              e$2.id,
+              e$2.kind,
+              x,
+              y2,
+              e$2.vx,
+              0,
+              e$2.home_x,
+              e$2.home_y,
+              e$2.facing,
+              e$2.grounded,
+              e$2.wall,
+              e$2.hp,
+              e$2.max_hp,
+              e$2.respawn,
+              e$2.flash,
+              new Recover(keeper_recover),
+              e$2.cooldown,
+              0,
+              e$2.awake,
+              e$2.tier,
+              e$2.ail,
+              e$2.robbed,
+              e$2.ward,
+              e$2.stroll,
+              e$2.seed,
+              e$2.tether,
+              e$2.mend,
+              e$2.mended,
+              e$2.dead,
+              e$2.grace,
+              e$2.linked,
+              e$2.guard,
+              e$2.risen,
+              e$2.halved,
+              e$2.elite,
+              0
+            ),
+            List$Empty$const
+          ];
+        } else {
+          return [
+            new Enemy(
+              e$2.id,
+              e$2.kind,
+              e$2.x,
+              e$2.y,
+              e$2.vx,
+              e$2.vy,
+              e$2.home_x,
+              e$2.home_y,
+              e$2.facing,
+              e$2.grounded,
+              e$2.wall,
+              e$2.hp,
+              e$2.max_hp,
+              e$2.respawn,
+              e$2.flash,
+              new Recover(keeper_recover),
+              e$2.cooldown,
+              0,
+              e$2.awake,
+              e$2.tier,
+              e$2.ail,
+              e$2.robbed,
+              e$2.ward,
+              e$2.stroll,
+              e$2.seed,
+              e$2.tether,
+              e$2.mend,
+              e$2.mended,
+              e$2.dead,
+              e$2.grace,
+              e$2.linked,
+              e$2.guard,
+              e$2.risen,
+              e$2.halved,
+              e$2.elite,
+              e$2.bare
+            ),
+            List$Empty$const
+          ];
+        }
+      }
+    } else {
+      return [
+        new Enemy(
+          e$1.id,
+          e$1.kind,
+          e$1.x,
+          e$1.y,
+          e$1.vx,
+          e$1.vy,
+          e$1.home_x,
+          e$1.home_y,
+          e$1.facing,
+          e$1.grounded,
+          e$1.wall,
+          e$1.hp,
+          e$1.max_hp,
+          e$1.respawn,
+          e$1.flash,
+          new Windup(t2 - dt2),
+          e$1.cooldown,
+          e$1.pattern,
+          e$1.awake,
+          e$1.tier,
+          e$1.ail,
+          e$1.robbed,
+          e$1.ward,
+          e$1.stroll,
+          e$1.seed,
+          e$1.tether,
+          e$1.mend,
+          e$1.mended,
+          e$1.dead,
+          e$1.grace,
+          e$1.linked,
+          e$1.guard,
+          e$1.risen,
+          e$1.halved,
+          e$1.elite,
+          e$1.bare
+        ),
+        List$Empty$const
+      ];
+    }
+  } else if ($2 instanceof Charging) {
+    return [
+      new Enemy(
+        e$1.id,
+        e$1.kind,
+        e$1.x,
+        e$1.y,
+        e$1.vx,
+        e$1.vy,
+        e$1.home_x,
+        e$1.home_y,
+        e$1.facing,
+        e$1.grounded,
+        e$1.wall,
+        e$1.hp,
+        e$1.max_hp,
+        e$1.respawn,
+        e$1.flash,
+        Mode$Idle$const,
+        e$1.cooldown,
+        e$1.pattern,
+        e$1.awake,
+        e$1.tier,
+        e$1.ail,
+        e$1.robbed,
+        e$1.ward,
+        e$1.stroll,
+        e$1.seed,
+        e$1.tether,
+        e$1.mend,
+        e$1.mended,
+        e$1.dead,
+        e$1.grace,
+        e$1.linked,
+        e$1.guard,
+        e$1.risen,
+        e$1.halved,
+        e$1.elite,
+        e$1.bare
+      ),
+      List$Empty$const
+    ];
+  } else if ($2 instanceof Recover) {
+    let t2 = $2.t;
+    let $3 = t2 - dt2 <= 0;
+    if ($3) {
+      return [
+        new Enemy(
+          e$1.id,
+          e$1.kind,
+          e$1.x,
+          e$1.y,
+          e$1.vx,
+          e$1.vy,
+          e$1.home_x,
+          e$1.home_y,
+          e$1.facing,
+          e$1.grounded,
+          e$1.wall,
+          e$1.hp,
+          e$1.max_hp,
+          e$1.respawn,
+          e$1.flash,
+          Mode$Idle$const,
+          keeper_rest,
+          e$1.pattern,
+          e$1.awake,
+          e$1.tier,
+          e$1.ail,
+          e$1.robbed,
+          e$1.ward,
+          e$1.stroll,
+          e$1.seed,
+          e$1.tether,
+          e$1.mend,
+          e$1.mended,
+          e$1.dead,
+          e$1.grace,
+          e$1.linked,
+          e$1.guard,
+          e$1.risen,
+          e$1.halved,
+          e$1.elite,
+          e$1.bare
+        ),
+        List$Empty$const
+      ];
+    } else {
+      return [
+        new Enemy(
+          e$1.id,
+          e$1.kind,
+          e$1.x,
+          e$1.y,
+          e$1.vx,
+          e$1.vy,
+          e$1.home_x,
+          e$1.home_y,
+          e$1.facing,
+          e$1.grounded,
+          e$1.wall,
+          e$1.hp,
+          e$1.max_hp,
+          e$1.respawn,
+          e$1.flash,
+          new Recover(t2 - dt2),
+          e$1.cooldown,
+          e$1.pattern,
+          e$1.awake,
+          e$1.tier,
+          e$1.ail,
+          e$1.robbed,
+          e$1.ward,
+          e$1.stroll,
+          e$1.seed,
+          e$1.tether,
+          e$1.mend,
+          e$1.mended,
+          e$1.dead,
+          e$1.grace,
+          e$1.linked,
+          e$1.guard,
+          e$1.risen,
+          e$1.halved,
+          e$1.elite,
+          e$1.bare
+        ),
+        List$Empty$const
+      ];
+    }
+  } else if ($2 instanceof Stunned) {
+    return [
+      new Enemy(
+        e$1.id,
+        e$1.kind,
+        e$1.x,
+        e$1.y,
+        e$1.vx,
+        e$1.vy,
+        e$1.home_x,
+        e$1.home_y,
+        e$1.facing,
+        e$1.grounded,
+        e$1.wall,
+        e$1.hp,
+        e$1.max_hp,
+        e$1.respawn,
+        e$1.flash,
+        Mode$Idle$const,
+        e$1.cooldown,
+        e$1.pattern,
+        e$1.awake,
+        e$1.tier,
+        e$1.ail,
+        e$1.robbed,
+        e$1.ward,
+        e$1.stroll,
+        e$1.seed,
+        e$1.tether,
+        e$1.mend,
+        e$1.mended,
+        e$1.dead,
+        e$1.grace,
+        e$1.linked,
+        e$1.guard,
+        e$1.risen,
+        e$1.halved,
+        e$1.elite,
+        e$1.bare
+      ),
+      List$Empty$const
+    ];
+  } else {
+    return [
+      new Enemy(
+        e$1.id,
+        e$1.kind,
+        e$1.x,
+        e$1.y,
+        e$1.vx,
+        e$1.vy,
+        e$1.home_x,
+        e$1.home_y,
+        e$1.facing,
+        e$1.grounded,
+        e$1.wall,
+        e$1.hp,
+        e$1.max_hp,
+        e$1.respawn,
+        e$1.flash,
+        Mode$Idle$const,
+        e$1.cooldown,
+        e$1.pattern,
+        e$1.awake,
+        e$1.tier,
+        e$1.ail,
+        e$1.robbed,
+        e$1.ward,
+        e$1.stroll,
+        e$1.seed,
+        e$1.tether,
+        e$1.mend,
+        e$1.mended,
+        e$1.dead,
+        e$1.grace,
+        e$1.linked,
+        e$1.guard,
+        e$1.risen,
+        e$1.halved,
+        e$1.elite,
+        e$1.bare
+      ),
+      List$Empty$const
+    ];
+  }
+}
+__name(keeper, "keeper");
 function crew_spots(level, e) {
   let $ = filter(level, (r) => {
     return r.one_way;
@@ -15859,7 +16973,8 @@ function sow_done(e) {
     e.guard,
     e.risen,
     e.halved,
-    e.elite
+    e.elite,
+    e.bare
   );
 }
 __name(sow_done, "sow_done");
@@ -15920,15 +17035,6 @@ function foreman_windup(e) {
   }
 }
 __name(foreman_windup, "foreman_windup");
-function sign(x) {
-  let $ = x < 0;
-  if ($) {
-    return -1;
-  } else {
-    return 1;
-  }
-}
-__name(sign, "sign");
 function foreman(e, level, px, py, dt2) {
   let $ = size2(Kind$Foreman$const);
   let w2 = $[0];
@@ -15981,7 +17087,8 @@ function foreman(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -16022,7 +17129,8 @@ function foreman(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -16063,7 +17171,8 @@ function foreman(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -16112,7 +17221,8 @@ function foreman(e, level, px, py, dt2) {
               _record.guard,
               _record.risen,
               _record.halved,
-              _record.elite
+              _record.elite,
+              _record.bare
             );
           })(),
           drops(
@@ -16166,7 +17276,8 @@ function foreman(e, level, px, py, dt2) {
               _record.guard,
               _record.risen,
               _record.halved,
-              _record.elite
+              _record.elite,
+              _record.bare
             );
           })(),
           drops(
@@ -16220,7 +17331,8 @@ function foreman(e, level, px, py, dt2) {
               _record.guard,
               _record.risen,
               _record.halved,
-              _record.elite
+              _record.elite,
+              _record.bare
             );
           })(),
           crew_spots(level, e)
@@ -16263,7 +17375,8 @@ function foreman(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -16305,7 +17418,8 @@ function foreman(e, level, px, py, dt2) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       ),
       List$Empty$const
     ];
@@ -16349,7 +17463,8 @@ function foreman(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -16390,7 +17505,8 @@ function foreman(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -16432,7 +17548,8 @@ function foreman(e, level, px, py, dt2) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       ),
       List$Empty$const
     ];
@@ -16473,7 +17590,8 @@ function foreman(e, level, px, py, dt2) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       ),
       List$Empty$const
     ];
@@ -16518,7 +17636,8 @@ function countdown(e, t2, dt2, mode) {
       e.guard,
       e.risen,
       e.halved,
-      e.elite
+      e.elite,
+      e.bare
     );
   } else {
     return new Enemy(
@@ -16556,7 +17675,8 @@ function countdown(e, t2, dt2, mode) {
       e.guard,
       e.risen,
       e.halved,
-      e.elite
+      e.elite,
+      e.bare
     );
   }
 }
@@ -16609,7 +17729,8 @@ function piglet(e, level, px, dt2) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       ),
       t2,
       dt2,
@@ -16653,7 +17774,8 @@ function piglet(e, level, px, dt2) {
       e.guard,
       e.risen,
       e.halved,
-      e.elite
+      e.elite,
+      e.bare
     );
   } else if (blocked) {
     return new Enemy(
@@ -16691,7 +17813,8 @@ function piglet(e, level, px, dt2) {
       e.guard,
       e.risen,
       e.halved,
-      e.elite
+      e.elite,
+      e.bare
     );
   } else {
     return new Enemy(
@@ -16729,7 +17852,8 @@ function piglet(e, level, px, dt2) {
       e.guard,
       e.risen,
       e.halved,
-      e.elite
+      e.elite,
+      e.bare
     );
   }
 }
@@ -16843,7 +17967,8 @@ function sow(e, level, px, dt2) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           List$Empty$const
         ];
@@ -16884,7 +18009,8 @@ function sow(e, level, px, dt2) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           List$Empty$const
         ];
@@ -16926,7 +18052,8 @@ function sow(e, level, px, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -16967,7 +18094,8 @@ function sow(e, level, px, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -17016,7 +18144,8 @@ function sow(e, level, px, dt2) {
               _record.guard,
               _record.risen,
               _record.halved,
-              _record.elite
+              _record.elite,
+              _record.bare
             );
           })(),
           List$Empty$const
@@ -17060,7 +18189,8 @@ function sow(e, level, px, dt2) {
               _record.guard,
               _record.risen,
               _record.halved,
-              _record.elite
+              _record.elite,
+              _record.bare
             );
           })(),
           (() => {
@@ -17109,7 +18239,8 @@ function sow(e, level, px, dt2) {
               _record.guard,
               _record.risen,
               _record.halved,
-              _record.elite
+              _record.elite,
+              _record.bare
             );
           })(),
           prepend(new Litter(e.x, e.y), List$Empty$const)
@@ -17152,7 +18283,8 @@ function sow(e, level, px, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -17199,7 +18331,8 @@ function sow(e, level, px, dt2) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           List$Empty$const
         ];
@@ -17240,7 +18373,8 @@ function sow(e, level, px, dt2) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           List$Empty$const
         ];
@@ -17282,7 +18416,8 @@ function sow(e, level, px, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -17327,7 +18462,8 @@ function sow(e, level, px, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -17368,7 +18504,8 @@ function sow(e, level, px, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -17410,7 +18547,8 @@ function sow(e, level, px, dt2) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       ),
       List$Empty$const
     ];
@@ -17451,7 +18589,8 @@ function sow(e, level, px, dt2) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       ),
       List$Empty$const
     ];
@@ -17531,7 +18670,8 @@ function boss(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -17572,7 +18712,8 @@ function boss(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -17619,7 +18760,8 @@ function boss(e, level, px, py, dt2) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           List$Empty$const
         ];
@@ -17683,7 +18825,8 @@ function boss(e, level, px, py, dt2) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           shots
         ];
@@ -17725,7 +18868,8 @@ function boss(e, level, px, py, dt2) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           List$Empty$const
         ];
@@ -17767,7 +18911,8 @@ function boss(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -17812,7 +18957,8 @@ function boss(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -17853,7 +18999,8 @@ function boss(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -17898,7 +19045,8 @@ function boss(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -17939,7 +19087,8 @@ function boss(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -17981,7 +19130,8 @@ function boss(e, level, px, py, dt2) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       ),
       List$Empty$const
     ];
@@ -18038,7 +19188,8 @@ function boss(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         prepend(wave(1), prepend(wave(-1), List$Empty$const))
       ];
@@ -18079,7 +19230,8 @@ function boss(e, level, px, py, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         List$Empty$const
       ];
@@ -18136,7 +19288,8 @@ function stroll(e, level, dt2) {
       e2.guard,
       e2.risen,
       e2.halved,
-      e2.elite
+      e2.elite,
+      e2.bare
     );
   }, "pause");
   let $1 = e.stroll > 0;
@@ -18181,7 +19334,8 @@ function stroll(e, level, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         );
       } else {
         return pause(e, negate(e.facing));
@@ -18228,7 +19382,8 @@ function stroll(e, level, dt2) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       );
     } else {
       let $3 = unit(e.seed);
@@ -18283,7 +19438,8 @@ function stroll(e, level, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         );
       } else {
         return pause(
@@ -18322,7 +19478,8 @@ function stroll(e, level, dt2) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           e.facing
         );
@@ -18375,7 +19532,8 @@ function stand(e, px) {
     e.guard,
     e.risen,
     e.halved,
-    e.elite
+    e.elite,
+    e.bare
   );
 }
 __name(stand, "stand");
@@ -18431,7 +19589,8 @@ function wander(e, level, px, dt2) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       ),
       px
     );
@@ -18543,7 +19702,8 @@ function shooter(e, level, px, py, dt2) {
     e.guard,
     e.risen,
     e.halved,
-    e.elite
+    e.elite,
+    e.bare
   );
   let away2 = negate(sign(dx));
   let shy = e$1.grounded && absolute_value2(dx) < shooter_shy && absolute_value2(
@@ -18649,7 +19809,8 @@ function shooter(e, level, px, py, dt2) {
             e$1.guard,
             e$1.risen,
             e$1.halved,
-            e$1.elite
+            e$1.elite,
+            e$1.bare
           ),
           hex
         ];
@@ -18718,7 +19879,8 @@ function shooter(e, level, px, py, dt2) {
             e$1.guard,
             e$1.risen,
             e$1.halved,
-            e$1.elite
+            e$1.elite,
+            e$1.bare
           ),
           dart
         ];
@@ -18775,7 +19937,8 @@ function shooter(e, level, px, py, dt2) {
             e$1.guard,
             e$1.risen,
             e$1.halved,
-            e$1.elite
+            e$1.elite,
+            e$1.bare
           ),
           sy,
           nx,
@@ -18821,7 +19984,8 @@ function shooter(e, level, px, py, dt2) {
             e$1.guard,
             e$1.risen,
             e$1.halved,
-            e$1.elite
+            e$1.elite,
+            e$1.bare
           ),
           shots
         ];
@@ -18863,7 +20027,8 @@ function shooter(e, level, px, py, dt2) {
           e$1.guard,
           e$1.risen,
           e$1.halved,
-          e$1.elite
+          e$1.elite,
+          e$1.bare
         ),
         List$Empty$const
       ];
@@ -18907,7 +20072,8 @@ function shooter(e, level, px, py, dt2) {
           e$1.guard,
           e$1.risen,
           e$1.halved,
-          e$1.elite
+          e$1.elite,
+          e$1.bare
         ),
         t2,
         dt2,
@@ -18975,7 +20141,8 @@ function shooter(e, level, px, py, dt2) {
           e$1.guard,
           e$1.risen,
           e$1.halved,
-          e$1.elite
+          e$1.elite,
+          e$1.bare
         ),
         List$Empty$const
       ];
@@ -19016,7 +20183,8 @@ function shooter(e, level, px, py, dt2) {
           e$1.guard,
           e$1.risen,
           e$1.halved,
-          e$1.elite
+          e$1.elite,
+          e$1.bare
         ),
         List$Empty$const
       ];
@@ -19057,7 +20225,8 @@ function shooter(e, level, px, py, dt2) {
           e$1.guard,
           e$1.risen,
           e$1.halved,
-          e$1.elite
+          e$1.elite,
+          e$1.bare
         ),
         List$Empty$const
       ];
@@ -19098,7 +20267,8 @@ function shooter(e, level, px, py, dt2) {
           e$1.guard,
           e$1.risen,
           e$1.halved,
-          e$1.elite
+          e$1.elite,
+          e$1.bare
         ),
         List$Empty$const
       ];
@@ -19140,7 +20310,8 @@ function shooter(e, level, px, py, dt2) {
             e$1.guard,
             e$1.risen,
             e$1.halved,
-            e$1.elite
+            e$1.elite,
+            e$1.bare
           ),
           level,
           px,
@@ -19198,7 +20369,8 @@ function keep_away(e, level, px, py, dt2) {
     e.guard,
     e.risen,
     e.halved,
-    e.elite
+    e.elite,
+    e.bare
   );
   let away2 = negate(sign(dx));
   let close = absolute_value2(dx) < mender_shy && absolute_value2(
@@ -19250,7 +20422,8 @@ function keep_away(e, level, px, py, dt2) {
       _record.guard,
       _record.risen,
       _record.halved,
-      _record.elite
+      _record.elite,
+      _record.bare
     );
   } else {
     if (close) {
@@ -19290,7 +20463,8 @@ function keep_away(e, level, px, py, dt2) {
           e$1.guard,
           e$1.risen,
           e$1.halved,
-          e$1.elite
+          e$1.elite,
+          e$1.bare
         );
       } else {
         return new Enemy(
@@ -19328,7 +20502,8 @@ function keep_away(e, level, px, py, dt2) {
           e$1.guard,
           e$1.risen,
           e$1.halved,
-          e$1.elite
+          e$1.elite,
+          e$1.bare
         );
       }
     } else if (walking) {
@@ -19367,7 +20542,8 @@ function keep_away(e, level, px, py, dt2) {
         e$1.guard,
         e$1.risen,
         e$1.halved,
-        e$1.elite
+        e$1.elite,
+        e$1.bare
       );
     } else {
       return new Enemy(
@@ -19412,7 +20588,8 @@ function keep_away(e, level, px, py, dt2) {
         e$1.guard,
         e$1.risen,
         e$1.halved,
-        e$1.elite
+        e$1.elite,
+        e$1.bare
       );
     }
   }
@@ -19465,7 +20642,8 @@ function crawler(e, level, px, dt2) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       ),
       t2,
       dt2,
@@ -19509,7 +20687,8 @@ function crawler(e, level, px, dt2) {
       e.guard,
       e.risen,
       e.halved,
-      e.elite
+      e.elite,
+      e.bare
     );
   } else if (blocked) {
     let $2 = cramped(e, level);
@@ -19550,7 +20729,8 @@ function crawler(e, level, px, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         ),
         px
       );
@@ -19590,7 +20770,8 @@ function crawler(e, level, px, dt2) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       );
     }
   } else {
@@ -19629,7 +20810,8 @@ function crawler(e, level, px, dt2) {
       e.guard,
       e.risen,
       e.halved,
-      e.elite
+      e.elite,
+      e.bare
     );
   }
 }
@@ -19698,7 +20880,8 @@ function charger(e, level, px, py, dt2) {
       e.guard,
       e.risen,
       e.halved,
-      e.elite
+      e.elite,
+      e.bare
     );
   } else {
     _block = e;
@@ -19750,7 +20933,8 @@ function charger(e, level, px, py, dt2) {
         e$1.guard,
         e$1.risen,
         e$1.halved,
-        e$1.elite
+        e$1.elite,
+        e$1.bare
       );
     } else if (blocked) {
       let $2 = cramped(e$1, level);
@@ -19792,7 +20976,8 @@ function charger(e, level, px, py, dt2) {
           e$1.guard,
           e$1.risen,
           e$1.halved,
-          e$1.elite
+          e$1.elite,
+          e$1.bare
         );
       }
     } else {
@@ -19831,7 +21016,8 @@ function charger(e, level, px, py, dt2) {
         e$1.guard,
         e$1.risen,
         e$1.halved,
-        e$1.elite
+        e$1.elite,
+        e$1.bare
       );
     }
   } else if ($1 instanceof Windup) {
@@ -19873,7 +21059,8 @@ function charger(e, level, px, py, dt2) {
         e$1.guard,
         e$1.risen,
         e$1.halved,
-        e$1.elite
+        e$1.elite,
+        e$1.bare
       );
     } else {
       return new Enemy(
@@ -19911,7 +21098,8 @@ function charger(e, level, px, py, dt2) {
         e$1.guard,
         e$1.risen,
         e$1.halved,
-        e$1.elite
+        e$1.elite,
+        e$1.bare
       );
     }
   } else if ($1 instanceof Charging) {
@@ -19955,7 +21143,8 @@ function charger(e, level, px, py, dt2) {
           e$1.guard,
           e$1.risen,
           e$1.halved,
-          e$1.elite
+          e$1.elite,
+          e$1.bare
         );
       } else {
         return new Enemy(
@@ -19993,7 +21182,8 @@ function charger(e, level, px, py, dt2) {
           e$1.guard,
           e$1.risen,
           e$1.halved,
-          e$1.elite
+          e$1.elite,
+          e$1.bare
         );
       }
     } else {
@@ -20032,7 +21222,8 @@ function charger(e, level, px, py, dt2) {
         e$1.guard,
         e$1.risen,
         e$1.halved,
-        e$1.elite
+        e$1.elite,
+        e$1.bare
       );
     }
   } else if ($1 instanceof Recover) {
@@ -20073,7 +21264,8 @@ function charger(e, level, px, py, dt2) {
         e$1.guard,
         e$1.risen,
         e$1.halved,
-        e$1.elite
+        e$1.elite,
+        e$1.bare
       ),
       t2,
       dt2,
@@ -20119,7 +21311,8 @@ function charger(e, level, px, py, dt2) {
         e$1.guard,
         e$1.risen,
         e$1.halved,
-        e$1.elite
+        e$1.elite,
+        e$1.bare
       ),
       t2,
       dt2,
@@ -20163,7 +21356,8 @@ function charger(e, level, px, py, dt2) {
       e$1.guard,
       e$1.risen,
       e$1.halved,
-      e$1.elite
+      e$1.elite,
+      e$1.bare
     );
   }
 }
@@ -20239,7 +21433,8 @@ function bouncer(e, level, dt2) {
     e.guard,
     e.risen,
     e.halved,
-    e.elite
+    e.elite,
+    e.bare
   );
 }
 __name(bouncer, "bouncer");
@@ -20311,7 +21506,8 @@ function flyer(e, level, px, py, dt2, alert) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         );
       } else {
         let $4 = normalize(tx, ty);
@@ -20353,7 +21549,8 @@ function flyer(e, level, px, py, dt2, alert) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         );
       }
     } else if (!hunter && alert && cooldown <= 0) {
@@ -20392,7 +21589,8 @@ function flyer(e, level, px, py, dt2, alert) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       );
     } else {
       _block = new Enemy(
@@ -20430,7 +21628,8 @@ function flyer(e, level, px, py, dt2, alert) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       );
     }
   } else if ($1 instanceof Windup) {
@@ -20475,7 +21674,8 @@ function flyer(e, level, px, py, dt2, alert) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       );
     } else {
       _block = new Enemy(
@@ -20513,7 +21713,8 @@ function flyer(e, level, px, py, dt2, alert) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       );
     }
   } else if ($1 instanceof Charging) {
@@ -20555,7 +21756,8 @@ function flyer(e, level, px, py, dt2, alert) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       );
     } else {
       _block = new Enemy(
@@ -20593,7 +21795,8 @@ function flyer(e, level, px, py, dt2, alert) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       );
     }
   } else if ($1 instanceof Recover) {
@@ -20635,7 +21838,8 @@ function flyer(e, level, px, py, dt2, alert) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       );
     } else {
       _block = new Enemy(
@@ -20673,7 +21877,8 @@ function flyer(e, level, px, py, dt2, alert) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       );
     }
   } else if ($1 instanceof Stunned) {
@@ -20714,7 +21919,8 @@ function flyer(e, level, px, py, dt2, alert) {
         e.guard,
         e.risen,
         e.halved,
-        e.elite
+        e.elite,
+        e.bare
       ),
       t2,
       dt2,
@@ -20758,7 +21964,8 @@ function flyer(e, level, px, py, dt2, alert) {
       e.guard,
       e.risen,
       e.halved,
-      e.elite
+      e.elite,
+      e.bare
     );
   }
   let e$1 = _block;
@@ -20806,7 +22013,8 @@ function flyer(e, level, px, py, dt2, alert) {
     e$1.guard,
     e$1.risen,
     e$1.halved,
-    e$1.elite
+    e$1.elite,
+    e$1.bare
   );
 }
 __name(flyer, "flyer");
@@ -20894,7 +22102,8 @@ function drop_body(e, level, dt2) {
     e.guard,
     e.risen,
     e.halved,
-    e.elite
+    e.elite,
+    e.bare
   );
 }
 __name(drop_body, "drop_body");
@@ -20944,7 +22153,8 @@ function think(e, level, px, py, dt2, alert) {
                 e.guard,
                 e.risen,
                 e.halved,
-                e.elite
+                e.elite,
+                e.bare
               ),
               level,
               px,
@@ -20992,7 +22202,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21037,7 +22248,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21093,7 +22305,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21145,7 +22358,8 @@ function think(e, level, px, py, dt2, alert) {
                 e.guard,
                 e.risen,
                 e.halved,
-                e.elite
+                e.elite,
+                e.bare
               ),
               level,
               px,
@@ -21193,7 +22407,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21238,7 +22453,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21291,7 +22507,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21342,7 +22559,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21386,7 +22604,8 @@ function think(e, level, px, py, dt2, alert) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           List$Empty$const
         ];
@@ -21428,7 +22647,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21478,7 +22698,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21529,7 +22750,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21573,7 +22795,8 @@ function think(e, level, px, py, dt2, alert) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           List$Empty$const
         ];
@@ -21615,7 +22838,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21665,7 +22889,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21716,7 +22941,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21761,7 +22987,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21811,7 +23038,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21863,7 +23091,8 @@ function think(e, level, px, py, dt2, alert) {
                 e.guard,
                 e.risen,
                 e.halved,
-                e.elite
+                e.elite,
+                e.bare
               ),
               level,
               px,
@@ -21911,7 +23140,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -21956,7 +23186,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22009,7 +23240,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22061,7 +23293,8 @@ function think(e, level, px, py, dt2, alert) {
                 e.guard,
                 e.risen,
                 e.halved,
-                e.elite
+                e.elite,
+                e.bare
               ),
               level,
               px,
@@ -22109,7 +23342,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22154,7 +23388,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22210,7 +23445,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22262,7 +23498,8 @@ function think(e, level, px, py, dt2, alert) {
                 e.guard,
                 e.risen,
                 e.halved,
-                e.elite
+                e.elite,
+                e.bare
               ),
               level,
               px,
@@ -22310,7 +23547,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22355,7 +23593,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22411,7 +23650,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22461,7 +23701,8 @@ function think(e, level, px, py, dt2, alert) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           level,
           dt2
@@ -22508,7 +23749,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22560,7 +23802,8 @@ function think(e, level, px, py, dt2, alert) {
                 e.guard,
                 e.risen,
                 e.halved,
-                e.elite
+                e.elite,
+                e.bare
               ),
               level,
               px,
@@ -22608,7 +23851,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22653,7 +23897,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22698,7 +23943,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22754,7 +24000,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22806,7 +24053,8 @@ function think(e, level, px, py, dt2, alert) {
                 e.guard,
                 e.risen,
                 e.halved,
-                e.elite
+                e.elite,
+                e.bare
               ),
               level,
               px,
@@ -22854,7 +24102,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22899,7 +24148,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -22952,7 +24202,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23004,7 +24255,8 @@ function think(e, level, px, py, dt2, alert) {
                 e.guard,
                 e.risen,
                 e.halved,
-                e.elite
+                e.elite,
+                e.bare
               ),
               level,
               px,
@@ -23052,7 +24304,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23097,7 +24350,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23153,7 +24407,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23204,7 +24459,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23249,7 +24505,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23302,7 +24559,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23353,7 +24611,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23398,7 +24657,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23450,7 +24710,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23501,7 +24762,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23546,7 +24808,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23602,7 +24865,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23653,7 +24917,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23698,7 +24963,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23750,7 +25016,8 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
             dt2
@@ -23761,17 +25028,67 @@ function think(e, level, px, py, dt2, alert) {
         return [e, List$Empty$const];
       }
     }
-  } else if ($1) {
-    if (!e.awake && e.ail.stun <= 0) {
-      return [
-        (() => {
-          let _pipe = wander(
+  } else if ($ instanceof Slinger) {
+    if ($1) {
+      if (!e.awake && e.ail.stun <= 0) {
+        return [
+          (() => {
+            let _pipe = wander(
+              new Enemy(
+                e.id,
+                e.kind,
+                e.x,
+                e.y,
+                e.vx,
+                e.vy,
+                e.home_x,
+                e.home_y,
+                e.facing,
+                e.grounded,
+                e.wall,
+                e.hp,
+                e.max_hp,
+                e.respawn,
+                e.flash,
+                e.mode,
+                e.cooldown,
+                0,
+                e.awake,
+                e.tier,
+                e.ail,
+                e.robbed,
+                e.ward,
+                e.stroll,
+                e.seed,
+                e.tether,
+                e.mend,
+                e.mended,
+                e.dead,
+                e.grace,
+                e.linked,
+                e.guard,
+                e.risen,
+                e.halved,
+                e.elite,
+                e.bare
+              ),
+              level,
+              px,
+              dt2
+            );
+            return fall(_pipe, level, dt2);
+          })(),
+          List$Empty$const
+        ];
+      } else if (!e.awake) {
+        return [
+          fall(
             new Enemy(
               e.id,
               e.kind,
               e.x,
               e.y,
-              e.vx,
+              0,
               e.vy,
               e.home_x,
               e.home_y,
@@ -23784,7 +25101,7 @@ function think(e, level, px, py, dt2, alert) {
               e.flash,
               e.mode,
               e.cooldown,
-              0,
+              e.pattern,
               e.awake,
               e.tier,
               e.ail,
@@ -23801,17 +25118,120 @@ function think(e, level, px, py, dt2, alert) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             ),
             level,
-            px,
             dt2
-          );
-          return fall(_pipe, level, dt2);
-        })(),
-        List$Empty$const
-      ];
-    } else if (!e.awake) {
+          ),
+          List$Empty$const
+        ];
+      } else if (e.ail.stun > 0) {
+        return [
+          fall(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              approach(e.vx, 0, 20 * dt2),
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.mended,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite,
+              e.bare
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else {
+        let $2 = shooter(e, level, px, py, dt2);
+        let e$1 = $2[0];
+        let shots = $2[1];
+        return [fall(e$1, level, dt2), shots];
+      }
+    } else {
+      let $2 = corpse(e);
+      if ($2) {
+        return [
+          drop_body(
+            new Enemy(
+              e.id,
+              e.kind,
+              e.x,
+              e.y,
+              approach(e.vx, 0, 20 * dt2),
+              e.vy,
+              e.home_x,
+              e.home_y,
+              e.facing,
+              e.grounded,
+              e.wall,
+              e.hp,
+              e.max_hp,
+              e.respawn,
+              e.flash,
+              e.mode,
+              e.cooldown,
+              e.pattern,
+              e.awake,
+              e.tier,
+              e.ail,
+              e.robbed,
+              e.ward,
+              e.stroll,
+              e.seed,
+              e.tether,
+              e.mend,
+              e.mended,
+              e.dead,
+              e.grace,
+              e.linked,
+              e.guard,
+              e.risen,
+              e.halved,
+              e.elite,
+              e.bare
+            ),
+            level,
+            dt2
+          ),
+          List$Empty$const
+        ];
+      } else {
+        return [e, List$Empty$const];
+      }
+    }
+  } else if ($1) {
+    if (!e.awake) {
       return [
         fall(
           new Enemy(
@@ -23849,7 +25269,8 @@ function think(e, level, px, py, dt2, alert) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           level,
           dt2
@@ -23894,7 +25315,8 @@ function think(e, level, px, py, dt2, alert) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           level,
           dt2
@@ -23902,10 +25324,9 @@ function think(e, level, px, py, dt2, alert) {
         List$Empty$const
       ];
     } else {
-      let $2 = shooter(e, level, px, py, dt2);
+      let $2 = keeper(e, level, px, py, dt2);
       let e$1 = $2[0];
-      let shots = $2[1];
-      return [fall(e$1, level, dt2), shots];
+      return [fall(e$1, level, dt2), List$Empty$const];
     }
   } else {
     let $2 = corpse(e);
@@ -23947,7 +25368,8 @@ function think(e, level, px, py, dt2, alert) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           level,
           dt2
@@ -23971,6 +25393,11 @@ function act(e, level, px, py, dt2, alert) {
       return [fall(e$1, level, dt2), List$Empty$const, summons];
     } else if ($ instanceof Foreman) {
       let $2 = foreman(e, level, px, py, dt2);
+      let e$1 = $2[0];
+      let summons = $2[1];
+      return [fall(e$1, level, dt2), List$Empty$const, summons];
+    } else if ($ instanceof BellKeeper) {
+      let $2 = keeper(e, level, px, py, dt2);
       let e$1 = $2[0];
       let summons = $2[1];
       return [fall(e$1, level, dt2), List$Empty$const, summons];
@@ -24089,7 +25516,8 @@ function spare_litter(enemies) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         );
       } else {
         return e;
@@ -24104,8 +25532,12 @@ function hazard(x, y2, what, by) {
     _block = [thorn_rise, thorn_up, thorn_hit];
   } else if (what instanceof Rock) {
     _block = [rock_fall, rock_land, rock_hit];
-  } else {
+  } else if (what instanceof Blast) {
     _block = [fuse, blast_time, blast_hit];
+  } else if (what instanceof Wave) {
+    _block = [0, wave_live, toll_hit];
+  } else {
+    _block = [0, peal_live, peal_hit];
   }
   let $ = _block;
   let rise = $[0];
@@ -24123,8 +25555,12 @@ function hazard_size(what) {
     return [thorn_w, thorn_h];
   } else if (what instanceof Rock) {
     return [rock_w, rock_h];
-  } else {
+  } else if (what instanceof Blast) {
     return [blast_w, blast_h];
+  } else if (what instanceof Wave) {
+    return [wave_w, wave_h];
+  } else {
+    return [peal_w, peal_h];
   }
 }
 __name(hazard_size, "hazard_size");
@@ -24206,7 +25642,8 @@ function piglets(id2, x, y2, n) {
         _record.guard,
         _record.risen,
         _record.halved,
-        _record.elite
+        _record.elite,
+        _record.bare
       );
     }
   );
@@ -24249,7 +25686,8 @@ function slinger(id2, x, y2) {
     _record.guard,
     _record.risen,
     _record.halved,
-    _record.elite
+    _record.elite,
+    _record.bare
   );
 }
 __name(slinger, "slinger");
@@ -24354,7 +25792,8 @@ function walk_to_pack(m, enemies, level, px) {
         m2.guard,
         m2.risen,
         m2.halved,
-        m2.elite
+        m2.elite,
+        m2.bare
       );
     } else {
       return m2;
@@ -24440,7 +25879,8 @@ function walk_to_pack(m, enemies, level, px) {
         m.guard,
         m.risen,
         m.halved,
-        m.elite
+        m.elite,
+        m.bare
       );
     } else {
       return stand$1(m);
@@ -24638,7 +26078,8 @@ function mend(enemies, level, dt2) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           );
         } else {
           _block = e;
@@ -24696,7 +26137,8 @@ function mend(enemies, level, dt2) {
             e$1.guard,
             e$1.risen,
             e$1.halved,
-            e$1.elite
+            e$1.elite,
+            e$1.bare
           );
         } else {
           return e$1;
@@ -24775,7 +26217,8 @@ function link(enemies, level, dt2) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           );
         }
       );
@@ -24907,7 +26350,8 @@ function link(enemies, level, dt2) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           );
         } else {
           _block = e;
@@ -24948,7 +26392,8 @@ function link(enemies, level, dt2) {
           e$1.guard,
           e$1.risen,
           e$1.halved,
-          e$1.elite
+          e$1.elite,
+          e$1.bare
         );
       }
     );
@@ -25007,7 +26452,8 @@ function pulse(enemies, dt2) {
               t2.guard,
               t2.risen,
               t2.halved,
-              t2.elite
+              t2.elite,
+              t2.bare
             ),
             true
           ];
@@ -25048,7 +26494,8 @@ function pulse(enemies, dt2) {
               t2.guard,
               t2.risen,
               t2.halved,
-              t2.elite
+              t2.elite,
+              t2.bare
             ),
             false
           ];
@@ -25127,7 +26574,8 @@ function pulse(enemies, dt2) {
             guard_time,
             e$1.risen,
             e$1.halved,
-            e$1.elite
+            e$1.elite,
+            e$1.bare
           );
         } else {
           return e$1;
@@ -25227,7 +26675,8 @@ function raise(e) {
     0,
     true,
     e.halved,
-    e.elite
+    e.elite,
+    e.bare
   );
 }
 __name(raise, "raise");
@@ -25345,7 +26794,8 @@ function dig(enemies, level, dt2) {
                   g2.guard,
                   g2.risen,
                   g2.halved,
-                  g2.elite
+                  g2.elite,
+                  g2.bare
                 ),
                 c.id
               ];
@@ -25386,7 +26836,8 @@ function dig(enemies, level, dt2) {
                   g2.guard,
                   g2.risen,
                   g2.halved,
-                  g2.elite
+                  g2.elite,
+                  g2.bare
                 ),
                 0
               ];
@@ -25428,7 +26879,8 @@ function dig(enemies, level, dt2) {
                 g2.guard,
                 g2.risen,
                 g2.halved,
-                g2.elite
+                g2.elite,
+                g2.bare
               ),
               0
             ];
@@ -25474,7 +26926,8 @@ function dig(enemies, level, dt2) {
                 g2.guard,
                 g2.risen,
                 g2.halved,
-                g2.elite
+                g2.elite,
+                g2.bare
               ),
               0
             ];
@@ -25642,7 +27095,8 @@ function lay(enemies, level, dt2) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           );
         } else {
           return e;
@@ -25695,7 +27149,8 @@ function take_hit(e, damage3, push_x, push_y) {
     e.guard,
     e.risen,
     e.halved,
-    e.elite
+    e.elite,
+    e.bare
   );
   let hit$1 = new Enemy(
     hit.id,
@@ -25732,7 +27187,8 @@ function take_hit(e, damage3, push_x, push_y) {
     hit.guard,
     hit.risen,
     hit.halved,
-    hit.elite
+    hit.elite,
+    hit.bare
   );
   let $ = e.kind;
   if ($ instanceof Dummy) {
@@ -25773,7 +27229,8 @@ function take_hit(e, damage3, push_x, push_y) {
       hit$1.guard,
       hit$1.risen,
       hit$1.halved,
-      hit$1.elite
+      hit$1.elite,
+      hit$1.bare
     );
   } else if ($ instanceof Mender) {
     return new Enemy(
@@ -25811,7 +27268,8 @@ function take_hit(e, damage3, push_x, push_y) {
       hit$1.guard,
       hit$1.risen,
       hit$1.halved,
-      hit$1.elite
+      hit$1.elite,
+      hit$1.bare
     );
   } else if ($ instanceof Linker) {
     return new Enemy(
@@ -25849,7 +27307,8 @@ function take_hit(e, damage3, push_x, push_y) {
       hit$1.guard,
       hit$1.risen,
       hit$1.halved,
-      hit$1.elite
+      hit$1.elite,
+      hit$1.bare
     );
   } else if ($ instanceof Totem) {
     return hit$1;
@@ -25889,7 +27348,8 @@ function take_hit(e, damage3, push_x, push_y) {
       hit$1.guard,
       hit$1.risen,
       hit$1.halved,
-      hit$1.elite
+      hit$1.elite,
+      hit$1.bare
     );
   } else if ($ instanceof Boss) {
     return hit$1;
@@ -25931,7 +27391,8 @@ function take_hit(e, damage3, push_x, push_y) {
       hit$1.guard,
       hit$1.risen,
       hit$1.halved,
-      hit$1.elite
+      hit$1.elite,
+      hit$1.bare
     );
   }
 }
@@ -25995,7 +27456,8 @@ function spread_wards(enemies) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           );
         } else {
           _block = e;
@@ -26038,7 +27500,8 @@ function spread_wards(enemies) {
             e$1.guard,
             e$1.risen,
             e$1.halved,
-            e$1.elite
+            e$1.elite,
+            e$1.bare
           );
         } else {
           return e$1;
@@ -26129,7 +27592,8 @@ function tick(e, dt2) {
       max3(0, e.guard - dt2),
       e.risen,
       e.halved,
-      e.elite
+      e.elite,
+      e.bare
     );
   }
 }
@@ -26256,7 +27720,8 @@ function splinter(e, id2, from) {
     _record.guard,
     _record.risen,
     _record.halved,
-    Elite$Splinter$const
+    Elite$Splinter$const,
+    _record.bare
   );
 }
 __name(splinter, "splinter");
@@ -26314,7 +27779,8 @@ function split2(enemies, from) {
                 e.guard,
                 e.risen,
                 e.halved,
-                Elite$Plain$const
+                Elite$Plain$const,
+                e.bare
               ),
               out2
             )
@@ -26359,7 +27825,8 @@ function split2(enemies, from) {
             _record.guard,
             _record.risen,
             _record.halved,
-            _record.elite
+            _record.elite,
+            _record.bare
           );
         }, "child");
         return [
@@ -26404,7 +27871,8 @@ function split2(enemies, from) {
                   e.guard,
                   e.risen,
                   true,
-                  e.elite
+                  e.elite,
+                  e.bare
                 ),
                 out2
               )
@@ -26806,23 +28274,44 @@ function walls(w2, h) {
   );
 }
 __name(walls, "walls");
+function spire_perches() {
+  return prepend(
+    new Rect(15, 4.6, 4, 0.3, true),
+    prepend(
+      new Rect(28, 4.6, 4, 0.3, true),
+      prepend(
+        new Rect(20.5, 4.6, 6, 0.3, true),
+        prepend(new Rect(21.5, 7, 4, 0.3, true), List$Empty$const)
+      )
+    )
+  );
+}
+__name(spire_perches, "spire_perches");
 function boss_room_in(zone) {
   let _block;
   if (zone === 0) {
-    _block = Kind$Thornmother$const;
+    _block = [Kind$Thornmother$const, [34, 0], List$Empty$const];
   } else if (zone === 1) {
-    _block = Kind$Foreman$const;
+    _block = [Kind$Foreman$const, [34, 0], List$Empty$const];
+  } else if (zone === 2) {
+    _block = [Kind$Boss$const, [34, 0], List$Empty$const];
   } else {
-    _block = Kind$Boss$const;
+    _block = [Kind$BellKeeper$const, [23.5, 7.3], spire_perches()];
   }
-  let boss2 = _block;
+  let $ = _block;
+  let boss2 = $[0];
+  let spot = $[1];
+  let perches3 = $[2];
   return new Template(
     prepend(
       new Rect(13, 2.2, 6, 0.3, true),
-      prepend(new Rect(28, 2.2, 6, 0.3, true), walls(44, 20))
+      prepend(
+        new Rect(28, 2.2, 6, 0.3, true),
+        append(perches3, walls(44, 20))
+      )
     ),
     [2, 0],
-    prepend([34, 0, boss2], List$Empty$const),
+    prepend([spot[0], spot[1], boss2], List$Empty$const),
     prepend(
       [24, 0],
       prepend([21, 0], prepend([27, 0], List$Empty$const))
@@ -31691,7 +33180,7 @@ var dash = /* @__PURE__ */ new Moves(4, 3, 5, false);
 var air2 = /* @__PURE__ */ new Moves(4, 3, 4, false);
 var room_w = 18;
 var room_h = 9;
-var perch_height = 12;
+var perch_height2 = 12;
 function key2(x, y2) {
   return (y2 + 2) * 1e3 + x + 2;
 }
@@ -32376,7 +33865,7 @@ function hideaway() {
   );
 }
 __name(hideaway, "hideaway");
-function perches(level, entry, avoid) {
+function perches2(level, entry, avoid) {
   let g2 = grid2(level);
   let from = [truncate(entry[0]), round(entry[1])];
   let climb2 = reach2(g2, from, wall);
@@ -32396,7 +33885,7 @@ function perches(level, entry, avoid) {
     List$Empty$const,
     (acc2, x) => {
       return range(
-        perch_height,
+        perch_height2,
         g2.top,
         acc2,
         (acc3, y2) => {
@@ -32449,7 +33938,7 @@ function perches(level, entry, avoid) {
     }
   );
 }
-__name(perches, "perches");
+__name(perches2, "perches");
 
 // build/dev/javascript/triangle_platformer/map.mjs
 var Fight = class extends CustomType {
@@ -39118,7 +40607,8 @@ function make_elite(enemies, seed, depth) {
             e.guard,
             e.risen,
             e.halved,
-            elite
+            elite,
+            e.bare
           );
         } else {
           return e;
@@ -39635,7 +41125,8 @@ function load(world2, t2, depth) {
       e.guard,
       e.risen,
       e.halved,
-      e.elite
+      e.elite,
+      e.bare
     );
   }, "sturdy");
   let _block$6;
@@ -39720,7 +41211,8 @@ function load(world2, t2, depth) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           0
         ];
@@ -39761,7 +41253,8 @@ function load(world2, t2, depth) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           ),
           0
         ];
@@ -39802,7 +41295,50 @@ function load(world2, t2, depth) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
+          ),
+          0
+        ];
+      } else if ($72 instanceof BellKeeper) {
+        return [
+          new Enemy(
+            e.id,
+            e.kind,
+            e.x,
+            e.y,
+            e.vx,
+            e.vy,
+            e.home_x,
+            e.home_y,
+            e.facing,
+            e.grounded,
+            e.wall,
+            boss_hp$1,
+            boss_hp$1,
+            e.respawn,
+            e.flash,
+            e.mode,
+            e.cooldown,
+            e.pattern,
+            e.awake,
+            boss_tier,
+            e.ail,
+            e.robbed,
+            e.ward,
+            e.stroll,
+            e.seed,
+            e.tether,
+            e.mend,
+            e.mended,
+            e.dead,
+            e.grace,
+            e.linked,
+            e.guard,
+            e.risen,
+            e.halved,
+            e.elite,
+            e.bare
           ),
           0
         ];
@@ -43498,7 +45034,8 @@ function hold_grace(world2, dt2) {
             e.guard,
             e.risen,
             e.halved,
-            e.elite
+            e.elite,
+            e.bare
           );
         } else {
           return e;
@@ -44263,7 +45800,7 @@ function perch_xp(zone) {
 }
 __name(perch_xp, "perch_xp");
 function dig_perch(world2, seed) {
-  let all2 = perches(
+  let all2 = perches2(
     world2.level,
     [tunnel_end + 1, 0],
     prepend(world2.spare, world2.exits)
@@ -44464,15 +46001,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6987,
+      6989,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 229070,
-        end: 229120,
-        pattern_start: 229081,
-        pattern_end: 229088
+        start: 229222,
+        end: 229272,
+        pattern_start: 229233,
+        pattern_end: 229240
       }
     );
   } else {
@@ -46267,7 +47804,8 @@ function thaw(e, yes) {
       e.guard,
       e.risen,
       e.halved,
-      e.elite
+      e.elite,
+      e.bare
     );
   } else {
     return e;
@@ -48564,15 +50102,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH3,
       "game",
-      6585,
+      6587,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 216034,
-        end: 216085,
-        pattern_start: 216045,
-        pattern_end: 216055
+        start: 216186,
+        end: 216237,
+        pattern_start: 216197,
+        pattern_end: 216207
       }
     );
   }
@@ -48617,15 +50155,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH3,
         "game",
-        6627,
+        6629,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 217263,
-          end: 217394,
-          pattern_start: 217274,
-          pattern_end: 217287
+          start: 217415,
+          end: 217546,
+          pattern_start: 217426,
+          pattern_end: 217439
         }
       );
     }
@@ -49803,7 +51341,8 @@ function steal(world2) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             )
           ];
         } else {
@@ -50933,15 +52472,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3940,
+            3942,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 127336,
-              end: 127360,
-              pattern_start: 127347,
-              pattern_end: 127352
+              start: 127469,
+              end: 127493,
+              pattern_start: 127480,
+              pattern_end: 127485
             }
           );
         }
@@ -53799,7 +55338,8 @@ function off_the_roof(world2) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             );
           } else {
             return e;
@@ -53949,7 +55489,8 @@ function brambles(world2, dt2) {
               e.guard,
               e.risen,
               e.halved,
-              e.elite
+              e.elite,
+              e.bare
             );
           } else {
             return e;
@@ -54012,8 +55553,27 @@ function summon(world2, summons) {
         let y2 = $.y;
         let what = $.what;
         return new Ok(hazard(x, y2, what, pair[0]));
-      } else {
+      } else if ($ instanceof Hire) {
         return new Error2(void 0);
+      } else {
+        let x = $.x;
+        let y2 = $.y;
+        let what = $.what;
+        let delay = $.delay;
+        return new Ok(
+          (() => {
+            let _record = hazard(x, y2, what, pair[0]);
+            return new Thorn(
+              _record.x,
+              _record.y,
+              delay,
+              _record.ttl,
+              _record.damage,
+              _record.by,
+              _record.what
+            );
+          })()
+        );
       }
     }
   );
@@ -54122,7 +55682,7 @@ function summon(world2, summons) {
         );
       } else if ($ instanceof Drop) {
         _block$2 = List$Empty$const;
-      } else {
+      } else if ($ instanceof Hire) {
         let x = $.x;
         let y2 = $.y;
         let $1 = about(Kind$Slinger$const) < crew_cap;
@@ -54134,6 +55694,8 @@ function summon(world2, summons) {
         } else {
           _block$2 = List$Empty$const;
         }
+      } else {
+        _block$2 = List$Empty$const;
       }
       let born = _block$2;
       if (born instanceof Empty) {
@@ -54263,7 +55825,8 @@ function enemies_act(world2, dt2) {
           e.guard,
           e.risen,
           e.halved,
-          e.elite
+          e.elite,
+          e.bare
         );
       } else {
         _block2 = e;
@@ -54312,7 +55875,8 @@ function enemies_act(world2, dt2) {
                 e$1.guard,
                 e$1.risen,
                 e$1.halved,
-                e$1.elite
+                e$1.elite,
+                e$1.bare
               );
             } else if ($32 instanceof Charging) {
               return new Enemy(
@@ -54350,7 +55914,8 @@ function enemies_act(world2, dt2) {
                 e$1.guard,
                 e$1.risen,
                 e$1.halved,
-                e$1.elite
+                e$1.elite,
+                e$1.bare
               );
             } else {
               return e$1;
@@ -54423,7 +55988,8 @@ function enemies_act(world2, dt2) {
           next$1.guard,
           next$1.risen,
           next$1.halved,
-          next$1.elite
+          next$1.elite,
+          next$1.bare
         );
       } else {
         _block$2 = next$1;
@@ -54471,7 +56037,8 @@ function enemies_act(world2, dt2) {
           next$2.guard,
           next$2.risen,
           next$2.halved,
-          next$2.elite
+          next$2.elite,
+          next$2.bare
         );
       } else {
         _block$3 = next$2;
@@ -58024,15 +59591,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6742,
+        6744,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 220996,
-          end: 221047,
-          pattern_start: 221007,
-          pattern_end: 221015
+          start: 221148,
+          end: 221199,
+          pattern_start: 221159,
+          pattern_end: 221167
         }
       );
     }
@@ -58044,15 +59611,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6744,
+        6746,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 221112,
-          end: 221173,
-          pattern_start: 221123,
-          pattern_end: 221140
+          start: 221264,
+          end: 221325,
+          pattern_start: 221275,
+          pattern_end: 221292
         }
       );
     } else {
@@ -58062,15 +59629,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6744,
+          6746,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 221112,
-            end: 221173,
-            pattern_start: 221123,
-            pattern_end: 221140
+            start: 221264,
+            end: 221325,
+            pattern_start: 221275,
+            pattern_end: 221292
           }
         );
       } else {
@@ -61338,7 +62905,7 @@ function loadTexture(url) {
 __name(loadTexture, "loadTexture");
 function stickerTexture(path) {
   if (!stickerTextures.has(path)) {
-    const kin = path.match(/^(sprites\/)?enemies\/(mender|linker|gravedigger|totem|poisoner|crawler|thornmother|piglet|foreman|slinger)(?:-(\d))?$/);
+    const kin = path.match(/^(sprites\/)?enemies\/(mender|linker|gravedigger|totem|poisoner|crawler|thornmother|piglet|foreman|slinger|bellkeeper)(?:-(\d))?$/);
     const recolour = kin && RECOLOUR[kin[2]](kin[3]);
     stickerTextures.set(path, kin ? recoloured((kin[1] ?? "") + recolour[0], recolour[1]) : loadTexture(`art/${path}.webp`));
   }
@@ -61398,6 +62965,9 @@ var RECOLOUR = {
     return rgb(95, s * 0.45, l * 0.85);
   }], "foreman"),
   slinger: /* @__PURE__ */ __name(() => ["enemies/shooter-1", () => null], "slinger"),
+  // the Bell-Keeper (TRIP-140), a placeholder until his art is made: the top hexer in a bronze robe,
+  // his shield and bell drawn in code (`keeperMarks`)
+  bellkeeper: /* @__PURE__ */ __name(() => ["enemies/hexer-3", robe((hi2, lo2) => [hi2, hi2 * 0.78, lo2 * 0.4], (l) => [l * 1.15 + 60, l * 0.9 + 38, l * 0.5 + 12])], "bellkeeper"),
   crawler: /* @__PURE__ */ __name(() => ["enemies/bouncer-1", (r, gr2, b) => {
     if (!skin2(r, gr2, b)) return null;
     const [, s, l] = hsl(r, gr2, b);
@@ -61480,6 +63050,8 @@ var ENEMY_ART = {
   // the crowned slingshot goblin's, recoloured, in a drawn cart (TRIP-140)
   Slinger: { wide: 1.85 },
   // the slingshot goblin's
+  BellKeeper: { wide: 1.6 },
+  // the top hexer's, recoloured, with a drawn shield and bell (TRIP-140)
   Dummy: { wide: 1.25 }
 };
 var artOf = /* @__PURE__ */ __name((e) => ENEMY_ART[e.kind.constructor.name], "artOf");
@@ -62545,9 +64117,26 @@ function foremanMarks(e, ex, ey, w2, h, marks2, now) {
   marks2.push({ art, x: ex + f * 0.9, y: ey + h + 1.45 + bob, w: 0.85, h: 0.85, turn: art === "stick" ? 0.6 : 0, z: 0.7 });
 }
 __name(foremanMarks, "foremanMarks");
+function keeperMarks(e, ex, ey, w2, h, marks2, now) {
+  const mode = e.mode.constructor.name, move2 = keeper_move(e).constructor.name;
+  if (e.bare <= 0) marks2.push({ art: "shield", x: ex, y: ey + h / 2, w: w2 * 2.2, h: h * 1.35, alpha: calm ? 0.5 : 0.42 + 0.1 * Math.sin(now / 200), z: 0.62 });
+  if (mode !== "Windup" || death?.idle) return;
+  if (move2 === "Blink") {
+    if (!calm) marks2.push({ art: "shield", x: ex, y: ey + h / 2, w: w2 * 1.4, h: h * 1.1, alpha: 0.5 + 0.5 * Math.sin(now / 25), z: 0.63 });
+    return;
+  }
+  const swing = calm ? 0 : move2 === "Toll" ? Math.sin(now / 110) * 0.5 : Math.sin(now / 30) * 0.12;
+  marks2.push({ art: "bell", x: ex + (move2 === "Toll" ? swing * 0.6 : 0), y: ey + h + (move2 === "Ring" ? 1.3 : 0.8), w: 1, h: 1, turn: swing, z: 0.7 });
+}
+__name(keeperMarks, "keeperMarks");
 function thornMarks(marks2, now) {
   for (const t2 of world.thorns.toArray()) {
     const what = t2.what.constructor.name;
+    if (what === "Wave" || what === "Peal") {
+      const [ww, wh2] = hazard_size(t2.what);
+      if (t2.rise <= 0) marks2.push({ art: what === "Wave" ? "wave" : "peal", x: t2.x, y: t2.y + wh2 / 2, w: ww * 1.15, h: wh2 * 1.1, alpha: 0.85, z: 0.6 });
+      continue;
+    }
     if (what === "Rock") {
       const [rw] = hazard_size(t2.what), u2 = t2.rise > 0 ? 1 - t2.rise / rock_fall : 1;
       if (t2.rise > 0) marks2.push({ art: "shadow", x: t2.x, y: t2.y + 0.06, w: rw * (0.5 + 0.7 * u2), h: 0.3, alpha: 0.35 + 0.5 * u2, z: 0.57 });
@@ -63257,6 +64846,40 @@ var ART = {
       blob(g2, x, 80, 4, "#c9ced6");
     }
   }),
+  // the Bell-Keeper's (TRIP-140): his shield, his bell, a piece of his toll's wave, his ring
+  shield: drawn((g2) => {
+    g2.beginPath();
+    g2.ellipse(48, 48, 44, 44, 0, 0, Math.PI * 2);
+    g2.fillStyle = "rgba(150,210,255,0.35)";
+    g2.fill();
+    g2.strokeStyle = "rgba(200,235,255,0.95)";
+    g2.lineWidth = 4;
+    g2.stroke();
+  }),
+  bell: drawn((g2) => {
+    shape2(g2, [[30, 20], [66, 20], [72, 56], [84, 72], [12, 72], [24, 56]], "#d9a441");
+    blob(g2, 48, 80, 8, "#8a5a1c");
+    blob(g2, 48, 14, 7, "#8a5a1c");
+  }),
+  wave: drawn((g2) => {
+    g2.beginPath();
+    g2.ellipse(48, 70, 44, 26, 0, Math.PI, 0);
+    g2.lineWidth = 10;
+    g2.strokeStyle = "#ffe9a8";
+    g2.stroke();
+    g2.lineWidth = 4;
+    g2.strokeStyle = "#d9a441";
+    g2.stroke();
+  }),
+  peal: drawn((g2) => {
+    for (const [r, a] of [[44, 0.9], [32, 0.6], [20, 0.4]]) {
+      g2.beginPath();
+      g2.ellipse(48, 48, r, r * 0.9, 0, 0, Math.PI * 2);
+      g2.lineWidth = 5;
+      g2.strokeStyle = `rgba(255,214,120,${a})`;
+      g2.stroke();
+    }
+  }),
   rock: drawn((g2) => {
     shape2(g2, [[18, 30], [44, 12], [76, 20], [88, 52], [70, 82], [32, 84], [10, 60]], "#8b8580");
     blob(g2, 40, 34, 9, "#b9b2aa");
@@ -63698,7 +65321,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "7ec40448b412" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "0080edbc58b4" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -63750,7 +65373,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"7f961e3"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "7ec40448b412" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"27699da"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "0080edbc58b4" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -63860,7 +65483,7 @@ __name(drawXp, "drawXp");
 var bossEl = document.getElementById("boss");
 var bossFill = document.getElementById("boss-fill");
 var bossName = document.getElementById("boss-name");
-var BOSS_NAMES = { Boss: "The Warden", Thornmother: "The Thornmother", Foreman: "The Foreman" };
+var BOSS_NAMES = { Boss: "The Warden", Thornmother: "The Thornmother", Foreman: "The Foreman", BellKeeper: "The Bell-Keeper" };
 function drawBossBar() {
   const b = world.enemies.toArray().find((e) => is_boss(e.kind) && e.hp > 0);
   bossEl.style.display = b ? "block" : "none";
@@ -64223,7 +65846,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "7ec40448b412" : "dev";
+var BUILD = true ? "0080edbc58b4" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -64683,7 +66306,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "7ec40448b412" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "0080edbc58b4" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -65000,6 +66623,7 @@ function frameBody(now) {
     if (e.hp > 0 && kind2 === "Gravedigger") diggerMarks(e, ex, ey, w2, h, tall, marks2, now);
     if (e.hp > 0 && kind2 === "Thornmother") sowMarks(e, ex, ey, w2, h, tall, marks2, now);
     if (e.hp > 0 && kind2 === "Foreman") foremanMarks(e, ex, ey, w2, h, marks2, now);
+    if (e.hp > 0 && kind2 === "BellKeeper") keeperMarks(e, ex, ey, w2, h, marks2, now);
     if (e.hp > 0 && is_elite(e)) eliteMarks(e, ex, ey, h, wide, tall, barW, marks2, now);
     if (!e.awake) body3.material.color.multiplyScalar(0.45);
     body3.material.opacity = gone ? pose.fade : 1;
