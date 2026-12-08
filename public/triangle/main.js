@@ -12944,18 +12944,18 @@ function new$() {
   return new Set2(make());
 }
 __name(new$, "new$");
-function insert2(set, member) {
-  return new Set2(insert(set.dict, member, token));
+function insert2(set2, member) {
+  return new Set2(insert(set2.dict, member, token));
 }
 __name(insert2, "insert");
-function contains2(set, member) {
-  let _pipe = set.dict;
+function contains2(set2, member) {
+  let _pipe = set2.dict;
   let _pipe$1 = get(_pipe, member);
   return is_ok(_pipe$1);
 }
 __name(contains2, "contains");
-function to_list2(set) {
-  return keys(set.dict);
+function to_list2(set2) {
+  return keys(set2.dict);
 }
 __name(to_list2, "to_list");
 function from_list2(members) {
@@ -12969,8 +12969,8 @@ function from_list2(members) {
   return new Set2(dict);
 }
 __name(from_list2, "from_list");
-function fold3(set, initial2, reducer) {
-  return fold(set.dict, initial2, (a, k2, _) => {
+function fold3(set2, initial2, reducer) {
+  return fold(set2.dict, initial2, (a, k2, _) => {
     return reducer(a, k2);
   });
 }
@@ -30546,7 +30546,7 @@ function cache_room(seed) {
     first3 + 1 + truncate(v2 * identity(n - 1)),
     n
   );
-  let chosen = filter_map(
+  let chosen2 = filter_map(
     prepend(first3, prepend(second, List$Empty$const)),
     (i) => {
       let $3 = drop(all2, i);
@@ -30560,7 +30560,7 @@ function cache_room(seed) {
   );
   let top = section_rise * identity(climb_sections);
   let placed = index_map(
-    chosen,
+    chosen2,
     (s, k2) => {
       let base = section_rise * identity(k2);
       let plats = map3(
@@ -62436,6 +62436,47 @@ var padFamily = /* @__PURE__ */ __name((gp) => {
 }, "padFamily");
 var padName = /* @__PURE__ */ __name((b, gp) => NAMES[padFamily(gp)]?.[b] ?? b, "padName");
 
+// settings.js
+var STORE = "trip.settings";
+function parseSettings(text, systemCalm2) {
+  const chosen2 = {};
+  try {
+    const saved = JSON.parse(text || "null");
+    for (const k2 of ["calm", "dim"]) if (typeof saved?.[k2] === "boolean") chosen2[k2] = saved[k2];
+  } catch {
+  }
+  return { chosen: chosen2, calm: chosen2.calm ?? systemCalm2, dim: chosen2.dim ?? false };
+}
+__name(parseSettings, "parseSettings");
+var systemCalm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+var chosen = {};
+try {
+  ({ chosen } = parseSettings(localStorage.getItem(STORE), systemCalm));
+} catch {
+}
+var calm = false;
+var dim = false;
+function apply() {
+  calm = chosen.calm ?? systemCalm;
+  dim = chosen.dim ?? false;
+  if (typeof document === "undefined") return;
+  document.documentElement.classList.toggle("calm", calm);
+  document.documentElement.classList.toggle("noflash", dim);
+}
+__name(apply, "apply");
+apply();
+function set(k2, v2) {
+  chosen[k2] = v2;
+  try {
+    localStorage.setItem(STORE, JSON.stringify(chosen));
+  } catch {
+  }
+  apply();
+}
+__name(set, "set");
+var toggleCalm = /* @__PURE__ */ __name(() => set("calm", !calm), "toggleCalm");
+var toggleDim = /* @__PURE__ */ __name(() => set("dim", !dim), "toggleDim");
+
 // assetlist.js
 var assetlist_default = [
   ["art/door.webp", 22994],
@@ -63412,7 +63453,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     camGoal = [clampTo(f.x, goal[0], hx), clampTo(f.y, goal[1], hy)];
     const now = performance.now(), dt2 = Math.min(0.1, (now - camAt) / 1e3);
     camAt = now;
-    const k2 = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 1 - Math.exp(-dt2 / CAM_EASE);
+    const k2 = calm ? 1 : 1 - Math.exp(-dt2 / CAM_EASE);
     cam2 = [cam2[0] + (camGoal[0] - cam2[0]) * k2, cam2[1] + (camGoal[1] - cam2[1]) * k2];
   }
   __name(moveCamera, "moveCamera");
@@ -64322,8 +64363,13 @@ __name(createDisclosure, "createDisclosure");
 var ctx = null;
 var master = null;
 var muted = false;
+var volume = 10;
 try {
   muted = localStorage.getItem("trip.mute") === "1";
+} catch {
+}
+try {
+  volume = clampVolume(Number(localStorage.getItem("trip.volume") ?? 10));
 } catch {
 }
 var last2 = {};
@@ -64336,23 +64382,42 @@ function wake() {
     if (!AC) return;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = muted ? 0 : 0.2;
+    setGain();
     master.connect(ctx.destination);
   }
   if (ctx.state === "suspended") ctx.resume();
 }
 __name(wake, "wake");
+function setGain() {
+  if (master) master.gain.value = muted ? 0 : 0.2 * volume / 10;
+}
+__name(setGain, "setGain");
+function clampVolume(v2) {
+  return Number.isFinite(v2) ? Math.max(1, Math.min(10, Math.round(v2))) : 10;
+}
+__name(clampVolume, "clampVolume");
 var isMuted = /* @__PURE__ */ __name(() => muted, "isMuted");
+var getVolume = /* @__PURE__ */ __name(() => volume, "getVolume");
 function toggleMute() {
   muted = !muted;
   try {
     localStorage.setItem("trip.mute", muted ? "1" : "0");
   } catch {
   }
-  if (master) master.gain.value = muted ? 0 : 0.2;
+  setGain();
   return muted;
 }
 __name(toggleMute, "toggleMute");
+function stepVolume(d2) {
+  volume = clampVolume(volume + d2);
+  try {
+    localStorage.setItem("trip.volume", String(volume));
+  } catch {
+  }
+  if (muted) toggleMute();
+  else setGain();
+}
+__name(stepVolume, "stepVolume");
 function tone(type, from, to2, len, vol = 1, delay = 0) {
   const t2 = ctx.currentTime + delay, o = ctx.createOscillator(), g2 = ctx.createGain();
   o.type = type;
@@ -64493,12 +64558,12 @@ var FIXED_KEYS = {
 };
 var FIXED_PAD = { 9: "opens Options", 13: "moves down", 14: "moves left", 15: "moves right", 16: "is a system button" };
 var PAD_NAMES = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Select", "Start", "L3", "R3", "D-pad \u2191", "D-pad \u2193", "D-pad \u2190", "D-pad \u2192", "Home"];
-var STORE = "trip.controls";
+var STORE2 = "trip.controls";
 var copy = /* @__PURE__ */ __name((b) => ({ keys: Object.fromEntries(Object.entries(b.keys).map(([k2, v2]) => [k2, [...v2]])), pad: Object.fromEntries(Object.entries(b.pad).map(([k2, v2]) => [k2, [...v2]])) }), "copy");
 function load2() {
   const b = copy(DEFAULTS);
   try {
-    const s = JSON.parse(localStorage.getItem(STORE) || "null");
+    const s = JSON.parse(localStorage.getItem(STORE2) || "null");
     for (const { id: id2 } of ACTIONS) {
       const k2 = s?.keys?.[id2], p2 = s?.pad?.[id2];
       if (Array.isArray(k2) && k2.length === 2 && k2.every((c) => c === null || typeof c === "string" && !FIXED_KEYS[c]) && k2.some(Boolean)) b.keys[id2] = k2;
@@ -64512,12 +64577,12 @@ __name(load2, "load");
 var binds = load2();
 var save = /* @__PURE__ */ __name(() => {
   try {
-    localStorage.setItem(STORE, JSON.stringify(binds));
+    localStorage.setItem(STORE2, JSON.stringify(binds));
   } catch {
   }
 }, "save");
 addEventListener("storage", (e) => {
-  if (e.key === STORE || e.key === null) binds = load2();
+  if (e.key === STORE2 || e.key === null) binds = load2();
 });
 var boundKeys = /* @__PURE__ */ __name((id2) => binds.keys[id2].filter(Boolean), "boundKeys");
 var boundPad = /* @__PURE__ */ __name((id2) => binds.pad[id2], "boundPad");
@@ -64602,7 +64667,7 @@ __name(clearKey, "clearKey");
 function reset() {
   binds = copy(DEFAULTS);
   try {
-    localStorage.removeItem(STORE);
+    localStorage.removeItem(STORE2);
   } catch {
   }
 }
@@ -64642,7 +64707,8 @@ function createOptionsScreen({ toggles, commands = [], version = "" }) {
     if (dr2) row = (row + dr2 + rs.length) % rs.length;
     if (dc2 && rs[row].kind === "bind") col = (col + dc2 + 3) % 3;
     else if (dc2 && rs[row].kind === "toggle") {
-      rs[row].flip();
+      const r = rs[row];
+      note = (r.step ? r.step(dc2) : r.flip()) ?? "";
     }
     render();
   }
@@ -64653,7 +64719,7 @@ function createOptionsScreen({ toggles, commands = [], version = "" }) {
     if (r.kind === "bind") {
       if (byPad && col < 2) col = 2;
       waiting = { id: r.id, slot: col };
-    } else if (r.kind === "toggle") r.flip();
+    } else if (r.kind === "toggle") note = r.flip() ?? "";
     else if (r.kind === "command") note = r.run() ?? "";
     else if (r.kind === "reset") {
       reset();
@@ -64775,7 +64841,8 @@ function createOptionsScreen({ toggles, commands = [], version = "" }) {
         html += `<span class="cell${on(i, 2)}${wait(i, 2)}" data-row="${i}" data-col="2">${wait(i, 2) ? "Press button" : binds.pad[r.id].map(padCap).join("")}</span>`;
       } else if (r.kind === "toggle") {
         if (rs[i - 1].kind === "bind") html += '<span class="rule"></span>';
-        html += `<span class="name">${r.name}</span><span class="cell wide${on(i)}" data-row="${i}">${r.value()}<span class="hot">${r.key}</span></span>`;
+        const value = r.step ? `\u2039 ${r.value()} \u203A` : r.value();
+        html += `<span class="name">${r.name}</span><span class="cell wide${on(i)}" data-row="${i}">${value}${r.key ? `<span class="hot">${r.key}</span>` : ""}</span>`;
       } else if (r.kind === "command") {
         html += `<span class="name">${r.name}</span><span class="cell wide${on(i)}" data-row="${i}">${r.label}<span class="hot">${r.key}</span></span>`;
       } else {
@@ -64787,9 +64854,13 @@ function createOptionsScreen({ toggles, commands = [], version = "" }) {
     html += `<p class="note" aria-live="polite">${note || "&nbsp;"}</p>`;
     html += `<p class="keys">${padNow2 ? `${cap(buttonName(0, padNow2), "face a")} change ${cap(buttonName(1, padNow2), "face b")} back \xB7 ` : ""}Arrows: move \xB7 Enter: change \xB7 Backspace: clear \xB7 Esc: close</p>` + (version ? `<p class="version">${version}</p>` : "") + "</div>";
     el2.innerHTML = html;
+    el2.querySelector(".cell.on")?.scrollIntoView({ block: "nearest" });
   }
   __name(render, "render");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), open: show, close, key: key4, pad, start: start2, refresh: /* @__PURE__ */ __name(() => open && render(), "refresh") };
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), open: show, close, key: key4, pad, start: start2, refresh: /* @__PURE__ */ __name(() => open && render(), "refresh"), say: /* @__PURE__ */ __name((text) => {
+    note = text;
+    if (open) render();
+  }, "say") };
 }
 __name(createOptionsScreen, "createOptionsScreen");
 
@@ -65370,10 +65441,10 @@ function countUp(el2, calm2) {
   const start2 = performance.now() + 120 * Math.max(0, lines - 1), dur = 600;
   const tick3 = /* @__PURE__ */ __name((now) => {
     const k2 = Math.min(1, Math.max(0, (now - start2) / dur));
-    b.textContent = `+${Math.round(to2 * k2 * (2 - k2))}`;
+    b.textContent = signed(Math.round(to2 * k2 * (2 - k2)));
     if (k2 < 1 && b.isConnected) requestAnimationFrame(tick3);
   }, "tick");
-  b.textContent = "+0";
+  b.textContent = signed(0);
   requestAnimationFrame(tick3);
 }
 __name(countUp, "countUp");
@@ -65893,8 +65964,8 @@ function openEdges(r, solids) {
 }
 __name(openEdges, "openEdges");
 var tileTextures = /* @__PURE__ */ new Map();
-function slabTexture(set, [top, face, under]) {
-  const key4 = `${set}-slab`;
+function slabTexture(set2, [top, face, under]) {
+  const key4 = `${set2}-slab`;
   if (!tileTextures.has(key4)) {
     const c = Object.assign(document.createElement("canvas"), { width: 128, height: 32 }), g2 = c.getContext("2d");
     g2.fillStyle = face;
@@ -65928,12 +65999,12 @@ function tiled(x, y2, w2, h, map5, sx, sy, color = 16777215) {
 }
 __name(tiled, "tiled");
 function block2(r, rs, doors = []) {
-  const set = pal.tiles ?? pal.art, t2 = TILES[set];
+  const set2 = pal.tiles ?? pal.art, t2 = TILES[set2];
   if (!t2 || r.one_way) {
     const g2 = new jl(), ink = new Bs(new ha(r.w + 0.14, r.h + 0.14), edgeMat);
     ink.position.set(r.x + r.w / 2, r.y + r.h / 2, -0.02);
     g2.add(ink);
-    if (t2) return g2.add(tiled(r.x, r.y, r.w, r.h, slabTexture(set, t2.slab), t2.plank, 0));
+    if (t2) return g2.add(tiled(r.x, r.y, r.w, r.h, slabTexture(set2, t2.slab), t2.plank, 0));
     const m2 = new Bs(new ha(r.w, r.h), new es({ color: r.one_way ? pal.oneway : pal.solid }));
     m2.position.set(r.x + r.w / 2, r.y + r.h / 2, 0);
     return g2.add(m2);
@@ -65948,7 +66019,7 @@ function block2(r, rs, doors = []) {
   const open = openEdges(r, rs.filter((o) => !o.one_way)), group2 = new jl().add(m);
   if (t2.deco) {
     const bottom = Math.min(...rs.map((o) => o.y)), top = Math.max(...rs.map((o) => o.y + o.h));
-    decorate(group2, r, { top: r.y + r.h + 1.8 < top ? open.top : [], bottom: r.y > bottom ? open.bottom : [] }, set, t2.deco, doors);
+    decorate(group2, r, { top: r.y + r.h + 1.8 < top ? open.top : [], bottom: r.y > bottom ? open.bottom : [] }, set2, t2.deco, doors);
   }
   const paint = /* @__PURE__ */ __name(([fill2, cap2]) => {
     const g2 = c.getContext("2d");
@@ -65956,10 +66027,10 @@ function block2(r, rs, doors = []) {
     paintBlock(g2, r, t2, open, px, worldPattern(g2, fill2, t2.fill, t2.fill, px, false), worldPattern(g2, cap2, t2.capSpan, t2.cap, px, true));
     map5.needsUpdate = true;
   }, "paint");
-  const fill = tilesIn.get(`${set}-fill`), cap = tilesIn.get(`${set}-cap`);
+  const fill = tilesIn.get(`${set2}-fill`), cap = tilesIn.get(`${set2}-cap`);
   if (fill && cap) paint([fill, cap]);
   else {
-    map5.userData.loaded = counted(Promise.all([tileImage(`${set}-fill`), tileImage(`${set}-cap`)]).then(paint));
+    map5.userData.loaded = counted(Promise.all([tileImage(`${set2}-fill`), tileImage(`${set2}-cap`)]).then(paint));
     map5.userData.loaded.catch(() => {
     }).finally(() => map5.userData.ready = true);
   }
@@ -65999,12 +66070,12 @@ function decoTexture(path) {
   return decoTextures.get(path);
 }
 __name(decoTexture, "decoTexture");
-function decorate(group2, r, open, set, deco, doors) {
+function decorate(group2, r, open, set2, deco, doors) {
   const DOOR_HALF = DOOR_H * 299 / 420 / 2 + 0.15;
   const onDoor = /* @__PURE__ */ __name((cx, half, y0, y1) => doors.some(([dx, dy]) => Math.abs(cx - dx) < half + DOOR_HALF && y0 < dy + DOOR_H && y1 > dy), "onDoor");
   const shortShare = deco.top.filter(([, tall]) => tall <= FRONT_TALL).length / deco.top.length;
   const frontChance = shortShare ? Math.min(1, FRONT_SHARE / shortShare) : 0;
-  const edge = TILES[set].round;
+  const edge = TILES[set2].round;
   const place2 = /* @__PURE__ */ __name((list, a, b, y2, hang) => {
     for (let x = Math.ceil(a) + 0.5; x < b; x += 1) {
       const k2 = x + y2 * 7.31;
@@ -66012,7 +66083,7 @@ function decorate(group2, r, open, set, deco, doors) {
       const [name3, tall] = list[Math.floor(hash(k2 + 3.1) * list.length)], cx = x + (hash(k2 + 7.7) - 0.5) * 0.5;
       if (cx - tall * 0.5 < a || cx + tall * 0.5 > b) continue;
       if (onDoor(cx, tall * 0.5, hang ? y2 - tall : y2 - 0.06, hang ? y2 : y2 + tall)) continue;
-      const tex = decoTexture(`art/tiles/${set}-deco/${name3}.webp`), flip2 = hash(k2 + 5.3) < 0.5 ? -1 : 1;
+      const tex = decoTexture(`art/tiles/${set2}-deco/${name3}.webp`), flip2 = hash(k2 + 5.3) < 0.5 ? -1 : 1;
       const m = new Bs(new ha(1, 1), new es({ map: tex, transparent: true, side: p }));
       const fit = /* @__PURE__ */ __name(() => {
         const half = tall * tex.image.width / tex.image.height / 2, lo2 = a + edge + half, hi2 = b - edge - half;
@@ -66248,7 +66319,6 @@ var STONE = 15260879;
 var GOLD2 = 14721563;
 var AXIS = [14240835, 5217855, 5922774];
 var LOCKED_TINT = new Kr(15722202);
-var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 var stickerTextures = /* @__PURE__ */ new Map();
 function loadTexture(url) {
   const t2 = new yi();
@@ -66481,11 +66551,11 @@ var preloadTexture = /* @__PURE__ */ __name((key4, make2) => preload(key4, () =>
 }), "preloadTexture");
 function preloadZone(zone) {
   for (const art of zone.far ? [zone.far, zone.near] : [zone.art]) preloadTexture(`zone:${art}`, () => zoneTexture(art, !zone.far));
-  const set = zone.tiles ?? zone.art, t2 = TILES[set];
+  const set2 = zone.tiles ?? zone.art, t2 = TILES[set2];
   if (!t2) return;
-  for (const part of ["fill", "cap"]) preload(`tile:${set}-${part}`, () => tileImage(`${set}-${part}`));
+  for (const part of ["fill", "cap"]) preload(`tile:${set2}-${part}`, () => tileImage(`${set2}-${part}`));
   for (const [name3] of [...t2.deco?.top ?? [], ...t2.deco?.under ?? []]) {
-    const path = `art/tiles/${set}-deco/${name3}.webp`;
+    const path = `art/tiles/${set2}-deco/${name3}.webp`;
     preloadTexture(path, () => decoTexture(path));
   }
 }
@@ -67857,7 +67927,7 @@ function keeperMarks(e, ex, ey, w2, h, marks2, now) {
   if (e.bare <= 0) marks2.push({ art: "shield", x: ex, y: ey + h / 2, w: w2 * 2.2, h: h * 1.35, alpha: calm ? 0.5 : 0.42 + 0.1 * Math.sin(now / 200), z: 0.62 });
   if (mode !== "Windup" || death?.idle) return;
   if (move2 === "Blink") {
-    if (!calm) marks2.push({ art: "shield", x: ex, y: ey + h / 2, w: w2 * 1.4, h: h * 1.1, alpha: 0.5 + 0.5 * Math.sin(now / 25), z: 0.63 });
+    if (!calm && !dim) marks2.push({ art: "shield", x: ex, y: ey + h / 2, w: w2 * 1.4, h: h * 1.1, alpha: 0.5 + 0.5 * Math.sin(now / 25), z: 0.63 });
     return;
   }
   const swing = calm ? 0 : move2 === "Toll" ? Math.sin(now / 110) * 0.5 : Math.sin(now / 30) * 0.12;
@@ -68972,7 +69042,7 @@ function floatText(x, y2, text, cls, ms2 = 800) {
   el2.style.left = `${sx}px`;
   el2.style.top = `${sy}px`;
   const life = death ? ms2 / DEATH.slow : ms2;
-  if (death && !calm) el2.style.animationDuration = `${life / 1e3}s`;
+  if (death) el2.style.animationDuration = `${life / 1e3}s`;
   ui2.appendChild(el2);
   setTimeout(() => el2.remove(), life);
   return el2;
@@ -69306,9 +69376,22 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"9291ab2"} \xB7 built ${true ? "2026-12-08" : "?"} \xB7 sim ${true ? "b40e44585f7d" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"ba70fff"} \xB7 built ${true ? "2026-12-08" : "?"} \xB7 sim ${true ? "b40e44585f7d" : "dev"}` : "Version: local dev build";
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
+}
+__name(toggleFullscreen, "toggleFullscreen");
+addEventListener("fullscreenchange", () => options.refresh());
 var options = createOptionsScreen({ version: VERSION2, toggles: [
-  { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
+  { name: "Volume", key: "N", value: /* @__PURE__ */ __name(() => isMuted() ? "Off" : `${getVolume() * 10}%`, "value"), flip: /* @__PURE__ */ __name(() => {
+    toggleMute();
+  }, "flip"), step: /* @__PURE__ */ __name((d2) => stepVolume(d2), "step") },
+  { name: "Full screen", value: /* @__PURE__ */ __name(() => !document.fullscreenEnabled ? "Not available" : onOff(document.fullscreenElement), "value"), flip: /* @__PURE__ */ __name(() => {
+    if (document.fullscreenEnabled) toggleFullscreen();
+  }, "flip") },
+  { name: "Reduce motion", value: /* @__PURE__ */ __name(() => onOff(calm), "value"), flip: /* @__PURE__ */ __name(() => toggleCalm(), "flip") },
+  { name: "Reduce flashes", value: /* @__PURE__ */ __name(() => onOff(dim), "value"), flip: /* @__PURE__ */ __name(() => toggleDim(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].name, "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
   { name: "Run uploads", key: "O", value: /* @__PURE__ */ __name(() => canShare ? sharing ? "On" : "Off" : "Not available", "value"), flip: /* @__PURE__ */ __name(() => toggleSharing(), "flip") },
   { name: "Body hitbox", key: "B", value: /* @__PURE__ */ __name(() => onOff(showBox), "value"), flip: /* @__PURE__ */ __name(() => {
@@ -69352,12 +69435,10 @@ function dashHint(p2, px, py, dt2) {
   if (p2.dash_time > 0) dashHintLeft = 0;
   if (!treeScreen.isOpen()) dashHintLeft -= dt2;
   const on = dashHintLeft > 0 && !treeScreen.isOpen();
-  dashHintEl.style.display = on ? "block" : "none";
+  if (dashHintEl.style.display !== (on ? "block" : "none")) dashHintEl.style.display = on ? "block" : "none";
   if (!on) return;
-  dashHintEl.textContent = `${controlHint("dash")}: dash`;
-  const [sx, sy] = toScreen(px, py + height2 + 1.4);
-  dashHintEl.style.left = `${sx}px`;
-  dashHintEl.style.top = `${sy}px`;
+  setText(dashHintEl, `${controlHint("dash")}: dash`);
+  placeOver(dashHintEl, ...toScreen(px, py + height2 + 1.4));
 }
 __name(dashHint, "dashHint");
 var hud = document.getElementById("hud");
@@ -69376,6 +69457,23 @@ hud.textContent = HINT.keys();
 var whoEl = document.getElementById("who");
 var whereEl = document.getElementById("where");
 var pointsEl = document.getElementById("points");
+var setText = /* @__PURE__ */ __name((el2, s) => {
+  if (el2.textContent !== s) el2.textContent = s;
+}, "setText");
+var setHtml = /* @__PURE__ */ __name((el2, s) => {
+  if (el2.dataset.html !== s) {
+    el2.dataset.html = s;
+    el2.innerHTML = s;
+  }
+}, "setHtml");
+var placeOver = /* @__PURE__ */ __name((el2, sx, sy) => {
+  const t2 = `translate(${Math.round(sx * 10) / 10}px, ${Math.round(sy * 10) / 10}px) translate(-50%, -100%)`;
+  if (el2.style.transform !== t2) el2.style.transform = t2;
+}, "placeOver");
+var setFill = /* @__PURE__ */ __name((el2, k2) => {
+  const t2 = `scaleX(${Math.round(Math.max(0, Math.min(1, k2)) * 1e3) / 1e3})`;
+  if (el2.style.transform !== t2) el2.style.transform = t2;
+}, "setFill");
 var hpEl = document.getElementById("hp");
 var hpFill = document.getElementById("hp-fill");
 var hpGhost = document.getElementById("hp-ghost");
@@ -69408,9 +69506,9 @@ var xpFill = document.getElementById("xp-fill");
 var xpText = document.getElementById("xp-text");
 function drawXp(p2) {
   const need = xp_needed(p2.lvl);
-  xpFill.style.width = `${100 * p2.xp / need}%`;
+  setFill(xpFill, p2.xp / need);
   xpEl.classList.toggle("owed", p2.points > 0);
-  xpText.textContent = `Lv ${p2.lvl}   ${p2.xp} / ${need} XP` + (p2.points ? `   \xB7   ${p2.points} tree point${p2.points > 1 ? "s" : ""} (${treeKey()})` : "");
+  setText(xpText, `Lv ${p2.lvl}   ${p2.xp} / ${need} XP` + (p2.points ? `   \xB7   ${p2.points} tree point${p2.points > 1 ? "s" : ""} (${treeKey()})` : ""));
 }
 __name(drawXp, "drawXp");
 var bossEl = document.getElementById("boss");
@@ -69419,9 +69517,9 @@ var bossName = document.getElementById("boss-name");
 var BOSS_NAMES = { Boss: "The Warden", Thornmother: "The Thornmother", Foreman: "The Foreman", BellKeeper: "The Bell-Keeper" };
 function drawBossBar() {
   const b = world.enemies.toArray().find((e) => is_boss(e.kind) && e.hp > 0);
-  bossEl.style.display = b ? "block" : "none";
-  if (b) bossFill.style.width = `${100 * b.hp / b.max_hp}%`;
-  if (b && bossName.textContent !== BOSS_NAMES[b.kind.constructor.name]) bossName.textContent = BOSS_NAMES[b.kind.constructor.name];
+  if (bossEl.style.display !== (b ? "block" : "none")) bossEl.style.display = b ? "block" : "none";
+  if (b) setFill(bossFill, b.hp / b.max_hp);
+  if (b) setText(bossName, BOSS_NAMES[b.kind.constructor.name]);
 }
 __name(drawBossBar, "drawBossBar");
 var summary = document.getElementById("summary");
@@ -69591,10 +69689,8 @@ function atStall(p2, fresh2) {
   const spot = Math.abs(p2.x - STALL_X) <= 1.3 ? { x: STALL_X, h: STALL_H, title: "Shop", line: "to look. Delta buys looks, never stats.", screen: shop } : Math.abs(p2.x - BOARD_X) <= 1.2 ? { x: BOARD_X, h: 2.3, title: "Feats", line: "to read. Three goals at a time, each pays Delta.", screen: feats } : null;
   if (!spot) return;
   speech.style.display = "block";
-  speech.innerHTML = `<b>${spot.title}</b><p>${controlHint("up")} ${spot.line}</p>`;
-  const [sx, sy] = toScreen(spot.x, spot.h + 1.6);
-  speech.style.left = `${sx}px`;
-  speech.style.top = `${sy}px`;
+  setHtml(speech, `<b>${spot.title}</b><p>${controlHint("up")} ${spot.line}</p>`);
+  placeOver(speech, ...toScreen(spot.x, spot.h + 1.6));
   if (fresh2 && !watch) {
     spot.screen.open();
     speech.style.display = "none";
@@ -69777,14 +69873,14 @@ function drawHp(p2, dt2) {
   const max4 = max_hp3(p2);
   if (ghostHp === null || p2.hp > ghostHp) ghostHp = p2.hp;
   if ((ghostHold -= dt2) <= 0) ghostHp = Math.max(p2.hp, ghostHp - max4 * 1.5 * dt2);
-  hpFill.style.width = `${100 * p2.hp / max4}%`;
-  hpGhost.style.width = `${100 * ghostHp / max4}%`;
-  hpText.textContent = `${p2.hp} / ${max4}`;
+  setFill(hpFill, p2.hp / max4);
+  setFill(hpGhost, ghostHp / max4);
+  setText(hpText, `${p2.hp} / ${max4}`);
   hpEl.classList.toggle("low", p2.hp / max4 < 0.3);
   hpEl.classList.toggle("healed", (healFlash -= dt2) > 0);
   const curses = p2.curses.toArray().map((c) => `<span class="pill ${curse_is_boon(c) ? "boon" : "curse"}">${curse_label(c)}</span>`).join("");
-  if (cursesEl.innerHTML !== curses) cursesEl.innerHTML = curses;
-  shieldsEl.innerHTML = p2.shield ? `<span class="pill teal">\u25C6 ${p2.shield} block${p2.shield > 1 ? "s" : ""}</span>` : "";
+  setHtml(cursesEl, curses);
+  setHtml(shieldsEl, p2.shield ? `<span class="pill teal">\u25C6 ${p2.shield} block${p2.shield > 1 ? "s" : ""}</span>` : "");
 }
 __name(drawHp, "drawHp");
 var mini = document.getElementById("mini");
@@ -69830,9 +69926,9 @@ function drawMini(p2, x, top) {
     el2.classList.toggle("soon", pies[i].left < 0.3 && pies[i].left > 0);
   });
   const [sx, sy] = toScreen(x, top + 0.12);
-  mini.style.display = mini.innerHTML ? "" : "none";
-  mini.style.left = `${sx}px`;
-  mini.style.top = `${sy}px`;
+  const show = rows2.length || pies.length ? "" : "none";
+  if (mini.style.display !== show) mini.style.display = show;
+  placeOver(mini, sx, sy);
 }
 __name(drawMini, "drawMini");
 var RING_R = 2.1;
@@ -69966,7 +70062,7 @@ function drawRings(p2, x, y2, shown, dt2) {
     ring.fill.geometry.setDrawRange(0, range2);
     ring.glow.geometry.setDrawRange(0, range2);
     ring.fill.material.opacity = 0.75 + 0.25 * k2;
-    const ready2 = calm ? 0 : Math.max(0, (f - 0.8) / 0.2) * (0.5 + 0.5 * Math.sin(now * 18));
+    const ready2 = calm || dim ? 0 : Math.max(0, (f - 0.8) / 0.2) * (0.5 + 0.5 * Math.sin(now * 18));
     ring.glow.material.opacity = 0.22 + 0.13 * ready2 + 0.3 * k2;
     ring.flashRing.material.color.copy(WHITE).lerp(ring.fill.material.color, 0.35);
     ring.flashRing.material.opacity = 0.9 * k2 * k2;
@@ -70662,7 +70758,7 @@ function frameBody(now) {
         const armor2 = (ev.armor < 100 ? " guard" : ev.armor > 100 ? " open" : "") + (ev.plated > 0 ? " plated" : "");
         damageText(ev.x, ev.y, ev.crit ? `${ev.damage}!` : ev.damage, (ev.crit ? "dmg crit" : "dmg") + armor2);
         play(ev.armor < 100 || ev.plated > 0 ? "clank" : ev.crit ? "crit" : "hit");
-        if (ev.crit && !(world.players.head.weapon.shot instanceof Some) && now - stopUntil > HIT_STOP_GAP) stopUntil = now + HIT_STOP;
+        if (ev.crit && !calm && !(world.players.head.weapon.shot instanceof Some) && now - stopUntil > HIT_STOP_GAP) stopUntil = now + HIT_STOP;
       }
       if (ev instanceof Poisoned) damageText(ev.x, ev.y, ev.damage, "dmg poison");
       if (ev instanceof Sickened) {
@@ -70879,7 +70975,7 @@ function frameBody(now) {
       marks2.push({ art: "glint", x: ex + e.facing * w2 * 0.62, y: ey + h * 0.42, w: 0.85 * k2, h: 0.85 * k2, turn: calm ? 0 : now / 200 });
     }
     body3.material.color.set(e.flash > 0 ? 16752029 : tinted);
-    if (death && !death.idle && e.id === death.killer && Math.floor((now - death.at) / 120) % 2 === 0) body3.material.color.set(16726843);
+    if (death && !death.idle && e.id === death.killer && (dim || Math.floor((now - death.at) / 120) % 2 === 0)) body3.material.color.set(16726843);
     if (ails.includes("Stun")) {
       ails.splice(ails.indexOf("Stun"), 1);
       const head = artOf(e).flies ? ey + h / 2 + tall / 2 : ey + tall;
@@ -71091,26 +71187,25 @@ function frameBody(now) {
     const lines = npc_lines(world, near[0]).toArray().map((l) => l.replace(/\{(up|tree)\}/g, (_, id2) => controlHint(id2)));
     const offer = statueOffer(near[0], upFresh);
     if (offer) lines.push(offer);
-    speech.innerHTML = `<b>${lines[0]}</b>` + lines.slice(1).map((l) => `<p>${l}</p>`).join("");
-    const [sx, sy] = toScreen(near[0].x, near[0].y + npc_box(near[0]).h + 1.2);
-    speech.style.left = `${sx}px`;
-    speech.style.top = `${sy}px`;
+    setHtml(speech, `<b>${lines[0]}</b>` + lines.slice(1).map((l) => `<p>${l}</p>`).join(""));
+    placeOver(speech, ...toScreen(near[0].x, near[0].y + npc_box(near[0]).h + 1.2));
   }
   if (++frames % 15 === 0) {
     hud.style.display = watch ? "none" : "";
     if (watch) drawWatch();
-    hud.innerText = [usingPad ? HINT.pad() : HINT.keys(), shareNote()].filter(Boolean).join("\n");
-    whoEl.textContent = class_name(world) === "No class" ? "Choose a class" : class_name(world);
+    setText(hud, [usingPad ? HINT.pad() : HINT.keys(), shareNote()].filter(Boolean).join("\n"));
+    setText(whoEl, class_name(world) === "No class" ? "Choose a class" : class_name(world));
     const boss2 = is_boss2(world.depth), cleared = room_cleared(world) && world.depth > 0;
-    whereEl.textContent = room_label(world);
-    if (difficulty_name(world) !== "normal" && world.depth > 0) whereEl.textContent += ` \xB7 ${difficulty_name(world)}`;
-    if (world.peak && world.depth > 0) whereEl.textContent += ` \xB7 Peak ${world.peak}`;
-    if (cleared && !is_rest(world.depth)) whereEl.textContent += " \xB7 cleared";
-    whereEl.className = boss2 ? "boss" : cleared ? "cleared" : "";
+    let where = room_label(world);
+    if (difficulty_name(world) !== "normal" && world.depth > 0) where += ` \xB7 ${difficulty_name(world)}`;
+    if (world.peak && world.depth > 0) where += ` \xB7 Peak ${world.peak}`;
+    if (cleared && !is_rest(world.depth)) where += " \xB7 cleared";
+    setText(whereEl, where);
+    if (whereEl.className !== (boss2 ? "boss" : cleared ? "cleared" : "")) whereEl.className = boss2 ? "boss" : cleared ? "cleared" : "";
     let pts = p2.points ? `<span class="pill gold${p2.points > 1 ? " urgent" : ""}">Press ${treeKey()} to spend ${p2.points} point${p2.points > 1 ? "s" : ""}</span>` : "";
     const route = p2.route.toArray();
     if (route.length) pts += `<span class="pill plan">Next: ${treeScreen.nodeName(route.at(-1))} \xB7 ${plan_points(world)} pt${plan_points(world) === 1 ? "" : "s"}</span>`;
-    if (pointsEl.innerHTML !== pts) pointsEl.innerHTML = pts;
+    setHtml(pointsEl, pts);
   }
   treeScreen.draw();
   requestAnimationFrame(frame);
@@ -71199,8 +71294,8 @@ async function prepare() {
   frameBody(last3);
   const sizeOf = new Map(ASSETS);
   const needed = /* @__PURE__ */ new Set();
-  const z2 = zoneAt2(1), set = TILES[z2.art];
-  const ahead2 = [zoneTexture(z2.far, false), zoneTexture(z2.near, false), ...[...set.deco.top, ...set.deco.under].map(([n]) => decoTexture(`art/tiles/${z2.art}-deco/${n}.webp`))];
+  const z2 = zoneAt2(1), set2 = TILES[z2.art];
+  const ahead2 = [zoneTexture(z2.far, false), zoneTexture(z2.near, false), ...[...set2.deco.top, ...set2.deco.under].map(([n]) => decoTexture(`art/tiles/${z2.art}-deco/${n}.webp`))];
   ["fill", "cap"].forEach((part) => tileImage(`${z2.art}-${part}`));
   const aheadFiles = /* @__PURE__ */ __name(() => [...ahead2.filter((t2) => !t2.userData.ready).map((t2) => t2.userData.path), ...["fill", "cap"].map((part) => `art/tiles/${z2.art}-${part}.webp`).filter((f) => !tilesIn.has(f.slice(10, -5)))], "aheadFiles");
   for (; ; ) {
