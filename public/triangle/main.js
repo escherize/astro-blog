@@ -33807,12 +33807,78 @@ function spots2(level, entry, avoid, tier) {
   }
 }
 __name(spots2, "spots");
+function tucked_in(g2, entry, avoid, spot) {
+  let b = spot[0];
+  let face = spot[1];
+  let x = truncate(b.x);
+  let y2 = truncate(b.y) - 1;
+  let _block;
+  if (face instanceof Ceiling) {
+    _block = solid2(g2, x - 1, y2 + 1) || solid2(g2, x + 1, y2 + 1);
+  } else if (face instanceof WallLeft) {
+    _block = solid2(g2, x, y2 + 2);
+  } else {
+    _block = solid2(g2, x, y2 + 2);
+  }
+  let corner = _block;
+  let _block$1;
+  if (face instanceof Ceiling) {
+    _block$1 = false;
+  } else if (face instanceof WallLeft) {
+    _block$1 = y2 > 0 && support2(g2, x, y2);
+  } else {
+    _block$1 = y2 > 0 && support2(g2, x, y2);
+  }
+  let ledge_end = _block$1;
+  let w2 = identity(g2.w);
+  let fx = identity(x);
+  let side2 = 1 - divideFloat(min2(fx, w2 - fx), w2 / 2);
+  let high = divideFloat(identity(y2), identity(max(1, g2.top)));
+  let doors = map3(avoid, (d2) => {
+    return d2[0];
+  });
+  let lo2 = fold2(doors, entry[0], min2);
+  let hi2 = fold2(doors, entry[0], max3);
+  let off_path = min2(1, max3(lo2 - fx, fx - hi2) / 4);
+  let bonus = /* @__PURE__ */ __name((on, k2) => {
+    if (on) {
+      return k2;
+    } else {
+      return 0;
+    }
+  }, "bonus");
+  return bonus(corner, 1.5) + bonus(ledge_end, 1) + 2 * high + side2 + max3(
+    0,
+    off_path
+  );
+}
+__name(tucked_in, "tucked_in");
 function find2(level, entry, avoid, tier, seed) {
-  let all2 = spots2(level, entry, avoid, tier);
+  let g2 = grid2(level);
+  let _block;
+  let _pipe = spots2(level, entry, avoid, tier);
+  let _pipe$1 = map3(
+    _pipe,
+    (f) => {
+      return [f, tucked_in(g2, entry, avoid, f)];
+    }
+  );
+  let _pipe$2 = sort(
+    _pipe$1,
+    (a, b) => {
+      return compare2(b[1], a[1]);
+    }
+  );
+  _block = map3(_pipe$2, (f) => {
+    return f[0];
+  });
+  let all2 = _block;
+  let n = length(all2);
+  let best = take(all2, max(1, globalThis.Math.trunc((n + 2) / 3)));
   let $ = unit(seed);
   let u2 = $[1];
-  let i = truncate(u2 * identity(length(all2)));
-  let $1 = drop(all2, i);
+  let i = truncate(u2 * identity(length(best)));
+  let $1 = drop(best, i);
   if ($1 instanceof Empty) {
     return new Error2(void 0);
   } else {
@@ -35735,7 +35801,7 @@ function when2(t2) {
     return "Passive";
   } else {
     let t$1 = t2.seconds;
-    return "Run " + float_to_string(t$1) + "s at full speed";
+    return "Run to charge (" + float_to_string(t$1) + "s)";
   }
 }
 __name(when2, "when");
@@ -35744,6 +35810,11 @@ function describe(s) {
   if ($ instanceof Every) {
     let p2 = $.period;
     return "autocast " + name(s.effect) + " (" + float_to_string(p2) + "s)";
+  } else if ($ instanceof OnRun) {
+    let t2 = $.seconds;
+    return "Run to charge your " + name(s.effect) + " (" + float_to_string(
+      t2
+    ) + "s at full speed)" + leaves(s.effect);
   } else {
     return when2(s.trigger) + " -> " + name(s.effect) + leaves(s.effect);
   }
@@ -39869,6 +39940,7 @@ var Bramble = class extends CustomType {
   }
 };
 var Blow$Bramble$const = new Bramble();
+var dash_recharge = 1;
 var run_speed = 7;
 var zone_count = 4;
 var zone_stride = 13;
@@ -40039,7 +40111,6 @@ var air_drag = 10;
 var air_accel = 35;
 var ground_friction = 60;
 var ground_accel = 80;
-var dash_recharge = 1;
 var wall_coyote_time = 0.1;
 var buffer_time = 0.12;
 var coyote_time = 0.1;
@@ -40076,6 +40147,18 @@ var camp_heal = 30;
 var base_crit = 5;
 var hidden_room_w = room_w;
 var hidden_room_h = room_h;
+function dash_refill(p2) {
+  let $ = p2.dashes >= p2.mods.dashes;
+  if ($) {
+    return 1;
+  } else {
+    return min2(
+      1,
+      max3(0, 0 - divideFloat(p2.dash_time, dash_recharge))
+    );
+  }
+}
+__name(dash_refill, "dash_refill");
 function running(p2) {
   return absolute_value2(p2.vx) >= run_speed - 0.5;
 }
@@ -40100,6 +40183,16 @@ function charge_run(p2) {
   }
 }
 __name(charge_run, "charge_run");
+function charge_double_run(p2) {
+  let need = charge_run(p2);
+  let $ = need > 0;
+  if ($) {
+    return max3(need, bash_double_run - p2.mods.run_cut);
+  } else {
+    return 0;
+  }
+}
+__name(charge_double_run, "charge_double_run");
 function bash_grade(p2) {
   let need = charge_run(p2);
   let $ = need > 0;
@@ -40170,15 +40263,15 @@ function player(world2) {
       "let_assert",
       FILEPATH3,
       "game",
-      1290,
+      1311,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 40001,
-        end: 40035,
-        pattern_start: 40012,
-        pattern_end: 40019
+        start: 40805,
+        end: 40839,
+        pattern_start: 40816,
+        pattern_end: 40823
       }
     );
   } else {
@@ -46001,15 +46094,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH3,
       "game",
-      6989,
+      7010,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 229222,
-        end: 229272,
-        pattern_start: 229233,
-        pattern_end: 229240
+        start: 230026,
+        end: 230076,
+        pattern_start: 230037,
+        pattern_end: 230044
       }
     );
   } else {
@@ -48091,15 +48184,15 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH3,
         "game",
-        2426,
+        2447,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 75862,
-          end: 75918,
-          pattern_start: 75873,
-          pattern_end: 75878
+          start: 76666,
+          end: 76722,
+          pattern_start: 76677,
+          pattern_end: 76682
         }
       );
     }
@@ -50102,15 +50195,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH3,
       "game",
-      6587,
+      6608,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 216186,
-        end: 216237,
-        pattern_start: 216197,
-        pattern_end: 216207
+        start: 216990,
+        end: 217041,
+        pattern_start: 217001,
+        pattern_end: 217011
       }
     );
   }
@@ -50155,15 +50248,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH3,
         "game",
-        6629,
+        6650,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 217415,
-          end: 217546,
-          pattern_start: 217426,
-          pattern_end: 217439
+          start: 218219,
+          end: 218350,
+          pattern_start: 218230,
+          pattern_end: 218243
         }
       );
     }
@@ -52472,15 +52565,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH3,
             "game",
-            3942,
+            3963,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 127469,
-              end: 127493,
-              pattern_start: 127480,
-              pattern_end: 127485
+              start: 128273,
+              end: 128297,
+              pattern_start: 128284,
+              pattern_end: 128289
             }
           );
         }
@@ -59591,15 +59684,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6744,
+        6765,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 221148,
-          end: 221199,
-          pattern_start: 221159,
-          pattern_end: 221167
+          start: 221952,
+          end: 222003,
+          pattern_start: 221963,
+          pattern_end: 221971
         }
       );
     }
@@ -59611,15 +59704,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH3,
         "game",
-        6746,
+        6767,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 221264,
-          end: 221325,
-          pattern_start: 221275,
-          pattern_end: 221292
+          start: 222068,
+          end: 222129,
+          pattern_start: 222079,
+          pattern_end: 222096
         }
       );
     } else {
@@ -59629,15 +59722,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH3,
           "game",
-          6746,
+          6767,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 221264,
-            end: 221325,
-            pattern_start: 221275,
-            pattern_end: 221292
+            start: 222068,
+            end: 222129,
+            pattern_start: 222079,
+            pattern_end: 222096
           }
         );
       } else {
@@ -62303,7 +62396,23 @@ var CAMERA_LEAD = 2.5;
 var LEAD_TURN = 3;
 var LEAD_EASE = 2.5;
 var WINDOW = 1.5;
-var cam = { lead: 0, side: 1, turnX: null, focus: null };
+var cam = { lead: 0, side: 1, turnX: null, focus: null, away: false, snap: false };
+var VEIL_IN = 70;
+var VEIL_OUT = 380;
+var veil = document.getElementById("veil");
+var veilAt = -Infinity;
+function crossHidden(now) {
+  const away2 = world.hideaway instanceof Some;
+  if (away2 !== cam.away) {
+    cam.away = away2;
+    cam.snap = true;
+    veilAt = now;
+  }
+  const t2 = now - veilAt, u2 = t2 < VEIL_IN ? 0 : Math.min(1, (t2 - VEIL_IN) / VEIL_OUT);
+  const o = (1 - u2) ** 2;
+  if (veil.style.opacity !== String(o)) veil.style.opacity = o;
+}
+__name(crossHidden, "crossHidden");
 var doorStacks = [];
 var builtDepth = -1;
 var builtLevel = null;
@@ -63643,7 +63752,7 @@ var hiddenDraft = null;
 var hiddenPrize = null;
 var hiddenSign = null;
 var hiddenSaid = "";
-function crackMesh(vertical2, lit) {
+function crackMesh(vertical2, lit, quiet2 = false) {
   const c = document.createElement("canvas"), g2 = c.getContext("2d"), L2 = 192, T = 64;
   c.width = vertical2 ? T : L2;
   c.height = vertical2 ? L2 : T;
@@ -63656,12 +63765,13 @@ function crackMesh(vertical2, lit) {
   g2.closePath();
   g2.fillStyle = lit ? "#24140f" : "#5b4a43";
   g2.fill();
-  g2.strokeStyle = lit ? "#fff1a8" : "#a89a8c";
-  g2.lineWidth = 5;
+  g2.strokeStyle = !lit ? "#a89a8c" : quiet2 ? "#cdb98f" : "#fff1a8";
+  g2.lineWidth = quiet2 ? 4 : 5;
   g2.stroke();
   const map5 = new Vh(c);
   map5.colorSpace = Je;
-  const m = new Bs(new ha(vertical2 ? 0.5 : 1.5, vertical2 ? 1.5 : 0.5), new es({ map: map5, transparent: true }));
+  const k2 = quiet2 ? 0.75 : 1;
+  const m = new Bs(new ha((vertical2 ? 0.5 : 1.5) * k2, (vertical2 ? 1.5 : 0.5) * k2), new es({ map: map5, transparent: true }));
   m.userData = { ownsMap: true };
   return m;
 }
@@ -63672,12 +63782,13 @@ function crackAt(b, face) {
   return { x: b.x - 0.2, y: b.y + 0.25, vertical: true, dx: 1, dy: 0 };
 }
 __name(crackAt, "crackAt");
-function draft(at2, forest) {
+function draft(at2, forest, quiet2 = false) {
   const colours = forest ? [7183162, 14256683, 11911754] : [16051414, 14207152];
-  return Array.from({ length: 7 }, (_, i) => {
+  const n = quiet2 ? 4 : 7;
+  return Array.from({ length: n }, (_, i) => {
     const m = box2(forest ? 0.2 : 0.12, forest ? 0.12 : 0.12, colours[i % colours.length], { transparent: true, opacity: 0 });
     hiddenGroup.add(m);
-    return { m, phase: i / 7, at: at2 };
+    return { m, phase: i / n, at: at2, reach: quiet2 ? 1.7 : 2.6, alpha: quiet2 ? 0.6 : 0.9 };
   });
 }
 __name(draft, "draft");
@@ -63692,10 +63803,10 @@ function syncHidden(now) {
     hiddenSaid = "";
     const forest = zone_at(world.depth) === 0;
     if (h) {
-      const at2 = crackAt(h.box, hollow_face(h)), crack2 = crackMesh(at2.vertical, !h.spent);
+      const at2 = crackAt(h.box, hollow_face(h)), crack2 = crackMesh(at2.vertical, !h.spent, true);
       crack2.position.set(at2.x, at2.y, 0.15);
       hiddenGroup.add(crack2);
-      if (!h.spent) hiddenDraft = draft(at2, forest);
+      if (!h.spent) hiddenDraft = draft(at2, forest, true);
     }
     if (a) {
       const dark = box2(hidden_room_w, hidden_room_h - 1, 2759960, { transparent: true, opacity: 0.88 });
@@ -63710,12 +63821,12 @@ function syncHidden(now) {
   }
   if (hiddenDraft) for (const l of hiddenDraft) {
     const t2 = calm ? l.phase : (now / 2400 + l.phase) % 1, { at: at2 } = l;
-    const out = t2 * 2.6, sway = Math.sin(t2 * 9 + l.phase * 20) * 0.25;
+    const out = t2 * l.reach, sway = Math.sin(t2 * 9 + l.phase * 20) * 0.25;
     const x = at2.x + at2.dx * (0.3 + out) + (at2.dx === 0 ? sway + (l.phase - 0.5) * 0.9 : 0);
     const y2 = at2.y + at2.dy * (0.3 + out) - (at2.dy === 0 ? t2 * 1.2 - (l.phase - 0.5) * 1 : 0) + (at2.dy === 0 ? sway * 0.4 : 0);
     l.m.position.set(x, y2, 0.5);
     l.m.rotation.z = t2 * 6 + l.phase * 3;
-    l.m.material.opacity = Math.min(1, t2 * 6, (1 - t2) * 3) * 0.9;
+    l.m.material.opacity = Math.min(1, t2 * 6, (1 - t2) * 3) * l.alpha;
   }
   if (!a) return;
   const prize = a.prize instanceof Some ? a.prize[0] : null;
@@ -65073,6 +65184,22 @@ function flareMarks(marks2, now) {
 __name(flareMarks, "flareMarks");
 window.game.view.flares = flares;
 var charge = { grade: 0, since: 0 };
+var runup = document.getElementById("runup");
+function runupMeter(p2, px, py, grade) {
+  const need = p2.hp > 0 ? charge_run(p2) : 0, full = need > 0 ? charge_double_run(p2) : 0;
+  const on = full > 0 && p2.run > 0;
+  runup.classList.toggle("on", on);
+  if (!full) return;
+  runup.style.setProperty("--f", Math.min(1, p2.run / full));
+  runup.style.setProperty("--t", need / full);
+  runup.classList.toggle("flip", p2.facing < 0);
+  runup.classList.toggle("g1", grade === 1);
+  runup.classList.toggle("g2", grade > 1);
+  const [sx, sy] = toScreen(px, py - 0.08);
+  runup.style.left = `${sx}px`;
+  runup.style.top = `${sy}px`;
+}
+__name(runupMeter, "runupMeter");
 function chargeMarks(p2, px, py, marks2, now) {
   const grade = p2.hp > 0 ? bash_grade(p2) : 0;
   if (grade !== charge.grade) {
@@ -65080,6 +65207,7 @@ function chargeMarks(p2, px, py, marks2, now) {
     charge.since = now;
   }
   window.game.view.charge = grade;
+  runupMeter(p2, px, py, grade);
   if (!grade) return;
   const pop = calm ? 1 : 1 + 0.6 * Math.max(0, 1 - (now - charge.since) / 160);
   const breathe = calm ? 1 : 1 + 0.08 * Math.sin(now / (grade > 1 ? 90 : 160));
@@ -65300,7 +65428,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "0080edbc58b4" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "2e22e6f91ae7" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -65352,7 +65480,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"debf04b"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "0080edbc58b4" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"a6a4c71"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "2e22e6f91ae7" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -65557,11 +65685,17 @@ function drawMini(p2, x, top) {
   const key4 = rows2.map((r) => r[1] + "/" + r[2]).join("|") + "|" + pies.map((s) => s.name).join(",") + "|" + timed.length;
   if (key4 !== miniKey) {
     miniKey = key4;
-    const pip = /* @__PURE__ */ __name((kind2, on) => `<i class="pip ${on ? "" : "off"}" style="--c:${PIP_COLOR[kind2]}"><svg viewBox="0 0 12 12"><path d="${SHAPE[kind2]}"/></svg></i>`, "pip");
+    const svg = /* @__PURE__ */ __name((kind2, cls = "") => `<svg class="${cls}" viewBox="0 0 12 12"><path d="${SHAPE[kind2]}"/></svg>`, "svg");
+    const pip = /* @__PURE__ */ __name((kind2, on) => kind2 === "dash" ? `<i class="pip dash ${on ? "ready" : "off"}" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}${on ? "" : svg(kind2, "fill")}</i>` : `<i class="pip ${on ? "" : "off"}" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}</i>`, "pip");
     const groups = rows2.map(([kind2, ready2, all2]) => all2 > MAX_PIPS ? pip(kind2, ready2 > 0) + `<b>${ready2}</b>` : Array.from({ length: all2 }, (_, i) => pip(kind2, i < ready2)).join(""));
     if (pies.length) groups.push(pies.map((s) => `<i class="pip pie" style="--c:${SKILL_COLOR[s.name] ?? "#ffc23d"}"></i>`).join("") + (timed.length > MAX_PIES ? `<b>+${timed.length - MAX_PIES}</b>` : ""));
     mini.innerHTML = groups.join('<i class="gap"></i>');
   }
+  const refill = dash_refill(p2);
+  mini.querySelectorAll(".dash.off").forEach((el2) => {
+    el2.style.setProperty("--f", refill);
+    el2.classList.toggle("waiting", refill >= 1);
+  });
   mini.querySelectorAll(".pie").forEach((el2, i) => {
     el2.style.setProperty("--f", pies[i].filled);
     el2.classList.toggle("soon", pies[i].left < 0.3 && pies[i].left > 0);
@@ -65825,7 +65959,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "0080edbc58b4" : "dev";
+var BUILD = true ? "2e22e6f91ae7" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -66285,7 +66419,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "0080edbc58b4" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "2e22e6f91ae7" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -66723,7 +66857,9 @@ function frameBody(now) {
   cam.focus = Math.min(Math.max(cam.focus, want2 - WINDOW / 2), want2 + WINDOW / 2);
   const tx = hold(death ? px : cam.focus, roomBox.x0 + halfW, roomBox.x1 - halfW);
   const ty = hold(py + (death ? 1.5 : 3), roomBox.y0 - 1 + halfH, roomBox.y1 - halfH);
-  const ease = death ? 1 - Math.exp(-4 * frameDt) : sayRunOver ? 1 : glide;
+  crossHidden(now);
+  const ease = death ? 1 - Math.exp(-4 * frameDt) : sayRunOver || cam.snap ? 1 : glide;
+  cam.snap = false;
   camera.position.x += (tx - camera.position.x) * ease;
   camera.position.y += (ty - camera.position.y) * ease;
   if (death?.number) {

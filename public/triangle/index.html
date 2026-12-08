@@ -18,7 +18,7 @@
          A transform makes it the box its fixed children sit in, so they move and scale with it. */
       #ui { position: fixed; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; pointer-events: none; container-type: size; }
       #ui > * { pointer-events: auto; }
-      #ui > .float, #ui > #mini, #ui > #speech, #ui > #vignette { pointer-events: none; }
+      #ui > .float, #ui > #mini, #ui > #runup, #ui > #speech, #ui > #vignette, #ui > #veil { pointer-events: none; }
       .sticker { background: #fff; border: 3px solid var(--ink); border-radius: 14px; color: var(--body); font: var(--text); }
       #fatal { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 99;
         width: min(30rem, 86vw); padding: 1rem 1.25rem; }
@@ -95,7 +95,27 @@
       #mini .pie.soon { transform: scale(1.4); }
       #mini .gap { width: 3px; flex: none; }
       #mini b { font: 800 10px/1 Nunito, system-ui, sans-serif; color: var(--ink); margin-left: 1px; }
-      @media (prefers-reduced-motion: reduce) { #mini .pip { transition: none; } }
+      /* the Knight's run-up meter (TRIP-196): under your feet, filling from behind you; a notch at the bash, gold at the double */
+      #runup { position: fixed; transform: translate(-50%, 0); width: 42px; height: 7px; box-sizing: border-box; pointer-events: none;
+        border: 1.5px solid var(--ink); border-radius: 999px; background: rgba(40, 28, 22, 0.45); overflow: hidden; opacity: 0; transition: opacity 0.25s; }
+      #runup.on { opacity: 1; transition: opacity 0.08s; }
+      #runup i { position: absolute; top: 0; bottom: 0; }
+      #runup .fill { left: 0; width: calc(var(--f, 0) * 100%); background: rgba(255, 255, 255, 0.6); }
+      #runup .tick { left: calc(var(--t, 0.5) * 100% - 1px); width: 2px; background: var(--ink); }
+      #runup.flip .fill { left: auto; right: 0; }
+      #runup.flip .tick { left: auto; right: calc(var(--t, 0.5) * 100% - 1px); }
+      #runup.g1 .fill { background: #fff1c9; }
+      #runup.g2 .fill { background: var(--gold); }
+      #runup.g2 { box-shadow: 0 0 5px var(--gold); }
+      /* the dash sigil (TRIP-196): spent, it refills from its tail to its tip; ready, it pops in, glows and throbs */
+      #mini .pip.dash { position: relative; width: 15px; height: 15px; }
+      #mini .pip .fill { position: absolute; inset: 0; clip-path: inset(-2px calc((1 - var(--f, 0)) * 100%) -2px -2px); }
+      #mini .off .fill path { fill: var(--c); fill-opacity: 0.75; stroke-opacity: 0; }
+      #mini .off.waiting .fill path { fill-opacity: 0.45; }
+      #mini .pip.dash.ready { filter: drop-shadow(0 0 2px var(--c)); animation: pip-pop 0.28s ease-out, pip-throb 1.3s ease-in-out 0.28s infinite; }
+      @keyframes pip-pop { from { transform: scale(1.7); } to { transform: scale(1); } }
+      @keyframes pip-throb { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+      @media (prefers-reduced-motion: reduce) { #mini .pip { transition: none; } #mini .pip.dash.ready { animation: none; } }
       .pill { font: 800 0.75rem/1 Nunito; color: #fff; border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
       .pill.gold { background: var(--gold); color: var(--strong); border: 2px solid var(--ink); }
       .pill.teal { background: var(--teal); }
@@ -214,6 +234,8 @@
       #vignette { position: fixed; inset: 0; pointer-events: none; opacity: 0;
                   background: radial-gradient(ellipse at center, transparent 55%, rgba(229,57,53,0.7) 100%); }
       #vignette.hit { animation: hit 0.35s ease-out; }
+      /* through a hidden room's crack (TRIP-196): dark, then clearing; main.js sets its opacity */
+      #veil { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: #1d130f; }
       @keyframes hit { from { opacity: 1; } to { opacity: 0; } }
       /* the replay viewer (TRIP-95): a bar at the bottom, above the tree screen, and a list to pick a run */
       #watch, #watchpick { display: none; position: fixed; left: 50%; transform: translateX(-50%); z-index: 60; }
@@ -250,11 +272,13 @@
       <div id="curses"></div>
     </div>
     <div id="vignette"></div>
+    <div id="veil"></div>
     <div id="boss" class="sticker"><b id="boss-name">The Warden</b><div class="bar"><div id="boss-fill"></div></div></div>
     <div id="summary" class="sticker"></div>
     <div id="hud" class="sticker"></div>
     <div id="dashhint" class="float lvl"></div>
     <div id="mini"></div>
+    <div id="runup"><i class="fill"></i><i class="tick"></i></div>
     <div id="hold" class="sticker" role="status">Loading…</div>
     </div>
     <div id="start">
