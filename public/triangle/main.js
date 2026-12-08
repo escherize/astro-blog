@@ -41664,15 +41664,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      1479,
+      1485,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 46855,
-        end: 46889,
-        pattern_start: 46866,
-        pattern_end: 46873
+        start: 46937,
+        end: 46971,
+        pattern_start: 46948,
+        pattern_end: 46955
       }
     );
   } else {
@@ -47994,15 +47994,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH4,
       "game",
-      7269,
+      7275,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 240179,
-        end: 240229,
-        pattern_start: 240190,
-        pattern_end: 240197
+        start: 240261,
+        end: 240311,
+        pattern_start: 240272,
+        pattern_end: 240279
       }
     );
   } else {
@@ -50123,15 +50123,15 @@ function hit_enemies(world2, targets, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        2654,
+        2660,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 84351,
-          end: 84407,
-          pattern_start: 84362,
-          pattern_end: 84367
+          start: 84433,
+          end: 84489,
+          pattern_start: 84444,
+          pattern_end: 84449
         }
       );
     }
@@ -51861,7 +51861,7 @@ function prize_box(x, y2) {
   return box(x, y2, 1, 1.4);
 }
 __name(prize_box, "prize_box");
-function away(world2, a, up_fresh) {
+function away(world2, a, up_fresh, move_x) {
   let p2 = player(world2);
   let me3 = box(p2.x, p2.y, width2, height2);
   let _block;
@@ -52008,20 +52008,28 @@ function away(world2, a, up_fresh) {
     world2.hollow_zone,
     world2.waves
   );
-  let $2 = up_fresh && overlaps(me3, a$1.door);
+  let _block$1;
+  let $2 = a$1.door.x > room_w / 2;
   if ($2) {
+    _block$1 = move_x > 0.5;
+  } else {
+    _block$1 = move_x < -0.5;
+  }
+  let into = _block$1;
+  let $3 = (up_fresh || into) && overlaps(me3, a$1.door);
+  if ($3) {
     return come_back(world$1, a$1);
   } else {
     return world$1;
   }
 }
 __name(away, "away");
-function hideout(world2, up_fresh) {
+function hideout(world2, up_fresh, move_x) {
   let $ = world2.hideaway;
   let $1 = world2.hollow;
   if ($ instanceof Some) {
     let a = $[0];
-    return away(world2, a, up_fresh);
+    return away(world2, a, up_fresh, move_x);
   } else if ($1 instanceof Some) {
     let h = $1[0];
     let p2 = player(world2);
@@ -52195,15 +52203,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      6859,
+      6865,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 226721,
-        end: 226772,
-        pattern_start: 226732,
-        pattern_end: 226742
+        start: 226803,
+        end: 226854,
+        pattern_start: 226814,
+        pattern_end: 226824
       }
     );
   }
@@ -52248,15 +52256,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        6901,
+        6907,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 227950,
-          end: 228081,
-          pattern_start: 227961,
-          pattern_end: 227974
+          start: 228032,
+          end: 228163,
+          pattern_start: 228043,
+          pattern_end: 228056
         }
       );
     }
@@ -54619,15 +54627,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            4172,
+            4178,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 136048,
-              end: 136072,
-              pattern_start: 136059,
-              pattern_end: 136064
+              start: 136130,
+              end: 136154,
+              pattern_start: 136141,
+              pattern_end: 136146
             }
           );
         }
@@ -61146,6 +61154,14 @@ function step_many(world2, inputs, dt2) {
         let u2 = up_fresh.head;
         return u2;
       }
+    })(),
+    (() => {
+      if (inputs$1 instanceof Empty) {
+        return 0;
+      } else {
+        let i = inputs$1.head;
+        return i.move_x;
+      }
     })()
   );
   let _pipe$17 = check_clear(_pipe$16);
@@ -61917,15 +61933,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH4,
         "game",
-        7016,
+        7022,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 231683,
-          end: 231734,
-          pattern_start: 231694,
-          pattern_end: 231702
+          start: 231765,
+          end: 231816,
+          pattern_start: 231776,
+          pattern_end: 231784
         }
       );
     }
@@ -61937,15 +61953,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH4,
         "game",
-        7018,
+        7024,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 231799,
-          end: 231860,
-          pattern_start: 231810,
-          pattern_end: 231827
+          start: 231881,
+          end: 231942,
+          pattern_start: 231892,
+          pattern_end: 231909
         }
       );
     } else {
@@ -61955,15 +61971,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH4,
           "game",
-          7018,
+          7024,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 231799,
-            end: 231860,
-            pattern_start: 231810,
-            pattern_end: 231827
+            start: 231881,
+            end: 231942,
+            pattern_start: 231892,
+            pattern_end: 231909
           }
         );
       } else {
@@ -67193,7 +67209,7 @@ function syncHidden(now) {
       hiddenSign.material.dispose();
       hiddenSign.geometry.dispose();
     }
-    hiddenSign = signCard(prize ? ["A hidden room!", `The chest holds ${hidden_points} tree points`] : [`+${hidden_points} tree points`, "Press {up} at the crack to leave"]);
+    hiddenSign = signCard(prize ? ["A hidden room!", `The chest holds ${hidden_points} tree points`] : [`+${hidden_points} tree points`, "Walk into the crack to leave"]);
     hiddenSign.position.set(9, 5.2 + hiddenSign.userData.tall / 2, LABEL_Z);
     hiddenGroup.add(hiddenSign);
   }
@@ -69236,7 +69252,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "bdcfb9e95a4e" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "b40e44585f7d" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -69290,7 +69306,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"d4effa8"} \xB7 built ${true ? "2026-12-08" : "?"} \xB7 sim ${true ? "bdcfb9e95a4e" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"9291ab2"} \xB7 built ${true ? "2026-12-08" : "?"} \xB7 sim ${true ? "b40e44585f7d" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION2, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].name, "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -70104,7 +70120,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "bdcfb9e95a4e" : "dev";
+var BUILD = true ? "b40e44585f7d" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -70569,7 +70585,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "bdcfb9e95a4e" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "b40e44585f7d" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
