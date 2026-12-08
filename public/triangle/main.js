@@ -38340,10 +38340,10 @@ function signature_node(t2, keystone) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $,
-          start: 19063,
-          end: 19119,
-          pattern_start: 19074,
-          pattern_end: 19089
+          start: 19099,
+          end: 19155,
+          pattern_start: 19110,
+          pattern_end: 19125
         }
       );
     } else {
@@ -38359,10 +38359,10 @@ function signature_node(t2, keystone) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 19063,
-        end: 19119,
-        pattern_start: 19074,
-        pattern_end: 19089
+        start: 19099,
+        end: 19155,
+        pattern_start: 19110,
+        pattern_end: 19125
       }
     );
   }
@@ -38751,10 +38751,10 @@ function nth2(items, i) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 24761,
-        end: 24813,
-        pattern_start: 24772,
-        pattern_end: 24777
+        start: 24797,
+        end: 24849,
+        pattern_start: 24808,
+        pattern_end: 24813
       }
     );
   }
@@ -39083,10 +39083,10 @@ function facing_among(x, y2, cx, cy, allowed) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 32637,
-        end: 32780,
-        pattern_start: 32648,
-        pattern_end: 32656
+        start: 32673,
+        end: 32816,
+        pattern_start: 32684,
+        pattern_end: 32692
       }
     );
   }
@@ -39260,10 +39260,10 @@ function stand_in(c, slot) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $1,
-        start: 35639,
-        end: 35788,
-        pattern_start: 35650,
-        pattern_end: 35655
+        start: 35675,
+        end: 35824,
+        pattern_start: 35686,
+        pattern_end: 35691
       }
     );
   }
@@ -39329,10 +39329,10 @@ function small_for(acc2, axis, for$) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 37012,
-        end: 37176,
-        pattern_start: 37023,
-        pattern_end: 37032
+        start: 37048,
+        end: 37212,
+        pattern_start: 37059,
+        pattern_end: 37068
       }
     );
   }
@@ -39391,10 +39391,10 @@ function find3(acc2, id2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 37946,
-        end: 38007,
-        pattern_start: 37957,
-        pattern_end: 37962
+        start: 37982,
+        end: 38043,
+        pattern_start: 37993,
+        pattern_end: 37998
       }
     );
   }
@@ -39639,10 +39639,10 @@ function build2() {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 41424,
-          end: 41470,
-          pattern_start: 41435,
-          pattern_end: 41443
+          start: 41460,
+          end: 41506,
+          pattern_start: 41471,
+          pattern_end: 41479
         }
       );
     }
@@ -39672,10 +39672,10 @@ function build2() {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 41475,
-          end: 41649,
-          pattern_start: 41486,
-          pattern_end: 41493
+          start: 41511,
+          end: 41685,
+          pattern_start: 41522,
+          pattern_end: 41529
         }
       );
     } else {
@@ -39769,10 +39769,10 @@ function build2() {
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: ids2,
-                  start: 44145,
-                  end: 44172,
-                  pattern_start: 44156,
-                  pattern_end: 44166
+                  start: 44181,
+                  end: 44208,
+                  pattern_start: 44192,
+                  pattern_end: 44202
                 }
               );
             } else {
@@ -39794,10 +39794,10 @@ function build2() {
             "Pattern match failed, no pattern matched the value.",
             {
               value: ids,
-              start: 44252,
-              end: 44279,
-              pattern_start: 44263,
-              pattern_end: 44273
+              start: 44288,
+              end: 44315,
+              pattern_start: 44299,
+              pattern_end: 44309
             }
           );
         } else {
@@ -40006,10 +40006,10 @@ function build2() {
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 48201,
-            end: 48421,
-            pattern_start: 48212,
-            pattern_end: 48232
+            start: 48237,
+            end: 48457,
+            pattern_start: 48248,
+            pattern_end: 48268
           }
         );
       }
@@ -40177,10 +40177,6 @@ function build2() {
   );
 }
 __name(build2, "build");
-function path_axis(t2, id2) {
-  return get(t2.paths, id2);
-}
-__name(path_axis, "path_axis");
 function twin(t2, id2) {
   let _pipe = find_map(
     t2.exclusive,
@@ -62945,10 +62941,6 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   });
   const regionOf = new Map(nodes2.map((n) => [n.id, region_of(w0.tree, n.id)]));
   const cellOf = new Map(nodes2.map((n) => [n.id, cell_of(w0.tree, n.id)]));
-  const pathAxis = new Map(nodes2.flatMap((n) => {
-    const a = path_axis(w0.tree, n.id);
-    return a.isOk() ? [[n.id, a[0]]] : [];
-  }));
   let burn = null;
   const xs2 = nodes2.map((n) => n.x), ys2 = nodes2.map((n) => n.y);
   const bounds = { x0: Math.min(...xs2), x1: Math.max(...xs2), y0: Math.min(...ys2), y1: Math.max(...ys2) };
@@ -62961,7 +62953,6 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   const colorOf = /* @__PURE__ */ __name((n) => {
     const k2 = kindOf(n);
     if (k2 === "stat") return AX(n.kind.bonus[0]);
-    if (pathAxis.has(n.id)) return AX(pathAxis.get(n.id));
     if (k2 === "bonus") return FAMILY[bonusOf(n.kind.bonus)[2]];
     return n.kind instanceof Keystone ? INK : KIND[k2];
   }, "colorOf");
@@ -69245,7 +69236,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "dcc29fce5327" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "bdcfb9e95a4e" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -69299,7 +69290,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"d954b44"} \xB7 built ${true ? "2026-12-08" : "?"} \xB7 sim ${true ? "dcc29fce5327" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"d4effa8"} \xB7 built ${true ? "2026-12-08" : "?"} \xB7 sim ${true ? "bdcfb9e95a4e" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION2, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].name, "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
@@ -70113,7 +70104,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "dcc29fce5327" : "dev";
+var BUILD = true ? "bdcfb9e95a4e" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -70578,7 +70569,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "dcc29fce5327" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "bdcfb9e95a4e" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
