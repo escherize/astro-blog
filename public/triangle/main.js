@@ -58570,11 +58570,11 @@ var assetlist_default = [
   ["art/sprites/duelist.json", 388],
   ["art/sprites/duelist.webp", 404274],
   ["art/sprites/enemies/bouncer-1.json", 313],
-  ["art/sprites/enemies/bouncer-1.webp", 155354],
+  ["art/sprites/enemies/bouncer-1.webp", 150436],
   ["art/sprites/enemies/bouncer-2.json", 295],
-  ["art/sprites/enemies/bouncer-2.webp", 152286],
+  ["art/sprites/enemies/bouncer-2.webp", 145758],
   ["art/sprites/enemies/bouncer-3.json", 302],
-  ["art/sprites/enemies/bouncer-3.webp", 148416],
+  ["art/sprites/enemies/bouncer-3.webp", 146382],
   ["art/sprites/enemies/charger-1.json", 304],
   ["art/sprites/enemies/charger-1.webp", 238814],
   ["art/sprites/enemies/charger-2.json", 300],
@@ -63750,7 +63750,7 @@ var treeScreen = createTreeScreen({
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION = true ? `Version ${"eb20b1e"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "7ec40448b412" : "dev"}` : "Version: local dev build";
+var VERSION = true ? `Version ${"7f961e3"} \xB7 built ${true ? "2026-12-07" : "?"} \xB7 sim ${true ? "7ec40448b412" : "dev"}` : "Version: local dev build";
 var options = createOptionsScreen({ version: VERSION, toggles: [
   { name: "Sound", key: "N", value: /* @__PURE__ */ __name(() => onOff(!isMuted()), "value"), flip: /* @__PURE__ */ __name(() => toggleMute(), "flip") },
   { name: "Attack style", key: "M", value: /* @__PURE__ */ __name(() => ATTACK_MODES[attackMode].id === "hold" ? "Hold \xB7 keep button pressed" : "Auto \xB7 attack within reach", "value"), flip: /* @__PURE__ */ __name(() => nextAttackMode(), "flip") },
