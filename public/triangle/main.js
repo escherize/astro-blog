@@ -37868,6 +37868,24 @@ var CrossUp = class extends CustomType {
   }
 };
 var Rule$CrossUp$const = new CrossUp();
+var Sharpen = class extends CustomType {
+  static {
+    __name(this, "Sharpen");
+  }
+};
+var Rule$Sharpen$const = new Sharpen();
+var Lurk = class extends CustomType {
+  static {
+    __name(this, "Lurk");
+  }
+};
+var Rule$Lurk$const = new Lurk();
+var Coil = class extends CustomType {
+  static {
+    __name(this, "Coil");
+  }
+};
+var Rule$Coil$const = new Coil();
 var Leapfrog = class extends CustomType {
   static {
     __name(this, "Leapfrog");
@@ -38630,15 +38648,15 @@ function signature_node(t2, keystone) {
         "let_assert",
         FILEPATH3,
         "tree",
-        507,
+        516,
         "signature_node",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $,
-          start: 20384,
-          end: 20440,
-          pattern_start: 20395,
-          pattern_end: 20410
+          start: 20770,
+          end: 20826,
+          pattern_start: 20781,
+          pattern_end: 20796
         }
       );
     } else {
@@ -38649,15 +38667,15 @@ function signature_node(t2, keystone) {
       "let_assert",
       FILEPATH3,
       "tree",
-      507,
+      516,
       "signature_node",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 20384,
-        end: 20440,
-        pattern_start: 20395,
-        pattern_end: 20410
+        start: 20770,
+        end: 20826,
+        pattern_start: 20781,
+        pattern_end: 20796
       }
     );
   }
@@ -38753,6 +38771,12 @@ function grant_name(g2) {
       return "Momentum: +25% damage at full speed or dashing. \u221230% while still.";
     } else if ($ instanceof CrossUp) {
       return "Cross-up: Dash past an enemy and hit it within 0.6s: a riposte, +50% damage and a 1s stun. Once per enemy every 3s.";
+    } else if ($ instanceof Sharpen) {
+      return "Sharpen: Hold down on the ground for 1.5s. Your next 3 swings that land within 4s deal double.";
+    } else if ($ instanceof Lurk) {
+      return "Lurk: Hold down on the ground for 1.5s. For 4s the enemies lose you, and your first hit crits.";
+    } else if ($ instanceof Coil) {
+      return "Coil: Hold down on the ground for 1.5s. A jump within 4s goes 1.6 times as high.";
     } else if ($ instanceof Leapfrog) {
       return "Leapfrog: Jump over an enemy to mark it for 3s. Your next hit on it crits.";
     } else if ($ instanceof Slipstream) {
@@ -38847,6 +38871,8 @@ function ring_bend(name3) {
     return new Some(Rule$Leapfrog$const);
   } else if (name3 === "Duelist") {
     return new Some(Rule$CrossUp$const);
+  } else if (name3 === "Paladin") {
+    return new Some(Rule$Sharpen$const);
   } else if (name3 === "Sorcerer") {
     return new Some(Rule$Shatter$const);
   } else if (name3 === "Alchemist") {
@@ -38863,6 +38889,10 @@ function ring_extra(name3) {
     return new Some(Rule$Springheel$const);
   } else if (name3 === "Bard") {
     return new Some(Rule$AutoAttack$const);
+  } else if (name3 === "Thief") {
+    return new Some(Rule$Lurk$const);
+  } else if (name3 === "Trickster") {
+    return new Some(Rule$Coil$const);
   } else {
     return Option$None$const;
   }
@@ -39081,15 +39111,15 @@ function nth2(items, i) {
       "let_assert",
       FILEPATH3,
       "tree",
-      695,
+      711,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 27144,
-        end: 27196,
-        pattern_start: 27155,
-        pattern_end: 27160
+        start: 27879,
+        end: 27931,
+        pattern_start: 27890,
+        pattern_end: 27895
       }
     );
   }
@@ -39413,15 +39443,15 @@ function facing_among(x, y2, cx, cy, allowed) {
       "let_assert",
       FILEPATH3,
       "tree",
-      981,
+      997,
       "facing_among",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 35020,
-        end: 35163,
-        pattern_start: 35031,
-        pattern_end: 35039
+        start: 35755,
+        end: 35898,
+        pattern_start: 35766,
+        pattern_end: 35774
       }
     );
   }
@@ -39590,15 +39620,15 @@ function stand_in(c, slot) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1072,
+      1088,
       "stand_in",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $1,
-        start: 38022,
-        end: 38171,
-        pattern_start: 38033,
-        pattern_end: 38038
+        start: 38757,
+        end: 38906,
+        pattern_start: 38768,
+        pattern_end: 38773
       }
     );
   }
@@ -39659,15 +39689,15 @@ function small_for(acc2, axis, for$) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1110,
+      1126,
       "small_for",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 39395,
-        end: 39559,
-        pattern_start: 39406,
-        pattern_end: 39415
+        start: 40130,
+        end: 40294,
+        pattern_start: 40141,
+        pattern_end: 40150
       }
     );
   }
@@ -39721,15 +39751,15 @@ function find3(acc2, id2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1140,
+      1156,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 40329,
-        end: 40390,
-        pattern_start: 40340,
-        pattern_end: 40345
+        start: 41064,
+        end: 41125,
+        pattern_start: 41075,
+        pattern_end: 41080
       }
     );
   }
@@ -39990,15 +40020,15 @@ function build2() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1238,
+        1254,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 44310,
-          end: 44356,
-          pattern_start: 44321,
-          pattern_end: 44329
+          start: 45045,
+          end: 45091,
+          pattern_start: 45056,
+          pattern_end: 45064
         }
       );
     }
@@ -40023,15 +40053,15 @@ function build2() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1239,
+        1255,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 44361,
-          end: 44535,
-          pattern_start: 44372,
-          pattern_end: 44379
+          start: 45096,
+          end: 45270,
+          pattern_start: 45107,
+          pattern_end: 45114
         }
       );
     } else {
@@ -40120,15 +40150,15 @@ function build2() {
                 "let_assert",
                 FILEPATH3,
                 "tree",
-                1301,
+                1317,
                 "build",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: ids2,
-                  start: 47031,
-                  end: 47058,
-                  pattern_start: 47042,
-                  pattern_end: 47052
+                  start: 47766,
+                  end: 47793,
+                  pattern_start: 47777,
+                  pattern_end: 47787
                 }
               );
             } else {
@@ -40145,15 +40175,15 @@ function build2() {
             "let_assert",
             FILEPATH3,
             "tree",
-            1304,
+            1320,
             "build",
             "Pattern match failed, no pattern matched the value.",
             {
               value: ids,
-              start: 47138,
-              end: 47165,
-              pattern_start: 47149,
-              pattern_end: 47159
+              start: 47873,
+              end: 47900,
+              pattern_start: 47884,
+              pattern_end: 47894
             }
           );
         } else {
@@ -40357,15 +40387,15 @@ function build2() {
           "let_assert",
           FILEPATH3,
           "tree",
-          1399,
+          1415,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 51087,
-            end: 51307,
-            pattern_start: 51098,
-            pattern_end: 51118
+            start: 51822,
+            end: 52042,
+            pattern_start: 51833,
+            pattern_end: 51853
           }
         );
       }
@@ -40921,7 +40951,7 @@ function details(t2, n) {
                           })(),
                           prepend(
                             (() => {
-                              let $1 = ring_charge(name3);
+                              let $1 = ring_extra(name3);
                               if ($1 instanceof Some) {
                                 let rule = $1[0];
                                 return prepend(
@@ -40932,7 +40962,21 @@ function details(t2, n) {
                                 return List$Empty$const;
                               }
                             })(),
-                            List$Empty$const
+                            prepend(
+                              (() => {
+                                let $1 = ring_charge(name3);
+                                if ($1 instanceof Some) {
+                                  let rule = $1[0];
+                                  return prepend(
+                                    brief(new GrantRule(rule)),
+                                    List$Empty$const
+                                  );
+                                } else {
+                                  return List$Empty$const;
+                                }
+                              })(),
+                              List$Empty$const
+                            )
                           )
                         )
                       )
@@ -41407,7 +41451,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, grudge, conduit, quick, rebound, wall_coyote, wall_side, air_hits, touchdown, poise, run2, marks2, crossed, ram, crescendo, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, through2, lunge, shadow, ambush, hover, orbs_away, curses, opened, footholds, materials, offer, route, banked) {
+  constructor(x, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, grudge, conduit, quick, rebound, wall_coyote, wall_side, air_hits, touchdown, poise, run2, marks2, crossed, ram, crouch, primed, sharp, coiled, crescendo, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp2, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, through2, lunge, shadow, ambush, hover, orbs_away, curses, opened, footholds, materials, offer, route, banked) {
     super();
     this.x = x;
     this.y = y2;
@@ -41454,6 +41498,10 @@ var Player = class extends CustomType {
     this.marks = marks2;
     this.crossed = crossed;
     this.ram = ram;
+    this.crouch = crouch;
+    this.primed = primed;
+    this.sharp = sharp;
+    this.coiled = coiled;
     this.crescendo = crescendo;
     this.weapon = weapon;
     this.loadout = loadout;
@@ -41761,6 +41809,9 @@ var duel_reach = 6;
 var ram_reach = 1.5;
 var width2 = 0.75;
 var leapfrog_time = 3;
+var primed_time = 4;
+var sharp_swings = 3;
+var crouch_time = 1.5;
 var riposte_window = 0.6;
 var wave_chance = 0.3;
 var wave_row = 3;
@@ -41895,6 +41946,7 @@ var splash_core = 0.5;
 var burst_reach = 1.6;
 var knockdown = 0.75;
 var encore_stun = 0.75;
+var sharp_mult = 2;
 var venom_keep = 0.85;
 var plunge_ground = 0.8;
 var encore_bonus = 1.25;
@@ -41923,6 +41975,7 @@ var long_dash = 1.5;
 var dash_speed = 20;
 var air_jump_speed = 17;
 var wall_jump_y = 17;
+var coil_speed = 1.2649;
 var drop_nudge = 0.01;
 var wall_jump_x = 9;
 var wall_climb_x = 3.5;
@@ -42172,15 +42225,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      1708,
+      1801,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 53950,
-        end: 53984,
-        pattern_start: 53961,
-        pattern_end: 53968
+        start: 56717,
+        end: 56751,
+        pattern_start: 56728,
+        pattern_end: 56735
       }
     );
   } else {
@@ -42241,6 +42294,10 @@ function crash_ready(world2) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -42757,6 +42814,10 @@ function vaulted(world2, targets2) {
             p2.marks,
             p2.crossed,
             p2.ram,
+            p2.crouch,
+            p2.primed,
+            p2.sharp,
+            p2.coiled,
             p2.crescendo,
             p2.weapon,
             p2.loadout,
@@ -43135,15 +43196,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        3297,
+        3417,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 103985,
-          end: 104041,
-          pattern_start: 103996,
-          pattern_end: 104001
+          start: 107602,
+          end: 107658,
+          pattern_start: 107613,
+          pattern_end: 107618
         }
       );
     }
@@ -43200,6 +43261,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     }),
     p2.crossed,
     p2.ram,
+    p2.crouch,
+    p2.primed,
+    p2.sharp,
+    p2.coiled,
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -43318,6 +43383,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$1.marks,
       p$1.crossed,
       p$1.ram,
+      p$1.crouch,
+      p$1.primed,
+      p$1.sharp,
+      p$1.coiled,
       p$1.crescendo,
       p$1.weapon,
       p$1.loadout,
@@ -43414,6 +43483,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$2.marks,
       p$2.crossed,
       p$2.ram,
+      p$2.crouch,
+      p$2.primed,
+      p$2.sharp,
+      p$2.coiled,
       p$2.crescendo,
       p$2.weapon,
       p$2.loadout,
@@ -43510,6 +43583,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$3.marks,
       p$3.crossed,
       p$3.ram,
+      p$3.crouch,
+      p$3.primed,
+      p$3.sharp,
+      p$3.coiled,
       min(crescendo_hits, p$3.crescendo + 1),
       p$3.weapon,
       p$3.loadout,
@@ -43607,6 +43684,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
           p$4.marks,
           p$4.crossed,
           p$4.ram,
+          p$4.crouch,
+          p$4.primed,
+          p$4.sharp,
+          p$4.coiled,
           p$4.crescendo,
           p$4.weapon,
           p$4.loadout,
@@ -43697,6 +43778,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
           p$4.marks,
           p$4.crossed,
           p$4.ram,
+          p$4.crouch,
+          p$4.primed,
+          p$4.sharp,
+          p$4.coiled,
           p$4.crescendo,
           p$4.weapon,
           p$4.loadout,
@@ -43788,6 +43873,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         p$4.marks,
         p$4.crossed,
         p$4.ram,
+        p$4.crouch,
+        p$4.primed,
+        p$4.sharp,
+        p$4.coiled,
         p$4.crescendo,
         p$4.weapon,
         p$4.loadout,
@@ -43894,6 +43983,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p$5.marks,
     p$5.crossed,
     p$5.ram,
+    p$5.crouch,
+    p$5.primed,
+    p$5.sharp,
+    p$5.coiled,
     p$5.crescendo,
     p$5.weapon,
     p$5.loadout,
@@ -44001,6 +44094,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       }
     ),
     p$6.ram,
+    p$6.crouch,
+    p$6.primed,
+    p$6.sharp,
+    p$6.coiled,
     p$6.crescendo,
     p$6.weapon,
     p$6.loadout,
@@ -44309,6 +44406,10 @@ function leapfrog(world2, before, dt2) {
           append(left, fresh2),
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -44396,6 +44497,209 @@ function leapfrog(world2, before, dt2) {
   }
 }
 __name(leapfrog, "leapfrog");
+function can_crouch(p2) {
+  return has3(p2, Rule$Sharpen$const) || has3(p2, Rule$Lurk$const) || has3(
+    p2,
+    Rule$Coil$const
+  );
+}
+__name(can_crouch, "can_crouch");
+function crouching(p2, input) {
+  return input.move_y < -0.5 && p2.grounded && p2.dash_time <= 0 && p2.primed <= 0 && can_crouch(
+    p2
+  );
+}
+__name(crouching, "crouching");
+function crouch_buff(world2) {
+  let p2 = player(world2);
+  let $ = p2.crouch >= crouch_time;
+  if ($) {
+    let lurk = has3(p2, Rule$Lurk$const);
+    let p$1 = new Player(
+      p2.x,
+      p2.y,
+      p2.vx,
+      p2.vy,
+      p2.grounded,
+      p2.on_platform,
+      p2.wall,
+      p2.facing,
+      p2.coyote,
+      p2.jump_buffer,
+      p2.air_jumps,
+      p2.dash_time,
+      p2.carry,
+      p2.dashes,
+      p2.can_cut,
+      p2.up_held,
+      p2.attack_held,
+      p2.attack_spent,
+      p2.charge,
+      p2.fling,
+      p2.attack_buffer,
+      p2.down_held,
+      p2.jumped,
+      p2.dashed,
+      p2.vaults,
+      p2.vaulting,
+      p2.struck,
+      p2.landed,
+      p2.plunged,
+      p2.encore,
+      p2.pogos,
+      p2.slam,
+      p2.grudge,
+      p2.conduit,
+      p2.quick,
+      p2.rebound,
+      p2.wall_coyote,
+      p2.wall_side,
+      p2.air_hits,
+      p2.touchdown,
+      p2.poise,
+      p2.run,
+      p2.marks,
+      p2.crossed,
+      p2.ram,
+      0,
+      primed_time,
+      (() => {
+        let $1 = has3(p2, Rule$Sharpen$const);
+        if ($1) {
+          return sharp_swings;
+        } else {
+          return 0;
+        }
+      })(),
+      has3(p2, Rule$Coil$const),
+      p2.crescendo,
+      p2.weapon,
+      p2.loadout,
+      p2.trained,
+      p2.class,
+      p2.allocated,
+      p2.mods,
+      p2.tree_stats,
+      p2.shield,
+      p2.block_charge,
+      p2.crash_wait,
+      p2.swings,
+      p2.risen,
+      p2.attack,
+      p2.stats,
+      p2.lvl,
+      p2.xp,
+      p2.points,
+      p2.hp,
+      p2.invuln,
+      p2.hurt,
+      p2.scalded,
+      p2.hexed,
+      p2.venom,
+      p2.doses,
+      p2.rush,
+      p2.through,
+      p2.lunge,
+      (() => {
+        if (lurk) {
+          return max3(p2.shadow, primed_time);
+        } else {
+          return p2.shadow;
+        }
+      })(),
+      p2.ambush || lurk,
+      p2.hover,
+      p2.orbs_away,
+      p2.curses,
+      p2.opened,
+      p2.footholds,
+      p2.materials,
+      p2.offer,
+      p2.route,
+      p2.banked
+    );
+    let said = flatten(
+      prepend(
+        (() => {
+          let $1 = has3(p$1, Rule$Sharpen$const);
+          if ($1) {
+            return prepend(
+              new Said("Sharpened \xB7 3 swings 2\xD7"),
+              List$Empty$const
+            );
+          } else {
+            return List$Empty$const;
+          }
+        })(),
+        prepend(
+          (() => {
+            if (lurk) {
+              return prepend(new Said("Lurking"), List$Empty$const);
+            } else {
+              return List$Empty$const;
+            }
+          })(),
+          prepend(
+            (() => {
+              let $1 = has3(p$1, Rule$Coil$const);
+              if ($1) {
+                return prepend(new Said("Coiled"), List$Empty$const);
+              } else {
+                return List$Empty$const;
+              }
+            })(),
+            List$Empty$const
+          )
+        )
+      )
+    );
+    return new World(
+      prepend(p$1, others(world2)),
+      world2.level,
+      world2.enemies,
+      world2.projectiles,
+      world2.strikes,
+      append(world2.events, said),
+      world2.depth,
+      world2.cleared,
+      world2.doors,
+      world2.exits,
+      world2.spare,
+      world2.seed,
+      world2.tree,
+      world2.unlocked,
+      world2.npcs,
+      world2.time,
+      world2.kills,
+      world2.room_time,
+      world2.safe_x,
+      world2.sealed,
+      world2.plan,
+      world2.difficulty,
+      world2.hard_open,
+      world2.peak,
+      world2.peaks_open,
+      world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
+      world2.drops,
+      world2.trail,
+      world2.trails_done,
+      world2.beacon,
+      world2.thorns,
+      world2.climb,
+      world2.ahead,
+      world2.hollow,
+      world2.hideaway,
+      world2.hollow_zone,
+      world2.waves
+    );
+  } else {
+    return world2;
+  }
+}
+__name(crouch_buff, "crouch_buff");
 function cross_up(world2, before, dt2) {
   let p2 = player(world2);
   let $ = has3(p2, Rule$CrossUp$const);
@@ -44478,6 +44782,10 @@ function cross_up(world2, before, dt2) {
           p2.marks,
           append(left, fresh2),
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -44632,15 +44940,15 @@ function make_waves(world2, depth, reward) {
         "let_assert",
         FILEPATH4,
         "game",
-        1075,
+        1163,
         "make_waves",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 35655,
-          end: 35713,
-          pattern_start: 35666,
-          pattern_end: 35681
+          start: 38326,
+          end: 38384,
+          pattern_start: 38337,
+          pattern_end: 38352
         }
       );
     } else {
@@ -45957,6 +46265,10 @@ function load(world2, t2, depth) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -46165,6 +46477,10 @@ function new_world(seed) {
     List$Empty$const,
     List$Empty$const,
     0,
+    0,
+    0,
+    0,
+    false,
     0,
     sword,
     List$Empty$const,
@@ -46578,6 +46894,10 @@ function with_route(world2, route) {
           _record.marks,
           _record.crossed,
           _record.ram,
+          _record.crouch,
+          _record.primed,
+          _record.sharp,
+          _record.coiled,
           _record.crescendo,
           _record.weapon,
           _record.loadout,
@@ -46949,6 +47269,10 @@ function raise2(p2, axis, n) {
     p2.marks,
     p2.crossed,
     p2.ram,
+    p2.crouch,
+    p2.primed,
+    p2.sharp,
+    p2.coiled,
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -47035,6 +47359,10 @@ function raise2(p2, axis, n) {
     q2.marks,
     q2.crossed,
     q2.ram,
+    q2.crouch,
+    q2.primed,
+    q2.sharp,
+    q2.coiled,
     q2.crescendo,
     q2.weapon,
     q2.loadout,
@@ -47126,6 +47454,10 @@ function apply_node(p2, kind2) {
       p2.marks,
       p2.crossed,
       p2.ram,
+      p2.crouch,
+      p2.primed,
+      p2.sharp,
+      p2.coiled,
       p2.crescendo,
       p2.weapon,
       p2.loadout,
@@ -47224,6 +47556,10 @@ function apply_node(p2, kind2) {
         q2.marks,
         q2.crossed,
         q2.ram,
+        q2.crouch,
+        q2.primed,
+        q2.sharp,
+        q2.coiled,
         q2.crescendo,
         q2.weapon,
         q2.loadout,
@@ -47348,6 +47684,10 @@ function apply_node(p2, kind2) {
         q2.marks,
         q2.crossed,
         q2.ram,
+        q2.crouch,
+        q2.primed,
+        q2.sharp,
+        q2.coiled,
         q2.crescendo,
         q2.weapon,
         q2.loadout,
@@ -47685,6 +48025,10 @@ function apply_node(p2, kind2) {
         p$1.marks,
         p$1.crossed,
         p$1.ram,
+        p$1.crouch,
+        p$1.primed,
+        p$1.sharp,
+        p$1.coiled,
         p$1.crescendo,
         p$1.weapon,
         p$1.loadout,
@@ -47995,6 +48339,10 @@ function apply_node(p2, kind2) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         prepend(skill, p2.loadout),
@@ -48222,6 +48570,10 @@ function apply_node(p2, kind2) {
           p$1.marks,
           p$1.crossed,
           p$1.ram,
+          p$1.crouch,
+          p$1.primed,
+          p$1.sharp,
+          p$1.coiled,
           p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
@@ -48309,6 +48661,10 @@ function apply_node(p2, kind2) {
           p$1.marks,
           p$1.crossed,
           p$1.ram,
+          p$1.crouch,
+          p$1.primed,
+          p$1.sharp,
+          p$1.coiled,
           p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
@@ -48396,6 +48752,10 @@ function apply_node(p2, kind2) {
           p$1.marks,
           p$1.crossed,
           p$1.ram,
+          p$1.crouch,
+          p$1.primed,
+          p$1.sharp,
+          p$1.coiled,
           p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
@@ -48506,6 +48866,10 @@ function apply_node(p2, kind2) {
           p$1.marks,
           p$1.crossed,
           p$1.ram,
+          p$1.crouch,
+          p$1.primed,
+          p$1.sharp,
+          p$1.coiled,
           p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
@@ -48593,6 +48957,10 @@ function apply_node(p2, kind2) {
           p$1.marks,
           p$1.crossed,
           p$1.ram,
+          p$1.crouch,
+          p$1.primed,
+          p$1.sharp,
+          p$1.coiled,
           p$1.crescendo,
           p$1.weapon,
           reverse2(take(reverse2(p$1.loadout), 2)),
@@ -48680,6 +49048,10 @@ function apply_node(p2, kind2) {
           p$1.marks,
           p$1.crossed,
           p$1.ram,
+          p$1.crouch,
+          p$1.primed,
+          p$1.sharp,
+          p$1.coiled,
           p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
@@ -48799,6 +49171,10 @@ function transmute(world2, id2, otherwise) {
             p2.marks,
             p2.crossed,
             p2.ram,
+            p2.crouch,
+            p2.primed,
+            p2.sharp,
+            p2.coiled,
             p2.crescendo,
             p2.weapon,
             p2.loadout,
@@ -49028,6 +49404,10 @@ function level_up(world2, id2, otherwise) {
               p2.marks,
               p2.crossed,
               p2.ram,
+              p2.crouch,
+              p2.primed,
+              p2.sharp,
+              p2.coiled,
               p2.crescendo,
               p2.weapon,
               p2.loadout,
@@ -49160,6 +49540,10 @@ function level_up(world2, id2, otherwise) {
               p2.marks,
               p2.crossed,
               p2.ram,
+              p2.crouch,
+              p2.primed,
+              p2.sharp,
+              p2.coiled,
               p2.crescendo,
               p2.weapon,
               p2.loadout,
@@ -49345,6 +49729,10 @@ function take_node(world2, id2) {
               p2.marks,
               p2.crossed,
               p2.ram,
+              p2.crouch,
+              p2.primed,
+              p2.sharp,
+              p2.coiled,
               p2.crescendo,
               p2.weapon,
               p2.loadout,
@@ -49518,6 +49906,10 @@ function spend_route(loop$world, loop$budget) {
               p2.marks,
               p2.crossed,
               p2.ram,
+              p2.crouch,
+              p2.primed,
+              p2.sharp,
+              p2.coiled,
               p2.crescendo,
               p2.weapon,
               p2.loadout,
@@ -50092,6 +50484,10 @@ function choose_class(world2, keystone) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          0,
+          0,
+          0,
+          false,
           p2.crescendo,
           of(c.name),
           values(
@@ -50422,6 +50818,10 @@ function apply_reward(p2, r) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -50509,6 +50909,10 @@ function apply_reward(p2, r) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -50775,15 +51179,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH4,
       "game",
-      8040,
+      8164,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 263926,
-        end: 263976,
-        pattern_start: 263937,
-        pattern_end: 263944
+        start: 267634,
+        end: 267684,
+        pattern_start: 267645,
+        pattern_end: 267652
       }
     );
   } else {
@@ -51019,6 +51423,10 @@ function enter_room(p2, reward, depth) {
     List$Empty$const,
     List$Empty$const,
     p2.ram,
+    p2.crouch,
+    p2.primed,
+    p2.sharp,
+    p2.coiled,
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -51105,6 +51513,10 @@ function enter_room(p2, reward, depth) {
     p$1.marks,
     p$1.crossed,
     p$1.ram,
+    p$1.crouch,
+    p$1.primed,
+    p$1.sharp,
+    p$1.coiled,
     p$1.crescendo,
     p$1.weapon,
     p$1.loadout,
@@ -51366,6 +51778,10 @@ function enter_trail(world2, moves, d2) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -52180,6 +52596,10 @@ function use_door(world2, up_fresh) {
                   p$1.marks,
                   p$1.crossed,
                   p$1.ram,
+                  p$1.crouch,
+                  p$1.primed,
+                  p$1.sharp,
+                  p$1.coiled,
                   p$1.crescendo,
                   p$1.weapon,
                   p$1.loadout,
@@ -52842,6 +53262,10 @@ function check_clear(world2) {
               p2.marks,
               p2.crossed,
               p2.ram,
+              p2.crouch,
+              p2.primed,
+              p2.sharp,
+              p2.coiled,
               p2.crescendo,
               p2.weapon,
               p2.loadout,
@@ -52939,6 +53363,10 @@ function check_clear(world2) {
             p$1.marks,
             p$1.crossed,
             p$1.ram,
+            p$1.crouch,
+            p$1.primed,
+            p$1.sharp,
+            p$1.coiled,
             p$1.crescendo,
             p$1.weapon,
             p$1.loadout,
@@ -53051,6 +53479,10 @@ function check_clear(world2) {
             p2.marks,
             p2.crossed,
             p2.ram,
+            p2.crouch,
+            p2.primed,
+            p2.sharp,
+            p2.coiled,
             p2.crescendo,
             p2.weapon,
             p2.loadout,
@@ -53290,6 +53722,10 @@ function go_in(world2, h) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -53442,6 +53878,10 @@ function come_back(world2, a) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -53587,6 +54027,10 @@ function away(world2, a, up_fresh, move_x) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -53880,15 +54324,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      7630,
+      7754,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 250468,
-        end: 250519,
-        pattern_start: 250479,
-        pattern_end: 250489
+        start: 254176,
+        end: 254227,
+        pattern_start: 254187,
+        pattern_end: 254197
       }
     );
   }
@@ -53933,15 +54377,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        7672,
+        7796,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 251697,
-          end: 251828,
-          pattern_start: 251708,
-          pattern_end: 251721
+          start: 255405,
+          end: 255536,
+          pattern_start: 255416,
+          pattern_end: 255429
         }
       );
     }
@@ -53996,6 +54440,10 @@ function climb(world2) {
         p3.marks,
         p3.crossed,
         p3.ram,
+        p3.crouch,
+        p3.primed,
+        p3.sharp,
+        p3.coiled,
         p3.crescendo,
         p3.weapon,
         p3.loadout,
@@ -54094,6 +54542,10 @@ function climb(world2) {
             p2.marks,
             p2.crossed,
             p2.ram,
+            p2.crouch,
+            p2.primed,
+            p2.sharp,
+            p2.coiled,
             p2.crescendo,
             p2.weapon,
             p2.loadout,
@@ -54203,6 +54655,10 @@ function climb(world2) {
             p2.marks,
             p2.crossed,
             p2.ram,
+            p2.crouch,
+            p2.primed,
+            p2.sharp,
+            p2.coiled,
             p2.crescendo,
             p2.weapon,
             p2.loadout,
@@ -54331,6 +54787,10 @@ function climb(world2) {
             p$1.marks,
             p$1.crossed,
             p$1.ram,
+            p$1.crouch,
+            p$1.primed,
+            p$1.sharp,
+            p$1.coiled,
             p$1.crescendo,
             p$1.weapon,
             p$1.loadout,
@@ -54665,6 +55125,10 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -54779,6 +55243,10 @@ function gain_xp(loop$p, loop$xp, loop$events) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -54872,6 +55340,10 @@ function forge(p2, events) {
     p2.marks,
     p2.crossed,
     p2.ram,
+    p2.crouch,
+    p2.primed,
+    p2.sharp,
+    p2.coiled,
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -55131,6 +55603,10 @@ function loot(world2, dt2) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -55484,6 +55960,10 @@ function sicken(world2, dt2) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -55658,6 +56138,10 @@ function blocked_by_shield(world2, k2) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -55835,6 +56319,10 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.marks,
                 p2.crossed,
                 p2.ram,
+                p2.crouch,
+                p2.primed,
+                p2.sharp,
+                p2.coiled,
                 p2.crescendo,
                 p2.weapon,
                 p2.loadout,
@@ -55978,6 +56466,10 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.marks,
                 p2.crossed,
                 p2.ram,
+                p2.crouch,
+                p2.primed,
+                p2.sharp,
+                p2.coiled,
                 p2.crescendo,
                 p2.weapon,
                 p2.loadout,
@@ -56161,6 +56653,10 @@ function hurt(world2, damage3, from_x, by, how) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           0,
           p2.weapon,
           p2.loadout,
@@ -56251,6 +56747,10 @@ function hurt(world2, damage3, from_x, by, how) {
             p$1.marks,
             p$1.crossed,
             p$1.ram,
+            p$1.crouch,
+            p$1.primed,
+            p$1.sharp,
+            p$1.coiled,
             p$1.crescendo,
             p$1.weapon,
             p$1.loadout,
@@ -56343,6 +56843,10 @@ function hurt(world2, damage3, from_x, by, how) {
               p$2.marks,
               p$2.crossed,
               p$2.ram,
+              p$2.crouch,
+              p$2.primed,
+              p$2.sharp,
+              p$2.coiled,
               p$2.crescendo,
               p$2.weapon,
               p$2.loadout,
@@ -56522,15 +57026,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            4857,
+            4977,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 157130,
-              end: 157154,
-              pattern_start: 157141,
-              pattern_end: 157146
+              start: 160747,
+              end: 160771,
+              pattern_start: 160758,
+              pattern_end: 160763
             }
           );
         }
@@ -56644,6 +57148,10 @@ function take_damage(world2) {
                   _record.marks,
                   _record.crossed,
                   _record.ram,
+                  _record.crouch,
+                  _record.primed,
+                  _record.sharp,
+                  _record.coiled,
                   _record.crescendo,
                   _record.weapon,
                   _record.loadout,
@@ -56783,6 +57291,10 @@ function take_damage(world2) {
                 p$1.marks,
                 p$1.crossed,
                 p$1.ram,
+                p$1.crouch,
+                p$1.primed,
+                p$1.sharp,
+                p$1.coiled,
                 p$1.crescendo,
                 p$1.weapon,
                 p$1.loadout,
@@ -57356,6 +57868,10 @@ function scald(world2, s, box3, blasts) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -57443,6 +57959,10 @@ function scald(world2, s, box3, blasts) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -57947,6 +58467,10 @@ function strikes_act(world2, me3, dt2) {
               q2.marks,
               q2.crossed,
               q2.ram,
+              q2.crouch,
+              q2.primed,
+              q2.sharp,
+              q2.coiled,
               q2.crescendo,
               q2.weapon,
               q2.loadout,
@@ -58599,6 +59123,10 @@ function strike(world2, a, box3) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -58686,6 +59214,10 @@ function strike(world2, a, box3) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -58788,6 +59320,10 @@ function strike(world2, a, box3) {
         p$1.marks,
         p$1.crossed,
         p$1.ram,
+        p$1.crouch,
+        p$1.primed,
+        p$1.sharp,
+        p$1.coiled,
         p$1.crescendo,
         p$1.weapon,
         p$1.loadout,
@@ -58920,16 +59456,24 @@ function strike(world2, a, box3) {
       _block$13 = hit$7;
     }
     let dmg = _block$13;
+    let sharpened = p$2.sharp > 0 && a.hit instanceof Empty;
     let _block$14;
-    let $12 = charged(p$2);
-    if ($12 instanceof Some) {
-      let rule = $12[0];
-      _block$14 = dmg * charged_times(rule);
+    if (sharpened) {
+      _block$14 = sharp_mult * dmg;
     } else {
       _block$14 = dmg;
     }
     let dmg$1 = _block$14;
-    let dmg$2 = rebounding(p$2, dmg$1);
+    let _block$15;
+    let $12 = charged(p$2);
+    if ($12 instanceof Some) {
+      let rule = $12[0];
+      _block$15 = dmg$1 * charged_times(rule);
+    } else {
+      _block$15 = dmg$1;
+    }
+    let dmg$2 = _block$15;
+    let dmg$3 = rebounding(p$2, dmg$2);
     let p$3 = new Player(
       p$2.x,
       p$2.y,
@@ -58976,6 +59520,16 @@ function strike(world2, a, box3) {
       p$2.marks,
       p$2.crossed,
       p$2.ram,
+      p$2.crouch,
+      p$2.primed,
+      (() => {
+        if (sharpened) {
+          return p$2.sharp - 1;
+        } else {
+          return p$2.sharp;
+        }
+      })(),
+      p$2.coiled,
       p$2.crescendo,
       p$2.weapon,
       p$2.loadout,
@@ -59024,16 +59578,16 @@ function strike(world2, a, box3) {
         return 1;
       }
     })();
-    let _block$15;
+    let _block$16;
     let $13 = a.dir;
     if ($13 instanceof Forward) {
-      _block$15 = [p$3.facing * 6 * k2, 3 * k2];
+      _block$16 = [p$3.facing * 6 * k2, 3 * k2];
     } else if ($13 instanceof Up2) {
-      _block$15 = [0, 10 * k2];
+      _block$16 = [0, 10 * k2];
     } else {
-      _block$15 = [0, -5 * k2];
+      _block$16 = [0, -5 * k2];
     }
-    let push = _block$15;
+    let push = _block$16;
     let _pipe$3 = hit_enemies(
       new World(
         prepend(p$3, others(world2)),
@@ -59079,14 +59633,14 @@ function strike(world2, a, box3) {
       ),
       targets2,
       Element$Physical$const,
-      dmg$2,
+      dmg$3,
       crits,
       (_) => {
         return push;
       }
     );
     let _pipe$4 = afflict2(_pipe$3, ids, inflicts(p$3.weapon));
-    let _pipe$5 = envenom2(_pipe$4, ids, p$3, dmg$2);
+    let _pipe$5 = envenom2(_pipe$4, ids, p$3, dmg$3);
     let _pipe$6 = afflict2(
       _pipe$5,
       ids,
@@ -59800,6 +60354,10 @@ function combat(world2, me3) {
             p2.marks,
             p2.crossed,
             p2.ram,
+            p2.crouch,
+            p2.primed,
+            p2.sharp,
+            p2.coiled,
             p2.crescendo,
             p2.weapon,
             p2.loadout,
@@ -60910,6 +61468,10 @@ function orbit(world2, me3) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -61244,6 +61806,10 @@ function fire_skills(world2, before, me3, dt2) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -61620,6 +62186,10 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.marks,
         p$1.crossed,
         p$1.ram,
+        p$1.crouch,
+        p$1.primed,
+        p$1.sharp,
+        p$1.coiled,
         p$1.crescendo,
         p$1.weapon,
         loadout,
@@ -61803,6 +62373,10 @@ function swing(p2, input, charged2) {
     p2.marks,
     p2.crossed,
     p2.ram,
+    p2.crouch,
+    p2.primed,
+    p2.sharp,
+    p2.coiled,
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -61919,6 +62493,10 @@ function hold_charge(p2, input, dt2) {
     p2.marks,
     p2.crossed,
     p2.ram,
+    p2.crouch,
+    p2.primed,
+    p2.sharp,
+    p2.coiled,
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -62016,6 +62594,10 @@ function hold_charge(p2, input, dt2) {
         p$1.marks,
         p$1.crossed,
         p$1.ram,
+        p$1.crouch,
+        p$1.primed,
+        p$1.sharp,
+        p$1.coiled,
         p$1.crescendo,
         p$1.weapon,
         p$1.loadout,
@@ -62105,6 +62687,10 @@ function hold_charge(p2, input, dt2) {
           p$1.marks,
           p$1.crossed,
           p$1.ram,
+          p$1.crouch,
+          p$1.primed,
+          p$1.sharp,
+          p$1.coiled,
           p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
@@ -62197,6 +62783,10 @@ function hold_charge(p2, input, dt2) {
           p$1.marks,
           p$1.crossed,
           p$1.ram,
+          p$1.crouch,
+          p$1.primed,
+          p$1.sharp,
+          p$1.coiled,
           p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
@@ -62286,6 +62876,10 @@ function hold_charge(p2, input, dt2) {
           p$1.marks,
           p$1.crossed,
           p$1.ram,
+          p$1.crouch,
+          p$1.primed,
+          p$1.sharp,
+          p$1.coiled,
           p$1.crescendo,
           p$1.weapon,
           p$1.loadout,
@@ -62384,6 +62978,10 @@ function hold_charge(p2, input, dt2) {
               p$2.marks,
               p$2.crossed,
               p$2.ram,
+              p$2.crouch,
+              p$2.primed,
+              p$2.sharp,
+              p$2.coiled,
               p$2.crescendo,
               p$2.weapon,
               p$2.loadout,
@@ -62480,6 +63078,10 @@ function hold_charge(p2, input, dt2) {
         p$1.marks,
         p$1.crossed,
         p$1.ram,
+        p$1.crouch,
+        p$1.primed,
+        p$1.sharp,
+        p$1.coiled,
         p$1.crescendo,
         p$1.weapon,
         p$1.loadout,
@@ -62568,6 +63170,10 @@ function hold_charge(p2, input, dt2) {
       p$1.marks,
       p$1.crossed,
       p$1.ram,
+      p$1.crouch,
+      p$1.primed,
+      p$1.sharp,
+      p$1.coiled,
       p$1.crescendo,
       p$1.weapon,
       p$1.loadout,
@@ -62670,6 +63276,10 @@ function vault(p2, before) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -62757,6 +63367,10 @@ function vault(p2, before) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -62853,6 +63467,10 @@ function vault(p2, before) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -63051,6 +63669,10 @@ function move(p2, level, dt2) {
     p2.marks,
     p2.crossed,
     p2.ram,
+    p2.crouch,
+    p2.primed,
+    p2.sharp,
+    p2.coiled,
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -63202,6 +63824,10 @@ function dive(p2, input) {
     p2.marks,
     p2.crossed,
     ram,
+    p2.crouch,
+    p2.primed,
+    p2.sharp,
+    p2.coiled,
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -63324,6 +63950,10 @@ function dash2(p2, input) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -63440,6 +64070,10 @@ function jump(p2, input) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -63485,7 +64119,14 @@ function jump(p2, input) {
         p2.x,
         p2.y,
         p2.vx,
-        jump_speed,
+        (() => {
+          let $2 = p2.coiled;
+          if ($2) {
+            return jump_speed * coil_speed;
+          } else {
+            return jump_speed;
+          }
+        })(),
         false,
         p2.on_platform,
         p2.wall,
@@ -63527,6 +64168,10 @@ function jump(p2, input) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        false,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -63614,6 +64259,10 @@ function jump(p2, input) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -63703,6 +64352,10 @@ function jump(p2, input) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -63796,6 +64449,10 @@ function jump(p2, input) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -63937,6 +64594,10 @@ function vertical(p2, input, dt2) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -64000,7 +64661,10 @@ function horizontal(p2, input, dt2) {
   return unless_dashing(
     p2,
     () => {
-      let has_input = absolute_value2(input.move_x) > 0.1;
+      let has_input = absolute_value2(input.move_x) > 0.1 && !crouching(
+        p2,
+        input
+      );
       let carried = p2.carry && absolute_value2(p2.vx) > run_speed;
       let ahead2 = input.move_x * p2.vx > 0;
       let _block;
@@ -64088,6 +64752,10 @@ function horizontal(p2, input, dt2) {
         p2.marks,
         p2.crossed,
         p2.ram,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.coiled,
         p2.crescendo,
         p2.weapon,
         p2.loadout,
@@ -64306,6 +64974,24 @@ function tick2(p2, input, dt2) {
     p2.marks,
     p2.crossed,
     p2.ram,
+    (() => {
+      let $ = crouching(p2, input);
+      if ($) {
+        return p2.crouch + dt2;
+      } else {
+        return 0;
+      }
+    })(),
+    max3(0, p2.primed - dt2),
+    (() => {
+      let $ = p2.primed > dt2;
+      if ($) {
+        return p2.sharp;
+      } else {
+        return 0;
+      }
+    })(),
+    p2.coiled && p2.primed > dt2,
     p2.crescendo,
     p2.weapon,
     p2.loadout,
@@ -64449,6 +65135,10 @@ function move_player(p2, input, level, dt2) {
         p$1.marks,
         p$1.crossed,
         p$1.ram,
+        p$1.crouch,
+        p$1.primed,
+        p$1.sharp,
+        p$1.coiled,
         p$1.crescendo,
         p$1.weapon,
         p$1.loadout,
@@ -64545,6 +65235,10 @@ function move_player(p2, input, level, dt2) {
     p$3.marks,
     p$3.crossed,
     p$3.ram,
+    p$3.crouch,
+    p$3.primed,
+    p$3.sharp,
+    p$3.coiled,
     p$3.crescendo,
     p$3.weapon,
     p$3.loadout,
@@ -64690,7 +65384,8 @@ function step_many(world2, inputs, dt2) {
           let _pipe$110 = fire_skills(w2, turn2[0], turn2[1], dt2);
           let _pipe$24 = ram_landing(_pipe$110, turn2[0]);
           let _pipe$32 = leapfrog(_pipe$24, turn2[0], dt2);
-          return cross_up(_pipe$32, turn2[0], dt2);
+          let _pipe$42 = cross_up(_pipe$32, turn2[0], dt2);
+          return crouch_buff(_pipe$42);
         }
       );
     }
@@ -65044,6 +65739,10 @@ function take_foothold(world2, id2) {
       p2.marks,
       p2.crossed,
       p2.ram,
+      p2.crouch,
+      p2.primed,
+      p2.sharp,
+      p2.coiled,
       p2.crescendo,
       p2.weapon,
       p2.loadout,
@@ -65643,15 +66342,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH4,
         "game",
-        7787,
+        7911,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 255430,
-          end: 255481,
-          pattern_start: 255441,
-          pattern_end: 255449
+          start: 259138,
+          end: 259189,
+          pattern_start: 259149,
+          pattern_end: 259157
         }
       );
     }
@@ -65663,15 +66362,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH4,
         "game",
-        7789,
+        7913,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 255546,
-          end: 255607,
-          pattern_start: 255557,
-          pattern_end: 255574
+          start: 259254,
+          end: 259315,
+          pattern_start: 259265,
+          pattern_end: 259282
         }
       );
     } else {
@@ -65681,15 +66380,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH4,
           "game",
-          7789,
+          7913,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 255546,
-            end: 255607,
-            pattern_start: 255557,
-            pattern_end: 255574
+            start: 259254,
+            end: 259315,
+            pattern_start: 259265,
+            pattern_end: 259282
           }
         );
       } else {
@@ -65906,6 +66605,10 @@ function camp_rest(world2) {
           p2.marks,
           p2.crossed,
           p2.ram,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.coiled,
           p2.crescendo,
           p2.weapon,
           p2.loadout,
@@ -70404,6 +71107,10 @@ function stickerPose(p2, dt2, framed) {
   const running3 = p2.grounded && Math.abs(p2.vx) > 0.5, way = Math.sign(p2.vx);
   stride += Math.abs(p2.vx) * dt2 * 1.7;
   let sx = 1, sy = 1, tilt = 0, dx = 0, dy = 0;
+  if (p2.crouch > 0) {
+    sy -= 0.28;
+    sx += 0.12;
+  }
   if (p2.grounded && !running3 && !framed) sy += Math.sin(performance.now() / 420) * 0.015;
   if (framed) {
     if (!p2.grounded) {
@@ -72787,6 +73494,21 @@ function runupMeter(p2, px, py, grade) {
   runup.style.top = `${sy}px`;
 }
 __name(runupMeter, "runupMeter");
+var crouchring = document.getElementById("crouchring");
+var crouchDots = crouchring.querySelector(".dots");
+function crouchMeter(p2, px, py) {
+  const primed = p2.hp > 0 && p2.primed > 0, charging = p2.hp > 0 && p2.crouch > 0;
+  crouchring.classList.toggle("on", primed || charging);
+  crouchring.classList.toggle("primed", primed);
+  const dots = primed ? p2.sharp : 0;
+  if (crouchDots.childElementCount !== dots) crouchDots.innerHTML = "<i></i>".repeat(dots);
+  if (!primed && !charging) return;
+  crouchring.style.setProperty("--f", primed ? p2.primed / primed_time : Math.min(1, p2.crouch / crouch_time));
+  const [sx, sy] = toScreen(px, py + 0.15);
+  crouchring.style.left = `${sx}px`;
+  crouchring.style.top = `${sy}px`;
+}
+__name(crouchMeter, "crouchMeter");
 function chargeMarks(p2, px, py, marks2, now) {
   const grade = p2.hp > 0 ? bash_grade(p2) : 0;
   if (grade !== charge.grade) {
@@ -73210,7 +73932,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "76d7877c3edf" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "71e01e67f6bd" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -73264,7 +73986,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"e893e9c"} \xB7 built ${true ? "2026-12-09" : "?"} \xB7 sim ${true ? "76d7877c3edf" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"31adfde"} \xB7 built ${true ? "2026-12-09" : "?"} \xB7 sim ${true ? "71e01e67f6bd" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -74123,7 +74845,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "76d7877c3edf" : "dev";
+var BUILD = true ? "71e01e67f6bd" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -74588,7 +75310,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "76d7877c3edf" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "71e01e67f6bd" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -74826,6 +75548,7 @@ function frameBody(now) {
   healMarks("you", px, py + ME_H / 2, HEAL.you, 0.58, marks2, now);
   flareMarks(marks2, now);
   chargeMarks(p2, px, py, marks2, now);
+  crouchMeter(p2, px, py);
   holdMeter(p2, px, py);
   const here = /* @__PURE__ */ new Set();
   const bodies = [];

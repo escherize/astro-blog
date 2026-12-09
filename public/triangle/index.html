@@ -19,7 +19,7 @@
          A transform makes it the box its fixed children sit in, so they move and scale with it. */
       #ui { position: fixed; left: 0; top: 0; width: 1216px; height: 760px; transform-origin: 0 0; pointer-events: none; container-type: size; }
       #ui > * { pointer-events: auto; }
-      #ui > .float, #ui > #mini, #ui > #runup, #ui > #holdring, #ui > #speech, #ui > #vignette, #ui > #veil { pointer-events: none; }
+      #ui > .float, #ui > #mini, #ui > #runup, #ui > #crouchring, #ui > #holdring, #ui > #speech, #ui > #vignette, #ui > #veil { pointer-events: none; }
       .sticker { background: #fff; border: 3px solid var(--ink); border-radius: 14px; color: var(--body); font: var(--text); }
       #fatal { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 99;
         width: min(30rem, 86vw); padding: 1rem 1.25rem; }
@@ -114,6 +114,16 @@
       #runup.flip .tick { left: auto; right: calc(var(--t, 0.5) * 100% - 1px); }
       #runup.g1 .fill { background: #fff1c9; }
       #runup.g2 .fill { background: var(--gold); }
+      /* a crouch buff (TRIP-228): at your feet, a ring fills gold as you crouch; once it fires it turns blue and
+         drains over the buff's 4 s. Sharpen's swings left are the dots under it */
+      #crouchring { position: fixed; transform: translate(-50%, -50%); width: 30px; height: 30px; pointer-events: none; opacity: 0; transition: opacity 0.2s ease-out; }
+      #crouchring.on { opacity: 1; transition: none; }
+      #crouchring .ring { position: absolute; inset: 0; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ink);
+        background: conic-gradient(var(--gold) calc(var(--f, 0) * 360deg), rgba(40, 28, 22, 0.45) 0);
+        -webkit-mask: radial-gradient(circle, transparent 7px, #000 8px); mask: radial-gradient(circle, transparent 7px, #000 8px); }
+      #crouchring.primed .ring { background: conic-gradient(#6ec6ff calc(var(--f, 0) * 360deg), rgba(40, 28, 22, 0.45) 0); }
+      #crouchring .dots { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 3px); display: flex; gap: 3px; }
+      #crouchring .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); border: 1.5px solid var(--ink); }
       #runup.g2 { box-shadow: 0 0 5px var(--gold); }
       /* a charge move's ring over your head (TRIP-227): fills gold as you hold; full, it turns white and flashes */
       #holdring { position: fixed; transform: translate(-50%, -50%); width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%;
@@ -372,6 +382,7 @@
     <div id="dashhint" class="float lvl"></div>
     <div id="mini"></div>
     <div id="runup"><i class="fill"></i><i class="tick"></i></div>
+    <div id="crouchring"><div class="ring"></div><div class="dots"></div></div>
     <div id="holdring"></div>
     <div id="hold" class="sticker" role="status">Loading…</div>
     </div>
