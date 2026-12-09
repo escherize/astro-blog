@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Corners: the Witch's attack</title>
+<meta name="claude:search" content="A game design decision form for a roguelite platformer. It offers four replacements for a hovering witch's stand-in attack, each drawn as a small sticker card with its rule, why it fits and its build size, with a recommended pick. The designer ticks options, writes notes and copies the answers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a design questionnaire from the dev to the designer; plain, short, second person.
+   IDEA: the game's sticker cards on warm paper; each attack is one card with its move drawn.
+   PICTURE: per card, a little scene: the Witch (yellow, violet hat) floating, what she does, the red enemy.
+   COLOUR and TYPE: game paper and ink, the game's red/yellow/green/blue/violet; Baloo 2 + Nunito.
+   LAYOUT: header with progress, one row of section links, two sections in one calm column. */
+:root{--page:#fbf6ee;--card:#fff;--ink:#3b2b25;--body:#5b4a43;--muted:#8a766d;--line:#e6d9ca;--chip:#f4ece2;--pick:#ffc93c;--red:#ff6b6b;--yellow:#ffc93c;--green:#9be564;--blue:#6ec6ff;--violet:#b39ddb;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--page);color:var(--body);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:960px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+h1,h3{font-family:"Baloo 2",Nunito,system-ui,sans-serif;color:var(--ink);line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,48px);font-weight:800}
+h3{font-size:24px;font-weight:800}
+p{margin:.5em 0;max-width:72ch}
+.lede{font-size:17px}
+.key{font:800 13px/1 Nunito,sans-serif;color:var(--page);background:var(--ink);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.meter{display:flex;align-items:center;gap:12px;margin:18px 0 8px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:22px;background:var(--chip);border:3px solid var(--ink);border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+.status{font-size:14px;color:var(--muted)}
+.links{display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin-top:8px}
+.links a{flex:none;font-weight:800;font-size:14px;color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;background:var(--card)}
+@media (min-width:900px){.links{position:sticky;top:env(safe-area-inset-top,0px);background:var(--page);z-index:2}}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.now{background:var(--chip);border-radius:12px;padding:10px 14px;margin:12px 0}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend{font-weight:800;color:var(--ink);margin-bottom:8px;padding:0}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px;background:var(--card)}
+.opt:hover{border-color:var(--muted)}
+.opt input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+.opt:has(input:checked){border-color:var(--ink);background:var(--chip)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.opt b{color:var(--ink)}
+.pick{font:800 12px/1 Nunito,sans-serif;background:var(--pick);color:#3b2b25;border-radius:999px;padding:3px 8px;margin-left:6px;white-space:nowrap}
+.why{background:var(--chip);border-radius:12px;padding:10px 14px;margin:12px 0}
+textarea{width:100%;font:16px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--page);border:2px solid var(--line);border-radius:12px;padding:10px;min-height:44px;margin-top:10px;resize:vertical}
+textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+code{font-size:14px;background:var(--chip);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:14px 0}
+.node{border:3px solid var(--ink);border-radius:14px;background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:4px;box-shadow:0 4px 0 var(--ink)}
+.node svg{display:block;width:100%;height:auto;border:2px solid var(--ink);border-radius:10px;background:#cfe8f7}
+.node h5{font:800 21px/1.05 "Baloo 2",Nunito,sans-serif;color:var(--ink);margin:6px 0 0}
+.node .cls{font-size:13px;color:var(--muted);font-weight:700}
+.node dl{margin:4px 0 0;font-size:14px;display:grid;grid-template-columns:62px 1fr;gap:3px 8px}
+.node dt{font-weight:800;color:var(--ink)}
+.node dd{margin:0}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.badge{font:800 12px/1.2 Nunito,sans-serif;border-radius:999px;padding:4px 8px;border:1.5px solid var(--ink);color:#3b2b25}
+.b-S{background:var(--green)}.b-M{background:var(--yellow)}.b-L{background:var(--red)}
+.foot{position:sticky;bottom:0;background:var(--page);border-top:3px solid var(--ink);padding:12px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+button{font:800 16px/1 Nunito,sans-serif;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);border-radius:12px;padding:12px 18px;min-height:44px;cursor:pointer}
+button.ghost{background:var(--card)}
+#out{display:none;width:100%;max-width:900px;min-height:160px;font-size:14px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>A real attack for the Witch</h1>
+  <p class="lede">TRIP-177. Your note: "Witch's timed slash is a stand-in and junk. We need to replace it." She ships now, so the stand-in is live. Below are four replacements, each built on the floating hexer she already is. Each is one rule, drawn as a card: the yellow ball with the violet hat is the Witch, the dotted wave is her hover, and the red block is an enemy. Tick your answers. They save on this page, and <b>Copy answers</b> at the bottom also works.</p>
+  <div class="meter"><div class="bar" aria-hidden="true"><i id="fill"></i></div><span id="count" class="status">0 answered</span></div>
+  <p class="status" id="saved">Answers save in this browser.</p>
+  <nav class="links" aria-label="Sections"><a href="#attack">1. Her attack</a><a href="#around">2. Around it</a></nav>
+</header>
+
+<section class="card" id="attack">
+  <div class="head"><span class="key">Section 1</span><h3>What replaces the timed slash</h3></div>
+  <div class="now"><b>Today (<code>ec5f0c6</code>):</b> the hex wand shoots a weak bolt that poisons (a dose for 3 s, up to 5 stacks). <b>Hover</b> is her keystone from the start: hold jump while falling and she floats for up to 1 s, once each time she leaves the ground. She also has a double jump. Her class skill is the stand-in: <b>every 2 s, a slash around her</b>. Her ring has <b>Charged bolt</b> (hold after a shot, release for a ×3 piercing bolt that leaves a poison cloud). Her spur ends in <b>Grounded</b> (skill timers run twice as fast on the ground and stop in the air), which works against a class that floats.</div>
+  <p><b>What to avoid:</b> the Wizard's skills fire bolts on timers, the Sorcerer's orbs circle it, and the Alchemist owns poison pools and Catalyst bursts. None of the four below has a timer of its own, and none circles you.</p>
+  <div class="nodes" id="n-attack"></div>
+  <div id="q-attack"></div>
+  <div class="why"><b>Why Hex drip:</b> it makes her keystone the attack. You hover to aim and you hover to hit, so the move is the payoff. It is the kind of movement trigger you like, with no new button. A hover over a pack stacks poison on all of it, which is what a hexer should feel like. No other class attacks straight down from a float without a slam. It is also the smallest build: the drop is a wand bolt aimed down, with the hex wand's poison it already has. <b>Why not the others first:</b> Evil eye does no damage of its own, so early rooms would be slow. The Crow is the most charming but the biggest build, and a helper that hits for you is close to the Sorcerer's orbs. Jinx is a good chain-reaction fantasy, but nothing in it asks you to move, and its poison burst sits close to the Alchemist's Catalyst. Jinx could come back later as a ring notable on top of Hex drip.</div>
+  <textarea name="a-note" data-title="1 note" aria-label="Notes on the Witch's attack" placeholder="Note: numbers, a mix of two, an idea of yours"></textarea>
+</section>
+
+<section class="card" id="around">
+  <div class="head"><span class="key">Section 2</span><h3>What changes around it</h3></div>
+  <div class="now"><b>Why these questions:</b> a hover attack makes hover time the Witch's ammunition, and it turns her spur end, Grounded, into a dead node. If you pick another attack in 1a, answer 2b and 2c for that one, or leave them blank.</div>
+  <div id="q-around"></div>
+  <textarea name="b-note" data-title="2 note" aria-label="Notes on the changes around it" placeholder="Note: anything else on her ring or spur"></textarea>
+</section>
+</div>
+
+<div class="foot">
+  <button id="copy" type="button">Copy answers</button>
+  <button id="clear" class="ghost" type="button">Clear</button>
+  <span id="msg" class="status" role="status"></span>
+  <textarea id="out" aria-label="Your answers as text" readonly></textarea>
+</div>
+
+<script>
+{
+// ---------- drawing ----------
+const K='#3b2b25',V='#b39ddb',G='#9be564';
+const svg=b=>`<svg viewBox="0 0 240 120" aria-hidden="true">${b}</svg>`;
+const ground=`<rect x="0" y="98" width="240" height="22" fill="#8d6e55" stroke="${K}" stroke-width="2.5"/>`;
+const en=(x,y=72,c='#ff6b6b')=>`<rect x="${x}" y="${y}" width="22" height="26" rx="4" fill="${c}" stroke="${K}" stroke-width="2.5"/>`;
+const witch=(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="#ffc93c" stroke="${K}" stroke-width="2.5"/><path d="M${x-11} ${y-5} L${x+11} ${y-5} L${x+3} ${y-22}Z" fill="${V}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`;
+const hover=(x,y,w)=>`<path d="M${x-w} ${y} q${w/4} -5 ${w/2} 0 t${w/2} 0 t${w/2} 0 t${w/2} 0" fill="none" stroke="${K}" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>`;
+const drop=(x,y,s=1)=>`<path d="M${x} ${y-7*s} q${6*s} ${8*s} 0 ${12*s} q${-6*s} ${-4*s} 0 ${-12*s}Z" fill="${V}" stroke="${K}" stroke-width="2"/>`;
+const arrow=(x,y,rot)=>`<path d="M0 -6 L10 0 L0 6Z" transform="translate(${x} ${y}) rotate(${rot})" fill="${K}"/>`;
+const path=d=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round"/>`;
+const pips=(x,y,n)=>`<g fill="${G}" stroke="${K}" stroke-width="1.5">${[...Array(n)].map((_,i)=>`<circle cx="${x+i*8}" cy="${y}" r="3"/>`).join('')}</g>`;
+const eye=(x,y)=>`<path d="M${x-9} ${y} q9 -8 18 0 q-9 8 -18 0Z" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3" fill="${V}" stroke="${K}" stroke-width="1"/>`;
+const crow=(x,y)=>`<path d="M${x-12} ${y-6} q6 4 12 0 q6 -4 12 0 l-4 6 q-8 4 -16 0Z" fill="${K}"/><path d="M${x+11} ${y-2} l6 2 l-6 2z" fill="#ffc93c"/>`;
+const burst=(x,y,c)=>`<path d="M${x} ${y-14} l4 9 l10 1 l-8 6 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -6 l10 -1z" fill="${c}" stroke="${K}" stroke-width="2"/>`;
+const txt=(x,y,t,s=12,a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="Nunito,sans-serif" font-weight="800" font-size="${s}" fill="${K}">${t}</text>`;
+
+// ---------- the four attacks ----------
+const IDEAS=[
+ {id:"Hex drip",cls:"her class skill from the start, in the timed slash's place",pick:1,size:"S",sizeWhy:"a hover trigger and a wand bolt aimed down; poison already exists",
+  pic:svg(ground+hover(70,48,80)+witch(110,38)+drop(84,62)+drop(100,74)+drop(116,86,1.4)+en(98)+en(136)+pips(98,64,3)+txt(8,22,"hold jump: drops fall")),
+  rule:"While you hover, a hex drop falls straight down every 0.25 s: half a bolt's damage and one dose of poison. A full 1 s hover drops 4.",
+  fits:"The hover is the aim and the attack. Float over a pack and it all stacks poison. You earn damage by being in the air, over enemies.",
+  not:"Nothing fires on a timer (Wizard) and nothing circles (Sorcerer). It only happens while you hover."},
+ {id:"Evil eye",cls:"her class skill from the start",pick:0,size:"M",sizeWhy:"a cone that follows you, a new enemy status (hexed) and its look",
+  pic:svg(ground+witch(60,36)+eye(60,58)+`<path d="M66 50 L230 70 L230 98 L70 98Z" fill="${V}" opacity=".35" stroke="${K}" stroke-width="1.5" stroke-dasharray="4 4"/>`+en(130)+en(186)+txt(130,62,"60%",12)+txt(186,62,"60%",12)+txt(8,22,"hover: a gaze")),
+  rule:"While you hover, a cone 5 tiles long looks down and ahead. Enemies in it are hexed for 2.5 s: they move at 60% speed, and your wand bolts crit them.",
+  fits:"She does to them what the Hexer enemy does to you. A control witch: hover to hex the room, then shoot it.",
+  not:"No damage of its own, so early rooms are slower. Crits on hexed enemies sit close to the Duelist's and Thief's crit rules."},
+ {id:"Crow familiar",cls:"her class skill from the start",pick:0,size:"L",sizeWhy:"a companion that flies, picks a target and returns; a new sprite and its animations",
+  pic:svg(ground+hover(30,48,60)+witch(60,38)+crow(140,40)+path("M72 30 Q120 6 150 70")+arrow(152,74,70)+en(150)+burst(161,70,V)+txt(8,22,"start a hover: the crow dives")),
+  rule:"Each time you start a hover, your crow leaves your shoulder and dives at the nearest enemy within 8 tiles: one swing of damage and 2 doses of poison. It flies back and is ready again in 1.5 s.",
+  fits:"The familiar from her first sketch (keystones brainstorm). Each hover sends it, so the trigger is still a move.",
+  not:"It goes out to one enemy and comes back; it does not circle. But a helper that hits for you is still close to the Sorcerer's orbs."},
+ {id:"Jinx",cls:"her class skill from the start",pick:0,size:"S",sizeWhy:"a hit counter on each enemy, a death burst, and a mark over its head",
+  pic:svg(ground+witch(40,80)+`<path d="M52 80 H96" stroke="${V}" stroke-width="4"/>`+arrow(98,80,0)+en(110)+eye(121,60)+burst(121,86,V)+en(166)+en(204)+path("M134 64 Q160 40 176 66")+path("M134 64 Q190 20 214 66")+txt(8,22,"4th hit: jinxed; it dies: a chain")),
+  rule:"Every 4th wand hit on the same enemy jinxes it (an eye over its head). A jinxed enemy that dies bursts: every enemy within 4 tiles gets 5 doses of poison and is jinxed too.",
+  fits:"The Hex idea from her first sketch: packs go up in a chain. It is a hexer's fantasy, and it is simple to read.",
+  not:"Nothing in it asks you to move. A poison burst is close to the Alchemist's Catalyst."}
+];
+
+// ---------- questions ----------
+const QS={
+attack:[
+ {n:"a-pick",t:"1a Attack",l:"1a. Which one replaces the timed slash?",o:[
+  ...IDEAS.map(i=>[i.id,i.rule,i.pick]),
+  ["Keep the slash for now","the stand-in stays until a later pass."]]},
+ {n:"a-ground",t:"1b On the ground",l:"1b. On the ground she has only the wand. Is that all right?",o:[
+  ["Yes: the wand is her ground attack, the skill is her air attack","one meaning each; the double jump keeps her in the air often.",1],
+  ["A tap of jump counts","even a short hop gives a hover's first drop (or gaze, or crow), so she always has her skill."],
+  ["She needs more on the ground","say what in the note."]]}],
+around:[
+ {n:"b-time",t:"2a Hover length",l:"2a. Hover time becomes her ammunition. How long?",o:[
+  ["1 s, as now, and a ring node adds 0.5 s","4 drops a hover to start; the tree makes it longer.",1],
+  ["1.5 s from the start","6 drops a hover; stronger from room one."],
+  ["1 s, and that is all","the double jump is how she gets more air."]]},
+ {n:"b-step",t:"2b Steps",l:"2b. Should a long hover pay more? (the stair step)",o:[
+  ["Yes: the last drop of a full hover is a big one","×3 damage, splashes 2 tiles. Hover all the way to earn it.",1],
+  ["Drops grow as you float","the 1st is small, the 4th is triple."],
+  ["No: every drop is the same","simplest to read."]]},
+ {n:"b-spur",t:"2c Spur end",l:"2c. Grounded (skill timers twice as fast on the ground, stopped in the air) fights a skill you use in the air. What ends her spur?",o:[
+  ["Low flight: hover lasts three times as long; no air jump","a rule-bender that changes how she plays and takes something away.",1],
+  ["Broomstick, back from the shelf","each hit in the air adds 15% damage, up to 75%, until you land (its code is kept)."],
+  ["Keep Grounded","it only matters if she keeps a timed skill."]]}]};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P='<span class="pick">My pick</span>';
+const SZ={S:'Small build',M:'Medium build',L:'Large build'};
+document.getElementById('n-attack').innerHTML=IDEAS.map(n=>`<article class="node">${n.pic}<h5>${esc(n.id)}${n.pick?P:''}</h5><div class="cls">${esc(n.cls)}</div>
+<dl><dt>Rule</dt><dd>${esc(n.rule)}</dd><dt>Fits</dt><dd>${esc(n.fits)}</dd><dt>Overlap</dt><dd>${esc(n.not)}</dd></dl>
+<div class="badges"><span class="badge b-${n.size}">${SZ[n.size]} · ${esc(n.sizeWhy)}</span></div></article>`).join('');
+for(const k of Object.keys(QS)){
+  document.getElementById('q-'+k).innerHTML=QS[k].map(q=>`<fieldset><legend>${esc(q.l)}</legend><div class="opts" data-title="${esc(q.t)}">${q.o.map(([v,d,p])=>`<label class="opt"><input type="radio" name="${q.n}" value="${esc(v)}"><span><b>${esc(v)}.</b> ${esc(d)}${p?P:''}</span></label>`).join('')}</div></fieldset>`).join('');
+}
+
+// ---------- answers ----------
+const KEY='triangle-decisions-trip177';
+const names=[...new Set([...document.querySelectorAll('input[type=radio]')].map(i=>i.name))];
+let db=null,saveTimer=null;
+function collect(){
+  const a={};
+  for(const n of names){const v=[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>i.value);if(v.length)a[n]=v}
+  for(const t of document.querySelectorAll('textarea[name]')){if(t.value.trim())a[t.name]=t.value}
+  return a;
+}
+function progress(){
+  const a=collect(),n=names.filter(k=>a[k]).length;
+  document.getElementById('fill').style.width=(100*n/names.length)+'%';
+  document.getElementById('count').textContent=`${n} of ${names.length} answered`;
+}
+function apply(a){
+  if(!a||typeof a!=='object')return;
+  for(const i of document.querySelectorAll('input[type=radio]')){const v=a[i.name];i.checked=Array.isArray(v)&&v.includes(i.value)}
+  for(const t of document.querySelectorAll('textarea[name]')){t.value=typeof a[t.name]==='string'?a[t.name]:''}
+  progress();
+}
+function titleOf(el){const h=el.closest('[data-title]');return h?h.dataset.title:el.name}
+function asText(){
+  const a=collect(),lines=['Three Corners decisions (TRIP-177: the Witch\'s attack), '+new Date().toLocaleDateString()];
+  for(const n of names){if(!a[n])continue;const el=document.querySelector(`input[name="${n}"]`);lines.push(`- ${titleOf(el)}: ${a[n].join('; ')}`)}
+  for(const t of document.querySelectorAll('textarea[name]')){if(t.value.trim())lines.push(`- ${titleOf(t)}: ${t.value.trim()}`)}
+  return lines.join('\n');
+}
+function save(){
+  const a=collect();
+  try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    if(!db)return;
+    try{await db.doc('answers/latest').set({answers:a,text:asText(),saved:new Date().toLocaleString()});
+      document.getElementById('saved').textContent='Saved on the page, where Claude can read it.'}
+    catch(e){document.getElementById('saved').textContent='Saved in this browser only. Use Copy answers to send them.'}
+  },800);
+  progress();
+}
+try{apply(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
+progress();
+document.body.addEventListener('change',save);
+document.body.addEventListener('input',e=>{if(e.target.matches('textarea[name]'))save()});
+document.getElementById('copy').addEventListener('click',async()=>{
+  const text=asText(),msg=document.getElementById('msg'),out=document.getElementById('out');
+  try{await navigator.clipboard.writeText(text);msg.textContent='Copied. Paste them to me.';out.style.display='none'}
+  catch(e){out.value=text;out.style.display='block';out.focus();out.select();msg.textContent='Select and copy the text below.'}
+});
+document.getElementById('clear').addEventListener('click',()=>{
+  const b=document.getElementById('clear');
+  if(b.dataset.armed){delete b.dataset.armed;b.textContent='Clear';apply({});save();document.getElementById('msg').textContent='Cleared.'}
+  else{b.dataset.armed='1';b.textContent='Tap again to clear';setTimeout(()=>{delete b.dataset.armed;b.textContent='Clear'},3000)}
+});
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    db=await window.claude.use('db');
+    if(!db)return;
+    const snap=await db.doc('answers/latest').get();
+    const d=snap&&snap.exists?snap.data():null;
+    let local=null;try{local=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+    if(d&&d.answers&&!(local&&Object.keys(local).length))apply(d.answers);
+    document.getElementById('saved').textContent='Answers save on the page, where Claude can read them.';
+  }catch(e){db=null}
+})();
+}
+</script>
+</body>
+</html>
