@@ -19803,14 +19803,14 @@ __name(stand, "stand");
 function cramped(e, level) {
   let $ = size2(e.kind);
   let w2 = $[0];
-  let shut = /* @__PURE__ */ __name((dir) => {
+  let shut2 = /* @__PURE__ */ __name((dir) => {
     return e.wall === dir || !ground_at(
       level,
       e.x + dir * (w2 / 2 + cramped_step),
       e.y
     );
   }, "shut");
-  return e.grounded && shut(1) && shut(-1);
+  return e.grounded && shut2(1) && shut2(-1);
 }
 __name(cramped, "cramped");
 function wander(e, level, px, dt2) {
@@ -28604,6 +28604,12 @@ var Lurk = class extends CustomType {
   }
 };
 var Move$Lurk$const = new Lurk();
+var Charge2 = class extends CustomType {
+  static {
+    __name(this, "Charge");
+  }
+};
+var Move$Charge$const = new Charge2();
 var Gong = class extends CustomType {
   static {
     __name(this, "Gong");
@@ -28806,7 +28812,8 @@ var all_moves = /* @__PURE__ */ toList([
   Move$PogoStreak$const,
   Move$Ricochet$const,
   Move$Sharpen$const,
-  Move$Lurk$const
+  Move$Lurk$const,
+  Move$Charge$const
 ]);
 function ceiling2(x0, x1, top) {
   return new Rect(x0, top - 1, x1 - x0, 1, false);
@@ -30497,7 +30504,7 @@ function beats_of(move2) {
       },
       List$Empty$const
     );
-  } else {
+  } else if (move2 instanceof Lurk) {
     return prepend(
       (_capture) => {
         return gong_beat(
@@ -30509,6 +30516,27 @@ function beats_of(move2) {
             prepend(
               "Hold down 1.5 s to crouch",
               prepend("then hit the gong from hiding", List$Empty$const)
+            )
+          )
+        );
+      },
+      List$Empty$const
+    );
+  } else {
+    return prepend(
+      (_capture) => {
+        return gong_beat(
+          _capture,
+          Move$Charge$const,
+          18,
+          prepend(
+            "Charge",
+            prepend(
+              "Run till your shield glints",
+              prepend(
+                "then {attack} the gong",
+                prepend("It opens the door", List$Empty$const)
+              )
             )
           )
         );
@@ -30577,6 +30605,10 @@ function trailhead(moves) {
   );
 }
 __name(trailhead, "trailhead");
+function opens_door(move2) {
+  return move2 instanceof Charge2;
+}
+__name(opens_door, "opens_door");
 function sections() {
   return prepend(
     new Section(
@@ -51509,15 +51541,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH4,
       "game",
-      8303,
+      8342,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 272278,
-        end: 272328,
-        pattern_start: 272289,
-        pattern_end: 272296
+        start: 273482,
+        end: 273532,
+        pattern_start: 273493,
+        pattern_end: 273500
       }
     );
   } else {
@@ -52056,6 +52088,15 @@ function plan_run(seed) {
   );
 }
 __name(plan_run, "plan_run");
+function shut(gongs) {
+  return any(
+    gongs,
+    (r) => {
+      return opens_door(r.gong.move) && !r.rung;
+    }
+  );
+}
+__name(shut, "shut");
 function enter_trail(world2, moves, d2) {
   let th2 = trailhead(moves);
   let t2 = th2.template;
@@ -52214,12 +52255,19 @@ function enter_trail(world2, moves, d2) {
     ),
     world2.depth,
     true,
-    map3(
-      t2.doors,
-      (e) => {
-        return new Door(e[0], e[1], Option$None$const);
+    (() => {
+      let $ = shut(gongs);
+      if ($) {
+        return List$Empty$const;
+      } else {
+        return map3(
+          t2.doors,
+          (e) => {
+            return new Door(e[0], e[1], Option$None$const);
+          }
+        );
       }
-    ),
+    })(),
     t2.doors,
     world2.spare,
     world2.seed,
@@ -52276,46 +52324,19 @@ function trail_due(world2) {
     _block = List$Empty$const;
   }
   let styles = _block;
-  let lessons = prepend(
+  let lessons = toList([
     [Move$RamLeap$const, p2.mods.ram_leap],
-    prepend(
-      [Move$Slipstream$const, has3(p2, Rule$Slipstream$const)],
-      prepend(
-        [Move$Leapfrog$const, has3(p2, Rule$Leapfrog$const)],
-        prepend(
-          [Move$Vault$const, has3(p2, Rule$Vault$const)],
-          prepend(
-            [Move$CrossUp$const, has3(p2, Rule$CrossUp$const)],
-            prepend(
-              [Move$Encore$const, has3(p2, Rule$Encore$const)],
-              prepend(
-                [
-                  Move$PogoStreak$const,
-                  has3(p2, Rule$PogoStreak$const)
-                ],
-                prepend(
-                  [
-                    Move$Ricochet$const,
-                    has3(p2, Rule$Ricochet$const)
-                  ],
-                  prepend(
-                    [
-                      Move$Sharpen$const,
-                      has3(p2, Rule$Sharpen$const)
-                    ],
-                    prepend(
-                      [Move$Lurk$const, has3(p2, Rule$Lurk$const)],
-                      List$Empty$const
-                    )
-                  )
-                )
-              )
-            )
-          )
-        )
-      )
-    )
-  );
+    [Move$Slipstream$const, has3(p2, Rule$Slipstream$const)],
+    [Move$Leapfrog$const, has3(p2, Rule$Leapfrog$const)],
+    [Move$Vault$const, has3(p2, Rule$Vault$const)],
+    [Move$CrossUp$const, has3(p2, Rule$CrossUp$const)],
+    [Move$Encore$const, has3(p2, Rule$Encore$const)],
+    [Move$PogoStreak$const, has3(p2, Rule$PogoStreak$const)],
+    [Move$Ricochet$const, has3(p2, Rule$Ricochet$const)],
+    [Move$Sharpen$const, has3(p2, Rule$Sharpen$const)],
+    [Move$Lurk$const, has3(p2, Rule$Lurk$const)],
+    [Move$Charge$const, charge_run(p2) > 0]
+  ]);
   let _pipe = append(styles, lessons);
   let _pipe$1 = filter(
     _pipe,
@@ -54075,6 +54096,10 @@ function check_clear(world2) {
   }
 }
 __name(check_clear, "check_clear");
+function gong_xp(p2) {
+  return globalThis.Math.trunc(xp_needed(p2.lvl) / 2);
+}
+__name(gong_xp, "gong_xp");
 function rings(move2, before, p2, e, primed) {
   if (move2 instanceof AirJump) {
     return false;
@@ -54100,8 +54125,10 @@ function rings(move2, before, p2, e, primed) {
     return before.rebound;
   } else if (move2 instanceof Sharpen) {
     return before.sharp > 0;
-  } else {
+  } else if (move2 instanceof Lurk) {
     return before.ambush;
+  } else {
+    return attack_bash(p2) > 0;
   }
 }
 __name(rings, "rings");
@@ -54122,7 +54149,7 @@ function ring_gongs(world2, before, was2, dt2) {
       t2.gongs,
       List$Empty$const,
       (rang2, r) => {
-        let _block$1;
+        let _block$12;
         let $3 = find(was2, (e) => {
           return e.id === r.id;
         });
@@ -54132,15 +54159,15 @@ function ring_gongs(world2, before, was2, dt2) {
         if ($3 instanceof Ok && $4 instanceof Ok) {
           let a = $3[0];
           let b = $4[0];
-          if (b.hp < a.hp && !r.rung) {
-            _block$1 = rings(r.gong.move, before, p2, a, t2.primed);
+          if (b.flash > a.flash && !r.rung) {
+            _block$12 = rings(r.gong.move, before, p2, a, t2.primed);
           } else {
-            _block$1 = false;
+            _block$12 = false;
           }
         } else {
-          _block$1 = false;
+          _block$12 = false;
         }
-        let rings$1 = _block$1;
+        let rings$1 = _block$12;
         if (rings$1) {
           return [prepend(r.gong, rang2), new Ring2(r.gong, r.id, true)];
         } else {
@@ -54150,7 +54177,7 @@ function ring_gongs(world2, before, was2, dt2) {
     );
     let rang = $2[0];
     let gongs = $2[1];
-    let xp2 = perch_xp(zone_at(world2.depth + 1));
+    let xp2 = gong_xp(p2);
     let drops2 = flat_map(
       rang,
       (g2) => {
@@ -54172,21 +54199,39 @@ function ring_gongs(world2, before, was2, dt2) {
         );
       }
     );
+    let opened = shut(t2.gongs) && !shut(gongs);
+    let _block$1;
+    if (opened) {
+      _block$1 = map3(
+        world2.exits,
+        (e) => {
+          return new Door(e[0], e[1], Option$None$const);
+        }
+      );
+    } else {
+      _block$1 = world2.doors;
+    }
+    let doors = _block$1;
     return new World(
       world2.players,
       world2.level,
       world2.enemies,
       world2.projectiles,
       world2.strikes,
-      append(
-        world2.events,
-        map3(rang, (g2) => {
-          return new Rang(g2.x, g2.y);
-        })
+      flatten(
+        prepend(
+          world2.events,
+          prepend(
+            map3(rang, (g2) => {
+              return new Rang(g2.x, g2.y);
+            }),
+            List$Empty$const
+          )
+        )
       ),
       world2.depth,
       world2.cleared,
-      world2.doors,
+      doors,
       world2.exits,
       world2.spare,
       world2.seed,
@@ -54896,15 +54941,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      7893,
+      7932,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 258820,
-        end: 258871,
-        pattern_start: 258831,
-        pattern_end: 258841
+        start: 260024,
+        end: 260075,
+        pattern_start: 260035,
+        pattern_end: 260045
       }
     );
   }
@@ -54949,15 +54994,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        7935,
+        7974,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 260049,
-          end: 260180,
-          pattern_start: 260060,
-          pattern_end: 260073
+          start: 261253,
+          end: 261384,
+          pattern_start: 261264,
+          pattern_end: 261277
         }
       );
     }
@@ -66469,8 +66514,10 @@ function move_name(m) {
     return "ricochet";
   } else if (m instanceof Sharpen) {
     return "sharpen";
-  } else {
+  } else if (m instanceof Lurk) {
     return "lurk";
+  } else {
+    return "charge";
   }
 }
 __name(move_name, "move_name");
@@ -66529,6 +66576,21 @@ function trails_done_names(world2) {
   return map3(world2.trails_done, move_name);
 }
 __name(trails_done_names, "trails_done_names");
+function shut_door(world2) {
+  let $ = world2.trail;
+  if ($ instanceof Some) {
+    let t2 = $[0];
+    let $1 = shut(t2.gongs);
+    if ($1) {
+      return first(world2.exits);
+    } else {
+      return new Error2(void 0);
+    }
+  } else {
+    return new Error2(void 0);
+  }
+}
+__name(shut_door, "shut_door");
 function curse_label(c) {
   let _block;
   let $ = c.kind;
@@ -66936,15 +66998,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH4,
         "game",
-        8050,
+        8089,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 263782,
-          end: 263833,
-          pattern_start: 263793,
-          pattern_end: 263801
+          start: 264986,
+          end: 265037,
+          pattern_start: 264997,
+          pattern_end: 265005
         }
       );
     }
@@ -66956,15 +67018,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH4,
         "game",
-        8052,
+        8091,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 263898,
-          end: 263959,
-          pattern_start: 263909,
-          pattern_end: 263926
+          start: 265102,
+          end: 265163,
+          pattern_start: 265113,
+          pattern_end: 265130
         }
       );
     } else {
@@ -66974,15 +67036,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH4,
           "game",
-          8052,
+          8091,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 263898,
-            end: 263959,
-            pattern_start: 263909,
-            pattern_end: 263926
+            start: 265102,
+            end: 265163,
+            pattern_start: 265113,
+            pattern_end: 265130
           }
         );
       } else {
@@ -71225,7 +71287,7 @@ function paintBlock(g2, r, t2, open, px, fillPat, capPat) {
   for (const [a, b] of open.right) shade(x1, 0, x1 - band2, 0, x1 - band2, a, band2, b - a);
   for (const [a, b] of open.bottom) shade(0, y0, 0, y0 + band2, a, y0, b - a, band2);
   g2.restore();
-  const bleed = 3 / px, shut = /* @__PURE__ */ __name((runs, a, b) => {
+  const bleed = 3 / px, shut2 = /* @__PURE__ */ __name((runs, a, b) => {
     const out = [];
     let at2 = a;
     for (const [p2, q2] of [...runs].sort((u2, v2) => u2[0] - v2[0])) {
@@ -71236,10 +71298,10 @@ function paintBlock(g2, r, t2, open, px, fillPat, capPat) {
     return out;
   }, "shut");
   const strips = [
-    ...shut(open.top, x0, x1).map(([a, b]) => [a, y1, b - a, bleed]),
-    ...shut(open.bottom, x0, x1).map(([a, b]) => [a, y0 - bleed, b - a, bleed]),
-    ...shut(open.left, y0, y1).map(([a, b]) => [x0 - bleed, a, bleed, b - a]),
-    ...shut(open.right, y0, y1).map(([a, b]) => [x1, a, bleed, b - a])
+    ...shut2(open.top, x0, x1).map(([a, b]) => [a, y1, b - a, bleed]),
+    ...shut2(open.bottom, x0, x1).map(([a, b]) => [a, y0 - bleed, b - a, bleed]),
+    ...shut2(open.left, y0, y1).map(([a, b]) => [x0 - bleed, a, bleed, b - a]),
+    ...shut2(open.right, y0, y1).map(([a, b]) => [x1, a, bleed, b - a])
   ];
   for (const [x, y2, ww, hh2] of strips) {
     g2.fillStyle = fillPat;
@@ -72613,13 +72675,15 @@ var gongDisc = /* @__PURE__ */ __name((lit) => drawn((g2) => {
   blob(g2, 40, 38, 7, lit ? "#fff6c8" : "#e8c27a");
 }), "gongDisc");
 var GONG_DISC = null;
+var gongGroup = new jl();
+scene.add(gongGroup);
 var gongMeshes = [];
 var builtGongs = null;
 function syncGongs(now) {
   const t2 = world.trail instanceof Some ? world.trail[0] : null;
   if (builtGongs !== world.level) {
     builtGongs = world.level;
-    for (const m of gongMeshes) signGroup.remove(m.frame, m.disc);
+    empty(gongGroup);
     gongMeshes = [];
     if (!t2) return;
     GONG_DISC ??= [gongDisc(false), gongDisc(true)];
@@ -72633,9 +72697,20 @@ function syncGongs(now) {
       frame2.position.set(r.gong.x, r.gong.y, -0.4);
       const disc = new Bs(new ha(1.5, 1.5), new es({ map: GONG_DISC[0], transparent: true }));
       disc.geometry.translate(0, -1.6, 0);
-      disc.position.set(r.gong.x, r.gong.y + 2.5, 0.6);
-      signGroup.add(frame2, disc);
-      gongMeshes.push({ id: r.id, frame: frame2, disc, swing: 0 });
+      disc.position.set(r.gong.x, r.gong.y + 2.5, 0.3);
+      gongGroup.add(frame2, disc);
+      let shield = null;
+      if (r.gong.move.constructor.name === "Charge") {
+        shield = new Bs(new ha(1.1, 1.1), new es({ map: shieldBadge(), transparent: true }));
+        shield.position.set(r.gong.x, r.gong.y + 3.4, 0.6);
+        gongGroup.add(shield);
+        for (let x = r.gong.x - 14; x < r.gong.x - 2; x += 1.5) {
+          const chev = new Bs(new ha(0.7, 0.45), new es({ map: chevron(), transparent: true, depthWrite: false }));
+          chev.position.set(x, r.gong.y + 0.25, 0.2);
+          gongGroup.add(chev);
+        }
+      }
+      gongMeshes.push({ id: r.id, frame: frame2, disc, shield, swing: 0 });
     }
   }
   if (!t2) return;
@@ -72650,11 +72725,28 @@ function syncGongs(now) {
       m.disc.material.map = map5;
       m.disc.material.needsUpdate = true;
     }
+    if (m.shield) {
+      const ready2 = bash_grade(world.players.head) > 0;
+      m.shield.visible = !rung.get(m.id);
+      m.shield.material.opacity = ready2 ? 1 : 0.35;
+      m.shield.scale.setScalar(ready2 && !calm ? 1.1 + 0.08 * Math.sin(now / 120) : 1);
+      m.shield.userData.ready = ready2;
+    }
   }
 }
 __name(syncGongs, "syncGongs");
+var shieldTex = null;
+var chevronTex = null;
+var shieldBadge = /* @__PURE__ */ __name(() => shieldTex ??= drawn((g2) => {
+  shape2(g2, [[48, 8], [84, 20], [80, 56], [48, 88], [16, 56], [12, 20]], "#6ec6ff");
+  shape2(g2, [[48, 22], [70, 30], [67, 54], [48, 74]], "#fffaf0");
+}), "shieldBadge");
+var chevron = /* @__PURE__ */ __name(() => chevronTex ??= drawn((g2) => {
+  g2.globalAlpha = 0.55;
+  shape2(g2, [[14, 20], [52, 20], [82, 48], [52, 76], [14, 76], [44, 48]], "#fffaf0");
+}), "chevron");
 var isGong = /* @__PURE__ */ __name((e) => gongMeshes.some((m) => m.id === e.id), "isGong");
-window.game.view.gongs = () => gongMeshes.map((m) => ({ id: m.id, lit: m.disc.material.map === GONG_DISC?.[1], x: m.disc.position.x }));
+window.game.view.gongs = () => gongMeshes.map((m) => ({ id: m.id, lit: m.disc.material.map === GONG_DISC?.[1], x: m.disc.position.x, shield: m.shield && { shown: m.shield.visible, ready: !!m.shield.userData.ready } }));
 document.fonts?.ready.then(() => {
   builtDepth = -1;
   builtSigns = null;
@@ -72725,6 +72817,16 @@ function syncRoom() {
     empty(doorGroup);
     doorStacks = [];
     aheadCards = [];
+    const shut2 = shut_door(world);
+    if (shut2.isOk()) {
+      const [sx, sy] = shut2[0];
+      const m = new Bs(new ha(DOOR_H * 299 / 420, DOOR_H), new es({ map: stickerTexture("door"), transparent: true }));
+      m.material.color.set(5592405);
+      m.position.set(sx, sy + DOOR_H / 2, -0.5);
+      const label2 = nameLabel("\u{1F512} Ring the gong to open", false);
+      label2.position.set(sx, sy + DOOR_H + 0.12 + label2.userData.tall / 2, LABEL_Z);
+      doorGroup.add(m, label2);
+    }
     for (const d2 of world.doors.toArray()) {
       const b = door_box(d2);
       const m = new Bs(new ha(DOOR_H * 299 / 420, DOOR_H), new es({ map: stickerTexture("door"), transparent: true }));
@@ -74584,7 +74686,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "6d231e1b5740" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "694e94edcdc2" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -74638,7 +74740,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"8b95523"} \xB7 built ${true ? "2026-12-09" : "?"} \xB7 sim ${true ? "6d231e1b5740" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"67b85dc"} \xB7 built ${true ? "2026-12-09" : "?"} \xB7 sim ${true ? "694e94edcdc2" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -75497,7 +75599,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "6d231e1b5740" : "dev";
+var BUILD = true ? "694e94edcdc2" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -75962,7 +76064,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "6d231e1b5740" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "694e94edcdc2" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
