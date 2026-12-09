@@ -62435,6 +62435,7 @@ var padFamily = /* @__PURE__ */ __name((gp) => {
   return "xbox";
 }, "padFamily");
 var padName = /* @__PURE__ */ __name((b, gp) => NAMES[padFamily(gp)]?.[b] ?? b, "padName");
+var buttonOr = /* @__PURE__ */ __name((b, key4, gp) => gp ? padName(b, gp) : key4, "buttonOr");
 
 // settings.js
 var STORE = "trip.settings";
@@ -65076,7 +65077,7 @@ __name(drawHazard, "drawHazard");
 
 // campscreen.js
 var AXES = [["Fighter", new Fighter()], ["Rogue", new Rogue()], ["Mage", new Mage()]];
-function createCampScreen({ getWorld, choose }) {
+function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __name(() => null, "padIn") }) {
   const el2 = document.createElement("div");
   el2.id = "camp";
   el2.className = "sticker";
@@ -65104,7 +65105,7 @@ function createCampScreen({ getWorld, choose }) {
   function render() {
     const cs2 = cards();
     if (cs2[at2]?.off) at2 = cs2.findIndex((c) => !c.off);
-    el2.innerHTML = `<h2>Camp fire</h2><p class="dim">${stage === "root" ? "Choose one. The doors open after." : "Train which?"}</p><div class="cards">` + cs2.map((c, i) => `<button data-i="${i}" class="card${i === at2 ? " on" : ""}${c.off ? " off" : ""}"${c.off ? " disabled" : ""}><b>${c.title}</b><span>${c.line}</span></button>`).join("") + `</div><p class="dim">${stage === "root" ? "Esc: not yet" : "Esc: back"}</p>`;
+    el2.innerHTML = `<h2>Camp fire</h2><p class="dim">${stage === "root" ? "Choose one. The doors open after." : "Train which?"}</p><div class="cards">` + cs2.map((c, i) => `<button data-i="${i}" class="card${i === at2 ? " on" : ""}${c.off ? " off" : ""}"${c.off ? " disabled" : ""}><b>${c.title}</b><span>${c.line}</span></button>`).join("") + `</div><p class="dim">${buttonOr("B", "Esc", padIn2())}: ${stage === "root" ? "not yet" : "back"}</p>`;
     el2.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => pick3(Number(b.dataset.i))));
   }
   __name(render, "render");
@@ -65452,7 +65453,7 @@ __name(countUp, "countUp");
 // shopscreen.js
 var COLS = 6;
 var esc2 = /* @__PURE__ */ __name((s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), "esc");
-function createShopScreen({ save: save2, changed }) {
+function createShopScreen({ save: save2, changed, padIn: padIn2 = /* @__PURE__ */ __name(() => null, "padIn") }) {
   const el2 = document.createElement("div");
   el2.id = "shop";
   el2.className = "sticker";
@@ -65475,9 +65476,9 @@ function createShopScreen({ save: save2, changed }) {
   }
   __name(tile, "tile");
   function render() {
-    const s = save2.get(), it = CATALOG[at2], st = state(it);
-    const act3 = { buy: `Enter: buy for ${it.price}`, dear: `${it.price - s.delta} more Delta to buy`, owned: "Enter: put on", worn: "Enter: take off", feat: "Earned on the feat board, not sold" }[st];
-    el2.innerHTML = `<h2>Shop</h2><p class="bank">${deltaIcon(16)} <b>${s.delta}</b> Delta</p><div class="wall">${CATALOG.map(tile).join("")}</div><p class="what"><b>${esc2(it.name)}</b> \xB7 ${esc2(it.what)}</p><p class="dim">${esc2(said || act3)} \xB7 Looks only: nothing here makes you stronger \xB7 Esc: close</p>`;
+    const s = save2.get(), it = CATALOG[at2], st = state(it), gp = padIn2(), ok = buttonOr("A", "Enter", gp);
+    const act3 = { buy: `${ok}: buy for ${it.price}`, dear: `${it.price - s.delta} more Delta to buy`, owned: `${ok}: put on`, worn: `${ok}: take off`, feat: "Earned on the feat board, not sold" }[st];
+    el2.innerHTML = `<h2>Shop</h2><p class="bank">${deltaIcon(16)} <b>${s.delta}</b> Delta</p><div class="wall">${CATALOG.map(tile).join("")}</div><p class="what"><b>${esc2(it.name)}</b> \xB7 ${esc2(it.what)}</p><p class="dim">${esc2(said || act3)} \xB7 Looks only: nothing here makes you stronger \xB7 ${buttonOr("B", "Esc", gp)}: close</p>`;
     el2.querySelectorAll("button.tile").forEach((b) => b.addEventListener("click", () => {
       at2 = Number(b.dataset.i);
       pick3();
@@ -65564,7 +65565,7 @@ __name(createShopScreen, "createShopScreen");
 
 // featboard.js
 var esc3 = /* @__PURE__ */ __name((s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), "esc");
-function createFeatBoard({ save: save2 }) {
+function createFeatBoard({ save: save2, padIn: padIn2 = /* @__PURE__ */ __name(() => null, "padIn") }) {
   const el2 = document.createElement("div");
   el2.id = "feats";
   el2.className = "sticker";
@@ -65574,7 +65575,7 @@ function createFeatBoard({ save: save2 }) {
   function render() {
     const s = save2.get(), notes = board(s), done2 = s.feats.done.length;
     const note = /* @__PURE__ */ __name((f, i) => `<div class="note" style="--r:${[-1.5, 1.2, -0.6][i % 3]}deg"><b>${esc3(f.name)}</b><span>${esc3(f.what)}</span><em>${deltaIcon(12)}+${f.pay}${f.look ? ` and ${esc3(item(f.look).name)}` : ""}</em></div>`, "note");
-    el2.innerHTML = `<h2>Feats</h2>` + (notes.length ? `<div class="notes">${notes.map(note).join("")}</div>` : "<p>Every feat on the board is done.</p>") + `<p class="dim">${done2} of ${FEATS.length} done \xB7 finish one and the next goes up \xB7 Esc: close</p>`;
+    el2.innerHTML = `<h2>Feats</h2>` + (notes.length ? `<div class="notes">${notes.map(note).join("")}</div>` : "<p>Every feat on the board is done.</p>") + `<p class="dim">${done2} of ${FEATS.length} done \xB7 finish one and the next goes up \xB7 ${buttonOr("B", "Esc", padIn2())}: close</p>`;
   }
   __name(render, "render");
   function close() {
@@ -68946,6 +68947,7 @@ var prevAttack = false;
 var prevStart = false;
 var usingPad = false;
 var lastPad = null;
+var padIn = /* @__PURE__ */ __name(() => usingPad ? lastPad : null, "padIn");
 var pendJump = false;
 var pendDash = false;
 var pendAttack = false;
@@ -69355,7 +69357,7 @@ var layers = (() => {
   }
   return createDisclosure(localStorage, { playedBefore, unlockAll: new URLSearchParams(location.search).has("unlock") });
 })();
-var camp = createCampScreen({ getWorld: /* @__PURE__ */ __name(() => world, "getWorld"), choose: /* @__PURE__ */ __name((w2, v2) => {
+var camp = createCampScreen({ padIn, getWorld: /* @__PURE__ */ __name(() => world, "getWorld"), choose: /* @__PURE__ */ __name((w2, v2) => {
   world = w2;
   replay.log.push(["k", replay.steps, v2]);
 }, "choose") });
@@ -69376,7 +69378,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"60f563b"} \xB7 built ${true ? "2026-12-08" : "?"} \xB7 sim ${true ? "b40e44585f7d" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"f9902f8"} \xB7 built ${true ? "2026-12-08" : "?"} \xB7 sim ${true ? "b40e44585f7d" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -69547,7 +69549,7 @@ var STALL_W = 2.5;
 var STALL_H = 2.3;
 var stall = null;
 var upWas = false;
-var shop = createShopScreen({ save: delta, changed: /* @__PURE__ */ __name(() => dressHero(), "changed") });
+var shop = createShopScreen({ save: delta, padIn, changed: /* @__PURE__ */ __name(() => dressHero(), "changed") });
 function stallTexture() {
   const c = document.createElement("canvas");
   c.width = 256;
@@ -69632,7 +69634,7 @@ __name(buildStall, "buildStall");
 var BOARD_X = 29.6;
 var BOARD_W = 2.1;
 var boardMap = null;
-var feats = createFeatBoard({ save: delta });
+var feats = createFeatBoard({ save: delta, padIn });
 function boardTexture() {
   const c = document.createElement("canvas");
   c.width = 220;
@@ -69828,12 +69830,22 @@ function showTally(extra = {}) {
   const t2 = lastTally;
   if (!t2) return;
   lastTally = null;
-  summary.innerHTML = tallyHtml({ ...t2, ...extra, sub: extra.sub ?? t2.sub, next: nextBuy(delta.get()) });
+  const gp = padIn(), hint = gp && `${padName("A", gp)} or ${padName("B", gp)} to close`;
+  summary.innerHTML = tallyHtml({ ...t2, ...extra, sub: extra.sub ?? t2.sub, hint: extra.hint ?? hint, next: nextBuy(delta.get()) });
   summary.classList.toggle("fell", !!t2.fell);
   summary.style.display = "block";
   countUp(summary, calm);
 }
 __name(showTally, "showTally");
+var tallyPadWas = true;
+function tallyPad(gp) {
+  const down = !!gp && [0, 1].some((i) => gp.buttons[i]?.pressed);
+  const close = down && !tallyPadWas && summary.style.display === "block" && ![options, treeScreen, camp, shop, feats].some((s) => s.isOpen());
+  tallyPadWas = down;
+  if (close) summary.style.display = "none";
+  return close;
+}
+__name(tallyPad, "tallyPad");
 var LEVEL_UP = { slow: 0.35, slowFor: 0.3, ringLive: 0.55, ringFrom: 0.6, ringTo: 4.2, ringCalm: 2.2, banner: 1300 };
 var levelSlow = 0;
 var levelBorn = -1e9;
@@ -70708,12 +70720,13 @@ function frameBody(now) {
   const mode = ATTACK_MODES[attackMode].id;
   const attackDown = /* @__PURE__ */ __name(() => pendAttack || mode === "hold" && attack || mode === "auto" && inReach() && !(world.players.head.attack instanceof Some), "attackDown");
   const gp = [...navigator.getGamepads()].find(Boolean);
+  const tallied = !watch && tallyPad(gp);
   if (death) {
     deathFrame(now, gp);
     pendJump = pendDash = pendAttack = false;
   } else if (watch) {
     if (watchWaits(frameDt)) acc = 0;
-  } else if (options.pad(gp, now) || treeScreen.pad(gp, now) || camp.pad(gp, now) || shop.pad(gp) || feats.pad(gp)) {
+  } else if (options.pad(gp, now) || treeScreen.pad(gp, now) || camp.pad(gp, now) || shop.pad(gp) || feats.pad(gp) || tallied) {
     acc = 0;
     pendJump = pendDash = pendAttack = false;
   }
@@ -71356,9 +71369,12 @@ function ready() {
   let down = false;
   const pad = /* @__PURE__ */ __name(() => {
     if (loading.state !== "ready") return;
-    const now = [...navigator.getGamepads()].some((g2) => g2 && g2.buttons.some((b) => b.pressed));
-    if (down && !now) return start();
-    down ||= now;
+    const gp = [...navigator.getGamepads()].find((g2) => g2 && g2.buttons.some((b) => b.pressed));
+    if (down && !gp) {
+      usingPad = true;
+      return start();
+    }
+    if (gp) [down, lastPad] = [true, gp];
     requestAnimationFrame(pad);
   }, "pad");
   requestAnimationFrame(pad);
