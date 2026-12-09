@@ -11,12 +11,13 @@
       :root {
         --ink: #3b2b25; --strong: #2b1d18; --body: #5b4a43; --section: #8a766d; --page: #fbf6ee;
         --red: #d94c43; --green: #4f9e3f; --blue: #5a5fd6; --gold: #e0a21b; --teal: #1f9fb5; --sky: #4fb3d9;
-        --title: 800 1rem/1.2 "Baloo 2", system-ui, sans-serif; --text: 600 0.875rem/1.4 Nunito, system-ui, sans-serif;
+        --title: 800 1.15rem/1.2 "Baloo 2", system-ui, sans-serif; --text: 600 1rem/1.35 Nunito, system-ui, sans-serif;
       }
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b0b; }
-      /* laid out for a 900 px high screen; main.js sizes it to the game's rectangle and scales it.
+      /* laid out for a 760 px high screen (main.js REF_H); main.js sizes it to the game's rectangle and scales it.
+         Text is 16 px at least (TRIP-220: 16.8 px on a Steam Deck's 800 px screen).
          A transform makes it the box its fixed children sit in, so they move and scale with it. */
-      #ui { position: fixed; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; pointer-events: none; container-type: size; }
+      #ui { position: fixed; left: 0; top: 0; width: 1216px; height: 760px; transform-origin: 0 0; pointer-events: none; container-type: size; }
       #ui > * { pointer-events: auto; }
       #ui > .float, #ui > #mini, #ui > #runup, #ui > #speech, #ui > #vignette, #ui > #veil { pointer-events: none; }
       .sticker { background: #fff; border: 3px solid var(--ink); border-radius: 14px; color: var(--body); font: var(--text); }
@@ -34,14 +35,14 @@
         letter-spacing: 0.01em; text-shadow: 0 4px 0 #e9dccb; }
       #start .bar { position: relative; width: min(26rem, 80vw); height: 22px; background: #fff; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; }
       #start-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--gold); border-right: 3px solid var(--ink); transition: width 0.2s linear; }
-      #start-text { margin: -10px 0 0; min-height: 1.4em; color: var(--section); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+      #start-text { margin: -10px 0 0; min-height: 1.4em; color: var(--section); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
       #start-go { display: none; margin: 0; padding: 10px 22px; font: 800 1.3rem/1.2 "Baloo 2", system-ui, sans-serif; color: var(--strong);
         background: #fff; border: 3px solid var(--ink); border-radius: 999px; box-shadow: 0 4px 0 var(--ink); animation: startgo 1.4s ease-in-out infinite; }
       @keyframes startgo { 50% { transform: scale(1.06); } }
       #start.ready { cursor: pointer; }
       #start.ready .bar, #start.ready #start-text { display: none; }
       #start.ready #start-go { display: block; }
-      #start-failed { max-width: min(34rem, 86vw); margin: 0; color: var(--red); font-size: 0.85rem; overflow-wrap: anywhere; }
+      #start-failed { max-width: min(34rem, 86vw); margin: 0; color: var(--red); font-size: 1rem; overflow-wrap: anywhere; }
       :root.calm #start-go { animation: none; } :root.calm #start-fill { transition: none; } /* (#start still fades out) */
       /* a held frame (TRIP-184): the game waits for a picture rather than draw it blank */
       #hold { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); padding: 6px 16px; z-index: 5;
@@ -50,11 +51,11 @@
       #fatal p { margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 
       /* XP: a long bar across the top edge */
-      #xp { position: fixed; top: 0; left: 0; right: 0; height: 20px; background: #efe5d8; border-bottom: 3px solid var(--ink); }
+      #xp { position: fixed; top: 0; left: 0; right: 0; height: 22px; background: #efe5d8; border-bottom: 3px solid var(--ink); }
       /* the bars fill by transform (main.js setFill), never by width: no layout each frame */
       #xp-fill, #hp div, #boss-fill { width: 100%; transform: scaleX(0); transform-origin: 0 0; }
       #xp-fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--sky); transition: transform 0.25s ease-out; }
-      #xp-text { position: absolute; inset: 0; color: var(--strong); font: 800 12px/20px "Baloo 2", system-ui; text-align: center; }
+      #xp-text { position: absolute; inset: 0; color: var(--strong); font: 800 16px/22px "Baloo 2", system-ui; text-align: center; }
       /* the level-up flash and the owed pulse fade a gold layer over the fill (opacity, not colour) */
       #xp-fill::after { content: ""; position: absolute; inset: 0; background: var(--gold); opacity: 0; }
       #xp.up #xp-fill::after { animation: lvlup 0.6s ease-out; }
@@ -66,16 +67,16 @@
 
       /* status card: who you are, where you are, HP */
       #status { position: fixed; top: 34px; left: 12px; width: 300px; padding: 10px 12px 12px; }
-      #status .row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-      #who { font: 800 1.25rem/1.1 "Baloo 2", system-ui; color: var(--strong); }
-      #where { font: 800 0.8rem/1 Nunito; color: #fff; background: var(--ink); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+      #status .row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 8px; } /* (a long room name drops under the class) */
+      #who { font: 800 1.4rem/1.1 "Baloo 2", system-ui; color: var(--strong); }
+      #where { font: 800 1rem/1 Nunito; color: #fff; background: var(--ink); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
       #where.cleared { background: var(--green); }
       #where.boss { background: var(--red); }
       #hp { position: relative; margin-top: 8px; height: 26px; background: #f3d9d6; border: 2px solid var(--ink); border-radius: 9px; overflow: hidden; }
       #hp div { position: absolute; top: 0; bottom: 0; left: 0; }
       #hp-ghost { background: #ffffff; }
       #hp-fill { background: var(--red); }
-      #hp-text { position: absolute; inset: 0; color: #fff; font: 800 15px/24px "Baloo 2", system-ui; text-align: center;
+      #hp-text { position: absolute; inset: 0; color: #fff; font: 800 17px/24px "Baloo 2", system-ui; text-align: center;
                  paint-order: stroke; -webkit-text-stroke: 3px var(--ink); }
       /* low HP: a red ring over the bar's edge pulses (opacity, not the border's colour) */
       #hp::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 7px; box-shadow: inset 0 0 0 2px #ff1744; opacity: 0; pointer-events: none; }
@@ -101,7 +102,7 @@
         background: conic-gradient(var(--c) calc(var(--f, 0) * 360deg), #fff 0); }
       #mini .pie.soon { transform: scale(1.4); }
       #mini .gap { width: 3px; flex: none; }
-      #mini b { font: 800 10px/1 Nunito, system-ui, sans-serif; color: var(--ink); margin-left: 1px; }
+      #mini b { font: 800 14px/1 Nunito, system-ui, sans-serif; color: var(--ink); margin-left: 1px; }
       /* the Knight's run-up meter (TRIP-196): under your feet, filling from behind you; a notch at the bash, gold at the double */
       #runup { position: fixed; transform: translate(-50%, 0); width: 42px; height: 7px; box-sizing: border-box; pointer-events: none;
         border: 1.5px solid var(--ink); border-radius: 999px; background: rgba(40, 28, 22, 0.45); overflow: hidden; opacity: 0; transition: opacity 0.25s ease-out; }
@@ -123,29 +124,29 @@
       @keyframes pip-pop { from { transform: scale(1.7); } to { transform: scale(1); } }
       @keyframes pip-throb { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
       :root.calm #mini .pip { transition: none; } :root.calm #mini .pip.dash.ready { animation: none; }
-      .pill { font: 800 0.75rem/1 Nunito; color: #fff; border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
+      .pill { font: 800 1rem/1 Nunito; color: #fff; border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
       .pill.gold { background: var(--gold); color: var(--strong); border: 2px solid var(--ink); }
       .pill.teal { background: var(--teal); }
       /* a plan on the tree (TRIP-110): quiet, since it needs nothing from you */
       .pill.plan { background: var(--page); color: var(--body); border: 2px dashed var(--gold);
-                   max-width: 170px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; } /* (stays inside the hero card, TRIP-204) */
+                   max-width: 220px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; } /* (stays inside the hero card, TRIP-204) */
       .pill + .pill.plan { margin-left: 0; }
       /* the Red Shrine (TRIP-43, TRIP-161): its curse is red like its door's label (TRIP-198); a boon would be green */
       #curses { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 6px; }
       #curses:empty { display: none; }
       .pill.curse { background: #b3261e; }
       .pill.boon { background: var(--green); }
-      .pill.urgent { font-size: 0.95rem; padding: 7px 13px; box-shadow: 0 0 0 3px rgba(245, 185, 40, 0.45); animation: nudge 1.2s ease-in-out infinite; }
+      .pill.urgent { font-size: 1.1rem; padding: 7px 13px; box-shadow: 0 0 0 3px rgba(245, 185, 40, 0.45); animation: nudge 1.2s ease-in-out infinite; }
       @keyframes nudge { 50% { transform: scale(1.08); } }
       :root.calm .pill.urgent { animation: none; }
       @keyframes pulse { to { opacity: 1; } }
 
       /* controls hint, bottom left */
-      #hud { position: fixed; bottom: 12px; left: 12px; padding: 6px 12px; font: 600 0.75rem/1.4 Nunito; color: var(--body); white-space: pre-line; }
+      #hud { position: fixed; bottom: 12px; left: 12px; padding: 6px 12px; font: 600 1rem/1.4 Nunito; color: var(--body); white-space: pre-line; }
 
       /* boss bar */
-      #boss { position: fixed; top: 34px; left: 50%; transform: translateX(-50%); width: min(50cqw, 560px); padding: 6px 12px 10px; display: none; }
-      #boss b { display: block; font: 800 0.95rem/1.2 "Baloo 2", system-ui; color: var(--strong); margin-bottom: 5px; }
+      #boss { position: fixed; top: 34px; left: 50%; transform: translateX(-50%); width: min(100cqw - 2 * 360px, 560px); padding: 6px 12px 10px; display: none; } /* (clear of the hero card) */
+      #boss b { display: block; font: 800 1.15rem/1.2 "Baloo 2", system-ui; color: var(--strong); margin-bottom: 5px; }
       #boss .bar { position: relative; height: 16px; background: #f6dcc8; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
       #boss-fill { position: absolute; top: 0; bottom: 0; left: 0; background: #ff6f00; }
 
@@ -193,18 +194,33 @@
       /* world labels: doors and statues as small white pills */
 
       /* speech: a sticker card with a title bar */
-      #speech { position: fixed; left: 0; top: 0; transform: translate(-50%, -100%); display: none; max-width: 440px; overflow: hidden; pointer-events: none; }
-      #speech b { display: block; font: 800 1rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--teal); padding: 8px 14px; border-bottom: 3px solid var(--ink); }
+      /* the weapon step's card (TRIP-224): top middle, the material's colour washing down from the top */
+      #forged { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); display: none; align-items: center; gap: 14px; padding: 14px 20px; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--tier) 35%, #fff), #fff 70%); box-shadow: 0 5px 0 var(--ink); }
+      #forged img { width: 64px; height: 64px; }
+      #forged b { display: block; font: 800 1.4rem/1.1 "Baloo 2", system-ui; color: var(--ink); }
+      #forged span { display: block; font: 800 1.1rem/1.2 Nunito, system-ui; color: var(--ink); margin-top: 4px; }
+      #forged i { display: inline-block; font: 800 1rem/1 Nunito, system-ui; background: var(--ink); color: #fff; border-radius: 8px; padding: 4px 8px; margin-top: 6px; }
+      #speech { position: fixed; left: 0; top: 0; transform: translate(-50%, -100%); display: none; width: max-content; max-width: 460px; overflow: hidden; pointer-events: none; z-index: 6; }
+      #speech b { display: block; font: 800 1.2rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--teal); padding: 8px 14px; border-bottom: 3px solid var(--ink); }
       #speech p { margin: 0; padding: 10px 14px 12px; }
       #speech p + p { padding-top: 0; }
+      /* a class at its statue (main.js statueCard, TRIP-220): name, then what it is, then its kit quietly, then its status */
+      #speech b.name { font-size: 1.75rem; line-height: 1.1; padding: 8px 16px 6px; }
+      #speech .lead { padding: 10px 16px 8px; font: 800 1.1rem/1.3 Nunito, system-ui; color: var(--strong); }
+      #speech .lead + .lead { padding-top: 0; }
+      #speech dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; padding: 2px 16px 10px; }
+      #speech dt { font-weight: 800; color: var(--section); }
+      #speech dd { margin: 0; }
+      #speech .foot { padding: 8px 16px 10px; border-top: 2px solid #efe5d8; color: var(--section); font-weight: 800; }
+      #speech .foot + .foot { padding-top: 0; border: 0; }
 
       /* run summary */
       /* the Camp's choice (TRIP-169): a sticker card of two (or three) cards */
       #camp { position: fixed; top: 20%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; }
       #camp h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--red); border-bottom: 3px solid var(--ink); }
-      #camp .dim { margin: 8px 18px; color: var(--section); font-size: 0.85rem; }
+      #camp .dim { margin: 8px 18px; color: var(--section); font-size: 1rem; }
       #camp .cards { display: flex; gap: 12px; padding: 4px 18px; justify-content: center; }
-      #camp .card { width: 170px; padding: 10px 12px; background: var(--page); border: 3px solid var(--ink); border-radius: 12px; font: var(--text); color: var(--body); cursor: pointer; text-align: left; }
+      #camp .card { width: 210px; padding: 10px 12px; background: var(--page); border: 3px solid var(--ink); border-radius: 12px; font: var(--text); color: var(--body); cursor: pointer; text-align: left; }
       #camp .card b { display: block; font: var(--title); color: var(--strong); font-size: 1.15rem; margin-bottom: 4px; }
       #camp .card.on { background: #fff3cf; box-shadow: 0 0 0 3px var(--gold); }
       #camp .card.off { opacity: 0.45; cursor: default; }
@@ -214,7 +230,7 @@
                 opacity: 0; pointer-events: none; transition: opacity 0.25s ease-out, transform 0.25s ease-out; white-space: nowrap; }
       #arrive.on { opacity: 1; transform: translateX(-50%); transition-duration: 0.15s; }
       #arrive b { display: block; font: 800 2rem/1.1 "Baloo 2", system-ui; color: var(--strong); }
-      #arrive span { display: block; font: 700 1rem/1.3 Nunito, system-ui; color: var(--body); }
+      #arrive span { display: block; font: 700 1.15rem/1.3 Nunito, system-ui; color: var(--body); }
       #arrive span:empty { display: none; }
       #arrive.boss { background: #ffe9e4; }
       #arrive.boss b { color: var(--red); }
@@ -222,15 +238,15 @@
       #summary { position: fixed; top: 22%; left: 50%; transform: translateX(-50%); display: none; min-width: 340px; overflow: hidden; text-align: center; font-size: 1rem; }
       #summary h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: var(--strong); background: var(--gold); border-bottom: 3px solid var(--ink); }
       #summary p { margin: 10px 18px; }
-      #summary .dim { color: var(--section); font-size: 0.85rem; }
+      #summary .dim { color: var(--section); font-size: 1rem; }
       /* the hub shop (TRIP-201, shopscreen.js): a wall of looks */
-      #shop { position: fixed; top: 12%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; width: min(720px, 94vw); }
+      #shop { position: fixed; top: 12%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; width: min(720px, 94cqw); }
       #shop h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--red); border-bottom: 3px solid var(--ink); }
-      #shop .bank { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 18px 4px; font: 800 1.1rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
+      #shop .bank { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 18px 4px; font: 800 1.3rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
       #shop .wall { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 10px 18px; }
       #shop .tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px 8px; background: var(--page); border: 3px solid var(--ink); border-radius: 12px; font: var(--text); color: var(--body); cursor: pointer; }
-      #shop .tile b { font: var(--title); color: var(--strong); font-size: 0.95rem; }
-      #shop .tile .tag { position: absolute; top: -10px; left: 8px; font: 800 10px/1 Nunito, sans-serif; background: var(--ink); color: #fff; border-radius: 999px; padding: 3px 7px; }
+      #shop .tile b { font: var(--title); color: var(--strong); }
+      #shop .tile .tag { position: absolute; top: -11px; left: 8px; font: 800 14px/1 Nunito, sans-serif; background: var(--ink); color: #fff; border-radius: 999px; padding: 3px 7px; }
       #shop .tile .sw { width: 40px; height: 40px; border-radius: 10px; border: 3px solid var(--ink); }
       #shop .tile .sw.trim { background: #fff; border-width: 6px; border-radius: 12px; outline: 2px solid var(--ink); }
       #shop .tile .price { display: inline-flex; align-items: center; gap: 3px; font-weight: 800; color: var(--strong); background: #efe5d8; border-radius: 999px; padding: 1px 8px; }
@@ -240,16 +256,16 @@
       #shop .tile.feat { opacity: 0.75; border-style: dashed; }
       #shop .tile.on { box-shadow: 0 0 0 3px var(--gold); background: #fff3cf; }
       #shop .what { margin: 4px 18px; }
-      #shop .dim { margin: 6px 18px 12px; color: var(--section); font-size: 0.85rem; }
+      #shop .dim { margin: 6px 18px 12px; color: var(--section); font-size: 1rem; }
       @media (max-width: 560px) { #shop .wall { grid-template-columns: repeat(3, 1fr); } }
       /* the feat board (TRIP-201, featboard.js): three notes pinned to cork */
-      #feats { position: fixed; top: 14%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; width: min(680px, 94vw); }
+      #feats { position: fixed; top: 14%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; width: min(680px, 94cqw); }
       #feats h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--green); border-bottom: 3px solid var(--ink); }
       #feats .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 14px 18px 4px; padding: 14px; background: #c99a63; border: 3px solid var(--ink); border-radius: 10px; }
       #feats .note { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: #fffbe8; border: 2px solid var(--ink); border-radius: 6px; text-align: left; transform: rotate(var(--r)); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25); }
       #feats .note b { font: var(--title); color: var(--strong); }
       #feats .note em { display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; font-style: normal; font-weight: 800; color: var(--strong); background: var(--gold); border-radius: 6px; padding: 1px 7px; }
-      #feats .dim { margin: 8px 18px 12px; color: var(--section); font-size: 0.85rem; }
+      #feats .dim { margin: 8px 18px 12px; color: var(--section); font-size: 1rem; }
       @media (max-width: 560px) { #feats .notes { grid-template-columns: 1fr; } }
       /* the run-end tally (TRIP-201, deltaui.js): a run's Delta, a line at a time */
       #summary.fell h2 { background: #efe5d8; }
@@ -262,7 +278,7 @@
       #summary .ln.tot > span:last-child { display: inline-flex; align-items: center; gap: 6px; }
       #summary .bank { display: flex; align-items: center; justify-content: center; gap: 5px; }
       .delta-ic { flex: none; vertical-align: middle; }
-      #summary .next { margin: 4px 18px 0; font-size: 0.85rem; text-align: left; }
+      #summary .next { margin: 4px 18px 0; font-size: 1rem; text-align: left; }
       #summary .next .track { display: block; height: 12px; margin-top: 3px; background: #efe5d8; border: 2px solid var(--ink); border-radius: 7px; overflow: hidden; }
       #summary .next .track i { display: block; height: 100%; background: var(--green); }
       @keyframes tallyin { from { opacity: 0; transform: translateY(6px); } }
@@ -271,29 +287,29 @@
       /* options (options.js, TRIP-70): a sticker card over a dimmed game, the cursor an ink cell */
       #options { position: fixed; inset: 0; display: none; z-index: 60; background: rgba(11, 11, 11, 0.55); font: var(--text); color: var(--body); }
       #options > h2, #options > .body { width: min(44rem, calc(100vw - 32px)); margin: 0 auto; box-sizing: border-box; background: #fff; border: 3px solid var(--ink); }
-      #options > h2 { margin-top: max(16px, 6vh); padding: 10px 18px; border-radius: 14px 14px 0 0; border-bottom: 0;
+      #options > h2 { margin-top: max(8px, 1.5vh); padding: 10px 18px; border-radius: 14px 14px 0 0; border-bottom: 0;
         font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--teal); }
-      #options > .body { border-top: 3px solid var(--ink); border-radius: 0 0 14px 14px; padding: 12px 18px 12px; max-height: calc(100vh - 12vh - 70px); overflow: auto; }
-      #options .grid { display: grid; grid-template-columns: minmax(5rem, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 5px 8px; align-items: center; }
-      #options .head { font: 800 0.8rem/1 Nunito; color: var(--section); text-transform: uppercase; letter-spacing: 0.04em; padding: 0 8px; }
-      #options .name { font: 800 0.95rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
-      #options .cell { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-height: 32px; padding: 3px 8px; box-sizing: border-box; min-width: 0;
+      #options > .body { border-top: 3px solid var(--ink); border-radius: 0 0 14px 14px; padding: 12px 18px 12px; max-height: calc(100vh - 3vh - 62px); overflow: auto; }
+      #options .grid { display: grid; grid-template-columns: minmax(5rem, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 8px; align-items: center; }
+      #options .head { font: 800 1rem/1 Nunito; color: var(--section); text-transform: uppercase; letter-spacing: 0.04em; padding: 0 8px; }
+      #options .name { font: 800 1.15rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
+      #options .cell { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-height: 30px; padding: 2px 8px; box-sizing: border-box; min-width: 0;
         border: 2px solid transparent; border-radius: 10px; background: #f4ece2; cursor: pointer; }
       #options .cell.wide { grid-column: 2 / 5; justify-content: space-between; color: var(--strong); font-weight: 800; }
-      #options .cell.action { grid-column: 1 / 5; justify-content: center; font: 800 0.95rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
+      #options .cell.action { grid-column: 1 / 5; justify-content: center; font: 800 1.15rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
       #options .cell.on { border-color: var(--ink); background: #fff; box-shadow: 0 3px 0 var(--ink); }
       #options .cell.wait { border-color: var(--ink); background: var(--gold); color: var(--strong); font-weight: 800; animation: nudge 1.2s ease-in-out infinite; }
       #options .rule { grid-column: 1 / 5; height: 0; border-top: 2px dashed #e3d6c7; margin: 4px 0; }
-      #options .cap { display: inline-block; min-width: 1.1rem; padding: 2px 7px; text-align: center; font: 800 0.8rem/1.2 Nunito;
+      #options .cap { display: inline-block; min-width: 1.1rem; padding: 2px 7px; text-align: center; font: 800 1rem/1.2 Nunito;
         color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 7px; }
       #options .cap.face { min-width: 0; width: 1.25rem; height: 1.25rem; padding: 0; line-height: 1.25rem; border-radius: 50%; color: #fff; }
       #options .face.a { background: var(--green); } #options .face.b { background: var(--red); }
       #options .face.x { background: var(--blue); } #options .face.y { background: var(--gold); }
       #options .none { color: var(--section); font-style: italic; }
-      #options .hot { font: 800 0.75rem/1 Nunito; color: #fff; background: var(--ink); border-radius: 999px; padding: 4px 8px; }
+      #options .hot { font: 800 0.95rem/1 Nunito; color: #fff; background: var(--ink); border-radius: 999px; padding: 4px 8px; }
       #options .note { margin: 10px 0 0; min-height: 1.3em; color: var(--strong); font-weight: 800; }
-      #options .version { margin: 6px 0 0; color: var(--section); font-size: 0.75rem; text-align: right; }
-      #options .keys { margin: 4px 0 0; color: var(--section); font-size: 0.8rem; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+      #options .version { margin: 6px 0 0; color: var(--section); font-size: 0.95rem; text-align: right; }
+      #options .keys { margin: 4px 0 0; color: var(--section); font-size: 1rem; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
       :root.calm #options .cell.wait { animation: none; }
       #tree { position: fixed; inset: 0; width: 100vw; height: 100vh; display: none; z-index: 50; } /* above every world label */
       #vignette { position: fixed; inset: 0; pointer-events: none; opacity: 0;
@@ -308,11 +324,11 @@
       #watch { bottom: 12px; width: min(52rem, calc(100vw - 32px)); padding: 8px 12px; box-sizing: border-box; }
       #watch .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
       #watch b { font: var(--title); color: var(--strong); margin-right: auto; }
-      #watch button, #watchpick button { font: 800 0.8rem/1 Nunito; color: var(--strong); background: var(--page); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+      #watch button, #watchpick button { font: 800 1rem/1 Nunito; color: var(--strong); background: var(--page); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
       #watch button.on { background: var(--gold); }
       #watch .where { margin: 6px 0 0; color: var(--strong); }
       #watch .warn { margin: 4px 0 0; color: var(--red); }
-      #watch .notes { margin: 4px 0 0; color: var(--section); font-size: 0.8rem; }
+      #watch .notes { margin: 4px 0 0; color: var(--section); font-size: 1rem; }
       #watchpick { top: 15%; width: min(30rem, calc(100vw - 32px)); max-height: 70vh; overflow: auto; padding: 12px 14px; box-sizing: border-box; }
       #watchpick h2 { margin: 0 0 8px; font: 800 1.2rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
       #watchpick button { display: block; width: 100%; margin: 6px 0 0; text-align: left; border-radius: 10px; font: var(--text); }
