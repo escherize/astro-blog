@@ -30111,7 +30111,7 @@ __name(gong_beat, "gong_beat");
 function ricochet_beat(x) {
   let face = x + 12;
   return new Piece(
-    prepend(block(face, 4, 7), List$Empty$const),
+    prepend(new Rect(face, 2.5, 4, 5, false), List$Empty$const),
     Option$None$const,
     new Some(new Gong(Move$Ricochet$const, face - 3, 0)),
     new Sign(
@@ -34137,15 +34137,28 @@ var Hollow = class extends CustomType {
   static {
     __name(this, "Hollow");
   }
-  constructor(box3, face, tier, spent, inside2) {
+  constructor(box3, face, tier, spent, inside2, seal2) {
     super();
     this.box = box3;
     this.face = face;
     this.tier = tier;
     this.spent = spent;
     this.inside = inside2;
+    this.seal = seal2;
   }
 };
+var ShieldBash = class extends CustomType {
+  static {
+    __name(this, "ShieldBash");
+  }
+};
+var Opener$ShieldBash$const = new ShieldBash();
+var DashInto = class extends CustomType {
+  static {
+    __name(this, "DashInto");
+  }
+};
+var Opener$DashInto$const = new DashInto();
 var Moves = class extends CustomType {
   static {
     __name(this, "Moves");
@@ -34199,10 +34212,12 @@ var jump_wide = /* @__PURE__ */ new Moves(3, 5, 3, false);
 var chain = /* @__PURE__ */ new Moves(6, 5, 8, false);
 var dash = /* @__PURE__ */ new Moves(4, 3, 5, false);
 var air2 = /* @__PURE__ */ new Moves(4, 3, 4, false);
+var jump = /* @__PURE__ */ new Moves(2, 3, 2, false);
 var room_w = 18;
 var room_h = 9;
 var step_away = 1.5;
 var perch_height2 = 12;
+var seal_reach = 0.9;
 function key2(x, y2) {
   return (y2 + 2) * 1e3 + x + 2;
 }
@@ -34906,10 +34921,86 @@ function find2(level, entry, avoid, tier, seed) {
   } else {
     let box3 = $1.head[0];
     let face = $1.head[1];
-    return new Ok(new Hollow(box3, face, tier, false, false));
+    return new Ok(new Hollow(box3, face, tier, false, false, Option$None$const));
   }
 }
 __name(find2, "find");
+function flat(g2, b, face, lane2) {
+  let x = truncate(b.x);
+  let y2 = truncate(b.y) - 1;
+  let _block;
+  if (face instanceof WallLeft) {
+    _block = 1;
+  } else {
+    _block = -1;
+  }
+  let away2 = _block;
+  return range(
+    0,
+    lane2,
+    true,
+    (ok, i) => {
+      let cx = x + away2 * i;
+      return ok && clear2(g2, cx, y2) && clear2(g2, cx, y2 + 1) && support2(
+        g2,
+        cx,
+        y2
+      );
+    }
+  );
+}
+__name(flat, "flat");
+function low_walls(level, entry, avoid, lane2) {
+  let g2 = grid2(level);
+  let walk2 = reach2(g2, [truncate(entry[0]), round(entry[1])], jump);
+  let _pipe = faces(g2);
+  return filter(
+    _pipe,
+    (f) => {
+      let b = f[0];
+      let face = f[1];
+      return !(face instanceof Ceiling) && b.y < 4 && b.x >= tunnel_end + 2 && all(
+        avoid,
+        (d2) => {
+          return absolute_value2(b.x - d2[0]) >= 4;
+        }
+      ) && touches(walk2, b, 2, 0) && flat(g2, b, face, lane2);
+    }
+  );
+}
+__name(low_walls, "low_walls");
+function lane(opener) {
+  if (opener instanceof ShieldBash) {
+    return 8;
+  } else {
+    return 0;
+  }
+}
+__name(lane, "lane");
+function find_sealed(level, entry, avoid, opener, seed) {
+  let all2 = low_walls(level, entry, avoid, lane(opener));
+  let $ = unit(seed);
+  let u2 = $[1];
+  let i = truncate(u2 * identity(length(all2)));
+  let $1 = drop(all2, i);
+  if ($1 instanceof Empty) {
+    return new Error2(void 0);
+  } else {
+    let box3 = $1.head[0];
+    let face = $1.head[1];
+    return new Ok(
+      new Hollow(
+        box3,
+        face,
+        Tier$AnyMove$const,
+        false,
+        false,
+        new Some(opener)
+      )
+    );
+  }
+}
+__name(find_sealed, "find_sealed");
 function way_out(h) {
   let b = h.box;
   let $ = h.face;
@@ -35080,9 +35171,9 @@ var Room = class extends CustomType {
   static {
     __name(this, "Room");
   }
-  constructor(lane, kind2, exits) {
+  constructor(lane2, kind2, exits) {
     super();
-    this.lane = lane;
+    this.lane = lane2;
     this.kind = kind2;
     this.exits = exits;
   }
@@ -35123,19 +35214,19 @@ function mix(seed, zone) {
   return next(s % 2147483646 + 1);
 }
 __name(mix, "mix");
-function room_in(row, lane) {
+function room_in(row, lane2) {
   return find(row, (x) => {
-    return x.lane === lane;
+    return x.lane === lane2;
   });
 }
 __name(room_in, "room_in");
-function room3(map5, row, lane) {
+function room3(map5, row, lane2) {
   let $ = drop(map5.rows, row - 1);
   if ($ instanceof Empty) {
     return new Error2(void 0);
   } else {
     let here = $.head;
-    return room_in(here, lane);
+    return room_in(here, lane2);
   }
 }
 __name(room3, "room");
@@ -35163,9 +35254,9 @@ function walk(map5, row, lanes_here, n) {
   }
 }
 __name(walk, "walk");
-function ahead(map5, row, lane, n) {
+function ahead(map5, row, lane2, n) {
   let $ = n <= 0;
-  let $1 = room3(map5, row, lane);
+  let $1 = room3(map5, row, lane2);
   if ($) {
     return List$Empty$const;
   } else if ($1 instanceof Ok) {
@@ -35176,11 +35267,11 @@ function ahead(map5, row, lane, n) {
   }
 }
 __name(ahead, "ahead");
-function preview(map5, row, lane) {
-  let $ = room3(map5, row, lane);
+function preview(map5, row, lane2) {
+  let $ = room3(map5, row, lane2);
   if ($ instanceof Ok) {
     let r = $[0];
-    return [r.kind, ahead(map5, row, lane, 2)];
+    return [r.kind, ahead(map5, row, lane2, 2)];
   } else {
     return [Kind$Fight$const, List$Empty$const];
   }
@@ -35249,9 +35340,9 @@ function edges_land(map5) {
         (a) => {
           return !(a.exits instanceof Empty) && all(
             a.exits,
-            (lane) => {
-              return !isEqual(room_in(there, lane), new Error2(void 0)) && absolute_value(
-                lane - a.lane
+            (lane2) => {
+              return !isEqual(room_in(there, lane2), new Error2(void 0)) && absolute_value(
+                lane2 - a.lane
               ) <= 1;
             }
           );
@@ -35277,8 +35368,8 @@ function no_two_specials(map5) {
             () => {
               return all(
                 a.exits,
-                (lane) => {
-                  let $ = room_in(there, lane);
+                (lane2) => {
+                  let $ = room_in(there, lane2);
                   if ($ instanceof Ok) {
                     let b = $[0];
                     return b.kind instanceof Fight;
@@ -35443,8 +35534,8 @@ function broken(map5, zone, easy) {
           if ($3 instanceof Empty) {
             return false;
           } else if ($3.tail instanceof Empty && $3.head.kind instanceof Fight) {
-            let lane = $3.head.lane;
-            return lane === start_lane;
+            let lane2 = $3.head.lane;
+            return lane2 === start_lane;
           } else {
             return false;
           }
@@ -35534,8 +35625,8 @@ function thin_row(map5, r) {
     return map5;
   } else {
     let here = $.head;
-    let shown = /* @__PURE__ */ __name((lane) => {
-      return preview(map5, r + 1, lane);
+    let shown = /* @__PURE__ */ __name((lane2) => {
+      return preview(map5, r + 1, lane2);
     }, "shown");
     let row = fold2(
       here,
@@ -35562,18 +35653,18 @@ function thin_row(map5, r) {
             }
           );
         }
-        let keeper2 = /* @__PURE__ */ __name((lane) => {
+        let keeper2 = /* @__PURE__ */ __name((lane2) => {
           let twins = filter(
             room$1.exits,
             (k2) => {
-              return isEqual(shown(k2), shown(lane));
+              return isEqual(shown(k2), shown(lane2));
             }
           );
           let $2 = contains(twins, room$1.lane);
           if ($2) {
             return room$1.lane;
           } else if (twins instanceof Empty) {
-            return lane;
+            return lane2;
           } else {
             let first3 = twins.head;
             return first3;
@@ -35582,17 +35673,17 @@ function thin_row(map5, r) {
         let exits = fold2(
           room$1.exits,
           room$1.exits,
-          (exits2, lane) => {
+          (exits2, lane2) => {
             let others2 = count(
               row2,
               (x) => {
-                return x.lane !== room$1.lane && contains(x.exits, lane);
+                return x.lane !== room$1.lane && contains(x.exits, lane2);
               }
             );
-            let $2 = keeper2(lane) !== lane && others2 > 0;
+            let $2 = keeper2(lane2) !== lane2 && others2 > 0;
             if ($2) {
               return filter(exits2, (l) => {
-                return l !== lane;
+                return l !== lane2;
               });
             } else {
               return exits2;
@@ -35713,12 +35804,12 @@ function assign(shape3, zone, easy, seed) {
         (acc3, cell) => {
           let tally$12 = acc3[0];
           let seed$22 = acc3[1];
-          let lane = cell[0];
+          let lane2 = cell[0];
           let exits = cell[1];
           let preds = filter(
             prev,
             (p2) => {
-              return contains(p2[0].exits, lane);
+              return contains(p2[0].exits, lane2);
             }
           );
           let after_special = any(
@@ -35781,7 +35872,7 @@ function assign(shape3, zone, easy, seed) {
           let n = _block$4;
           return [
             [tally$2, seed$4],
-            [new Room(lane, kind2, exits), lo$1 + n, hi2 + n]
+            [new Room(lane2, kind2, exits), lo$1 + n, hi2 + n]
           ];
         }
       );
@@ -35807,10 +35898,10 @@ function assign(shape3, zone, easy, seed) {
   return [new Map2(rows_out), seed$1];
 }
 __name(assign, "assign");
-function fork(lane, v2) {
-  if (lane === 0) {
+function fork(lane2, v2) {
+  if (lane2 === 0) {
     return prepend(0, prepend(1, List$Empty$const));
-  } else if (lane === 2) {
+  } else if (lane2 === 2) {
     return prepend(1, prepend(2, List$Empty$const));
   } else {
     if (v2 < 0.3) {
@@ -35848,7 +35939,7 @@ function grow2(loop$row, loop$r, loop$done, loop$seed) {
       let $1 = map_fold(
         row,
         [seed, false],
-        (acc2, lane) => {
+        (acc2, lane2) => {
           let seed$12 = acc2[0];
           let crossed_right = acc2[1];
           let $2 = unit(seed$12);
@@ -35860,29 +35951,29 @@ function grow2(loop$row, loop$r, loop$done, loop$seed) {
           let _block2;
           let $4 = u2 < fork_chance;
           if ($4) {
-            _block2 = fork(lane, v2);
+            _block2 = fork(lane2, v2);
           } else {
-            _block2 = prepend(lane, List$Empty$const);
+            _block2 = prepend(lane2, List$Empty$const);
           }
           let exits = _block2;
           let _block$1;
           if (crossed_right) {
             _block$1 = filter(exits, (l) => {
-              return l !== lane - 1;
+              return l !== lane2 - 1;
             });
           } else {
             _block$1 = exits;
           }
           let exits$1 = _block$1;
           let _block$2;
-          let $5 = contains(exits$1, lane);
+          let $5 = contains(exits$1, lane2);
           if ($5) {
             _block$2 = exits$1;
           } else {
-            _block$2 = sort(prepend(lane, exits$1), compare);
+            _block$2 = sort(prepend(lane2, exits$1), compare);
           }
           let exits$2 = _block$2;
-          return [[seed$3, contains(exits$2, lane + 1)], [lane, exits$2]];
+          return [[seed$3, contains(exits$2, lane2 + 1)], [lane2, exits$2]];
         }
       );
       let seed$1;
@@ -41761,10 +41852,10 @@ var Enter = class extends CustomType {
   static {
     __name(this, "Enter");
   }
-  constructor(kind2, lane) {
+  constructor(kind2, lane2) {
     super();
     this.kind = kind2;
-    this.lane = lane;
+    this.lane = lane2;
   }
 };
 var Curse = class extends CustomType {
@@ -41962,7 +42053,7 @@ var World = class extends CustomType {
   static {
     __name(this, "World");
   }
-  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, peak, peaks_open, danger, map5, lane, run_seed, drops2, trail, trails_done, beacon2, thorns2, climb2, ahead2, hollow, hideaway, hollow_zone, waves, par_on, clock, golds) {
+  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, peak, peaks_open, danger, map5, lane2, run_seed, drops2, trail, trails_done, beacon2, thorns2, climb2, ahead2, hollow, hideaway, hollow_zone, sealed_zone, waves, par_on, clock, golds) {
     super();
     this.players = players;
     this.level = level;
@@ -41991,7 +42082,7 @@ var World = class extends CustomType {
     this.peaks_open = peaks_open;
     this.danger = danger;
     this.map = map5;
-    this.lane = lane;
+    this.lane = lane2;
     this.run_seed = run_seed;
     this.drops = drops2;
     this.trail = trail;
@@ -42003,6 +42094,7 @@ var World = class extends CustomType {
     this.hollow = hollow;
     this.hideaway = hideaway;
     this.hollow_zone = hollow_zone;
+    this.sealed_zone = sealed_zone;
     this.waves = waves;
     this.par_on = par_on;
     this.clock = clock;
@@ -42325,6 +42417,7 @@ var made_rooms = 3;
 var gong_hp = 1e5;
 var flare_reach = 3;
 var silver_par = 1.5;
+var shut_wait = 45;
 var gong_hearts = 3;
 var slipstream_flight = 1.5;
 var slipstream_said = "Slipstream +60%";
@@ -42645,15 +42738,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      1852,
+      1856,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 58420,
-        end: 58454,
-        pattern_start: 58431,
-        pattern_end: 58438
+        start: 58583,
+        end: 58617,
+        pattern_start: 58594,
+        pattern_end: 58601
       }
     );
   } else {
@@ -42803,6 +42896,7 @@ function crash_ready(world2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -42867,6 +42961,7 @@ function afflict2(world2, ids, with$2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -43023,6 +43118,7 @@ function drop_loot(world2, killed) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -43340,6 +43436,7 @@ function vaulted(world2, targets2) {
         world2.hollow,
         world2.hideaway,
         world2.hollow_zone,
+        world2.sealed_zone,
         world2.waves,
         world2.par_on,
         world2.clock,
@@ -43413,6 +43510,7 @@ function bat_away(world2, targets2, push) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -43641,15 +43739,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        3469,
+        3473,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 109345,
-          end: 109401,
-          pattern_start: 109356,
-          pattern_end: 109361
+          start: 109508,
+          end: 109564,
+          pattern_start: 109519,
+          pattern_end: 109524
         }
       );
     }
@@ -44790,6 +44888,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     world$2.hollow,
     world$2.hideaway,
     world$2.hollow_zone,
+    world$2.sealed_zone,
     world$2.waves,
     world$2.par_on,
     world$2.clock,
@@ -45070,6 +45169,7 @@ function leapfrog(world2, before, dt2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -45278,6 +45378,7 @@ function crouch_buff(world2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -45456,6 +45557,7 @@ function cross_up(world2, before, dt2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -45533,15 +45635,15 @@ function make_waves(world2, depth, reward) {
         "let_assert",
         FILEPATH4,
         "game",
-        1203,
+        1206,
         "make_waves",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 39821,
-          end: 39879,
-          pattern_start: 39832,
-          pattern_end: 39847
+          start: 39961,
+          end: 40019,
+          pattern_start: 39972,
+          pattern_end: 39987
         }
       );
     } else {
@@ -45594,6 +45696,7 @@ function make_waves(world2, depth, reward) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       rest,
       world2.par_on,
       world2.clock,
@@ -45718,6 +45821,7 @@ function next_wave(world2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       rest,
       world2.par_on,
       world2.clock,
@@ -46963,6 +47067,7 @@ function load(world2, t2, depth) {
     Option$None$const,
     Option$None$const,
     world2.hollow_zone,
+    world2.sealed_zone,
     List$Empty$const,
     world2.par_on,
     Option$None$const,
@@ -47030,6 +47135,7 @@ function hub_doors(world2) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -47170,6 +47276,7 @@ function new_world(seed) {
     Option$None$const,
     Option$None$const,
     -1,
+    -1,
     List$Empty$const,
     false,
     Option$None$const,
@@ -47219,6 +47326,7 @@ function open_hard(world2) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -47274,6 +47382,7 @@ function open_peaks(world2, n) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -47346,6 +47455,7 @@ function turn_dial(world2, down_fresh) {
         world2.hollow,
         world2.hideaway,
         world2.hollow_zone,
+        world2.sealed_zone,
         world2.waves,
         world2.par_on,
         world2.clock,
@@ -47602,6 +47712,7 @@ function with_route(world2, route) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -47835,6 +47946,7 @@ function unlock_rings(world2) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -49943,6 +50055,7 @@ function transmute(world2, id2, otherwise) {
         world2.hollow,
         world2.hideaway,
         world2.hollow_zone,
+        world2.sealed_zone,
         world2.waves,
         world2.par_on,
         world2.clock,
@@ -50150,6 +50263,7 @@ function level_up(world2, id2, otherwise) {
           world2.hollow,
           world2.hideaway,
           world2.hollow_zone,
+          world2.sealed_zone,
           world2.waves,
           world2.par_on,
           world2.clock,
@@ -50317,6 +50431,7 @@ function level_up(world2, id2, otherwise) {
           world2.hollow,
           world2.hideaway,
           world2.hollow_zone,
+          world2.sealed_zone,
           world2.waves,
           world2.par_on,
           world2.clock,
@@ -50487,6 +50602,7 @@ function take_node(world2, id2) {
                 world2.hollow,
                 world2.hideaway,
                 world2.hollow_zone,
+                world2.sealed_zone,
                 world2.waves,
                 world2.par_on,
                 world2.clock,
@@ -50667,6 +50783,7 @@ function spend_route(loop$world, loop$budget) {
           world2.hollow,
           world2.hideaway,
           world2.hollow_zone,
+          world2.sealed_zone,
           world2.waves,
           world2.par_on,
           world2.clock,
@@ -50768,6 +50885,7 @@ function tick_enemies(world2, dt2) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -50875,6 +50993,7 @@ function hold_grace(world2, dt2) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -51290,6 +51409,7 @@ function choose_class(world2, keystone) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -51363,6 +51483,7 @@ function talk(world2, up_fresh) {
         world2.hollow,
         world2.hideaway,
         world2.hollow_zone,
+        world2.sealed_zone,
         world2.waves,
         world2.par_on,
         world2.clock,
@@ -51428,6 +51549,7 @@ function each(world2, xs2, phase) {
           w$1.hollow,
           w$1.hideaway,
           w$1.hollow_zone,
+          w$1.sealed_zone,
           w$1.waves,
           w$1.par_on,
           w$1.clock,
@@ -51731,6 +51853,7 @@ function start_clock(world2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       new Some(new Clock(par_for(world2), Option$None$const)),
@@ -51804,6 +51927,7 @@ function dig_perch(world2, seed) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -51830,6 +51954,124 @@ function place_perch(world2, depth) {
   }
 }
 __name(place_perch, "place_perch");
+function seal_in(world2, o, seed) {
+  return find_sealed(
+    world2.level,
+    [tunnel_end + 1, 0],
+    prepend(world2.spare, world2.exits),
+    o,
+    seed
+  );
+}
+__name(seal_in, "seal_in");
+function openers(p2) {
+  return flatten(
+    prepend(
+      (() => {
+        let $ = charge_run(p2) > 0 && !has3(p2, Rule$Channeler$const);
+        if ($) {
+          return prepend(Opener$ShieldBash$const, List$Empty$const);
+        } else {
+          return List$Empty$const;
+        }
+      })(),
+      prepend(
+        (() => {
+          let $ = p2.mods.dashes > 0;
+          if ($) {
+            return prepend(Opener$DashInto$const, List$Empty$const);
+          } else {
+            return List$Empty$const;
+          }
+        })(),
+        List$Empty$const
+      )
+    )
+  );
+}
+__name(openers, "openers");
+function hollow_row(run_seed, zone) {
+  let $ = unit(hollow_seed(run_seed, zone));
+  let u2 = $[1];
+  return 3 + truncate(u2 * 5);
+}
+__name(hollow_row, "hollow_row");
+function sealed_row(run_seed, zone) {
+  return hollow_row(run_seed, zone) + 1;
+}
+__name(sealed_row, "sealed_row");
+function place_sealed(world2, depth) {
+  let zone = zone_at(depth);
+  let $ = world2.sealed_zone === zone || !(world2.hollow instanceof None) || place(
+    depth
+  ) < sealed_row(world2.run_seed, zone);
+  if ($) {
+    return world2;
+  } else {
+    let seed = hollow_seed(world2.run_seed, zone * 3 + depth);
+    let found = fold2(
+      openers(player(world2)),
+      new Error2(void 0),
+      (found2, o) => {
+        return lazy_or(found2, () => {
+          return seal_in(world2, o, seed);
+        });
+      }
+    );
+    if (found instanceof Ok) {
+      let h = found[0];
+      return new World(
+        world2.players,
+        world2.level,
+        world2.enemies,
+        world2.projectiles,
+        world2.strikes,
+        world2.events,
+        world2.depth,
+        world2.cleared,
+        world2.doors,
+        world2.exits,
+        world2.spare,
+        world2.seed,
+        world2.tree,
+        world2.unlocked,
+        world2.npcs,
+        world2.time,
+        world2.kills,
+        world2.room_time,
+        world2.safe_x,
+        world2.sealed,
+        world2.plan,
+        world2.difficulty,
+        world2.hard_open,
+        world2.peak,
+        world2.peaks_open,
+        world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
+        world2.drops,
+        world2.trail,
+        world2.trails_done,
+        world2.beacon,
+        world2.thorns,
+        world2.climb,
+        world2.ahead,
+        new Some(h),
+        world2.hideaway,
+        world2.hollow_zone,
+        zone,
+        world2.waves,
+        world2.par_on,
+        world2.clock,
+        world2.golds
+      );
+    } else {
+      return world2;
+    }
+  }
+}
+__name(place_sealed, "place_sealed");
 function crack(world2, tier, seed) {
   return find2(
     world2.level,
@@ -51856,12 +52098,6 @@ function hollow_tier(run_seed, zone) {
   }
 }
 __name(hollow_tier, "hollow_tier");
-function hollow_row(run_seed, zone) {
-  let $ = unit(hollow_seed(run_seed, zone));
-  let u2 = $[1];
-  return 3 + truncate(u2 * 5);
-}
-__name(hollow_row, "hollow_row");
 function place_hollow(world2, depth) {
   let zone = zone_at(depth);
   let $ = world2.hollow_zone === zone || place(depth) < hollow_row(
@@ -51936,6 +52172,7 @@ function place_hollow(world2, depth) {
         new Some(h),
         world2.hideaway,
         zone,
+        world2.sealed_zone,
         world2.waves,
         world2.par_on,
         world2.clock,
@@ -51955,15 +52192,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH4,
       "game",
-      8490,
+      8526,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 278343,
-        end: 278393,
-        pattern_start: 278354,
-        pattern_end: 278361
+        start: 279633,
+        end: 279683,
+        pattern_start: 279644,
+        pattern_end: 279651
       }
     );
   } else {
@@ -52075,6 +52312,7 @@ function load_cache(world2, depth) {
     w2.hollow,
     w2.hideaway,
     w2.hollow_zone,
+    w2.sealed_zone,
     w2.waves,
     w2.par_on,
     w2.clock,
@@ -52124,6 +52362,7 @@ function load_camp(world2, depth) {
     w2.hollow,
     w2.hideaway,
     w2.hollow_zone,
+    w2.sealed_zone,
     w2.waves,
     w2.par_on,
     w2.clock,
@@ -52724,6 +52963,7 @@ function enter_trail(world2, moves, d2) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -52764,7 +53004,10 @@ function trail_due(world2) {
     [Move$Ricochet$const, has3(p2, Rule$Ricochet$const)],
     [Move$Sharpen$const, has3(p2, Rule$Sharpen$const)],
     [Move$Lurk$const, has3(p2, Rule$Lurk$const)],
-    [Move$Charge$const, charge_run(p2) > 0]
+    [
+      Move$Charge$const,
+      charge_run(p2) > 0 && !has3(p2, Rule$Channeler$const)
+    ]
   ]);
   let _pipe = append(styles, lessons);
   let _pipe$1 = filter(
@@ -52821,6 +53064,7 @@ function home2(world2) {
     _record.hollow,
     _record.hideaway,
     _record.hollow_zone,
+    _record.sealed_zone,
     _record.waves,
     world2.par_on,
     _record.clock,
@@ -52878,6 +53122,7 @@ function home2(world2) {
     fresh$2.hollow,
     fresh$2.hideaway,
     fresh$2.hollow_zone,
+    fresh$2.sealed_zone,
     fresh$2.waves,
     fresh$2.par_on,
     fresh$2.clock,
@@ -52976,6 +53221,7 @@ function use_door(world2, up_fresh) {
         _record.hollow,
         _record.hideaway,
         _record.hollow_zone,
+        _record.sealed_zone,
         _record.waves,
         _record.par_on,
         _record.clock,
@@ -53028,6 +53274,7 @@ function use_door(world2, up_fresh) {
             world2.hollow,
             world2.hideaway,
             world2.hollow_zone,
+            world2.sealed_zone,
             world2.waves,
             world2.par_on,
             world2.clock,
@@ -53137,8 +53384,8 @@ function use_door(world2, up_fresh) {
           } else if ($13 instanceof Some) {
             let $142 = $13[0];
             if ($142 instanceof Enter) {
-              let lane2 = $142.lane;
-              _block$7 = [world$1.map, lane2];
+              let lane3 = $142.lane;
+              _block$7 = [world$1.map, lane3];
             } else {
               _block$7 = [world$1.map, world$1.lane];
             }
@@ -53147,7 +53394,7 @@ function use_door(world2, up_fresh) {
           }
           let $11 = _block$7;
           let zone_map = $11[0];
-          let lane = $11[1];
+          let lane2 = $11[1];
           let _block$8;
           if (danger) {
             _block$8 = harder_next(plan, fight_index(depth) + 1);
@@ -53186,7 +53433,7 @@ function use_door(world2, up_fresh) {
             world$1.peaks_open,
             danger,
             zone_map,
-            lane,
+            lane2,
             run_seed,
             world$1.drops,
             world$1.trail,
@@ -53198,6 +53445,7 @@ function use_door(world2, up_fresh) {
             world$1.hollow,
             world$1.hideaway,
             world$1.hollow_zone,
+            world$1.sealed_zone,
             world$1.waves,
             world$1.par_on,
             world$1.clock,
@@ -53243,6 +53491,7 @@ function use_door(world2, up_fresh) {
             world$2.hollow,
             world$2.hideaway,
             world$2.hollow_zone,
+            world$2.sealed_zone,
             world$2.waves,
             world$2.par_on,
             world$2.clock,
@@ -53308,6 +53557,7 @@ function use_door(world2, up_fresh) {
                       world$3.hollow,
                       world$3.hideaway,
                       world$3.hollow_zone,
+                      world$3.sealed_zone,
                       world$3.waves,
                       world$3.par_on,
                       world$3.clock,
@@ -53318,8 +53568,9 @@ function use_door(world2, up_fresh) {
                 );
                 let _pipe$1 = make_waves(_pipe, depth, d$1.reward);
                 let _pipe$2 = place_hollow(_pipe$1, depth);
-                let _pipe$3 = place_perch(_pipe$2, depth);
-                _block$9 = start_clock(_pipe$3);
+                let _pipe$3 = place_sealed(_pipe$2, depth);
+                let _pipe$4 = place_perch(_pipe$3, depth);
+                _block$9 = start_clock(_pipe$4);
               }
             } else {
               let _pipe = load(
@@ -53365,6 +53616,7 @@ function use_door(world2, up_fresh) {
                     world$3.hollow,
                     world$3.hideaway,
                     world$3.hollow_zone,
+                    world$3.sealed_zone,
                     world$3.waves,
                     world$3.par_on,
                     world$3.clock,
@@ -53375,8 +53627,9 @@ function use_door(world2, up_fresh) {
               );
               let _pipe$1 = make_waves(_pipe, depth, d$1.reward);
               let _pipe$2 = place_hollow(_pipe$1, depth);
-              let _pipe$3 = place_perch(_pipe$2, depth);
-              _block$9 = start_clock(_pipe$3);
+              let _pipe$3 = place_sealed(_pipe$2, depth);
+              let _pipe$4 = place_perch(_pipe$3, depth);
+              _block$9 = start_clock(_pipe$4);
             }
           } else {
             let _pipe = load(
@@ -53422,6 +53675,7 @@ function use_door(world2, up_fresh) {
                   world$3.hollow,
                   world$3.hideaway,
                   world$3.hollow_zone,
+                  world$3.sealed_zone,
                   world$3.waves,
                   world$3.par_on,
                   world$3.clock,
@@ -53432,8 +53686,9 @@ function use_door(world2, up_fresh) {
             );
             let _pipe$1 = make_waves(_pipe, depth, d$1.reward);
             let _pipe$2 = place_hollow(_pipe$1, depth);
-            let _pipe$3 = place_perch(_pipe$2, depth);
-            _block$9 = start_clock(_pipe$3);
+            let _pipe$3 = place_sealed(_pipe$2, depth);
+            let _pipe$4 = place_perch(_pipe$3, depth);
+            _block$9 = start_clock(_pipe$4);
           }
           let world$4 = _block$9;
           let _block$10;
@@ -53591,6 +53846,7 @@ function use_door(world2, up_fresh) {
               world$4.hollow,
               world$4.hideaway,
               world$4.hollow_zone,
+              world$4.sealed_zone,
               world$4.waves,
               world$4.par_on,
               world$4.clock,
@@ -53660,6 +53916,7 @@ function use_door(world2, up_fresh) {
                   world$5.hollow,
                   world$5.hideaway,
                   world$5.hollow_zone,
+                  world$5.sealed_zone,
                   world$5.waves,
                   world$5.par_on,
                   world$5.clock,
@@ -53714,6 +53971,7 @@ function use_door(world2, up_fresh) {
                 world$5.hollow,
                 world$5.hideaway,
                 world$5.hollow_zone,
+                world$5.sealed_zone,
                 world$5.waves,
                 world$5.par_on,
                 world$5.clock,
@@ -53767,6 +54025,7 @@ function use_door(world2, up_fresh) {
             world$6.hollow,
             world$6.hideaway,
             world$6.hollow_zone,
+            world$6.sealed_zone,
             world$6.waves,
             world$6.par_on,
             world$6.clock,
@@ -53831,6 +54090,7 @@ function use_door(world2, up_fresh) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -53908,6 +54168,7 @@ function sun_flare(world2, before) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -54057,6 +54318,7 @@ function stamp_clock(world2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       new Some(new Clock(par, new Some(took))),
@@ -54102,8 +54364,8 @@ function map_doors(world2) {
     if (!(here.exits instanceof Empty)) {
       let rooms = filter_map(
         here.exits,
-        (lane) => {
-          return room3(world2.map, row + 1, lane);
+        (lane2) => {
+          return room3(world2.map, row + 1, lane2);
         }
       );
       let _block$1;
@@ -54612,6 +54874,7 @@ function check_clear(world2) {
                   world2.hollow,
                   world2.hideaway,
                   world2.hollow_zone,
+                  world2.sealed_zone,
                   world2.waves,
                   world2.par_on,
                   world2.clock,
@@ -54699,6 +54962,7 @@ function check_clear(world2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -54811,23 +55075,92 @@ function ring_gongs(world2, before, was2, dt2) {
         );
       }
     );
-    let opened = shut(t2.gongs) && !shut(gongs);
+    let gave_way = shut(gongs) && world2.room_time >= shut_wait;
     let _block$1;
-    if (opened) {
+    if (gave_way) {
       _block$1 = map3(
+        gongs,
+        (r) => {
+          let $3 = opens_door(r.gong.move);
+          if ($3) {
+            return new Ring2(r.gong, r.id, true);
+          } else {
+            return r;
+          }
+        }
+      );
+    } else {
+      _block$1 = gongs;
+    }
+    let gongs$1 = _block$1;
+    let opened = shut(t2.gongs) && !shut(gongs$1);
+    let ids = map3(t2.gongs, (r) => {
+      return r.id;
+    });
+    let enemies = map3(
+      world2.enemies,
+      (e) => {
+        let $3 = contains(ids, e.id);
+        if ($3) {
+          return new Enemy(
+            e.id,
+            e.kind,
+            e.x,
+            e.y,
+            e.vx,
+            e.vy,
+            e.home_x,
+            e.home_y,
+            e.facing,
+            e.grounded,
+            e.wall,
+            gong_hp,
+            e.max_hp,
+            e.respawn,
+            e.flash,
+            e.mode,
+            e.cooldown,
+            e.pattern,
+            e.awake,
+            e.tier,
+            e.ail,
+            e.robbed,
+            e.ward,
+            e.stroll,
+            e.seed,
+            e.tether,
+            e.mend,
+            e.mended,
+            e.dead,
+            e.grace,
+            e.linked,
+            e.guard,
+            e.risen,
+            e.halved,
+            e.elite,
+            e.bare
+          );
+        } else {
+          return e;
+        }
+      }
+    );
+    let _block$2;
+    if (opened) {
+      _block$2 = map3(
         world2.exits,
         (e) => {
           return new Door(e[0], e[1], Option$None$const);
         }
       );
     } else {
-      _block$1 = world2.doors;
+      _block$2 = world2.doors;
     }
-    let doors = _block$1;
+    let doors = _block$2;
     return new World(
       world2.players,
       world2.level,
-      world2.enemies,
+      enemies,
       world2.projectiles,
       world2.strikes,
       flatten(
@@ -54837,7 +55170,19 @@ function ring_gongs(world2, before, was2, dt2) {
             map3(rang, (g2) => {
               return new Rang(g2.x, g2.y);
             }),
-            List$Empty$const
+            prepend(
+              (() => {
+                if (gave_way) {
+                  return prepend(
+                    new Said("The door gives way"),
+                    List$Empty$const
+                  );
+                } else {
+                  return List$Empty$const;
+                }
+              })(),
+              List$Empty$const
+            )
           )
         )
       ),
@@ -54865,7 +55210,7 @@ function ring_gongs(world2, before, was2, dt2) {
       world2.lane,
       world2.run_seed,
       append(world2.drops, drops2),
-      new Some(new Trail(t2.moves, t2.door, gongs, primed)),
+      new Some(new Trail(t2.moves, t2.door, gongs$1, primed)),
       world2.trails_done,
       world2.beacon,
       world2.thorns,
@@ -54874,6 +55219,7 @@ function ring_gongs(world2, before, was2, dt2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -54902,7 +55248,7 @@ function go_in(world2, h) {
     world2.drops,
     world2.thorns,
     world2.beacon,
-    new Hollow(h.box, h.face, h.tier, h.spent, true)
+    new Hollow(h.box, h.face, h.tier, h.spent, true, h.seal)
   );
   return new World(
     map3(
@@ -55043,6 +55389,7 @@ function go_in(world2, h) {
     Option$None$const,
     new Some(new Away(new Some(hw.prize), hw.door, left)),
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -55050,6 +55397,27 @@ function go_in(world2, h) {
   );
 }
 __name(go_in, "go_in");
+function breaks(p2, h) {
+  let b = h.box;
+  let r = seal_reach;
+  let near = overlaps(
+    box(p2.x, p2.y, width2, height2),
+    new Rect(b.x - r, b.y - r, b.w + 2 * r, b.h + 2 * r, false)
+  );
+  return near && (() => {
+    let $ = h.seal;
+    if ($ instanceof Some) {
+      if ($[0] instanceof ShieldBash) {
+        return attack_bash(p2) > 0;
+      } else {
+        return p2.dash_time > 0;
+      }
+    } else {
+      return false;
+    }
+  })();
+}
+__name(breaks, "breaks");
 function come_back(world2, a) {
   let l = a.left;
   let _block;
@@ -55059,7 +55427,8 @@ function come_back(world2, a) {
     _record.face,
     _record.tier,
     a.prize instanceof None,
-    true
+    true,
+    _record.seal
   );
   let h = _block;
   let $ = way_out(h);
@@ -55201,6 +55570,7 @@ function come_back(world2, a) {
     new Some(h),
     Option$None$const,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -55371,6 +55741,7 @@ function away(world2, a, up_fresh, move_x) {
     world2.hollow,
     new Some(a$1),
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -55399,60 +55770,83 @@ function hideout(world2, up_fresh, move_x) {
     let a = $[0];
     return away(world2, a, up_fresh, move_x);
   } else if ($1 instanceof Some) {
-    let h = $1[0];
-    let p2 = player(world2);
-    let me3 = box(p2.x, p2.y, width2, height2);
-    let touching = p2.hp > 0 && overlaps(me3, h.box);
-    let $2 = touching && !h.inside && !h.spent;
-    if ($2) {
-      return go_in(world2, h);
+    if ($1[0].seal instanceof Some) {
+      let h = $1[0];
+      let $2 = player(world2).hp > 0 && breaks(player(world2), h);
+      if ($2) {
+        return go_in(
+          world2,
+          new Hollow(
+            h.box,
+            h.face,
+            h.tier,
+            h.spent,
+            h.inside,
+            Option$None$const
+          )
+        );
+      } else {
+        return world2;
+      }
     } else {
-      let inside2 = touching || h.inside && !clear_of(h, me3);
-      return new World(
-        world2.players,
-        world2.level,
-        world2.enemies,
-        world2.projectiles,
-        world2.strikes,
-        world2.events,
-        world2.depth,
-        world2.cleared,
-        world2.doors,
-        world2.exits,
-        world2.spare,
-        world2.seed,
-        world2.tree,
-        world2.unlocked,
-        world2.npcs,
-        world2.time,
-        world2.kills,
-        world2.room_time,
-        world2.safe_x,
-        world2.sealed,
-        world2.plan,
-        world2.difficulty,
-        world2.hard_open,
-        world2.peak,
-        world2.peaks_open,
-        world2.danger,
-        world2.map,
-        world2.lane,
-        world2.run_seed,
-        world2.drops,
-        world2.trail,
-        world2.trails_done,
-        world2.beacon,
-        world2.thorns,
-        world2.climb,
-        world2.ahead,
-        new Some(new Hollow(h.box, h.face, h.tier, h.spent, inside2)),
-        world2.hideaway,
-        world2.hollow_zone,
-        world2.waves,
-        world2.par_on,
-        world2.clock,
-        world2.golds
-      );
+      let h = $1[0];
+      let p2 = player(world2);
+      let me3 = box(p2.x, p2.y, width2, height2);
+      let touching = p2.hp > 0 && overlaps(me3, h.box);
+      let $2 = touching && !h.inside && !h.spent;
+      if ($2) {
+        return go_in(world2, h);
+      } else {
+        let inside2 = touching || h.inside && !clear_of(h, me3);
+        return new World(
+          world2.players,
+          world2.level,
+          world2.enemies,
+          world2.projectiles,
+          world2.strikes,
+          world2.events,
+          world2.depth,
+          world2.cleared,
+          world2.doors,
+          world2.exits,
+          world2.spare,
+          world2.seed,
+          world2.tree,
+          world2.unlocked,
+          world2.npcs,
+          world2.time,
+          world2.kills,
+          world2.room_time,
+          world2.safe_x,
+          world2.sealed,
+          world2.plan,
+          world2.difficulty,
+          world2.hard_open,
+          world2.peak,
+          world2.peaks_open,
+          world2.danger,
+          world2.map,
+          world2.lane,
+          world2.run_seed,
+          world2.drops,
+          world2.trail,
+          world2.trails_done,
+          world2.beacon,
+          world2.thorns,
+          world2.climb,
+          world2.ahead,
+          new Some(
+            new Hollow(h.box, h.face, h.tier, h.spent, inside2, h.seal)
+          ),
+          world2.hideaway,
+          world2.hollow_zone,
+          world2.sealed_zone,
+          world2.waves,
+          world2.par_on,
+          world2.clock,
+          world2.golds
+        );
+      }
     }
   } else {
     return world2;
@@ -55552,6 +55946,7 @@ function look_ahead(world2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -55577,15 +55972,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      8080,
+      8116,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 264885,
-        end: 264936,
-        pattern_start: 264896,
-        pattern_end: 264906
+        start: 266175,
+        end: 266226,
+        pattern_start: 266186,
+        pattern_end: 266196
       }
     );
   }
@@ -55630,15 +56025,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8122,
+        8158,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 266114,
-          end: 266245,
-          pattern_start: 266125,
-          pattern_end: 266138
+          start: 267404,
+          end: 267535,
+          pattern_start: 267415,
+          pattern_end: 267428
         }
       );
     }
@@ -56155,6 +56550,7 @@ function climb(world2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -56213,6 +56609,7 @@ function seal(world2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -56996,6 +57393,7 @@ function loot(world2, dt2) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -57116,6 +57514,7 @@ function steal(world2) {
         world2.hollow,
         world2.hideaway,
         world2.hollow_zone,
+        world2.sealed_zone,
         world2.waves,
         world2.par_on,
         world2.clock,
@@ -57162,6 +57561,7 @@ function steal(world2) {
         world2.hollow,
         world2.hideaway,
         world2.hollow_zone,
+        world2.sealed_zone,
         world2.waves,
         world2.par_on,
         world2.clock,
@@ -57343,6 +57743,7 @@ function sicken(world2, dt2) {
         world2.hollow,
         world2.hideaway,
         world2.hollow_zone,
+        world2.sealed_zone,
         world2.waves,
         world2.par_on,
         world2.clock,
@@ -57516,6 +57917,7 @@ function blocked_by_shield(world2, k2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -57711,6 +58113,7 @@ function hurt(world2, damage3, from_x, by, how) {
             world2.hollow,
             world2.hideaway,
             world2.hollow_zone,
+            world2.sealed_zone,
             world2.waves,
             world2.par_on,
             world2.clock,
@@ -57851,6 +58254,7 @@ function hurt(world2, damage3, from_x, by, how) {
             world2.hollow,
             world2.hideaway,
             world2.hollow_zone,
+            world2.sealed_zone,
             world2.waves,
             world2.par_on,
             world2.clock,
@@ -57907,6 +58311,7 @@ function hurt(world2, damage3, from_x, by, how) {
             _record.hollow,
             _record.hideaway,
             _record.hollow_zone,
+            _record.sealed_zone,
             _record.waves,
             _record.par_on,
             _record.clock,
@@ -58358,6 +58763,7 @@ function hurt(world2, damage3, from_x, by, how) {
           world2.hollow,
           world2.hideaway,
           world2.hollow_zone,
+          world2.sealed_zone,
           world2.waves,
           world2.par_on,
           world2.clock,
@@ -58441,15 +58847,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5046,
+            5050,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 163113,
-              end: 163137,
-              pattern_start: 163124,
-              pattern_end: 163129
+              start: 163276,
+              end: 163300,
+              pattern_start: 163287,
+              pattern_end: 163292
             }
           );
         }
@@ -58499,6 +58905,7 @@ function take_damage(world2) {
             world2.hollow,
             world2.hideaway,
             world2.hollow_zone,
+            world2.sealed_zone,
             world2.waves,
             world2.par_on,
             world2.clock,
@@ -58659,6 +59066,7 @@ function take_damage(world2) {
             w2.hollow,
             w2.hideaway,
             w2.hollow_zone,
+            w2.sealed_zone,
             w2.waves,
             w2.par_on,
             w2.clock,
@@ -58800,6 +59208,7 @@ function take_damage(world2) {
             w2.hollow,
             w2.hideaway,
             w2.hollow_zone,
+            w2.sealed_zone,
             w2.waves,
             w2.par_on,
             w2.clock,
@@ -59113,6 +59522,7 @@ function envenom2(world2, ids, p2, dmg) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -59487,6 +59897,7 @@ function scald(world2, s, box3, blasts) {
         world2.hollow,
         world2.hideaway,
         world2.hollow_zone,
+        world2.sealed_zone,
         world2.waves,
         world2.par_on,
         world2.clock,
@@ -59584,6 +59995,7 @@ function catalyse(world2, targets2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -59642,6 +60054,7 @@ function strikes_act(world2, me3, dt2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -59997,6 +60410,7 @@ function strikes_act(world2, me3, dt2) {
           w$4.hollow,
           w$4.hideaway,
           w$4.hollow_zone,
+          w$4.sealed_zone,
           w$4.waves,
           w$4.par_on,
           w$4.clock,
@@ -60207,6 +60621,7 @@ function strikes_act(world2, me3, dt2) {
         w$6.hollow,
         w$6.hideaway,
         w$6.hollow_zone,
+        w$6.sealed_zone,
         w$6.waves,
         w$6.par_on,
         w$6.clock,
@@ -60254,6 +60669,7 @@ function strikes_act(world2, me3, dt2) {
     w2.hollow,
     w2.hideaway,
     w2.hollow_zone,
+    w2.sealed_zone,
     w2.waves,
     w2.par_on,
     w2.clock,
@@ -60331,6 +60747,7 @@ function pricked(world2, targets2) {
         w2.hollow,
         w2.hideaway,
         w2.hollow_zone,
+        w2.sealed_zone,
         w2.waves,
         w2.par_on,
         w2.clock,
@@ -61095,6 +61512,7 @@ function strike(world2, a, box3) {
         world2.hollow,
         world2.hideaway,
         world2.hollow_zone,
+        world2.sealed_zone,
         world2.waves,
         world2.par_on,
         world2.clock,
@@ -61612,6 +62030,7 @@ function loose(world2, dir, effect, me3, charged2) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -61702,6 +62121,7 @@ function throw_wave(world2, me3) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -61762,6 +62182,7 @@ function combat(world2, me3) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -61918,6 +62339,7 @@ function combat(world2, me3) {
         world$1.hollow,
         world$1.hideaway,
         world$1.hollow_zone,
+        world$1.sealed_zone,
         world$1.waves,
         world$1.par_on,
         world$1.clock,
@@ -62076,6 +62498,7 @@ function off_the_roof(world2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -62140,6 +62563,7 @@ function brambles(world2, dt2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -62235,6 +62659,7 @@ function brambles(world2, dt2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -62345,6 +62770,7 @@ function summon(world2, summons) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -62451,6 +62877,7 @@ function summon(world2, summons) {
           w2.hollow,
           w2.hideaway,
           w2.hollow_zone,
+          w2.sealed_zone,
           w2.waves,
           w2.par_on,
           w2.clock,
@@ -62821,6 +63248,7 @@ function enemies_act(world2, dt2) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -63055,6 +63483,7 @@ function orbit(world2, me3) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -63101,6 +63530,7 @@ function orbit(world2, me3) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -63807,6 +64237,7 @@ function fire_skills(world2, before, me3, dt2) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -65547,7 +65978,7 @@ function dash2(p2, input) {
   );
 }
 __name(dash2, "dash");
-function jump(p2, input) {
+function jump2(p2, input) {
   let wants = p2.jump_buffer > 0;
   let drop2 = input.move_y < -0.5 && p2.grounded && p2.on_platform;
   let on_ground = p2.grounded || p2.coyote > 0;
@@ -66054,7 +66485,7 @@ function jump(p2, input) {
     }
   }
 }
-__name(jump, "jump");
+__name(jump2, "jump");
 function clinging(p2, input) {
   return p2.mods.wall_jump && p2.wall !== 0 && !p2.grounded && input.move_x * p2.wall >= -0.1 && input.move_y >= -0.5;
 }
@@ -66640,7 +67071,7 @@ function move_player(p2, input, level, dt2) {
   let _pipe$2 = start_attack(_pipe$1, input$1);
   let _pipe$3 = horizontal(_pipe$2, input$1, dt2);
   let _pipe$4 = vertical(_pipe$3, input$1, dt2);
-  let _pipe$5 = jump(_pipe$4, input$1);
+  let _pipe$5 = jump2(_pipe$4, input$1);
   let _pipe$6 = dash2(_pipe$5, input$1);
   let _pipe$7 = dive(_pipe$6, input$1);
   _block$1 = move(_pipe$7, fall_through(level, input$1), dt2);
@@ -66938,6 +67369,7 @@ function step_many(world2, inputs, dt2) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -67058,6 +67490,7 @@ function step_many(world2, inputs, dt2) {
       w2.hollow,
       w2.hideaway,
       w2.hollow_zone,
+      w2.sealed_zone,
       w2.waves,
       w2.par_on,
       w2.clock,
@@ -67275,6 +67708,7 @@ function set_par(world2, on) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     on,
     world2.clock,
@@ -67478,6 +67912,7 @@ function take_foothold(world2, id2) {
       world2.hollow,
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -67576,6 +68011,7 @@ function set_trails_done(world2, names) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -67891,6 +68327,7 @@ function set_unlocked(world2, unlocked) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -68012,15 +68449,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH4,
         "game",
-        8237,
+        8273,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 269847,
-          end: 269898,
-          pattern_start: 269858,
-          pattern_end: 269866
+          start: 271137,
+          end: 271188,
+          pattern_start: 271148,
+          pattern_end: 271156
         }
       );
     }
@@ -68032,15 +68469,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH4,
         "game",
-        8239,
+        8275,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 269963,
-          end: 270024,
-          pattern_start: 269974,
-          pattern_end: 269991
+          start: 271253,
+          end: 271314,
+          pattern_start: 271264,
+          pattern_end: 271281
         }
       );
     } else {
@@ -68050,15 +68487,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH4,
           "game",
-          8239,
+          8275,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 269963,
-            end: 270024,
-            pattern_start: 269974,
-            pattern_end: 269991
+            start: 271253,
+            end: 271314,
+            pattern_start: 271264,
+            pattern_end: 271281
           }
         );
       } else {
@@ -68217,6 +68654,7 @@ function camp_used(world2) {
     world2.hollow,
     world2.hideaway,
     world2.hollow_zone,
+    world2.sealed_zone,
     world2.waves,
     world2.par_on,
     world2.clock,
@@ -68370,6 +68808,7 @@ function camp_rest(world2) {
       _record.hollow,
       _record.hideaway,
       _record.hollow_zone,
+      _record.sealed_zone,
       _record.waves,
       _record.par_on,
       _record.clock,
@@ -68433,6 +68872,7 @@ function camp_train(world2, axis) {
       _record.hollow,
       _record.hideaway,
       _record.hollow_zone,
+      _record.sealed_zone,
       _record.waves,
       _record.par_on,
       _record.clock,
@@ -68443,6 +68883,19 @@ function camp_train(world2, axis) {
   }
 }
 __name(camp_train, "camp_train");
+function hollow_seal(h) {
+  let $ = h.seal;
+  if ($ instanceof Some) {
+    if ($[0] instanceof ShieldBash) {
+      return "bash";
+    } else {
+      return "dash";
+    }
+  } else {
+    return "";
+  }
+}
+__name(hollow_seal, "hollow_seal");
 function dig_hollow(world2, strong, seed) {
   let _block;
   if (strong === 0) {
@@ -68496,6 +68949,7 @@ function dig_hollow(world2, strong, seed) {
       new Some(h),
       world2.hideaway,
       world2.hollow_zone,
+      world2.sealed_zone,
       world2.waves,
       world2.par_on,
       world2.clock,
@@ -68506,6 +68960,68 @@ function dig_hollow(world2, strong, seed) {
   }
 }
 __name(dig_hollow, "dig_hollow");
+function dig_sealed(world2, bash, seed) {
+  let _block;
+  if (bash) {
+    _block = Opener$ShieldBash$const;
+  } else {
+    _block = Opener$DashInto$const;
+  }
+  let o = _block;
+  let $ = seal_in(world2, o, seed);
+  if ($ instanceof Ok) {
+    let h = $[0];
+    return new World(
+      world2.players,
+      world2.level,
+      world2.enemies,
+      world2.projectiles,
+      world2.strikes,
+      world2.events,
+      world2.depth,
+      world2.cleared,
+      world2.doors,
+      world2.exits,
+      world2.spare,
+      world2.seed,
+      world2.tree,
+      world2.unlocked,
+      world2.npcs,
+      world2.time,
+      world2.kills,
+      world2.room_time,
+      world2.safe_x,
+      world2.sealed,
+      world2.plan,
+      world2.difficulty,
+      world2.hard_open,
+      world2.peak,
+      world2.peaks_open,
+      world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
+      world2.drops,
+      world2.trail,
+      world2.trails_done,
+      world2.beacon,
+      world2.thorns,
+      world2.climb,
+      world2.ahead,
+      new Some(h),
+      world2.hideaway,
+      world2.hollow_zone,
+      world2.sealed_zone,
+      world2.waves,
+      world2.par_on,
+      world2.clock,
+      world2.golds
+    );
+  } else {
+    return world2;
+  }
+}
+__name(dig_sealed, "dig_sealed");
 function room_cleared(world2) {
   let $ = world2.hideaway;
   if ($ instanceof Some) {
@@ -71822,6 +72338,10 @@ window.game.camp = () => {
 window.game.cache = () => {
   world = load_cache(world, Math.max(1, world.depth));
 };
+window.game.sealed = (bash = true, seed = 1) => {
+  world = dig_sealed(world, !!bash, seed);
+  return world.hollow instanceof Some ? world.hollow[0].box : null;
+};
 window.game.hollow = (strong = 0, seed = 1) => {
   world = dig_hollow(world, +strong, seed);
   return world.hollow instanceof Some ? world.hollow[0].box : null;
@@ -73387,6 +73907,33 @@ function draft(at2, forest, quiet2 = false) {
   });
 }
 __name(draft, "draft");
+var sealTex = {};
+var sealArt = /* @__PURE__ */ __name((kind2) => sealTex[kind2] ??= drawn((g2) => {
+  g2.beginPath();
+  g2.roundRect(14, 6, 68, 84, 14);
+  g2.fillStyle = "#cfc3b4";
+  g2.fill();
+  g2.stroke();
+  g2.lineWidth = 3;
+  g2.beginPath();
+  g2.moveTo(24, 30);
+  g2.lineTo(34, 36);
+  g2.moveTo(70, 66);
+  g2.lineTo(60, 74);
+  g2.stroke();
+  g2.lineWidth = 6;
+  if (kind2 === "bash") {
+    shape2(g2, [[48, 22], [70, 30], [67, 54], [48, 74], [29, 54], [26, 30]], "#6ec6ff");
+  } else {
+    shape2(g2, [[30, 34], [52, 34], [68, 48], [52, 62], [30, 62], [46, 48]], "#ffd23d");
+    g2.beginPath();
+    g2.moveTo(22, 40);
+    g2.lineTo(32, 40);
+    g2.moveTo(18, 56);
+    g2.lineTo(30, 56);
+    g2.stroke();
+  }
+}), "sealArt");
 function syncHidden(now) {
   const h = world.hollow instanceof Some ? world.hollow[0] : null;
   const a = world.hideaway instanceof Some ? world.hideaway[0] : null;
@@ -73397,7 +73944,15 @@ function syncHidden(now) {
     hiddenDraft = hiddenPrize = hiddenSign = null;
     hiddenSaid = "";
     const forest = zone_at(world.depth) === 0;
-    if (h) {
+    const seal2 = h ? hollow_seal(h) : "";
+    if (h && seal2) {
+      const at2 = crackAt(h.box, hollow_face(h)), crack2 = crackMesh(at2.vertical, true, true);
+      crack2.position.set(at2.x, at2.y, 0.15);
+      const plug = new Bs(new ha(1.2, 1.4), new es({ map: sealArt(seal2), transparent: true }));
+      plug.position.set(at2.x + at2.dx * 0.05, at2.y + 0.1, 0.2);
+      hiddenGroup.add(crack2, plug);
+      hiddenDraft = draft(at2, forest, true);
+    } else if (h) {
       const at2 = crackAt(h.box, hollow_face(h)), crack2 = crackMesh(at2.vertical, !h.spent, true);
       crack2.position.set(at2.x, at2.y, 0.15);
       hiddenGroup.add(crack2);
@@ -75408,7 +75963,7 @@ function readInput() {
   }
   const mx = key3("ArrowRight", "KeyD") - key3("ArrowLeft", "KeyA") || btn(15) - btn(14) || dead(pad?.axes[0] ?? 0);
   const my = key3(...boundKeys("up")) - key3("ArrowDown", "KeyS") || btn(boundPad("up")) - btn(13) || -dead(pad?.axes[1] ?? 0);
-  const jump2 = key3(...boundKeys("jump")) || btn(boundPad("jump"));
+  const jump3 = key3(...boundKeys("jump")) || btn(boundPad("jump"));
   const dash3 = key3(...boundKeys("dash")) || btn(boundPad("dash"));
   const attack = key3(...boundKeys("attack")) || btn(boundPad("attack"));
   const start2 = btn(9);
@@ -75417,11 +75972,11 @@ function readInput() {
     else if (!treeScreen.isOpen()) options.open();
   }
   prevStart = start2;
-  pendJump ||= jump2 && !prevJump;
+  pendJump ||= jump3 && !prevJump;
   pendDash ||= dash3 && !prevDash;
   pendAttack ||= attack && !prevAttack;
-  [prevJump, prevDash, prevAttack] = [jump2, dash3, attack];
-  return { mx, my, jump: jump2, attack };
+  [prevJump, prevDash, prevAttack] = [jump3, dash3, attack];
+  return { mx, my, jump: jump3, attack };
 }
 __name(readInput, "readInput");
 var ARRIVE_MS = 2600;
@@ -75631,16 +76186,16 @@ function damageText(x, y2, text, cls) {
   const crit2 = cls.includes("crit"), w2 = String(text).length * (crit2 || cls === "heal" ? 22 : 16) + 8;
   const [bx, by] = toScreen(x, y2), live = numbers.map((m) => numberAt(m, now));
   const free = /* @__PURE__ */ __name((px, py) => live.every(([lx, ly, lw]) => Math.abs(lx - px) > (w2 + lw) / 2 || Math.abs(ly - py) > NUM_H), "free");
-  let sx = bx, sy = by, lane = 0;
+  let sx = bx, sy = by, lane2 = 0;
   search: for (let row = 0; row < 4; row++) {
     for (const l of LANES) {
       if (free(bx + l * NUM_W, by - row * NUM_H)) {
-        [sx, sy, lane] = [bx + l * NUM_W, by - row * NUM_H, l];
+        [sx, sy, lane2] = [bx + l * NUM_W, by - row * NUM_H, l];
         break search;
       }
     }
   }
-  const drift2 = (lane === 0 ? 0.5 : Math.sign(lane)) * (crit2 ? 26 : 34);
+  const drift2 = (lane2 === 0 ? 0.5 : Math.sign(lane2)) * (crit2 ? 26 : 34);
   numbers.push({ x: sx, y: sy, w: w2, drift: drift2, at: now });
   const keys3 = [
     [0, 0, 0, 0.3, 1],
@@ -75726,7 +76281,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "216b99debfb0" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, par: world.par_on, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "0c40f55184c8" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, par: world.par_on, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -75780,7 +76335,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"ec5f0c6"} \xB7 built ${true ? "2026-12-09" : "?"} \xB7 sim ${true ? "216b99debfb0" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"10c02e4"} \xB7 built ${true ? "2026-12-09" : "?"} \xB7 sim ${true ? "0c40f55184c8" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -76667,7 +77222,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "216b99debfb0" : "dev";
+var BUILD = true ? "0c40f55184c8" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -77136,7 +77691,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "216b99debfb0" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "0c40f55184c8" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -77158,7 +77713,7 @@ function frameBody(now) {
   acc = Math.min(acc + (now - last3) / 1e3 * (now < stopUntil ? 0 : 1) * (death ? death.idle ? 0 : DEATH.slow : levelSlow > 0 ? LEVEL_UP.slow : 1) * speedUp, 0.1 * speedUp);
   last3 = now;
   levelSlow = Math.max(0, levelSlow - frameDt);
-  const { mx, my, jump: jump2, attack } = watch ? { mx: 0, my: 0, jump: false, attack: false } : readInput();
+  const { mx, my, jump: jump3, attack } = watch ? { mx: 0, my: 0, jump: false, attack: false } : readInput();
   if (pendJump || pendDash) levelSlow = 0;
   const mode = ATTACK_MODES[attackMode].id;
   const attackDown = /* @__PURE__ */ __name(() => pendAttack || mode === "hold" && attack || mode === "auto" && inReach() && !(world.players.head.attack instanceof Some), "attackDown");
@@ -77195,7 +77750,7 @@ function frameBody(now) {
       watch.step++;
       watchNotes(prior, world);
     } else {
-      const input = [Math.round(mx * 100) / 100, Math.round(my * 100) / 100, jump2, pendJump, pendDash, attackDown()];
+      const input = [Math.round(mx * 100) / 100, Math.round(my * 100) / 100, jump3, pendJump, pendDash, attackDown()];
       recordInput(input);
       world = step(world, new Input(...input), DT);
       replay.steps++;
