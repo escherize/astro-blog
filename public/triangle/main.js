@@ -27068,7 +27068,7 @@ function pulse(enemies, dt2) {
         }
       }
     );
-    let rings2 = filter_map(
+    let rings3 = filter_map(
       totems$1,
       (t2) => {
         let $ = t2[1];
@@ -27096,7 +27096,7 @@ function pulse(enemies, dt2) {
         let $1 = size2(e$1.kind);
         let eh2 = $1[1];
         let reached2 = any(
-          rings2,
+          rings3,
           (t2) => {
             let $22 = size2(Kind$Totem$const);
             let th2 = $22[1];
@@ -28544,6 +28544,77 @@ var WallJump = class extends CustomType {
   }
 };
 var Move$WallJump$const = new WallJump();
+var RamLeap = class extends CustomType {
+  static {
+    __name(this, "RamLeap");
+  }
+};
+var Move$RamLeap$const = new RamLeap();
+var Slipstream = class extends CustomType {
+  static {
+    __name(this, "Slipstream");
+  }
+};
+var Move$Slipstream$const = new Slipstream();
+var Leapfrog = class extends CustomType {
+  static {
+    __name(this, "Leapfrog");
+  }
+};
+var Move$Leapfrog$const = new Leapfrog();
+var Vault = class extends CustomType {
+  static {
+    __name(this, "Vault");
+  }
+};
+var Move$Vault$const = new Vault();
+var CrossUp = class extends CustomType {
+  static {
+    __name(this, "CrossUp");
+  }
+};
+var Move$CrossUp$const = new CrossUp();
+var Encore = class extends CustomType {
+  static {
+    __name(this, "Encore");
+  }
+};
+var Move$Encore$const = new Encore();
+var PogoStreak = class extends CustomType {
+  static {
+    __name(this, "PogoStreak");
+  }
+};
+var Move$PogoStreak$const = new PogoStreak();
+var Ricochet = class extends CustomType {
+  static {
+    __name(this, "Ricochet");
+  }
+};
+var Move$Ricochet$const = new Ricochet();
+var Sharpen = class extends CustomType {
+  static {
+    __name(this, "Sharpen");
+  }
+};
+var Move$Sharpen$const = new Sharpen();
+var Lurk = class extends CustomType {
+  static {
+    __name(this, "Lurk");
+  }
+};
+var Move$Lurk$const = new Lurk();
+var Gong = class extends CustomType {
+  static {
+    __name(this, "Gong");
+  }
+  constructor(move2, x, y2) {
+    super();
+    this.move = move2;
+    this.x = x;
+    this.y = y2;
+  }
+};
 var AirJumped = class extends CustomType {
   static {
     __name(this, "AirJumped");
@@ -28601,21 +28672,23 @@ var Trailhead = class extends CustomType {
   static {
     __name(this, "Trailhead");
   }
-  constructor(template, beats, signs) {
+  constructor(template, beats, signs, gongs) {
     super();
     this.template = template;
     this.beats = beats;
     this.signs = signs;
+    this.gongs = gongs;
   }
 };
 var Piece = class extends CustomType {
   static {
     __name(this, "Piece");
   }
-  constructor(level, beat, sign3, end) {
+  constructor(level, beat, gong, sign3, end) {
     super();
     this.level = level;
     this.beat = beat;
+    this.gong = gong;
     this.sign = sign3;
     this.end = end;
   }
@@ -28720,13 +28793,21 @@ var climb_x = 10;
 var section_rise = 16;
 var climb_sections = 2;
 var arrival = [2, 0];
-var all_moves = /* @__PURE__ */ prepend(
+var all_moves = /* @__PURE__ */ toList([
   Move$WallJump$const,
-  prepend(
-    Move$Dash$const,
-    prepend(Move$AirJump$const, List$Empty$const)
-  )
-);
+  Move$Dash$const,
+  Move$AirJump$const,
+  Move$RamLeap$const,
+  Move$Slipstream$const,
+  Move$Leapfrog$const,
+  Move$Vault$const,
+  Move$CrossUp$const,
+  Move$Encore$const,
+  Move$PogoStreak$const,
+  Move$Ricochet$const,
+  Move$Sharpen$const,
+  Move$Lurk$const
+]);
 function ceiling2(x0, x1, top) {
   return new Rect(x0, top - 1, x1 - x0, 1, false);
 }
@@ -30010,13 +30091,45 @@ function furnish(t2, seed) {
   );
 }
 __name(furnish, "furnish");
+function gong_beat(x, move2, ahead2, words) {
+  return new Piece(
+    List$Empty$const,
+    Option$None$const,
+    new Some(new Gong(move2, x + ahead2, 0)),
+    new Sign(x + 1, 0, words),
+    x + ahead2 + 6
+  );
+}
+__name(gong_beat, "gong_beat");
+function ricochet_beat(x) {
+  let face = x + 12;
+  return new Piece(
+    prepend(block(face, 4, 7), List$Empty$const),
+    Option$None$const,
+    new Some(new Gong(Move$Ricochet$const, face - 3, 0)),
+    new Sign(
+      x + 1,
+      0,
+      prepend(
+        "Ricochet",
+        prepend(
+          "{jump} at the wall, {jump} off it",
+          prepend("Hit the gong before you land", List$Empty$const)
+        )
+      )
+    ),
+    face + 4 + 4
+  );
+}
+__name(ricochet_beat, "ricochet_beat");
 function shaft_beat(x, inner, rise, words) {
   let hung = new Rect(x + 3, 2.2, 1.2, rise + 0.8, false);
   let face = x + 4.2 + inner;
   let top = block(face, 4, rise);
   return new Piece(
     prepend(hung, prepend(top, List$Empty$const)),
-    new Beat(Way$WallClimbed$const, face - inner / 2, 0, top),
+    new Some(new Beat(Way$WallClimbed$const, face - inner / 2, 0, top)),
+    Option$None$const,
     new Sign(x + 1, 0, words),
     face + 4 + 4
   );
@@ -30060,7 +30173,8 @@ function ledge_beat(x, start2, rise, gap, way, words) {
         )
       )
     ),
-    new Beat(way, lip - 0.2, start2, far3),
+    new Some(new Beat(way, lip - 0.2, start2, far3)),
+    Option$None$const,
     new Sign(x + 1, 0, words),
     lip + gap + 4 + 4
   );
@@ -30071,7 +30185,8 @@ function wall_beat(x, rise, way, words) {
   let top = block(face, 4, rise);
   return new Piece(
     prepend(top, List$Empty$const),
-    new Beat(way, face - 0.4, 0, top),
+    new Some(new Beat(way, face - 0.4, 0, top)),
+    Option$None$const,
     new Sign(x + 1, 0, words),
     face + 4 + 4
   );
@@ -30174,7 +30289,7 @@ function beats_of(move2) {
         )
       )
     );
-  } else {
+  } else if (move2 instanceof WallJump) {
     return prepend(
       (_capture) => {
         return shaft_beat(
@@ -30221,6 +30336,185 @@ function beats_of(move2) {
         )
       )
     );
+  } else if (move2 instanceof RamLeap) {
+    return prepend(
+      (_capture) => {
+        return gong_beat(
+          _capture,
+          Move$RamLeap$const,
+          16,
+          prepend(
+            "Ram leap",
+            prepend(
+              "Run till your shield glints",
+              prepend(
+                "jump, then down + {attack}",
+                prepend("Land by the gong", List$Empty$const)
+              )
+            )
+          )
+        );
+      },
+      List$Empty$const
+    );
+  } else if (move2 instanceof Slipstream) {
+    return prepend(
+      (x) => {
+        let $ = gong_beat(
+          x,
+          Move$Slipstream$const,
+          14,
+          prepend(
+            "Slipstream",
+            prepend(
+              "{dash}, {jump} out of it",
+              prepend("and shoot as you fly", List$Empty$const)
+            )
+          )
+        );
+        let piece = $;
+        let g2 = $.gong;
+        let plinth = 1;
+        return new Piece(
+          prepend(block(x + 13, 2, plinth), List$Empty$const),
+          piece.beat,
+          map(g2, (g3) => {
+            return new Gong(g3.move, g3.x, plinth);
+          }),
+          piece.sign,
+          piece.end
+        );
+      },
+      List$Empty$const
+    );
+  } else if (move2 instanceof Leapfrog) {
+    return prepend(
+      (_capture) => {
+        return gong_beat(
+          _capture,
+          Move$Leapfrog$const,
+          10,
+          prepend(
+            "Leapfrog",
+            prepend(
+              "Jump over the gong",
+              prepend("then hit it", List$Empty$const)
+            )
+          )
+        );
+      },
+      List$Empty$const
+    );
+  } else if (move2 instanceof Vault) {
+    return prepend(
+      (_capture) => {
+        return gong_beat(
+          _capture,
+          Move$Vault$const,
+          12,
+          prepend(
+            "Vault",
+            prepend(
+              "{dash}, then {jump} out of it",
+              prepend("Hit the gong before you land", List$Empty$const)
+            )
+          )
+        );
+      },
+      List$Empty$const
+    );
+  } else if (move2 instanceof CrossUp) {
+    return prepend(
+      (_capture) => {
+        return gong_beat(
+          _capture,
+          Move$CrossUp$const,
+          10,
+          prepend(
+            "Cross-up",
+            prepend(
+              "{dash} through the gong",
+              prepend("then hit it at once", List$Empty$const)
+            )
+          )
+        );
+      },
+      List$Empty$const
+    );
+  } else if (move2 instanceof Encore) {
+    return prepend(
+      (_capture) => {
+        return gong_beat(
+          _capture,
+          Move$Encore$const,
+          10,
+          prepend(
+            "Encore",
+            prepend(
+              "Dive on the gong: down + {attack}",
+              prepend("Dive again before you land", List$Empty$const)
+            )
+          )
+        );
+      },
+      List$Empty$const
+    );
+  } else if (move2 instanceof PogoStreak) {
+    return prepend(
+      (_capture) => {
+        return gong_beat(
+          _capture,
+          Move$PogoStreak$const,
+          10,
+          prepend(
+            "Pogo streak",
+            prepend(
+              "Down + {attack} on the gong",
+              prepend("Twice before you land", List$Empty$const)
+            )
+          )
+        );
+      },
+      List$Empty$const
+    );
+  } else if (move2 instanceof Ricochet) {
+    return prepend(ricochet_beat, List$Empty$const);
+  } else if (move2 instanceof Sharpen) {
+    return prepend(
+      (_capture) => {
+        return gong_beat(
+          _capture,
+          Move$Sharpen$const,
+          8,
+          prepend(
+            "Sharpen",
+            prepend(
+              "Hold down 1.5 s to crouch",
+              prepend("then hit the gong", List$Empty$const)
+            )
+          )
+        );
+      },
+      List$Empty$const
+    );
+  } else {
+    return prepend(
+      (_capture) => {
+        return gong_beat(
+          _capture,
+          Move$Lurk$const,
+          8,
+          prepend(
+            "Lurk",
+            prepend(
+              "Hold down 1.5 s to crouch",
+              prepend("then hit the gong from hiding", List$Empty$const)
+            )
+          )
+        );
+      },
+      List$Empty$const
+    );
   }
 }
 __name(beats_of, "beats_of");
@@ -30265,12 +30559,21 @@ function trailhead(moves) {
       List$Empty$const,
       false
     ),
-    map3(pieces, (p2) => {
-      return p2.beat;
-    }),
+    filter_map(
+      pieces,
+      (p2) => {
+        return to_result(p2.beat, void 0);
+      }
+    ),
     prepend(intro, map3(pieces, (p2) => {
       return p2.sign;
-    }))
+    })),
+    filter_map(
+      pieces,
+      (p2) => {
+        return to_result(p2.gong, void 0);
+      }
+    )
   );
 }
 __name(trailhead, "trailhead");
@@ -37664,24 +37967,24 @@ var SlowFall = class extends CustomType {
   }
 };
 var Move$SlowFall$const = new SlowFall();
-var Encore = class extends CustomType {
+var Encore2 = class extends CustomType {
   static {
     __name(this, "Encore");
   }
 };
-var Rule$Encore$const = new Encore();
+var Rule$Encore$const = new Encore2();
 var Meteor = class extends CustomType {
   static {
     __name(this, "Meteor");
   }
 };
 var Rule$Meteor$const = new Meteor();
-var PogoStreak = class extends CustomType {
+var PogoStreak2 = class extends CustomType {
   static {
     __name(this, "PogoStreak");
   }
 };
-var Rule$PogoStreak$const = new PogoStreak();
+var Rule$PogoStreak$const = new PogoStreak2();
 var KillRefreshesDash = class extends CustomType {
   static {
     __name(this, "KillRefreshesDash");
@@ -37754,12 +38057,12 @@ var Vengeance = class extends CustomType {
   }
 };
 var Rule$Vengeance$const = new Vengeance();
-var Vault = class extends CustomType {
+var Vault2 = class extends CustomType {
   static {
     __name(this, "Vault");
   }
 };
-var Rule$Vault$const = new Vault();
+var Rule$Vault$const = new Vault2();
 var Bloodlust = class extends CustomType {
   static {
     __name(this, "Bloodlust");
@@ -37772,12 +38075,12 @@ var Quickdraw = class extends CustomType {
   }
 };
 var Rule$Quickdraw$const = new Quickdraw();
-var Ricochet = class extends CustomType {
+var Ricochet2 = class extends CustomType {
   static {
     __name(this, "Ricochet");
   }
 };
-var Rule$Ricochet$const = new Ricochet();
+var Rule$Ricochet$const = new Ricochet2();
 var Arcanist = class extends CustomType {
   static {
     __name(this, "Arcanist");
@@ -37862,42 +38165,42 @@ var Momentum = class extends CustomType {
   }
 };
 var Rule$Momentum$const = new Momentum();
-var CrossUp = class extends CustomType {
+var CrossUp2 = class extends CustomType {
   static {
     __name(this, "CrossUp");
   }
 };
-var Rule$CrossUp$const = new CrossUp();
-var Sharpen = class extends CustomType {
+var Rule$CrossUp$const = new CrossUp2();
+var Sharpen2 = class extends CustomType {
   static {
     __name(this, "Sharpen");
   }
 };
-var Rule$Sharpen$const = new Sharpen();
-var Lurk = class extends CustomType {
+var Rule$Sharpen$const = new Sharpen2();
+var Lurk2 = class extends CustomType {
   static {
     __name(this, "Lurk");
   }
 };
-var Rule$Lurk$const = new Lurk();
+var Rule$Lurk$const = new Lurk2();
 var Coil = class extends CustomType {
   static {
     __name(this, "Coil");
   }
 };
 var Rule$Coil$const = new Coil();
-var Leapfrog = class extends CustomType {
+var Leapfrog2 = class extends CustomType {
   static {
     __name(this, "Leapfrog");
   }
 };
-var Rule$Leapfrog$const = new Leapfrog();
-var Slipstream = class extends CustomType {
+var Rule$Leapfrog$const = new Leapfrog2();
+var Slipstream2 = class extends CustomType {
   static {
     __name(this, "Slipstream");
   }
 };
-var Rule$Slipstream$const = new Slipstream();
+var Rule$Slipstream$const = new Slipstream2();
 var Opener = class extends CustomType {
   static {
     __name(this, "Opener");
@@ -38219,12 +38522,12 @@ var BashPct = class extends CustomType {
     this[0] = $0;
   }
 };
-var RamLeap = class extends CustomType {
+var RamLeap2 = class extends CustomType {
   static {
     __name(this, "RamLeap");
   }
 };
-var Bonus$RamLeap$const = new RamLeap();
+var Bonus$RamLeap$const = new RamLeap2();
 var GrantSkill = class extends CustomType {
   static {
     __name(this, "GrantSkill");
@@ -38297,12 +38600,12 @@ var Tree = class extends CustomType {
   static {
     __name(this, "Tree");
   }
-  constructor(cells3, nodes2, neighbours, rings2, edges3, exclusive, paths) {
+  constructor(cells3, nodes2, neighbours, rings3, edges3, exclusive, paths) {
     super();
     this.cells = cells3;
     this.nodes = nodes2;
     this.neighbours = neighbours;
-    this.rings = rings2;
+    this.rings = rings3;
     this.edges = edges3;
     this.exclusive = exclusive;
     this.paths = paths;
@@ -38699,11 +39002,11 @@ function grant_name(g2) {
     }
   } else {
     let $ = g2[0];
-    if ($ instanceof Encore) {
+    if ($ instanceof Encore2) {
       return "Encore: A dive that hits readies another. 2nd dive before landing deals +25%. 3rd and on also stun for 0.75s.";
     } else if ($ instanceof Meteor) {
       return "Meteor: Swing down in the air to drop as fast as a fast-fall. You land hard.";
-    } else if ($ instanceof PogoStreak) {
+    } else if ($ instanceof PogoStreak2) {
       return "Pogo streak: Each pogo before landing hits harder. 2nd: +25%. 4th: +50%. 6th and on: double.";
     } else if ($ instanceof KillRefreshesDash) {
       return "Kill an enemy to refill your dash";
@@ -38731,13 +39034,13 @@ function grant_name(g2) {
       return "Landing cancel: Land during swing recovery to attack again immediately.";
     } else if ($ instanceof Vengeance) {
       return "Vengeance: After taking a hit, your next landed swing deals 3\xD7 damage.";
-    } else if ($ instanceof Vault) {
+    } else if ($ instanceof Vault2) {
       return "Vault: Jump out of a dash. Your first hit before you land deals 2\xD7 and knocks down. Land and vault again within 0.5s: 2.5\xD7, then 3\xD7 and a 0.75s stun.";
     } else if ($ instanceof Bloodlust) {
       return "Bloodlust: Heal 6% max HP per kill. No other healing.";
     } else if ($ instanceof Quickdraw) {
       return "Quickdraw: First swing after a dash is instant and crits. Other swings wind up 25% longer.";
-    } else if ($ instanceof Ricochet) {
+    } else if ($ instanceof Ricochet2) {
       return "Ricochet: Touch a wall to refill air jump and dash. Wall-jump for 3\xD7 damage until landing.";
     } else if ($ instanceof Arcanist) {
       return "Arcanist: Skills deal +50% damage. Wand damage is halved.";
@@ -38769,17 +39072,17 @@ function grant_name(g2) {
       return "Retribution: Contact deals 3 swings of damage. You cannot block.";
     } else if ($ instanceof Momentum) {
       return "Momentum: +25% damage at full speed or dashing. \u221230% while still.";
-    } else if ($ instanceof CrossUp) {
+    } else if ($ instanceof CrossUp2) {
       return "Cross-up: Dash past an enemy and hit it within 0.6s: a riposte, +50% damage and a 1s stun. Once per enemy every 3s.";
-    } else if ($ instanceof Sharpen) {
+    } else if ($ instanceof Sharpen2) {
       return "Sharpen: Hold down on the ground for 1.5s. Your next 3 swings that land within 4s deal double.";
-    } else if ($ instanceof Lurk) {
+    } else if ($ instanceof Lurk2) {
       return "Lurk: Hold down on the ground for 1.5s. For 4s the enemies lose you, and your first hit crits.";
     } else if ($ instanceof Coil) {
       return "Coil: Hold down on the ground for 1.5s. A jump within 4s goes 1.6 times as high.";
-    } else if ($ instanceof Leapfrog) {
+    } else if ($ instanceof Leapfrog2) {
       return "Leapfrog: Jump over an enemy to mark it for 3s. Your next hit on it crits.";
-    } else if ($ instanceof Slipstream) {
+    } else if ($ instanceof Slipstream2) {
       return "Slipstream: Damage by speed. Under half a run \u221220%. Full run +20%. Faster than a run (dash, dash-jump, hard fall) +60%.";
     } else if ($ instanceof Opener) {
       return "Opener: First hit on a full-HP enemy deals 3\xD7 damage. Other hits deal \u221220%.";
@@ -39356,16 +39659,16 @@ function footholds_past(t2, opened, clear3, seed) {
         let used = acc2[1];
         let seed$2 = acc2[2];
         let r = nth2(closed$1, remainderInt(i, length(closed$1)));
-        let rings2 = foothold_rings(t2, r, clear3);
+        let rings3 = foothold_rings(t2, r, clear3);
         let fresh2 = filter(
-          rings2,
+          rings3,
           (ring) => {
             return !contains(used, ring);
           }
         );
         let _block;
         if (fresh2 instanceof Empty) {
-          _block = rings2;
+          _block = rings3;
         } else {
           _block = fresh2;
         }
@@ -39813,7 +40116,7 @@ function build2() {
     [acc2, List$Empty$const],
     (state, c) => {
       let acc$12 = state[0];
-      let rings3 = state[1];
+      let rings4 = state[1];
       let n = ring_size(degree(c));
       let sp = spec(c.name);
       let $1 = lesser(sp.skill);
@@ -40004,12 +40307,12 @@ function build2() {
         );
       }
       let acc$4 = _block;
-      return [acc$4, prepend([c.id, ids$1], rings3)];
+      return [acc$4, prepend([c.id, ids$1], rings4)];
     }
   );
   let acc$1 = $[0];
-  let rings2 = $[1];
-  let rings$1 = from_list(rings2);
+  let rings3 = $[1];
+  let rings$1 = from_list(rings3);
   let nearest2 = /* @__PURE__ */ __name((acc3, cell, tx, ty) => {
     let $1 = get(rings$1, cell.id);
     let ring;
@@ -41371,6 +41674,16 @@ var Unlocked = class extends CustomType {
     this.name = name3;
   }
 };
+var Rang = class extends CustomType {
+  static {
+    __name(this, "Rang");
+  }
+  constructor(x, y2) {
+    super();
+    this.x = x;
+    this.y = y2;
+  }
+};
 var Camped = class extends CustomType {
   static {
     __name(this, "Camped");
@@ -41691,10 +42004,23 @@ var Trail = class extends CustomType {
   static {
     __name(this, "Trail");
   }
-  constructor(moves, door) {
+  constructor(moves, door, gongs, primed) {
     super();
     this.moves = moves;
     this.door = door;
+    this.gongs = gongs;
+    this.primed = primed;
+  }
+};
+var Ring2 = class extends CustomType {
+  static {
+    __name(this, "Ring");
+  }
+  constructor(gong, id2, rung) {
+    super();
+    this.gong = gong;
+    this.id = id2;
+    this.rung = rung;
   }
 };
 var Layout = class extends CustomType {
@@ -41907,7 +42233,11 @@ var dangerous_points = 1;
 var peak_rest_heal = 50;
 var perch_chance = 0.5;
 var made_rooms = 3;
+var gong_hp = 1e5;
 var flare_reach = 3;
+var gong_hearts = 3;
+var slipstream_flight = 1.5;
+var slipstream_said = "Slipstream +60%";
 var hidden_points = 3;
 var look_ahead_after = 0.5;
 var cache_floor = 0;
@@ -42225,15 +42555,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      1801,
+      1820,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 56717,
-        end: 56751,
-        pattern_start: 56728,
-        pattern_end: 56735
+        start: 57430,
+        end: 57464,
+        pattern_start: 57441,
+        pattern_end: 57448
       }
     );
   } else {
@@ -43196,15 +43526,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        3417,
+        3436,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 107602,
-          end: 107658,
-          pattern_start: 107613,
-          pattern_end: 107618
+          start: 108313,
+          end: 108369,
+          pattern_start: 108324,
+          pattern_end: 108329
         }
       );
     }
@@ -44940,15 +45270,15 @@ function make_waves(world2, depth, reward) {
         "let_assert",
         FILEPATH4,
         "game",
-        1163,
+        1176,
         "make_waves",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 38326,
-          end: 38384,
-          pattern_start: 38337,
-          pattern_end: 38352
+          start: 38920,
+          end: 38978,
+          pattern_start: 38931,
+          pattern_end: 38946
         }
       );
     } else {
@@ -51179,15 +51509,15 @@ function nth_room(i) {
       "let_assert",
       FILEPATH4,
       "game",
-      8164,
+      8303,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 267634,
-        end: 267684,
-        pattern_start: 267645,
-        pattern_end: 267652
+        start: 272278,
+        end: 272328,
+        pattern_start: 272289,
+        pattern_end: 272296
       }
     );
   } else {
@@ -51727,7 +52057,14 @@ function plan_run(seed) {
 }
 __name(plan_run, "plan_run");
 function enter_trail(world2, moves, d2) {
-  let t2 = trailhead(moves).template;
+  let th2 = trailhead(moves);
+  let t2 = th2.template;
+  let gongs = index_map(
+    th2.gongs,
+    (g2, i) => {
+      return new Ring2(g2, i, false);
+    }
+  );
   return new World(
     map3(
       world2.players,
@@ -51825,7 +52162,50 @@ function enter_trail(world2, moves, d2) {
       }
     ),
     t2.level,
-    List$Empty$const,
+    map3(
+      gongs,
+      (r) => {
+        let _record = spawn(r.id, Kind$Dummy$const, r.gong.x, r.gong.y);
+        return new Enemy(
+          _record.id,
+          _record.kind,
+          _record.x,
+          _record.y,
+          _record.vx,
+          _record.vy,
+          _record.home_x,
+          _record.home_y,
+          _record.facing,
+          _record.grounded,
+          _record.wall,
+          gong_hp,
+          gong_hp,
+          _record.respawn,
+          _record.flash,
+          _record.mode,
+          _record.cooldown,
+          _record.pattern,
+          _record.awake,
+          _record.tier,
+          _record.ail,
+          _record.robbed,
+          _record.ward,
+          _record.stroll,
+          _record.seed,
+          _record.tether,
+          _record.mend,
+          _record.mended,
+          _record.dead,
+          _record.grace,
+          _record.linked,
+          _record.guard,
+          _record.risen,
+          _record.halved,
+          _record.elite,
+          _record.bare
+        );
+      }
+    ),
     List$Empty$const,
     List$Empty$const,
     append(
@@ -51861,7 +52241,7 @@ function enter_trail(world2, moves, d2) {
     world2.lane,
     world2.run_seed,
     List$Empty$const,
-    new Some(new Trail(moves, d2)),
+    new Some(new Trail(moves, d2, gongs, 0)),
     world2.trails_done,
     world2.beacon,
     List$Empty$const,
@@ -51875,10 +52255,11 @@ function enter_trail(world2, moves, d2) {
 }
 __name(enter_trail, "enter_trail");
 function trail_due(world2) {
+  let p2 = player(world2);
+  let _block;
   let $ = world2.depth === 0 || is_rest(world2.depth);
   if ($) {
-    let p2 = player(world2);
-    let _pipe = prepend(
+    _block = prepend(
       [Move$WallJump$const, p2.mods.wall_jump],
       prepend(
         [Move$Dash$const, p2.mods.dashes > 0],
@@ -51891,18 +52272,60 @@ function trail_due(world2) {
         )
       )
     );
-    let _pipe$1 = filter(
-      _pipe,
-      (m) => {
-        return m[1] && !contains(world2.trails_done, m[0]);
-      }
-    );
-    return map3(_pipe$1, (m) => {
-      return m[0];
-    });
   } else {
-    return List$Empty$const;
+    _block = List$Empty$const;
   }
+  let styles = _block;
+  let lessons = prepend(
+    [Move$RamLeap$const, p2.mods.ram_leap],
+    prepend(
+      [Move$Slipstream$const, has3(p2, Rule$Slipstream$const)],
+      prepend(
+        [Move$Leapfrog$const, has3(p2, Rule$Leapfrog$const)],
+        prepend(
+          [Move$Vault$const, has3(p2, Rule$Vault$const)],
+          prepend(
+            [Move$CrossUp$const, has3(p2, Rule$CrossUp$const)],
+            prepend(
+              [Move$Encore$const, has3(p2, Rule$Encore$const)],
+              prepend(
+                [
+                  Move$PogoStreak$const,
+                  has3(p2, Rule$PogoStreak$const)
+                ],
+                prepend(
+                  [
+                    Move$Ricochet$const,
+                    has3(p2, Rule$Ricochet$const)
+                  ],
+                  prepend(
+                    [
+                      Move$Sharpen$const,
+                      has3(p2, Rule$Sharpen$const)
+                    ],
+                    prepend(
+                      [Move$Lurk$const, has3(p2, Rule$Lurk$const)],
+                      List$Empty$const
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  );
+  let _pipe = append(styles, lessons);
+  let _pipe$1 = filter(
+    _pipe,
+    (m) => {
+      return m[1] && !contains(world2.trails_done, m[0]);
+    }
+  );
+  return map3(_pipe$1, (m) => {
+    return m[0];
+  });
 }
 __name(trail_due, "trail_due");
 function home2(world2) {
@@ -53652,6 +54075,155 @@ function check_clear(world2) {
   }
 }
 __name(check_clear, "check_clear");
+function rings(move2, before, p2, e, primed) {
+  if (move2 instanceof AirJump) {
+    return false;
+  } else if (move2 instanceof Dash) {
+    return false;
+  } else if (move2 instanceof WallJump) {
+    return false;
+  } else if (move2 instanceof RamLeap) {
+    return ramming(before) || before.ram > 0;
+  } else if (move2 instanceof Slipstream) {
+    return primed > 0;
+  } else if (move2 instanceof Leapfrog) {
+    return marked(before, e);
+  } else if (move2 instanceof Vault) {
+    return before.vaulting;
+  } else if (move2 instanceof CrossUp) {
+    return riposte(before, e);
+  } else if (move2 instanceof Encore) {
+    return p2.encore >= 2;
+  } else if (move2 instanceof PogoStreak) {
+    return p2.pogos >= 2;
+  } else if (move2 instanceof Ricochet) {
+    return before.rebound;
+  } else if (move2 instanceof Sharpen) {
+    return before.sharp > 0;
+  } else {
+    return before.ambush;
+  }
+}
+__name(rings, "rings");
+function ring_gongs(world2, before, was2, dt2) {
+  let $ = world2.trail;
+  if ($ instanceof Some) {
+    let t2 = $[0];
+    let p2 = player(world2);
+    let _block;
+    let $1 = contains(world2.events, new Said(slipstream_said));
+    if ($1) {
+      _block = slipstream_flight;
+    } else {
+      _block = max3(0, t2.primed - dt2);
+    }
+    let primed = _block;
+    let $2 = map_fold(
+      t2.gongs,
+      List$Empty$const,
+      (rang2, r) => {
+        let _block$1;
+        let $3 = find(was2, (e) => {
+          return e.id === r.id;
+        });
+        let $4 = find(world2.enemies, (e) => {
+          return e.id === r.id;
+        });
+        if ($3 instanceof Ok && $4 instanceof Ok) {
+          let a = $3[0];
+          let b = $4[0];
+          if (b.hp < a.hp && !r.rung) {
+            _block$1 = rings(r.gong.move, before, p2, a, t2.primed);
+          } else {
+            _block$1 = false;
+          }
+        } else {
+          _block$1 = false;
+        }
+        let rings$1 = _block$1;
+        if (rings$1) {
+          return [prepend(r.gong, rang2), new Ring2(r.gong, r.id, true)];
+        } else {
+          return [rang2, r];
+        }
+      }
+    );
+    let rang = $2[0];
+    let gongs = $2[1];
+    let xp2 = perch_xp(zone_at(world2.depth + 1));
+    let drops2 = flat_map(
+      rang,
+      (g2) => {
+        let y2 = g2.y + 2;
+        return prepend(
+          new Drop2(g2.x, y2, 0, 7, new Shard(xp2)),
+          map3(
+            range(0, gong_hearts, List$Empty$const, prepend2),
+            (i) => {
+              return new Drop2(
+                g2.x,
+                y2,
+                identity(i - 1) * 2,
+                8,
+                Loot$Heart$const
+              );
+            }
+          )
+        );
+      }
+    );
+    return new World(
+      world2.players,
+      world2.level,
+      world2.enemies,
+      world2.projectiles,
+      world2.strikes,
+      append(
+        world2.events,
+        map3(rang, (g2) => {
+          return new Rang(g2.x, g2.y);
+        })
+      ),
+      world2.depth,
+      world2.cleared,
+      world2.doors,
+      world2.exits,
+      world2.spare,
+      world2.seed,
+      world2.tree,
+      world2.unlocked,
+      world2.npcs,
+      world2.time,
+      world2.kills,
+      world2.room_time,
+      world2.safe_x,
+      world2.sealed,
+      world2.plan,
+      world2.difficulty,
+      world2.hard_open,
+      world2.peak,
+      world2.peaks_open,
+      world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
+      append(world2.drops, drops2),
+      new Some(new Trail(t2.moves, t2.door, gongs, primed)),
+      world2.trails_done,
+      world2.beacon,
+      world2.thorns,
+      world2.climb,
+      world2.ahead,
+      world2.hollow,
+      world2.hideaway,
+      world2.hollow_zone,
+      world2.waves
+    );
+  } else {
+    return world2;
+  }
+}
+__name(ring_gongs, "ring_gongs");
 function go_in(world2, h) {
   let hw = hideaway_for(h.face);
   let t2 = hw.template;
@@ -54324,15 +54896,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      7754,
+      7893,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 254176,
-        end: 254227,
-        pattern_start: 254187,
-        pattern_end: 254197
+        start: 258820,
+        end: 258871,
+        pattern_start: 258831,
+        pattern_end: 258841
       }
     );
   }
@@ -54377,15 +54949,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        7796,
+        7935,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 255405,
-          end: 255536,
-          pattern_start: 255416,
-          pattern_end: 255429
+          start: 260049,
+          end: 260180,
+          pattern_start: 260060,
+          pattern_end: 260073
         }
       );
     }
@@ -57026,15 +57598,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            4977,
+            4996,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 160747,
-              end: 160771,
-              pattern_start: 160758,
-              pattern_end: 160763
+              start: 161458,
+              end: 161482,
+              pattern_start: 161469,
+              pattern_end: 161474
             }
           );
         }
@@ -60098,7 +60670,7 @@ function loose(world2, dir, effect, me3, charged2) {
   let _block$2;
   let $1 = has3(p2, Rule$Slipstream$const) && slip_step(p2) === 3;
   if ($1) {
-    _block$2 = prepend(new Said("Slipstream +60%"), List$Empty$const);
+    _block$2 = prepend(new Said(slipstream_said), List$Empty$const);
   } else {
     _block$2 = List$Empty$const;
   }
@@ -65382,8 +65954,8 @@ function step_many(world2, inputs, dt2) {
         w2,
         () => {
           let _pipe$110 = fire_skills(w2, turn2[0], turn2[1], dt2);
-          let _pipe$24 = ram_landing(_pipe$110, turn2[0]);
-          let _pipe$32 = leapfrog(_pipe$24, turn2[0], dt2);
+          let _pipe$25 = ram_landing(_pipe$110, turn2[0]);
+          let _pipe$32 = leapfrog(_pipe$25, turn2[0], dt2);
           let _pipe$42 = cross_up(_pipe$32, turn2[0], dt2);
           return crouch_buff(_pipe$42);
         }
@@ -65515,9 +66087,17 @@ function step_many(world2, inputs, dt2) {
       }
     })()
   );
-  let _pipe$17 = check_clear(_pipe$16);
-  let _pipe$18 = each(
-    _pipe$17,
+  let _pipe$17 = ((w2) => {
+    if (befores instanceof Empty) {
+      return w2;
+    } else {
+      let before = befores.head;
+      return ring_gongs(w2, before, world2.enemies, dt2);
+    }
+  })(_pipe$16);
+  let _pipe$18 = check_clear(_pipe$17);
+  let _pipe$19 = each(
+    _pipe$18,
     befores,
     (w2, before) => {
       return up(w2, () => {
@@ -65525,11 +66105,11 @@ function step_many(world2, inputs, dt2) {
       });
     }
   );
-  let _pipe$19 = each(_pipe$18, down_fresh, turn_dial);
-  let _pipe$20 = each(_pipe$19, up_fresh, use_door);
-  let _pipe$21 = each(_pipe$20, up_fresh, talk);
-  let _pipe$22 = hold_grace(_pipe$21, dt2);
-  let _pipe$23 = tick_enemies(_pipe$22, dt2);
+  let _pipe$20 = each(_pipe$19, down_fresh, turn_dial);
+  let _pipe$21 = each(_pipe$20, up_fresh, use_door);
+  let _pipe$22 = each(_pipe$21, up_fresh, talk);
+  let _pipe$23 = hold_grace(_pipe$22, dt2);
+  let _pipe$24 = tick_enemies(_pipe$23, dt2);
   return ((w2) => {
     let $1 = player(w2).route;
     if ($1 instanceof Empty) {
@@ -65540,7 +66120,7 @@ function step_many(world2, inputs, dt2) {
         player(w2).points - player(world2).points
       );
     }
-  })(_pipe$23);
+  })(_pipe$24);
 }
 __name(step_many, "step_many");
 function step(world2, input, dt2) {
@@ -65869,20 +66449,34 @@ function move_name(m) {
     return "air jump";
   } else if (m instanceof Dash) {
     return "dash";
-  } else {
+  } else if (m instanceof WallJump) {
     return "wall-jump";
+  } else if (m instanceof RamLeap) {
+    return "ram leap";
+  } else if (m instanceof Slipstream) {
+    return "slipstream";
+  } else if (m instanceof Leapfrog) {
+    return "leapfrog";
+  } else if (m instanceof Vault) {
+    return "vault";
+  } else if (m instanceof CrossUp) {
+    return "cross-up";
+  } else if (m instanceof Encore) {
+    return "encore";
+  } else if (m instanceof PogoStreak) {
+    return "pogo streak";
+  } else if (m instanceof Ricochet) {
+    return "ricochet";
+  } else if (m instanceof Sharpen) {
+    return "sharpen";
+  } else {
+    return "lurk";
   }
 }
 __name(move_name, "move_name");
 function set_trails_done(world2, names) {
   let moves = filter(
-    prepend(
-      Move$AirJump$const,
-      prepend(
-        Move$Dash$const,
-        prepend(Move$WallJump$const, List$Empty$const)
-      )
-    ),
+    all_moves,
     (m) => {
       return contains(names, move_name(m));
     }
@@ -66342,15 +66936,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH4,
         "game",
-        7911,
+        8050,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 259138,
-          end: 259189,
-          pattern_start: 259149,
-          pattern_end: 259157
+          start: 263782,
+          end: 263833,
+          pattern_start: 263793,
+          pattern_end: 263801
         }
       );
     }
@@ -66362,15 +66956,15 @@ function npc_lines(world2, n) {
         "let_assert",
         FILEPATH4,
         "game",
-        7913,
+        8052,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 259254,
-          end: 259315,
-          pattern_start: 259265,
-          pattern_end: 259282
+          start: 263898,
+          end: 263959,
+          pattern_start: 263909,
+          pattern_end: 263926
         }
       );
     } else {
@@ -66380,15 +66974,15 @@ function npc_lines(world2, n) {
           "let_assert",
           FILEPATH4,
           "game",
-          7913,
+          8052,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $2,
-            start: 259254,
-            end: 259315,
-            pattern_start: 259265,
-            pattern_end: 259282
+            start: 263898,
+            end: 263959,
+            pattern_start: 263909,
+            pattern_end: 263926
           }
         );
       } else {
@@ -67226,7 +67820,7 @@ var BONUS = [
   [ExtraDash, "dash", "upgrade"],
   // the Knight's Charge (TRIP-155): its bash shoves; Ram leap (TRIP-222) lands hard
   [BashPct, "knockback", "upgrade"],
-  [RamLeap, "shockwave", "upgrade"]
+  [RamLeap2, "shockwave", "upgrade"]
 ];
 var bonusOf = /* @__PURE__ */ __name((b) => BONUS.find(([c]) => b instanceof c) ?? [null, null, "utility"], "bonusOf");
 var BONUS_R = 12;
@@ -68961,6 +69555,12 @@ var SOUNDS = {
   die: /* @__PURE__ */ __name(() => [392, 330, 262, 196].forEach((f, i) => tone("sawtooth", f, f * 0.94, 0.22, 0.4, i * 0.13)), "die"),
   win: /* @__PURE__ */ __name(() => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone("triangle", f, f, 0.22, 0.4, i * 0.11)), "win"),
   warn: /* @__PURE__ */ __name(() => tone("square", 880, 880, 0.06, 0.25), "warn"),
+  gong: /* @__PURE__ */ __name(() => {
+    tone("sine", 196, 190, 1.6, 0.55);
+    tone("sine", 294, 286, 1.2, 0.3);
+    tone("triangle", 523, 510, 0.5, 0.2);
+    noise(900, 300, 0.12, 0.4);
+  }, "gong"),
   // a charge move is full (TRIP-227): a short bright chime
   charged: /* @__PURE__ */ __name(() => {
     tone("sine", 880, 1320, 0.08, 0.35);
@@ -71522,7 +72122,7 @@ function signCard(lines) {
   const c = document.createElement("canvas"), g2 = c.getContext("2d");
   const big = '800 40px "Baloo 2", system-ui, sans-serif', small = '700 30px "Baloo 2", system-ui, sans-serif', pad = 14;
   const hint = /* @__PURE__ */ __name((id2) => usingPad ? padHint(id2, lastPad, 1) : keyHint(id2), "hint");
-  const text = lines.map((l) => l.replace(/\{(jump|dash|up)\}/g, (_, id2) => hint(id2)));
+  const text = lines.map((l) => l.replace(/\{(jump|dash|up|attack)\}/g, (_, id2) => hint(id2)));
   const font = /* @__PURE__ */ __name((i) => i === 0 ? big : small, "font"), line2 = /* @__PURE__ */ __name((i) => i === 0 ? 48 : 38, "line");
   const w2 = Math.ceil(Math.max(...text.map((l, i) => {
     g2.font = font(i);
@@ -72003,6 +72603,58 @@ function syncSigns() {
   }
 }
 __name(syncSigns, "syncSigns");
+var gongDisc = /* @__PURE__ */ __name((lit) => drawn((g2) => {
+  blob(g2, 48, 48, 40, lit ? "#ffd23d" : "#c9953a");
+  g2.stroke();
+  g2.lineWidth = 4;
+  g2.beginPath();
+  g2.arc(48, 48, 18, 0, Math.PI * 2);
+  g2.stroke();
+  blob(g2, 40, 38, 7, lit ? "#fff6c8" : "#e8c27a");
+}), "gongDisc");
+var GONG_DISC = null;
+var gongMeshes = [];
+var builtGongs = null;
+function syncGongs(now) {
+  const t2 = world.trail instanceof Some ? world.trail[0] : null;
+  if (builtGongs !== world.level) {
+    builtGongs = world.level;
+    for (const m of gongMeshes) signGroup.remove(m.frame, m.disc);
+    gongMeshes = [];
+    if (!t2) return;
+    GONG_DISC ??= [gongDisc(false), gongDisc(true)];
+    for (const r of t2.gongs.toArray()) {
+      const frame2 = new jl(), post = /* @__PURE__ */ __name(() => box2(0.16, 2.6, POST), "post");
+      const [l, rt, beam] = [post(), post(), box2(2.2, 0.18, POST)];
+      l.position.set(-1, 1.3, 0);
+      rt.position.set(1, 1.3, 0);
+      beam.position.set(0, 2.5, 0);
+      frame2.add(l, rt, beam);
+      frame2.position.set(r.gong.x, r.gong.y, -0.4);
+      const disc = new Bs(new ha(1.5, 1.5), new es({ map: GONG_DISC[0], transparent: true }));
+      disc.geometry.translate(0, -1.6, 0);
+      disc.position.set(r.gong.x, r.gong.y + 2.5, 0.6);
+      signGroup.add(frame2, disc);
+      gongMeshes.push({ id: r.id, frame: frame2, disc, swing: 0 });
+    }
+  }
+  if (!t2) return;
+  const rung = new Map(t2.gongs.toArray().map((r) => [r.id, r.rung]));
+  for (const m of gongMeshes) {
+    const e = world.enemies.toArray().find((e2) => e2.id === m.id);
+    if (e && e.flash > 0.1) m.swing = 1;
+    m.swing = Math.max(0, m.swing - 0.02);
+    m.disc.rotation.z = calm ? 0 : Math.sin(now / 90) * 0.35 * m.swing;
+    const map5 = GONG_DISC[rung.get(m.id) ? 1 : 0];
+    if (m.disc.material.map !== map5) {
+      m.disc.material.map = map5;
+      m.disc.material.needsUpdate = true;
+    }
+  }
+}
+__name(syncGongs, "syncGongs");
+var isGong = /* @__PURE__ */ __name((e) => gongMeshes.some((m) => m.id === e.id), "isGong");
+window.game.view.gongs = () => gongMeshes.map((m) => ({ id: m.id, lit: m.disc.material.map === GONG_DISC?.[1], x: m.disc.position.x }));
 document.fonts?.ready.then(() => {
   builtDepth = -1;
   builtSigns = null;
@@ -73932,7 +74584,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "71e01e67f6bd" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "6d231e1b5740" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -73986,7 +74638,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"31adfde"} \xB7 built ${true ? "2026-12-09" : "?"} \xB7 sim ${true ? "71e01e67f6bd" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"8b95523"} \xB7 built ${true ? "2026-12-09" : "?"} \xB7 sim ${true ? "6d231e1b5740" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -74566,7 +75218,7 @@ var RING_W = 0.14;
 var RING_SEG = 128;
 var MAX_RINGS = MAX_PIES;
 var RING_FLASH = 0.28;
-var rings = [];
+var rings2 = [];
 function ringMesh(r, opacity, w2 = RING_W, z2 = 0.3) {
   const g2 = new ed(r - w2 / 2, r + w2 / 2, RING_SEG, 1, Math.PI / 2, -2 * Math.PI);
   const m = new Bs(g2, new es({ transparent: true, opacity, depthWrite: false, side: p }));
@@ -74662,9 +75314,9 @@ function drawRings(p2, x, y2, shown, dt2) {
   const timed = shown ? p2.loadout.toArray().filter((s) => ["Every", "OnSwings"].includes(s.trigger.constructor.name)).slice(0, MAX_RINGS) : [];
   const conduit = p2.mods.rules.toArray().some((r) => r.constructor.name === "Conduit");
   const now = performance.now() / 1e3;
-  for (let i = 0; i < Math.max(rings.length, timed.length); i++) {
-    if (!rings[i]) rings[i] = newRing(RING_R + i * RING_GAP);
-    const ring = rings[i], s = timed[i], meshes = [ring.glow, ring.track, ring.fill, ring.flashRing];
+  for (let i = 0; i < Math.max(rings2.length, timed.length); i++) {
+    if (!rings2[i]) rings2[i] = newRing(RING_R + i * RING_GAP);
+    const ring = rings2[i], s = timed[i], meshes = [ring.glow, ring.track, ring.fill, ring.flashRing];
     for (const m of [...meshes, ring.ticks.group, ring.halo, ring.core]) m.visible = !!s;
     if (!s) continue;
     const swings = s.trigger.constructor.name === "OnSwings";
@@ -74845,7 +75497,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "71e01e67f6bd" : "dev";
+var BUILD = true ? "6d231e1b5740" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -75310,7 +75962,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "71e01e67f6bd" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "6d231e1b5740" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -75448,6 +76100,10 @@ function frameBody(now) {
       if (ev instanceof Rewarded) floatText(world.players.head.x, world.players.head.y + 2.5, ev.label, "lvl");
       if (ev instanceof Forged) forgedCard(ev);
       if (ev instanceof Said) floatText(world.players.head.x, world.players.head.y + 2.5, ev.text, "lvl");
+      if (ev instanceof Rang) {
+        play("gong");
+        floatText(ev.x, ev.y + 4, "Gong!", "lvl", 1200);
+      }
       if (ev instanceof Camped && !watch) camp.open();
     }
   }
@@ -75457,6 +76113,7 @@ function frameBody(now) {
   beaconTouched = touching;
   syncRoom();
   syncSigns();
+  syncGongs(now);
   syncCache(now);
   syncHidden(now);
   saveTrails();
@@ -75560,8 +76217,8 @@ function frameBody(now) {
     here.add(e.id);
     const { body: body3, bar, alert, barW, w: w2, h } = enemyMeshes.get(e.id);
     const gone = e.hp <= 0, lying = gone && corpse(e);
-    bar.visible = !gone;
-    body3.visible = !gone || dying(e) || lying;
+    bar.visible = !gone && !isGong(e);
+    body3.visible = (!gone || dying(e) || lying) && !isGong(e);
     const old = same ? was.enemies.get(e.id) : null;
     const ex = old ? between2(old.x, e.x, part) : e.x, ey = old ? between2(old.y, e.y, part) : e.y;
     const pose = enemyPose(e, now, frameDt);
