@@ -69376,7 +69376,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"ba70fff"} \xB7 built ${true ? "2026-12-08" : "?"} \xB7 sim ${true ? "b40e44585f7d" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"60f563b"} \xB7 built ${true ? "2026-12-08" : "?"} \xB7 sim ${true ? "b40e44585f7d" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -71037,7 +71037,7 @@ function frameBody(now) {
     const long = Math.max(r.w, r.h), short = Math.min(r.w, r.h);
     if (art === "orb") {
       const depth = Math.max(-1, Math.min(1, (y2 - (py + 0.75)) / 0.63)), k2 = kw * (1 - 0.15 * depth);
-      flying2.orb.push({ x, y: y2, w: r.w * k2, h: r.h * k2, z: (depth > 0 ? 0.5 : 1) - depth * 8e-3 });
+      flying2.orb.push({ x, y: y2, w: r.w * k2, h: r.h * k2, z: (depth > 0 ? 0.5 : 1) - depth * 8e-3 - Object.keys(ART).indexOf("orb") * 0.02 });
       continue;
     }
     if ((art === "bottle" || art === "caltrops") && !s.pierce) {
