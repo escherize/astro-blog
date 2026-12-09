@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Corners: charge, crouch, trials</title>
+<meta name="claude:search" content="A game design decision form for a roguelite platformer. It offers charge-up moves, a crouch-and-hold buff, a dash-down on the ground, and trial rooms that ask for a move, each drawn as a small sticker card with its trigger, payoff and a recommended pick. The designer ticks options, writes notes and copies the answers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a design questionnaire from the dev to the designer; plain, short, second person.
+   IDEA: the game's sticker cards on warm paper; each idea is one card with its move drawn.
+   PICTURE: per card, a little scene: you (yellow), the path you take, rings that fill, the red enemy.
+   COLOUR and TYPE: game paper and ink, the game's red/yellow/green/blue; Baloo 2 + Nunito.
+   LAYOUT: header with progress, one row of section links, four sections in one calm column. */
+:root{--page:#fbf6ee;--card:#fff;--ink:#3b2b25;--body:#5b4a43;--muted:#8a766d;--line:#e6d9ca;--chip:#f4ece2;--pick:#ffc93c;--red:#ff6b6b;--yellow:#ffc93c;--green:#9be564;--blue:#6ec6ff;--violet:#b39ddb;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--page);color:var(--body);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:960px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+h1,h3{font-family:"Baloo 2",Nunito,system-ui,sans-serif;color:var(--ink);line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,48px);font-weight:800}
+h3{font-size:24px;font-weight:800}
+p{margin:.5em 0;max-width:72ch}
+.lede{font-size:17px}
+.key{font:800 13px/1 Nunito,sans-serif;color:var(--page);background:var(--ink);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.meter{display:flex;align-items:center;gap:12px;margin:18px 0 8px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:22px;background:var(--chip);border:3px solid var(--ink);border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+.status{font-size:14px;color:var(--muted)}
+.links{display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin-top:8px}
+.links a{flex:none;font-weight:800;font-size:14px;color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;background:var(--card)}
+@media (min-width:900px){.links{position:sticky;top:env(safe-area-inset-top,0px);background:var(--page);z-index:2}}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.now{background:var(--chip);border-radius:12px;padding:10px 14px;margin:12px 0}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend{font-weight:800;color:var(--ink);margin-bottom:8px;padding:0}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px;background:var(--card)}
+.opt:hover{border-color:var(--muted)}
+.opt input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+.opt:has(input:checked){border-color:var(--ink);background:var(--chip)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.opt b{color:var(--ink)}
+.pick{font:800 12px/1 Nunito,sans-serif;background:var(--pick);color:#3b2b25;border-radius:999px;padding:3px 8px;margin-left:6px;white-space:nowrap}
+.why{background:var(--chip);border-radius:12px;padding:10px 14px;margin:12px 0}
+textarea{width:100%;font:16px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--page);border:2px solid var(--line);border-radius:12px;padding:10px;min-height:44px;margin-top:10px;resize:vertical}
+textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+code{font-size:14px;background:var(--chip);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin:14px 0}
+.node{border:3px solid var(--ink);border-radius:14px;background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:4px;box-shadow:0 4px 0 var(--ink)}
+.node svg{display:block;width:100%;height:auto;border:2px solid var(--ink);border-radius:10px;background:#cfe8f7}
+.node h5{font:800 21px/1.05 "Baloo 2",Nunito,sans-serif;color:var(--ink);margin:6px 0 0}
+.node .cls{font-size:13px;color:var(--muted);font-weight:700}
+.node dl{margin:4px 0 0;font-size:14px;display:grid;grid-template-columns:62px 1fr;gap:3px 8px}
+.node dt{font-weight:800;color:var(--ink)}
+.node dd{margin:0}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.badge{font:800 12px/1.2 Nunito,sans-serif;border-radius:999px;padding:4px 8px;border:1.5px solid var(--ink);color:#3b2b25}
+.b-yes{background:var(--green)}.b-gate{background:var(--yellow)}
+.foot{position:sticky;bottom:0;background:var(--page);border-top:3px solid var(--ink);padding:12px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+button{font:800 16px/1 Nunito,sans-serif;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);border-radius:12px;padding:12px 18px;min-height:44px;cursor:pointer}
+button.ghost{background:var(--card)}
+#out{display:none;width:100%;max-width:900px;min-height:160px;font-size:14px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Charge-ups, a crouch buff, a ground dash-down, and trials</h1>
+  <p class="lede">TRIP-223. Your note after the movement nodes: "Maybe some chargeup moves make sense. We should build trials that force players to use moves. What about holding down for a bit then u get some temporary buff? Or dashing down on the ground too could grant some bonus. Get creative." Each idea is one rule, drawn as a card: dotted line is you, the red block an enemy. Tick answers; they save on this page, and <b>Copy answers</b> at the bottom also works.</p>
+  <div class="meter"><div class="bar" aria-hidden="true"><i id="fill"></i></div><span id="count" class="status">0 answered</span></div>
+  <p class="status" id="saved">Answers save in this browser.</p>
+  <nav class="links" aria-label="Sections"><a href="#charge">1. Charge-ups</a><a href="#crouch">2. Crouch buff</a><a href="#slide">3. Ground dash-down</a><a href="#trials">4. Trials</a></nav>
+</header>
+
+<section class="card" id="charge">
+  <div class="head"><span class="key">Section 1</span><h3>Hold to charge, let go for the payoff</h3></div>
+  <div class="now"><b>Today (<code>f9902f8</code>):</b> a press is one swing; holding the button does nothing more (only the Bard's Auto-attack keeps swinging). Down + attack on solid ground does nothing either (no swing), except the Alchemist's bottle at your feet.</div>
+  <p><b>Hollow Knight's way (your TRIP-178 note: "we should allow some charge shots"):</b> the press still swings or shoots at once. The charge starts only if you are still holding when that attack ends. Your weapon glows and a ring fills over your head; when it is full you flash white with a short chime, and the charge waits there until you let go. Let go early: nothing more happens. A tap plays exactly as now.</p>
+<p><b>Who gets a charge shot:</b> the shooting weapons first (wand: Wizard, Sorcerer; hex wand: Witch; bow: Hunter), then the sword's Great slash for Knight and Paladin, then the class-specific charges below. The Bard's lute gets none: Auto-attack, a notable on its ring, already makes holding mean "keep swinging" (question 1d).</p>
+  <div class="nodes" id="n-charge"></div>
+  <div id="q-charge"></div>
+  <div class="why"><b>Why charge shots on the wands and the sword first:</b> it is the Hollow Knight model you named: press attacks, hold charges, the flash tells you it is ready, let go to fire. A charged bolt is the casters' big hit, and the Great slash gives the two sword classes the same feel. Each arrives as one node on the class's ring, so it is earned like any trigger, and Auto-attack keeps one plain meaning (hold repeats). <b>Why Spin-up and Wind-up:</b> you said Sorcerer's spacing makes a movement trigger hard, so its move is a charge: you choose how wide your orbs reach, which is spacing made into a button. Wind-up gives the Warrior the plain "big hit" a charge promises. Both are one hold, one release, on a class that already has the thing they boost. Walking keeps the charge so you can line it up; a jump or a dash spends it, so you choose between charging and moving.</div>
+  <textarea name="c-note" data-title="1 note" aria-label="Notes on charge-ups" placeholder="Note: other classes, numbers, a charge idea of yours"></textarea>
+</section>
+
+<section class="card" id="crouch">
+  <div class="head"><span class="key">Section 2</span><h3>Hold down for a bit, get a short buff</h3></div>
+  <div class="now"><b>Today:</b> holding down on solid ground does nothing (on a thin platform, down + jump drops you through; at the Hard door it turns the dial). So crouching is free to give meaning to.</div>
+  <p><b>Shared rule:</b> hold down on the ground; you crouch and can't walk (you can still turn). A ring fills at your feet. When it is full you get the buff and stand up. Standing still near enemies is the price.</p>
+  <div class="nodes" id="n-crouch"></div>
+  <div id="q-crouch"></div>
+  <div class="why"><b>Why Sharpen and Brace, stepped:</b> Sharpen is your sentence as it stands (hold down, get a buff), and the 2-step ring is the stair step you like: 0.6 s for +50%, hold to 1.5 s for double. Brace gives the Knight a block on demand, from a move it already earns blocks with (Crash). Both last until used, so you crouch in a lull and spend it in the fight, not crouch in the fight.</div>
+  <textarea name="h-note" data-title="2 note" aria-label="Notes on the crouch buff" placeholder="Note: what the buff should feel like, which class"></textarea>
+</section>
+
+<section class="card" id="slide">
+  <div class="head"><span class="key">Section 3</span><h3>Dash down on the ground</h3></div>
+  <div class="now"><b>Today:</b> a dash aimed straight down while standing spends a charge and pushes you into the floor for the dash's length: nothing happens. In the air the same input is a down-dash slam.</div>
+  <p>The skill ladder says movement tech exists from the start and the tree adds the payoff. So: one thing it does for everyone, then nodes that pay for doing it.</p>
+  <div class="nodes" id="n-slide"></div>
+  <div id="q-slide"></div>
+  <div class="why"><b>Why Slide for everyone:</b> it turns a dead input into a move with a clear use (under shots, under a charger, into a crawlspace) and it gives rooms and trials something new to ask for. Stomp and Burrow are the payoffs: Stomp uses the landing skills the Knight already has, Burrow is the strange one that makes the Witch play like no one else.</div>
+  <textarea name="s-note" data-title="3 note" aria-label="Notes on the ground dash-down" placeholder="Note: another use, which class"></textarea>
+</section>
+
+<section class="card" id="trials">
+  <div class="head"><span class="key">Section 4</span><h3>Trials that ask for a move</h3></div>
+  <div class="now"><b>Today:</b> Challenge rooms (purple door: tougher enemies, +1 point), Caches (a climb with a prize at the top), and one hidden room a zone behind a crack that only good movement reaches (tiers: any move, strong, wall-jump climb). None asks for one named move.</div>
+  <p>Nintendo order: teach (show it safely), test (one obstacle), twist (with enemies), combine. Every trial below uses a room type you already have, so the map stays the same.</p>
+  <div class="nodes" id="n-trials"></div>
+  <div id="q-trials"></div>
+  <div class="why"><b>Why Lesson gong and Sealed cracks:</b> the gong teaches the move the room after you buy it, once, with a small sure prize: teach and test with no new room type. Sealed cracks then keep asking for it all run, at the hidden room's better prize, without blocking the path. Move gates in Caches are the next step if those two land well.</div>
+  <textarea name="t-note" data-title="4 note" aria-label="Notes on trials" placeholder="Note: a trial idea, how often, what it should pay"></textarea>
+</section>
+</div>
+
+<div class="foot">
+  <button id="copy" type="button">Copy answers</button>
+  <button id="clear" class="ghost" type="button">Clear</button>
+  <span id="msg" class="status" role="status"></span>
+  <textarea id="out" aria-label="Your answers as text" readonly></textarea>
+</div>
+
+<script>
+{
+// ---------- drawing ----------
+const K='#3b2b25';
+const svg=b=>`<svg viewBox="0 0 240 110" aria-hidden="true">${b}</svg>`;
+const ground=`<rect x="0" y="88" width="240" height="22" fill="#8d6e55" stroke="${K}" stroke-width="2.5"/>`;
+const en=(x,y=62,c='#ff6b6b')=>`<rect x="${x}" y="${y}" width="22" height="26" rx="4" fill="${c}" stroke="${K}" stroke-width="2.5"/>`;
+const you=(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="#ffc93c" stroke="${K}" stroke-width="2.5"/>`;
+const low=x=>`<ellipse cx="${x}" cy="83" rx="11" ry="5.5" fill="#ffc93c" stroke="${K}" stroke-width="2.5"/>`;
+const path=d=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round"/>`;
+const arrow=(x,y,rot)=>`<path d="M0 -6 L10 0 L0 6Z" transform="translate(${x} ${y}) rotate(${rot})" fill="${K}"/>`;
+const burst=(x,y,c)=>`<path d="M${x} ${y-14} l4 9 l10 1 l-8 6 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -6 l10 -1z" fill="${c}" stroke="${K}" stroke-width="2"/>`;
+const speed=(x,y)=>`<g stroke="${K}" stroke-width="2.5" stroke-linecap="round"><path d="M${x} ${y-6} h-18"/><path d="M${x-4} ${y} h-24"/><path d="M${x} ${y+6} h-18"/></g>`;
+// a charge ring, filled `f` of the way round
+const ring=(x,y,r,f,c='#ffc93c')=>{const a=2*Math.PI*f-Math.PI/2,ex=x+r*Math.cos(a),ey=y+r*Math.sin(a);
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${K}" stroke-width="1.5" opacity=".35"/><path d="M${x} ${y-r} A${r} ${r} 0 ${f>.5?1:0} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`};
+const txt=(x,y,t,s=12,a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="Nunito,sans-serif" font-weight="800" font-size="${s}" fill="${K}">${t}</text>`;
+const orb=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="#b39ddb" stroke="${K}" stroke-width="2"/>`;
+const rock=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#a98a6d" stroke="${K}" stroke-width="2.5"/>`;
+const crack=(x,y)=>`<path d="M${x} ${y} l6 8 l-5 6 l7 9" fill="none" stroke="${K}" stroke-width="2.5"/>`;
+const gong=(x,y)=>`<path d="M${x-12} ${y-22} h24" stroke="${K}" stroke-width="3"/><path d="M${x} ${y-22} v6" stroke="${K}" stroke-width="2"/><circle cx="${x}" cy="${y-4}" r="12" fill="#ffc93c" stroke="${K}" stroke-width="2.5"/><circle cx="${x}" cy="${y-4}" r="5" fill="none" stroke="${K}" stroke-width="1.5"/>`;
+
+// ---------- ideas ----------
+const SEC={
+charge:[
+ {id:"Spin-up",cls:"Sorcerer, on its ring",pick:1,
+  pic:svg(ground+you(70,80)+`<circle cx="70" cy="72" r="20" fill="none" stroke="#b39ddb" stroke-width="2" stroke-dasharray="4 4"/><circle cx="70" cy="72" r="40" fill="none" stroke="#b39ddb" stroke-width="3"/>`+orb(110,72)+orb(30,72)+orb(70,32)+arrow(126,66,-20)+ring(70,14,9,.8,'#b39ddb')+en(184)),
+  trig:"Hold attack after the press: your orbs spin faster and their circle grows, up to twice as wide in 1 s.",
+  pay:"Let go: the orbs fly outward in a ring, hit what they cross, and come back. Short hold, short reach; you set your own spacing.",
+  lad:["yes","the Sorcerer starts with its orbs"]},
+ {id:"Charged bolt",cls:"wand (Wizard, Sorcerer) and hex wand (Witch): a node on each ring",pick:1,
+  pic:svg(ground+you(46,80)+ring(46,56,10,1,'#6ec6ff')+`<circle cx="46" cy="80" r="14" fill="none" stroke="#fff" stroke-width="3"/>`+`<circle cx="120" cy="76" r="14" fill="#6ec6ff" stroke="${K}" stroke-width="2.5"/>`+speed(102,76)+`<path d="M136 76 H150" stroke="${K}" stroke-width="3"/>`+arrow(150,76,0)+en(170)+en(200)+txt(14,28,"0.8 s: flash")),
+  trig:"Shoot, keep holding 0.8 s until you flash, let go.",
+  pay:"One big bolt: ×3 damage, passes through every enemy in its line. The hex wand's leaves a poison cloud where it stops.",
+  lad:["yes","the wand is the class's first attack"]},
+ {id:"Great slash",cls:"sword (Knight, Paladin): a node on each ring",pick:1,
+  pic:svg(ground+you(50,80)+ring(50,56,10,1)+`<path d="M70 50 q30 26 0 52" fill="none" stroke="#ffc93c" stroke-width="7"/><path d="M110 54 q24 22 0 44" fill="none" stroke="${K}" stroke-width="3" stroke-dasharray="5 5"/>`+arrow(140,76,0)+en(170)+txt(14,28,"a wave, 6 tiles")),
+  trig:"Swing, keep holding 0.8 s until you flash, let go.",
+  pay:"A wide slash ×2 that also throws a crescent wave 6 tiles ahead. The melee class's charge shot.",
+  lad:["yes","a swing the sword already has"]},
+ {id:"Wind-up",cls:"Warrior, on its ring",pick:1,
+  pic:svg(ground+you(80,80)+ring(80,56,12,.75)+`<path d="M92 66 q50 -30 70 20" fill="none" stroke="${K}" stroke-width="7" stroke-linecap="round"/>`+burst(166,62,"#ffc93c")+en(160)+txt(14,28,"0.7 s")),
+  trig:"Hold attack after the press until the ring fills (0.7 s).",
+  pay:"Let go: one swing ×3 damage, twice the reach, and it knocks down. A hit you take while charging empties the ring.",
+  lad:["yes","a swing the Warrior already has"]},
+ {id:"Full draw",cls:"Hunter (bow), on its ring",pick:0,
+  pic:svg(ground+you(50,80)+`<path d="M62 64 q12 16 0 32" fill="none" stroke="${K}" stroke-width="3"/>`+ring(50,56,10,1,'#9be564')+`<path d="M70 80 H196" stroke="${K}" stroke-width="3"/>`+arrow(196,80,0)+en(120)+en(160)+txt(110,40,"pierces all",12)),
+  trig:"With the node, the bow looses on release, not on press. Hold 0.6 s for a full draw.",
+  pay:"A full-draw arrow pierces every enemy in its line and always crits. A tap still shoots a plain arrow (on release, a hair later). Or, the Hollow Knight way: shoot on press, then hold to draw a second, charged arrow.",
+  lad:["yes","the Hunter starts with the bow"]},
+ {id:"Overcharge",cls:"Wizard, on its ring",pick:0,
+  pic:svg(ground+you(60,80)+ring(60,56,12,1,'#6ec6ff')+`<g fill="#6ec6ff" stroke="${K}" stroke-width="2"><path d="M80 60 l40 -8 l-6 10z"/><path d="M80 72 l50 0 l-6 8z"/><path d="M80 84 l40 -2 l-6 -8z"/></g>`+en(170)+txt(14,28,"1 s: every skill")),
+  trig:"Hold attack after the press for 1 s.",
+  pay:"Let go: every timed skill casts at once with +50% damage, and their waits start over. Fits a class whose wand deals half anyway.",
+  lad:["yes","the Wizard starts with its bolts"]}
+],
+crouch:[
+ {id:"Sharpen",cls:"Paladin, on its ring",pick:1,
+  pic:svg(ground+low(60)+ring(60,60,14,.5)+ring(60,60,20,1,'#ff6b6b')+txt(96,52,"0.6 s: +50%")+txt(96,70,"1.5 s: ×2")+`<g fill="#ffc93c" stroke="${K}" stroke-width="2"><circle cx="50" cy="28" r="5"/><circle cx="62" cy="28" r="5"/><circle cx="74" cy="28" r="5"/></g>`+en(190)),
+  trig:"Crouch. The ring fills in two steps: 0.6 s, then 1.5 s.",
+  pay:"Your next 3 swings deal +50% (step 1) or double (step 2), shown as 3 pips over your head. They keep until used.",
+  lad:["yes","nothing else needed"]},
+ {id:"Brace",cls:"Knight, on its spur after Crash",pick:1,
+  pic:svg(ground+low(70)+ring(70,60,14,1,'#6ec6ff')+`<path d="M90 60 q10 14 0 28" fill="none" stroke="#6ec6ff" stroke-width="5"/>`+en(150)+arrow(136,72,180)+txt(14,28,"a block, on demand")),
+  trig:"Crouch for 0.8 s.",
+  pay:"Readies a block (the same block Crash gives). Once every 8 s; it waits until something hits you.",
+  lad:["after","Crash: the Knight learns blocks from landings first"]},
+ {id:"Meditate",cls:"Cleric, on its ring",pick:0,
+  pic:svg(ground+low(80)+`<g fill="none" stroke="#b39ddb" stroke-width="3"><path d="M80 70 q-8 -12 0 -24 q8 -12 0 -24"/></g>`+txt(110,40,"skills tick ×3")+en(190)),
+  trig:"Stay crouched.",
+  pay:"While you crouch, your skill timers run three times as fast. No buff to bank: you pay in standing still, right when it counts.",
+  lad:["yes","the Cleric starts with a timed heal"]},
+ {id:"Lurk",cls:"Thief, on its ring",pick:0,
+  pic:svg(ground+`<ellipse cx="70" cy="83" rx="11" ry="5.5" fill="#ffc93c" stroke="${K}" stroke-width="2.5" opacity=".45"/>`+en(150)+txt(150,50,"?",20)+txt(14,28,"enemies lose you")),
+  trig:"Crouch still for 0.8 s.",
+  pay:"You fade: enemies that haven't hit you stop chasing until you move. Your first hit out of it is a backstab (always crits).",
+  lad:["after","Backstab: the crit it pays is the Thief's own"]},
+ {id:"Coil",cls:"Hunter, on its ring",pick:0,
+  pic:svg(ground+rock(150,0,90,30)+low(70)+ring(70,62,12,1)+path("M70 76 L70 38")+arrow(70,34,-90)+txt(84,60,"1.6× jump")+en(190)),
+  trig:"Crouch for 0.5 s, then jump within 2 s.",
+  pay:"The jump goes 1.6 times as high. A perch to shoot from, and a ledge or crack a plain jump misses.",
+  lad:["yes","a jump"]}
+],
+slide:[
+ {id:"Slide (everyone)",cls:"a base move, not a node",pick:1,
+  pic:svg(ground+`<rect x="120" y="40" width="40" height="30" fill="#ff6b6b" stroke="${K}" stroke-width="2.5"/>`+speed(60,83)+low(70)+path("M82 83 L200 83")+arrow(204,83,0)+`<path d="M150 20 h-40" stroke="${K}" stroke-width="3"/>`+arrow(108,20,180)+txt(14,28,"under shots")),
+  trig:"Dash down (or down-forward) while standing.",
+  pay:"You slide the way you face, low, 1.5 times a dash's length. Shots and leapers pass over you; you fit through a low gap.",
+  lad:["yes","movement tech exists from the start"]},
+ {id:"Stomp",cls:"Knight, on its spur",pick:1,
+  pic:svg(ground+you(110,78)+arrow(110,64,90)+`<g fill="none" stroke="${K}" stroke-width="3"><path d="M90 84 q-20 -10 -40 0"/><path d="M130 84 q20 -10 40 0"/></g>`+en(30)+en(180)),
+  trig:"Dash down while standing (Stomp replaces the slide for you).",
+  pay:"A ground pound in place: shockwaves both ways, and it counts as a hard landing, so Crash readies a block.",
+  lad:["after","Crash, so the landing it fakes already pays"]},
+ {id:"Burrow",cls:"Witch, on its ring",pick:1,
+  pic:svg(ground+you(40,80)+`<path d="M48 92 q60 30 120 0" fill="none" stroke="${K}" stroke-width="2.5" stroke-dasharray="5 5"/>`+en(150,40)+you(168,78)+arrow(168,54,-90)+burst(162,34,"#b39ddb")),
+  trig:"Dash down while standing.",
+  pay:"You sink and pop up 5 tiles ahead (or under the nearest enemy in that reach), launching what stands there into the air.",
+  lad:["yes","its one rule; the Witch hits harder in the air after"]},
+ {id:"Trip",cls:"Bandit, near its statue",pick:0,
+  pic:svg(ground+speed(60,83)+low(76)+path("M88 83 L150 83")+`<rect x="150" y="68" width="26" height="20" rx="4" transform="rotate(-70 163 78)" fill="#ff6b6b" stroke="${K}" stroke-width="2.5"/>`+txt(140,40,"down 1 s")),
+  trig:"Slide into an enemy.",
+  pay:"It falls over for 1 s. Your first hit on a fallen enemy has no wind-up (the Bandit's Quickdraw, without the dash).",
+  lad:["after","the slide"]},
+ {id:"Sidestep",cls:"Trickster, on its ring",pick:0,
+  pic:svg(ground+`<circle cx="100" cy="80" r="8" fill="#ffc93c" stroke="${K}" stroke-width="2.5" opacity=".5"/>`+`<path d="M170 76 H112" stroke="${K}" stroke-width="3"/>`+arrow(110,76,180)+en(176)+txt(30,40,"missed! dash back")),
+  trig:"Dash down while standing: 0.3 s in place where nothing touches you.",
+  pay:"If something would have hit you then, you get the dash back and your next hit crits.",
+  lad:["yes","a dash"]}
+],
+trials:[
+ {id:"Lesson gong",cls:"in the room after you take a move node",pick:1,
+  pic:svg(ground+rock(110,0,24,52)+gong(170,72)+low(60)+path("M72 83 L150 83")+arrow(152,83,0)+txt(14,28,"slide → gong")),
+  trig:"The room after you buy a movement node holds a gong only that move rings (a slide under a low rock, a slam pad, a ring high in the air).",
+  pay:"Ring it: hearts and a shard drop. Teach and test, once per node. Miss it: nothing lost.",
+  lad:["yes","no new room type"]},
+ {id:"Sealed cracks",cls:"hidden rooms, a new kind of crack",pick:1,
+  pic:svg(ground+`<rect x="120" y="88" width="50" height="6" fill="#6b5240"/>`+crack(140,88)+you(145,40)+arrow(145,60,90)+rock(0,60,60,28)+`<rect x="0" y="70" width="60" height="10" fill="#cfe8f7"/>`+txt(4,40,"crawl")),
+  trig:"Besides wall and ceiling cracks: a floor crack a slam breaks, a crawlspace only a slide enters, a ledge only Coil reaches.",
+  pay:"The hidden room's prize, as today. The crack shows its move's mark, so you know what it asks.",
+  lad:["after","the move: a crack only appears once you own it"]},
+ {id:"Move gate in a Cache",cls:"Cache climbs",pick:0,
+  pic:svg(ground+rock(0,52,90,8)+rock(140,52,100,8)+path("M60 46 L104 46 L104 30 L150 30 L150 46")+you(56,44)+`<rect x="196" y="28" width="18" height="18" rx="3" fill="#ffc93c" stroke="${K}" stroke-width="2.5"/>`+txt(96,80,"gap")),
+  trig:"One step of the climb needs a move you own (a gap to slide under, a floor to stomp, a wall to kick up).",
+  pay:"The prize past it is doubled. The plain way up still reaches the ordinary prize.",
+  lad:["after","the move"]},
+ {id:"Shelled Challenge",cls:"Challenge rooms",pick:0,
+  pic:svg(ground+`<rect x="140" y="56" width="30" height="32" rx="6" fill="#9e9e9e" stroke="${K}" stroke-width="3"/>`+en(144,62)+you(155,20)+arrow(155,40,90)+txt(14,40,"open only from above")),
+  trig:"A Challenge whose enemies wear a shell with one opening your move reaches (from above, from behind, low).",
+  pay:"The Challenge's +1 point, and kills through the opening give double experience. Ties into the armor openings already planned.",
+  lad:["after","the move and the armor openings"]},
+ {id:"Trial shrine",cls:"a new map room",pick:0,
+  pic:svg(ground+gong(60,72)+gong(120,40)+gong(180,72)+txt(14,22,"3 gongs, 30 s")),
+  trig:"A short room with three targets, each rung only by one move you own.",
+  pay:"All three: +1 tree point (as a Red Shrine, without its cost). Leave whenever.",
+  lad:["after","the move; one a zone"]}
+]};
+
+// ---------- questions ----------
+const QS={
+charge:[
+ {n:"c-build",t:"1a Build",l:"1a. Which charge-ups go on the list? Tick all.",multi:1,from:"charge"},
+ {n:"c-button",t:"1b Button",l:"1b. Which button charges?",o:[
+  ["Hold attack after the swing","the press swings as now; the charge starts when that swing ends and you're still holding.",1],
+  ["Down + attack on the ground","a free input today; but it fights Section 2 for the down button."],
+  ["Hold dash","the dash would have to fire on release, which makes every dash a hair late."]]},
+ {n:"c-who",t:"1c Who gets charge shots",l:"1c. How do charge shots arrive?",o:[
+  ["A node on each class's ring","earned like any trigger, one at a time (skill ladder); the weapon's own charge.",1],
+  ["Every weapon has one from the start","Hollow Knight gives you the nail from the start but sells the arts; simplest to explain, but one more thing to learn on run one."],
+  ["Shooting weapons from the start, melee by node","casters and the Hunter have it at once; sword and greatsword earn theirs."]]},
+ {n:"c-auto",t:"1d Auto-attack",l:"1d. How does a charge live with Auto-attack (Bard's notable: hold = keep swinging)?",o:[
+  ["Hold repeats; no charging while you own Auto-attack","one meaning per button. The lute has no charge shot, so a Bard loses nothing; the card says so.",1],
+  ["Walking repeats, standing still charges","both, split by movement; easy to fire the wrong one."],
+  ["Down + attack charges when you own Auto-attack","a second button for it; the free input on the ground."]]},
+ {n:"c-move",t:"1e Moving",l:"1e. Does moving cancel a charge?",o:[
+  ["Walk at half speed keeps it; jump or dash spends it","you can line up a shot but must choose between charging and moving.",1],
+  ["Any move cancels","a pure standstill charge; strongest tension, slow play."],
+  ["Nothing cancels; a hit does","freest; the charge is held until you choose."]]}],
+crouch:[
+ {n:"h-build",t:"2a Build",l:"2a. Which crouch buffs go on the list? Tick all.",multi:1,from:"crouch"},
+ {n:"h-time",t:"2b Charge time",l:"2b. How long to crouch?",o:[
+  ["Stepped: 0.6 s, then 1.5 s for more","the stair step; a quick crouch pays a little.",1],
+  ["One step, 0.8 s","simplest to read."],
+  ["One step, 1.5 s","a real gamble near enemies."]]},
+ {n:"h-last",t:"2c Lasts",l:"2c. How long does the buff last?",o:[
+  ["Until used","crouch in a lull, spend it in the fight.",1],
+  ["4 s","crouch next to the fight."],
+  ["Until you take a hit","rewards clean play; punishes a crouch in the open."]]}],
+slide:[
+ {n:"s-base",t:"3a Base",l:"3a. What does a ground dash-down do for everyone?",o:[
+  ["Slide","the most uses, and new things for rooms to ask for.",1],
+  ["Stomp for everyone","a pound in place; less movement, more fight."],
+  ["Nothing; nodes only","keep it dead until a node gives it meaning."]]},
+ {n:"s-build",t:"3b Nodes",l:"3b. Which nodes go on the list? Tick all.",multi:1,from:"slide"},
+ {n:"s-input",t:"3c Input",l:"3c. Which input?",o:[
+  ["Down or down-forward","forgiving on a pad and a keyboard.",1],
+  ["Straight down only","down-forward stays a dash that skims the floor, as today."]]}],
+trials:[
+ {n:"t-build",t:"4a Build",l:"4a. Which trials go on the list? Tick all.",multi:1,from:"trials"},
+ {n:"t-often",t:"4b How often",l:"4b. How often in a run?",o:[
+  ["A gong per move node, a sealed crack per zone","teach once, keep testing all run.",1],
+  ["One trial a zone","rarer; each one feels like an event."],
+  ["Every Cache asks for a move","a lot of asking; Caches become trials."]]},
+ {n:"t-pay",t:"4c Pays",l:"4c. What should a trial pay, mostly?",o:[
+  ["What its room already pays","hearts, shards, the hidden prize: nothing new to balance.",1],
+  ["A tree point","strongest pull; risks more points over a run (TRIP-206)."],
+  ["A free level of that move's node","pays the move with more of the move."]]},
+ {n:"t-fail",t:"4d Failing",l:"4d. If you fail a trial?",o:[
+  ["Try again freely","it teaches; nothing lost.",1],
+  ["One try","a test, with a sting."]]}]};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P='<span class="pick">My pick</span>';
+for(const k of Object.keys(SEC)){
+  document.getElementById('n-'+k).innerHTML=SEC[k].map(n=>`<article class="node">${n.pic}<h5>${esc(n.id)}${n.pick?P:''}</h5><div class="cls">${esc(n.cls)}</div>
+<dl><dt>Trigger</dt><dd>${esc(n.trig)}</dd><dt>Payoff</dt><dd>${esc(n.pay)}</dd></dl>
+<div class="badges"><span class="badge ${n.lad[0]==='yes'?'b-yes':'b-gate'}">${n.lad[0]==='yes'?'ladder: yes':'ladder: after'} · ${esc(n.lad[1])}</span></div></article>`).join('');
+  document.getElementById('q-'+k).innerHTML=QS[k].map(q=>{
+    const opts=q.multi?SEC[q.from].map(n=>[n.id,n.cls,n.pick]):q.o;
+    return `<fieldset><legend>${esc(q.l)}</legend><div class="opts" data-title="${esc(q.t)}">${opts.map(([v,d,p])=>`<label class="opt"><input type="${q.multi?'checkbox':'radio'}" name="${q.n}" value="${esc(v)}"><span><b>${esc(v)}.</b> ${esc(d)}${p?P:''}</span></label>`).join('')}</div></fieldset>`}).join('');
+}
+
+// ---------- answers ----------
+const KEY='triangle-decisions-trip223';
+const names=[...new Set([...document.querySelectorAll('input[type=radio],input[type=checkbox]')].map(i=>i.name))];
+let db=null,saveTimer=null;
+function collect(){
+  const a={};
+  for(const n of names){const v=[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>i.value);if(v.length)a[n]=v}
+  for(const t of document.querySelectorAll('textarea[name]')){if(t.value.trim())a[t.name]=t.value}
+  return a;
+}
+function progress(){
+  const a=collect(),n=names.filter(k=>a[k]).length;
+  document.getElementById('fill').style.width=(100*n/names.length)+'%';
+  document.getElementById('count').textContent=`${n} of ${names.length} answered`;
+}
+function apply(a){
+  if(!a||typeof a!=='object')return;
+  for(const i of document.querySelectorAll('input[type=radio],input[type=checkbox]')){const v=a[i.name];i.checked=Array.isArray(v)&&v.includes(i.value)}
+  for(const t of document.querySelectorAll('textarea[name]')){t.value=typeof a[t.name]==='string'?a[t.name]:''}
+  progress();
+}
+function titleOf(el){const h=el.closest('[data-title]');return h?h.dataset.title:el.name}
+function asText(){
+  const a=collect(),lines=['Three Corners decisions (TRIP-223: charge-ups, crouch buff, ground dash-down, trials), '+new Date().toLocaleDateString()];
+  for(const n of names){if(!a[n])continue;const el=document.querySelector(`input[name="${n}"]`);lines.push(`- ${titleOf(el)}: ${a[n].join('; ')}`)}
+  for(const t of document.querySelectorAll('textarea[name]')){if(t.value.trim())lines.push(`- ${titleOf(t)}: ${t.value.trim()}`)}
+  return lines.join('\n');
+}
+function save(){
+  const a=collect();
+  try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    if(!db)return;
+    try{await db.doc('answers/latest').set({answers:a,text:asText(),saved:new Date().toLocaleString()});
+      document.getElementById('saved').textContent='Saved on the page, where Claude can read it.'}
+    catch(e){document.getElementById('saved').textContent='Saved in this browser only. Use Copy answers to send them.'}
+  },800);
+  progress();
+}
+try{apply(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
+progress();
+document.body.addEventListener('change',save);
+document.body.addEventListener('input',e=>{if(e.target.matches('textarea[name]'))save()});
+document.getElementById('copy').addEventListener('click',async()=>{
+  const text=asText(),msg=document.getElementById('msg'),out=document.getElementById('out');
+  try{await navigator.clipboard.writeText(text);msg.textContent='Copied. Paste them to me.';out.style.display='none'}
+  catch(e){out.value=text;out.style.display='block';out.focus();out.select();msg.textContent='Select and copy the text below.'}
+});
+document.getElementById('clear').addEventListener('click',()=>{
+  const b=document.getElementById('clear');
+  if(b.dataset.armed){delete b.dataset.armed;b.textContent='Clear';apply({});save();document.getElementById('msg').textContent='Cleared.'}
+  else{b.dataset.armed='1';b.textContent='Tap again to clear';setTimeout(()=>{delete b.dataset.armed;b.textContent='Clear'},3000)}
+});
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    db=await window.claude.use('db');
+    if(!db)return;
+    const snap=await db.doc('answers/latest').get();
+    const d=snap&&snap.exists?snap.data():null;
+    let local=null;try{local=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+    if(d&&d.answers&&!(local&&Object.keys(local).length))apply(d.answers);
+    document.getElementById('saved').textContent='Answers save on the page, where Claude can read them.';
+  }catch(e){db=null}
+})();
+}
+</script>
+</body>
+</html>

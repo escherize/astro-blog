@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three Corners on Steam Deck</title>
+<meta name="claude:search" content="A short Steam Deck setup card for playing the Three Corners browser game. It shows the Launch Options line to paste into a Brave non-Steam shortcut, with large Copy buttons, plus the few steps around it. Dark handheld-style card with big tap targets.">
+<style>
+/* VOICE: plain, handheld, one job: copy a line on a Deck
+   IDEA: a sticker card on the back of a game case
+   PICTURE: the command itself, large, with the Copy button
+   COLOUR and TYPE: Deck slate with one orange accent; Outfit + JetBrains Mono
+   LAYOUT: one column, command first, steps under */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=JetBrains+Mono:wght@500&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#1a1f27);--card:light-dark(#fff,#232a35);--ink:light-dark(#16202c,#e8edf3);--mute:light-dark(#566270,#9aa6b4);--acc:#ff7a1a;--code:light-dark(#f3f5f8,#11161d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,16px)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 8px;font-weight:600;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 28px}
+.cmd{background:var(--card);border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08)}
+.cmd h2{font-size:18px;margin:0 0 10px;font-weight:600}
+pre{background:var(--code);border-radius:12px;padding:16px;margin:0 0 14px;font:500 16px/1.5 'JetBrains Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+button{font:600 20px Outfit,sans-serif;min-height:56px;width:100%;border:0;border-radius:14px;background:var(--acc);color:#1a1006;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button.ok{background:#2fb36b;color:#06170d}
+.note{color:var(--mute);font-size:15px;margin:10px 0 0}
+ol{padding-left:1.3em}li{margin:6px 0}
+h3{font-size:18px;margin:28px 0 6px}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s ease-out}}
+</style></head><body><main>
+<h1>Three Corners on Steam Deck</h1>
+<p class="sub">Paste this at the end of Brave's Launch Options, after <code>@@u @@</code> if that text is there.</p>
+
+<section class="cmd">
+<h2>Launch Options suffix</h2>
+<pre id="c1">--ozone-platform=x11 --password-store=basic --kiosk --start-fullscreen https://escherize.netlify.app/triangle/</pre>
+<button data-for="c1">Copy</button>
+<p class="note">If Brave was added with Browse… and its Launch Options box is empty, this line is the whole box.</p>
+</section>
+
+<h3>Steps</h3>
+<ol>
+<li>Desktop Mode → app launcher → right-click <b>Brave</b> → <b>Add to Steam</b>.</li>
+<li>Steam library → right-click Brave → <b>Properties</b>. Name it <b>Three Corners</b>, paste the line above into Launch Options.</li>
+<li>Back to Gaming Mode. Controller settings for the shortcut → layout <b>Gamepad</b>, not Web Browser.</li>
+<li>Launch. Start opens the game's Options. Quit with Steam button → Exit Game.</li>
+</ol>
+<h3>If the screen stays grey</h3>
+<ol>
+<li>Wait 10 seconds and press A.</li>
+<li>Open the game in plain Brave in Desktop Mode. If it's grey there too, it's the game, not the Deck.</li>
+<li>Remove <code>--kiosk</code> so Brave's address bar shows, and see what the page says.</li>
+</ol>
+</main>
+<script>{
+for(const b of document.querySelectorAll('button[data-for]'))b.addEventListener('click',async()=>{
+  const t=document.getElementById(b.dataset.for).textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent='Copied';b.classList.add('ok')}
+  catch{const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.for));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Ctrl+C'}
+  setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok')},2500)});
+}</script>
+</body></html>
