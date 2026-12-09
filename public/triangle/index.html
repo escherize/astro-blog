@@ -19,7 +19,7 @@
          A transform makes it the box its fixed children sit in, so they move and scale with it. */
       #ui { position: fixed; left: 0; top: 0; width: 1216px; height: 760px; transform-origin: 0 0; pointer-events: none; container-type: size; }
       #ui > * { pointer-events: auto; }
-      #ui > .float, #ui > #mini, #ui > #runup, #ui > #speech, #ui > #vignette, #ui > #veil { pointer-events: none; }
+      #ui > .float, #ui > #mini, #ui > #runup, #ui > #holdring, #ui > #speech, #ui > #vignette, #ui > #veil { pointer-events: none; }
       .sticker { background: #fff; border: 3px solid var(--ink); border-radius: 14px; color: var(--body); font: var(--text); }
       #fatal { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 99;
         width: min(30rem, 86vw); padding: 1rem 1.25rem; }
@@ -115,6 +115,16 @@
       #runup.g1 .fill { background: #fff1c9; }
       #runup.g2 .fill { background: var(--gold); }
       #runup.g2 { box-shadow: 0 0 5px var(--gold); }
+      /* a charge move's ring over your head (TRIP-227): fills gold as you hold; full, it turns white and flashes */
+      #holdring { position: fixed; transform: translate(-50%, -50%); width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%;
+        border: 2px solid var(--ink); background: conic-gradient(var(--gold) calc(var(--f, 0) * 360deg), rgba(40, 28, 22, 0.45) 0);
+        -webkit-mask: radial-gradient(circle, transparent 5px, #000 6px); mask: radial-gradient(circle, transparent 5px, #000 6px);
+        opacity: 0; transition: opacity 0.12s ease-out; pointer-events: none; }
+      #holdring.on { opacity: 1; transition: none; }
+      #holdring.full { background: #fff; box-shadow: 0 0 10px 3px #fff; }
+      #holdring.flash { animation: holdflash 0.25s ease-out; }
+      @keyframes holdflash { from { transform: translate(-50%, -50%) scale(2.2); box-shadow: 0 0 28px 14px #fff; } }
+      @media (prefers-reduced-motion: reduce) { #holdring.flash { animation: none; } }
       /* the dash sigil (TRIP-196): spent, it refills from its tail to its tip; ready, it pops in, glows and throbs */
       #mini .pip.dash { position: relative; width: 15px; height: 15px; }
       #mini .pip .fill { position: absolute; inset: 0; clip-path: inset(-2px calc((1 - var(--f, 0)) * 100%) -2px -2px); }
@@ -362,6 +372,7 @@
     <div id="dashhint" class="float lvl"></div>
     <div id="mini"></div>
     <div id="runup"><i class="fill"></i><i class="tick"></i></div>
+    <div id="holdring"></div>
     <div id="hold" class="sticker" role="status">Loading…</div>
     </div>
     <div id="start">
