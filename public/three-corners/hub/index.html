@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Corners: the hub</title>
+<meta name="claude:search" content="A game design decision form for a roguelite platformer's hub, a basecamp at the foot of a mountain. It compares three hub layouts, each with a painted concept, a side-view floor plan, what moves and how it grows with unlocks, after a short survey of well-loved roguelite hubs. The designer ticks options, writes notes and copies the answers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a design questionnaire from the dev to the designer; plain, short, second person.
+   IDEA: the game's sticker cards on warm paper; each layout is a card with its painting and its floor plan.
+   PICTURE: per layout, the generated concept painting, then a side-view plan in tiles of where things stand.
+   COLOUR and TYPE: game paper and ink, the game's red/yellow/green/blue; Baloo 2 + Nunito.
+   LAYOUT: header with progress, one row of section links, sections in one calm column. */
+:root{--page:#fbf6ee;--card:#fff;--ink:#3b2b25;--body:#5b4a43;--muted:#8a766d;--line:#e6d9ca;--chip:#f4ece2;--pick:#ffc93c;--red:#ff6b6b;--yellow:#ffc93c;--green:#9be564;--blue:#6ec6ff;--violet:#b39ddb;--sky:#f6ecd8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;--sky:#33281f;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;--sky:#33281f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--page);color:var(--body);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+h1,h3,h4{font-family:"Baloo 2",Nunito,system-ui,sans-serif;color:var(--ink);line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,48px);font-weight:800}
+h3{font-size:24px;font-weight:800}
+h4{font-size:21px;font-weight:800;margin-top:6px}
+p{margin:.5em 0;max-width:72ch}
+.lede{font-size:17px}
+.key{font:800 13px/1 Nunito,sans-serif;color:var(--page);background:var(--ink);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.meter{display:flex;align-items:center;gap:12px;margin:18px 0 8px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:22px;background:var(--chip);border:3px solid var(--ink);border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+.status{font-size:14px;color:var(--muted)}
+.links{display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin-top:8px}
+.links a{flex:none;font-weight:800;font-size:14px;color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;background:var(--card)}
+@media (min-width:900px){.links{position:sticky;top:env(safe-area-inset-top,0px);background:var(--page);z-index:2}}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.now{background:var(--chip);border-radius:12px;padding:10px 14px;margin:12px 0}
+figure{margin:12px 0}
+figure img{display:block;width:100%;height:auto;border:3px solid var(--ink);border-radius:12px}
+figcaption{font-size:14px;color:var(--muted);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 8px 8px 0;border-bottom:2px solid var(--line)}
+th{color:var(--ink);font-weight:800}
+td:first-child{font-weight:800;color:var(--ink);white-space:nowrap}
+a{color:var(--ink)}
+.lay{border:3px solid var(--ink);border-radius:14px;padding:14px;margin:18px 0;box-shadow:0 4px 0 var(--ink);background:var(--card)}
+.plan{display:block;width:100%;height:auto;border:2px solid var(--ink);border-radius:10px;background:var(--sky);margin:10px 0 4px}
+.lay dl{margin:8px 0 0;display:grid;grid-template-columns:110px 1fr;gap:6px 12px}
+.lay dt{font-weight:800;color:var(--ink)}
+.lay dd{margin:0}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.badge{font:800 12px/1.2 Nunito,sans-serif;border-radius:999px;padding:4px 8px;border:1.5px solid var(--ink);color:#3b2b25}
+.b-g{background:var(--green)}.b-y{background:var(--yellow)}.b-r{background:var(--red)}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend{font-weight:800;color:var(--ink);margin-bottom:8px;padding:0}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px;background:var(--card)}
+.opt:hover{border-color:var(--muted)}
+.opt input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+.opt:has(input:checked){border-color:var(--ink);background:var(--chip)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.opt b{color:var(--ink)}
+.pick{font:800 12px/1 Nunito,sans-serif;background:var(--pick);color:#3b2b25;border-radius:999px;padding:3px 8px;margin-left:6px;white-space:nowrap}
+.why{background:var(--chip);border-radius:12px;padding:10px 14px;margin:12px 0}
+textarea{width:100%;font:16px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--page);border:2px solid var(--line);border-radius:12px;padding:10px;min-height:44px;margin-top:10px;resize:vertical}
+textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+code{font-size:14px;background:var(--chip);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
+ul{margin:.4em 0;padding-left:1.2em}li{margin:.2em 0}
+.foot{position:sticky;bottom:0;background:var(--page);border-top:3px solid var(--ink);padding:12px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+button{font:800 16px/1 Nunito,sans-serif;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);border-radius:12px;padding:12px 18px;min-height:44px;cursor:pointer}
+button.ghost{background:var(--card)}
+#out{display:none;width:100%;max-width:900px;min-height:160px;font-size:14px}
+@media (max-width:600px){.lay dl{grid-template-columns:1fr}.lay dt{margin-top:6px}table{font-size:13px}td:first-child{white-space:normal}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>A roomier, livelier hub: three basecamps</h1>
+  <p class="lede">TRIP-233. Your note: "i would like to improve the feel of the hub zone, it's a bit cramped, and based on the first iteration of the game. how can we make it feel more lively?" I looked at the hubs players remember, pulled out what makes them work, and drew three layouts for a basecamp at the foot of the mountain the run climbs. Each has a painted concept (same style as the Outpost painting) and a side-view plan. Tick answers; they save on this page, and <b>Copy answers</b> at the bottom also works.</p>
+  <div class="meter"><div class="bar" aria-hidden="true"><i id="fill"></i></div><span id="count" class="status">0 answered</span></div>
+  <p class="status" id="saved">Answers save in this browser.</p>
+  <nav class="links" aria-label="Sections"><a href="#today">Today</a><a href="#research">What works</a><a href="#layouts">Three layouts</a><a href="#ask">Questions</a></nav>
+</header>
+
+<section class="card" id="today">
+  <div class="head"><span class="key">Today</span><h3>One long shelf, and nothing moves but you</h3></div>
+  <figure><img src="now.webp" alt="The hub today at 1280 by 800: a shop stall, the Easy door, you, the Mentor, the Normal door and the locked Hard door in one row, the statue wall starting at the right edge"><figcaption>The hub at 1280×800 (Steam Deck size), from where you arrive.</figcaption></figure>
+  <ul>
+    <li><b>Everything is in one row.</b> Shop, Easy door, Mentor, Normal door and Hard door sit in 12 tiles, labels touching. Arrive and the screen is full of signs.</li>
+    <li><b>The statue wall is the room.</b> 16 statues in four rows fill the middle 21 tiles (3 rows of shelves, 12 tiles high). Most are grey and locked on a new save.</li>
+    <li><b>Nothing is alive.</b> Dummies stand still, the Mentor stands still, the Outpost painting is one still picture mirrored. No fire, smoke, birds or people.</li>
+    <li><b>No landmark.</b> The mountain you climb is a small hill in the painting's corner. Nothing says "the run goes up there".</li>
+    <li><b>It does not change.</b> Apart from the shop stall (after run 1) and statues turning from grey to bought, the place looks the same on run 1 and run 50.</li>
+  </ul>
+  <p class="status">Code: <code>hub()</code> in <code>src/rooms.gleam</code> (floor −14 to 38, statues at 18, chimney at 31–35), shop stall and feat board drawn in <code>main.js</code> (<code>STALL_X</code>, <code>BOARD_X</code>), backdrop <code>art/zones/outpost.webp</code>.</p>
+</section>
+
+<section class="card" id="research">
+  <div class="head"><span class="key">Research</span><h3>What the remembered hubs do</h3></div>
+  <table>
+    <thead><tr><th>Hub</th><th>What players remember</th><th>What we take</th></tr></thead>
+    <tbody id="hubs"></tbody>
+  </table>
+  <div class="why"><b>The pattern, in six rules:</b>
+  <ol>
+    <li><b>People, not props.</b> Every remembered hub is remembered by who is in it. Our heroes already have idle sprites; the hub shows them as statues.</li>
+    <li><b>It starts empty and fills up from what you did.</b> Dirtmouth, the Breach, Spelunky's camp, Rogue Legacy: every unlock is someone or something arriving.</li>
+    <li><b>It reacts to the last run.</b> Hades' cast comments on how you died. One line from the Mentor about the last run does a lot.</li>
+    <li><b>The goal is in view.</b> Celeste's mountain is always on screen. Our hub should face the mountain, with the trailhead at its foot.</li>
+    <li><b>A warm centre.</b> A fire (Celeste, Spelunky's camp, Dark Souls' Firelink) gives the eye a place to rest and the scene a light that moves.</li>
+    <li><b>Short to cross.</b> A hub is downtime between runs (C.T. Matthews cut his for this). The door to the next run stays a few seconds from where you arrive.</li>
+  </ol></div>
+  <p class="status">Sources: <span id="src"></span></p>
+</section>
+
+<section class="card" id="layouts">
+  <div class="head"><span class="key">Layouts</span><h3>Three basecamps at the foot of the mountain</h3></div>
+  <p>All three keep what the hub does now: you arrive, try classes, buy, practise on dummies, read the feats, and take Easy, Normal or Hard. Tiles are game tiles (you are 1 wide, a jump is 3.3 high). Today's room is 52 tiles wide and 0 to 12 high.</p>
+  <div id="lays"></div>
+</section>
+
+<section class="card" id="ask">
+  <div class="head"><span class="key">Questions</span><h3>What to build</h3></div>
+  <div id="qs"></div>
+  <textarea name="note" data-title="Note" aria-label="Anything else" placeholder="Anything else: a hub you love, a thing to keep, a thing to drop"></textarea>
+</section>
+</div>
+
+<div class="foot">
+  <button id="copy" type="button">Copy answers</button>
+  <button id="clear" class="ghost" type="button">Clear</button>
+  <span id="msg" class="status" role="status"></span>
+  <textarea id="out" aria-label="Your answers as text" readonly></textarea>
+</div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- research ----------
+const HUBS=[
+ ["Hades: House of Hades","Each return brings new lines from the cast about your last run; new areas of the house open with unlocks; characters move in and out as their stories go on.","The Mentor speaks about your last run. Heroes you own stand in the camp and talk."],
+ ["Hollow Knight: Dirtmouth","Starts with one resident; people you rescue move back, Sly reopens his shop. The only town that grows.","The camp starts sparse; each class you buy arrives and stays."],
+ ["Enter the Gungeon: the Breach","NPCs you free from cages in runs move to the Breach and open shops that add items to the pool.","The shop is a person who arrives after run 1 (it already appears then)."],
+ ["Spelunky 2: Base Camp","Rescued characters wander and relax between runs; Terra builds shortcuts out of the camp.","Owned heroes idle around the fire; summit flags mark how far you have climbed."],
+ ["Celeste","The mountain is the whole game and always in view; the campfire scene with Theo is the quiet talk between climbs.","The mountain fills the backdrop; a fire is the centre."],
+ ["Cult of the Lamb, Moonlighter","The base is yours: buildings and decorations go up as you spend; Rynoka gains businesses you fund.","Buying things adds a visible thing (a tent, a lantern, a flag)."],
+ ["Rogue Legacy 2","Castle upgrades add new characters to the starting area.","Each Delta purchase that matters shows in the camp."],
+ ["Dead Cells: Prisoners' Quarters","No town: the first room of the run is the hub, so you are moving at once.","Keep it short: the door within a few seconds of where you arrive."],
+ ["Slay the Spire","No walkable hub at all: a menu, then Neow at the start of each run.","A hub is optional; ours has to earn its walk with life."],
+ ["Ori: the Wellspring","A place you restore: the water runs clean again and the mill turns.","Later: the camp gets better the higher you have climbed."]];
+document.getElementById('hubs').innerHTML=HUBS.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+const SRC=[["GameSpot on Hades","https://gamespot.com/articles/hades-changes-what-it-means-to-be-a-roguelike/1100-6483420/"],["Kotaku's Hades review","https://kotaku.com/hades-the-kotaku-review-1845204803"],["GDC 2021 Narrative Review","https://media.gdcvault.com/GDC+2021/Scott+Parker+GDC+Narrative+Review+2021.pdf"],["Dirtmouth wiki","https://hollowknight.wiki/w/Dirtmouth?oldid=191753"],["Gungeon NPCs","https://enterthegungeon.wiki.gg/wiki/NPCs"],["Ox and Cadence","https://enterthegungeon.wiki.gg/wiki/Ox_and_Cadence"],["PC Gamer: Spelunky 2 characters","https://www.pcgamer.com/all-spelunky-2-characters-unlockable-monty"],["Spelunky 2 on Steam","https://store.steampowered.com/app/418530/"],["Celeste worldbuilding essay","https://mechanicsofmagic.com/?p=60316"],["Cult of the Lamb buildings","https://cultofthelamb.wiki.gg/wiki/Buildings_and_Decorations"],["Moonlighter on Steam","https://store.steampowered.com/app/606150/Moonlighter/"],["Rogue Legacy 2 guide","https://digitaltrends.com/gaming/rogue-legacy-2-beginners-guide"],["Prisoners' Quarters","https://deadcells.wiki.gg/wiki/Prisoners%27_Quarters"],["The Wellspring","https://gamerwalkthroughs.com/ori-and-the-will-of-the-wisps/the-wellspring/"],["C.T. Matthews: removing a hub","https://buttondown.com/ctmatthews/archive/what-happened-to-my-new-games-hub-area"],["How to design a hub world","https://bugnet.io/blog/how-to-design-a-hub-world-that-works"]];
+document.getElementById('src').innerHTML=SRC.map(([t,u])=>`<a href="${u}">${esc(t)}</a>`).join(' · ')+'. Slay the Spire is from play, not a source.';
+
+// ---------- floor plans: side view, x and y in tiles ----------
+const K='#3b2b25',COL={door:'#c98a4b',hero:'#ffc93c',statue:'#bdb3a8',shop:'#ff6b6b',board:'#c99a63',fire:'#ff8a3c',dummy:'#e3c58a',ground:'#8d6e55',ledge:'#a98a6d',mentor:'#6ec6ff',tent:'#efe3cf',look:'#a98a6d'};
+function plan(p){
+  const S=10,X0=p.x0,X1=p.x1,H=p.h,W=(X1-X0)*S,HH=(H+3)*S;
+  const X=x=>(x-X0)*S,Y=y=>(H-y)*S;
+  let g=`<rect x="0" y="${Y(0)}" width="${W}" height="${3*S}" fill="${COL.ground}" stroke="${K}" stroke-width="2"/>`;
+  for(const [x,y,w] of p.ledges||[])g+=`<rect x="${X(x)}" y="${Y(y)}" width="${w*S}" height="${y*S}" fill="${COL.ledge}" stroke="${K}" stroke-width="2"/>`;
+  for(const [x,y,w] of p.planks||[])g+=`<rect x="${X(x)}" y="${Y(y)}" width="${w*S}" height="4" fill="${COL.board}" stroke="${K}" stroke-width="1.5"/>`;
+  for(const it of p.items){const [k,x,y,w,h,lab,dy]=it;
+    g+=`<rect x="${X(x)}" y="${Y(y+h)}" width="${w*S}" height="${h*S}" rx="3" fill="${COL[k]}" stroke="${K}" stroke-width="2"/>`;
+    if(lab)g+=`<text x="${X(x+w/2)}" y="${Y(y+h)-6-(dy||0)}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="${K}">${esc(lab)}</text>`}
+  g+=`<path d="M${X(p.entry)} ${Y(0)+18} v-10" stroke="${K}" stroke-width="2.5"/><path d="M${X(p.entry)-5} ${Y(0)+12} l5 -6 l5 6" fill="none" stroke="${K}" stroke-width="2.5"/><text x="${X(p.entry)+8}" y="${Y(0)+20}" font-family="Nunito,sans-serif" font-weight="800" font-size="11" fill="#fff">you arrive</text>`;
+  for(let t=Math.ceil((X0+1)/10)*10;t<=X1;t+=10)g+=`<text x="${X(t)}" y="${HH-2}" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" fill="#fff">${t}</text>`;
+  return `<svg class="plan" viewBox="0 0 ${W} ${HH}" role="img" aria-label="${esc(p.label)}">${g}</svg>`;
+}
+const heroes=(x0,n,y=0)=>Array.from({length:n},(_,i)=>['hero',x0+i*1.6,y,1,1.6,i===Math.floor(n/2)?'owned heroes':'' ,0]);
+const LAYS=[
+ {id:"A",name:"Switchback terraces",img:"A.webp",alt:"Concept A: a camp built up a hillside in three terraces with stairs: dummies and a fire below, a lodge with hero statues in the middle, a carved trailhead gate with three doors on top, a lookout tower on a rock",
+  plan:plan({x0:-20,x1:46,h:14,entry:-14,label:"Plan A: three terraces rising left to right",
+   ledges:[[6,3,40],[24,6.5,22]],
+   planks:[],
+   items:[['dummy',-18,0,1,2,''],['dummy',-16,0,1,2,'dummies'],['fire',-10,0,1.4,1,'fire'],['shop',-6,0,3,2.3,'shop'],['mentor',2,0,1,1.8,'Mentor'],
+     ['statue',8,3,9,2.4,'lodge, statues'],['board',20,3,2,1.8,'feats'],
+     ['door',28,6.5,1.6,2.4,'Easy',12],['door',31,6.5,1.6,2.4,'Normal'],['door',34,6.5,1.6,2.4,'Hard',12],['look',40,6.5,2,5,'lookout']]}),
+  idea:"The camp climbs. You arrive at the bottom and walk up three terraces to the trailhead gate: every visit starts with a little climb, like the run.",
+  where:"Bottom (0): dummies, fire, shop wagon, Mentor. Middle (3 up): the lodge, its porch holds the statue triangle at about two-thirds size, feat board on its wall. Top (6.5 up): the gate with Easy, Normal, Hard. The chimney becomes the rock climb to the lookout (the feat stays).",
+  moves:"Fire and smoke, prayer flags in the wind, Mentor on the bottom terrace, owned classes' statues lit.",
+  grows:"A prayer flag on the rope per zone you have reached; a lantern on the lodge per feat; the shop wagon after run 1.",
+  cost:"Biggest change: a taller room, the camera must follow you up, stairs as slopes or steps. The way to the doors is longer (about 6 s) unless you arrive at the top after a death.",
+  badges:[["b-y","big build"],["b-r","longest walk to a door"],["b-g","the climb theme"]]},
+ {id:"B",name:"Campfire basecamp",pick:1,img:"B.webp",alt:"Concept B: a wide open camp facing a huge mountain with a summit flag: a bonfire in the middle with a knight, wizard, bard and thief sitting on logs; a striped merchant wagon, tents with string lights, a notice board and dummies on the left; a stone trailhead gate with three doors on the right",
+  plan:plan({x0:-24,x1:46,h:12,entry:2,label:"Plan B: one wide camp, the fire in the middle, the gate on the right",
+   ledges:[],planks:[],
+   items:[['dummy',-22,0,1,2,''],['dummy',-20,0,1,2,'dummies'],['tent',-16,0,5,3,'tents'],['shop',-9,0,3.4,2.4,'wagon'],['board',-3.5,0,2,1.8,'feats'],
+     ...heroes(6,5),['fire',13.5,0,1.6,1.2,'fire',22],['hero',16.5,0,1,1.6,''],['hero',18.1,0,1,1.6,''],
+     ['statue',21,0,5.6,2.2,'to buy',0],['look',28.5,0,2,5,'lookout'],['mentor',33,0,1,1.8,'Mentor'],
+     ['door',36,0,1.6,2.4,'Easy',12],['door',39,0,1.6,2.4,'Normal'],['door',42,0,1.6,2.4,'Hard',12]]}),
+  idea:"A wide, open camp facing the mountain, with a bonfire in the middle. The classes you own are people sitting around the fire, not statues; walk up to one to become them. Everything else is spaced out along the way to the trailhead.",
+  where:"Left: dummies and archery target, a row of tents, the shop wagon, the feat board. Middle: the fire, your owned heroes on log benches (live idle sprites; Up to switch class, as statues do now). Right of the fire: a statue rock with only the classes you can buy next and the locked ones, in their triangle. Then the lookout (the chimney climb) and the Mentor at the trailhead gate with Easy, Normal, Hard. You arrive just left of the fire, so the gate is about 4 s away.",
+  moves:"Fire with sparks and smoke, heroes idling (13 of 16 have sprites; the other 3 sit as statues until drawn), a hero turns to face you as you pass, birds, laundry and string lights swaying, the Mentor's line about your last run.",
+  grows:"Run 1: an empty fire and one hero (you). Each class you buy walks into camp and gets a tent. Shop wagon after run 1 (as now). A flag on the summit after a win; one pennant on the gate per zone reached.",
+  cost:"Medium: a wider flat room (70 tiles, no new camera work), a new backdrop painting (mountain centre), cut-out props (fire, wagon, tents, gate), heroes drawn with their idle animation in place of statues.",
+  badges:[["b-g","medium build"],["b-g","door 4 s from arrival"],["b-g","heroes come alive"]]},
+ {id:"C",name:"Camp and Hall of Heroes",img:"C.webp",alt:"Concept C: on the left an outdoor camp with a tent, a fire, a notice board and dummies; on the right a candle-lit timber hall cut into the rock holding sixteen hero statues in a big triangle on stepped shelves, with a hearth",
+  plan:plan({x0:-20,x1:58,h:12,entry:-4,label:"Plan C: an open camp, and a hall room through a big doorway",
+   ledges:[],planks:[[38,3.6,12],[40,6.6,8],[42,9.6,4]],
+   items:[['dummy',-18,0,1,2,''],['dummy',-16,0,1,2,'dummies'],['shop',-12,0,3.4,2.4,'shop tent'],['board',-6,0,2,1.8,'feats'],['fire',0,0,1.6,1.2,'fire'],['mentor',5,0,1,1.8,'Mentor'],
+     ['door',9,0,1.6,2.4,'Easy',12],['door',12,0,1.6,2.4,'Normal'],['door',15,0,1.6,2.4,'Hard',12],['look',21,0,2,5,'lookout'],['door',29,0,2,3,'hall'],
+     ['statue',37,0,14,1.8,'16 statues',0],['fire',54,0,2,1.6,'hearth']]}),
+  idea:"Split the two jobs. Outside is a short, open camp for getting going; the statues move into their own warm hall behind a big doorway, where the triangle has room to be grand.",
+  where:"Camp (about 45 tiles): dummies, shop tent, feat board, fire, Mentor, then the three doors and the lookout. Through the hall door: the 16 statues in today's triangle on stepped shelves, banners, a hearth.",
+  moves:"Fire and smoke outside; candles and the hearth inside; the Mentor walks between the fire and the doors.",
+  grows:"Banners in the hall per class owned; the rest as in B, but fewer people outside.",
+  cost:"Medium: a second hub room and a doorway between them (rooms and doors exist; a walk-in door does not). Changing class costs a trip into the hall.",
+  badges:[["b-g","medium build"],["b-y","class change behind a door"],["b-g","keeps the triangle whole"]]}];
+const P='<span class="pick">My pick</span>';
+document.getElementById('lays').innerHTML=LAYS.map(l=>`<article class="lay" id="lay-${l.id}">
+<h4>${l.id}. ${esc(l.name)}${l.pick?P:''}</h4>
+<figure><img src="${l.img}" alt="${esc(l.alt)}" loading="lazy"><figcaption>Concept painting (nano-banana-pro, the Outpost painting as the style reference). A mood, not the final art.</figcaption></figure>
+${l.plan}<p class="status">Side-view plan, in tiles. Yellow: heroes; grey: statues; orange: doors; red: shop; blue: Mentor.</p>
+<p>${esc(l.idea)}</p>
+<dl><dt>Where things stand</dt><dd>${esc(l.where)}</dd><dt>What moves</dt><dd>${esc(l.moves)}</dd><dt>How it grows</dt><dd>${esc(l.grows)}</dd><dt>Cost</dt><dd>${esc(l.cost)}</dd></dl>
+<div class="badges">${l.badges.map(([c,t])=>`<span class="badge ${c}">${esc(t)}</span>`).join('')}</div></article>`).join('')+
+`<div class="why"><b>Why B:</b> it fixes the most with the least. The cramped feel comes from the statue wall and five signs in 12 tiles; B gives the room 70 tiles and takes the owned classes off the wall and makes them people, which is the one thing every remembered hub has (Hades, Dirtmouth, Spelunky's camp). The fire gives the centre, the mountain gives the goal, and every class you buy visibly arrives. It stays flat, so no camera work, and the Normal door is about 4 s from where you land after a death. A's climb is the strongest theme but the longest walk and the biggest build; C keeps the statue triangle whole but hides class changes behind a door.</div>`;
+
+// ---------- questions ----------
+const QS=[
+ {n:"layout",t:"Layout",l:"1. Which layout do I build?",o:[
+  ["B. Campfire basecamp","wide camp, fire in the middle, owned heroes alive around it, gate on the right.",1],
+  ["A. Switchback terraces","the camp climbs to the trailhead; biggest build, longest walk."],
+  ["C. Camp and Hall of Heroes","open camp outside, statues in their own hall."],
+  ["Mix: tell me in the note","e.g. B's camp with A's terrace for the gate."]]},
+ {n:"picker",t:"Class picker",l:"2. How do you change class?",o:[
+  ["Owned classes are live heroes in camp; locked and buyable stay statues","walk up to a hero, Up to become them; the statue triangle shrinks to what you can still buy.",1],
+  ["Keep the full statue triangle; owned statues come alive on their shelf","the triangle stays the picker, the bought ones animate."],
+  ["Keep the statue triangle as it is","only the camp around it changes."]]},
+ {n:"life",t:"Life first",l:"3. Which bits of life go in the first build? Tick all.",multi:1,o:[
+  ["Fire with sparks and smoke","the warm centre; one sound loop (crackle) if the sound budget allows.",1],
+  ["Heroes idle and turn to face you","owned heroes use their idle animation.",1],
+  ["Mentor line about your last run","\"The Mine got you again\", \"You saw the summit!\": picked from the run's result.",1],
+  ["Wind: flags, laundry, string lights sway","a gentle sine on cut-out props.",1],
+  ["Birds and butterflies","a few drifting sprites; they scatter when you dash near."],
+  ["Time of day changes each visit","morning, noon, dusk tints on the backdrop."]]},
+ {n:"grow",t:"Grows with",l:"4. What changes the camp as you play? Tick all.",multi:1,o:[
+  ["Each class you buy arrives and gets a tent","Dirtmouth's rule: the camp fills up with who you unlocked.",1],
+  ["Pennants on the gate per zone reached","shows how far up you have been.",1],
+  ["A flag on the summit after a win","seen from camp every visit after.",1],
+  ["A lantern on the string per feat done","the feat board's progress, in the scene."],
+  ["Shop wagon gains goods as you buy","the stall's stock shows what you have bought."]]},
+ {n:"art",t:"Scenery",l:"5. New scenery?",o:[
+  ["A new backdrop painting plus cut-out props","mountain centre; fire, wagon, tents, gate, lookout as separate pieces so they can move and appear. About $1.50 of art.",1],
+  ["Only a new backdrop","props stay drawn in code like the stall and board today."],
+  ["Keep the Outpost painting","spend on layout and life only."]]},
+ {n:"size",t:"Width",l:"6. How wide?",o:[
+  ["About 70 tiles (today 52)","room for the fire and spacing without a long walk.",1],
+  ["About 90 tiles","roomier still; the door gets further away."],
+  ["Keep 52, just spread better","drop or move things instead of adding width."]]}];
+document.getElementById('qs').innerHTML=QS.map(q=>`<fieldset><legend>${esc(q.l)}</legend><div class="opts" data-title="${esc(q.t)}">${q.o.map(([v,d,p])=>`<label class="opt"><input type="${q.multi?'checkbox':'radio'}" name="${q.n}" value="${esc(v)}"><span><b>${esc(v)}.</b> ${esc(d)}${p?P:''}</span></label>`).join('')}<label class="opt"><input type="${q.multi?'checkbox':'radio'}" name="${q.n}" value="Defer"><span><b>Decide later.</b> Build the rest; ask me again.</span></label></div></fieldset>`).join('');
+
+// ---------- answers ----------
+const KEY='triangle-decisions-trip233';
+const names=[...new Set([...document.querySelectorAll('input[type=radio],input[type=checkbox]')].map(i=>i.name))];
+let db=null,saveTimer=null;
+function collect(){
+  const a={};
+  for(const n of names){const v=[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>i.value);if(v.length)a[n]=v}
+  for(const t of document.querySelectorAll('textarea[name]')){if(t.value.trim())a[t.name]=t.value}
+  return a;
+}
+function progress(){
+  const a=collect(),n=names.filter(k=>a[k]).length;
+  document.getElementById('fill').style.width=(100*n/names.length)+'%';
+  document.getElementById('count').textContent=`${n} of ${names.length} answered`;
+}
+function apply(a){
+  if(!a||typeof a!=='object')return;
+  for(const i of document.querySelectorAll('input[type=radio],input[type=checkbox]')){const v=a[i.name];i.checked=Array.isArray(v)&&v.includes(i.value)}
+  for(const t of document.querySelectorAll('textarea[name]')){t.value=typeof a[t.name]==='string'?a[t.name]:''}
+  progress();
+}
+function titleOf(el){const h=el.closest('[data-title]');return h?h.dataset.title:el.name}
+function asText(){
+  const a=collect(),lines=['Three Corners decisions (TRIP-233: the hub), '+new Date().toLocaleDateString()];
+  for(const n of names){if(!a[n])continue;const el=document.querySelector(`input[name="${n}"]`);lines.push(`- ${titleOf(el)}: ${a[n].join('; ')}`)}
+  for(const t of document.querySelectorAll('textarea[name]')){if(t.value.trim())lines.push(`- ${titleOf(t)}: ${t.value.trim()}`)}
+  return lines.join('\n');
+}
+function save(){
+  const a=collect();
+  try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    if(!db)return;
+    try{await db.doc('answers/latest').set({answers:a,text:asText(),saved:new Date().toLocaleString()});
+      document.getElementById('saved').textContent='Saved on the page, where Claude can read it.'}
+    catch(e){document.getElementById('saved').textContent='Saved in this browser only. Use Copy answers to send them.'}
+  },800);
+  progress();
+}
+try{apply(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
+progress();
+document.body.addEventListener('change',save);
+document.body.addEventListener('input',e=>{if(e.target.matches('textarea[name]'))save()});
+document.getElementById('copy').addEventListener('click',async()=>{
+  const text=asText(),msg=document.getElementById('msg'),out=document.getElementById('out');
+  try{await navigator.clipboard.writeText(text);msg.textContent='Copied. Paste them to me.';out.style.display='none'}
+  catch(e){out.value=text;out.style.display='block';out.focus();out.select();msg.textContent='Select and copy the text below.'}
+});
+document.getElementById('clear').addEventListener('click',()=>{
+  const b=document.getElementById('clear');
+  if(b.dataset.armed){delete b.dataset.armed;b.textContent='Clear';apply({});save();document.getElementById('msg').textContent='Cleared.'}
+  else{b.dataset.armed='1';b.textContent='Tap again to clear';setTimeout(()=>{delete b.dataset.armed;b.textContent='Clear'},3000)}
+});
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    db=await window.claude.use('db');
+    if(!db)return;
+    const snap=await db.doc('answers/latest').get();
+    const d=snap&&snap.exists?snap.data():null;
+    let local=null;try{local=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+    if(d&&d.answers&&!(local&&Object.keys(local).length))apply(d.answers);
+    document.getElementById('saved').textContent='Answers save on the page, where Claude can read them.';
+  }catch(e){db=null}
+})();
+}
+</script>
+</body>
+</html>
