@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Corners: going fast</title>
+<meta name="claude:search" content="A game design decision form for a roguelite platformer about rules that make moving fast pay off. A research table compares how other platformers and action games reward speed and flow, then seven sticker cards each draw one rule with what it pays, what it costs, how it shows and how it treats careful players. The designer ticks options, writes notes and copies the answers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a design questionnaire from the dev to the designer; plain, short, second person.
+   IDEA: the game's sticker cards on warm paper; each rule is one card with its moment drawn.
+   PICTURE: per card, a little scene: you (yellow), speed lines, gauges, the red enemy, a door.
+   COLOUR and TYPE: game paper and ink, the game's red/yellow/green/blue; Baloo 2 + Nunito.
+   LAYOUT: header with progress, one row of section links, research table, cards, questions. */
+:root{--page:#fbf6ee;--card:#fff;--ink:#3b2b25;--body:#5b4a43;--muted:#8a766d;--line:#e6d9ca;--chip:#f4ece2;--pick:#ffc93c;--red:#ff6b6b;--yellow:#ffc93c;--green:#9be564;--blue:#6ec6ff;--violet:#b39ddb;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--page);color:var(--body);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+h1,h3{font-family:"Baloo 2",Nunito,system-ui,sans-serif;color:var(--ink);line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,48px);font-weight:800}
+h3{font-size:24px;font-weight:800}
+p{margin:.5em 0;max-width:72ch}
+.lede{font-size:17px}
+.key{font:800 13px/1 Nunito,sans-serif;color:var(--page);background:var(--ink);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.meter{display:flex;align-items:center;gap:12px;margin:18px 0 8px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:22px;background:var(--chip);border:3px solid var(--ink);border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+.status{font-size:14px;color:var(--muted)}
+.links{display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin-top:8px}
+.links a{flex:none;font-weight:800;font-size:14px;color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;background:var(--card)}
+@media (min-width:900px){.links{position:sticky;top:env(safe-area-inset-top,0px);background:var(--page);z-index:2}}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.now{background:var(--chip);border-radius:12px;padding:10px 14px;margin:12px 0}
+.now ul{margin:6px 0 0;padding-left:20px}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend{font-weight:800;color:var(--ink);margin-bottom:8px;padding:0}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px;background:var(--card)}
+.opt:hover{border-color:var(--muted)}
+.opt input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+.opt:has(input:checked){border-color:var(--ink);background:var(--chip)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.opt b{color:var(--ink)}
+.pick{font:800 12px/1 Nunito,sans-serif;background:var(--pick);color:#3b2b25;border-radius:999px;padding:3px 8px;margin-left:6px;white-space:nowrap}
+.why{background:var(--chip);border-radius:12px;padding:10px 14px;margin:12px 0}
+textarea{width:100%;font:16px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--page);border:2px solid var(--line);border-radius:12px;padding:10px;min-height:44px;margin-top:10px;resize:vertical}
+textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+code{font-size:14px;background:var(--chip);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin:14px 0}
+.node{border:3px solid var(--ink);border-radius:14px;background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:4px;box-shadow:0 4px 0 var(--ink)}
+.node svg{display:block;width:100%;height:auto;border:2px solid var(--ink);border-radius:10px;background:#cfe8f7}
+.node h5{font:800 21px/1.05 "Baloo 2",Nunito,sans-serif;color:var(--ink);margin:6px 0 0}
+.node .cls{font-size:13px;color:var(--muted);font-weight:700}
+.node dl{margin:4px 0 0;font-size:14px;display:grid;grid-template-columns:64px 1fr;gap:4px 8px}
+.node dt{font-weight:800;color:var(--ink)}
+.node dd{margin:0}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.badge{font:800 12px/1.2 Nunito,sans-serif;border-radius:999px;padding:4px 8px;border:1.5px solid var(--ink);color:#3b2b25;background:var(--blue)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:2px solid var(--line)}
+th{color:var(--ink);font-weight:800;border-bottom:3px solid var(--ink)}
+td:first-child{font-weight:800;color:var(--ink);white-space:nowrap}
+td a{color:var(--ink);font-weight:700}
+.src a{display:inline-block;margin-right:6px}
+.foot{position:sticky;bottom:0;background:var(--page);border-top:3px solid var(--ink);padding:12px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+button{font:800 16px/1 Nunito,sans-serif;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);border-radius:12px;padding:12px 18px;min-height:44px;cursor:pointer}
+button.ghost{background:var(--card)}
+#out{display:none;width:100%;max-width:900px;min-height:160px;font-size:14px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;font-weight:800;color:var(--ink)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Make going fast pay</h1>
+  <p class="lede">TRIP-230. You said: "we should add a mechanic that makes going fast better. i have ideas but do some research." Below: what other games do, then seven rules, one per card. Each card says what the rule pays, what it costs, how it shows, and what a careful player loses (the answer should be "only the bonus"). Tick answers; they save on this page, and <b>Copy answers</b> at the bottom also works. Your own ideas go in the notes.</p>
+  <div class="meter"><div class="bar" aria-hidden="true"><i id="fill"></i></div><span id="count" class="status">0 answered</span></div>
+  <p class="status" id="saved">Answers save in this browser.</p>
+  <nav class="links" aria-label="Sections"><a href="#now">1. Today</a><a href="#research">2. Research</a><a href="#rules">3. Seven rules</a><a href="#ask">4. Questions</a></nav>
+</header>
+
+<section class="card" id="now">
+  <div class="head"><span class="key">Section 1</span><h3>What already pays for speed</h3></div>
+  <div class="now"><b>Today (<code>3d6f53b</code>):</b>
+  <ul>
+    <li><b>Momentum</b> (a rule): +25% damage at a full run or in a dash, −30% standing still.</li>
+    <li><b>Slipstream</b> (Hunter's rule, TRIP-222): damage in steps by speed: slow −20%, full run +20%, faster than a run +60%.</li>
+    <li><b>Charge</b> (Knight's bash after a run-up), <b>Ram</b>, <b>Vault</b>, <b>Cross-up</b>, <b>Leapfrog</b>: a move pays off when you arrive moving.</li>
+    <li>The run has a clock, doors close behind you, wave rooms hold enemies back, and the feat board pays delta for goals. None of these pays for clearing a room quickly or for keeping your speed up between fights.</li>
+  </ul></div>
+  <p><b>Guard rails from your notes:</b> no buff that lasts forever so you "retreat, crouch, continue"; no scaling by player level; stepped rewards over smooth curves; one trigger at a time (skill ladder); speed stats capped (uncapped DEX speed was bad); the dash is already strong.</p>
+</section>
+
+<section class="card" id="research">
+  <div class="head"><span class="key">Section 2</span><h3>How other games pay for speed</h3></div>
+  <p>Three ideas recur. A <b>gauge that fills while you keep moving</b> (Mario 3, Pizza Tower). <b>Healing or resources you get only by pushing in</b> (Ultrakill, Doom Eternal). A <b>prize you get only for a fast clear</b> (Dead Cells, Neon White). The sticks (Spelunky's ghost, Risk of Rain's clock) push speed by making slow play worse. Your no-scaling note rules them out.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Game</th><th>What it does</th><th>What it pays</th><th>What breaks it</th><th>For us</th><th>Sources</th></tr></thead><tbody id="rt"></tbody></table></div>
+  <p class="status">Most sources are wikis, reviews and interviews; where the reason behind a design is a player's reading, the table says so.</p>
+</section>
+
+<section class="card" id="rules">
+  <div class="head"><span class="key">Section 3</span><h3>Seven rules, one per card</h3></div>
+  <p>The first four are player rules (they change how you move and fight). The last three are room and map rules (they change what a room pays). Any mix works: they don't overlap.</p>
+  <div class="nodes" id="cards"></div>
+  <div class="why"><b>Why Full Steam, Rally and Par:</b> they cover the three ways games pay for speed, and each fixes something different. <b>Full Steam</b> pays for the act of moving fast, the way Mario 3's P-meter does: run 1.2 s and you become a weapon. It is a state the screen shows, so Slipstream, Charge and Ram can read it later. <b>Rally</b> is the direct answer to "retreat, crouch, continue": a hit you take is half a loan, and you get it back only by hitting back within 3 s. Backing off costs nothing that today's game doesn't already take. <b>Par</b> pays the room, not the fight: a stepped prize for a quick clear, with the clock on screen, and a careful clear still gets everything it gets today. I'd leave <b>Second wind</b> out because the dash is already the strongest tool (your 2026-12-06 note). I'd leave <b>Chain</b> out because Dustforce shows a strict combo is for experts and it adds a second meter. <b>Hot door</b> is cheap and pairs well with Par if you want more.</div>
+  <textarea name="r-note" data-title="Rules note" aria-label="Notes on the rules" placeholder="Note: your own ideas, a change to a card, numbers"></textarea>
+</section>
+
+<section class="card" id="ask">
+  <div class="head"><span class="key">Section 4</span><h3>Questions</h3></div>
+  <div id="qs"></div>
+  <textarea name="q-note" data-title="Questions note" aria-label="Notes on the questions" placeholder="Note: anything the questions missed"></textarea>
+</section>
+</div>
+
+<div class="foot">
+  <button id="copy" type="button">Copy answers</button>
+  <button id="clear" class="ghost" type="button">Clear</button>
+  <span id="msg" class="status" role="status"></span>
+  <textarea id="out" aria-label="Your answers as text" readonly></textarea>
+</div>
+
+<script>
+{
+// ---------- drawing ----------
+const K='#3b2b25';
+const svg=b=>`<svg viewBox="0 0 240 110" aria-hidden="true">${b}</svg>`;
+const ground=`<rect x="0" y="88" width="240" height="22" fill="#8d6e55" stroke="${K}" stroke-width="2.5"/>`;
+const en=(x,y=62,c='#ff6b6b')=>`<rect x="${x}" y="${y}" width="22" height="26" rx="4" fill="${c}" stroke="${K}" stroke-width="2.5"/>`;
+const tipped=(x)=>`<rect x="${x}" y="68" width="26" height="20" rx="4" transform="rotate(-70 ${x+13} 78)" fill="#ff6b6b" stroke="${K}" stroke-width="2.5"/>`;
+const you=(x,y,o=1)=>`<circle cx="${x}" cy="${y}" r="8" fill="#ffc93c" stroke="${K}" stroke-width="2.5" opacity="${o}"/>`;
+const path=d=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round"/>`;
+const arrow=(x,y,rot)=>`<path d="M0 -6 L10 0 L0 6Z" transform="translate(${x} ${y}) rotate(${rot})" fill="${K}"/>`;
+const burst=(x,y,c)=>`<path d="M${x} ${y-14} l4 9 l10 1 l-8 6 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -6 l10 -1z" fill="${c}" stroke="${K}" stroke-width="2"/>`;
+const speed=(x,y)=>`<g stroke="${K}" stroke-width="2.5" stroke-linecap="round"><path d="M${x} ${y-6} h-18"/><path d="M${x-4} ${y} h-24"/><path d="M${x} ${y+6} h-18"/></g>`;
+const txt=(x,y,t,s=12,a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="Nunito,sans-serif" font-weight="800" font-size="${s}" fill="${K}">${t}</text>`;
+const pips=(x,y,n,f,c)=>Array.from({length:n},(_,i)=>`<rect x="${x+i*16}" y="${y}" width="13" height="8" rx="2" fill="${i<f?c:'none'}" stroke="${K}" stroke-width="2"/>`).join('');
+const door=(x,c='#a98a6d')=>`<rect x="${x}" y="48" width="26" height="40" rx="12" fill="${c}" stroke="${K}" stroke-width="2.5"/>`;
+const clock=(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M${x} ${y} v-6 M${x} ${y} h5" stroke="${K}" stroke-width="2"/>`;
+const heart=(x,y,c='#ff6b6b')=>`<path d="M${x} ${y+6} l-7 -7 a4 4 0 0 1 7 -5 a4 4 0 0 1 7 5z" fill="${c}" stroke="${K}" stroke-width="1.8"/>`;
+const medal=(x,y,c)=>`<path d="M${x-6} ${y-18} l6 10 l6 -10" fill="none" stroke="${K}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="9" fill="${c}" stroke="${K}" stroke-width="2.5"/>`;
+const dashpip=(x,y,f)=>`<path d="M${x} ${y} l8 -6 v12z" fill="${f?'#6ec6ff':'none'}" stroke="${K}" stroke-width="2"/>`;
+
+// ---------- research ----------
+const L=(t,u)=>`<a href="${u}">${t}</a>`;
+const RES=[
+ ["Super Mario Bros. 3","The P-meter fills while you run without stopping; full, you hit top speed and Raccoon Mario can fly.","Top speed, then flight.","Stopping drains it; in flight it only empties.","A gauge that fills by running and shows it: Full Steam.",L("Mario Wiki","https://www.mariowiki.com/P_Meter")],
+ ["Pizza Tower","Mach run builds speed; at Mach 3 enemies drop their guard. A combo of kills lasts about 6 to 7 s; a hit cuts 2.5 s off it rather than ending it. Pizza Time: break the pillar, then run back out against a clock (5:30 by default).","Kills by contact at top speed; points that double per kill up to 80.","Running out of combo time.","Speed as a weapon (Full Steam). A hit costs time, not the whole chain: be forgiving.",L("TV Tropes","https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/PizzaTower")+L("combo wiki","https://pizzatower.fandom.com/wiki/Combo")+L("speedrun wiki","https://pizzatowerspeedrunning.wiki.gg/wiki/P_rank")+L("Wikipedia","https://en.wikipedia.org/wiki/Pizza_Tower")],
+ ["Dustforce","Every patch cleaned adds 1 to a combo that dies after a few seconds or on a hit. Finesse grade (D to S) is the combo's length. A full meter gives a screen-clearing super.","A grade, keys to later levels, a super move.","A hit, or going too slowly.","A strict combo is an expert's grade; don't hang the main rewards on it (Chain stays a maybe).",L("Wikipedia","https://en.wikipedia.org/wiki/Dustforce")+L("Game Developer","https://gamedeveloper.com/design/speed-cleaning-an-analysis-of-dustforce")],
+ ["Ultrakill","A style meter, rising with kills and tricks, decays every second. Health comes only from enemy blood up close; there are no medkits.","Health for pushing in; a rank for style.","Backing off: no blood, no health.","Healing by attacking ends the retreat loop (Rally).",L("Style wiki","https://ultrakill.fandom.com/wiki/Style_Index")+L("Game8 review","https://game8.co/articles/reviews/ultrakill-gameplay-and-story")],
+ ["Doom Eternal","Glory kills give health, the chainsaw ammo, the flame belch armor. Hugo Martin: aggression solves the resource problem, \"take what you need when you need it.\"","Resources, only by closing in.","Playing \"wrong\" (hanging back) starves you.","Pay in what you need, for the move we want (Rally).",L("Game Developer","https://www.gamedeveloper.com/design/the-aggressive-resource-management-of-i-doom-eternal-i-")+L("PC Gamer","https://pcgamer.com/doom-eternal-director-doom-2016-is-rock-music-this-is-speed-metal")],
+ ["Celeste","Green crystals give the dash back on touch. Jumping off a moving platform keeps its speed for a few frames after it stops.","Another dash; speed you carry on.","Nothing; it only adds.","Refill on contact chains moves (Second wind). Forgiving windows of a few frames make speed feel fair.",L("GameSpot, Thorson's thread","https://www.gamespot.com/articles/celeste-dev-explains-how-they-made-their-game-feel/1100-6474775/")],
+ ["Neon White","Discard a card for a movement burst; enemies drop cards, so kills chain into dashes. Medals for time; a stuck player gets hints.","Medals and progress (Neon rank).","Nothing lost; a slower medal.","Stepped par medals, and help for slow players instead of a penalty (Par).",L("Game Developer, IGF","https://www.gamedeveloper.com/road-to-igf-2023/-neon-white-and-designing-for-player-creativity")+L("GameSpot","https://www.gamespot.com/articles/neon-white-wants-you-to-break-it-by-design/1100-6510000/")],
+ ["Dead Cells","A timed door locks if you don't reach it within a set time. Behind it: cells, gold, and one of three items. Players read it as a choice: speedrun, or clear everything.","A prize room.","Arriving late: the door is shut.","One timed door per zone lets each player choose (Timed door).",L("Dead Cells wiki","https://deadcells.fandom.com/wiki/Time,_Killstreak_%26_No-Hit_Doors")],
+ ["Hades","Erebus gates: clear the waves without a hit for the prize; a hit swaps it for an onion (1 health).","The prize, or almost nothing.","One hit.","Players call it an \"oh there isn't anything better\" room: a bonus must beat the plain option, or nobody takes it.",L("Hades wiki","https://hades.fandom.com/wiki/Chambers_and_Encounters")+L("Steam thread (a player)","https://steamcommunity.com/app/1145360/discussions/2/3969311271658870734")],
+ ["Risk of Rain","Difficulty rises with time, \"to force the player to keep moving\". They tried scaling with kill speed; it removed the highs and lows.","Nothing; it is a stick.","Slow play gets harder.","A stick; your no-scaling note says no. Their test also warns against tying difficulty to how well you play.",L("Wikipedia","https://en.wikipedia.org/wiki/Risk_of_Rain")],
+ ["Spelunky","A ghost comes for you after 2.5 min on a level (3 in Spelunky 2).","Nothing; it is a stick.","Dawdling.","Players say it forces quick decisions. Stays off our list: a penalty for careful play.",L("Steam thread (players)","https://steamcommunity.com/app/418530/discussions/0/3453717519635607949")+L("PCGamesN","https://www.pcgamesn.com/indie/how-spelunkys-ghost-was-killed")],
+ ["Hollow Knight","Sprintmaster: +20% run speed. Dashmaster: dash cooldown halved. Each costs charm slots.","Plain speed.","The slots it takes.","Plain speed is small and paid for; cap it (your stat-scaling note).",L("Fextralife","https://hollowknight.wiki.fextralife.com/Sprintmaster")],
+ ["Freedom Planet","Sonic-like momentum, but more forgiving at slow speeds: you can climb a wall from a near stop.","Speed if you keep it.","Little: slow play still works.","Don't make slow feel bad; make fast feel good.",L("PC Gamer","https://pcgamer.com/freedom-planet-2-feels-like-a-long-lost-sega-saturn-gem")]
+];
+document.getElementById('rt').innerHTML=RES.map(r=>`<tr>${r.slice(0,5).map(c=>`<td>${c.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</td>`).join('')}<td class="src">${r[5]}</td></tr>`).join('');
+
+// ---------- rules ----------
+const RULES=[
+ {id:"Full Steam",cls:"player rule · like Mario 3's P-meter, Pizza Tower's Mach run",pick:1,
+  pic:svg(ground+speed(92,78)+you(104,80)+pips(78,40,3,3,'#ffc93c')+txt(78,30,"1.2 s at a full run")+tipped(170)+burst(160,62,'#ffc93c')),
+  rule:"Run at full speed for 1.2 s and you are at Full Steam. Jumps and dashes keep it; stopping, turning back or taking a hit ends it.",
+  pays:"Running into an enemy at Full Steam knocks it down and deals a swing's damage. You don't take contact damage from it.",
+  costs:"You need room to run, and you arrive in the middle of them.",
+  shows:"Three pips fill at your feet; full, speed lines trail you and the pips glow.",
+  careful:"Nothing lost: walking plays as today."},
+ {id:"Rally",cls:"player rule · like Ultrakill's blood, Doom's glory kills",pick:1,
+  pic:svg(ground+`<rect x="14" y="14" width="120" height="14" rx="4" fill="#fff" stroke="${K}" stroke-width="2.5"/><rect x="16" y="16" width="70" height="10" fill="#ff6b6b"/><rect x="86" y="16" width="30" height="10" fill="#c9bcb0"/>`+txt(140,26,"3 s to win it back")+you(90,80)+`<path d="M100 70 q20 -14 36 6" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round"/>`+en(140)+heart(110,48)),
+  rule:"Half of each hit you take turns grey on your health bar instead of going. Hit an enemy within 3 s and you get back what your hit dealt, up to the grey.",
+  pays:"Health, only for hitting back quickly. Pushing in after a hit heals.",
+  costs:"Grey fades after 3 s. A second hit while grey takes the grey too.",
+  shows:"Grey part on the health bar, draining; a small heart pops on a hit that wins some back.",
+  careful:"Backing off loses only the grey half: still better than today, where all of it goes."},
+ {id:"Hot door",cls:"player rule · like Celeste's carried speed",pick:0,
+  pic:svg(ground+door(20)+speed(80,80)+you(92,80)+txt(14,30,"through within 5 s")+en(180)+burst(176,60,'#ffc93c')+txt(150,30,"first hit crits")),
+  rule:"Go through a door within 5 s of the room clearing and you enter the next room hot.",
+  pays:"Your first hit there crits, and you start at Full Steam if you have it.",
+  costs:"No time to walk back for drops left across the room.",
+  shows:"The door glows with a 5 s ring once the room is clear; a spark on you as you enter.",
+  careful:"Only the bonus. Doors already close behind you, so the stop between rooms is the one place nothing is lost."},
+ {id:"Second wind",cls:"player rule · like Celeste's crystals, Neon White's card drops",pick:0,
+  pic:svg(ground+you(40,80,.5)+path("M48 80 L150 80")+arrow(152,80,0)+you(166,80)+tipped(100)+dashpip(150,40,1)+dashpip(166,40,1)+txt(14,30,"kill in a dash")),
+  rule:"A kill during a dash, or 0.3 s after it, gives that dash back at once.",
+  pays:"Dash enemy to enemy, the way Celeste chains crystals.",
+  costs:"It makes the dash, already the strongest tool, stronger.",
+  shows:"The dash pip refills with a flash and a click.",
+  careful:"Nothing lost: dash recharge works as today."},
+ {id:"Par",cls:"room rule · like Neon White's medals",pick:1,
+  pic:svg(ground+clock(40,40)+txt(56,45,"Par 0:25",14)+medal(160,52,'#ffc93c')+medal(196,52,'#c9c9c9')+txt(150,82,"gold")+txt(186,82,"silver")),
+  rule:"Every Fight room shows a par on entry, from its size and its enemies. Clear under par: gold. Under one and a half times par: silver.",
+  pays:"Gold: +2 shards and a heart. Silver: +1 shard. The tally shows on the map: \"7 gold this run\".",
+  costs:"A clock on screen in every fight; some players feel rushed.",
+  shows:"A small clock under the health bar counting toward par; a gold or silver stamp when the room clears.",
+  careful:"Same drops as today; only the bonus is missed. Easy can hide the clock."},
+ {id:"Timed door",cls:"map rule · like Dead Cells' timed doors",pick:0,
+  pic:svg(ground+door(60,'#ffc93c')+clock(73,30)+txt(92,22,"open until 4:00")+door(170)+`<path d="M170 56 h26 M170 66 h26 M170 76 h26" stroke="${K}" stroke-width="3"/>`+txt(170,42,"shut")),
+  rule:"One door a zone is a timed door: it opens only if you reach it before a set time on the run clock.",
+  pays:"A prize room: a choice of two nodes' worth of points, or a rare item.",
+  costs:"A full clear of every side room may miss it. One more thing to read on the map.",
+  shows:"A gold door on the map with its time; the run clock turns gold while it is still open.",
+  careful:"Misses one prize room a zone; everything else is the same."},
+ {id:"Chain",cls:"room rule · like Pizza Tower's combo, Dustforce's finesse",pick:0,
+  pic:svg(ground+txt(30,40,"×1")+txt(90,40,"×2")+txt(150,40,"×3")+tipped(24)+tipped(84)+en(150)+`<rect x="14" y="10" width="120" height="8" rx="3" fill="#9be564" stroke="${K}" stroke-width="2"/>`),
+  rule:"Kills within 3 s of each other build a chain. A hit takes 1 s off the clock instead of breaking it (Pizza Tower's forgiveness).",
+  pays:"Stepped: a chain of 4 drops a heart; 8 drops a big shard; 12 is a feat.",
+  costs:"A second meter on screen beside Full Steam.",
+  shows:"A number over your head and a short bar draining under it.",
+  careful:"Every kill still pays its own shard; the chain is extra."}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P='<span class="pick">My pick</span>';
+document.getElementById('cards').innerHTML=RULES.map(n=>`<article class="node">${n.pic}<h5>${esc(n.id)}${n.pick?P:''}</h5><div class="cls">${esc(n.cls)}</div>
+<dl><dt>Rule</dt><dd>${esc(n.rule)}</dd><dt>Pays</dt><dd>${esc(n.pays)}</dd><dt>Costs</dt><dd>${esc(n.costs)}</dd><dt>Shows</dt><dd>${esc(n.shows)}</dd></dl>
+<div class="badges"><span class="badge">Careful players: ${esc(n.careful)}</span></div></article>`).join('');
+
+// ---------- questions ----------
+const QS=[
+ {n:"build",t:"a Build",l:"a. Which rules go on the list? Tick all.",multi:1},
+ {n:"where",t:"b Who has it",l:"b. Who gets the player rules (Full Steam, Rally, Hot door, Second wind)?",o:[
+  ["Full Steam for everyone, the rest earned on rings","Full Steam is movement tech, so it exists from the start (skill ladder); Slipstream, Charge and Ram can read it later. Rally and the others are rules you earn.",1],
+  ["All of them earned on rings","one at a time, like every trigger so far; slower to learn what speed is for."],
+  ["All for everyone from the start","simplest to explain; more to learn on run one."]]},
+ {n:"slow",t:"c Slow play",l:"c. What should a slow, careful player lose?",o:[
+  ["Only the bonus","same drops and difficulty as today; speed adds on top.",1],
+  ["The bonus, and Easy shows no clocks","Par and timed doors only from Normal up."],
+  ["A small stick on Peak rungs only","a Peak flag like \"rooms over par wake the next room's enemies\"; never on Easy or Normal."]]},
+ {n:"pay",t:"d Pays in",l:"d. What should speed pay, mostly?",o:[
+  ["Fights pay power, rooms pay prizes","Full Steam and Rally pay in the fight; Par and timed doors pay shards, hearts, a prize room.",1],
+  ["Prizes only","shards, hearts and items; no new combat numbers to balance."],
+  ["Power only","damage, knockdowns, crits; the room prize stays as today."]]},
+ {n:"steam",t:"e Full Steam time",l:"e. If Full Steam goes in: how long a run to get there?",o:[
+  ["Stepped: 3 pips at 0.4, 0.8, 1.2 s, only the third pays","the gauge shows progress; one clear step.",1],
+  ["Stepped, each pip pays a little","pip 1 +10% damage, pip 2 a push, pip 3 the knockdown; your stair-step taste, more to balance."],
+  ["0.6 s, one step","quick, easy to keep; weaker sense of building up."]]},
+ {n:"feat",t:"f Feats",l:"f. Add speed feats to the feat board?",o:[
+  ["Yes: \"5 gold pars in one run\" and \"clear a zone in under N minutes\"","feats already pay delta; a goal to read before a run.",1],
+  ["One only, the zone time","fewer feats."],
+  ["No","the rules pay enough."]]}
+];
+document.getElementById('qs').innerHTML=QS.map(q=>{
+  const opts=q.multi?RULES.map(n=>[n.id,n.cls,n.pick]):q.o;
+  return `<fieldset><legend>${esc(q.l)}</legend><div class="opts" data-title="${esc(q.t)}">${opts.map(([v,d,p])=>`<label class="opt"><input type="${q.multi?'checkbox':'radio'}" name="${q.n}" value="${esc(v)}"><span><b>${esc(v)}.</b> ${esc(d)}${p?P:''}</span></label>`).join('')}</div></fieldset>`}).join('');
+
+// ---------- answers ----------
+const KEY='triangle-decisions-trip230';
+const names=[...new Set([...document.querySelectorAll('input[type=radio],input[type=checkbox]')].map(i=>i.name))];
+let db=null,saveTimer=null;
+function collect(){
+  const a={};
+  for(const n of names){const v=[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>i.value);if(v.length)a[n]=v}
+  for(const t of document.querySelectorAll('textarea[name]')){if(t.value.trim())a[t.name]=t.value}
+  return a;
+}
+function progress(){
+  const a=collect(),n=names.filter(k=>a[k]).length;
+  document.getElementById('fill').style.width=(100*n/names.length)+'%';
+  document.getElementById('count').textContent=`${n} of ${names.length} answered`;
+}
+function apply(a){
+  if(!a||typeof a!=='object')return;
+  for(const i of document.querySelectorAll('input[type=radio],input[type=checkbox]')){const v=a[i.name];i.checked=Array.isArray(v)&&v.includes(i.value)}
+  for(const t of document.querySelectorAll('textarea[name]')){t.value=typeof a[t.name]==='string'?a[t.name]:''}
+  progress();
+}
+function titleOf(el){const h=el.closest('[data-title]');return h?h.dataset.title:el.name}
+function asText(){
+  const a=collect(),lines=['Three Corners decisions (TRIP-230: going fast), '+new Date().toLocaleDateString()];
+  for(const n of names){if(!a[n])continue;const el=document.querySelector(`input[name="${n}"]`);lines.push(`- ${titleOf(el)}: ${a[n].join('; ')}`)}
+  for(const t of document.querySelectorAll('textarea[name]')){if(t.value.trim())lines.push(`- ${titleOf(t)}: ${t.value.trim()}`)}
+  return lines.join('\n');
+}
+function save(){
+  const a=collect();
+  try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    if(!db)return;
+    try{await db.doc('answers/latest').set({answers:a,text:asText(),saved:new Date().toLocaleString()});
+      document.getElementById('saved').textContent='Saved on the page, where Claude can read it.'}
+    catch(e){document.getElementById('saved').textContent='Saved in this browser only. Use Copy answers to send them.'}
+  },800);
+  progress();
+}
+try{apply(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
+progress();
+document.body.addEventListener('change',save);
+document.body.addEventListener('input',e=>{if(e.target.matches('textarea[name]'))save()});
+document.getElementById('copy').addEventListener('click',async()=>{
+  const text=asText(),msg=document.getElementById('msg'),out=document.getElementById('out');
+  try{await navigator.clipboard.writeText(text);msg.textContent='Copied. Paste them to me.';out.style.display='none'}
+  catch(e){out.value=text;out.style.display='block';out.focus();out.select();msg.textContent='Select and copy the text below.'}
+});
+document.getElementById('clear').addEventListener('click',()=>{
+  const b=document.getElementById('clear');
+  if(b.dataset.armed){delete b.dataset.armed;b.textContent='Clear';apply({});save();document.getElementById('msg').textContent='Cleared.'}
+  else{b.dataset.armed='1';b.textContent='Tap again to clear';setTimeout(()=>{delete b.dataset.armed;b.textContent='Clear'},3000)}
+});
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    db=await window.claude.use('db');
+    if(!db)return;
+    const snap=await db.doc('answers/latest').get();
+    const d=snap&&snap.exists?snap.data():null;
+    let local=null;try{local=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+    if(d&&d.answers&&!(local&&Object.keys(local).length))apply(d.answers);
+    document.getElementById('saved').textContent='Answers save on the page, where Claude can read them.';
+  }catch(e){db=null}
+})();
+}
+</script>
+</body>
+</html>
