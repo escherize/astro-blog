@@ -37511,12 +37511,12 @@ function describe2(w2) {
   let _block;
   let $ = swing_pace(w2) < 1;
   if ($) {
-    _block = "; half speed while you swing";
+    _block = ". Half speed while you swing.";
   } else {
     _block = "";
   }
   let slow = _block;
-  return w2.name + " (" + w2.feel + slow + ")";
+  return w2.name + " (" + w2.feel + ")" + slow;
 }
 __name(describe2, "describe");
 
@@ -63371,6 +63371,7 @@ function settle(path, url) {
 __name(settle, "settle");
 
 // treescreen.js
+var pointWords = /* @__PURE__ */ __name((n) => `${n} point${n === 1 ? "" : "s"}`, "pointWords");
 var W2 = 1280;
 var H2 = 800;
 var INK = "#3b2b25";
@@ -63857,7 +63858,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       const after2 = take_foothold(w2, n.id);
       setWorld(after2, ["f", n.id]);
       burn = { cells: new Set(opens2), x: n.x, y: n.y, t0: performance.now() };
-      teaching = fit(`${opens2.length ? opens2.map((c) => byId.get(c).kind.name).join(", ") + " out of the fog" : "Taken"} \xB7 +${gift} points`, F2.label, PANE_AREA.w - 220);
+      teaching = fit(`${opens2.length ? opens2.map((c) => byId.get(c).kind.name).join(", ") + " out of the fog" : "Taken"} \xB7 +${pointWords(gift)}`, F2.label, PANE_AREA.w - 220);
       wholeTree = false;
       focusId = n.id;
       cam2 = null;
@@ -64321,7 +64322,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       const near = nearNotables(f).map(notableName).join(", ");
       title = `Foothold: ${region_name(regionOf.get(f.id))}, ${byId.get(f.cell)?.kind.name ?? ""}'s ring`;
       body3 = [near ? `Near ${near}` : "Free node on this ring"];
-      status = `Open \xB7 +${foothold_points(d2.p)} points`;
+      status = `Open \xB7 +${pointWords(foothold_points(d2.p))}`;
       go2 = true;
     } else if (d2.choosing) {
       status = "Choose a foothold first";
@@ -64435,7 +64436,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     const order = cardOrder(d2.offer), n = order.length;
     const cw = (W2 - 2 * CARD.x - (n - 1) * CARD.gap) / n;
     say("Pick a foothold", CARD.x + 4, 46, '800 32px "Baloo 2"', STRONG);
-    const gift = `Whichever you pick: the node is yours free, +${foothold_points(d2.p)} points. Its class and the classes next to it come out of the fog.`;
+    const gift = `Whichever you pick: the node is yours free, +${pointWords(foothold_points(d2.p))}. Its class and the classes next to it come out of the fog.`;
     clamp3(wrap(gift, F2.hint, W2 - 40), 1, F2.hint, W2 - 40).forEach((l) => say(l, CARD.x + 4, 76, F2.hint, BODY));
     cardRects = order.map((id2, i) => ({ id: id2, x: CARD.x + i * (cw + CARD.gap), y: CARD.y, w: cw, h: CARD.h }));
     for (const r of cardRects) drawFootholdCard(d2, r, r.id === focusId);
@@ -70067,7 +70068,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "27b3e44d2463" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "b600009e6d9a" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s = input.join();
@@ -70121,7 +70122,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v2) => v2 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"0a00b9c"} \xB7 built ${true ? "2026-12-08" : "?"} \xB7 sim ${true ? "27b3e44d2463" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"9284985"} \xB7 built ${true ? "2026-12-08" : "?"} \xB7 sim ${true ? "b600009e6d9a" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -70980,7 +70981,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "27b3e44d2463" : "dev";
+var BUILD = true ? "b600009e6d9a" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -71445,7 +71446,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "27b3e44d2463" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "b600009e6d9a" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
