@@ -40792,6 +40792,12 @@ var Every = class extends CustomType {
     this.period = period2;
   }
 };
+var WhileHovering = class extends CustomType {
+  static {
+    __name(this, "WhileHovering");
+  }
+};
+var Trigger$WhileHovering$const = new WhileHovering();
 var OnSwings = class extends CustomType {
   static {
     __name(this, "OnSwings");
@@ -40918,6 +40924,18 @@ var Hammer = class extends CustomType {
   }
 };
 var Effect$Hammer$const = new Hammer();
+var HexDrop = class extends CustomType {
+  static {
+    __name(this, "HexDrop");
+  }
+};
+var Effect$HexDrop$const = new HexDrop();
+var BigDrop = class extends CustomType {
+  static {
+    __name(this, "BigDrop");
+  }
+};
+var Effect$BigDrop$const = new BigDrop();
 var Firebolt = class extends CustomType {
   static {
     __name(this, "Firebolt");
@@ -41012,6 +41030,11 @@ var firebolt_fall = 20;
 var firebolt_drift = 2;
 var firebolt_height = 7;
 var firebolt_ahead = 2.4;
+var drop_hit = 0.35;
+var drop_ttl = 1;
+var drop_fall = 14;
+var big_drop = 2;
+var big_drop_size = 1.8;
 var acid_power = 80;
 var lob_ttl = 3;
 var acid_toss = [5.1, 10];
@@ -41030,6 +41053,7 @@ var puddle_wide = 1.6;
 var bash_double_run = 1.2;
 var shockwave_stun = 0.75;
 var bash_stun = shockwave_stun;
+var drip_every = 0.25;
 var jump_recharge = 0.6;
 var shadow_recharge = 3;
 var rush_time = 4;
@@ -41431,6 +41455,70 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
       ),
       List$Empty$const
     );
+  } else if (effect instanceof HexDrop) {
+    let _block;
+    if (effect instanceof BigDrop) {
+      _block = [big_drop_size, big_drop];
+    } else {
+      _block = [1, 1];
+    }
+    let $2 = _block;
+    let k2 = $2[0];
+    let hit = $2[1];
+    let d2 = 0.35 * b2.reach * k2;
+    return prepend(
+      new Strike(
+        effect,
+        px - d2 / 2,
+        py - d2,
+        d2,
+        d2,
+        0,
+        0 - drop_fall,
+        drop_ttl,
+        false,
+        false,
+        dmg(drop_hit * hit * grown),
+        List$Empty$const,
+        0,
+        0,
+        0,
+        false
+      ),
+      List$Empty$const
+    );
+  } else if (effect instanceof BigDrop) {
+    let _block;
+    if (effect instanceof BigDrop) {
+      _block = [big_drop_size, big_drop];
+    } else {
+      _block = [1, 1];
+    }
+    let $2 = _block;
+    let k2 = $2[0];
+    let hit = $2[1];
+    let d2 = 0.35 * b2.reach * k2;
+    return prepend(
+      new Strike(
+        effect,
+        px - d2 / 2,
+        py - d2,
+        d2,
+        d2,
+        0,
+        0 - drop_fall,
+        drop_ttl,
+        false,
+        false,
+        dmg(drop_hit * hit * grown),
+        List$Empty$const,
+        0,
+        0,
+        0,
+        false
+      ),
+      List$Empty$const
+    );
   } else {
     let d2 = 0.18 * (1 + (b2.reach - 1) / 4);
     let _block;
@@ -41750,6 +41838,14 @@ function leaves(effect) {
     ) + "s. Run " + float_to_string(bash_double_run) + "s for double damage.";
   } else if (effect instanceof Hammer) {
     return " It stuns, and heals you.";
+  } else if (effect instanceof HexDrop) {
+    return " The last drop of a full hover is big: " + to_string(
+      round(big_drop)
+    ) + "\xD7 damage.";
+  } else if (effect instanceof BigDrop) {
+    return " The last drop of a full hover is big: " + to_string(
+      round(big_drop)
+    ) + "\xD7 damage.";
   } else {
     return "";
   }
@@ -41822,6 +41918,10 @@ function act2(effect) {
     return "charge a shield bash";
   } else if (effect instanceof Hammer) {
     return "call down a hammer of light";
+  } else if (effect instanceof HexDrop) {
+    return "drip poison below you";
+  } else if (effect instanceof BigDrop) {
+    return "drop a big drop of poison";
   } else {
     return "cast a fire bolt";
   }
@@ -41846,6 +41946,10 @@ function describe(s2) {
     } else if ($2 instanceof Every) {
       let p2 = $2.period;
       return "Every " + float_to_string(p2) + "s, you " + doing + ".";
+    } else if ($2 instanceof WhileHovering) {
+      return "While you hover, you " + doing + " every " + float_to_string(
+        drip_every
+      ) + "s.";
     } else if ($2 instanceof OnSwings) {
       let n2 = $2.count;
       return "Every " + nth(n2) + " landed swing, you " + doing + ".";
@@ -41872,6 +41976,8 @@ function when2(t2) {
   } else if (t2 instanceof Every) {
     let p2 = t2.period;
     return "every " + float_to_string(p2) + "s";
+  } else if (t2 instanceof WhileHovering) {
+    return "hovering";
   } else if (t2 instanceof OnSwings) {
     let n2 = t2.count;
     return "every " + nth(n2) + " hit";
@@ -41918,6 +42024,10 @@ function name(effect) {
     return "shield bash";
   } else if (effect instanceof Hammer) {
     return "hammer of light";
+  } else if (effect instanceof HexDrop) {
+    return "hex drip";
+  } else if (effect instanceof BigDrop) {
+    return "big drop";
   } else {
     return "fire bolt";
   }
@@ -41966,6 +42076,10 @@ function level_note(effect) {
     return "Each level: +30% damage";
   } else if (effect instanceof Hammer) {
     return "Each level: +30% damage, and heals 1% more";
+  } else if (effect instanceof HexDrop) {
+    return "Each level: +30% damage";
+  } else if (effect instanceof BigDrop) {
+    return "Each level: +30% damage";
   } else {
     return "Levels 2 and 4 add a bolt. Level 3 widens the blast. Level 5 casts sooner";
   }
@@ -42944,6 +43058,12 @@ var LongDash = class extends CustomType {
   }
 };
 var Rule$LongDash$const = new LongDash();
+var LongHover = class extends CustomType {
+  static {
+    __name(this, "LongHover");
+  }
+};
+var Rule$LongHover$const = new LongHover();
 var Backstab = class extends CustomType {
   static {
     __name(this, "Backstab");
@@ -43499,6 +43619,7 @@ var acid_bottle = /* @__PURE__ */ new Skill(
   3
 );
 var transmute_cost = 4;
+var long_hover = 0.5;
 var regions = /* @__PURE__ */ prepend(
   Region$FighterCorner$const,
   prepend(
@@ -43689,7 +43810,7 @@ function spec(name3) {
     );
   } else if (name3 === "Witch") {
     return new Spec(
-      new Skill(new Every(2), Effect$JumpSlash$const, 2),
+      new Skill(Trigger$WhileHovering$const, Effect$HexDrop$const, 0),
       new GrantMove(Move$DoubleJump$const)
     );
   } else if (name3 === "Sorcerer") {
@@ -43784,15 +43905,15 @@ function signature_node(t2, keystone) {
         "let_assert",
         FILEPATH3,
         "tree",
-        519,
+        526,
         "signature_node",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 20936,
-          end: 20992,
-          pattern_start: 20947,
-          pattern_end: 20962
+          start: 21221,
+          end: 21277,
+          pattern_start: 21232,
+          pattern_end: 21247
         }
       );
     } else {
@@ -43803,15 +43924,15 @@ function signature_node(t2, keystone) {
       "let_assert",
       FILEPATH3,
       "tree",
-      519,
+      526,
       "signature_node",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 20936,
-        end: 20992,
-        pattern_start: 20947,
-        pattern_end: 20962
+        start: 21221,
+        end: 21277,
+        pattern_start: 21232,
+        pattern_end: 21247
       }
     );
   }
@@ -43887,6 +44008,8 @@ function grant_name(g2) {
       return "Hover: Hold jump while falling to float in place for up to 1s. Landing restores it.";
     } else if ($2 instanceof LongDash) {
       return "Long dash: Your dash goes 1.5\xD7 as far.";
+    } else if ($2 instanceof LongHover) {
+      return "Long hover: Hover lasts " + float_to_string(long_hover) + "s longer.";
     } else if ($2 instanceof Backstab) {
       return "Backstab: Hits on an enemy's back always crit.";
     } else if ($2 instanceof Transmute) {
@@ -44033,6 +44156,8 @@ function ring_extra(name3) {
     return new Some(Rule$Coil$const);
   } else if (name3 === "Paladin") {
     return new Some(Rule$Rally$const);
+  } else if (name3 === "Witch") {
+    return new Some(Rule$LongHover$const);
   } else {
     return Option$None$const;
   }
@@ -44080,7 +44205,7 @@ function spur_grant(name3) {
       } else if (name3 === "Cleric") {
         return Rule$Fasting$const;
       } else if (name3 === "Witch") {
-        return Rule$Grounded$const;
+        return Rule$Broomstick$const;
       } else if (name3 === "Sorcerer") {
         return Rule$Focus$const;
       } else if (name3 === "Bard") {
@@ -44132,6 +44257,10 @@ function lesser(s2) {
     return [new BashPct(10), new DamagePct(5)];
   } else if ($2 instanceof Hammer) {
     return [new ShockwavePct(10), new CooldownPct(5)];
+  } else if ($2 instanceof HexDrop) {
+    return [new DamagePct(5), new ReachPct(6)];
+  } else if ($2 instanceof BigDrop) {
+    return [new DamagePct(5), new ReachPct(6)];
   } else {
     return [new DamagePct(5), new CooldownPct(5)];
   }
@@ -44178,6 +44307,10 @@ function upgrades(s2) {
     return [new BashPct(30), Bonus$RamLeap$const];
   } else if ($2 instanceof Hammer) {
     return [new ShockwavePct(30), new CooldownPct(15)];
+  } else if ($2 instanceof HexDrop) {
+    return [new DamagePct(10), new ReachPct(8)];
+  } else if ($2 instanceof BigDrop) {
+    return [new DamagePct(10), new ReachPct(8)];
   } else {
     return [Bonus$ExtraKnife$const, new ReachPct(8)];
   }
@@ -44251,15 +44384,15 @@ function nth2(items, i2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      716,
+      730,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 28154,
-        end: 28206,
-        pattern_start: 28165,
-        pattern_end: 28170
+        start: 28898,
+        end: 28950,
+        pattern_start: 28909,
+        pattern_end: 28914
       }
     );
   }
@@ -44583,15 +44716,15 @@ function facing_among(x2, y2, cx, cy, allowed) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1002,
+      1016,
       "facing_among",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 36030,
-        end: 36173,
-        pattern_start: 36041,
-        pattern_end: 36049
+        start: 36774,
+        end: 36917,
+        pattern_start: 36785,
+        pattern_end: 36793
       }
     );
   }
@@ -44760,15 +44893,15 @@ function stand_in(c2, slot) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1093,
+      1107,
       "stand_in",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $1,
-        start: 39032,
-        end: 39181,
-        pattern_start: 39043,
-        pattern_end: 39048
+        start: 39776,
+        end: 39925,
+        pattern_start: 39787,
+        pattern_end: 39792
       }
     );
   }
@@ -44829,15 +44962,15 @@ function small_for(acc2, axis, for$) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1131,
+      1145,
       "small_for",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 40405,
-        end: 40569,
-        pattern_start: 40416,
-        pattern_end: 40425
+        start: 41126,
+        end: 41290,
+        pattern_start: 41137,
+        pattern_end: 41146
       }
     );
   }
@@ -44891,15 +45024,15 @@ function find3(acc2, id2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1161,
+      1175,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 41339,
-        end: 41400,
-        pattern_start: 41350,
-        pattern_end: 41355
+        start: 42060,
+        end: 42121,
+        pattern_start: 42071,
+        pattern_end: 42076
       }
     );
   }
@@ -45160,15 +45293,15 @@ function build2() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1259,
+        1273,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 45320,
-          end: 45366,
-          pattern_start: 45331,
-          pattern_end: 45339
+          start: 46041,
+          end: 46087,
+          pattern_start: 46052,
+          pattern_end: 46060
         }
       );
     }
@@ -45193,15 +45326,15 @@ function build2() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1260,
+        1274,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 45371,
-          end: 45545,
-          pattern_start: 45382,
-          pattern_end: 45389
+          start: 46092,
+          end: 46266,
+          pattern_start: 46103,
+          pattern_end: 46110
         }
       );
     } else {
@@ -45290,15 +45423,15 @@ function build2() {
                 "let_assert",
                 FILEPATH3,
                 "tree",
-                1322,
+                1336,
                 "build",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: ids2,
-                  start: 48041,
-                  end: 48068,
-                  pattern_start: 48052,
-                  pattern_end: 48062
+                  start: 48762,
+                  end: 48789,
+                  pattern_start: 48773,
+                  pattern_end: 48783
                 }
               );
             } else {
@@ -45315,15 +45448,15 @@ function build2() {
             "let_assert",
             FILEPATH3,
             "tree",
-            1325,
+            1339,
             "build",
             "Pattern match failed, no pattern matched the value.",
             {
               value: ids,
-              start: 48148,
-              end: 48175,
-              pattern_start: 48159,
-              pattern_end: 48169
+              start: 48869,
+              end: 48896,
+              pattern_start: 48880,
+              pattern_end: 48890
             }
           );
         } else {
@@ -45527,15 +45660,15 @@ function build2() {
           "let_assert",
           FILEPATH3,
           "tree",
-          1420,
+          1434,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 52097,
-            end: 52317,
-            pattern_start: 52108,
-            pattern_end: 52128
+            start: 52818,
+            end: 53038,
+            pattern_start: 52829,
+            pattern_end: 52849
           }
         );
       }
@@ -46999,6 +47132,7 @@ var Bramble = class extends CustomType {
   }
 };
 var Blow$Bramble$const = new Bramble();
+var hover_time = 1;
 var dash_recharge = 1;
 var run_speed = 7;
 var weapon_steps_multiply = true;
@@ -47059,7 +47193,6 @@ var zone_health = /* @__PURE__ */ prepend(
   100,
   prepend(170, prepend(400, prepend(900, List$Empty$const)))
 );
-var hover_time = 1;
 var sandbox = /* @__PURE__ */ new Mods(
   0,
   0,
@@ -47251,6 +47384,53 @@ var camp_heal = 30;
 var base_crit = 5;
 var hidden_room_w = room_w;
 var hidden_room_h = room_h;
+function has3(p2, rule) {
+  return contains(p2.mods.rules, rule);
+}
+__name(has3, "has");
+function hover_full(p2) {
+  let $2 = has3(p2, Rule$LongHover$const);
+  if ($2) {
+    return hover_time + long_hover;
+  } else {
+    return hover_time;
+  }
+}
+__name(hover_full, "hover_full");
+function hovers(p2) {
+  return has3(p2, Rule$Hover$const) || any(
+    p2.loadout,
+    (s2) => {
+      return s2.trigger instanceof WhileHovering;
+    }
+  );
+}
+__name(hovers, "hovers");
+function drip(before, p2) {
+  let full = hover_full(p2);
+  let beat = /* @__PURE__ */ __name((left) => {
+    return truncate(
+      divideFloat(full - left + 1e-6, drip_every)
+    );
+  }, "beat");
+  let $2 = p2.hover < before.hover;
+  let $1 = p2.hover <= 0;
+  if ($2) {
+    if ($1) {
+      return new Some(Effect$BigDrop$const);
+    } else {
+      let $22 = beat(p2.hover) > beat(before.hover);
+      if ($22) {
+        return new Some(Effect$HexDrop$const);
+      } else {
+        return Option$None$const;
+      }
+    }
+  } else {
+    return Option$None$const;
+  }
+}
+__name(drip, "drip");
 function dash_refill(p2) {
   let $2 = p2.dashes >= p2.mods.dashes;
   if ($2) {
@@ -47323,10 +47503,6 @@ function pct(n2) {
   return 1 + identity(n2) / 100;
 }
 __name(pct, "pct");
-function has3(p2, rule) {
-  return contains(p2.mods.rules, rule);
-}
-__name(has3, "has");
 function bought_level(p2, effect) {
   return 1 + count(p2.trained, (e2) => {
     return isEqual(e2, effect);
@@ -47442,15 +47618,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      1856,
+      1890,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 58583,
-        end: 58617,
-        pattern_start: 58594,
-        pattern_end: 58601
+        start: 59807,
+        end: 59841,
+        pattern_start: 59818,
+        pattern_end: 59825
       }
     );
   } else {
@@ -48443,15 +48619,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        3473,
+        3513,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 109508,
-          end: 109564,
-          pattern_start: 109519,
-          pattern_end: 109524
+          start: 110925,
+          end: 110981,
+          pattern_start: 110936,
+          pattern_end: 110941
         }
       );
     }
@@ -50339,15 +50515,15 @@ function make_waves(world2, depth, reward) {
         "let_assert",
         FILEPATH4,
         "game",
-        1206,
+        1240,
         "make_waves",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 39961,
-          end: 40019,
-          pattern_start: 39972,
-          pattern_end: 39987
+          start: 41185,
+          end: 41243,
+          pattern_start: 41196,
+          pattern_end: 41211
         }
       );
     } else {
@@ -56896,15 +57072,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      8526,
+      8583,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 279633,
-        end: 279683,
-        pattern_start: 279644,
-        pattern_end: 279651
+        start: 281624,
+        end: 281674,
+        pattern_start: 281635,
+        pattern_end: 281642
       }
     );
   } else {
@@ -60676,15 +60852,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      8116,
+      8173,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 266175,
-        end: 266226,
-        pattern_start: 266186,
-        pattern_end: 266196
+        start: 268166,
+        end: 268217,
+        pattern_start: 268177,
+        pattern_end: 268187
       }
     );
   }
@@ -60729,15 +60905,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8158,
+        8215,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 267404,
-          end: 267535,
-          pattern_start: 267415,
-          pattern_end: 267428
+          start: 269395,
+          end: 269526,
+          pattern_start: 269406,
+          pattern_end: 269419
         }
       );
     }
@@ -63551,15 +63727,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5050,
+            5107,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 163276,
-              end: 163300,
-              pattern_start: 163287,
-              pattern_end: 163292
+              start: 165267,
+              end: 165291,
+              pattern_start: 165278,
+              pattern_end: 165283
             }
           );
         }
@@ -64284,6 +64460,10 @@ function strike_status(p2, s2) {
     );
   } else if ($2 instanceof Hammer) {
     return new Some([Status$Stun$const, shockwave_stun]);
+  } else if ($2 instanceof HexDrop) {
+    return new Some([Status$Poison$const, skill_poison * skill_haste(p2)]);
+  } else if ($2 instanceof BigDrop) {
+    return new Some([Status$Poison$const, skill_poison * skill_haste(p2)]);
   } else {
     return Option$None$const;
   }
@@ -65164,7 +65344,13 @@ function strikes_act(world2, me3, dt2) {
             Effect$Knife$const,
             prepend(
               Effect$Bolt$const,
-              prepend(Effect$Crescent$const, List$Empty$const)
+              prepend(
+                Effect$Crescent$const,
+                prepend(
+                  Effect$HexDrop$const,
+                  prepend(Effect$BigDrop$const, List$Empty$const)
+                )
+              )
             )
           )
         ),
@@ -68513,6 +68699,7 @@ function fire_skills(world2, before, me3, dt2) {
   let said$1 = _block$1;
   let aim = aim_at_nearest(world2);
   let conduit = has3(p$1, Rule$Conduit$const);
+  let dripped = drip(before, p$1);
   let through2 = !p$1.through && p$1.dash_time > 0 && (() => {
     let me$1 = box(p$1.x, p$1.y, width2, height2);
     return any(
@@ -68597,6 +68784,8 @@ function fire_skills(world2, before, me3, dt2) {
             _block$22 = [false, new Skill(w2.trigger, w2.effect, t2)];
           }
         }
+      } else if ($52 instanceof WhileHovering) {
+        _block$22 = [is_some(dripped), w2];
       } else if ($52 instanceof OnSwings) {
         let $63 = p$1.landed;
         if ($63) {
@@ -68630,8 +68819,17 @@ function fire_skills(world2, before, me3, dt2) {
       let base = _block$32;
       if (fires) {
         let _block$42;
+        let $82 = w$1.trigger;
+        if (dripped instanceof Some && $82 instanceof WhileHovering) {
+          let drop2 = dripped[0];
+          _block$42 = drop2;
+        } else {
+          _block$42 = w$1.effect;
+        }
+        let effect = _block$42;
+        let _block$52;
         let _pipe = spawn2(
-          w$1.effect,
+          effect,
           p$1.x,
           p$1.y,
           base,
@@ -68648,10 +68846,10 @@ function fire_skills(world2, before, me3, dt2) {
             );
           })(),
           (() => {
-            let $83 = w$1.effect;
-            if ($83 instanceof Caltrops) {
+            let $93 = w$1.effect;
+            if ($93 instanceof Caltrops) {
               return [p$1.facing, 0];
-            } else if ($83 instanceof Acid) {
+            } else if ($93 instanceof Acid) {
               return [p$1.facing, 0];
             } else {
               return aim;
@@ -68665,23 +68863,23 @@ function fire_skills(world2, before, me3, dt2) {
             return under_the_ceiling(_capture, world2.level, p$1.y);
           }
         );
-        _block$42 = map3(
+        _block$52 = map3(
           _pipe$1,
           (_capture) => {
             return carry(_capture, p$1.vx, p$1.vy);
           }
         );
-        let strikes = _block$42;
-        let _block$52;
-        let $82 = w$1.effect;
-        if ($82 instanceof Heal) {
-          _block$52 = 2 + skill_level(p$1, w$1.effect);
-        } else if ($82 instanceof Hammer) {
-          _block$52 = 2 + skill_level(p$1, w$1.effect);
+        let strikes = _block$52;
+        let _block$62;
+        let $92 = w$1.effect;
+        if ($92 instanceof Heal) {
+          _block$62 = 2 + skill_level(p$1, w$1.effect);
+        } else if ($92 instanceof Hammer) {
+          _block$62 = 2 + skill_level(p$1, w$1.effect);
         } else {
-          _block$52 = 0;
+          _block$62 = 0;
         }
-        let heal = _block$52;
+        let heal = _block$62;
         return [
           [
             append(strikes, acc2[0]),
@@ -71228,7 +71426,7 @@ function vertical(p2, input, dt2) {
         _block$1 = max_fall;
       }
       let cap = _block$1;
-      let hovering = held2 && has3(p2, Rule$Hover$const) && p2.hover > 0;
+      let hovering = held2 && hovers(p2) && p2.hover > 0;
       let _block$2;
       let $3 = plunging(p2);
       if ($3) {
@@ -71323,7 +71521,12 @@ function vertical(p2, input, dt2) {
         p2.ambush,
         (() => {
           if (hovering) {
-            return max3(0, p2.hover - dt2);
+            let $4 = p2.hover - dt2 < 1e-6;
+            if ($4) {
+              return 0;
+            } else {
+              return p2.hover - dt2;
+            }
           } else {
             return p2.hover;
           }
@@ -71743,7 +71946,7 @@ function tick2(p2, input, dt2) {
     (() => {
       let $2 = p2.grounded;
       if ($2) {
-        return hover_time;
+        return hover_full(p2);
       } else {
         return p2.hover;
       }
@@ -73153,15 +73356,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8273,
+        8330,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 271137,
-          end: 271188,
-          pattern_start: 271148,
-          pattern_end: 271156
+          start: 273128,
+          end: 273179,
+          pattern_start: 273139,
+          pattern_end: 273147
         }
       );
     }
@@ -73173,15 +73376,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8275,
+        8332,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 271253,
-          end: 271314,
-          pattern_start: 271264,
-          pattern_end: 271281
+          start: 273244,
+          end: 273305,
+          pattern_start: 273255,
+          pattern_end: 273272
         }
       );
     } else {
@@ -73191,15 +73394,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          8275,
+          8332,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 271253,
-            end: 271314,
-            pattern_start: 271264,
-            pattern_end: 271281
+            start: 273244,
+            end: 273305,
+            pattern_start: 273255,
+            pattern_end: 273272
           }
         );
       } else {
@@ -75862,6 +76065,17 @@ var SOUNDS = {
     tone("sine", 420, 880, 0.12, 0.3);
     noise(1500, 3200, 0.1, 0.2);
   }, "cast"),
+  // Hex drip (TRIP-177): a small plink a drop (repeats fall in pitch, `repeat`), and for the last
+  // drop of a full hover a deep bloop with a splash: the payoff should be heard
+  drip: /* @__PURE__ */ __name(() => {
+    tone("sine", 1100, 620, 0.08, 0.3);
+    tone("triangle", 2200, 1500, 0.04, 0.1);
+  }, "drip"),
+  bigdrip: /* @__PURE__ */ __name(() => {
+    tone("sine", 660, 150, 0.26, 0.6);
+    noise(900, 140, 0.22, 0.6, 0.04);
+    tone("triangle", 1320, 990, 0.12, 0.3);
+  }, "bigdrip"),
   boom: /* @__PURE__ */ __name(() => {
     noise(500, 60, 0.28, 0.7);
     tone("sine", 120, 40, 0.24, 0.5);
@@ -80774,6 +80988,45 @@ var ART = {
     }
     for (const [x2, y2, r2] of lumps) blob(g2, x2, y2, r2, "#f6eedd");
     blob(g2, 46, 40, 9, "#ffffff");
+  }),
+  // Hex drip (TRIP-177): a poison drop, falling, drawn pointing right (it is turned to the way it
+  // flies, so its round head leads and its tail trails up). Violet for the Witch, a green core for
+  // poison; not the hexer's violet ball, which is a shot at you
+  drip: drawn((g2) => {
+    g2.beginPath();
+    g2.moveTo(4, 48);
+    g2.quadraticCurveTo(34, 18, 58, 16);
+    g2.arc(58, 48, 32, -Math.PI / 2, Math.PI / 2);
+    g2.quadraticCurveTo(34, 78, 4, 48);
+    g2.closePath();
+    g2.fillStyle = "#9b4fe0";
+    g2.fill();
+    g2.stroke();
+    blob(g2, 62, 48, 18, "#7ed957");
+    blob(g2, 70, 38, 6, "#f2ffe8");
+  }),
+  // the last drop of a full hover: bright poison in a thick violet rim, inside a soft violet glow,
+  // so it reads as the charged one at a glance
+  bigdrip: drawn((g2) => {
+    const glow = g2.createRadialGradient(60, 48, 10, 60, 48, 46);
+    glow.addColorStop(0, "rgba(214,170,255,0.95)");
+    glow.addColorStop(0.6, "rgba(190,130,255,0.55)");
+    glow.addColorStop(1, "rgba(190,130,255,0)");
+    g2.fillStyle = glow;
+    g2.fillRect(0, 0, 96, 96);
+    g2.lineWidth = 7;
+    g2.beginPath();
+    g2.moveTo(6, 48);
+    g2.quadraticCurveTo(34, 24, 58, 24);
+    g2.arc(60, 48, 24, -Math.PI / 2, Math.PI / 2);
+    g2.quadraticCurveTo(34, 72, 6, 48);
+    g2.closePath();
+    g2.fillStyle = "#7ed957";
+    g2.fill();
+    g2.strokeStyle = "#5b1fa0";
+    g2.stroke();
+    blob(g2, 62, 48, 10, "#c9ffb0");
+    blob(g2, 70, 40, 5, "#ffffff");
   })
 };
 function stickers(texture, band2) {
@@ -80831,6 +81084,8 @@ function strikeArt(s2) {
   const name3 = s2.effect.constructor.name;
   if (name3 === "Firebolt") return s2.pierce ? ["blast", 1, 1] : ["fire", 2, 1.4];
   if (name3 === "Bolt") return ["bolt", 3, 1.5];
+  if (name3 === "HexDrop") return ["drip", 2.6, 1.9];
+  if (name3 === "BigDrop") return ["bigdrip", 2.5, 2.3];
   if (name3 === "Orb") return ["orb", 1.4, 1.4];
   if (name3 === "Knife") return ["knife", 1.7, 3];
   if (name3 === "Caltrops") return ["caltrops", 1, 1.6];
@@ -81364,7 +81619,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "f256af37ae90" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, par: world.par_on, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "cca2cc2f2eed" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, par: world.par_on, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -81418,7 +81673,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"ddae667"} \xB7 built ${true ? "2026-12-10" : "?"} \xB7 sim ${true ? "f256af37ae90" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"954fcd0"} \xB7 built ${true ? "2026-12-10" : "?"} \xB7 sim ${true ? "cca2cc2f2eed" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -81935,7 +82190,7 @@ var SHAPE = {
   block: "M6 1 L11 3 V6.5 C11 9 8.5 10.8 6 11.5 C3.5 10.8 1 9 1 6.5 V3 Z"
 };
 var PIP_COLOR = { jump: "#1f9fb5", dash: "#3aa5ee", block: "#e0a21b" };
-var SKILL_COLOR = { Rush: "#4f9e3f", Firebolt: "#ff7a3d", Bolt: "#2aa9ee", Orb: "#8b8ff5", Knife: "#5fbf4a", Caltrops: "#9aa4ad", Acid: "#7ed957", Arrow: "#5fbf4a", Heal: "#ef6b9a", Hammer: "#ffe27a", Shadowstep: "#6b5b95" };
+var SKILL_COLOR = { Rush: "#4f9e3f", Firebolt: "#ff7a3d", Bolt: "#2aa9ee", HexDrop: "#9b4fe0", Orb: "#8b8ff5", Knife: "#5fbf4a", Caltrops: "#9aa4ad", Acid: "#7ed957", Arrow: "#5fbf4a", Heal: "#ef6b9a", Hammer: "#ffe27a", Shadowstep: "#6b5b95" };
 var MAX_PIPS = 3;
 var MAX_PIES = 4;
 var miniKey = "";
@@ -82265,7 +82520,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "f256af37ae90" : "dev";
+var BUILD = true ? "cca2cc2f2eed" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -82405,7 +82660,7 @@ function hear(a2, b2) {
   if ((is2.Orb || 0) < (was2.Orb || 0)) play("block");
   for (const kind2 of Object.keys(is2)) {
     if (is2[kind2] <= (was2[kind2] || 0) || kind2 === "Orb") continue;
-    play(kind2 === "Firebolt!" ? "boom" : kind2 === "Shockwave" || kind2 === "Hammer" ? "wave" : kind2 === "JumpSlash" || kind2 === "DashStrike" ? "swing" : kind2 === "Arrow" ? "shoot" : "cast");
+    play(kind2 === "Firebolt!" ? "boom" : kind2 === "Shockwave" || kind2 === "Hammer" ? "wave" : kind2 === "JumpSlash" || kind2 === "DashStrike" ? "swing" : kind2 === "Arrow" ? "shoot" : kind2 === "HexDrop" ? "drip" : kind2 === "BigDrop" ? "bigdrip" : "cast");
   }
   if (b2.enemies.toArray().some((e2) => telegraphing(e2)) && !a2.enemies.toArray().some((e2) => telegraphing(e2))) play("warn");
   if (room_cleared(b2) && !room_cleared(a2) && b2.depth > 0) play("clear");
@@ -82733,7 +82988,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "f256af37ae90" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "cca2cc2f2eed" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
