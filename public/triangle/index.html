@@ -170,6 +170,7 @@
 
       /* controls hint, bottom left */
       #hud { position: fixed; bottom: 12px; left: 12px; padding: 6px 12px; font: 600 1rem/1.4 Nunito; color: var(--body); white-space: pre-line; }
+      #hud.gone { opacity: 0; transition: opacity 0.8s; pointer-events: none; }
 
       /* boss bar */
       #boss { position: fixed; top: 34px; left: 50%; transform: translateX(-50%); width: min(100cqw - 2 * 360px, 560px); padding: 6px 12px 10px; display: none; } /* (clear of the hero card) */

@@ -33438,6 +33438,7 @@ var Section = class extends CustomType {
     this.clean = clean;
   }
 };
+var hub_chimney_top = 8.5;
 var hub_chimney = 29.5;
 var hub_step = 3;
 var hub_centre = 17;
@@ -33584,9 +33585,15 @@ function hub() {
           prepend(
             ceiling2(-23, 48, 28),
             prepend(
-              new Rect(hub_chimney, 2.5, 1.2, 10, false),
+              new Rect(hub_chimney, 2.5, 1.2, hub_chimney_top - 2.5, false),
               prepend(
-                new Rect(hub_chimney + 3.3, 2.5, 1.2, 10, false),
+                new Rect(
+                  hub_chimney + 3.3,
+                  2.5,
+                  1.2,
+                  hub_chimney_top - 2.5,
+                  false
+                ),
                 shelves
               )
             )
@@ -73799,9 +73806,17 @@ var toggleDim = /* @__PURE__ */ __name(() => set("dim", !dim), "toggleDim");
 // assetlist.js
 var assetlist_default = [
   ["art/camp/bench.webp", 8052],
+  ["art/camp/board.webp", 7330],
   ["art/camp/firepit.webp", 9194],
+  ["art/camp/flame.webp", 6996],
   ["art/camp/gate.webp", 39416],
+  ["art/camp/hill.webp", 114538],
+  ["art/camp/plinth.webp", 2180],
+  ["art/camp/sign-fighter.webp", 6134],
+  ["art/camp/sign-mage.webp", 6076],
+  ["art/camp/sign-rogue.webp", 6108],
   ["art/camp/tent.webp", 13464],
+  ["art/camp/tower.webp", 65876],
   ["art/camp/wagon.webp", 28410],
   ["art/door.webp", 22994],
   ["art/enemies/bellkeeper.webp", 26016],
@@ -76590,9 +76605,8 @@ __name(createCampScreen, "createCampScreen");
 
 // camp.js
 var INK3 = "#3b2b25";
-var PX = { gate: [900, 642], firepit: [220, 116], bench: [300, 105], tent: [330, 197] };
+var PX = { gate: [900, 642], firepit: [220, 116], bench: [300, 105], tent: [330, 197], flame: [108, 162] };
 var Z2 = { back: -0.9, prop: -0.75, glow: -0.95, front: -0.65 };
-var AXIS_CSS = ["#d94c43", "#4f9e3f", "#5a5fd6"];
 var ZONE_CSS = ["#5c9a45", "#a9825a", "#6f8fa8", "#e0a21b"];
 var TENT_ROW = [-21.5, 3.5];
 var TENT_W = 2.6;
@@ -76633,41 +76647,6 @@ function sliced(THREE, map5, [pw, ph2], h2, w2, cuts) {
   return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: map5, transparent: true, depthWrite: false }));
 }
 __name(sliced, "sliced");
-function rope(THREE, [x0, y0], [x1, y1], sag) {
-  const at3 = /* @__PURE__ */ __name((u2) => [x0 + (x1 - x0) * u2, y0 + (y1 - y0) * u2 - sag * 4 * u2 * (1 - u2)], "at");
-  const pts = Array.from({ length: 25 }, (_2, i2) => at3(i2 / 24));
-  const pos = [], index2 = [], half = 0.035;
-  pts.forEach(([x2, y2], i2) => {
-    pos.push(x2, y2 - half, 0, x2, y2 + half, 0);
-    if (i2) index2.push(2 * i2 - 2, 2 * i2 - 1, 2 * i2, 2 * i2, 2 * i2 - 1, 2 * i2 + 1);
-  });
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  geo.setIndex(index2);
-  return { mesh: new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 3877669 })), at: at3 };
-}
-__name(rope, "rope");
-var flameMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 160, 200, (g2) => {
-  const tongue = /* @__PURE__ */ __name((cx, w2, h2, lean, fill) => {
-    const foot = 196;
-    g2.beginPath();
-    g2.moveTo(cx - w2, foot);
-    g2.bezierCurveTo(cx - w2 * 1.2, foot - h2 * 0.5, cx - w2 * 0.2 + lean * 0.5, foot - h2 * 0.7, cx + lean, foot - h2);
-    g2.bezierCurveTo(cx + w2 * 0.4 + lean * 0.4, foot - h2 * 0.6, cx + w2 * 1.25, foot - h2 * 0.45, cx + w2, foot);
-    g2.closePath();
-    g2.fillStyle = fill;
-    g2.fill();
-  }, "tongue");
-  const layers2 = [[1, "#e8552e"], [0.7, "#f59a2b"], [0.42, "#ffd45c"]];
-  g2.lineWidth = 5;
-  g2.strokeStyle = INK3;
-  for (const [k2, fill] of layers2) {
-    for (const [cx, w2, h2, lean] of [[48, 26, 110, -14], [112, 26, 100, 16], [80, 40, 188, 4]]) {
-      tongue(cx, w2 * k2, h2 * (0.35 + 0.65 * k2), lean * k2, fill);
-      if (k2 === 1) g2.stroke();
-    }
-  }
-}), "flameMap");
 var glowMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 128, 128, (g2) => {
   const r2 = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
   r2.addColorStop(0, "rgba(255,190,90,0.55)");
@@ -76690,47 +76669,6 @@ var dotMap = /* @__PURE__ */ __name((THREE, fill, soft) => canvasTexture(THREE, 
     g2.fill();
   }
 }), "dotMap");
-var pennantMap = /* @__PURE__ */ __name((THREE, fill) => canvasTexture(THREE, 64, 80, (g2) => {
-  g2.beginPath();
-  g2.moveTo(6, 6);
-  g2.lineTo(58, 6);
-  g2.lineTo(32, 74);
-  g2.closePath();
-  g2.fillStyle = fill;
-  g2.fill();
-  g2.lineWidth = 5;
-  g2.strokeStyle = INK3;
-  g2.stroke();
-}), "pennantMap");
-var clothMap = /* @__PURE__ */ __name((THREE, fill) => canvasTexture(THREE, 80, 90, (g2) => {
-  g2.beginPath();
-  g2.moveTo(6, 6);
-  g2.lineTo(74, 6);
-  g2.lineTo(70, 84);
-  g2.lineTo(40, 78);
-  g2.lineTo(10, 84);
-  g2.closePath();
-  g2.fillStyle = fill;
-  g2.fill();
-  g2.lineWidth = 5;
-  g2.strokeStyle = INK3;
-  g2.stroke();
-}), "clothMap");
-var bulbMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 64, 64, (g2) => {
-  const r2 = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r2.addColorStop(0, "rgba(255,214,120,0.9)");
-  r2.addColorStop(0.35, "rgba(255,200,100,0.35)");
-  r2.addColorStop(1, "rgba(255,200,100,0)");
-  g2.fillStyle = r2;
-  g2.fillRect(0, 0, 64, 64);
-  g2.beginPath();
-  g2.arc(32, 32, 9, 0, Math.PI * 2);
-  g2.fillStyle = "#ffe08a";
-  g2.fill();
-  g2.lineWidth = 3;
-  g2.strokeStyle = INK3;
-  g2.stroke();
-}), "bulbMap");
 var birdMap = /* @__PURE__ */ __name((THREE, flying2) => canvasTexture(THREE, 64, 48, (g2) => {
   g2.lineWidth = 4;
   g2.strokeStyle = INK3;
@@ -76867,18 +76805,6 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
   const GATE_H = 6, gw = at3.gate[1] - at3.gate[0] + 5.2, gx = (at3.gate[0] + at3.gate[1]) / 2;
   const gate = add4(sliced(THREE, texture("camp/gate"), PX.gate, GATE_H, gw, [0, 0.25, 0.42, 0.58, 0.75, 1]));
   gate.position.set(gx, 0, Z2.back);
-  const lintel = GATE_H * 0.79, flags2 = rope(THREE, [gx - gw / 2 + 2, lintel], [gx + gw / 2 - 2, lintel], 0.7);
-  flags2.mesh.position.z = Z2.back + 0.01;
-  add4(flags2.mesh);
-  const pennants = AXIS_CSS.map((c2) => pennantMap(THREE, c2));
-  for (let i2 = 1; i2 < 12; i2++) {
-    const [x2, y2] = flags2.at(i2 / 12), p2 = plane(THREE, pennants[i2 % 3], 0.42, 0.52, 0, 0, Z2.back + 0.02);
-    p2.geometry.translate(0, -0.52, 0);
-    p2.position.set(x2, y2, Z2.back + 0.02);
-    p2.userData.ownsMap = i2 <= 3;
-    movers.push({ m: p2, sway: 0.22, phase: i2 * 0.7, speed: 2.2 });
-    add4(p2);
-  }
   const k2 = GATE_H / PX.gate[1], post = [gx - gw / 2 + 0.094 * PX.gate[0] * k2, gx + gw / 2 - 0.096 * PX.gate[0] * k2];
   for (let z2 = 0; z2 < Math.min(zones, ZONE_CSS.length); z2++) {
     const m2 = plane(THREE, bannerMap(THREE, ZONE_CSS[z2], z2), 0.72, 1.35, 0, 0, Z2.back + 0.02);
@@ -76902,10 +76828,10 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
   const pitH = 2.2 * PX.firepit[1] / PX.firepit[0];
   add4(plane(THREE, texture("camp/firepit"), 2.2, pitH, at3.fire, -0.05, Z2.prop));
   const glow = add4(plane(THREE, glowMap(THREE), 4, 4, at3.fire, -1.4, Z2.glow));
-  const flame2 = add4(plane(THREE, flameMap(THREE), 1.3, 1.8, at3.fire, 0, Z2.prop - 0.01));
-  flame2.geometry.translate(0, 0.9, 0);
+  const flameH = 1.6, flame2 = add4(plane(THREE, texture("camp/flame"), flameH * PX.flame[0] / PX.flame[1], flameH, at3.fire, 0, Z2.prop - 0.01));
+  flame2.geometry.translate(0, flameH / 2, 0);
   flame2.position.y = pitH * 0.5;
-  const spark = dotMap(THREE, "#ff9a2e"), puff = dotMap(THREE, "rgba(120,108,104,0.7)", true);
+  const spark = dotMap(THREE, "#ff9a2e"), puff = dotMap(THREE, "rgba(236,226,214,0.9)", true);
   const sparks = Array.from({ length: 10 }, (_2, i2) => {
     const m2 = add4(plane(THREE, spark, 0.13, 0.13, at3.fire, 0, Z2.front));
     m2.userData.ownsMap = i2 === 0;
@@ -76917,25 +76843,6 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
     return { m: m2, t: i2 / 5 };
   });
   add4(plane(THREE, texture("camp/bench"), 2.6, 2.6 * PX.bench[1] / PX.bench[0], at3.bench, -0.05, Z2.prop));
-  const lights = rope(THREE, [at3.lights[0], 4.5], [at3.lights[1], 4.2], 0.6);
-  add4(lights.mesh).position.z = Z2.back;
-  const bulb = bulbMap(THREE);
-  const bulbs = Array.from({ length: 9 }, (_2, i2) => {
-    const [x2, y2] = lights.at((i2 + 0.5) / 9), m2 = add4(plane(THREE, bulb, 0.5, 0.5, x2, y2 - 0.42, Z2.back + 0.01));
-    m2.userData.ownsMap = i2 === 0;
-    return { m: m2, phase: i2 * 1.3 };
-  });
-  const posts = [at3.laundry[0], at3.laundry[1]].map((x2) => add4(plane(THREE, null, 0.14, 3.5, x2, 0, Z2.back, { color: 9071178 })));
-  posts.forEach((p2) => p2.material.transparent = false);
-  const line2 = rope(THREE, [at3.laundry[0], 3.4], [at3.laundry[1], 3.4], 0.35);
-  add4(line2.mesh).position.z = Z2.back;
-  ["#f4ecd6", "#6ec6ff", "#f4ecd6", "#d94c43"].forEach((fill, i2) => {
-    const [x2, y2] = line2.at(0.2 + i2 * 0.2), m2 = plane(THREE, clothMap(THREE, fill), 0.6 + i2 % 2 * 0.2, 0.7, 0, 0, Z2.back + 0.01);
-    m2.geometry.translate(0, -0.7, 0);
-    m2.position.set(x2, y2 + 0.05, Z2.back + 0.01);
-    movers.push({ m: m2, sway: 0.12, phase: i2 * 1.9, speed: 1.6, flap: true });
-    add4(m2);
-  });
   const tentMap = texture("camp/tent"), tentH = TENT_W * PX.tent[1] / PX.tent[0], pitched = /* @__PURE__ */ new Map();
   const pitch2 = /* @__PURE__ */ __name(({ k: k3, color }, now) => {
     const back2 = k3 % 2, x2 = TENT_ROW[0] + (TENT_ROW[1] - TENT_ROW[0]) * k3 / 15;
@@ -76962,7 +76869,6 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
     if (still()) return;
     for (const v3 of movers) {
       v3.m.rotation.z = Math.sin(t2 * v3.speed + v3.phase) * v3.sway + Math.sin(t2 * 0.6 + v3.phase) * v3.sway * 0.4;
-      if (v3.flap) v3.m.scale.x = 1 + Math.sin(t2 * 3.1 + v3.phase) * 0.08;
     }
     const k3 = 1 + Math.sin(t2 * 9) * 0.07 + Math.sin(t2 * 23) * 0.04;
     flame2.scale.set(1 + Math.sin(t2 * 7) * 0.05, k3, 1);
@@ -76976,12 +76882,11 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
     }
     for (const s2 of smoke) {
       s2.t = (s2.t + dt2 * 0.12) % 1;
-      const u2 = s2.t, size3 = 0.6 + u2 * 1.8;
+      const u2 = s2.t, size3 = 0.5 + u2 * 1.3;
       s2.m.scale.set(size3, size3, 1);
       s2.m.position.set(at3.fire + Math.sin(u2 * 4 + s2.m.id) * 0.3 + u2 * 1.2, 1.5 + u2 * 5, Z2.back - 0.05);
-      s2.m.material.opacity = Math.sin(u2 * Math.PI) * 0.5;
+      s2.m.material.opacity = Math.sin(u2 * Math.PI) * 0.35;
     }
-    for (const b2 of bulbs) b2.m.material.opacity = 0.8 + Math.sin(t2 * 2 + b2.phase) * 0.2;
     for (const b2 of birds) {
       const near = Math.abs(you.x - b2.home[0]) < 4 && you.y < b2.home[1] + 3;
       if (b2.state === "sit") {
@@ -78181,7 +78086,7 @@ function outline(m2) {
 }
 __name(outline, "outline");
 var HERO_H = 1.8;
-var PEDESTAL_H = 0.3;
+var PEDESTAL_H = 0.42;
 var STONE = 15260879;
 var GOLD2 = 14721563;
 var GOLD_COLOR = new Kr(GOLD2);
@@ -78679,6 +78584,7 @@ var SHRINE_RED = "#b3261e";
 var CHALLENGE_PURPLE = "#6b2f8f";
 var LABEL_Z = 0.2;
 var LABEL_PX = 110;
+var NAME_NEAR = 2.5;
 function nameLabel(text, small, fill = false) {
   const danger = fill;
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d");
@@ -79534,10 +79440,11 @@ function syncRoom() {
     const doors = door_spots(world).toArray();
     frontDeco = [];
     const hub2 = world.depth === 0 && !(world.trail instanceof Some);
-    const timber = /* @__PURE__ */ __name((r2) => hub2 && (r2.one_way || lookoutWall(r2)), "timber");
-    for (const r2 of drawn2) if (!timber(r2)) roomGroup.add(block2(r2, drawn2, doors));
+    const ground = drawn2.reduce((a2, r2) => r2.y + r2.h < a2.y + a2.h ? r2 : a2);
+    for (const r2 of drawn2) if (!hub2 || r2 === ground) roomGroup.add(block2(r2, drawn2, doors));
     cam.focus = null;
     roomBox = { x0: Math.min(...rs2.map((r2) => r2.x)), x1: Math.max(...rs2.map((r2) => r2.x + r2.w)), y0: Math.min(...rs2.map((r2) => r2.y)), y1: Math.max(...rs2.map((r2) => r2.y + r2.h)) };
+    if (hub2) roomBox = { ...roomBox, x0: ground.x, x1: ground.x + ground.w, y0: roomBox.y0 + HUB_LIFT };
     backdrop = pal.art ? zoneBackdrop(pal, roomBox) : null;
     if (backdrop) roomGroup.add(backdrop.group);
     if (map_room_here(world) === kind_name(new RedShrine())) roomGroup.add(redShrine(4.5, 0));
@@ -79555,20 +79462,11 @@ function syncRoom() {
       const live = new Bs(new ha(1, 1), new es({ transparent: true, side: p }));
       live.visible = false;
       roomGroup.add(live);
-      const pedestal = box2(1.5, PEDESTAL_H, STONE);
-      outline(pedestal);
-      pedestal.position.set(n2.x, n2.y + PEDESTAL_H / 2, -1.2);
-      roomGroup.add(pedestal);
-      if (parked(name3)) {
-        const sign3 = nameLabel("Coming soon", true);
-        sign3.material.color.set(15320942);
-        sign3.position.set(n2.x, n2.y + PEDESTAL_H + 0.32, -0.5);
-        roomGroup.add(sign3);
-      }
-      return { hero, live, pedestal, n: n2, statue, lift, name: name3, parked: parked(name3), tint: tint(cell), y: hero.position.y };
+      const pedestal = campProp("plinth", n2.x, n2.y - 0.05, -1.2);
+      return { hero, live, pedestal, n: n2, statue, lift, name: name3, parked: parked(name3), tint: tint(cell).lerp(new Kr(16777215), 0.35), y: hero.position.y };
     });
-    npcLabels = npcMeshes.map(({ n: n2, lift, name: name3 }) => {
-      const mesh = nameLabel(name3, true);
+    npcLabels = npcMeshes.map(({ n: n2, lift, name: name3, parked: soon }) => {
+      const mesh = nameLabel(soon ? `${name3} \xB7 coming soon` : name3, true);
       roomGroup.add(mesh);
       return { mesh, x: n2.x, y: n2.y + lift + HERO_H + 0.15, n: n2 };
     });
@@ -79642,7 +79540,7 @@ function syncRoom() {
       doorGroup.add(m2, label2);
       stack.push(label2);
       for (const it2 of stack) it2.userData.y = it2.position.y;
-      doorStacks.push({ stack, top: top + label2.userData.tall });
+      doorStacks.push({ stack, top: top + label2.userData.tall, x: d2.x });
     }
   }
   if (world.beacon !== builtBeacon) {
@@ -81466,7 +81364,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "d6dfae54832b" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, par: world.par_on, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "240ef6238e3c" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, par: world.par_on, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -81520,7 +81418,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"c10f38d"} \xB7 built ${true ? "2026-12-09" : "?"} \xB7 sim ${true ? "d6dfae54832b" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"83c7cbc"} \xB7 built ${true ? "2026-12-10" : "?"} \xB7 sim ${true ? "240ef6238e3c" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -81596,6 +81494,7 @@ var HINT = {
     return `Move stick \xB7 Jump ${n2("jump")} \xB7 Attack ${n2("attack")} \xB7 Dash ${n2("dash")} \xB7 Use ${n2("up")} \xB7 Tree ${n2("tree")} \xB7 Options ${padName("Start", lastPad)}`;
   }, "pad")
 };
+var hintFrom = null;
 var treeKey = /* @__PURE__ */ __name(() => usingPad ? padHint("tree", lastPad, 1) : keyHint("tree"), "treeKey");
 hud.textContent = HINT.keys();
 var whoEl = document.getElementById("who");
@@ -81705,67 +81604,13 @@ function buildStall() {
   if (delta.get().runs < 1 && !new URLSearchParams(location.search).has("unlock")) return;
   const m2 = new Bs(new ha(STALL_W, STALL_H), new es({ map: stickerTexture("camp/wagon"), transparent: true }));
   m2.position.set(STALL_X, STALL_H / 2 - 0.05, -0.7);
-  const label2 = nameLabel("Shop", true);
-  label2.position.set(STALL_X, STALL_H + 0.35, LABEL_Z);
-  roomGroup.add(m2, label2);
-  stall = { mesh: m2, label: label2 };
+  roomGroup.add(m2);
+  stall = { mesh: m2 };
 }
 __name(buildStall, "buildStall");
 var BOARD_X = -7.5;
-var BOARD_W = 2.1;
-var boardMap = null;
 var feats = createFeatBoard({ save: delta, padIn });
-function boardTexture() {
-  const c2 = document.createElement("canvas");
-  c2.width = 220;
-  c2.height = 236;
-  const g2 = c2.getContext("2d");
-  g2.lineJoin = g2.lineCap = "round";
-  g2.strokeStyle = "#3b2b25";
-  g2.lineWidth = 6;
-  const rect = /* @__PURE__ */ __name((x2, y2, w2, h2, fill) => {
-    g2.fillStyle = fill;
-    g2.fillRect(x2, y2, w2, h2);
-    g2.strokeRect(x2, y2, w2, h2);
-  }, "rect");
-  rect(34, 110, 14, 122, "#a87b4f");
-  rect(172, 110, 14, 122, "#a87b4f");
-  rect(10, 14, 200, 130, "#c99a63");
-  [[24, 30, -0.07, "#fffbe8"], [84, 34, 0.05, "#fffbe8"], [146, 28, -0.03, "#fffbe8"]].forEach(([x2, y2, r2, f2]) => {
-    g2.save();
-    g2.translate(x2 + 25, y2 + 40);
-    g2.rotate(r2);
-    g2.lineWidth = 4;
-    rect(-25, -40, 50, 80, f2);
-    g2.lineWidth = 3;
-    for (let i2 = 0; i2 < 3; i2++) {
-      g2.beginPath();
-      g2.moveTo(-16, -18 + i2 * 16);
-      g2.lineTo(14 - i2 * 6, -18 + i2 * 16);
-      g2.stroke();
-    }
-    g2.beginPath();
-    g2.arc(0, -34, 5, 0, Math.PI * 2);
-    g2.fillStyle = "#d94c43";
-    g2.fill();
-    g2.stroke();
-    g2.restore();
-  });
-  const t2 = new Vh(c2);
-  t2.colorSpace = Je;
-  return t2;
-}
-__name(boardTexture, "boardTexture");
-function buildBoard() {
-  boardMap ??= boardTexture();
-  const h2 = BOARD_W * 236 / 220;
-  const m2 = new Bs(new ha(BOARD_W, h2), new es({ map: boardMap, transparent: true }));
-  m2.position.set(BOARD_X, h2 / 2, -0.7);
-  const label2 = nameLabel("Feats", true);
-  label2.position.set(BOARD_X, h2 + 0.35, LABEL_Z);
-  roomGroup.add(m2, label2);
-}
-__name(buildBoard, "buildBoard");
+var buildBoard = /* @__PURE__ */ __name(() => campProp("board", BOARD_X, -0.05, -0.7), "buildBoard");
 function atStall(p2, fresh2) {
   if (!stall || world.depth !== 0 || shop.isOpen() || feats.isOpen() || p2.y > 1.5) return;
   const spot = Math.abs(p2.x - STALL_X) <= 1.3 ? { x: STALL_X, h: STALL_H, title: "Shop", line: "to look. Delta buys looks, never stats.", screen: shop } : Math.abs(p2.x - BOARD_X) <= 1.2 ? { x: BOARD_X, h: 2.3, title: "Feats", line: "to read. Three goals at a time, each pays Delta.", screen: feats } : null;
@@ -81841,7 +81686,6 @@ function buildFlags(statues) {
 }
 __name(buildFlags, "buildFlags");
 var FIRE_X = 1;
-var lookoutWall = /* @__PURE__ */ __name((r2) => !r2.one_way && (r2.x === hub_chimney || r2.x === hub_chimney + 3.3), "lookoutWall");
 var basecamp = null;
 function campSpots() {
   const doors = door_spots(world).toArray().map((d2) => d2[0]);
@@ -81849,8 +81693,6 @@ function campSpots() {
     gate: [Math.min(...doors), Math.max(...doors)],
     fire: FIRE_X,
     bench: FIRE_X - 5.2,
-    lights: [STALL_X - 2.2, BOARD_X + 1.4],
-    laundry: [-21.6, -15.4],
     butterflies: [[11, 1.6], [22, 4.4], [15, 7.6]]
   };
 }
@@ -81864,75 +81706,31 @@ function ownedTents() {
   return tentList = world.unlocked.toArray().filter((k2) => !parked(cells3[k2].name)).map((k2) => ({ k: k2, color: tint(cells3[k2]) }));
 }
 __name(ownedTents, "ownedTents");
+var CAMP_PX = 90;
+var HUB_LIFT = 1.4;
+function campProp(path, x2, y2, z2, k2 = 1) {
+  const m2 = new Bs(new ha(1, 1), new es({ map: stickerTexture(`camp/${path}`), transparent: true, depthWrite: false }));
+  m2.geometry.translate(0, 0.5, 0);
+  m2.position.set(x2, y2, z2);
+  m2.onBeforeRender = () => {
+    const img = m2.material.map.image;
+    if (img) m2.scale.set(k2 * img.width / CAMP_PX, k2 * img.height / CAMP_PX, 1);
+  };
+  roomGroup.add(m2);
+  return m2;
+}
+__name(campProp, "campProp");
 function buildHill(rs2) {
-  const terraces = rs2.filter((r2) => r2.one_way).map((r2) => ({ x: r2.x, y: r2.y + r2.h - 3, w: r2.w, h: 3, one_way: false }));
-  const hill = new jl();
-  for (const t2 of terraces) hill.add(block2(t2, terraces, []));
-  hill.position.z = -3;
-  roomGroup.add(hill);
+  const shelves = rs2.filter((r2) => r2.one_way), base = shelves.reduce((a2, r2) => r2.w > a2.w ? r2 : a2);
+  campProp("hill", base.x + base.w / 2, -0.05, -3);
+  campProp("tower", hub_chimney + 1.2 + 1.13, 0, -0.1);
   const statues = npcMeshes.filter((m2) => m2.statue).map((m2) => m2.n), low = statues.filter((n2) => n2.y === 0);
   const top = statues.reduce((a2, n2) => n2.y > a2.y ? n2 : a2);
-  const corner2 = /* @__PURE__ */ __name((name3, axis, x2, y2, post) => {
-    const sign3 = nameLabel(name3, false, `#${AXIS[axis].toString(16).padStart(6, "0")}`);
-    sign3.position.set(x2, y2 + post + sign3.userData.tall / 2, LABEL_Z);
-    roomGroup.add(sign3);
-    if (!post) return;
-    const stick2 = box2(0.16, post, POST);
-    outline(stick2);
-    stick2.position.set(x2, y2 + post / 2, -0.8);
-    roomGroup.add(stick2);
-  }, "corner");
-  corner2("Fighter", 0, top.x, top.y + PEDESTAL_H + HERO_H + 0.85, 0);
-  corner2("Rogue", 1, Math.min(...low.map((n2) => n2.x)) - 2.1, 0, 1.3);
-  corner2("Mage", 2, Math.max(...low.map((n2) => n2.x)) + 2.1, 0, 1.3);
-  const walls2 = rs2.filter(lookoutWall);
-  for (const w2 of walls2) {
-    const log2 = new Bs(new ha(w2.w, w2.h), new es({ map: stickerTexture("camp/gate"), transparent: true }));
-    const uv = log2.geometry.attributes.uv;
-    uv.setXY(0, 0.051, 0.58);
-    uv.setXY(1, 0.137, 0.58);
-    uv.setXY(2, 0.051, 0.25);
-    uv.setXY(3, 0.137, 0.25);
-    log2.position.set(w2.x + w2.w / 2, w2.y + w2.h / 2, -0.1);
-    roomGroup.add(log2);
-    const leg = box2(0.34, w2.y, POST);
-    outline(leg);
-    leg.position.set(w2.x + w2.w / 2, w2.y / 2, -0.8);
-    roomGroup.add(leg);
-  }
-  const x0 = hub_chimney - 0.5, x1 = hub_chimney + 5, eave = Math.max(...walls2.map((w2) => w2.y + w2.h)) + 1.6;
-  roofMap ??= roofTexture();
-  const roof = new Bs(new ha(x1 - x0, 1.4), new es({ map: roofMap, transparent: true }));
-  roof.position.set((x0 + x1) / 2, eave + 0.7, -0.8);
-  roomGroup.add(roof);
-  for (const x2 of [hub_chimney + 0.6, hub_chimney + 3.9]) {
-    const post = box2(0.16, 1.7, POST);
-    outline(post);
-    post.position.set(x2, eave - 0.75, -0.85);
-    roomGroup.add(post);
-  }
+  campProp("sign-fighter", top.x + 1.05, top.y - 0.1, -0.9, 0.8);
+  campProp("sign-rogue", Math.min(...low.map((n2) => n2.x)) - 2, -0.1, -0.9);
+  campProp("sign-mage", Math.max(...low.map((n2) => n2.x)) + 1.9, -0.1, -0.9);
 }
 __name(buildHill, "buildHill");
-var roofMap = null;
-var roofTexture = /* @__PURE__ */ __name(() => drawn((g2) => {
-  g2.lineJoin = "round";
-  g2.lineWidth = 4;
-  g2.strokeStyle = "#3b2b25";
-  g2.beginPath();
-  g2.moveTo(2, 92);
-  g2.lineTo(48, 6);
-  g2.lineTo(94, 92);
-  g2.closePath();
-  g2.fillStyle = "#9c5b3b";
-  g2.fill();
-  g2.stroke();
-  for (const y2 of [40, 62, 84]) {
-    g2.beginPath();
-    g2.moveTo(48 - (y2 - 6) * 0.53, y2);
-    g2.lineTo(48 + (y2 - 6) * 0.53, y2);
-    g2.stroke();
-  }
-}), "roofTexture");
 function liveHero(s2, p2, dt2) {
   loadSprites(s2.name);
   const sheet = SPRITES[s2.name], atlas = sheet && stickerTexture(`sprites/${s2.name.toLowerCase()}`);
@@ -82374,7 +82172,7 @@ function track(before, after) {
   if (after.golds >= 5 && before.golds < 5) feat("golds:5");
   if (after.hideaway instanceof Some && !(before.hideaway instanceof Some)) feat("hidden");
   if (before.climb instanceof Some && before.climb[0].prize instanceof Some && after.climb instanceof Some && !(after.climb[0].prize instanceof Some)) feat("cache");
-  if (after.depth === 0 && !(after.trail instanceof Some) && after.players.head.y >= 12.3 && after.players.head.x > hub_chimney - 0.2 && after.players.head.x < hub_chimney + 4.7) feat("chimney");
+  if (after.depth === 0 && !(after.trail instanceof Some) && after.players.head.y >= hub_chimney_top - 0.2 && after.players.head.x > hub_chimney - 0.2 && after.players.head.x < hub_chimney + 4.7) feat("chimney");
   for (const ev of after.events.toArray()) {
     if (ev instanceof EnteredRoom && ev.depth === 1) run = { v: 1, at: (/* @__PURE__ */ new Date()).toISOString(), class: class_name(after), easy: difficulty_name(after) === "easy", difficulty: difficulty_name(after), peak: after.peak, hits: 0, damage: 0, rooms: [], replay: replay.id, from: replay.steps - 1 };
     if (ev instanceof EnteredRoom && ev.depth === 1) {
@@ -82470,7 +82268,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "d6dfae54832b" : "dev";
+var BUILD = true ? "240ef6238e3c" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -82939,7 +82737,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "d6dfae54832b" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "240ef6238e3c" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -83418,9 +83216,15 @@ function frameBody(now) {
     a2.strip.visible = !near2;
     if (near2) a2.card.position.y = Math.max(a2.y + DOOR_H * 0.3, p2.y + height2 + 0.6) + a2.card.userData.tall / 2;
   }
-  for (const { stack, top } of doorStacks) {
-    const over = Math.max(0, top - (camera.position.y + halfH - 0.15));
-    for (const it2 of stack) it2.position.y = it2.userData.y - over;
+  const inHub = world.depth === 0 && !(world.trail instanceof Some);
+  for (const { stack, top, x: x2 } of doorStacks) {
+    const over = Math.max(0, top - (camera.position.y + halfH - 0.15)), away2 = inHub && Math.abs(p2.x - x2) > 1.6;
+    stack.forEach((it2, i2) => {
+      it2.position.y = it2.userData.y - over;
+      it2.visible = !away2 || i2 === stack.length - 1;
+    });
+    const name3 = stack[stack.length - 1], foot = stack[0].userData.y - stack[0].userData.tall / 2;
+    if (away2) name3.position.y = foot + name3.userData.tall / 2 - over;
   }
   if (holdFrame(now)) {
     if (started) requestAnimationFrame(frame);
@@ -83455,9 +83259,13 @@ function frameBody(now) {
     s2.hero.position.y = s2.y + (me3 && !calm ? Math.sin(performance.now() / 330) * 0.07 : 0);
     s2.pedestal.material.color.copy(me3 ? GOLD_COLOR : s2.parked ? STONE_COLOR : s2.tint);
   });
-  for (const l2 of npcLabels) l2.mesh.position.set(l2.x, l2.y + l2.mesh.userData.tall / 2, LABEL_Z);
-  basecamp?.tick(now, frameDt, p2);
   const near = near_npc(world);
+  const named = npcLabels.reduce((a2, l2) => Math.abs(l2.n.y - p2.y) < 2 && Math.abs(l2.n.x - p2.x) < NAME_NEAR && (!a2 || Math.abs(l2.n.x - p2.x) < Math.abs(a2.n.x - p2.x)) ? l2 : a2, null);
+  for (const l2 of npcLabels) {
+    l2.mesh.visible = l2 === named && !(near.isOk() && near[0].x === l2.n.x && near[0].y === l2.n.y);
+    l2.mesh.position.set(l2.x, l2.y + l2.mesh.userData.tall / 2, LABEL_Z);
+  }
+  basecamp?.tick(now, frameDt, p2);
   speech.style.display = near.isOk() && !camp.isOpen() ? "block" : "none";
   const upNow = my > 0.5, upFresh = upNow && !upWas;
   upWas = upNow;
@@ -83474,6 +83282,8 @@ function frameBody(now) {
   }
   if (++frames % 15 === 0) {
     hud.style.display = watch ? "none" : "";
+    hintFrom ??= p2.x;
+    if (Math.abs(p2.x - hintFrom) > 6) hud.classList.add("gone");
     if (watch) drawWatch();
     setText(hud, [usingPad ? HINT.pad() : HINT.keys(), shareNote()].filter(Boolean).join("\n"));
     setText(whoEl, class_name(world) === "No class" ? "Choose a class" : class_name(world));
