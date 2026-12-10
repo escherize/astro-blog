@@ -42,6 +42,8 @@
       #start.ready { cursor: pointer; }
       #start.ready .bar, #start.ready #start-text { display: none; }
       #start.ready #start-go { display: block; }
+      #start-keys { display: none; margin: 0; max-width: min(46rem, 90vw); color: var(--section); font-size: 1rem; line-height: 1.5; white-space: pre-line; }
+      #start.ready #start-keys { display: block; }
       #start-failed { max-width: min(34rem, 86vw); margin: 0; color: var(--red); font-size: 1rem; overflow-wrap: anywhere; }
       :root.calm #start-go { animation: none; } :root.calm #start-fill { transition: none; } /* (#start still fades out) */
       /* a held frame (TRIP-184): the game waits for a picture rather than draw it blank */
@@ -167,10 +169,6 @@
       @keyframes nudge { 50% { transform: scale(1.08); } }
       :root.calm .pill.urgent { animation: none; }
       @keyframes pulse { to { opacity: 1; } }
-
-      /* controls hint, bottom left */
-      #hud { position: fixed; bottom: 12px; left: 12px; padding: 6px 12px; font: 600 1rem/1.4 Nunito; color: var(--body); white-space: pre-line; }
-      #hud.gone { opacity: 0; transition: opacity 0.8s; pointer-events: none; }
 
       /* boss bar */
       #boss { position: fixed; top: 34px; left: 50%; transform: translateX(-50%); width: min(100cqw - 2 * 360px, 560px); padding: 6px 12px 10px; display: none; } /* (clear of the hero card) */
@@ -389,7 +387,6 @@
     <div id="boss" class="sticker"><b id="boss-name">The Warden</b><div class="bar"><div id="boss-fill"></div></div></div>
     <div id="summary" class="sticker"></div>
     <div id="arrive" class="sticker" role="status"><b></b><span></span></div>
-    <div id="hud" class="sticker"></div>
     <div id="dashhint" class="float lvl"></div>
     <div id="mini"></div>
     <div id="runup"><i class="fill"></i><i class="tick"></i></div>
@@ -409,6 +406,7 @@
       <div class="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="start-fill"></div></div>
       <p id="start-text">Loading the game</p>
       <p id="start-go">Press any key or button, or tap, to start</p>
+      <p id="start-keys"></p>
       <p id="start-failed" role="alert" hidden></p>
     </div>
     <div id="fatal" class="sticker" role="alert"></div>

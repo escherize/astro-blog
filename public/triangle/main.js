@@ -33438,7 +33438,7 @@ var Section = class extends CustomType {
     this.clean = clean;
   }
 };
-var hub_chimney_top = 8.5;
+var hub_chimney_top = 6;
 var hub_chimney = 29.5;
 var hub_step = 3;
 var hub_centre = 17;
@@ -73810,13 +73810,13 @@ var assetlist_default = [
   ["art/camp/firepit.webp", 9194],
   ["art/camp/flame.webp", 6996],
   ["art/camp/gate.webp", 39416],
-  ["art/camp/hill.webp", 114538],
+  ["art/camp/hill.webp", 112782],
   ["art/camp/plinth.webp", 2180],
   ["art/camp/sign-fighter.webp", 6134],
   ["art/camp/sign-mage.webp", 6076],
   ["art/camp/sign-rogue.webp", 6108],
   ["art/camp/tent.webp", 13464],
-  ["art/camp/tower.webp", 65876],
+  ["art/camp/tower.webp", 60096],
   ["art/camp/wagon.webp", 28410],
   ["art/door.webp", 22994],
   ["art/enemies/bellkeeper.webp", 26016],
@@ -81364,7 +81364,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "240ef6238e3c" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, par: world.par_on, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "f256af37ae90" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, par: world.par_on, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -81418,7 +81418,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"83c7cbc"} \xB7 built ${true ? "2026-12-10" : "?"} \xB7 sim ${true ? "240ef6238e3c" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"ddae667"} \xB7 built ${true ? "2026-12-10" : "?"} \xB7 sim ${true ? "f256af37ae90" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -81483,7 +81483,6 @@ function dashHint(p2, px, py, dt2) {
   placeOver(dashHintEl, ...toScreen(px, py + height2 + 1.4));
 }
 __name(dashHint, "dashHint");
-var hud = document.getElementById("hud");
 var HINT = {
   keys: /* @__PURE__ */ __name(() => {
     const k2 = keyHint, upW = boundKeys("up").includes("KeyW");
@@ -81494,9 +81493,7 @@ var HINT = {
     return `Move stick \xB7 Jump ${n2("jump")} \xB7 Attack ${n2("attack")} \xB7 Dash ${n2("dash")} \xB7 Use ${n2("up")} \xB7 Tree ${n2("tree")} \xB7 Options ${padName("Start", lastPad)}`;
   }, "pad")
 };
-var hintFrom = null;
 var treeKey = /* @__PURE__ */ __name(() => usingPad ? padHint("tree", lastPad, 1) : keyHint("tree"), "treeKey");
-hud.textContent = HINT.keys();
 var whoEl = document.getElementById("who");
 var whereEl = document.getElementById("where");
 var pointsEl = document.getElementById("points");
@@ -82268,7 +82265,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "240ef6238e3c" : "dev";
+var BUILD = true ? "f256af37ae90" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -82536,7 +82533,6 @@ function watchRun(it2, runs) {
   watch = { rep, run: run2, runs, i: 0, step: 0, end: run2?.to ?? rep.steps, input: STAND, speed: watch?.speed ?? 1, paused: false, scene: null, notes: [] };
   watchSkip(before.length ? Math.max(...before) : 0, false, performance.now());
   acc = 0;
-  hud.style.display = "none";
   drawWatch();
 }
 __name(watchRun, "watchRun");
@@ -82737,7 +82733,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "240ef6238e3c" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "f256af37ae90" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -83281,11 +83277,7 @@ function frameBody(now) {
     placeOver(speech, Math.min(Math.max(sx, half + 8), view.w / view.ui - half - 8), Math.max(sy, speech.offsetHeight + 32));
   }
   if (++frames % 15 === 0) {
-    hud.style.display = watch ? "none" : "";
-    hintFrom ??= p2.x;
-    if (Math.abs(p2.x - hintFrom) > 6) hud.classList.add("gone");
     if (watch) drawWatch();
-    setText(hud, [usingPad ? HINT.pad() : HINT.keys(), shareNote()].filter(Boolean).join("\n"));
     setText(whoEl, class_name(world) === "No class" ? "Choose a class" : class_name(world));
     const boss2 = is_boss2(world.depth), cleared = room_cleared(world) && world.depth > 0;
     let where = room_label(world);
@@ -83432,9 +83424,11 @@ async function boot() {
   ready();
 }
 __name(boot, "boot");
+var startKeys = /* @__PURE__ */ __name((pad) => setText(document.getElementById("start-keys"), [pad ? HINT.pad() : HINT.keys(), shareNote()].filter(Boolean).join("\n")), "startKeys");
 function ready() {
   loading.state = "ready";
   showLoad(1, "");
+  startKeys();
   startEl.classList.add("ready");
   if (loading.failed.length) {
     const el2 = document.getElementById("start-failed");
@@ -83454,6 +83448,11 @@ function ready() {
       return start();
     }
     if (gp2) [down, lastPad] = [true, gp2];
+    const seen2 = [...navigator.getGamepads()].find(Boolean);
+    if (seen2) {
+      lastPad ??= seen2;
+      startKeys(true);
+    }
     requestAnimationFrame(pad);
   }, "pad");
   requestAnimationFrame(pad);
