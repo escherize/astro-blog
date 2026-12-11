@@ -79294,13 +79294,13 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
         if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
         return open;
       }
-      const x2 = gp2.axes[0] ?? 0, stick = x2 < -0.5 ? -1 : x2 > 0.5 ? 1 : 0;
+      const x2 = gp2.axes[0] ?? 0, stick2 = x2 < -0.5 ? -1 : x2 > 0.5 ? 1 : 0;
       const [a2, b2, l2, r2] = [0, 1, 14, 15].map(edge);
       if (a2) pick3(at3);
       else if (b2) back2();
       else if (l2 || r2) move2(l2 ? -1 : 1);
-      else if (stick && stick !== padPrev.stick) move2(stick);
-      padPrev.stick = stick;
+      else if (stick2 && stick2 !== padPrev.stick) move2(stick2);
+      padPrev.stick = stick2;
       return true;
     }
   };
@@ -80021,14 +80021,14 @@ function createShopScreen({ save: save2, changed, padIn: padIn2 = /* @__PURE__ *
         return open;
       }
       const x2 = gp2.axes[0] ?? 0, y2 = gp2.axes[1] ?? 0;
-      const stick = x2 < -0.5 ? "l" : x2 > 0.5 ? "r" : y2 < -0.5 ? "u" : y2 > 0.5 ? "d" : "";
+      const stick2 = x2 < -0.5 ? "l" : x2 > 0.5 ? "r" : y2 < -0.5 ? "u" : y2 > 0.5 ? "d" : "";
       const [a2, b2, u2, d2, l2, r2] = [0, 1, 12, 13, 14, 15].map(edge);
       if (a2) pick3();
       else if (b2) close();
       else if (l2 || r2) move2(l2 ? -1 : 1, 0);
       else if (u2 || d2) move2(0, u2 ? -1 : 1);
-      else if (stick && stick !== padPrev.stick) ({ l: /* @__PURE__ */ __name(() => move2(-1, 0), "l"), r: /* @__PURE__ */ __name(() => move2(1, 0), "r"), u: /* @__PURE__ */ __name(() => move2(0, -1), "u"), d: /* @__PURE__ */ __name(() => move2(0, 1), "d") })[stick]();
-      padPrev.stick = stick;
+      else if (stick2 && stick2 !== padPrev.stick) ({ l: /* @__PURE__ */ __name(() => move2(-1, 0), "l"), r: /* @__PURE__ */ __name(() => move2(1, 0), "r"), u: /* @__PURE__ */ __name(() => move2(0, -1), "u"), d: /* @__PURE__ */ __name(() => move2(0, 1), "d") })[stick2]();
+      padPrev.stick = stick2;
       return true;
     }
   };
@@ -83646,6 +83646,36 @@ function dust(a2, b2, now) {
 }
 __name(dust, "dust");
 window.game.view.puffs = puffs;
+var stuck = [];
+var STUCK = { hold: 2.5, fade: 0.5, fall: 0.4, bury: 0.2, max: 24 };
+var isArrow = /* @__PURE__ */ __name((s2) => s2.effect instanceof Arrow && s2.wait <= 0, "isArrow");
+function stick(a2, b2, now) {
+  if (b2.depth !== a2.depth) {
+    stuck.length = 0;
+    return;
+  }
+  const after = b2.strikes.toArray().filter(isArrow);
+  for (const s2 of a2.strikes.toArray()) {
+    if (!isArrow(s2) || s2.ttl <= DT) continue;
+    if (after.some((n2) => n2.vx === s2.vx && Math.abs(n2.x - s2.x - s2.vx * DT) < 1e-6 && Math.abs(n2.y - s2.y - s2.vy * DT) < 1e-6)) continue;
+    const r2 = strike_box(s2, 0, 0), turn2 = Math.atan2(s2.vy, s2.vx), dx = Math.cos(turn2), dy = Math.sin(turn2);
+    const len = Math.max(r2.w, r2.h) * 1.5, cx = r2.x + r2.w / 2, cy = r2.y + r2.h / 2;
+    const into = /* @__PURE__ */ __name((q2, x3, y3) => x3 >= q2.x && x3 <= q2.x + q2.w && y3 >= q2.y && y3 <= q2.y + q2.h, "into");
+    const foe = a2.enemies.toArray().find((e2) => e2.hp > 0 && overlap(r2, body(e2)));
+    const solids = foe ? [body(foe)] : a2.level.toArray();
+    let tip = null;
+    for (let t2 = -len / 2; t2 <= len && !tip; t2 += 0.05) {
+      const x3 = cx + dx * t2, y3 = cy + dy * t2;
+      if (solids.some((q2) => into(q2, x3, y3))) tip = { x: x3, y: y3 };
+    }
+    const back2 = (foe ? 0 : STUCK.bury) - len / 2, x2 = tip ? tip.x + dx * back2 : cx, y2 = tip ? tip.y + dy * back2 : cy;
+    stuck.push({ at: { x: x2, y: y2 }, dx: foe && x2 - foe.x, dy: foe && y2 - foe.y, w: len, h: Math.min(r2.w, r2.h) * 4, turn: turn2, on: foe?.id, born: now });
+    if (stuck.length > STUCK.max) stuck.shift();
+  }
+}
+__name(stick, "stick");
+var overlap = /* @__PURE__ */ __name((p2, q2) => p2.x < q2.x + q2.w && p2.x + p2.w > q2.x && p2.y < q2.y + q2.h && p2.y + p2.h > q2.y, "overlap");
+window.game.view.stuck = stuck;
 var HEAL = { live: 0.6, you: 3, them: 2 };
 var healed = /* @__PURE__ */ new Map();
 function mends(a2, b2, now) {
@@ -84239,7 +84269,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"5f9d525"} \xB7 built ${true ? "2026-12-11" : "?"} \xB7 sim ${true ? "3068d0645fd2" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"6291102"} \xB7 built ${true ? "2026-12-11" : "?"} \xB7 sim ${true ? "3068d0645fd2" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -85517,6 +85547,7 @@ function frameBody(now) {
     }
     hear(prior, world);
     dust(prior, world, now);
+    stick(prior, world, now);
     mends(prior, world, now);
     stepMs = stepMs * 0.95 + (performance.now() - t0) * 0.05;
     pendJump = pendDash = pendAttack = false;
@@ -85870,6 +85901,21 @@ function frameBody(now) {
       const k2 = 0.3 + 0.12 * (i2 % 2);
       flying2.glint.push({ x: h2.x + (i2 - 2) * w2 * 0.17, y: h2.ground + 0.5 + i2 % 2 * 0.45 + (calm ? 0 : age * 2.2), w: k2, h: k2, turn: calm ? 0 : age * 3 + i2, alpha: fade, z: 1.5 });
     }
+  }
+  const behind2 = 0.5 - Object.keys(ART).indexOf("arrow") * 0.02;
+  for (let i2 = stuck.length - 1; i2 >= 0; i2--) {
+    const a2 = stuck[i2], e2 = a2.on !== void 0 && !a2.drop && world.enemies.toArray().find((e3) => e3.id === a2.on);
+    if (e2 && e2.hp > 0) {
+      const old = same ? was.enemies.get(e2.id) : null;
+      a2.at = { x: (old ? between2(old.x, e2.x, part) : e2.x) + a2.dx, y: (old ? between2(old.y, e2.y, part) : e2.y) + a2.dy };
+    } else if (a2.on !== void 0 && !a2.drop) a2.drop = now;
+    const age = (now - a2.born) / 1e3, fell = a2.drop ? (now - a2.drop) / 1e3 / STUCK.fall : 0;
+    const alpha = Math.min(1 - Math.max(0, age - STUCK.hold) / STUCK.fade, 1 - fell);
+    if (alpha <= 0) {
+      stuck.splice(i2, 1);
+      continue;
+    }
+    flying2.arrow.push({ x: a2.at.x, y: a2.at.y - (calm ? 0 : 3 * fell * fell), w: a2.w, h: a2.h, turn: a2.turn, alpha, z: a2.on === void 0 ? 1 : behind2 });
   }
   const band2 = Object.keys(ART).indexOf("puff");
   for (let i2 = puffs.length - 1; i2 >= 0; i2--) {
