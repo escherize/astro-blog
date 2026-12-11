@@ -76631,6 +76631,18 @@ var assetlist_default = [
   ["art/tiles/spire-deco/moss.webp", 9038],
   ["art/tiles/spire-deco/stone.webp", 10220],
   ["art/tiles/spire-fill.webp", 43632],
+  ["art/tiles/summit-cap.webp", 13754],
+  ["art/tiles/summit-deco/cairn.webp", 12948],
+  ["art/tiles/summit-deco/crystals.webp", 9440],
+  ["art/tiles/summit-deco/flag.webp", 9620],
+  ["art/tiles/summit-deco/grass.webp", 20848],
+  ["art/tiles/summit-deco/hang-banner.webp", 8718],
+  ["art/tiles/summit-deco/hang-icicle.webp", 5690],
+  ["art/tiles/summit-deco/hang-icicles.webp", 12130],
+  ["art/tiles/summit-deco/hang-lichen.webp", 9752],
+  ["art/tiles/summit-deco/pebbles.webp", 9392],
+  ["art/tiles/summit-deco/rock.webp", 7664],
+  ["art/tiles/summit-fill.webp", 67874],
   ["art/tiles/warren-cap.webp", 47218],
   ["art/tiles/warren-deco/crate.webp", 11476],
   ["art/tiles/warren-deco/crystal.webp", 10632],
@@ -76652,8 +76664,8 @@ var assetlist_default = [
   ["art/zones/forest-near.webp", 236876],
   ["art/zones/mine-far.webp", 108420],
   ["art/zones/mine-near.webp", 257078],
-  ["art/zones/spire-far.webp", 46778],
-  ["art/zones/spire-near.webp", 215376]
+  ["art/zones/spire-far.webp", 58858],
+  ["art/zones/spire-near.webp", 196442]
 ];
 
 // assets.js
@@ -80207,7 +80219,7 @@ var ZONES3 = [
   { name: "Forest", bg: 14075350, solid: 16051414, oneway: 13215098, edge: 3877669, art: "hedgelands", far: "forest-far", near: "forest-near" },
   { name: "Mine", bg: 6373959, solid: 14861468, oneway: 11108954, edge: 3877669, art: "warren", far: "mine-far", near: "mine-near" },
   { name: "Castle", bg: 15654866, solid: 16776695, oneway: 15260879, edge: 3877669, art: "spire", far: "castle-far", near: "castle-near" },
-  { name: "Spire", bg: 15654866, solid: 16776695, oneway: 15260879, edge: 3877669, art: "spire", far: "spire-far", near: "spire-near" }
+  { name: "Spire", bg: 14673646, solid: 16054266, oneway: 13226716, edge: 3877669, art: "summit", far: "spire-far", near: "spire-near" }
 ];
 var zoneAt2 = /* @__PURE__ */ __name((depth) => ZONES3[Math.min(zone_at(depth), ZONES3.length - 1)], "zoneAt");
 var pal = HUB;
@@ -80340,8 +80352,27 @@ var TILES = {
     slab: ["#d8cbb8", "#a8998a", "#6e6258"],
     tint: "#d9c6b0",
     deco: { top: [["moss", 0.4], ["stone", 0.45], ["candles", 0.6], ["frost", 0.55], ["ivy", 0.4]], under: [["hang-ivy", 0.9], ["hang-pennant", 0.9], ["hang-moss", 0.7]] }
-  }
+  },
   // pale stone on a pale hall: darker so it reads
+  // the Spire's (internal name 'summit', as its chunks): frosted granite under a ledge of snow, ice and torn banners
+  summit: {
+    fill: 4,
+    cap: 0.5,
+    capSpan: 3.2,
+    round: 0.12,
+    lip: 0.1,
+    end: "stone",
+    drop: 0.25,
+    wave: 0.04,
+    shade: "#2f3a4e",
+    plank: 2,
+    tint: "#d0d6e0",
+    wash: ["#8a95a8", 0.3],
+    // the granite's white mortar was louder than play
+    slab: ["#f2f5f8", "#a08369", "#5e4636"],
+    // snow on weathered planks: one-ways stand apart from the stone
+    deco: { top: [["crystals", 0.6], ["grass", 0.6], ["cairn", 0.7], ["rock", 0.45], ["flag", 0.9], ["pebbles", 0.35]], under: [["hang-icicles", 0.8], ["hang-icicle", 0.9], ["hang-banner", 1], ["hang-lichen", 0.7]] }
+  }
 };
 var INK3 = "#3b2b25";
 var tileImages = /* @__PURE__ */ new Map();
@@ -84208,7 +84239,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"7c0ede9"} \xB7 built ${true ? "2026-12-11" : "?"} \xB7 sim ${true ? "3068d0645fd2" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"5f9d525"} \xB7 built ${true ? "2026-12-11" : "?"} \xB7 sim ${true ? "3068d0645fd2" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
