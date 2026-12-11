@@ -91,6 +91,7 @@
       #par.silver { background: #e4e4e4; }
       #par.over { color: var(--section); }
       #par.done.gold { background: var(--gold); color: #2b1d18; }
+      #par.done.platinum { background: linear-gradient(100deg, #e8eef5, #ffffff 45%, #cfdbe8); color: #2b1d18; }
       /* the first fight room of a save's first run says what par is for (TRIP-240) */
       #par-tip { margin-top: 4px; font: 700 15px/1.25 Nunito, system-ui; color: var(--strong); }
       /* a heal (TRIP-119): a bright green flash over the bar that fades at once (main.js onHeal) */
@@ -204,6 +205,8 @@
       .catalyst { color: #9be564; }
       .catalyst .burst { background: radial-gradient(circle, #f1ffe0 0 30%, #7ed957 70%); }
       .lvl { color: #8fd7f2; font-size: 24px; }
+      .lvl.token { color: #ffd54f; }
+      .lvl.platinum { color: #eef4fb; }
       /* the LEVEL banner (TRIP-29): big and gold, it pops, holds a moment, then rises away */
       .levelup { color: #ffd54f; font-size: 48px; -webkit-text-stroke: 9px var(--ink); text-shadow: 0 5px 0 var(--ink); animation: levelup 1.3s ease-out forwards; }
       @keyframes levelup {
