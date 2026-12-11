@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Corners: Smash fighter lessons</title>
+<meta name="description" content="TRIP-245 research. What Game Maker's Toolkit's video on how a Super Smash Bros. fighter is designed teaches the 15 classes of Three Corners, with ten suggestions to accept or veto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a research note from the dev to the designer; plain, short, second person.
+   IDEA: the game's sticker cards on warm paper. The doc's order is kept: answer, method, our side, suggestions.
+   SCAN: the ten suggestions open with one table (number, title, classes, cost), then a card each.
+   COLOUR and TYPE: game paper and ink, the game's yellow and blue; Baloo 2 + Nunito. */
+:root{--page:#fbf6ee;--card:#fff;--ink:#3b2b25;--body:#5b4a43;--muted:#8a766d;--line:#e6d9ca;--chip:#f4ece2;--yellow:#ffc93c;--on-yellow:#3b2b25;--blue:#6ec6ff;--link:#1f6fa8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;--link:#8fd3ff;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;--link:#8fd3ff;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--body);font:16px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+h1,h2,h3,h4{font-family:"Baloo 2",Nunito,system-ui,sans-serif;color:var(--ink);line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5.2vw,46px);font-weight:800;max-width:32ch}
+h2{font-size:clamp(26px,4vw,34px);font-weight:800;margin:44px 0 10px}
+h3{font-size:23px;font-weight:800;margin:28px 0 8px}
+h4{font-size:20px;font-weight:800}
+p{margin:.5em 0;max-width:76ch}
+a{color:var(--link);text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+b,strong{color:var(--ink)}
+code{font-size:.88em;background:var(--chip);border-radius:5px;padding:0 3px;overflow-wrap:anywhere;color:var(--ink)}
+ul{margin:8px 0;padding-left:22px}
+li{margin:5px 0;max-width:76ch}
+.eyebrow{font:800 14px/1.3 Nunito,sans-serif;color:var(--muted);letter-spacing:.02em;margin:0 0 8px}
+.source{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 22px;align-items:center;background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:16px 20px;margin:18px 0 6px}
+.source p{margin:0;max-width:none}
+.watch{display:inline-flex;align-items:center;gap:8px;font:800 16px/1 Nunito,sans-serif;color:var(--on-yellow);background:var(--yellow);border:3px solid var(--ink);border-radius:12px;padding:12px 16px;min-height:44px;text-decoration:none;white-space:nowrap}
+.watch:hover{filter:brightness(1.04)}
+.watch svg{flex:none}
+@media (max-width:640px){.source{grid-template-columns:minmax(0,1fr)}.watch{justify-self:start}}
+.links{display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin-top:10px;scrollbar-width:thin}
+.links a{flex:none;font-weight:800;font-size:14px;color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:7px 13px;background:var(--card);min-height:36px}
+.links a:hover{background:var(--chip)}
+@media (min-width:900px){.links{position:sticky;top:env(safe-area-inset-top,0px);background:var(--page);z-index:3}}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:clamp(16px,2.6vw,24px)}
+.answer ul{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.answer li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;margin:0;max-width:none}
+.answer li p{margin:0;max-width:80ch}
+.n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--yellow);color:var(--on-yellow);border:2.5px solid var(--ink);font:800 17px/1 "Baloo 2",Nunito,sans-serif}
+.ts{font:800 13px/1 Nunito,sans-serif;white-space:nowrap;text-decoration:none;border:1.5px solid currentColor;border-radius:999px;padding:2px 7px;display:inline-block;vertical-align:1px}
+.ts:hover{background:var(--chip)}
+.method{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.method{grid-template-columns:minmax(0,1fr)}}
+.method li{margin:0;max-width:none;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.method .t{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
+.method .t h4{padding-top:4px;font-size:19px}
+.method p{margin:0;max-width:none}
+.note{background:var(--chip);border-radius:12px;padding:12px 16px;margin:16px 0}
+.note p{margin:0;max-width:none}
+.tablebox{overflow-x:auto;border:3px solid var(--ink);border-radius:14px;background:var(--card);margin:14px 0 8px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:980px;font-size:14px;line-height:1.4}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+thead th{font:800 13px/1.25 Nunito,sans-serif;color:var(--ink);background:var(--chip);border-bottom:2px solid var(--ink);position:sticky;top:0}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+tbody th{font:800 15px/1.3 "Baloo 2",Nunito,sans-serif;color:var(--ink);white-space:nowrap}
+.cls th:first-child,.cls td:first-child{position:sticky;left:0;background:var(--card);z-index:1;border-right:2px solid var(--line)}
+.cls thead th:first-child{background:var(--chip);z-index:2}
+.cls td:nth-child(5){font-weight:800;color:var(--ink)}
+.cls td:nth-child(3),.cls td:nth-child(4){white-space:nowrap}
+.scrollhint{display:none;font-size:14px;color:var(--muted);margin:10px 0 0}
+@media (max-width:1010px){.scrollhint{display:block}}
+.small{font-size:14px;color:var(--muted)}
+.pp{display:grid;gap:0;margin-top:10px}
+.pp section{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 24px;padding:18px 0;border-top:2px solid var(--line)}
+.pp section:last-child{border-bottom:2px solid var(--line)}
+.pp h4{font-size:20px}
+.pp h4 span{display:block;font:800 13px/1 Nunito,sans-serif;color:var(--muted);margin-bottom:4px;letter-spacing:.04em}
+.pp p:first-child{margin-top:0}
+.pp p:last-child,.pp ul:last-child{margin-bottom:0}
+@media (max-width:760px){.pp section{grid-template-columns:minmax(0,1fr)}}
+.glance{display:grid;margin:14px 0 22px;border:3px solid var(--ink);border-radius:14px;background:var(--card);overflow:hidden}
+.glance .row{display:grid;grid-template-columns:44px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.25fr);gap:6px 16px;align-items:center;padding:9px 14px;border-top:1px solid var(--line);text-decoration:none;color:var(--body)}
+.glance .row:first-child{border-top:0}
+.glance a.row:hover{background:var(--chip)}
+.glance a.row:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.glance .hd{background:var(--chip);border-bottom:2px solid var(--ink);font:800 13px/1.2 Nunito,sans-serif;color:var(--ink);padding-block:8px}
+.glance .ti{font:800 17px/1.2 "Baloo 2",Nunito,sans-serif;color:var(--ink)}
+.glance .co{font-size:14px;line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chip{font:800 12.5px/1 Nunito,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.chip.all{background:var(--yellow);color:var(--on-yellow)}
+.chips .more{font-size:13px;color:var(--muted)}
+@media (max-width:760px){
+  .glance .row{grid-template-columns:36px minmax(0,1fr);padding:11px 12px}
+  .glance .hd{display:none}
+  .glance .row>.chips,.glance .row>.co{grid-column:2}
+  .glance .n{width:30px;height:30px;font-size:15px}
+}
+.sugs{display:grid;gap:16px}
+.sug{scroll-margin-top:64px}
+.sug header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:center;margin-bottom:12px}
+.sug header .n{width:42px;height:42px;font-size:21px;grid-row:span 2}
+.sug h3{margin:0;font-size:24px}
+.sug .body{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px}
+.sug .lbl{font:800 13px/1 Nunito,sans-serif;color:var(--muted);letter-spacing:.04em;margin:0 0 6px}
+.sug .body p{max-width:none;margin:0}
+.sug .cost{background:var(--chip);border-radius:12px;padding:12px 14px}
+@media (max-width:760px){.sug .body{grid-template-columns:minmax(0,1fr)}.sug header .n{grid-row:auto}.sug header{grid-template-columns:auto minmax(0,1fr)}.sug header .chips{grid-column:1 / -1}}
+.top{font-size:14px;margin:10px 0 0}
+footer{margin-top:40px;font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header id="top">
+  <p class="eyebrow">Three Corners · TRIP-245 · research</p>
+  <h1>How a Smash fighter is designed: lessons for our classes</h1>
+  <div class="source">
+    <p><b>Source:</b> Game Maker's Toolkit (Mark Brown), "How a Super Smash Bros. Fighter is Designed", 2025-01-21, <a href="https://www.youtube.com/watch?v=_TjTBE9ii8k">youtube.com/watch?v=_TjTBE9ii8k</a> (about 27 minutes). Read from the video's English captions, with timestamps. Our side is checked against origin/main <code>6792ce9</code>, plus the TRIP-238 overlap build on branch <code>feat/trip-overlapbuild</code> (<code>1c33f4d</code>, not merged yet). Issue: TRIP-245. Research only: nothing is built.</p>
+    <a class="watch" href="https://www.youtube.com/watch?v=_TjTBE9ii8k"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg>Watch the video</a>
+  </div>
+  <p class="small">Timestamps in this page open the video at that moment.</p>
+  <nav class="links" aria-label="Sections">
+    <a href="#answer">Answer first</a>
+    <a href="#method">1. The video's method</a>
+    <a href="#ours">2. Three Corners against each principle</a>
+    <a href="#classes">The 15 classes</a>
+    <a href="#suggestions">3. Suggestions</a>
+  </nav>
+</header>
+
+<main>
+<h2 id="answer">Answer first</h2>
+<div class="card answer">
+  <ul>
+    <li><span class="n">1</span><p><b>Sakurai's first test is uniqueness, written as one sentence per fighter.</b> "Dude With Sword" gets cut. None of our classes has such a sentence. Writing 15 of them (<a href="#classes">drafts below</a>) is the cheapest step with the biggest payoff. The drafts show where we are weak: the Wizard is the one class whose damage needs no movement; the Bard and the Warrior both reward landing; the Bandit and the Duelist both pay in crits; the Thief has two themes.</p></li>
+    <li><span class="n">2</span><p><b>Smash makes fighters feel different before any attack, through movement stats.</b> All 15 of ours share one physics. Only the starting move differs. A fixed handling profile per class (traction, air control, weight) fits <code>movement-stat-cap</code> and pillar 1.</p></li>
+    <li><span class="n">3</span><p><b>We already follow two of his rules well.</b> Keystones pair a strength with a drawback, and weapon frame data is a balance knob (TRIP-146). The gaps are small: hit-stop only on crits, two pairs of classes share a weapon, two classes have no animation.</p></li>
+  </ul>
+</div>
+
+<h2 id="method">1. The video's method</h2>
+<p>The video names eight steps (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=129s">2:09</a>): roster, theme, stats, moves, balance, animation, look, trailer. These are the principles inside them that bear on design.</p>
+<ol class="method">
+  <li><div class="t"><span class="n">1</span><h4>Uniqueness outranks everything</h4></div>
+    <p><a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=348s">5:48-6:23</a> "Each hero - not including the clones - must offer something meaningfully different from the rest of the roster. Something that only that character can do." It beats popularity: a popular fighter with nothing new is snubbed.</p></li>
+  <li><div class="t"><span class="n">2</span><h4>One sentence per fighter</h4></div>
+    <p><a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=423s">7:03-8:16</a> "Sakurai tries to boil a character down to a single sentence." Examples: "Puppet Fighter" (Rosalina), "Heavy Weapons Specialist" (Snake), "Third-party Cover Fire" (Duck Hunt). If the sentence is "Dude With Sword", the fighter is redone or cut. Chrom was cut; Robin got in as "Sword and Magic, Limited-Use Attacks". Sakurai: "If I cannot meaningfully distinguish them from other characters, that's the end for them" (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=474s">7:54</a>).</p></li>
+  <li><div class="t"><span class="n">3</span><h4>Movement stats set the feel first</h4></div>
+    <p><a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=501s">8:21-9:33</a> Run speed, traction, jump height, gravity, air control, how far you fly when hit. "With these stats alone, characters can already feel quite different from one another" (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=556s">9:16</a>). They follow the source game, with liberties: a faithful Bowser would be too slow (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=549s">9:09</a>).</p></li>
+  <li><div class="t"><span class="n">4</span><h4>One control scheme, with variety inside it</h4></div>
+    <p><a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=580s">9:40-10:38</a> Every fighter uses the same controls, to stay approachable. Even a basic smash attack varies in "damage and knockback ... range, area of effect, and any status damage" (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=604s">10:04</a>). Specials are where anything goes.</p></li>
+  <li><div class="t"><span class="n">5</span><h4>Moves come from the source, or are invented to fit</h4></div>
+    <p><a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=641s">10:41-11:59</a> Mega Man's powers come from his games. Snake never jumps in Metal Gear and Captain Falcon only drives, so their moves were invented (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=685s">11:25</a>). Borrowed moves are retuned to Smash's pace (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=700s">11:40</a>).</p></li>
+  <li><div class="t"><span class="n">6</span><h4>Accentuate a strength; pair it with a real drawback</h4></div>
+    <p><a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=726s">12:06-13:38</a> Balance is not perfect: Pichu is weak on purpose, so "if you can win with this character, you'll look really cool" (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=737s">12:17</a>). But no one may dominate. Capping a strength "can lead to a flat game, where every character feels roughly the same" (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=763s">12:43</a>). So: Ganondorf hits hardest and is slow with short range; Mewtwo is strong and light; Link's projectiles come with a slow walk and a short jump; Simon's whip reaches far and recovers slowly.</p></li>
+  <li><div class="t"><span class="n">7</span><h4>The drawback toolbox</h4></div>
+    <p><a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=818s">13:38-14:10</a> Fighters have "hundreds of parameters". Uses per life (Banjo's Wonderwing: five per stock), self-damage (Charizard's Flare Blitz), charge time, recovery time.</p></li>
+  <li><div class="t"><span class="n">8</span><h4>Four key poses; the wind-up shows on frame one</h4></div>
+    <p><a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=930s">15:30-17:36</a> Idle, wind-up, attack, follow-through. The wind-up warns attacker and target. The hit pose holds through hit-stop, "so it must convey the full power of the hit" (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=990s">16:30</a>). The follow-through shows you are open. Silhouettes must read under a zoomed-out camera (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=1026s">17:06</a>). The wind-up pose snaps in on the first frame, because "it's more important that Smash feels instantly responsive" (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=1050s">17:30</a>).</p></li>
+  <li><div class="t"><span class="n">9</span><h4>Frame data is a balance knob</h4></div>
+    <p><a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=1066s">17:46-18:19</a> Dedede's hammer winds up long to sell its weight; Zero Suit Samus's jab skips the wind-up. "The exact frame data becomes yet another parameter that can be tweaked to help balance the fighter" (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=1092s">18:12</a>).</p></li>
+  <li><div class="t"><span class="n">10</span><h4>One visual world</h4></div>
+    <p><a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=1107s">18:27-20:16</a> Loud palettes are desaturated, every fighter is squashed to 3-9 feet, and detail is levelled up or down. But the original design is never betrayed.</p></li>
+  <li><div class="t"><span class="n">11</span><h4>Clones are cheap content</h4></div>
+    <p><a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=301s">5:01-5:16</a> A new model on an existing rig and moveset (Ganondorf on Captain Falcon's). Clones are exempt from principle 1 (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=376s">6:16</a>).</p></li>
+  <li><div class="t"><span class="n">12</span><h4>Roster coverage</h4></div>
+    <p><a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=205s">3:25-4:10</a> Fill gaps (no Famicom fighter, so the Ice Climbers) and spread fighters across franchises.</p></li>
+  <li><div class="t"><span class="n">13</span><h4>The whole recipe in one fighter: Little Mac</h4></div>
+    <p><a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=1425s">23:45-24:29</a> Theme: "a super offensive up-close brawler with a unique Power Meter mechanic". Strength: outstanding ground speed to close in. Drawback: "useless in mid-air, with a weak jump and crappy aerial attacks". Animation: short and snappy.</p></li>
+</ol>
+<div class="note"><p><b>Not carried over:</b> fan polls and licensing (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=150s">2:30-5:46</a>), reveal trailers (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=1317s">21:57-23:33</a>), the age rating (<a class="ts" href="https://www.youtube.com/watch?v=_TjTBE9ii8k&amp;t=1528s">25:28</a>). Trailers may matter for the Steam page later (<code>steam-goal</code>); nothing is proposed.</p></div>
+
+<h2 id="ours">2. Three Corners against each principle</h2>
+
+<h3 id="classes">The 15 classes today</h3>
+<p>The Berserker is parked (<code>roster-15</code>). The themes are my drafts, for the user to edit (<a href="#s1">suggestion 1</a>). "Branch" means the TRIP-238 build, not yet merged.</p>
+<p class="scrollhint">The table scrolls sideways; the class names stay put.</p>
+<div class="tablebox" role="region" aria-label="The 15 classes today" tabindex="0">
+<table class="cls">
+  <thead><tr><th scope="col">Class</th><th scope="col">Weapon (swing)</th><th scope="col">Starts with</th><th scope="col">Keystone</th><th scope="col">Draft theme</th><th scope="col">Move it rewards</th><th scope="col">Strong at</th><th scope="col">Weak at</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Warrior</th><td>greatsword (0.58&nbsp;s)</td><td>air jump</td><td>Vengeance</td><td>Landing heavyweight</td><td>landing hard</td><td>wide, heavy hits; landing waves</td><td>slowest swing; half speed while swinging; no dash</td></tr>
+    <tr><th scope="row">Knight</th><td>sword (0.34&nbsp;s)</td><td>air jump</td><td>Crash</td><td>Shield charger</td><td>running (Charge bash)</td><td>a block to trade with</td><td>−20% while a block is ready; no dash</td></tr>
+    <tr><th scope="row">Cavalier</th><td>lance (0.42&nbsp;s)</td><td>dash</td><td>Vault</td><td>Lance vaulter</td><td>jumping out of a dash</td><td>longest reach; 2&#8209;3x vault hits</td><td>narrow lance (0.5 tiles tall)</td></tr>
+    <tr><th scope="row">Thief</th><td>dagger (0.18&nbsp;s)</td><td>dash, long dash</td><td>Plunge</td><td>Ambusher</td><td>diving; hitting backs</td><td>sure crits from above and behind</td><td>lightest blade (0.55); ground swings −20%</td></tr>
+    <tr><th scope="row">Bandit</th><td>twin sabres (0.26&nbsp;s)</td><td>dash</td><td>Quickdraw</td><td>Jumping swashbuckler</td><td>jumping (jump slash, Leapfrog)</td><td>crits off jumps</td><td>other swings wind up 25% longer</td></tr>
+    <tr><th scope="row">Trickster</th><td>razor cards (0.18&nbsp;s)</td><td>wall-jump, dash</td><td>Ricochet</td><td>Wall-bouncer</td><td>wall-jumping</td><td>walls refill moves; air damage</td><td>flat open rooms; Aerialist −30% on the ground</td></tr>
+    <tr><th scope="row">Hunter</th><td>bow (0.5&nbsp;s a shot)</td><td>dash</td><td>Bow</td><td>Archer from above</td><td>staying above (High ground; Air shot on the branch)</td><td>range; crits past 8 tiles</td><td>no swing; weak up close</td></tr>
+    <tr><th scope="row">Duelist</th><td>katars (0.26&nbsp;s, two stabs)</td><td>dash</td><td>Punish</td><td>Wind-up reader</td><td>waiting for a wind-up; dashing past</td><td>2x crit chance; one on one</td><td>short reach; Duel −20% against 3+</td></tr>
+    <tr><th scope="row">Wizard</th><td>wand (0.42&nbsp;s)</td><td>air jump</td><td>Arcanist</td><td>Pure caster</td><td>none: its bolt aims itself every 2 s</td><td>skills +50%</td><td>wand at half</td></tr>
+    <tr><th scope="row">Cleric</th><td>mace (0.44&nbsp;s)</td><td>air jump</td><td>Smite</td><td>Battle priest</td><td>landing hits; air jump (Halo, branch)</td><td>late sustain</td><td>slow wind-up gets cancelled; most-hit class (TRIP-146)</td></tr>
+    <tr><th scope="row">Witch</th><td>hex wand (0.42&nbsp;s)</td><td>air jump</td><td>Hover</td><td>Floating poisoner</td><td>hovering (Hex drip)</td><td>poison from the air</td><td>weak bolt on the ground</td></tr>
+    <tr><th scope="row">Sorcerer</th><td>wand (0.42&nbsp;s)</td><td>dash</td><td>Orbit</td><td>Orbit shield</td><td>running (Orbit run, branch)</td><td>blocks shots</td><td>orbs spent until the room clears</td></tr>
+    <tr><th scope="row">Bard</th><td>lute (0.36&nbsp;s)</td><td>wall-jump</td><td>All-rounder</td><td>All-rounder</td><td>landing (Tempo)</td><td>spread builds; lute hits 3</td><td>nothing large, by design</td></tr>
+    <tr><th scope="row">Paladin</th><td>sword (0.34&nbsp;s)</td><td>air jump</td><td>Aegis</td><td>Unflinching tank</td><td>holding ground (Sharpen, Rally)</td><td>half damage taken; no knockback</td><td>−25% damage</td></tr>
+    <tr><th scope="row">Alchemist</th><td>flask (0.6&nbsp;s)</td><td>air jump</td><td>Transmute</td><td>Momentum bomber</td><td>moving to aim; rocket jump</td><td>area poison; a second keystone</td><td>lobs are hard to aim</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="small">Sources: <code>of</code> in <code>src/weapons.gleam</code>; <code>kit_mods</code> in <code>src/game.gleam</code>; <code>keystone_rule</code>, <code>spec</code> and <code>grant_name</code> in <code>src/tree.gleam</code>; the TRIP-238 branch for Halo, Air shot, Orbit run and Quickdraw on the jump.</p>
+
+<h3 id="principles">Principle by principle</h3>
+<div class="pp">
+  <section id="p1"><h4><span>P1</span>Uniqueness</h4><div>
+    <p><b>Today:</b> TRIP-238 just ran this test on the roster (five +1-dash rings, three dash-then-crit payoffs, Witch Hover = Hunter Slow fall, a Cleric with no move), and the user answered it (<code>class-overlaps</code>). Once the branch lands, every class but the Bard has a thing only it does. <b>Where we fall short:</b></p>
+    <ul>
+      <li><b>Bard:</b> nothing of its own. The user: "the bard is the normal guy ... i think we are pretty close to him being good" (<code>class-overlaps</code> Q8). TRIP-207's "On the beat" got "dont love any of these". Smash has this archetype: Mario, the all-rounder the others are measured against. That passes Sakurai's test if we say so (<a href="#s2">suggestion 2</a>).</li>
+      <li><b>Cleric:</b> no move of its own until Halo (branch). Halo makes her air jump light up enemies below, and each lit enemy counts toward her heal. That ties the move to her theme. Good fit.</li>
+      <li><b>Witch hover vs Hunter slow fall:</b> solved on the branch. The Hunter's Slow fall becomes Air shot (each shot started in the air stalls the fall for 0.2 s). Both still hang in the air while attacking, but the Witch floats and drops poison below, while the Hunter shoots ahead. That passes. Slow fall moves to the Sorcerer's ring (the user's idea). It is one node there, not her thing, so it does not compete with the Witch's keystone.</li>
+      <li><b>Bandit and Duelist both pay in crits.</b> The Bandit has four crit rules (Quickdraw, Called shot, Leapfrog, Gambler). The Duelist is the crit class by decision (<code>crit-specialist-duelist</code>). Their triggers differ: the Bandit crits off jumps (position), the Duelist off wind-ups (timing). The user accepts some overlap (<code>class-overlaps</code> Q9). State the difference in their sentences; change nothing.</li>
+    </ul></div></section>
+
+  <section id="p2"><h4><span>P2</span>One sentence</h4><div>
+    <p><b>Today:</b> no class has one. Weapons have a <code>feel</code> ("slow, wide, high damage"), and keystones have a line each. TRIP-151's class-fit audit tested node fit by hand. <b>Where we fall short:</b> without a sentence, a new node has nothing to be tested against. The drafts raise four flags:</p>
+    <ul>
+      <li><b>Thief:</b> two threads. The ambush (Plunge, Backstab, Lurk, Opener, Encore) and the dash (knife on a dash, Long dash, Steal). Its star sits on the dash side.</li>
+      <li><b>Trickster:</b> Venom (poison) does not serve "wall-bouncer". The Witch and the Alchemist poison too.</li>
+      <li><b>Bard and Warrior</b> both reward landing: Tempo for the Bard; landing waves, Landing cancel and Meteor for the Warrior.</li>
+      <li><b>Wizard:</b> the one class whose damage needs no movement. Its mana bolt flies at the nearest enemy every 2 s, and its Channeler fork takes the attack button away. The 2026-11-22 pushback in <code>auto-attack-direction</code> warned about exactly this.</li>
+    </ul></div></section>
+
+  <section id="p3"><h4><span>P3</span>Movement stats</h4><div>
+    <p><b>Today:</b> every class shares one physics (<code>src/game.gleam</code>, near line 685: run 7, jump 20, air jump 17, ground accel 80, friction 60, air accel 35, air drag 10; gravity 60 in <code>src/physics.gleam</code>). Classes differ only by their starting move (air jump: 7 classes; dash: 6; wall-jump: the Bard; both: the Trickster) and by what the tree grants (Long dash, Hover, Slow fall, Heavy's fast-fall). Max HP comes from Fighter points; the Paladin takes no knockback. <b>Where we fall short:</b> a Warrior and a Thief run, stop and turn alike. Smash's cheapest source of feel is unused. <code>movement-stat-cap</code> allows fixed changes within about ±15% (<a href="#s3">suggestion 3</a>).</p>
+  </div></section>
+
+  <section id="p4"><h4><span>P4</span>One control scheme</h4><div>
+    <p><b>Today:</b> one scheme, by decision (<code>class-model</code>: "One control scheme for all characters (the Smash principle)"). Weapons vary on Smash's own list: wind-up, active time, whole swing, reach (long, tall), power, push, targets, stabs, crit multiplier, status (<code>Weapon</code> in <code>src/weapons.gleam</code>). Our specials are the signatures, set off by movement (a dash, a jump, a landing, a run, a wall-jump, a hover). That is our twist on Smash, chosen on purpose (<code>auto-attack-direction</code>, the user's love of movement triggers). The Special button is decided (<code>special-button-no-items</code>) and not built (TRIP-3, TRIP-174). <b>Where we fall short:</b> two pairs share a weapon outright, Knight and Paladin (<code>sword</code>) and Wizard and Sorcerer (<code>wand</code>). Two pairs share a charge move: Great slash (Knight, Paladin) and Charged bolt (Wizard, Witch); the user accepted that (<code>charge-moves</code>).</p>
+  </div></section>
+
+  <section id="p5"><h4><span>P5</span>Moves from the source</h4><div>
+    <p>Our source is the user's class chart and RPG archetypes: the Hunter shoots, the Thief backstabs, the Cleric heals, katars double crits "as in Ragnarok Online". The Fire bolt was retuned from RO's to our pace (<code>auto-attack-direction</code>). <b>Where we fall short:</b> nothing the Bard does comes from music (Tempo is a landing payoff). The user is fine with that for now.</p>
+  </div></section>
+
+  <section id="p6"><h4><span>P6</span>Strength plus drawback</h4><div>
+    <p><b>Today:</b> this is our rule-bender pillar (<code>tree-rule-benders</code>: "rules that trade something for something"). Most keystones carry a cost: Crash −20%, Plunge −20% on the ground, Quickdraw +25% wind-up, Arcanist's wand at half, Smite's heals −25%, Aegis −25%, Bow has no swing, Orbit's orbs are spent. Weapons carry the rest: the greatsword's half speed while swinging, the lance's narrow box. <b>Where we fall short:</b></p>
+    <ul>
+      <li>Five keystones cost nothing: Vault (Cavalier), Ricochet (Trickster), Punish (Duelist), Hover (Witch), All-rounder (Bard). Most of these classes still have a drawback you feel in the weapon or the room (<a href="#classes">table above</a>), so this is acceptable.</li>
+      <li>Smash does not tune every fighter to the same win rate. We aim to: TRIP-96 brings "each class into the win band one at a time". The Pichu rule says a hard class may sit lower if it is labelled (<a href="#s8">suggestion 8</a>).</li>
+    </ul></div></section>
+
+  <section id="p7"><h4><span>P7</span>Drawback toolbox</h4><div>
+    <p><b>Today</b> we use all four tools. Uses per life: Phoenix and Transmute once a run, Orbit once a room, Plunge once a jump. Self-damage: Blood price (−30% max HP), the Alchemist's own splash (<code>alchemist-self-hits</code>). Charge time: <code>charge-moves</code>. Recovery: swings from 0.18 s to 0.58 s, and Landing cancel to skip it. No gap.</p>
+  </div></section>
+
+  <section id="p8"><h4><span>P8</span>Poses and responsiveness</h4><div>
+    <p><b>Today:</b> heroes have idle, wind-up, smear, slash and follow poses (<code>design/SPRITES.md</code>); shooters draw <code>shoot</code>. The wind-up pose shows from the first frame of the swing (<code>main.js</code>, the pose picker near line 931). Hit-stop exists: 40 ms, on crits only, never for shots (<code>HIT_STOP</code> in <code>main.js</code>). <b>Where we fall short:</b></p>
+    <ul>
+      <li>A greatsword hit that does not crit gets no hit-stop. Smash holds the hit pose on every hit, longest on heavy ones (<a href="#s4">suggestion 4</a>).</li>
+      <li>The Cavalier and the Witch have no animation atlas, so they draw as still stickers (<code>ANIMATED</code> in <code>main.js</code>; no <code>design/sprites/cavalier.json</code> or <code>witch.json</code>) (<a href="#s9">suggestion 9</a>).</li>
+      <li>The two-way wind-up matters to us mainly for enemies: the player reads enemy wind-ups (Punish, <code>armor-has-openings</code>, <code>late-tiers</code>). Out of scope here.</li>
+    </ul></div></section>
+
+  <section id="p9"><h4><span>P9</span>Frame data</h4><div>
+    <p><b>Today:</b> weapon timing is the main class knob, and it is proven: one frame of mace wind-up decides whether the Cleric takes 48 hits or 11 in the Forest fights (TRIP-146). <b>Where we fall short:</b> the user's "weapon -&gt; plain attacks (and frame data like smash bros)" idea (<code>auto-attack-direction</code>) is half done. Three classes swing a weapon that is not theirs: the Knight and the Paladin share the sword everyone holds before picking a class, and the Sorcerer shares the Wizard's wand (<a href="#s5">suggestion 5</a>). Minor: timings are written in seconds but the sim steps at 60 Hz, so 0.07 s and 0.08 s are both 5 frames (TRIP-146).</p>
+  </div></section>
+
+  <section id="p10"><h4><span>P10</span>One visual world</h4><div>
+    <p><b>Today:</b> every hero is cut from one class chart, in one sticker style (<code>sticker-art-style</code>). That is cohesion by construction. Nothing to add beyond the two classes without animation.</p>
+  </div></section>
+
+  <section id="p11"><h4><span>P11</span>Clones</h4><div>
+    <p><b>Today:</b> Wizard and Sorcerer, and Knight and Paladin, are half-clones in the weapon only; their kits differ. The roster is closed at 15 (<code>roster-15</code>); Necromancer (TRIP-218) and Dark knight (TRIP-219) wait in the backlog. Nothing to do now (<a href="#s10">suggestion 10</a> is for later).</p>
+  </div></section>
+
+  <section id="p12"><h4><span>P12</span>Coverage</h4><div>
+    <p><b>Today:</b> the triangle is the coverage map. Each corner has a starter (Knight, Hunter, Sorcerer; the Bard in the centre) and a spread of starting moves. No gap worth a new class.</p>
+  </div></section>
+
+  <section id="p13"><h4><span>P13</span>The Little Mac recipe</h4><div>
+    <p>No single place states a class this way. <a href="#s1">Suggestion 1</a> makes that place.</p>
+  </div></section>
+</div>
+
+<h2 id="suggestions">3. Suggestions</h2>
+<p>Each is for the user to accept or veto. None is built. The table gives each one's classes and the first line of its cost; pick a row for the full card.</p>
+
+<div class="glance" role="list" aria-label="The ten suggestions at a glance">
+  <div class="row hd" aria-hidden="true"><span>#</span><span>Suggestion</span><span>Classes</span><span>Cost</span></div>
+  <a class="row" role="listitem" href="#s1"><span class="n">1</span><span class="ti">A class sheet in the Little Mac shape</span><span class="chips"><span class="chip all">All 15</span></span><span class="co">The user edits 15 short lines. No change to play.</span></a>
+  <a class="row" role="listitem" href="#s2"><span class="n">2</span><span class="ti">Name the Bard the yardstick</span><span class="chips"><span class="chip">Bard</span></span><span class="co">None in play.</span></a>
+  <a class="row" role="listitem" href="#s3"><span class="n">3</span><span class="ti">A handling profile per class, piloted on three</span><span class="chips"><span class="chip">Warrior</span><span class="chip">Thief</span><span class="chip">Witch</span><span class="more">rest if it feels good</span></span><span class="co">One record per class in <code>src/game.gleam</code>, a test each, and a playtest per class.</span></a>
+  <a class="row" role="listitem" href="#s4"><span class="n">4</span><span class="ti">Hit-stop on heavy hits</span><span class="chips"><span class="chip">Warrior</span><span class="chip">Cleric</span><span class="chip">Cavalier</span><span class="chip">Knight</span><span class="chip">Paladin</span></span><span class="co">A weight per weapon and a few lines in <code>main.js</code>.</span></a>
+  <a class="row" role="listitem" href="#s5"><span class="n">5</span><span class="ti">The Paladin gets a heavier sword</span><span class="chips"><span class="chip">Paladin</span></span><span class="co">One weapon record; the art is unchanged.</span></a>
+  <a class="row" role="listitem" href="#s6"><span class="n">6</span><span class="ti">The Cleric's mace: TRIP-146 option 1</span><span class="chips"><span class="chip">Cleric</span></span><span class="co">One record and a feel check.</span></a>
+  <a class="row" role="listitem" href="#s7"><span class="n">7</span><span class="ti">The Wizard's mana bolt flies where you face</span><span class="chips"><span class="chip">Wizard</span></span><span class="co">One targeting change in <code>src/skills.gleam</code>.</span></a>
+  <a class="row" role="listitem" href="#s8"><span class="n">8</span><span class="ti">Label class difficulty; let hard classes sit below the newcomer band</span><span class="chips"><span class="chip all">All (labels only)</span></span><span class="co">A field and a plaque glyph.</span></a>
+  <a class="row" role="listitem" href="#s9"><span class="n">9</span><span class="ti">Animate the Cavalier and the Witch</span><span class="chips"><span class="chip">Cavalier</span><span class="chip">Witch</span></span><span class="co">Replicate spend, about $0.67 a hero, so about $1.34.</span></a>
+  <a class="row" role="listitem" href="#s10"><span class="n">10</span><span class="ti">Later: echo classes, if the roster grows</span><span class="chips"><span class="more">None today</span></span><span class="co">Low per class, when it happens.</span></a>
+</div>
+
+<div class="sugs">
+  <article class="card sug" id="s1">
+    <header><span class="n">1</span><h3>A class sheet in the Little Mac shape</h3><div class="chips"><span class="chip all">All 15</span></div></header>
+    <div class="body">
+      <div><p class="lbl">WHAT CHANGES</p><p>Each class gets five lines: theme, what only it does, the move it rewards, strong at, weak at (drafts in the <a href="#classes">table above</a>). The theme and the strong/weak lines show on the hub plaque and the kit screen ("what am I" comes first, <code>PRODUCT.md</code>). A new ring node must serve its class's theme; the four flags in <a href="#p2">P2</a> are the first cases to weigh.</p></div>
+      <div class="cost"><p class="lbl">COST</p><p>The user edits 15 short lines. One string table in <code>src/tree.gleam</code>, plus copy in the hub and kit screen (voice per TRIP-147). No change to play.</p></div>
+    </div>
+  </article>
+
+  <article class="card sug" id="s2">
+    <header><span class="n">2</span><h3>Name the Bard the yardstick</h3><div class="chips"><span class="chip">Bard</span></div></header>
+    <div class="body">
+      <div><p class="lbl">WHAT CHANGES</p><p>The Bard's theme is "All-rounder", as Mario is Smash's. When a class feels weak or strong, compare it to the Bard, as weapons compare to the sword. This closes the open Bard question without a new mechanic.</p></div>
+      <div class="cost"><p class="lbl">COST</p><p>None in play. Fits the user's "the bard is the normal guy" (<code>class-overlaps</code> Q8: no change). Veto if you still want the Bard to get a mechanic of its own.</p></div>
+    </div>
+  </article>
+
+  <article class="card sug" id="s3">
+    <header><span class="n">3</span><h3>A handling profile per class, piloted on three</h3><div class="chips"><span class="chip">Warrior</span><span class="chip">Thief</span><span class="chip">Witch</span><span class="more">first; the rest only if it feels good</span></div></header>
+    <div class="body">
+      <div><p class="lbl">WHAT CHANGES</p><p>Fixed per class, never by stats or level: traction (ground accel and friction), air control (air accel and drag), and weight (how far a hit knocks you; the Paladin already takes none). Jump height, top run speed and dash distance stay the same, so every room, chunk path and par time stays valid. Pilot: Warrior heavy (knocked back 30% less, traction +15%, air control −10%); Thief light (knocked back 25% more, air control +15%, traction −10%); Witch floaty (air control +15%).</p></div>
+      <div class="cost"><p class="lbl">COST</p><p>One record per class in <code>src/game.gleam</code>, a test each, and a playtest per class. Risk: feel regressions (Celeste is the floor, <code>core-pleasure</code>). Within <code>movement-stat-cap</code>'s ±15%; fixed per class, so <code>no-level-scaling</code> holds.</p></div>
+    </div>
+  </article>
+
+  <article class="card sug" id="s4">
+    <header><span class="n">4</span><h3>Hit-stop on heavy hits</h3><div class="chips"><span class="chip">Warrior</span><span class="chip">Cleric</span><span class="chip">Cavalier</span><span class="chip">Knight</span><span class="chip">Paladin</span></div></header>
+    <div class="body">
+      <div><p class="lbl">WHAT CHANGES</p><p>Every landed hit of a heavy weapon holds the game still, not only crits. Greatsword 60 ms; mace and lance 45 ms; a charged release (Wind-up, Great slash) 70 ms. Light blades and shots keep today's rule. <code>HIT_STOP_GAP</code> still stops packs from stuttering, and the calm (reduced motion) setting still turns it off.</p></div>
+      <div class="cost"><p class="lbl">COST</p><p>A weight per weapon and a few lines in <code>main.js</code>. Hit-stop holds back the clock that feeds the sim, so no sim step changes and replays should stay in sync; check one.</p></div>
+    </div>
+  </article>
+
+  <article class="card sug" id="s5">
+    <header><span class="n">5</span><h3>The Paladin gets a heavier sword</h3><div class="chips"><span class="chip">Paladin</span></div></header>
+    <div class="body">
+      <div><p class="lbl">WHAT CHANGES</p><p>Aegis already stops hits from interrupting the Paladin's swing, so a slow swing is safe for it. That is Ganondorf's trade: unstoppable and slow. Wind-up 0.07 → 0.11 s, swing 0.34 → 0.46 s, power 1.0 → 1.35, push 1.0 → 1.3, half speed while swinging (as the greatsword and the mace). Damage a second stays the same (1.35 / 0.46 against 1.0 / 0.34). The Knight keeps the yardstick sword.</p></div>
+      <div class="cost"><p class="lbl">COST</p><p>One weapon record; the art is unchanged. Sharpen doubles a bigger swing; check it in a run.</p></div>
+    </div>
+  </article>
+
+  <article class="card sug" id="s6">
+    <header><span class="n">6</span><h3>The Cleric's mace: TRIP-146 option 1</h3><div class="chips"><span class="chip">Cleric</span></div></header>
+    <div class="body">
+      <div><p class="lbl">WHAT CHANGES</p><p>Wind-up 0.10 → 0.06 s, swing 0.44 → 0.40 s, power 1.35 → 1.23. Same damage a second. Measured hits in the Forest fights went 48 → 11, Castle 48 → 27. The mace keeps a longer swing than the sword, so it still reads heavy.</p></div>
+      <div class="cost"><p class="lbl">COST</p><p>One record and a feel check. The user's 2026-12-10 retraction was about the heal, not this. But the user's latest Cleric run felt strong enough, and the measure predates Halo: try it in one run before keeping it.</p></div>
+    </div>
+  </article>
+
+  <article class="card sug" id="s7">
+    <header><span class="n">7</span><h3>The Wizard's mana bolt flies where you face</h3><div class="chips"><span class="chip">Wizard</span></div></header>
+    <div class="body">
+      <div><p class="lbl">WHAT CHANGES</p><p>The bolt flies ahead of you instead of at the nearest enemy. The Wizard's damage then depends on where it stands and faces, as the 2026-11-22 pushback asked (<code>auto-attack-direction</code>).</p></div>
+      <div class="cost"><p class="lbl">COST</p><p>One targeting change in <code>src/skills.gleam</code>. Risk: the Wizard gets harder to play. Veto if "stand back and cast" (Channeler) is the point of the Wizard.</p></div>
+    </div>
+  </article>
+
+  <article class="card sug" id="s8">
+    <header><span class="n">8</span><h3>Label class difficulty; let hard classes sit below the newcomer band</h3><div class="chips"><span class="chip all">All (labels only)</span></div></header>
+    <div class="body">
+      <div><p class="lbl">WHAT CHANGES</p><p>The four starters (Knight, Hunter, Sorcerer, Bard) carry Normal's newcomer target, about 1 win in 3 (<code>audience-newcomers</code>). Unlockable classes may be harder, and the hub plaque shows one to three stars. My guess at the hard ones: Trickster, Duelist, Alchemist.</p></div>
+      <div class="cost"><p class="lbl">COST</p><p>A field and a plaque glyph. TRIP-96's goal changes from "every class in the band" to "starters in the band, the rest labelled".</p></div>
+    </div>
+  </article>
+
+  <article class="card sug" id="s9">
+    <header><span class="n">9</span><h3>Animate the Cavalier and the Witch</h3><div class="chips"><span class="chip">Cavalier</span><span class="chip">Witch</span></div></header>
+    <div class="body">
+      <div><p class="lbl">WHAT CHANGES</p><p>Both get an atlas by the <code>design/SPRITES.md</code> method, so all 15 heroes read alike in play.</p></div>
+      <div class="cost"><p class="lbl">COST</p><p>Replicate spend, about $0.67 a hero by the Knight's numbers, so about $1.34. Ask before spending (<code>HANDOFF.md</code>).</p></div>
+    </div>
+  </article>
+
+  <article class="card sug" id="s10">
+    <header><span class="n">10</span><h3>Later: echo classes, if the roster grows</h3><div class="chips"><span class="more">None today</span></div></header>
+    <div class="body">
+      <div><p class="lbl">WHAT CHANGES</p><p>Nothing now (<code>roster-15</code>). If Dark knight (TRIP-219) or Necromancer (TRIP-218) comes up, build it on an existing rig and weapon with a keystone of its own, as Smash builds echo fighters. Sakurai exempts clones from the uniqueness test; the user may not.</p></div>
+      <div class="cost"><p class="lbl">COST</p><p>Low per class, when it happens.</p></div>
+    </div>
+  </article>
+</div>
+<p class="top"><a href="#top">Back to the top</a></p>
+</main>
+
+<footer>
+  <p>From the lll doc <code>gmtk-smash-fighter-design</code> (TRIP-245). Video: <a href="https://www.youtube.com/watch?v=_TjTBE9ii8k">"How a Super Smash Bros. Fighter is Designed"</a>, Game Maker's Toolkit.</p>
+</footer>
+</div>
+</body>
+</html>
