@@ -91,6 +91,8 @@
       #par.silver { background: #e4e4e4; }
       #par.over { color: var(--section); }
       #par.done.gold { background: var(--gold); color: #2b1d18; }
+      /* the first fight room of a save's first run says what par is for (TRIP-240) */
+      #par-tip { margin-top: 4px; font: 700 15px/1.25 Nunito, system-ui; color: var(--strong); }
       /* a heal (TRIP-119): a bright green flash over the bar that fades at once (main.js onHeal) */
       #hp::after { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none;
                    background: rgba(200, 255, 204, 0.55); box-shadow: inset 0 0 0 3px #c8ffcc, inset 0 0 14px #5fd36e; }
@@ -274,8 +276,6 @@
       #shop .tile b { font: var(--title); color: var(--strong); }
       #shop .tile .tag { position: absolute; top: -11px; left: 8px; font: 800 14px/1 Nunito, sans-serif; background: var(--ink); color: #fff; border-radius: 999px; padding: 3px 7px; }
       #shop .tile .sw { width: 40px; height: 40px; border-radius: 10px; border: 3px solid var(--ink); }
-      /* Par (TRIP-231): a clock face */
-      #shop .tile .sw.clock { border-radius: 50%; background: #fff conic-gradient(from 0deg, var(--gold) 0 25%, transparent 0); }
       #shop .tile .sw.trim { background: #fff; border-width: 6px; border-radius: 12px; outline: 2px solid var(--ink); }
       #shop .tile .price { display: inline-flex; align-items: center; gap: 3px; font-weight: 800; color: var(--strong); background: #efe5d8; border-radius: 999px; padding: 1px 8px; }
       #shop .tile.worn { background: #e7f7d6; }
@@ -380,6 +380,7 @@
       <div id="hp"><div id="hp-ghost"></div><div id="hp-grey"></div><div id="hp-fill"></div><span id="hp-text"></span></div>
       <div id="extras"><span id="shields"></span><span id="points"></span></div>
       <div id="par"></div>
+      <div id="par-tip" style="display: none">Clear the room under par for bonus shards</div>
       <div id="curses"></div>
     </div>
     <div id="vignette"></div>

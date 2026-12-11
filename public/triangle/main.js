@@ -31761,7 +31761,7 @@ function pulse(enemies, dt2) {
         }
       }
     );
-    let rings3 = filter_map(
+    let rings2 = filter_map(
       totems$1,
       (t2) => {
         let $2 = t2[1];
@@ -31789,7 +31789,7 @@ function pulse(enemies, dt2) {
         let $1 = size2(e$1.kind);
         let eh2 = $1[1];
         let reached2 = any(
-          rings3,
+          rings2,
           (t2) => {
             let $23 = size2(Kind$Totem$const);
             let th2 = $23[1];
@@ -43553,12 +43553,12 @@ var Tree = class extends CustomType {
   static {
     __name(this, "Tree");
   }
-  constructor(cells3, nodes2, neighbours, rings3, edges4, exclusive, paths) {
+  constructor(cells3, nodes2, neighbours, rings2, edges4, exclusive, paths) {
     super();
     this.cells = cells3;
     this.nodes = nodes2;
     this.neighbours = neighbours;
-    this.rings = rings3;
+    this.rings = rings2;
     this.edges = edges4;
     this.exclusive = exclusive;
     this.paths = paths;
@@ -44629,16 +44629,16 @@ function footholds_past(t2, opened, clear3, seed) {
         let used = acc2[1];
         let seed$2 = acc2[2];
         let r2 = nth2(closed$1, remainderInt(i2, length(closed$1)));
-        let rings3 = foothold_rings(t2, r2, clear3);
+        let rings2 = foothold_rings(t2, r2, clear3);
         let fresh2 = filter(
-          rings3,
+          rings2,
           (ring) => {
             return !contains(used, ring);
           }
         );
         let _block;
         if (fresh2 instanceof Empty) {
-          _block = rings3;
+          _block = rings2;
         } else {
           _block = fresh2;
         }
@@ -45086,7 +45086,7 @@ function build2() {
     [acc2, List$Empty$const],
     (state, c2) => {
       let acc$12 = state[0];
-      let rings4 = state[1];
+      let rings3 = state[1];
       let n2 = ring_size(degree(c2));
       let sp2 = spec(c2.name);
       let $1 = lesser(sp2.skill);
@@ -45277,12 +45277,12 @@ function build2() {
         );
       }
       let acc$4 = _block;
-      return [acc$4, prepend([c2.id, ids$1], rings4)];
+      return [acc$4, prepend([c2.id, ids$1], rings3)];
     }
   );
   let acc$1 = $2[0];
-  let rings3 = $2[1];
-  let rings$1 = from_list(rings3);
+  let rings2 = $2[1];
+  let rings$1 = from_list(rings2);
   let nearest2 = /* @__PURE__ */ __name((acc3, cell, tx, ty) => {
     let $1 = get(rings$1, cell.id);
     let ring;
@@ -46890,7 +46890,7 @@ var World = class extends CustomType {
   static {
     __name(this, "World");
   }
-  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, peak, peaks_open, danger, map5, lane2, run_seed, drops2, trail, trails_done, beacon2, thorns2, climb2, ahead2, hollow, hideaway, hollow_zone, sealed_zone, waves, par_on, clock, golds) {
+  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, peak, peaks_open, danger, map5, lane2, run_seed, drops2, trail, trails_done, beacon2, thorns2, climb2, ahead2, hollow, hideaway, hollow_zone, sealed_zone, waves, clock, golds) {
     super();
     this.players = players;
     this.level = level;
@@ -46933,7 +46933,6 @@ var World = class extends CustomType {
     this.hollow_zone = hollow_zone;
     this.sealed_zone = sealed_zone;
     this.waves = waves;
-    this.par_on = par_on;
     this.clock = clock;
     this.golds = golds;
   }
@@ -47618,15 +47617,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      1890,
+      1886,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 59807,
-        end: 59841,
-        pattern_start: 59818,
-        pattern_end: 59825
+        start: 59631,
+        end: 59665,
+        pattern_start: 59642,
+        pattern_end: 59649
       }
     );
   } else {
@@ -47778,7 +47777,6 @@ function crash_ready(world2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -47843,7 +47841,6 @@ function afflict2(world2, ids, with$2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -48000,7 +47997,6 @@ function drop_loot(world2, killed) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -48318,7 +48314,6 @@ function vaulted(world2, targets2) {
         world2.hollow_zone,
         world2.sealed_zone,
         world2.waves,
-        world2.par_on,
         world2.clock,
         world2.golds
       ),
@@ -48392,7 +48387,6 @@ function bat_away(world2, targets2, push) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -48619,15 +48613,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        3513,
+        3509,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 110925,
-          end: 110981,
-          pattern_start: 110936,
-          pattern_end: 110941
+          start: 110749,
+          end: 110805,
+          pattern_start: 110760,
+          pattern_end: 110765
         }
       );
     }
@@ -49770,7 +49764,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     world$2.hollow_zone,
     world$2.sealed_zone,
     world$2.waves,
-    world$2.par_on,
     world$2.clock,
     world$2.golds
   );
@@ -50051,7 +50044,6 @@ function leapfrog(world2, before, dt2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -50260,7 +50252,6 @@ function crouch_buff(world2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -50439,7 +50430,6 @@ function cross_up(world2, before, dt2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -50515,15 +50505,15 @@ function make_waves(world2, depth, reward) {
         "let_assert",
         FILEPATH4,
         "game",
-        1240,
+        1237,
         "make_waves",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 41185,
-          end: 41243,
-          pattern_start: 41196,
-          pattern_end: 41211
+          start: 41030,
+          end: 41088,
+          pattern_start: 41041,
+          pattern_end: 41056
         }
       );
     } else {
@@ -50578,7 +50568,6 @@ function make_waves(world2, depth, reward) {
       world2.hollow_zone,
       world2.sealed_zone,
       rest,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -50703,7 +50692,6 @@ function next_wave(world2) {
       world2.hollow_zone,
       world2.sealed_zone,
       rest,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -51949,7 +51937,6 @@ function load(world2, t2, depth) {
     world2.hollow_zone,
     world2.sealed_zone,
     List$Empty$const,
-    world2.par_on,
     Option$None$const,
     world2.golds
   );
@@ -52017,7 +52004,6 @@ function hub_doors(world2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -52158,7 +52144,6 @@ function new_world(seed) {
     -1,
     -1,
     List$Empty$const,
-    false,
     Option$None$const,
     0
   );
@@ -52208,7 +52193,6 @@ function open_hard(world2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -52264,7 +52248,6 @@ function open_peaks(world2, n2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -52337,7 +52320,6 @@ function turn_dial(world2, down_fresh) {
         world2.hollow_zone,
         world2.sealed_zone,
         world2.waves,
-        world2.par_on,
         world2.clock,
         world2.golds
       )
@@ -52594,7 +52576,6 @@ function with_route(world2, route) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -52828,7 +52809,6 @@ function unlock_rings(world2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -54937,7 +54917,6 @@ function transmute(world2, id2, otherwise) {
         world2.hollow_zone,
         world2.sealed_zone,
         world2.waves,
-        world2.par_on,
         world2.clock,
         world2.golds
       );
@@ -55145,7 +55124,6 @@ function level_up(world2, id2, otherwise) {
           world2.hollow_zone,
           world2.sealed_zone,
           world2.waves,
-          world2.par_on,
           world2.clock,
           world2.golds
         );
@@ -55313,7 +55291,6 @@ function level_up(world2, id2, otherwise) {
           world2.hollow_zone,
           world2.sealed_zone,
           world2.waves,
-          world2.par_on,
           world2.clock,
           world2.golds
         );
@@ -55484,7 +55461,6 @@ function take_node(world2, id2) {
                 world2.hollow_zone,
                 world2.sealed_zone,
                 world2.waves,
-                world2.par_on,
                 world2.clock,
                 world2.golds
               )
@@ -55665,7 +55641,6 @@ function spend_route(loop$world, loop$budget) {
           world2.hollow_zone,
           world2.sealed_zone,
           world2.waves,
-          world2.par_on,
           world2.clock,
           world2.golds
         );
@@ -55767,7 +55742,6 @@ function tick_enemies(world2, dt2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -55875,7 +55849,6 @@ function hold_grace(world2, dt2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -56291,7 +56264,6 @@ function choose_class(world2, keystone) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -56365,7 +56337,6 @@ function talk(world2, up_fresh) {
         world2.hollow_zone,
         world2.sealed_zone,
         world2.waves,
-        world2.par_on,
         world2.clock,
         world2.golds
       );
@@ -56431,7 +56402,6 @@ function each(world2, xs2, phase) {
           w$1.hollow_zone,
           w$1.sealed_zone,
           w$1.waves,
-          w$1.par_on,
           w$1.clock,
           w$1.golds
         );
@@ -56691,57 +56661,51 @@ function par_for(world2) {
 }
 __name(par_for, "par_for");
 function start_clock(world2) {
-  let $2 = world2.par_on;
-  if ($2) {
-    return new World(
-      world2.players,
-      world2.level,
-      world2.enemies,
-      world2.projectiles,
-      world2.strikes,
-      world2.events,
-      world2.depth,
-      world2.cleared,
-      world2.doors,
-      world2.exits,
-      world2.spare,
-      world2.seed,
-      world2.tree,
-      world2.unlocked,
-      world2.npcs,
-      world2.time,
-      world2.kills,
-      world2.room_time,
-      world2.safe_x,
-      world2.sealed,
-      world2.plan,
-      world2.difficulty,
-      world2.hard_open,
-      world2.peak,
-      world2.peaks_open,
-      world2.danger,
-      world2.map,
-      world2.lane,
-      world2.run_seed,
-      world2.drops,
-      world2.trail,
-      world2.trails_done,
-      world2.beacon,
-      world2.thorns,
-      world2.climb,
-      world2.ahead,
-      world2.hollow,
-      world2.hideaway,
-      world2.hollow_zone,
-      world2.sealed_zone,
-      world2.waves,
-      world2.par_on,
-      new Some(new Clock(par_for(world2), Option$None$const)),
-      world2.golds
-    );
-  } else {
-    return world2;
-  }
+  return new World(
+    world2.players,
+    world2.level,
+    world2.enemies,
+    world2.projectiles,
+    world2.strikes,
+    world2.events,
+    world2.depth,
+    world2.cleared,
+    world2.doors,
+    world2.exits,
+    world2.spare,
+    world2.seed,
+    world2.tree,
+    world2.unlocked,
+    world2.npcs,
+    world2.time,
+    world2.kills,
+    world2.room_time,
+    world2.safe_x,
+    world2.sealed,
+    world2.plan,
+    world2.difficulty,
+    world2.hard_open,
+    world2.peak,
+    world2.peaks_open,
+    world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
+    world2.drops,
+    world2.trail,
+    world2.trails_done,
+    world2.beacon,
+    world2.thorns,
+    world2.climb,
+    world2.ahead,
+    world2.hollow,
+    world2.hideaway,
+    world2.hollow_zone,
+    world2.sealed_zone,
+    world2.waves,
+    new Some(new Clock(par_for(world2), Option$None$const)),
+    world2.golds
+  );
 }
 __name(start_clock, "start_clock");
 function perch_xp(zone) {
@@ -56809,7 +56773,6 @@ function dig_perch(world2, seed) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -56942,7 +56905,6 @@ function place_sealed(world2, depth) {
         world2.hollow_zone,
         zone,
         world2.waves,
-        world2.par_on,
         world2.clock,
         world2.golds
       );
@@ -57054,7 +57016,6 @@ function place_hollow(world2, depth) {
         zone,
         world2.sealed_zone,
         world2.waves,
-        world2.par_on,
         world2.clock,
         world2.golds
       );
@@ -57072,15 +57033,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      8583,
+      8569,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 281624,
-        end: 281674,
-        pattern_start: 281635,
-        pattern_end: 281642
+        start: 281164,
+        end: 281214,
+        pattern_start: 281175,
+        pattern_end: 281182
       }
     );
   } else {
@@ -57194,7 +57155,6 @@ function load_cache(world2, depth) {
     w2.hollow_zone,
     w2.sealed_zone,
     w2.waves,
-    w2.par_on,
     w2.clock,
     w2.golds
   );
@@ -57244,7 +57204,6 @@ function load_camp(world2, depth) {
     w2.hollow_zone,
     w2.sealed_zone,
     w2.waves,
-    w2.par_on,
     w2.clock,
     w2.golds
   );
@@ -57845,7 +57804,6 @@ function enter_trail(world2, moves, d2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -57946,7 +57904,6 @@ function home2(world2) {
     _record.hollow_zone,
     _record.sealed_zone,
     _record.waves,
-    world2.par_on,
     _record.clock,
     _record.golds
   );
@@ -58004,7 +57961,6 @@ function home2(world2) {
     fresh$2.hollow_zone,
     fresh$2.sealed_zone,
     fresh$2.waves,
-    fresh$2.par_on,
     fresh$2.clock,
     fresh$2.golds
   );
@@ -58103,7 +58059,6 @@ function use_door(world2, up_fresh) {
         _record.hollow_zone,
         _record.sealed_zone,
         _record.waves,
-        _record.par_on,
         _record.clock,
         _record.golds
       );
@@ -58156,7 +58111,6 @@ function use_door(world2, up_fresh) {
             world2.hollow_zone,
             world2.sealed_zone,
             world2.waves,
-            world2.par_on,
             world2.clock,
             world2.golds
           ),
@@ -58327,7 +58281,6 @@ function use_door(world2, up_fresh) {
             world$1.hollow_zone,
             world$1.sealed_zone,
             world$1.waves,
-            world$1.par_on,
             world$1.clock,
             world$1.golds
           );
@@ -58373,7 +58326,6 @@ function use_door(world2, up_fresh) {
             world$2.hollow_zone,
             world$2.sealed_zone,
             world$2.waves,
-            world$2.par_on,
             world$2.clock,
             world$2.golds
           );
@@ -58439,7 +58391,6 @@ function use_door(world2, up_fresh) {
                       world$3.hollow_zone,
                       world$3.sealed_zone,
                       world$3.waves,
-                      world$3.par_on,
                       world$3.clock,
                       world$3.golds
                     )
@@ -58498,7 +58449,6 @@ function use_door(world2, up_fresh) {
                     world$3.hollow_zone,
                     world$3.sealed_zone,
                     world$3.waves,
-                    world$3.par_on,
                     world$3.clock,
                     world$3.golds
                   )
@@ -58557,7 +58507,6 @@ function use_door(world2, up_fresh) {
                   world$3.hollow_zone,
                   world$3.sealed_zone,
                   world$3.waves,
-                  world$3.par_on,
                   world$3.clock,
                   world$3.golds
                 )
@@ -58728,7 +58677,6 @@ function use_door(world2, up_fresh) {
               world$4.hollow_zone,
               world$4.sealed_zone,
               world$4.waves,
-              world$4.par_on,
               world$4.clock,
               world$4.golds
             );
@@ -58798,7 +58746,6 @@ function use_door(world2, up_fresh) {
                   world$5.hollow_zone,
                   world$5.sealed_zone,
                   world$5.waves,
-                  world$5.par_on,
                   world$5.clock,
                   world$5.golds
                 );
@@ -58853,7 +58800,6 @@ function use_door(world2, up_fresh) {
                 world$5.hollow_zone,
                 world$5.sealed_zone,
                 world$5.waves,
-                world$5.par_on,
                 world$5.clock,
                 world$5.golds
               );
@@ -58907,7 +58853,6 @@ function use_door(world2, up_fresh) {
             world$6.hollow_zone,
             world$6.sealed_zone,
             world$6.waves,
-            world$6.par_on,
             world$6.clock,
             world$6.golds
           );
@@ -58972,7 +58917,6 @@ function use_door(world2, up_fresh) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -59050,7 +58994,6 @@ function sun_flare(world2, before) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -59200,7 +59143,6 @@ function stamp_clock(world2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       new Some(new Clock(par, new Some(took))),
       world2.golds + (() => {
         if (st2 instanceof Gold) {
@@ -59756,7 +59698,6 @@ function check_clear(world2) {
                   world2.hollow_zone,
                   world2.sealed_zone,
                   world2.waves,
-                  world2.par_on,
                   world2.clock,
                   world2.golds
                 )
@@ -59844,7 +59785,6 @@ function check_clear(world2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -60101,7 +60041,6 @@ function ring_gongs(world2, before, was2, dt2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -60271,7 +60210,6 @@ function go_in(world2, h2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -60452,7 +60390,6 @@ function come_back(world2, a2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -60623,7 +60560,6 @@ function away(world2, a2, up_fresh, move_x) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -60722,7 +60658,6 @@ function hideout(world2, up_fresh, move_x) {
           world2.hollow_zone,
           world2.sealed_zone,
           world2.waves,
-          world2.par_on,
           world2.clock,
           world2.golds
         );
@@ -60828,7 +60763,6 @@ function look_ahead(world2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -60852,15 +60786,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      8173,
+      8159,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 268166,
-        end: 268217,
-        pattern_start: 268177,
-        pattern_end: 268187
+        start: 267706,
+        end: 267757,
+        pattern_start: 267717,
+        pattern_end: 267727
       }
     );
   }
@@ -60905,15 +60839,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8215,
+        8201,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 269395,
-          end: 269526,
-          pattern_start: 269406,
-          pattern_end: 269419
+          start: 268935,
+          end: 269066,
+          pattern_start: 268946,
+          pattern_end: 268959
         }
       );
     }
@@ -61432,7 +61366,6 @@ function climb(world2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -61491,7 +61424,6 @@ function seal(world2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -62275,7 +62207,6 @@ function loot(world2, dt2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -62396,7 +62327,6 @@ function steal(world2) {
         world2.hollow_zone,
         world2.sealed_zone,
         world2.waves,
-        world2.par_on,
         world2.clock,
         world2.golds
       );
@@ -62443,7 +62373,6 @@ function steal(world2) {
         world2.hollow_zone,
         world2.sealed_zone,
         world2.waves,
-        world2.par_on,
         world2.clock,
         world2.golds
       );
@@ -62625,7 +62554,6 @@ function sicken(world2, dt2) {
         world2.hollow_zone,
         world2.sealed_zone,
         world2.waves,
-        world2.par_on,
         world2.clock,
         world2.golds
       );
@@ -62799,7 +62727,6 @@ function blocked_by_shield(world2, k2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -62995,7 +62922,6 @@ function hurt(world2, damage3, from_x, by, how) {
             world2.hollow_zone,
             world2.sealed_zone,
             world2.waves,
-            world2.par_on,
             world2.clock,
             world2.golds
           );
@@ -63136,7 +63062,6 @@ function hurt(world2, damage3, from_x, by, how) {
             world2.hollow_zone,
             world2.sealed_zone,
             world2.waves,
-            world2.par_on,
             world2.clock,
             world2.golds
           );
@@ -63193,7 +63118,6 @@ function hurt(world2, damage3, from_x, by, how) {
             _record.hollow_zone,
             _record.sealed_zone,
             _record.waves,
-            _record.par_on,
             _record.clock,
             _record.golds
           );
@@ -63645,7 +63569,6 @@ function hurt(world2, damage3, from_x, by, how) {
           world2.hollow_zone,
           world2.sealed_zone,
           world2.waves,
-          world2.par_on,
           world2.clock,
           world2.golds
         );
@@ -63727,15 +63650,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5107,
+            5103,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 165267,
-              end: 165291,
-              pattern_start: 165278,
-              pattern_end: 165283
+              start: 165091,
+              end: 165115,
+              pattern_start: 165102,
+              pattern_end: 165107
             }
           );
         }
@@ -63787,7 +63710,6 @@ function take_damage(world2) {
             world2.hollow_zone,
             world2.sealed_zone,
             world2.waves,
-            world2.par_on,
             world2.clock,
             world2.golds
           ),
@@ -63948,7 +63870,6 @@ function take_damage(world2) {
             w2.hollow_zone,
             w2.sealed_zone,
             w2.waves,
-            w2.par_on,
             w2.clock,
             w2.golds
           );
@@ -64090,7 +64011,6 @@ function take_damage(world2) {
             w2.hollow_zone,
             w2.sealed_zone,
             w2.waves,
-            w2.par_on,
             w2.clock,
             w2.golds
           );
@@ -64404,7 +64324,6 @@ function envenom2(world2, ids, p2, dmg) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -64783,7 +64702,6 @@ function scald(world2, s2, box3, blasts) {
         world2.hollow_zone,
         world2.sealed_zone,
         world2.waves,
-        world2.par_on,
         world2.clock,
         world2.golds
       );
@@ -64881,7 +64799,6 @@ function catalyse(world2, targets2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     ),
@@ -64940,7 +64857,6 @@ function strikes_act(world2, me3, dt2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     ),
@@ -65296,7 +65212,6 @@ function strikes_act(world2, me3, dt2) {
           w$4.hollow_zone,
           w$4.sealed_zone,
           w$4.waves,
-          w$4.par_on,
           w$4.clock,
           w$4.golds
         );
@@ -65513,7 +65428,6 @@ function strikes_act(world2, me3, dt2) {
         w$6.hollow_zone,
         w$6.sealed_zone,
         w$6.waves,
-        w$6.par_on,
         w$6.clock,
         w$6.golds
       );
@@ -65561,7 +65475,6 @@ function strikes_act(world2, me3, dt2) {
     w2.hollow_zone,
     w2.sealed_zone,
     w2.waves,
-    w2.par_on,
     w2.clock,
     w2.golds
   );
@@ -65639,7 +65552,6 @@ function pricked(world2, targets2) {
         w2.hollow_zone,
         w2.sealed_zone,
         w2.waves,
-        w2.par_on,
         w2.clock,
         w2.golds
       );
@@ -66404,7 +66316,6 @@ function strike(world2, a2, box3) {
         world2.hollow_zone,
         world2.sealed_zone,
         world2.waves,
-        world2.par_on,
         world2.clock,
         world2.golds
       ),
@@ -66922,7 +66833,6 @@ function loose(world2, dir, effect, me3, charged2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -67013,7 +66923,6 @@ function throw_wave(world2, me3) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -67074,7 +66983,6 @@ function combat(world2, me3) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -67231,7 +67139,6 @@ function combat(world2, me3) {
         world$1.hollow_zone,
         world$1.sealed_zone,
         world$1.waves,
-        world$1.par_on,
         world$1.clock,
         world$1.golds
       );
@@ -67390,7 +67297,6 @@ function off_the_roof(world2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -67455,7 +67361,6 @@ function brambles(world2, dt2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -67551,7 +67456,6 @@ function brambles(world2, dt2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -67662,7 +67566,6 @@ function summon(world2, summons) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -67769,7 +67672,6 @@ function summon(world2, summons) {
           w2.hollow_zone,
           w2.sealed_zone,
           w2.waves,
-          w2.par_on,
           w2.clock,
           w2.golds
         );
@@ -68140,7 +68042,6 @@ function enemies_act(world2, dt2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -68375,7 +68276,6 @@ function orbit(world2, me3) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -68422,7 +68322,6 @@ function orbit(world2, me3) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -69141,7 +69040,6 @@ function fire_skills(world2, before, me3, dt2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -72278,7 +72176,6 @@ function step_many(world2, inputs, dt2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -72399,7 +72296,6 @@ function step_many(world2, inputs, dt2) {
       w2.hollow_zone,
       w2.sealed_zone,
       w2.waves,
-      w2.par_on,
       w2.clock,
       w2.golds
     );
@@ -72574,55 +72470,6 @@ function peak_card(n2) {
   });
 }
 __name(peak_card, "peak_card");
-function set_par(world2, on2) {
-  return new World(
-    world2.players,
-    world2.level,
-    world2.enemies,
-    world2.projectiles,
-    world2.strikes,
-    world2.events,
-    world2.depth,
-    world2.cleared,
-    world2.doors,
-    world2.exits,
-    world2.spare,
-    world2.seed,
-    world2.tree,
-    world2.unlocked,
-    world2.npcs,
-    world2.time,
-    world2.kills,
-    world2.room_time,
-    world2.safe_x,
-    world2.sealed,
-    world2.plan,
-    world2.difficulty,
-    world2.hard_open,
-    world2.peak,
-    world2.peaks_open,
-    world2.danger,
-    world2.map,
-    world2.lane,
-    world2.run_seed,
-    world2.drops,
-    world2.trail,
-    world2.trails_done,
-    world2.beacon,
-    world2.thorns,
-    world2.climb,
-    world2.ahead,
-    world2.hollow,
-    world2.hideaway,
-    world2.hollow_zone,
-    world2.sealed_zone,
-    world2.waves,
-    on2,
-    world2.clock,
-    world2.golds
-  );
-}
-__name(set_par, "set_par");
 function foothold_points(p2) {
   let $2 = drop(boss_points, length(p2.footholds));
   if ($2 instanceof Empty) {
@@ -72821,7 +72668,6 @@ function take_foothold(world2, id2) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -72920,7 +72766,6 @@ function set_trails_done(world2, names) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -73236,7 +73081,6 @@ function set_unlocked(world2, unlocked) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -73356,15 +73200,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8330,
+        8316,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 273128,
-          end: 273179,
-          pattern_start: 273139,
-          pattern_end: 273147
+          start: 272668,
+          end: 272719,
+          pattern_start: 272679,
+          pattern_end: 272687
         }
       );
     }
@@ -73376,15 +73220,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8332,
+        8318,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 273244,
-          end: 273305,
-          pattern_start: 273255,
-          pattern_end: 273272
+          start: 272784,
+          end: 272845,
+          pattern_start: 272795,
+          pattern_end: 272812
         }
       );
     } else {
@@ -73394,15 +73238,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          8332,
+          8318,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 273244,
-            end: 273305,
-            pattern_start: 273255,
-            pattern_end: 273272
+            start: 272784,
+            end: 272845,
+            pattern_start: 272795,
+            pattern_end: 272812
           }
         );
       } else {
@@ -73563,7 +73407,6 @@ function camp_used(world2) {
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
-    world2.par_on,
     world2.clock,
     world2.golds
   );
@@ -73717,7 +73560,6 @@ function camp_rest(world2) {
       _record.hollow_zone,
       _record.sealed_zone,
       _record.waves,
-      _record.par_on,
       _record.clock,
       _record.golds
     );
@@ -73781,7 +73623,6 @@ function camp_train(world2, axis) {
       _record.hollow_zone,
       _record.sealed_zone,
       _record.waves,
-      _record.par_on,
       _record.clock,
       _record.golds
     );
@@ -73858,7 +73699,6 @@ function dig_hollow(world2, strong, seed) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -73920,7 +73760,6 @@ function dig_sealed(world2, bash, seed) {
       world2.hollow_zone,
       world2.sealed_zone,
       world2.waves,
-      world2.par_on,
       world2.clock,
       world2.golds
     );
@@ -77247,9 +77086,8 @@ var CATALOG = [
   { id: "trim-ruby", slot: "trim", name: "Ruby trim", what: "A red edge on your sticker", price: 15, color: "#e0473e" },
   { id: "trim-teal", slot: "trim", name: "Teal trim", what: "A teal edge on your sticker", price: 15, color: "#25b3c8" },
   { id: "trim-ink", slot: "trim", name: "Ink trim", what: "A dark edge, for a bold look", price: 20, color: "#3b2b25" },
-  // Par (TRIP-231): not a look but a rule for every run after, bought once: each fight room gets a
-  // par clock, and a quick clear pays a few shards (gold also a heart). About a run to the Castle.
-  { id: "par", slot: "unlock", name: "Par", what: "A par clock in every fight room: clear it under par for gold, near it for silver", price: 60 },
+  // (Par, TRIP-231, was sold here for 60 until TRIP-240 made it free: an old save may still list
+  // 'par' in `owned`, which nothing reads.)
   // earned by a feat, never sold (FEATS)
   { id: "trim-sky", slot: "trim", name: "Sky trim", what: "Feat: climb the hub chimney", price: null, feat: "chimney", color: "#7fd3ff" },
   { id: "trim-bronze", slot: "trim", name: "Bell-bronze trim", what: "Feat: win a run", price: null, feat: "win", color: "#b8743a" }
@@ -77268,9 +77106,9 @@ var FEATS = [
   { id: "cache", on: "cache", name: "Take a Cache's prize", what: "Climb a Cache to the glowing point at the top.", pay: 15 },
   { id: "foreman", on: "boss:1", name: "Beat the Foreman", what: "Clear the Mine's boss.", pay: 25 },
   { id: "castle", on: "zone:2", name: "Reach the Castle", what: "Climb past the Mine.", pay: 20 },
-  // speed (TRIP-231): five gold stamps need Par; a zone is from its first room to its boss down,
+  // speed (TRIP-231): five gold stamps in one run; a zone is from its first room to its boss down,
   // and 5 minutes is the fastest twentieth of zones in the run logs of 2026-12-08 (median 7.5)
-  { id: "golds", on: "golds:5", name: "Five gold pars", what: "Clear 5 rooms under par in one run. Buy Par in the shop first.", pay: 25 },
+  { id: "golds", on: "golds:5", name: "Five gold pars", what: "Clear 5 rooms under par in one run.", pay: 25 },
   { id: "fast-zone", on: "fastzone", name: "A zone in 5 minutes", what: "Beat a zone's boss under 5 minutes after entering its first room.", pay: 30 },
   { id: "win", on: "win", name: "Win a run", what: "Beat the Bell-Keeper at the top of the Spire.", pay: 40, look: "trim-bronze" }
 ];
@@ -77352,7 +77190,7 @@ function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), 
       if (!it2 || it2.price == null || s2.owned.includes(id2) || it2.price > s2.delta) return false;
       s2.delta -= it2.price;
       s2.owned.push(id2);
-      if (it2.slot !== "unlock") s2.wear[it2.slot] = id2;
+      s2.wear[it2.slot] = id2;
       write();
       return true;
     },
@@ -77379,7 +77217,7 @@ function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), 
     },
     // put on an owned look, or take the slot's off (`id` null)
     wear(slot, id2) {
-      if (slot === "unlock" || id2 != null && (!s2.owned.includes(id2) || item(id2)?.slot !== slot)) return false;
+      if (id2 != null && (!s2.owned.includes(id2) || item(id2)?.slot !== slot)) return false;
       if (id2 == null) delete s2.wear[slot];
       else s2.wear[slot] = id2;
       write();
@@ -77444,7 +77282,6 @@ function createShopScreen({ save: save2, changed, padIn: padIn2 = /* @__PURE__ *
   const padPrev = [];
   function state(it2) {
     const s2 = save2.get();
-    if (it2.slot === "unlock" && s2.owned.includes(it2.id)) return "have";
     if (s2.wear[it2.slot] === it2.id) return "worn";
     if (s2.owned.includes(it2.id)) return "owned";
     if (it2.price == null) return "feat";
@@ -77453,16 +77290,16 @@ function createShopScreen({ save: save2, changed, padIn: padIn2 = /* @__PURE__ *
   __name(state, "state");
   function tile(it2, i2) {
     const st2 = state(it2);
-    const face = it2.slot === "palette" ? `<i class="sw" style="background:${it2.swatch}"></i>` : it2.slot === "unlock" ? `<i class="sw clock"></i>` : `<i class="sw trim" style="border-color:${it2.color}"></i>`;
-    const price = st2 === "worn" ? "Worn" : st2 === "owned" || st2 === "have" ? "Owned" : st2 === "feat" ? "Feat" : `${deltaIcon(12)}${it2.price}`;
-    const tag = it2.price == null ? "Feat" : { palette: "Palette", trim: "Trim", unlock: "Unlock" }[it2.slot];
+    const face = it2.slot === "palette" ? `<i class="sw" style="background:${it2.swatch}"></i>` : `<i class="sw trim" style="border-color:${it2.color}"></i>`;
+    const price = st2 === "worn" ? "Worn" : st2 === "owned" ? "Owned" : st2 === "feat" ? "Feat" : `${deltaIcon(12)}${it2.price}`;
+    const tag = it2.price == null ? "Feat" : { palette: "Palette", trim: "Trim" }[it2.slot];
     return `<button data-i="${i2}" class="tile ${st2}${i2 === at3 ? " on" : ""}"><span class="tag">${tag}</span>${face}<b>${esc2(it2.name)}</b><span class="price">${price}</span></button>`;
   }
   __name(tile, "tile");
   function render() {
     const s2 = save2.get(), it2 = CATALOG[at3], st2 = state(it2), gp2 = padIn2(), ok = buttonOr("A", "Enter", gp2);
-    const act3 = { buy: `${ok}: buy for ${it2.price}`, dear: `${it2.price - s2.delta} more Delta to buy`, owned: `${ok}: put on`, worn: `${ok}: take off`, feat: "Earned on the feat board, not sold", have: "Yours: every fight room has a par clock" }[st2];
-    el2.innerHTML = `<h2>Shop</h2><p class="bank">${deltaIcon(16)} <b>${s2.delta}</b> Delta</p><div class="wall">${CATALOG.map(tile).join("")}</div><p class="what"><b>${esc2(it2.name)}</b> \xB7 ${esc2(it2.what)}</p><p class="dim">${esc2(said || act3)} \xB7 Looks, and Par: no stats \xB7 ${buttonOr("B", "Esc", gp2)}: close</p>`;
+    const act3 = { buy: `${ok}: buy for ${it2.price}`, dear: `${it2.price - s2.delta} more Delta to buy`, owned: `${ok}: put on`, worn: `${ok}: take off`, feat: "Earned on the feat board, not sold" }[st2];
+    el2.innerHTML = `<h2>Shop</h2><p class="bank">${deltaIcon(16)} <b>${s2.delta}</b> Delta</p><div class="wall">${CATALOG.map(tile).join("")}</div><p class="what"><b>${esc2(it2.name)}</b> \xB7 ${esc2(it2.what)}</p><p class="dim">${esc2(said || act3)} \xB7 Looks only: no stats \xB7 ${buttonOr("B", "Esc", gp2)}: close</p>`;
     el2.querySelectorAll("button.tile").forEach((b2) => b2.addEventListener("click", () => {
       at3 = Number(b2.dataset.i);
       pick3();
@@ -77474,7 +77311,7 @@ function createShopScreen({ save: save2, changed, padIn: padIn2 = /* @__PURE__ *
     said = "";
     if (st2 === "buy") {
       save2.buy(it2.id);
-      said = it2.slot === "unlock" ? `Bought ${it2.name}. Fight rooms have a par clock from now on.` : `Bought ${it2.name}. You are wearing it.`;
+      said = `Bought ${it2.name}. You are wearing it.`;
       changed?.();
     } else if (st2 === "owned") {
       save2.wear(it2.slot, it2.id);
@@ -78901,7 +78738,7 @@ function aheadStrip(rows2) {
 __name(aheadStrip, "aheadStrip");
 function lookAhead(rows2, golds) {
   const lines = rows2.map(aheadLine);
-  if (golds != null) lines.push(["Par:", `${golds} gold this run`]);
+  lines.push(["Par:", `${golds} gold this run`]);
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), line2 = 40, pad = 10;
   const head = '700 26px "Baloo 2", system-ui, sans-serif', body3 = '600 28px "Baloo 2", system-ui, sans-serif';
   const widthOf = /* @__PURE__ */ __name(([a2, b2]) => {
@@ -79730,7 +79567,7 @@ function syncRoom() {
         badge.position.set(d2.x, b2.y + DOOR_H * 0.62, -0.45);
         doorGroup.add(badge);
         if (room4.rows.length) {
-          const strip = aheadStrip(room4.rows), card = lookAhead(room4.rows, world.par_on ? world.golds : null);
+          const strip = aheadStrip(room4.rows), card = lookAhead(room4.rows, world.golds);
           strip.position.set(d2.x, b2.y + DOOR_H * 0.3, -0.44);
           card.position.set(d2.x, b2.y + DOOR_H * 0.3, 0.45);
           card.visible = false;
@@ -81603,8 +81440,6 @@ try {
 } catch {
 }
 if (hardOpen && peaksOpen) world = open_peaks(world, peaksOpen);
-var ownsPar = /* @__PURE__ */ __name(() => delta.get().owned.includes("par"), "ownsPar");
-if (ownsPar()) world = set_par(world, true);
 if (new URLSearchParams(location.search).has("unlock")) world = set_unlocked(world, toList([...Array(16).keys()]));
 var CLASS_KEY = "trip.class";
 var savedClass = null;
@@ -81619,7 +81454,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "cca2cc2f2eed" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, par: world.par_on, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "b910080aa2c3" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -81673,7 +81508,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"954fcd0"} \xB7 built ${true ? "2026-12-10" : "?"} \xB7 sim ${true ? "cca2cc2f2eed" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"685c90a"} \xB7 built ${true ? "2026-12-10" : "?"} \xB7 sim ${true ? "b910080aa2c3" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -81778,6 +81613,7 @@ var cursesEl = document.getElementById("curses");
 var shieldsEl = document.getElementById("shields");
 var vignette = document.getElementById("vignette");
 var parEl = document.getElementById("par");
+var parTip = document.getElementById("par-tip");
 var ghostHp = null;
 var ghostHold = 0;
 var hurtFlash = 0;
@@ -81844,13 +81680,7 @@ var STALL_W = 4.2;
 var STALL_H = STALL_W * 334 / 420;
 var stall = null;
 var upWas = false;
-var shop = createShopScreen({ save: delta, padIn, changed: /* @__PURE__ */ __name(() => {
-  dressHero();
-  if (ownsPar() && !world.par_on) {
-    world = set_par(world, true);
-    replay.log.push(["r", replay.steps, 1]);
-  }
-}, "changed") });
+var shop = createShopScreen({ save: delta, padIn, changed: dressHero });
 function buildStall() {
   stall = null;
   if (delta.get().runs < 1 && !new URLSearchParams(location.search).has("unlock")) return;
@@ -82174,6 +82004,8 @@ var clockText = /* @__PURE__ */ __name((t2) => `${Math.floor(t2 / 60)}:${String(
 function drawPar() {
   const c2 = world.clock[0], show = !!c2 && !(world.hideaway instanceof Some);
   parEl.style.display = show ? "" : "none";
+  const tip = show && world.depth === 1 && delta.get().runs === 0;
+  if (parTip.style.display !== (tip ? "" : "none")) parTip.style.display = tip ? "" : "none";
   if (!show) return;
   const took = c2.took[0], t2 = took ?? world.room_time;
   const tone2 = t2 <= c2.par ? "gold" : t2 <= c2.par * silver_par ? "silver" : "over";
@@ -82195,7 +82027,9 @@ var MAX_PIPS = 3;
 var MAX_PIES = 4;
 var miniKey = "";
 function drawMini(p2, x2, top) {
+  const conduit = p2.mods.rules.toArray().some((r2) => r2.constructor.name === "Conduit");
   const timed = p2.loadout.toArray().filter((s2) => s2.trigger.period !== void 0 || s2.effect.constructor.name === "Shadowstep").map((s2) => {
+    if (conduit && s2.trigger.constructor.name === "Every") return { name: s2.effect.constructor.name, left: Infinity, filled: Math.min(p2.conduit, 3) / 3 };
     const period2 = skill_period(p2, s2), left = Math.max(0, s2.timer);
     return { name: s2.effect.constructor.name, left, filled: Math.min(1, 1 - left / period2) };
   }).sort((a2, b2) => a2.left - b2.left);
@@ -82231,54 +82065,10 @@ function drawMini(p2, x2, top) {
   placeOver(mini, sx, sy);
 }
 __name(drawMini, "drawMini");
-var RING_R = 2.1;
-var RING_GAP = 0.3;
-var RING_W = 0.14;
-var RING_SEG = 128;
-var MAX_RINGS = MAX_PIES;
-var RING_FLASH = 0.28;
-var rings2 = [];
-function ringMesh(r2, opacity, w2 = RING_W, z2 = 0.3) {
-  const g2 = new ed(r2 - w2 / 2, r2 + w2 / 2, RING_SEG, 1, Math.PI / 2, -2 * Math.PI);
-  const m2 = new Bs(g2, new es({ transparent: true, opacity, depthWrite: false, side: p }));
-  m2.userData.z = z2;
-  m2.visible = false;
-  scene.add(m2);
-  return m2;
-}
-__name(ringMesh, "ringMesh");
-function spriteTexture(paint) {
+var glint = (() => {
   const c2 = document.createElement("canvas");
   c2.width = c2.height = 64;
-  paint(c2.getContext("2d"));
-  return new Vh(c2);
-}
-__name(spriteTexture, "spriteTexture");
-var beadGlow = spriteTexture((g2) => {
-  const grad = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.35, "rgba(255,255,255,0.6)");
-  grad.addColorStop(1, "rgba(255,255,255,0)");
-  g2.fillStyle = grad;
-  g2.fillRect(0, 0, 64, 64);
-});
-var beadCore = spriteTexture((g2) => {
-  g2.beginPath();
-  g2.arc(32, 32, 24, 0, 2 * Math.PI);
-  g2.fillStyle = "#fff";
-  g2.fill();
-  g2.lineWidth = 8;
-  g2.strokeStyle = "#3b2b25";
-  g2.stroke();
-});
-function beadSprite(map5, opacity) {
-  const m2 = new Sc(new lc({ map: map5, transparent: true, opacity, depthWrite: false }));
-  m2.visible = false;
-  scene.add(m2);
-  return m2;
-}
-__name(beadSprite, "beadSprite");
-var glint = beadSprite(spriteTexture((g2) => {
+  const g2 = c2.getContext("2d");
   const star3 = /* @__PURE__ */ __name((r2, k2) => {
     g2.beginPath();
     for (let i2 = 0; i2 < 4; i2++) {
@@ -82297,88 +82087,13 @@ var glint = beadSprite(spriteTexture((g2) => {
   star3(12, 0.3);
   g2.fillStyle = "#fffbe8";
   g2.fill();
-}), 1);
+  const m2 = new Sc(new lc({ map: new Vh(c2), transparent: true, depthWrite: false }));
+  m2.visible = false;
+  scene.add(m2);
+  return m2;
+})();
 glint.userData.z = 0.65;
 window.game.view.glint = glint;
-function ringTicks(r2, n2 = 4) {
-  const group2 = new jl(), mat = new es({ transparent: true, opacity: 0.35, depthWrite: false });
-  for (let q2 = 0; q2 < n2; q2++) {
-    const a2 = Math.PI / 2 - q2 * 2 * Math.PI / n2, tick3 = new Bs(new ha(0.05, RING_W * 2.2), mat);
-    tick3.position.set(Math.cos(a2) * r2, Math.sin(a2) * r2, 0);
-    tick3.rotation.z = a2 - Math.PI / 2;
-    group2.add(tick3);
-  }
-  group2.visible = false;
-  scene.add(group2);
-  return { group: group2, mat };
-}
-__name(ringTicks, "ringTicks");
-function newRing(r2) {
-  return {
-    r: r2,
-    last: 0,
-    flash: 0,
-    glow: ringMesh(r2, 0.22, RING_W * 3, 0.29),
-    track: ringMesh(r2, 0.15),
-    fill: ringMesh(r2, 0.75, RING_W, 0.301),
-    ticks: ringTicks(r2),
-    flashRing: ringMesh(r2, 0, RING_W * 1.6, 0.305),
-    halo: beadSprite(beadGlow, 0.85),
-    core: beadSprite(beadCore, 1)
-  };
-}
-__name(newRing, "newRing");
-var WHITE = new Kr(16777215);
-function drawRings(p2, x2, y2, shown, dt2) {
-  const timed = shown ? p2.loadout.toArray().filter((s2) => ["Every", "OnSwings"].includes(s2.trigger.constructor.name)).slice(0, MAX_RINGS) : [];
-  const conduit = p2.mods.rules.toArray().some((r2) => r2.constructor.name === "Conduit");
-  const now = performance.now() / 1e3;
-  for (let i2 = 0; i2 < Math.max(rings2.length, timed.length); i2++) {
-    if (!rings2[i2]) rings2[i2] = newRing(RING_R + i2 * RING_GAP);
-    const ring = rings2[i2], s2 = timed[i2], meshes = [ring.glow, ring.track, ring.fill, ring.flashRing];
-    for (const m2 of [...meshes, ring.ticks.group, ring.halo, ring.core]) m2.visible = !!s2;
-    if (!s2) continue;
-    const swings = s2.trigger.constructor.name === "OnSwings";
-    const ticks = swings ? Math.min(12, Math.max(1, Math.round(skill_swings(p2, s2)))) : 4;
-    if (ring.tickN !== ticks) {
-      scene.remove(ring.ticks.group);
-      ring.ticks = ringTicks(ring.r, ticks);
-      ring.ticks.group.visible = true;
-      ring.tickN = ticks;
-    }
-    const f2 = swings ? Math.min(1, s2.timer / skill_swings(p2, s2)) : conduit ? Math.min(p2.conduit, 3) / 3 : Math.min(1, Math.max(0, 1 - s2.timer / skill_period(p2, s2)));
-    if (f2 < ring.last - 0.5) ring.flash = RING_FLASH;
-    ring.last = f2;
-    ring.flash = Math.max(0, ring.flash - dt2);
-    const k2 = ring.flash / RING_FLASH;
-    const color = SKILL_COLOR[s2.effect.constructor.name] ?? "#ffc23d";
-    for (const m2 of meshes) {
-      m2.position.set(x2, y2, m2.userData.z);
-      m2.material.color.set(color);
-    }
-    ring.ticks.group.position.set(x2, y2, 0.302);
-    ring.ticks.mat.color.set(color);
-    const shownF = k2 > 0 ? 1 : f2, range2 = 6 * Math.round(shownF * RING_SEG);
-    ring.fill.geometry.setDrawRange(0, range2);
-    ring.glow.geometry.setDrawRange(0, range2);
-    ring.fill.material.opacity = 0.75 + 0.25 * k2;
-    const ready2 = calm || dim ? 0 : Math.max(0, (f2 - 0.8) / 0.2) * (0.5 + 0.5 * Math.sin(now * 18));
-    ring.glow.material.opacity = 0.22 + 0.13 * ready2 + 0.3 * k2;
-    ring.flashRing.material.color.copy(WHITE).lerp(ring.fill.material.color, 0.35);
-    ring.flashRing.material.opacity = 0.9 * k2 * k2;
-    ring.flashRing.scale.setScalar(calm ? 1 : 1 + 0.16 * (1 - k2));
-    const a2 = Math.PI / 2 - 2 * Math.PI * f2, bx = x2 + Math.cos(a2) * ring.r, by = y2 + Math.sin(a2) * ring.r;
-    const beadOn = k2 === 0 && f2 > 0.01;
-    ring.halo.visible = ring.core.visible = beadOn;
-    const swell = 1 + 0.25 * ready2;
-    ring.halo.position.set(bx, by, 0.31);
-    ring.halo.material.color.set(color);
-    ring.halo.scale.setScalar(0.95 * swell);
-    ring.core.position.set(bx, by, 0.311);
-    ring.core.scale.setScalar(0.3 * swell);
-  }
-}
-__name(drawRings, "drawRings");
 var ATTACK_MODES = [
   { id: "hold", name: "Press \xB7 one press, one swing" },
   { id: "auto", name: "Auto \xB7 attack within reach" }
@@ -82520,7 +82235,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "cca2cc2f2eed" : "dev";
+var BUILD = true ? "b910080aa2c3" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -82782,7 +82497,6 @@ function watchRun(it2, runs) {
   w2 = set_trails_done(w2, toList(rep.trails ?? ["air jump", "dash", "wall-jump"]));
   if (rep.hard) w2 = open_hard(w2);
   if (rep.peaks) w2 = open_peaks(w2, rep.peaks);
-  if (rep.par) w2 = set_par(w2, true);
   world = choose_class(w2, rep.class);
   const before = runs.filter((r2) => r2.rep === rep && r2.run && run2 && r2.run.to <= run2.from).map((r2) => r2.run.to);
   watch = { rep, run: run2, runs, i: 0, step: 0, end: run2?.to ?? rep.steps, input: STAND, speed: watch?.speed ?? 1, paused: false, scene: null, notes: [] };
@@ -82800,9 +82514,6 @@ function watchEntries(instant) {
     else if (kind2 === "b") {
       world = set_unlocked(world, toList([...world.unlocked.toArray(), v3[0]]));
       watchNote(`Bought ${treeScreen.nodeName(v3[0])} with Delta`);
-    } else if (kind2 === "r") {
-      world = set_par(world, true);
-      watchNote("Bought Par with Delta");
     } else if (!["c", "n", "f", "p", "s", "u", "t"].includes(kind2)) continue;
     else if (instant) {
       if (kind2 !== "t") watchPick(kind2, v3[0]);
@@ -82988,7 +82699,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "cca2cc2f2eed" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "b910080aa2c3" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -83203,7 +82914,6 @@ function frameBody(now) {
     me2.material.color.set(hurtFlash > 0 || death && !death.idle ? 16739179 : death ? 12103872 : p2.hexed > 0 ? 13808895 : p2.venom > 0 ? 11989154 : 16777215);
     me2.material.opacity = p2.shadow > 0 ? 0.4 : 1;
   }
-  drawRings(p2, px, py + ME_H / 2, !!myClass && p2.hp > 0, frameDt);
   drawMini(p2, px, py + (SPRITES[myClass] ? ME_H : myClass ? stickerSize(heroTexture(myClass).image, ME_H)[1] : height2));
   if (death) mini.style.display = "none";
   glint.visible = shown && !!myClass && (p2.lunge > 0 || p2.ambush);
