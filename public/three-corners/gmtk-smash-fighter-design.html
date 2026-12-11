@@ -109,6 +109,54 @@ tbody th{font:800 15px/1.3 "Baloo 2",Nunito,sans-serif;color:var(--ink);white-sp
 .top{font-size:14px;margin:10px 0 0}
 footer{margin-top:40px;font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* ANSWERS (TRIP-254): a verdict row under each suggestion, three questions after them, a Send bar.
+   Touch first (Steam Deck): every target is at least 48px tall. */
+.verdict{margin-top:16px;padding-top:14px;border-top:2px dashed var(--line)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:560px}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 12px;border:2.5px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);font:800 16px/1 Nunito,sans-serif;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:hover{background:var(--chip)}
+.seg label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.seg .ic{width:20px;height:20px;flex:none}
+.seg label.accept:has(input:checked){background:#2f9e5b;border-color:#2f9e5b;color:#fff}
+.seg label.veto:has(input:checked){background:#d2483c;border-color:#d2483c;color:#fff}
+.seg label.defer:has(input:checked){background:var(--yellow);color:var(--on-yellow)}
+.answer-note{display:block;width:100%;max-width:none;margin-top:10px;min-height:48px;font:16px/1.45 Nunito,sans-serif;color:var(--ink);background:var(--page);border:2px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
+.answer-note:focus{outline:none;border-color:var(--ink)}
+.sug.v-accept{border-color:#2f9e5b;box-shadow:0 0 0 2px #2f9e5b inset}
+.sug.v-veto{border-color:#d2483c;box-shadow:0 0 0 2px #d2483c inset}
+.glance .row .pick{grid-column:auto;justify-self:end;font:800 12.5px/1 Nunito,sans-serif;border-radius:999px;padding:4px 8px;border:1.5px solid var(--line);color:var(--muted);white-space:nowrap}
+.glance .row[data-v="accept"] .pick{background:#2f9e5b;border-color:#2f9e5b;color:#fff}
+.glance .row[data-v="veto"] .pick{background:#d2483c;border-color:#d2483c;color:#fff}
+.glance .row[data-v="defer"] .pick{background:var(--yellow);border-color:var(--ink);color:var(--on-yellow)}
+.glance .row{grid-template-columns:44px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.25fr) 76px}
+@media (max-width:760px){.glance .row{grid-template-columns:36px minmax(0,1fr) auto}.glance .row>.chips,.glance .row>.co{grid-column:2 / -1}.glance .row .pick{grid-column:3;grid-row:1}}
+.qs{display:grid;gap:16px}
+.q h3{margin:0 0 6px;font-size:22px}
+.q .ctx{margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opt{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;min-height:48px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.opt:hover{border-color:var(--ink)}
+.opt:has(input:checked){border-color:var(--ink);background:var(--chip);box-shadow:0 0 0 1px var(--ink) inset}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink)}
+.opt b{display:block}
+.opt .sub{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.opt .rec{display:inline-block;font:800 11.5px/1 Nunito,sans-serif;background:var(--yellow);color:var(--on-yellow);border:1.5px solid var(--ink);border-radius:999px;padding:3px 7px;margin-left:8px;vertical-align:2px}
+.opt.defer{border-style:dashed}
+.sendbar{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-top:3px solid var(--ink);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px))}
+.sendbar .in{max-width:1088px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+body{padding-bottom:84px}
+.sendbar .count{font:800 16px/1.2 Nunito,sans-serif;color:var(--ink)}
+.sendbar .status{flex:1 1 220px;font-size:15px;color:var(--muted)}
+.sendbar .status.ok{color:#2f9e5b;font-weight:800}
+.sendbar .status.bad{color:#d2483c;font-weight:800}
+.btn{min-height:48px;padding:10px 20px;border-radius:12px;border:3px solid var(--ink);font:800 17px/1 Nunito,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn.send{background:var(--yellow);color:var(--on-yellow)}
+.btn.copy{background:var(--card);color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#jsonout{width:100%;min-height:140px;font:13px/1.4 ui-monospace,Menlo,monospace;margin-top:10px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--page);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -127,6 +175,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}
     <a href="#ours">2. Three Corners against each principle</a>
     <a href="#classes">The 15 classes</a>
     <a href="#suggestions">3. Suggestions</a>
+    <a href="#questions">4. Questions</a>
   </nav>
 </header>
 
@@ -274,20 +323,20 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}
 </div>
 
 <h2 id="suggestions">3. Suggestions</h2>
-<p>Each is for the user to accept or veto. None is built. The table gives each one's classes and the first line of its cost; pick a row for the full card.</p>
+<p>Each is for you to accept or veto. None is built. The table gives each one's classes and the first line of its cost; pick a row for the full card. Under each card, tap <b>Accept</b>, <b>Veto</b> or <b>Defer</b> and add a note if you like. Then press <b>Send answers</b> at the bottom. Your picks stay in this browser until you send.</p>
 
 <div class="glance" role="list" aria-label="The ten suggestions at a glance">
-  <div class="row hd" aria-hidden="true"><span>#</span><span>Suggestion</span><span>Classes</span><span>Cost</span></div>
-  <a class="row" role="listitem" href="#s1"><span class="n">1</span><span class="ti">A class sheet in the Little Mac shape</span><span class="chips"><span class="chip all">All 15</span></span><span class="co">The user edits 15 short lines. No change to play.</span></a>
-  <a class="row" role="listitem" href="#s2"><span class="n">2</span><span class="ti">Name the Bard the yardstick</span><span class="chips"><span class="chip">Bard</span></span><span class="co">None in play.</span></a>
-  <a class="row" role="listitem" href="#s3"><span class="n">3</span><span class="ti">A handling profile per class, piloted on three</span><span class="chips"><span class="chip">Warrior</span><span class="chip">Thief</span><span class="chip">Witch</span><span class="more">rest if it feels good</span></span><span class="co">One record per class in <code>src/game.gleam</code>, a test each, and a playtest per class.</span></a>
-  <a class="row" role="listitem" href="#s4"><span class="n">4</span><span class="ti">Hit-stop on heavy hits</span><span class="chips"><span class="chip">Warrior</span><span class="chip">Cleric</span><span class="chip">Cavalier</span><span class="chip">Knight</span><span class="chip">Paladin</span></span><span class="co">A weight per weapon and a few lines in <code>main.js</code>.</span></a>
-  <a class="row" role="listitem" href="#s5"><span class="n">5</span><span class="ti">The Paladin gets a heavier sword</span><span class="chips"><span class="chip">Paladin</span></span><span class="co">One weapon record; the art is unchanged.</span></a>
-  <a class="row" role="listitem" href="#s6"><span class="n">6</span><span class="ti">The Cleric's mace: TRIP-146 option 1</span><span class="chips"><span class="chip">Cleric</span></span><span class="co">One record and a feel check.</span></a>
-  <a class="row" role="listitem" href="#s7"><span class="n">7</span><span class="ti">The Wizard's mana bolt flies where you face</span><span class="chips"><span class="chip">Wizard</span></span><span class="co">One targeting change in <code>src/skills.gleam</code>.</span></a>
-  <a class="row" role="listitem" href="#s8"><span class="n">8</span><span class="ti">Label class difficulty; let hard classes sit below the newcomer band</span><span class="chips"><span class="chip all">All (labels only)</span></span><span class="co">A field and a plaque glyph.</span></a>
-  <a class="row" role="listitem" href="#s9"><span class="n">9</span><span class="ti">Animate the Cavalier and the Witch</span><span class="chips"><span class="chip">Cavalier</span><span class="chip">Witch</span></span><span class="co">Replicate spend, about $0.67 a hero, so about $1.34.</span></a>
-  <a class="row" role="listitem" href="#s10"><span class="n">10</span><span class="ti">Later: echo classes, if the roster grows</span><span class="chips"><span class="more">None today</span></span><span class="co">Low per class, when it happens.</span></a>
+  <div class="row hd" aria-hidden="true"><span>#</span><span>Suggestion</span><span>Classes</span><span>Cost</span><span>Yours</span></div>
+  <a class="row" role="listitem" href="#s1"><span class="n">1</span><span class="ti">A class sheet in the Little Mac shape</span><span class="chips"><span class="chip all">All 15</span></span><span class="co">The user edits 15 short lines. No change to play.</span><span class="pick">open</span></a>
+  <a class="row" role="listitem" href="#s2"><span class="n">2</span><span class="ti">Name the Bard the yardstick</span><span class="chips"><span class="chip">Bard</span></span><span class="co">None in play.</span><span class="pick">open</span></a>
+  <a class="row" role="listitem" href="#s3"><span class="n">3</span><span class="ti">A handling profile per class, piloted on three</span><span class="chips"><span class="chip">Warrior</span><span class="chip">Thief</span><span class="chip">Witch</span><span class="more">rest if it feels good</span></span><span class="co">One record per class in <code>src/game.gleam</code>, a test each, and a playtest per class.</span><span class="pick">open</span></a>
+  <a class="row" role="listitem" href="#s4"><span class="n">4</span><span class="ti">Hit-stop on heavy hits</span><span class="chips"><span class="chip">Warrior</span><span class="chip">Cleric</span><span class="chip">Cavalier</span><span class="chip">Knight</span><span class="chip">Paladin</span></span><span class="co">A weight per weapon and a few lines in <code>main.js</code>.</span><span class="pick">open</span></a>
+  <a class="row" role="listitem" href="#s5"><span class="n">5</span><span class="ti">The Paladin gets a heavier sword</span><span class="chips"><span class="chip">Paladin</span></span><span class="co">One weapon record; the art is unchanged.</span><span class="pick">open</span></a>
+  <a class="row" role="listitem" href="#s6"><span class="n">6</span><span class="ti">The Cleric's mace: TRIP-146 option 1</span><span class="chips"><span class="chip">Cleric</span></span><span class="co">One record and a feel check.</span><span class="pick">open</span></a>
+  <a class="row" role="listitem" href="#s7"><span class="n">7</span><span class="ti">The Wizard's mana bolt flies where you face</span><span class="chips"><span class="chip">Wizard</span></span><span class="co">One targeting change in <code>src/skills.gleam</code>.</span><span class="pick">open</span></a>
+  <a class="row" role="listitem" href="#s8"><span class="n">8</span><span class="ti">Label class difficulty; let hard classes sit below the newcomer band</span><span class="chips"><span class="chip all">All (labels only)</span></span><span class="co">A field and a plaque glyph.</span><span class="pick">open</span></a>
+  <a class="row" role="listitem" href="#s9"><span class="n">9</span><span class="ti">Animate the Cavalier and the Witch</span><span class="chips"><span class="chip">Cavalier</span><span class="chip">Witch</span></span><span class="co">Replicate spend, about $0.67 a hero, so about $1.34.</span><span class="pick">open</span></a>
+  <a class="row" role="listitem" href="#s10"><span class="n">10</span><span class="ti">Later: echo classes, if the roster grows</span><span class="chips"><span class="more">None today</span></span><span class="co">Low per class, when it happens.</span><span class="pick">open</span></a>
 </div>
 
 <div class="sugs">
@@ -297,6 +346,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}
       <div><p class="lbl">WHAT CHANGES</p><p>Each class gets five lines: theme, what only it does, the move it rewards, strong at, weak at (drafts in the <a href="#classes">table above</a>). The theme and the strong/weak lines show on the hub plaque and the kit screen ("what am I" comes first, <code>PRODUCT.md</code>). A new ring node must serve its class's theme; the four flags in <a href="#p2">P2</a> are the first cases to weigh.</p></div>
       <div class="cost"><p class="lbl">COST</p><p>The user edits 15 short lines. One string table in <code>src/tree.gleam</code>, plus copy in the hub and kit screen (voice per TRIP-147). No change to play.</p></div>
     </div>
+    <div class="verdict" role="group" aria-label="Your verdict on suggestion 1"><div class="seg"><label class="accept"><input type="radio" name="v-s1" value="accept"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Accept</label><label class="veto"><input type="radio" name="v-s1" value="veto"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Veto</label><label class="defer"><input type="radio" name="v-s1" value="defer"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 6v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Defer</label></div><textarea class="answer-note" data-note="s1" rows="1" placeholder="Note (optional): why, or what to change"></textarea></div>
   </article>
 
   <article class="card sug" id="s2">
@@ -305,6 +355,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}
       <div><p class="lbl">WHAT CHANGES</p><p>The Bard's theme is "All-rounder", as Mario is Smash's. When a class feels weak or strong, compare it to the Bard, as weapons compare to the sword. This closes the open Bard question without a new mechanic.</p></div>
       <div class="cost"><p class="lbl">COST</p><p>None in play. Fits the user's "the bard is the normal guy" (<code>class-overlaps</code> Q8: no change). Veto if you still want the Bard to get a mechanic of its own.</p></div>
     </div>
+    <div class="verdict" role="group" aria-label="Your verdict on suggestion 2"><div class="seg"><label class="accept"><input type="radio" name="v-s2" value="accept"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Accept</label><label class="veto"><input type="radio" name="v-s2" value="veto"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Veto</label><label class="defer"><input type="radio" name="v-s2" value="defer"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 6v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Defer</label></div><textarea class="answer-note" data-note="s2" rows="1" placeholder="Note (optional): why, or what to change"></textarea></div>
   </article>
 
   <article class="card sug" id="s3">
@@ -313,6 +364,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}
       <div><p class="lbl">WHAT CHANGES</p><p>Fixed per class, never by stats or level: traction (ground accel and friction), air control (air accel and drag), and weight (how far a hit knocks you; the Paladin already takes none). Jump height, top run speed and dash distance stay the same, so every room, chunk path and par time stays valid. Pilot: Warrior heavy (knocked back 30% less, traction +15%, air control −10%); Thief light (knocked back 25% more, air control +15%, traction −10%); Witch floaty (air control +15%).</p></div>
       <div class="cost"><p class="lbl">COST</p><p>One record per class in <code>src/game.gleam</code>, a test each, and a playtest per class. Risk: feel regressions (Celeste is the floor, <code>core-pleasure</code>). Within <code>movement-stat-cap</code>'s ±15%; fixed per class, so <code>no-level-scaling</code> holds.</p></div>
     </div>
+    <div class="verdict" role="group" aria-label="Your verdict on suggestion 3"><div class="seg"><label class="accept"><input type="radio" name="v-s3" value="accept"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Accept</label><label class="veto"><input type="radio" name="v-s3" value="veto"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Veto</label><label class="defer"><input type="radio" name="v-s3" value="defer"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 6v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Defer</label></div><textarea class="answer-note" data-note="s3" rows="1" placeholder="Note (optional): why, or what to change"></textarea></div>
   </article>
 
   <article class="card sug" id="s4">
@@ -321,6 +373,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}
       <div><p class="lbl">WHAT CHANGES</p><p>Every landed hit of a heavy weapon holds the game still, not only crits. Greatsword 60 ms; mace and lance 45 ms; a charged release (Wind-up, Great slash) 70 ms. Light blades and shots keep today's rule. <code>HIT_STOP_GAP</code> still stops packs from stuttering, and the calm (reduced motion) setting still turns it off.</p></div>
       <div class="cost"><p class="lbl">COST</p><p>A weight per weapon and a few lines in <code>main.js</code>. Hit-stop holds back the clock that feeds the sim, so no sim step changes and replays should stay in sync; check one.</p></div>
     </div>
+    <div class="verdict" role="group" aria-label="Your verdict on suggestion 4"><div class="seg"><label class="accept"><input type="radio" name="v-s4" value="accept"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Accept</label><label class="veto"><input type="radio" name="v-s4" value="veto"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Veto</label><label class="defer"><input type="radio" name="v-s4" value="defer"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 6v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Defer</label></div><textarea class="answer-note" data-note="s4" rows="1" placeholder="Note (optional): why, or what to change"></textarea></div>
   </article>
 
   <article class="card sug" id="s5">
@@ -329,6 +382,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}
       <div><p class="lbl">WHAT CHANGES</p><p>Aegis already stops hits from interrupting the Paladin's swing, so a slow swing is safe for it. That is Ganondorf's trade: unstoppable and slow. Wind-up 0.07 → 0.11 s, swing 0.34 → 0.46 s, power 1.0 → 1.35, push 1.0 → 1.3, half speed while swinging (as the greatsword and the mace). Damage a second stays the same (1.35 / 0.46 against 1.0 / 0.34). The Knight keeps the yardstick sword.</p></div>
       <div class="cost"><p class="lbl">COST</p><p>One weapon record; the art is unchanged. Sharpen doubles a bigger swing; check it in a run.</p></div>
     </div>
+    <div class="verdict" role="group" aria-label="Your verdict on suggestion 5"><div class="seg"><label class="accept"><input type="radio" name="v-s5" value="accept"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Accept</label><label class="veto"><input type="radio" name="v-s5" value="veto"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Veto</label><label class="defer"><input type="radio" name="v-s5" value="defer"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 6v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Defer</label></div><textarea class="answer-note" data-note="s5" rows="1" placeholder="Note (optional): why, or what to change"></textarea></div>
   </article>
 
   <article class="card sug" id="s6">
@@ -337,6 +391,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}
       <div><p class="lbl">WHAT CHANGES</p><p>Wind-up 0.10 → 0.06 s, swing 0.44 → 0.40 s, power 1.35 → 1.23. Same damage a second. Measured hits in the Forest fights went 48 → 11, Castle 48 → 27. The mace keeps a longer swing than the sword, so it still reads heavy.</p></div>
       <div class="cost"><p class="lbl">COST</p><p>One record and a feel check. The user's 2026-12-10 retraction was about the heal, not this. But the user's latest Cleric run felt strong enough, and the measure predates Halo: try it in one run before keeping it.</p></div>
     </div>
+    <div class="verdict" role="group" aria-label="Your verdict on suggestion 6"><div class="seg"><label class="accept"><input type="radio" name="v-s6" value="accept"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Accept</label><label class="veto"><input type="radio" name="v-s6" value="veto"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Veto</label><label class="defer"><input type="radio" name="v-s6" value="defer"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 6v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Defer</label></div><textarea class="answer-note" data-note="s6" rows="1" placeholder="Note (optional): why, or what to change"></textarea></div>
   </article>
 
   <article class="card sug" id="s7">
@@ -345,6 +400,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}
       <div><p class="lbl">WHAT CHANGES</p><p>The bolt flies ahead of you instead of at the nearest enemy. The Wizard's damage then depends on where it stands and faces, as the 2026-11-22 pushback asked (<code>auto-attack-direction</code>).</p></div>
       <div class="cost"><p class="lbl">COST</p><p>One targeting change in <code>src/skills.gleam</code>. Risk: the Wizard gets harder to play. Veto if "stand back and cast" (Channeler) is the point of the Wizard.</p></div>
     </div>
+    <div class="verdict" role="group" aria-label="Your verdict on suggestion 7"><div class="seg"><label class="accept"><input type="radio" name="v-s7" value="accept"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Accept</label><label class="veto"><input type="radio" name="v-s7" value="veto"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Veto</label><label class="defer"><input type="radio" name="v-s7" value="defer"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 6v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Defer</label></div><textarea class="answer-note" data-note="s7" rows="1" placeholder="Note (optional): why, or what to change"></textarea></div>
   </article>
 
   <article class="card sug" id="s8">
@@ -353,6 +409,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}
       <div><p class="lbl">WHAT CHANGES</p><p>The four starters (Knight, Hunter, Sorcerer, Bard) carry Normal's newcomer target, about 1 win in 3 (<code>audience-newcomers</code>). Unlockable classes may be harder, and the hub plaque shows one to three stars. My guess at the hard ones: Trickster, Duelist, Alchemist.</p></div>
       <div class="cost"><p class="lbl">COST</p><p>A field and a plaque glyph. TRIP-96's goal changes from "every class in the band" to "starters in the band, the rest labelled".</p></div>
     </div>
+    <div class="verdict" role="group" aria-label="Your verdict on suggestion 8"><div class="seg"><label class="accept"><input type="radio" name="v-s8" value="accept"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Accept</label><label class="veto"><input type="radio" name="v-s8" value="veto"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Veto</label><label class="defer"><input type="radio" name="v-s8" value="defer"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 6v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Defer</label></div><textarea class="answer-note" data-note="s8" rows="1" placeholder="Note (optional): why, or what to change"></textarea></div>
   </article>
 
   <article class="card sug" id="s9">
@@ -361,6 +418,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}
       <div><p class="lbl">WHAT CHANGES</p><p>Both get an atlas by the <code>design/SPRITES.md</code> method, so all 15 heroes read alike in play.</p></div>
       <div class="cost"><p class="lbl">COST</p><p>Replicate spend, about $0.67 a hero by the Knight's numbers, so about $1.34. Ask before spending (<code>HANDOFF.md</code>).</p></div>
     </div>
+    <div class="verdict" role="group" aria-label="Your verdict on suggestion 9"><div class="seg"><label class="accept"><input type="radio" name="v-s9" value="accept"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Accept</label><label class="veto"><input type="radio" name="v-s9" value="veto"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Veto</label><label class="defer"><input type="radio" name="v-s9" value="defer"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 6v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Defer</label></div><textarea class="answer-note" data-note="s9" rows="1" placeholder="Note (optional): why, or what to change"></textarea></div>
   </article>
 
   <article class="card sug" id="s10">
@@ -369,14 +427,108 @@ footer{margin-top:40px;font-size:14px;color:var(--muted)}
       <div><p class="lbl">WHAT CHANGES</p><p>Nothing now (<code>roster-15</code>). If Dark knight (TRIP-219) or Necromancer (TRIP-218) comes up, build it on an existing rig and weapon with a keystone of its own, as Smash builds echo fighters. Sakurai exempts clones from the uniqueness test; the user may not.</p></div>
       <div class="cost"><p class="lbl">COST</p><p>Low per class, when it happens.</p></div>
     </div>
+    <div class="verdict" role="group" aria-label="Your verdict on suggestion 10"><div class="seg"><label class="accept"><input type="radio" name="v-s10" value="accept"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Accept</label><label class="veto"><input type="radio" name="v-s10" value="veto"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Veto</label><label class="defer"><input type="radio" name="v-s10" value="defer"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 6v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Defer</label></div><textarea class="answer-note" data-note="s10" rows="1" placeholder="Note (optional): why, or what to change"></textarea></div>
   </article>
 </div>
+
+<h2 id="questions">4. Three questions the doc raises</h2>
+<p>The class sentences (<a href="#p2">P2</a>) flag overlaps that no suggestion above settles. Answer these whatever you pick for suggestion 1.</p>
+<div class="qs"><article class="card q" id="q-thief"><h3>Which thread is the Thief's theme?</h3><p class="ctx">The Thief has two threads: the ambush (Plunge, Backstab, Lurk, Opener, Encore) and the dash (knife on a dash, Long dash, Steal). Its star node sits on the dash side, but the Cavalier and the Duelist also pay off dashes.</p><div class="opts"><label class="opt"><input type="radio" name="q-thief" value="ambush"><span><b>The ambush: from above and behind<span class="rec">recommended</span></b><span class="sub">Long dash stays as the way in; dash-only nodes move to other rings over time.</span></span></label><label class="opt"><input type="radio" name="q-thief" value="dash"><span><b>The dash</b><span class="sub">The ambush nodes thin out; the Thief becomes the dash class.</span></span></label><label class="opt"><input type="radio" name="q-thief" value="both"><span><b>Keep both</b><span class="sub">No change; its sentence names both.</span></span></label><label class="opt defer"><input type="radio" name="q-thief" value="defer"><span><b>Defer</b><span class="sub">I need more information first (say what in the note).</span></span></label></div><textarea class="answer-note" data-note="q-thief" rows="1" placeholder="Note (optional)"></textarea></article><article class="card q" id="q-trickster"><h3>Keep Venom on the Trickster?</h3><p class="ctx">The Trickster is the wall-bouncer. Its Venom node (poison) does not serve that, and the Witch and the Alchemist already poison.</p><div class="opts"><label class="opt"><input type="radio" name="q-trickster" value="swap"><span><b>Swap Venom for a wall node<span class="rec">recommended</span></b><span class="sub">One ring node changes; poison stays with the Witch and the Alchemist.</span></span></label><label class="opt"><input type="radio" name="q-trickster" value="keep"><span><b>Keep Venom</b><span class="sub">No change.</span></span></label><label class="opt defer"><input type="radio" name="q-trickster" value="defer"><span><b>Defer</b><span class="sub">I need more information first (say what in the note).</span></span></label></div><textarea class="answer-note" data-note="q-trickster" rows="1" placeholder="Note (optional)"></textarea></article><article class="card q" id="q-landing"><h3>The Bard and the Warrior both reward landing. Who keeps it?</h3><p class="ctx">The Bard has Tempo; the Warrior has landing waves, Landing cancel and Meteor. If the Bard is the yardstick (suggestion 2), it needs no move of its own.</p><div class="opts"><label class="opt"><input type="radio" name="q-landing" value="warrior"><span><b>The Warrior keeps landing; Tempo changes trigger<span class="rec">recommended</span></b><span class="sub">Tempo would count something else (say, any hit in a row).</span></span></label><label class="opt"><input type="radio" name="q-landing" value="both"><span><b>Both keep it</b><span class="sub">No change; their sentences say how they differ.</span></span></label><label class="opt"><input type="radio" name="q-landing" value="bard"><span><b>The Bard keeps it; the Warrior's landing nodes thin out</b><span class="sub">The Warrior leans on its heavy swing alone.</span></span></label><label class="opt defer"><input type="radio" name="q-landing" value="defer"><span><b>Defer</b><span class="sub">I need more information first (say what in the note).</span></span></label></div><textarea class="answer-note" data-note="q-landing" rows="1" placeholder="Note (optional)"></textarea></article></div>
+<article class="card q" id="q-general" style="margin-top:16px"><h3>Anything else?</h3><textarea class="answer-note" data-note="general" rows="2" placeholder="Optional."></textarea></article>
 <p class="top"><a href="#top">Back to the top</a></p>
+
+<div class="sendbar" id="sendbar"><div class="in">
+  <span class="count" id="count">0 of 13 answered</span>
+  <span class="status" id="status" role="status" aria-live="polite"></span>
+  <button type="button" class="btn copy" id="copy">Copy JSON</button>
+  <button type="button" class="btn send" id="send">Send answers</button>
+</div></div>
+<textarea id="jsonout" readonly hidden aria-label="Your answers as JSON"></textarea>
 </main>
 
 <footer>
   <p>From the lll doc <code>gmtk-smash-fighter-design</code> (TRIP-245). Video: <a href="https://www.youtube.com/watch?v=_TjTBE9ii8k">"How a Super Smash Bros. Fighter is Designed"</a>, Game Maker's Toolkit.</p>
 </footer>
 </div>
+
+<script>
+// TRIP-254: collect the verdicts and answers, keep them in this browser, Send them to the blog's
+// /api/three-corners-answers (netlify/functions/three-corners-answers.mjs), or copy them as JSON.
+(function () {
+  var FORM = 'gmtk-smash-fighter-design', KEY = 'tc-answers:' + FORM;
+  var SUGS = [1,2,3,4,5,6,7,8,9,10].map(function (n) { return 's' + n; });
+  var QS = ['thief', 'trickster', 'landing'];
+  var $ = function (q) { return document.querySelector(q); };
+  function picked(name) { var x = document.querySelector('input[name="' + name + '"]:checked'); return x ? x.value : null; }
+  function noteOf(id) { var t = document.querySelector('textarea[data-note="' + id + '"]'); return t ? t.value.trim() : ''; }
+  function title(id) { var h = document.querySelector('#' + id + ' h3'); return h ? h.textContent.trim() : id; }
+  function recOf(q) { var r = document.querySelector('#q-' + q + ' .opt:has(.rec) input'); return r ? r.value : null; }
+  function collect() {
+    var a = { page: location.origin + location.pathname, at: new Date().toISOString(), suggestions: {}, questions: {} };
+    SUGS.forEach(function (id) { a.suggestions[id] = { title: title(id), verdict: picked('v-' + id), note: noteOf(id) }; });
+    QS.forEach(function (q) { a.questions[q] = { title: title('q-' + q), choice: picked('q-' + q), recommended: recOf(q), note: noteOf('q-' + q) }; });
+    a.note = noteOf('general');
+    return a;
+  }
+  function payload() { return { form: FORM, answers: collect() }; }
+  function answered(a) {
+    return SUGS.filter(function (id) { return a.suggestions[id].verdict; }).length + QS.filter(function (q) { return a.questions[q].choice; }).length;
+  }
+  function refresh() {
+    var a = collect();
+    SUGS.forEach(function (id) {
+      var v = a.suggestions[id].verdict, card = document.getElementById(id), row = document.querySelector('.glance a[href="#' + id + '"]');
+      card.classList.toggle('v-accept', v === 'accept'); card.classList.toggle('v-veto', v === 'veto');
+      if (row) { row.dataset.v = v || ''; row.querySelector('.pick').textContent = v ? v[0].toUpperCase() + v.slice(1) : 'open'; }
+    });
+    $('#count').textContent = answered(a) + ' of ' + (SUGS.length + QS.length) + ' answered';
+  }
+  function save() {
+    var s = {};
+    document.querySelectorAll('input[type=radio]:checked').forEach(function (x) { s[x.name] = x.value; });
+    document.querySelectorAll('textarea[data-note]').forEach(function (t) { if (t.value) s['note:' + t.dataset.note] = t.value; });
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function load() {
+    var s; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
+    if (!s) return;
+    Object.keys(s).forEach(function (k) {
+      if (k.indexOf('note:') === 0) { var t = document.querySelector('textarea[data-note="' + k.slice(5) + '"]'); if (t) t.value = s[k]; }
+      else { var x = document.querySelector('input[name="' + k + '"][value="' + s[k] + '"]'); if (x) x.checked = true; }
+    });
+  }
+  function grow(t) { t.style.height = 'auto'; t.style.height = Math.max(48, t.scrollHeight + 4) + 'px'; }
+  function status(msg, cls) { var el = $('#status'); el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
+  // a tap on the radio already checked clears it (pointerdown sees the state before the click)
+  var was = null;
+  document.addEventListener('pointerdown', function (e) { var l = e.target.closest && e.target.closest('.seg label, .opt'); was = l ? l.querySelector('input').checked && l.querySelector('input') : null; });
+  document.addEventListener('click', function (e) {
+    var l = e.target.closest && e.target.closest('.seg label, .opt');
+    if (l && was && was === l.querySelector('input')) { setTimeout(function () { was.checked = false; was = null; refresh(); save(); }, 0); }
+  });
+  document.addEventListener('change', function () { refresh(); save(); status(''); });
+  document.addEventListener('input', function (e) { if (e.target.matches('textarea[data-note]')) { grow(e.target); save(); status(''); } });
+  $('#send').addEventListener('click', function () {
+    var p = payload(), btn = $('#send');
+    if (!answered(p.answers) && !p.answers.note) { status('Pick at least one answer first.', 'bad'); return; }
+    btn.disabled = true; status('Sending…');
+    fetch('/api/three-corners-answers', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p) })
+      .then(function (r) { if (!r.ok) throw new Error('the server said ' + r.status); return r.json(); })
+      .then(function () { status('Sent. Thanks! You can change answers and send again; the newest one counts.', 'ok'); })
+      .catch(function (e) { status('Send failed (' + e.message + '). Press Copy JSON and paste it to hq instead.', 'bad'); })
+      .then(function () { btn.disabled = false; });
+  });
+  $('#copy').addEventListener('click', function () {
+    var t = JSON.stringify(payload(), null, 2), out = $('#jsonout');
+    out.value = t; out.hidden = false;
+    function fallback() { out.focus(); out.select(); status('Copy was blocked: the JSON is selected below; copy it by hand.', 'bad'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { status('Copied. Paste it to hq.', 'ok'); }, fallback);
+    else fallback();
+  });
+  load();
+  document.querySelectorAll('textarea[data-note]').forEach(grow);
+  refresh();
+})();
+</script>
 </body>
 </html>
