@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Corners: class overlaps</title>
+<meta name="claude:search" content="A game design decision form for a roguelite platformer with fifteen classes on a triangle. Nine questions, each about two or more classes that do the same thing, with a small class triangle that marks who overlaps, options to tick, a recommended pick and a note box. The designer copies the answers with one button.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a design questionnaire from the dev to the designer; plain, short, second person.
+   IDEA: the game's sticker cards on warm paper; each overlap is one card you tick.
+   PICTURE: per card, the class triangle with the overlapping classes coloured and their node named.
+   COLOUR and TYPE: game paper and ink, the game's red/yellow/green/blue/violet; Baloo 2 + Nunito.
+   LAYOUT: header with progress, one row of section links, nine cards in one calm column. */
+:root{--page:#fbf6ee;--card:#fff;--ink:#3b2b25;--body:#5b4a43;--muted:#8a766d;--line:#e6d9ca;--chip:#f4ece2;--pick:#ffc93c;--red:#ff6b6b;--yellow:#ffc93c;--green:#9be564;--blue:#6ec6ff;--violet:#b39ddb;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--page);color:var(--body);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:960px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+h1,h3{font-family:"Baloo 2",Nunito,system-ui,sans-serif;color:var(--ink);line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,48px);font-weight:800}
+h3{font-size:24px;font-weight:800}
+p{margin:.5em 0;max-width:72ch}
+.lede{font-size:17px}
+.key{font:800 13px/1 Nunito,sans-serif;color:var(--page);background:var(--ink);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.meter{display:flex;align-items:center;gap:12px;margin:18px 0 8px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:22px;background:var(--chip);border:3px solid var(--ink);border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+.status{font-size:14px;color:var(--muted)}
+.links{display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin-top:8px}
+.links a{flex:none;font-weight:800;font-size:14px;color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;background:var(--card)}
+@media (min-width:900px){.links{position:sticky;top:env(safe-area-inset-top,0px);background:var(--page);z-index:2}}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start}
+@media (max-width:700px){.top{grid-template-columns:minmax(0,1fr)}}
+.tri svg{display:block;width:100%;height:auto}
+.now{background:var(--chip);border-radius:12px;padding:10px 14px;margin:12px 0}
+.have{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.have span{border:2px solid var(--ink);border-radius:10px;padding:4px 9px;font-size:14px;background:var(--card);color:var(--ink)}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend{font-weight:800;color:var(--ink);margin-bottom:8px;padding:0}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px;background:var(--card)}
+.opt:hover{border-color:var(--muted)}
+.opt input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+.opt:has(input:checked){border-color:var(--ink);background:var(--chip)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.opt b{color:var(--ink)}
+.then{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.loc{font:800 12px/1 Nunito,sans-serif;border:1.5px solid var(--ink);border-radius:999px;padding:3px 7px;margin-left:6px;white-space:nowrap;color:var(--ink)}
+.pick{font:800 12px/1 Nunito,sans-serif;background:var(--pick);color:#3b2b25;border-radius:999px;padding:3px 8px;margin-left:6px;white-space:nowrap}
+.why{background:var(--chip);border-radius:12px;padding:10px 14px;margin:12px 0}
+textarea{width:100%;font:16px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--page);border:2px solid var(--line);border-radius:12px;padding:10px;min-height:44px;margin-top:10px;resize:vertical}
+textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+code{font-size:14px;background:var(--chip);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
+ul.plain{margin:8px 0;padding-left:20px}
+ul.plain li{margin:4px 0}
+.foot{position:sticky;bottom:0;background:var(--page);border-top:3px solid var(--ink);padding:12px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+button{font:800 16px/1 Nunito,sans-serif;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);border-radius:12px;padding:12px 18px;min-height:44px;cursor:pointer}
+button.ghost{background:var(--card)}
+#out{display:none;width:100%;max-width:900px;min-height:160px;font-size:14px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>One clear thing per class</h1>
+  <p class="lede">TRIP-238. The one-page poster found classes doing the same thing: five notables that each give +1 dash, three dash-then-crit payoffs, the Witch's hover against the Hunter's slow fall, and a Cleric that no move pays. I checked each against the code on main (<code>954fcd0</code>, with Hex drip in) and found five more. Nine questions follow. Each pick keeps the roster at 15, adds as little as it can, and leaves no node that does nothing. In each little triangle, coloured cells are the classes that overlap. Tick your answers. They save on this page, and <b>Copy answers</b> at the bottom also works.</p>
+  <div class="meter"><div class="bar" aria-hidden="true"><i id="fill"></i></div><span id="count" class="status">0 answered</span></div>
+  <p class="status" id="saved">Answers save in this browser.</p>
+  <nav class="links" aria-label="Sections" id="nav"></nav>
+</header>
+<div id="cards"></div>
+
+<section class="card" id="checked">
+  <div class="head"><span class="key">No question</span><h3>Checked and left alone</h3></div>
+  <p>These look like overlaps on the poster, but each pays off differently or was built as a set on purpose. Say so in the note if you want any of them asked.</p>
+  <ul class="plain">
+    <li><b>Down swings in the air, three times.</b> Meteor (Warrior) drops you so you land hard. Plunge with Encore (Thief) is a diving crit that chains. Pogo streak (Trickster) is a bounce that grows. One button with three different endings, built together in TRIP-157.</li>
+    <li><b>Shared charge moves.</b> Great slash is on the Knight and the Paladin, and Charged bolt is on the Wizard and the Witch. You chose one hold per class ring in TRIP-227.</li>
+    <li><b>Three crouch buffs.</b> Sharpen (Paladin), Lurk (Thief) and Coil (Trickster) share one input and pay three different ways (TRIP-228). Lurk's payoff is Shadowstep's; question 2 covers it.</li>
+    <li><b>Poison on three classes.</b> The Alchemist (pools, Catalyst), the Witch (Hex drip) and the Trickster's Venom ring node. You picked the Witch's poison two days ago. Venom is the one to watch.</li>
+  </ul>
+  <textarea name="z-note" data-title="Checked note" aria-label="Notes on the overlaps left alone" placeholder="Note: anything here you want asked, or a general note"></textarea>
+</section>
+</div>
+
+<div class="foot">
+  <button id="copy" type="button">Copy answers</button>
+  <button id="clear" class="ghost" type="button">Clear</button>
+  <span id="msg" class="status" role="status"></span>
+  <textarea id="out" aria-label="Your answers as text" readonly></textarea>
+</div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const INK='#3b2b25';
+const P='<span class="pick">My pick</span>';
+const DEFER=["Defer","I need more information first; say what in the note.",0,"Nothing is built for this one; I answer the note and ask again.",null];
+
+// ---------- the class triangle ----------
+const CELLS=[["Warrior",3,0,0,1],["Cavalier",2,1,0,1],["Berserker",2,0,1,1],["Knight",2,0,0,0],["Thief",0,3,0,1],["Bandit",1,2,0,1],["Trickster",0,2,1,1],["Hunter",0,2,0,0],["Wizard",0,0,3,1],["Cleric",1,0,2,1],["Witch",0,1,2,1],["Sorcerer",0,0,2,0],["Bard",1,1,1,1],["Duelist",1,1,0,0],["Paladin",1,0,1,0],["Alchemist",0,1,1,0]];
+const COL={F:'#ff6b6b',R:'#9be564',M:'#6ec6ff',X:'#ffc93c',V:'#b39ddb'};
+function tri(hi){
+  const W=300,S=280,H=S*Math.sqrt(3)/2,TOP=10,CX=W/2;
+  const pt=(f,r,m)=>[CX+(m-r)*S/2,TOP+(1-f)*H];
+  let g='';
+  for(const [n,f,r,m,up] of CELLS){
+    const v=up?[[f+1,r,m],[f,r+1,m],[f,r,m+1]]:[[f+1,r+1,m],[f+1,r,m+1],[f,r+1,m+1]];
+    const ps=v.map(([a,b,c])=>pt(a/4,b/4,c/4).map(x=>x.toFixed(1)).join(',')).join(' ');
+    const k=up?1/3:2/3,c=pt((f+k)/4,(r+k)/4,(m+k)/4);
+    const h=hi[n],parked=n==='Berserker';
+    g+=`<polygon points="${ps}" fill="${h?COL[h[0]]:'#fff'}" stroke="${INK}" stroke-width="2"${parked?' stroke-dasharray="5 4" opacity=".55"':''}/>`;
+    const sub=h&&h[1],ny=up?(sub?c[1]+4:c[1]+7):(sub?c[1]+3:c[1]-1),sy=up?c[1]+14:c[1]-8;
+    g+=`<text x="${c[0].toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10.5" font-weight="${h?800:600}" fill="${INK}">${esc(n)}</text>`;
+    if(sub)g+=`<text x="${c[0].toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8.5" font-weight="700" fill="${INK}">${esc(h[1])}</text>`;
+  }
+  const lab=(t,x,y,an)=>`<text x="${x}" y="${y}" text-anchor="${an}" font-family="Nunito,sans-serif" font-size="12" font-weight="800" fill="currentColor">${t}</text>`;
+  return `<svg viewBox="0 0 ${W} ${TOP+H+22}" role="img" aria-label="Class triangle; coloured cells: ${esc(Object.keys(hi).join(', '))}" style="color:var(--ink)">${g}${lab('Fighter',CX+24,TOP+12,'start')}${lab('Rogue',CX-S/2,TOP+H+17,'start')}${lab('Mage',CX+S/2,TOP+H+17,'end')}</svg>`;
+}
+
+// ---------- the questions ----------
+// o: [value, detail, pick, then, loc]
+const QS=[
+{id:"dash",nav:"1. +1 dash",title:"Five notables that each give +1 dash",
+ hi:{Cavalier:["F","+1 dash"],Knight:["F","+1 dash"],Sorcerer:["M","+1 dash"],Bard:["X","+1 dash"],Alchemist:["V","+1 dash"],Hunter:["R","spur +1"],Trickster:["R","spur +1"],Duelist:["X","spur +1"]},
+ now:`<b>Now:</b> the second notable on five rings is the same node, <b>Dash: +1 charge</b>: Cavalier, Knight, Sorcerer, Bard and Alchemist. The Knight, Bard and Alchemist start with no dash, so on them it is their first dash. On the Cavalier and Sorcerer it is a second one. Four spurs also hold a small <b>+1 dash charge</b> node, because their star skill goes off on a dash: Cavalier (Dash strike), Hunter (Rush), Trickster (Lunge) and Duelist (Shadowstep). That is nine places to buy dashes. You said "dash is OP" on 2026-12-06, and the rule since then is no new dash triggers.`,
+ have:["Cavalier: Dash strike ★ on a dash, Vault ◆ jumps out of one","Knight: Charge is a run","Sorcerer: orbs need no move","Bard: no move of its own yet (question 8)","Alchemist: lobs aimed by momentum"],
+ q:"1. What happens to the +1 dash nodes?",t:"1 Dash nodes",
+ o:[["Keep it on the Cavalier only","The dash is its whole kit. The other four rings each get a notable of their own: Knight, Long charge (Charge stays ready 1.5 s after you stop running). Sorcerer, Orbit run (orbs circle twice as fast at a full run). Alchemist, Blast jump (your own splash throws you twice as high). Bard, see question 8. The four spur +1 dash nodes become a plain stat node of their corner.",1,"Three new small notables; the Knight, Bard and Alchemist never get a dash. The Cavalier is the one class that buys more dashes.",140],
+    ["Cut every +1 dash, the Cavalier's too","No class can hold more than one dash. The five notables are replaced as in the first option, and the Cavalier's becomes Long vault (a jump out of a dash goes 30% farther).",0,"The strongest cut against the dash. The Cavalier loses the double dash it chains Vaults with.",160],
+    ["Cut only the four spur nodes","The five second notables stay as they are. The spur +1 dash nodes become stat nodes.",0,"Smallest. Five rings still say the same thing, so the poster's overlap stays.",20],
+    DEFER],
+ why:"<b>Why the Cavalier only:</b> it is the only one of the five whose star and keystone both use a dash, so there an extra charge is a real choice. On the Knight, Sorcerer and Alchemist the node buys a move that nothing on their ring pays for. It is the most-picked way to make every class the same. Each new notable uses a move the class already has (run, run, jump), so it adds no dash trigger. <b>What would change my mind:</b> if you like the Knight with a dash in playtests, keep its node and cut the other three."},
+
+{id:"crit",nav:"2. Dash crit",title:"Dash, then a sure crit, three times",
+ hi:{Bandit:["R","Quickdraw ◆"],Trickster:["R","Lunge ★"],Duelist:["X","Shadowstep ★"],Thief:["R","Lurk"]},
+ now:`<b>Now:</b> <b>Quickdraw</b> (Bandit keystone): the first swing after a dash has no wind-up and crits. <b>Lunge</b> (Trickster star): every hit for a moment after a dash crits. <b>Shadowstep</b> (Duelist star): a dash makes enemies lose you, and your next hit crits. <b>Lurk</b> (Thief ring) is Shadowstep from a crouch, as its own code comment says. The Duelist is the crit specialist (decision <code>crit-specialist-duelist</code>). The Bandit's other nodes are all jumps (Jump slash ★, Leapfrog, Springheel). The Trickster's are all walls and air (Ricochet ◆, Pogo streak, Coil, Aerialist).`,
+ q:"2. Who keeps dash-then-crit?",t:"2 Dash crit",
+ o:[["Duelist only; Bandit's moves to the jump, Trickster's to the wall","Quickdraw: the first swing after you leave the ground has no wind-up and crits. Lunge: a wall-jump opens 1 s in which every hit crits. Ricochet keeps its refresh of jump and dash and drops its own crit. Springheel (landing refills dashes, there to feed Quickdraw) goes, and its slot becomes a stat node. Lurk stays: a crouch is not a dash.",1,"Each crit sits on its class's own move: Duelist dash, Bandit jump, Trickster wall. Two dash triggers go. The Bandit and Trickster cards and tutorials change.",90],
+    ["Only Lunge moves (to the wall)","The Bandit keeps Quickdraw on the dash.",0,"One dash trigger goes. The Bandit and Duelist still share the trick.",50],
+    ["Keep all three, change the payoffs","Quickdraw: no wind-up and a stun, no crit. Lunge: hits after a dash are 50% faster, no crit. Shadowstep keeps the crit.",0,"Same triggers, so the dash still pays three classes; only the payoff differs.",40],
+    ["The first option, and Lurk pays the dive too","Everything in the first option, and Lurk becomes: crouch 1.5 s, and your next Plunge within 4 s stuns. No crit, so nothing echoes Shadowstep.",0,"One more change on the Thief; the crouch-crit goes with the dash crits.",110],
+    DEFER],
+ why:"<b>Why:</b> the Bandit already jumps all the time and the Trickster already lives on walls, so their crit moves onto the move their ring is built on. The Duelist keeps the dash because crits are its whole job. It also takes two triggers off the dash, which you called too strong. <b>What would change my mind:</b> if a jump-crit Bandit feels like the Berserker's jump slash brought back, keep Quickdraw on the dash and move only Lunge."},
+
+{id:"through",nav:"3. Dash through",title:"Dash through an enemy, three times",
+ hi:{Thief:["R","Steal"],Hunter:["R","Rush ★"],Duelist:["X","Cross-up"]},
+ now:`<b>Now:</b> <b>Steal</b> (Thief kit): dash through an enemy and take a quarter of its XP. <b>Rush</b> (Hunter star): dash through an enemy or a shot for a burst of Rogue. <b>Cross-up</b> (Duelist ring): dash past an enemy and hit it soon after for a riposte that stuns. The Hunter's keystone is the Bow, and nothing else on its ring uses a dash.`,
+ q:"3. Who keeps the dash through?",t:"3 Dash through",
+ o:[["Rush moves to the bow","3 arrows that hit within 2 s start a Rush. Steal (Thief) and Cross-up (Duelist) stay.",1,"The Hunter's star pays off its keystone; one dash trigger goes. The Hunter still dodges with its kit dash.",40],
+    ["Steal leaves the Thief","Rush and Cross-up stay. The Thief keeps its long dash, Plunge and Backstab.",0,"Simplest; the Thief has the most rules of any class. The long dash loses the reason you gave it on 12-07 (\"Steal for the Thief's dash\").",15],
+    ["Both: Rush to the bow and Steal goes","",0,"One dash-through left, the Duelist's.",55],
+    DEFER],
+ why:"<b>Why the bow:</b> a Hunter shoots far more than it dashes, so the star fires on what the class does. Steal is small, but it gives the long dash a reason, and you asked for that pair. <b>What would change my mind:</b> if Rush on the bow becomes always on for a fast shooter, raise it to 4 arrows."},
+
+{id:"hover",nav:"4. Hover",title:"The Witch's hover and the Hunter's slow fall",
+ hi:{Witch:["V","Hover ◆"],Hunter:["R","Slow fall"]},
+ now:`<b>Now:</b> both are \"hold jump while falling\". <b>Hover</b> (Witch keystone) stops you dead for 1 s (1.5 s with Long hover), and since today it is her attack: Hex drip drops poison below her. <b>Slow fall</b> (Hunter's second notable) caps your fall at 4.5 tiles/s for as long as you hold. It pays for High ground (+40% damage to enemies below). You placed both on 2026-12-07. With Hex drip, both classes now hang over enemies and hit them from above.`,
+ q:"4. What happens to Slow fall?",t:"4 Slow fall",
+ o:[["Slow fall becomes Air shot","Each arrow you loose in the air stalls your fall for 0.2 s. Hold the button and you hang by shooting. High ground still pays.",1,"Only the Witch floats on held jump. The Hunter earns air time with its bow, so its move is its attack.",50],
+    ["Keep both as they are","Hover is now an attack and Slow fall is not, so they play apart.",0,"No work. Same button and same feel on two classes.",0],
+    ["Slow fall goes; Hunter gets a stat node","High ground stays: a jump still gets you above.",0,"Simplest. The Hunter has no air move of its own.",15],
+    DEFER],
+ why:"<b>Why Air shot:</b> it keeps what you wanted from slow fall, a Hunter over the room shooting down at High ground. But the button is the bow, not jump, so the Witch's float stays hers. It is the same shape as Hex drip: the move and the attack are one thing. <b>What would change my mind:</b> if hanging by shooting is too strong against bosses, cap it at 3 stalls per jump."},
+
+{id:"air",nav:"5. Air damage",title:"Two spurs that pay for being in the air",
+ hi:{Witch:["V","Broomstick"],Trickster:["R","Aerialist"]},
+ now:`<b>Now:</b> <b>Broomstick</b> (Witch spur end, back since TRIP-177): each hit in the air adds 15% damage, up to 75%, until you land. <b>Aerialist</b> (Trickster spur end): +1 air jump, +40% damage in the air, −30% on the ground. The Witch's second notable is also <b>+1 air jump</b>. The Witch decision (<code>witch-hex-drip</code>) left one idea open: a fork at her spur end, Evil eye (defensive) or an attack that shines while floating, one or the other per run.`,
+ q:"5. Which class keeps air damage?",t:"5 Air damage",
+ o:[["Trickster keeps Aerialist; the Witch's spur becomes the open fork","Broomstick goes back on the shelf. A short form later fills in the fork: Evil eye against a float attack.",1,"One air-damage rule in the game. The Witch's spur waits on that form; until then it holds Broomstick.",120],
+    ["The Witch keeps Broomstick; Aerialist loses its damage","Aerialist becomes +1 air jump and Pogo streak hits never stop a streak; −30% on the ground stays.",0,"The Trickster's spur stops being about damage.",30],
+    ["Keep both","Broomstick builds per hit; Aerialist is flat.",0,"No work. Two spurs say \"more damage in the air\".",0],
+    DEFER],
+ why:"<b>Why:</b> Broomstick came back only as a stop-gap when Grounded stopped making sense for her, and you already wanted a fork there. The Trickster has two air rules on its ring (Pogo streak, Aerialist), so air damage is its job. <b>What would change my mind:</b> if Hex drip Witches feel weak in playtests, Broomstick is the cheapest boost to keep."},
+
+{id:"cleric",nav:"6. Cleric's move",title:"No move pays the Cleric",
+ hi:{Cleric:["M","no move"]},
+ now:`<b>Now:</b> the Cleric's kit move is one air jump, and nothing on its ring uses it. Star: <b>Heal</b> on every 5th landed swing. Keystone: <b>Smite</b> (a heal you have no room for bursts as a shockwave). Second notable: <b>Sun flare</b> (every heal flashes and hits nearby enemies). Spur end: <b>Fasting</b>. Every other class has at least one move that a node pays. The air jump is paid only by the Witch's +1 air jump and the Trickster's Aerialist.`,
+ q:"6. What move pays the Cleric?",t:"6 Cleric move",
+ o:[["Halo: the air jump flashes light below you","One swing of damage to enemies under you, and each one it hits counts as a landed swing toward your heal. A ring notable, one point from the statue.",1,"The Cleric jumps over a pack to heal sooner. Healing stays earned by hitting (no free sustain).",60],
+    ["Consecrate: crouch 1.5 s to bless the ground","For 4 s, your hits on blessed ground count double toward your heal.",0,"A fourth crouch buff, beside Sharpen, Lurk and Coil.",60],
+    ["No move, on purpose","The Cleric is the class that stands and swings. The card says so.",0,"No work. One class is still left out of the move grid.",0],
+    DEFER],
+ why:"<b>Why Halo:</b> the air jump is the Cleric's own move, and no class owns it, so this adds no overlap. It ties the move to the heal, which is the Cleric's one thing: jump over enemies, light them up, heal. <b>What would change my mind:</b> if heals come too often, make Halo hits worth damage only."},
+
+{id:"heal",nav:"7. Cleric / Paladin",title:"The Paladin's hammer is the Cleric's heal",
+ hi:{Cleric:["M","Heal + Smite"],Paladin:["X","Hammer"]},
+ now:`<b>Now:</b> <b>Hammer</b> (Paladin star): every 10th landed swing, a holy shockwave that hits, stuns and heals as the Cleric's heal does. The Cleric's star heals every 5th landed swing, and Smite and Sun flare turn heals into hits. So the Paladin's star is the Cleric's star with its keystone added, at half the rate. Since 2026-12-09 the Paladin also has <b>Rally</b> (hit back within 3 s to win back half of a hit you took) and <b>Phoenix</b>.`,
+ q:"7. Who heals on swings?",t:"7 Heal on swings",
+ o:[["The Hammer stops healing","A hit-and-stun wave on every 10th swing. The Paladin's healing is Rally.",1,"Heal on swings is the Cleric's alone. The Paladin heals by pushing back in after a hit, which fits a tank.",15],
+    ["The Cleric stops making waves","Smite and Sun flare change to buffs; the Cleric only heals.",0,"Undoes TRIP-154, which gave the Cleric damage because it had none.",80],
+    ["Keep both","",0,"No work. Two classes on the Mage side heal on the Nth swing.",0],
+    DEFER],
+ why:"<b>Why:</b> the Paladin got a heal in its hammer (TRIP-152) before Rally existed. Now Rally is a better Paladin heal: it asks you to stay in the fight. Taking the heal out of the hammer is one line and leaves the Cleric the only class that heals on swings. <b>What would change my mind:</b> if Paladin runs die more often without it, give Rally a longer window, not the hammer a heal."},
+
+{id:"bard",nav:"8. Bard",title:"The Bard still has no thing of its own",
+ hi:{Bard:["X","Tempo ★"],Warrior:["F","landings"],Knight:["F","Crash ◆"],Trickster:["R","wall-jump"]},
+ now:`<b>Now:</b> star <b>Tempo</b> (hits within 0.3 s of landing deal double). That is a landing payoff, and landings are the Warrior's (Landing wave, Landing cancel) and the Knight's (Crash). Its spec skill is never cast. Its second notable is +1 dash (question 1). Its kit wall-jump has no payoff on its ring: walls are the Trickster's. Keystone All-rounder, ring Auto-attack, spur end Crescendo. On 2026-12-07 you picked <b>On the beat</b> for the Bard, with \"dont love any of these tbh\". What shipped is Tempo on landings, a stand-in.`,
+ q:"8. What is the Bard's thing?",t:"8 Bard",
+ o:[["Build the beat","A ring on the Bard pulses twice a second with a soft tick. A swing, jump or dash started on the beat deals double; four on the beat in a row is a chorus (the next swing ×3, hitting all around). Off the beat is a normal swing. Tempo and Crescendo fold into it. The kit's wall-jump becomes an air jump; the +1 dash becomes Refrain (a chorus also stuns).",1,"The one class with a timing skill no other class has. Biggest build here; needs a readable pulse with the sound off.",260],
+    ["Keep Tempo, clean around it","The kit's wall-jump becomes an air jump (more landings). The +1 dash becomes Downbeat (a Tempo hit also stuns).",0,"Small. The Bard stays a second landing class next to the Warrior.",40],
+    ["The Bard has no move on purpose","The centre class is the generalist: All-rounder and Auto-attack are its thing. Tempo moves off the star to a ring node; the star becomes Crescendo.",0,"No overlap left, but no clear trigger either.",50],
+    DEFER],
+ why:"<b>Why the beat:</b> you picked it once already, and it is the only one of the three with no other class nearby. It also fixes the Bard's soft late damage, which was why you asked in the first place. You did not love it, so the note box is the place to say what a Bard should feel like if not this. <b>What would change my mind:</b> if a beat cannot be read on the Steam Deck with the sound off, take the second option for now."},
+
+{id:"speed",nav:"9. Speed",title:"Speed turns into damage twice",
+ hi:{Cavalier:["F","Momentum"],Hunter:["R","Slipstream"]},
+ now:`<b>Now:</b> <b>Momentum</b> (Cavalier spur end): +25% damage at full speed or in a dash, −30% standing still. <b>Slipstream</b> (Hunter spur end, TRIP-222, from your \"speed raises attack power\"): −20% under half a run, +20% at a full run, +60% faster than a run. They are the same rule; Slipstream has steps.`,
+ q:"9. Who keeps speed for damage?",t:"9 Speed",
+ o:[["The Hunter keeps Slipstream; the Cavalier gets Trample","Trample: at a full run you knock down what you touch (one swing each), but you cannot swing while running.",1,"Your stepped rule stays where you asked for it. The Cavalier charges through packs like a horseman.",70],
+    ["The Cavalier keeps speed; the Hunter gets Volley","Slipstream's steps replace Momentum on the Cavalier. Volley: stand still 0.5 s and each arrow splits in three.",0,"A turret Hunter, against the pillar that movement is the skill.",80],
+    ["Keep both","",0,"No work. Two spurs read the same.",0],
+    DEFER],
+ why:"<b>Why Trample:</b> you asked for Slipstream by name; Momentum is the older copy. Trample makes the Cavalier's run a weapon without a new dash trigger, and its price (no swing while running) is a real trade. <b>What would change my mind:</b> if Trample stuns too much, make it a shove."}
+];
+
+document.getElementById('nav').innerHTML=QS.map(q=>`<a href="#${q.id}">${esc(q.nav)}</a>`).join('')+'<a href="#checked">Left alone</a>';
+document.getElementById('cards').innerHTML=QS.map((q,i)=>`<section class="card" id="${q.id}">
+<div class="head"><span class="key">Overlap ${i+1}</span><h3>${esc(q.title)}</h3></div>
+<div class="top"><div><div class="now">${q.now}</div>${q.have?`<div class="have">${q.have.map(h=>`<span>${esc(h)}</span>`).join('')}</div>`:''}</div><div class="tri">${tri(q.hi)}</div></div>
+<fieldset><legend>${esc(q.q)}</legend><div class="opts" data-title="${esc(q.t)}">${q.o.map(([v,d,p,then,loc])=>`<label class="opt"><input type="radio" name="q-${q.id}" value="${esc(v)}"><span><b>${esc(v)}.</b> ${esc(d)}${p?P:''}${loc!=null?`<span class="loc">${loc?'~'+loc+' LOC':'no code'}</span>`:''}<span class="then">Then: ${esc(then)}</span></span></label>`).join('')}</div></fieldset>
+<div class="why">${q.why}</div>
+<textarea name="n-${q.id}" data-title="${i+1} note" aria-label="Notes on ${esc(q.title)}" placeholder="Note: numbers, another idea, a mix of two"></textarea>
+</section>`).join('');
+
+// ---------- answers ----------
+const KEY='triangle-decisions-trip238';
+const names=[...new Set([...document.querySelectorAll('input[type=radio]')].map(i=>i.name))];
+let db=null,saveTimer=null;
+function collect(){
+  const a={};
+  for(const n of names){const v=[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>i.value);if(v.length)a[n]=v}
+  for(const t of document.querySelectorAll('textarea[name]')){if(t.value.trim())a[t.name]=t.value}
+  return a;
+}
+function progress(){
+  const a=collect(),n=names.filter(k=>a[k]).length;
+  document.getElementById('fill').style.width=(100*n/names.length)+'%';
+  document.getElementById('count').textContent=`${n} of ${names.length} answered`;
+}
+function apply(a){
+  if(!a||typeof a!=='object')return;
+  for(const i of document.querySelectorAll('input[type=radio]')){const v=a[i.name];i.checked=Array.isArray(v)&&v.includes(i.value)}
+  for(const t of document.querySelectorAll('textarea[name]')){t.value=typeof a[t.name]==='string'?a[t.name]:''}
+  progress();
+}
+function titleOf(el){const h=el.closest('[data-title]');return h?h.dataset.title:el.name}
+function asText(){
+  const a=collect(),lines=['Three Corners decisions (TRIP-238: class overlaps), '+new Date().toLocaleDateString()];
+  for(const n of names){if(!a[n])continue;const el=document.querySelector(`input[name="${n}"]`);const pick=el.closest('.opts').querySelector('.pick');const rec=pick?pick.closest('label').querySelector('input').value:'';lines.push(`- ${titleOf(el)}: ${a[n].join('; ')}${rec&&a[n][0]!==rec?' (not my pick)':''}`)}
+  for(const t of document.querySelectorAll('textarea[name]')){if(t.value.trim())lines.push(`- ${titleOf(t)}: ${t.value.trim()}`)}
+  const miss=names.filter(n=>!a[n]).map(n=>titleOf(document.querySelector(`input[name="${n}"]`)));
+  if(miss.length)lines.push(`- unanswered: ${miss.join(', ')}`);
+  return lines.join('\n');
+}
+function save(){
+  const a=collect();
+  try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    if(!db)return;
+    try{await db.doc('answers/latest').set({answers:a,text:asText(),saved:new Date().toLocaleString()});
+      document.getElementById('saved').textContent='Saved on the page, where Claude can read it.'}
+    catch(e){document.getElementById('saved').textContent='Saved in this browser only. Use Copy answers to send them.'}
+  },800);
+  progress();
+}
+try{apply(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
+progress();
+document.body.addEventListener('change',save);
+document.body.addEventListener('input',e=>{if(e.target.matches('textarea[name]'))save()});
+document.getElementById('copy').addEventListener('click',async()=>{
+  const text=asText(),msg=document.getElementById('msg'),out=document.getElementById('out');
+  try{await navigator.clipboard.writeText(text);msg.textContent='Copied. Paste them to me.';out.style.display='none'}
+  catch(e){out.value=text;out.style.display='block';out.focus();out.select();msg.textContent='Select and copy the text below.'}
+});
+document.getElementById('clear').addEventListener('click',()=>{
+  const b=document.getElementById('clear');
+  if(b.dataset.armed){delete b.dataset.armed;b.textContent='Clear';apply({});save();document.getElementById('msg').textContent='Cleared.'}
+  else{b.dataset.armed='1';b.textContent='Tap again to clear';setTimeout(()=>{delete b.dataset.armed;b.textContent='Clear'},3000)}
+});
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    db=await window.claude.use('db');
+    if(!db)return;
+    const snap=await db.doc('answers/latest').get();
+    const d=snap&&snap.exists?snap.data():null;
+    let local=null;try{local=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+    if(d&&d.answers&&!(local&&Object.keys(local).length))apply(d.answers);
+    document.getElementById('saved').textContent='Answers save on the page, where Claude can read them.';
+  }catch(e){db=null}
+})();
+}
+</script>
+</body>
+</html>
