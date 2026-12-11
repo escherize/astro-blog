@@ -84279,7 +84279,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"ea4c814"} \xB7 built ${true ? "2026-12-11" : "?"} \xB7 sim ${true ? "3068d0645fd2" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"60ef837"} \xB7 built ${true ? "2026-12-11" : "?"} \xB7 sim ${true ? "3068d0645fd2" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -84781,8 +84781,8 @@ function drawPar() {
   if (!show) return;
   const took = c2.took[0], t2 = took ?? world.room_time;
   const tone2 = took != null && took <= c2.par * platinum_par ? "platinum" : t2 <= c2.par ? "gold" : t2 <= c2.par * silver_par ? "silver" : "over";
-  const word = took == null ? "" : { platinum: "Platinum \xB7 ", gold: "Gold \xB7 ", silver: "Silver \xB7 ", over: "" }[tone2];
-  setText(parEl, `\u23F1 ${word}${clockText(t2)} / par ${clockText(c2.par)}`);
+  const word = took == null ? "" : { platinum: "Platinum ", gold: "Gold ", silver: "Silver ", over: "" }[tone2];
+  setText(parEl, `\u23F1 ${word}${clockText(t2)} / ${clockText(c2.par)}`);
   const cls = `${tone2}${took == null ? "" : " done"}`;
   if (parEl.className !== cls) parEl.className = cls;
 }
