@@ -80306,7 +80306,7 @@ var TILES = {
   // some opacity, to soften a fill that reads louder than its zone's painting
   // deco: painted pieces (design/tiles/cut_deco.sh) on open tops and hanging under open undersides,
   // [name, height in tiles]; about one a tile, picked by the world's x
-  // slab: a one-way platform's top, face and underside colours, a seam every `plank` tiles
+  // slab: a one-way platform's top, face and underside colours (and a stone's mortar), a seam every `plank` tiles
   hedgelands: {
     fill: 4,
     cap: 0.55,
@@ -80369,8 +80369,8 @@ var TILES = {
     tint: "#d0d6e0",
     wash: ["#8a95a8", 0.3],
     // the granite's white mortar was louder than play
-    slab: ["#f2f5f8", "#a08369", "#5e4636"],
-    // snow on weathered planks: one-ways stand apart from the stone
+    slab: ["#f2f5f8", "#a9b3c4", "#5d6880", "#e6ecf3"],
+    // snow on a dressed ledge of the granite, paler than the walls so it reads as a platform
     deco: { top: [["crystals", 0.6], ["grass", 0.6], ["cairn", 0.7], ["rock", 0.45], ["flag", 0.9], ["pebbles", 0.35]], under: [["hang-icicles", 0.8], ["hang-icicle", 0.9], ["hang-banner", 1], ["hang-lichen", 0.7]] }
   }
 };
@@ -80457,7 +80457,7 @@ function openEdges(r2, solids) {
 }
 __name(openEdges, "openEdges");
 var tileTextures = /* @__PURE__ */ new Map();
-function slabTexture(set2, [top, face, under]) {
+function slabTexture(set2, [top, face, under, mortar]) {
   const key4 = `${set2}-slab`;
   if (!tileTextures.has(key4)) {
     const c2 = Object.assign(document.createElement("canvas"), { width: 128, height: 32 }), g2 = c2.getContext("2d");
@@ -80467,13 +80467,28 @@ function slabTexture(set2, [top, face, under]) {
     g2.fillRect(0, 0, 128, 9);
     g2.fillStyle = under;
     g2.fillRect(0, 25, 128, 7);
-    g2.fillStyle = "#3b2b25";
-    g2.fillRect(0, 0, 3, 32);
-    g2.fillStyle = under;
-    for (const x2 of [12, 116]) {
-      g2.beginPath();
-      g2.arc(x2, 17, 2.5, 0, 7);
-      g2.fill();
+    if (mortar) {
+      g2.fillStyle = "#ffffff40";
+      g2.fillRect(0, 9, 128, 2);
+      g2.fillStyle = top;
+      for (let i2 = 0; i2 < 9; i2++) {
+        g2.beginPath();
+        g2.arc(8 + hash(i2 + 0.5) * 112, 12 + hash(i2 + 3.3) * 11, 0.6 + hash(i2 + 7.1), 0, 7);
+        g2.fill();
+      }
+      g2.fillStyle = mortar;
+      g2.fillRect(0, 9, 3, 23);
+      g2.fillStyle = "#3b2b2560";
+      g2.fillRect(3, 9, 1, 23);
+    } else {
+      g2.fillStyle = "#3b2b25";
+      g2.fillRect(0, 0, 3, 32);
+      g2.fillStyle = under;
+      for (const x2 of [12, 116]) {
+        g2.beginPath();
+        g2.arc(x2, 17, 2.5, 0, 7);
+        g2.fill();
+      }
     }
     const t2 = new Vh(c2);
     t2.colorSpace = Je;
@@ -80509,15 +80524,32 @@ function block2(r2, rs2, doors = []) {
   const m2 = new Bs(new ha(c2.width / px, c2.height / px), blockMaterial(map5));
   m2.position.set(r2.x - M2 + c2.width / px / 2, r2.y + r2.h + M2 - c2.height / px / 2, 0);
   m2.userData.ownsMap = true;
-  const open = openEdges(r2, rs2.filter((o2) => !o2.one_way)), group2 = new jl().add(m2);
+  const solids = rs2.filter((o2) => !o2.one_way), open = openEdges(r2, solids), group2 = new jl().add(m2);
+  const JOIN = 0.2, SNUG = 2 / px, x0 = r2.x - M2, y0 = r2.y + r2.h + M2;
+  const snap = /* @__PURE__ */ __name((v3, o2, round3) => o2 + round3((v3 - o2) * px) / px, "snap");
+  const joins = solids.flatMap((n2) => {
+    const x2 = snap(Math.max(r2.x - JOIN, n2.x - SNUG), x0, Math.floor), y2 = snap(Math.max(r2.y - JOIN, n2.y - SNUG), y0, Math.floor);
+    const w3 = snap(Math.min(r2.x + r2.w + JOIN, n2.x + n2.w + SNUG), x0, Math.ceil) - x2, h3 = snap(Math.min(r2.y + r2.h + JOIN, n2.y + n2.h + SNUG), y0, Math.ceil) - y2;
+    return n2 !== r2 && w3 > 0 && h3 > 0 ? [{ n: n2, open: openEdges(n2, solids), clip: [x2, y2, w3, h3] }] : [];
+  });
   if (t2.deco) {
     const bottom = Math.min(...rs2.map((o2) => o2.y)), top = Math.max(...rs2.map((o2) => o2.y + o2.h));
     decorate(group2, r2, { top: r2.y + r2.h + 1.8 < top ? open.top : [], bottom: r2.y > bottom ? open.bottom : [] }, set2, t2.deco, doors);
   }
   const paint = /* @__PURE__ */ __name(([fill2, cap3]) => {
     const g2 = c2.getContext("2d");
-    g2.setTransform(px, 0, 0, -px, -(r2.x - M2) * px, (r2.y + r2.h + M2) * px);
-    paintBlock(g2, r2, t2, open, px, worldPattern(g2, fill2, t2.fill, t2.fill, px, false), worldPattern(g2, cap3, t2.capSpan, t2.cap, px, true));
+    g2.setTransform(px, 0, 0, -px, -x0 * px, y0 * px);
+    const fillPat = worldPattern(g2, fill2, t2.fill, t2.fill, px, false), capPat = worldPattern(g2, cap3, t2.capSpan, t2.cap, px, true);
+    for (const { n: n2, open: open2, clip } of joins) {
+      g2.save();
+      g2.beginPath();
+      g2.rect(...clip);
+      g2.clip();
+      fillRect(g2, t2, fillPat, ...clip);
+      paintBlock(g2, n2, t2, open2, px, fillPat, capPat);
+      g2.restore();
+    }
+    paintBlock(g2, r2, t2, open, px, fillPat, capPat);
     map5.needsUpdate = true;
   }, "paint");
   const fill = tilesIn.get(`${set2}-fill`), cap2 = tilesIn.get(`${set2}-cap`);
@@ -80611,6 +80643,26 @@ function frontOfBodies(bodies) {
   }
 }
 __name(frontOfBodies, "frontOfBodies");
+function fillRect(g2, t2, fillPat, x2, y2, w2, h2) {
+  g2.fillStyle = fillPat;
+  g2.fillRect(x2, y2, w2, h2);
+  tintRect(g2, t2, x2, y2, w2, h2);
+  if (t2.wash) {
+    g2.globalAlpha = t2.wash[1];
+    g2.fillStyle = t2.wash[0];
+    g2.fillRect(x2, y2, w2, h2);
+    g2.globalAlpha = 1;
+  }
+}
+__name(fillRect, "fillRect");
+function tintRect(g2, t2, x2, y2, w2, h2) {
+  if (!t2.tint) return;
+  g2.globalCompositeOperation = "multiply";
+  g2.fillStyle = t2.tint;
+  g2.fillRect(x2, y2, w2, h2);
+  g2.globalCompositeOperation = "source-over";
+}
+__name(tintRect, "tintRect");
 function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
   const x0 = r2.x, x1 = r2.x + r2.w, y0 = r2.y, y1 = r2.y + r2.h;
   const has5 = /* @__PURE__ */ __name((runs, a2) => runs.some(([p2, q2]) => a2 >= p2 - 1e-6 && a2 <= q2 + 1e-6), "has");
@@ -80629,24 +80681,9 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
   body3.lineTo(x0, y0 + rBL);
   body3.arcTo(x0, y0, x0 + rBL, y0, rBL);
   body3.closePath();
-  const tint2 = /* @__PURE__ */ __name((x2, y2, ww, hh2) => {
-    if (!t2.tint) return;
-    g2.globalCompositeOperation = "multiply";
-    g2.fillStyle = t2.tint;
-    g2.fillRect(x2, y2, ww, hh2);
-    g2.globalCompositeOperation = "source-over";
-  }, "tint");
   g2.save();
   g2.clip(body3);
-  g2.fillStyle = fillPat;
-  g2.fillRect(x0, y0, r2.w, r2.h);
-  tint2(x0, y0, r2.w, r2.h);
-  if (t2.wash) {
-    g2.globalAlpha = t2.wash[1];
-    g2.fillStyle = t2.wash[0];
-    g2.fillRect(x0, y0, r2.w, r2.h);
-    g2.globalAlpha = 1;
-  }
+  fillRect(g2, t2, fillPat, x0, y0, r2.w, r2.h);
   const band2 = Math.min(0.35, r2.w / 3, r2.h / 3);
   const shade = /* @__PURE__ */ __name((ax, ay, bx, by, x2, y2, ww, hh2) => {
     const gr2 = g2.createLinearGradient(ax, ay, bx, by);
@@ -80659,33 +80696,6 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
   for (const [a2, b2] of open.right) shade(x1, 0, x1 - band2, 0, x1 - band2, a2, band2, b2 - a2);
   for (const [a2, b2] of open.bottom) shade(0, y0, 0, y0 + band2, a2, y0, b2 - a2, band2);
   g2.restore();
-  const bleed = 3 / px, shut2 = /* @__PURE__ */ __name((runs, a2, b2) => {
-    const out = [];
-    let at3 = a2;
-    for (const [p2, q2] of [...runs].sort((u2, v3) => u2[0] - v3[0])) {
-      if (p2 > at3) out.push([at3, Math.min(p2, b2)]);
-      at3 = Math.max(at3, q2);
-    }
-    if (at3 < b2) out.push([at3, b2]);
-    return out;
-  }, "shut");
-  const strips = [
-    ...shut2(open.top, x0, x1).map(([a2, b2]) => [a2, y1, b2 - a2, bleed]),
-    ...shut2(open.bottom, x0, x1).map(([a2, b2]) => [a2, y0 - bleed, b2 - a2, bleed]),
-    ...shut2(open.left, y0, y1).map(([a2, b2]) => [x0 - bleed, a2, bleed, b2 - a2]),
-    ...shut2(open.right, y0, y1).map(([a2, b2]) => [x1, a2, bleed, b2 - a2])
-  ];
-  for (const [x2, y2, ww, hh2] of strips) {
-    g2.fillStyle = fillPat;
-    g2.fillRect(x2, y2, ww, hh2);
-    tint2(x2, y2, ww, hh2);
-    if (t2.wash) {
-      g2.globalAlpha = t2.wash[1];
-      g2.fillStyle = t2.wash[0];
-      g2.fillRect(x2, y2, ww, hh2);
-      g2.globalAlpha = 1;
-    }
-  }
   g2.strokeStyle = INK3;
   g2.lineWidth = 0.12;
   g2.lineCap = "round";
@@ -80737,7 +80747,7 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
     if (t2.tint) {
       g2.save();
       g2.clip(cap2);
-      tint2(L2, y0, Rt2 - L2, r2.h);
+      tintRect(g2, t2, L2, y0, Rt2 - L2, r2.h);
       g2.restore();
     }
     if (t2.end === "post") for (const [on2, ex, sx] of [[endL, L2, -1], [endR, Rt2, 1]]) {
@@ -84269,7 +84279,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"6291102"} \xB7 built ${true ? "2026-12-11" : "?"} \xB7 sim ${true ? "3068d0645fd2" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"ea4c814"} \xB7 built ${true ? "2026-12-11" : "?"} \xB7 sim ${true ? "3068d0645fd2" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
