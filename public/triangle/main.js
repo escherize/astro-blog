@@ -79529,12 +79529,12 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
     m2.userData.ownsMap = i2 === 0;
     return { m: m2, t: i2 * 17 };
   });
-  const pitH = 2.2 * PX.firepit[1] / PX.firepit[0];
-  add4(plane2(THREE, texture("camp/firepit"), 2.2, pitH, at3.fire, -0.05, Z2.prop));
+  const pitH = 2.2 * PX.firepit[1] / PX.firepit[0], pitY = -0.15;
+  add4(plane2(THREE, texture("camp/firepit"), 2.2, pitH, at3.fire, pitY, Z2.prop));
   const glow = add4(plane2(THREE, glowMap(THREE), 4, 4, at3.fire, -1.4, Z2.glow));
   const flameH = 1.6, flame = add4(plane2(THREE, texture("camp/flame"), flameH * PX.flame[0] / PX.flame[1], flameH, at3.fire, 0, Z2.prop - 0.01));
   flame.geometry.translate(0, flameH / 2, 0);
-  flame.position.y = pitH * 0.5;
+  flame.position.y = pitY + pitH * 0.5;
   const spark = dotMap(THREE, "#ff9a2e"), puff = dotMap(THREE, "rgba(236,226,214,0.9)", true);
   const sparks = Array.from({ length: 10 }, (_2, i2) => {
     const m2 = add4(plane2(THREE, spark, 0.13, 0.13, at3.fire, 0, Z2.front));
@@ -79546,7 +79546,8 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
     m2.userData.ownsMap = i2 === 0;
     return { m: m2, t: i2 / 5 };
   });
-  add4(plane2(THREE, texture("camp/bench"), 2.6, 2.6 * PX.bench[1] / PX.bench[0], at3.bench, -0.05, Z2.prop));
+  const bench = add4(plane2(THREE, texture("camp/bench"), 2.6, 2.6 * PX.bench[1] / PX.bench[0], at3.bench, -0.3, Z2.prop));
+  bench.rotation.z = 0.22;
   const tentMap = texture("camp/tent"), tentH = TENT_W * PX.tent[1] / PX.tent[0], pitched = /* @__PURE__ */ new Map();
   const pitch2 = /* @__PURE__ */ __name(({ k: k3, color }, now) => {
     const back2 = k3 % 2, x2 = TENT_ROW[0] + (TENT_ROW[1] - TENT_ROW[0]) * k3 / 15;
@@ -79581,7 +79582,7 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
     for (const s2 of sparks) {
       s2.t = (s2.t + dt2 * 0.7) % 1;
       const u2 = s2.t, seed = Math.sin((s2.m.id + Math.floor(t2 * 0.7 + s2.t)) * 12.9898) * 0.5;
-      s2.m.position.set(at3.fire + seed * 0.8 + Math.sin(u2 * 9 + seed * 6) * 0.15, pitH * 0.6 + u2 * 3.2, Z2.front);
+      s2.m.position.set(at3.fire + seed * 0.8 + Math.sin(u2 * 9 + seed * 6) * 0.15, pitY + pitH * 0.6 + u2 * 3.2, Z2.front);
       s2.m.material.opacity = 1 - u2;
     }
     for (const s2 of smoke) {
@@ -84279,7 +84280,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"60ef837"} \xB7 built ${true ? "2026-12-11" : "?"} \xB7 sim ${true ? "3068d0645fd2" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"1215cd4"} \xB7 built ${true ? "2026-12-11" : "?"} \xB7 sim ${true ? "3068d0645fd2" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
