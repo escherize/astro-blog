@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Corners: playtest checklist</title>
+<meta name="description" content="What to try in the current Three Corners build: one line per change, grouped by where you meet it, with a checkbox for each.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--page:#fbf6ee;--card:#fff;--ink:#3b2b25;--body:#5b4a43;--muted:#8a766d;--line:#e6d9ca;--chip:#f4ece2;--call:#ffc93c;--callbg:#fff6d9;--done:#9be564;--key:#3b2b25;--keyink:#fbf6ee;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;--callbg:#3a2f17;--key:#f4ece2;--keyink:#1d1613;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;--callbg:#3a2f17;--key:#f4ece2;--keyink:#1d1613;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--page);color:var(--body);font:17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 72px}
+h1,h2{font-family:"Baloo 2",Nunito,system-ui,sans-serif;color:var(--ink);line-height:1.05;margin:0}
+h1{font-size:40px;font-weight:800}
+h2{font-size:26px;font-weight:800}
+a{color:var(--ink)}
+.lede{margin:8px 0 0;max-width:80ch}
+.key{display:inline-block;font:800 13px/1 Nunito,sans-serif;color:var(--keyink);background:var(--key);border-radius:6px;padding:3px 7px;margin:0 1px;white-space:nowrap;vertical-align:1px}
+.call{display:inline-block;font:800 12px/1 Nunito,sans-serif;color:#3b2b25;background:var(--call);border-radius:999px;padding:4px 8px;white-space:nowrap;vertical-align:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:15px}
+.bar{position:sticky;top:0;z-index:2;background:var(--page);border-bottom:1px solid var(--line);margin:18px -16px 0;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bar a.jump{font-weight:800;text-decoration:none;background:var(--chip);border-radius:999px;padding:6px 12px;font-size:15px}
+.bar .grow{flex:1}
+.bar button{font:800 15px Nunito,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--call);color:#3b2b25;border-color:var(--call)}
+#total{font-weight:800;color:var(--ink);font-size:15px}
+section{margin-top:26px}
+.head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.head .count{font-weight:800;color:var(--muted);font-size:15px}
+ol{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+li+li{border-top:1px solid var(--line)}
+label{display:grid;grid-template-columns:34px minmax(0,5fr) minmax(0,3fr) minmax(0,5fr);gap:4px 16px;align-items:start;padding:10px 14px;cursor:pointer}
+li.is-call label{background:var(--callbg)}
+input{width:24px;height:24px;margin:1px 0 0;accent-color:#5a9e2f;cursor:pointer}
+.what{color:var(--ink);font-weight:700}
+.where{color:var(--muted);font-size:15px}
+.try{font-size:15px}
+.cols{display:grid;grid-template-columns:34px minmax(0,5fr) minmax(0,3fr) minmax(0,5fr);gap:16px;padding:0 14px 4px;font:800 12px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+li.done .what,li.done .where,li.done .try{opacity:.45}
+li.done .what{text-decoration:line-through;text-decoration-thickness:1px}
+body.calls-only li:not(.is-call){display:none}
+body.calls-only section:not(:has(li.is-call)){display:none}
+.foot{margin-top:28px;font-size:15px;color:var(--muted)}
+:focus-visible{outline:3px solid #6ec6ff;outline-offset:2px}
+@media (max-width:760px){
+  label{grid-template-columns:30px minmax(0,1fr);}
+  label .where,label .try{grid-column:2}
+  .cols{display:none}
+  h1{font-size:32px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Three Corners: what to try in this build</h1>
+<p class="lede">These are the changes since your last playtest, plus the open questions from earlier play checks. Each line says what changed, where you meet it, and what to try. Tick a line when you have seen it. Ticks stay in this browser. Lines marked <span class="call">Your call</span> need your judgement, mostly about the economy and the pace after the points cut. <a href="https://escherize.netlify.app/triangle/">Play the build</a>.</p>
+
+<div class="legend" aria-label="Pad buttons">
+  <span>Pad names as the game prints them, on the Steam Deck:</span>
+  <span><span class="key">A</span> jump</span>
+  <span><span class="key">X</span> attack</span>
+  <span><span class="key">LB</span> <span class="key">RB</span> <span class="key">LT</span> <span class="key">RT</span> dash (Deck L1, R1, L2, R2)</span>
+  <span><span class="key">D-pad ↑</span> use</span>
+  <span><span class="key">Select</span> skill tree (Deck View)</span>
+  <span><span class="key">Start</span> Options (Deck Menu)</span>
+  <span><span class="key">B</span> back</span>
+</div>
+
+<nav class="bar" aria-label="Sections">
+  <a class="jump" href="#hub">Hub</a>
+  <a class="jump" href="#run">Run</a>
+  <a class="jump" href="#classes">Classes</a>
+  <a class="jump" href="#rewards">Rewards</a>
+  <a class="jump" href="#art">Art</a>
+  <a class="jump" href="#controls">Controls</a>
+  <span class="grow"></span>
+  <span id="total" aria-live="polite"></span>
+  <button id="calls" type="button" aria-pressed="false">Your calls only</button>
+  <button id="reset" type="button">Clear ticks</button>
+</nav>
+
+<section id="hub">
+  <div class="head"><h2>Hub</h2><span class="count"></span></div>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="hub-labels"><label><input type="checkbox"><span class="what">Fewer labels. A name shows only for the hero or statue you stand nearest. The Shop, Feats and corner pills are gone.</span><span class="where">Basecamp, walking past the statues</span><span class="try">Walk the whole hub. Does it still say enough to find the Shop and the feats?</span></label></li>
+    <li data-id="hub-doors"><label><input type="checkbox"><span class="what">A door's card shows only while you stand at that door.</span><span class="where">The run doors in the hub</span><span class="try">Stand at each door, then step away. The card should come and go.</span></label></li>
+    <li data-id="hub-paint"><label><input type="checkbox"><span class="what">Repainted hill, lookout tower, stone plinths, Fighter, Rogue and Mage signposts, fire and feat board, in one painted style.</span><span class="where">The class triangle and the lookout</span><span class="try">Look for any piece that still looks out of style. The hill's terraces now flare out at their ends.</span></label></li>
+    <li data-id="hub-camera"><label><input type="checkbox"><span class="what">The camera sits higher. The whole class triangle is in frame from the floor.</span><span class="where">Standing on the hub floor under the triangle</span><span class="try">Check that the top statue's head is in view.</span></label></li>
+    <li data-id="hub-chimney"><label><input type="checkbox"><span class="what">The wall-jump chimney is shorter: 3.5 tiles of wall. The tower roof now clears the HUD card.</span><span class="where">Under the lookout tower</span><span class="try">Climb the chimney. The chimney feat should still count.</span></label></li>
+    <li data-id="hub-fire" class="is-call"><label><input type="checkbox"><span class="what">The campfire and the log bench now rest on the grass. The bench is turned level, so it looks lower and flatter. <span class="call">Your call</span></span><span class="where">The fire at the camp end</span><span class="try">Does the bench read as a seat? If not, it needs new side-on art.</span></label></li>
+    <li data-id="hub-par-shop"><label><input type="checkbox"><span class="what">The Shop no longer sells Par. Par runs from the first run. A save that bought it keeps its Delta.</span><span class="where">The Shop</span><span class="try">Open the Shop. Only looks should be for sale.</span></label></li>
+    <li data-id="hub-easy" class="is-call"><label><input type="checkbox"><span class="what">Three run doors: Easy, Normal by the mentor, and Hard once you win a Normal run. <span class="call">Your call</span></span><span class="where">The run doors in the hub</span><span class="try">Play one Easy run. Is it easy enough for a new player, or too easy?</span></label></li>
+  </ol>
+</section>
+
+<section id="run">
+  <div class="head"><h2>Run</h2><span class="count"></span></div>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="run-card"><label><input type="checkbox"><span class="what">The hero card is about half as tall: HP bar with the par clock beside it, then one row of chips (blocks, points, plan, curses).</span><span class="where">Top left, all the time</span><span class="try">Is everything still easy to read at Deck size? The par text reads like "⏱ Gold 0:26 / 0:28".</span></label></li>
+    <li data-id="run-ring"><label><input type="checkbox"><span class="what">The big auto-cast ring round the hero is gone. A timed skill shows only as a small pie in the pill over your head.</span><span class="where">Over the hero, with any timed skill (Wizard's Mana bolt)</span><span class="try">Can you still tell when the next cast comes? The Wizard's Conduit fills its pie a third per landed swing.</span></label></li>
+    <li data-id="run-par"><label><input type="checkbox"><span class="what">The par clock runs in every map fight room from the first run.</span><span class="where">Fight rooms, top-left card</span><span class="try">On a fresh save, the first room shows "Clear the room under par for bonus shards".</span></label></li>
+    <li data-id="run-spire" class="is-call"><label><input type="checkbox"><span class="what">The Spire has rooms of its own: one tall tower climbed bottom to top, doors on the roof. Each room holds more enemies (12 at Spire 1, was 8). <span class="call">Your call</span></span><span class="where">The 4th zone</span><span class="try">Is the Spire too hard now? Note your HP per room and how long each climb takes.</span></label></li>
+    <li data-id="run-gallery"><label><input type="checkbox"><span class="what">The Castle's gallery plank holds one goblin, not a goblin and a hexer, so you have room to land.</span><span class="where">Castle rooms with a one-way plank over a hall</span><span class="try">Jump up onto a gallery. You should take fewer hits than before.</span></label></li>
+    <li data-id="run-bats"><label><input type="checkbox"><span class="what">A hunter bat no longer gets stuck out of sight in the tall shaft beside a room, so the room always clears.</span><span class="where">Castle and Spire rooms</span><span class="try">If a room won't open, note the zone and room number.</span></label></li>
+    <li data-id="run-bonus"><label><input type="checkbox"><span class="what">Bats and bouncers no longer start inside a room's bonus nook.</span><span class="where">Forest, Castle and Spire rooms</span><span class="try">Same check: every room should clear without hunting for a hidden enemy.</span></label></li>
+    <li data-id="run-frames"><label><input type="checkbox"><span class="what">Background art streams in while you play.</span><span class="where">The first 10 s of a run</span><span class="try">Watch for frame drops or stutter, mostly in the first 10 s.</span></label></li>
+    <li data-id="run-drop"><label><input type="checkbox"><span class="what">Down + <span class="key">A</span> on a one-way plank drops you to the next platform, not the one under it.</span><span class="where">Any room with stacked planks</span><span class="try">Drop through two planks in a row.</span></label></li>
+    <li data-id="run-rooms"><label><input type="checkbox"><span class="what">Hand-made rooms still come up in the Forest and the Castle: a stepped hill, a canyon with stepping stones, a low two-deck room.</span><span class="where">Forest and Castle fight rooms</span><span class="try">Does any of them play badly next to the stitched rooms?</span></label></li>
+    <li data-id="run-booms"><label><input type="checkbox"><span class="what">The same sound again within half a second plays quieter and lower each time.</span><span class="where">Many hits at once, for example five bolts landing</span><span class="try">Do stacked hits still hurt your ears?</span></label></li>
+    <li data-id="run-camera"><label><input type="checkbox"><span class="what">The camera is closer and the HUD text is 16 px.</span><span class="where">All the time</span><span class="try">Is the text easy to read on the Deck at arm's length?</span></label></li>
+    <li data-id="run-levelup" class="is-call"><label><input type="checkbox"><span class="what">A level-up slows the game for a moment and pops a LEVEL banner. Level-ups come fast early and rare late. <span class="call">Your call</span></span><span class="where">Each level-up</span><span class="try">Is the slow-down still welcome late in a run? Should the banner pop from 40% size (now) or 80%?</span></label></li>
+    <li data-id="run-weapons"><label><input type="checkbox"><span class="what">Weapons drop materials that rename and improve them. Heavy weapons slow you on the ground when they hit.</span><span class="where">Drops after fights, and your weapon's name</span><span class="try">Does a heavy swing feel weighty or just slow?</span></label></li>
+  </ol>
+</section>
+
+<section id="classes">
+  <div class="head"><h2>Classes</h2><span class="count"></span></div>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="cls-base" class="is-call"><label><input type="checkbox"><span class="what">Every class starts at the base. Starting stat points count toward no step: Wizard's Mana bolt starts at Lv 1, Warrior at 0 blocks, Thief at 5% crit. <span class="call">Your call</span></span><span class="where">Statue cards, and the class mix panel on the skill tree</span><span class="try">Play a Wizard or Warrior. Does the opening feel too weak?</span></label></li>
+    <li data-id="cls-dash"><label><input type="checkbox"><span class="what">+1 dash is now on the Cavalier only. Knight gets Long charge, Sorcerer gets Orbit run, Alchemist gets Blast jump in its place.</span><span class="where">Each class's ring on the skill tree</span><span class="try">Long charge: Charge stays ready 1.5 s after you stop. Orbit run: orbs spin twice as fast at a full run. Blast jump: your own splash throws you twice as high.</span></label></li>
+    <li data-id="cls-bard" class="is-call"><label><input type="checkbox"><span class="what">Bard's ring gets Downbeat: a Tempo hit also stuns for 0.5 s. Your form said "no change" in one answer and pointed to it in another. <span class="call">Your call</span></span><span class="where">Bard ring</span><span class="try">Keep Downbeat, or give the Bard something else?</span></label></li>
+    <li data-id="cls-duelist"><label><input type="checkbox"><span class="what">Duelist: Quickdraw arms on a jump, not a dash. Lunge opens 1 s of crits after a wall-jump. Springheel is gone.</span><span class="where">Duelist ring</span><span class="try">Jump, then <span class="key">X</span>: the first swing is instant and crits. Wall-jump for Lunge.</span></label></li>
+    <li data-id="cls-hunter"><label><input type="checkbox"><span class="what">Hunter: 3 bow hits within 2 s start a Rush. Air shot replaces Slow fall: each attack you start in the air stops your fall for 0.2 s.</span><span class="where">Hunter ring</span><span class="try">Shoot from the air and hang there. Slow fall moved to the Sorcerer's ring.</span></label></li>
+    <li data-id="cls-cleric"><label><input type="checkbox"><span class="what">Cleric: Halo flashes a beam under her air jump that hits each enemy it lights. Smite now blesses you (+50% damage for 4 s) with no shockwave. Sun flare weakens and deals no damage.</span><span class="where">Cleric ring</span><span class="try">Air jump over enemies. A beam hit counts toward her heal.</span></label></li>
+    <li data-id="cls-witch"><label><input type="checkbox"><span class="what">Witch: Hex drip replaces her timed slash. While she hovers she drips poison every 0.25 s. The last drop of a full hover is big and does 2× damage.</span><span class="where">Witch, in the air</span><span class="try">Hover over enemies (see Controls). Long hover, on her ring, gives 1.5 s and 6 drops.</span></label></li>
+    <li data-id="cls-witch-bolt"><label><input type="checkbox"><span class="what">Witch: her charged bolt winds up 25% faster (0.6 s). Charging a shot in the air no longer drops poison.</span><span class="where">Witch, holding <span class="key">X</span></span><span class="try">Charge a bolt in mid-air. No drops should fall.</span></label></li>
+    <li data-id="cls-witch-spur" class="is-call"><label><input type="checkbox"><span class="what">Witch's spur end is now Broomstick: each air hit +15%, up to +75%, until you land. Low flight is the other choice. <span class="call">Your call</span></span><span class="where">Witch spur on the skill tree</span><span class="try">Keep Broomstick, or swap to Low flight?</span></label></li>
+    <li data-id="cls-speed"><label><input type="checkbox"><span class="what">Momentum and Slipstream both stay, and they stack.</span><span class="where">Any build that takes both</span><span class="try">Take both and feel for top speed.</span></label></li>
+    <li data-id="cls-trickster" class="is-call"><label><input type="checkbox"><span class="what">The Trickster lives on walls: a wall-jump brings back your air jump and dash and opens sure crits. <span class="call">Your call</span></span><span class="where">Trickster</span><span class="try">Is the Trickster still weaker than the other classes?</span></label></li>
+    <li data-id="cls-firebolt" class="is-call"><label><input type="checkbox"><span class="what">The Fire bolt's blast grows with reach at a quarter of the old rate, and its flame is drawn smaller. <span class="call">Your call</span></span><span class="where">Wizard, late in a run</span><span class="try">Is the blast still too big late in a run?</span></label></li>
+    <li data-id="cls-knight-jump" class="is-call"><label><input type="checkbox"><span class="what">A jump pauses the Knight's Charge, so an air bash is possible. <span class="call">Your call</span></span><span class="where">Knight, while charging</span><span class="try">Should a jump cancel Charge instead?</span></label></li>
+    <li data-id="cls-retribution" class="is-call"><label><input type="checkbox"><span class="what">Retribution (Knight): contact deals 3 swings of damage, and you cannot block. <span class="call">Your call</span></span><span class="where">Knight keystone on the skill tree</span><span class="try">Did it go off often enough to matter? Or did losing blocks cost nothing?</span></label></li>
+    <li data-id="cls-rocket" class="is-call"><label><input type="checkbox"><span class="what">Alchemist: drop a flask at your feet (down + <span class="key">X</span>) to rocket jump. With Blast jump it throws you twice as high. <span class="call">Your call</span></span><span class="where">Alchemist</span><span class="try">Is it useful? Does it make the chimney or Cache climbs too easy?</span></label></li>
+    <li data-id="cls-rally"><label><input type="checkbox"><span class="what">Paladin's Rally: half of each hit you take turns grey. Hit back within 3 s to win it back.</span><span class="where">Paladin, after taking a hit</span><span class="try">Watch the grey part of the HP bar. Do you notice it and play for it?</span></label></li>
+    <li data-id="cls-charge"><label><input type="checkbox"><span class="what">Charge moves: keep holding <span class="key">X</span> after a swing for a charged move.</span><span class="where">Sorcerer, Wizard, Witch, Knight, Paladin, Warrior</span><span class="try">Is each one worth the wait?</span></label></li>
+    <li data-id="cls-moves"><label><input type="checkbox"><span class="what">Movement nodes: Ram leap (Knight), Leapfrog (Bandit), Vault (Cavalier), Cross-up (Duelist).</span><span class="where">Those classes' rings</span><span class="try">Try each once. Which one would you take again?</span></label></li>
+  </ol>
+</section>
+
+<section id="rewards">
+  <div class="head"><h2>Rewards</h2><span class="count"></span></div>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="rw-points" class="is-call"><label><input type="checkbox"><span class="what">Every room that pays tree points pays 1: Red Shrine (was 2), hidden room (was 3), Cache (was up to 2), each boss (was 1, 2, 3). <span class="call">Your call</span></span><span class="where">Map door notes, and the reward line on clear</span><span class="try">Over a full run, do you feel short of points? Count the nodes you own at each rest stop.</span></label></li>
+    <li data-id="rw-xp" class="is-call"><label><input type="checkbox"><span class="what">Each level costs 20% more XP. You end each zone about one level lower. The hub shows "Lv 1 0 / 18 XP". <span class="call">Your call</span></span><span class="where">XP bar, top-left card</span><span class="try">Note your level at each zone's end. Is the pace right, or too slow?</span></label></li>
+    <li data-id="rw-gold"><label><input type="checkbox"><span class="what">A gold par pays 3 shards and a heart. Silver still pays 1 shard.</span><span class="where">Fight rooms, cleared under par</span><span class="try">Clear under par. No heart with Bloodlust or Fasting.</span></label></li>
+    <li data-id="rw-plat" class="is-call"><label><input type="checkbox"><span class="what">A hidden Platinum time (0.7× par) pays a skill-point token. The token flips out of where the last enemy fell. The first one shows a "Platinum!" banner. <span class="call">Your call</span></span><span class="where">Fight rooms, cleared very fast</span><span class="try">Walk into the token for +1 point. Is Platinum rare but reachable? It should come about 1 room in 12.</span></label></li>
+    <li data-id="rw-chest"><label><input type="checkbox"><span class="what">A hidden-room chest pays its 1 point and a token.</span><span class="where">Hidden rooms</span><span class="try">Open a chest. Points should go up by 2 in all.</span></label></li>
+    <li data-id="rw-feats"><label><input type="checkbox"><span class="what">Speed feats, such as "Five gold pars", count from the first run.</span><span class="where">The feat board in the hub</span><span class="try">Check the board after a run. Is any feat out of reach?</span></label></li>
+  </ol>
+</section>
+
+<section id="art">
+  <div class="head"><h2>Art</h2><span class="count"></span></div>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="art-spire"><label><input type="checkbox"><span class="what">The Spire has its own look: cold sky above the clouds, a snowy parapet with torn banners, frosted granite, frosted stone one-way ledges.</span><span class="where">The 4th zone</span><span class="try">Does it read as the same mountain, one step higher? Can you tell one-way ledges from walls?</span></label></li>
+    <li data-id="art-seams"><label><input type="checkbox"><span class="what">No thin light lines where two solid blocks meet.</span><span class="where">Every zone, on walls and floors</span><span class="try">Look along long walls for a pale line. Note the zone if you see one.</span></label></li>
+    <li data-id="art-witch-cav"><label><input type="checkbox"><span class="what">The Witch and the Cavalier animate like the other heroes. The Witch has a hover pose.</span><span class="where">Pick either at its statue</span><span class="try">Run, jump, attack, wall-slide. Look for frames that pop or a missing prop.</span></label></li>
+    <li data-id="art-duck"><label><input type="checkbox"><span class="what">Every hero ducks while you hold down to charge a crouch buff (Sharpen, Lurk, Coil).</span><span class="where">Any hero with a crouch buff</span><span class="try">Hold down on the ground. The hero should crouch and breathe, not squash flat.</span></label></li>
+    <li data-id="art-bosses"><label><input type="checkbox"><span class="what">The Thornmother and the Warden animate. The Thornmother is a new moss-green sow with brambles and roses on her back, drawn bigger.</span><span class="where">Their boss fights</span><span class="try">Watch her paw before a charge, and the Warden slam the ball as he lands.</span></label></li>
+    <li data-id="art-cache"><label><input type="checkbox"><span class="what">Cache rooms have painted hazards for each zone and a painted gem as the prize. Hanging hazards now hang from a chain or vine.</span><span class="where">Cache rooms (💎 on the map)</span><span class="try">Can you still tell at a glance what hurts?</span></label></li>
+    <li data-id="art-arrows"><label><input type="checkbox"><span class="what">Hunter arrows stick into walls, floors and enemies, then fade after about 3 s.</span><span class="where">Hunter, any room</span><span class="try">Shoot a wall, then a charging boar. Its arrows ride with it and drop when it dies.</span></label></li>
+  </ol>
+</section>
+
+<section id="controls">
+  <div class="head"><h2>Controls</h2><span class="count"></span></div>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="ctl-hover" class="is-call"><label><input type="checkbox"><span class="what">Hover is a float. In the air, hold down and press <span class="key">A</span>, then keep <span class="key">A</span> held. A held jump alone never hovers. A violet glow shows the float. <span class="call">Your call</span></span><span class="where">Witch, or any class with Hex drip</span><span class="try">From the ground: <span class="key">A</span>, then down + <span class="key">A</span>. Does it feel natural on the Deck stick?</span></label></li>
+    <li data-id="ctl-gongs"><label><input type="checkbox"><span class="what">New lesson gongs teach Hover, Halo and Air shot. The Air shot gong is on a plinth, so only a shot from the air reaches it.</span><span class="where">The trailhead</span><span class="try">Ring each gong. The signs should name your pad buttons.</span></label></li>
+    <li data-id="ctl-guide"><label><input type="checkbox"><span class="what">The HUD guide labels every piece of the HUD with a line to it.</span><span class="where"><span class="key">Start</span>, then <span class="key">Y</span> HUD guide</span><span class="try"><span class="key">B</span> goes back to Options. <span class="key">Start</span> resumes. Is any label wrong or unclear?</span></label></li>
+    <li data-id="ctl-tips"><label><input type="checkbox"><span class="what">With a mouse or the trackpad, hover any HUD piece for a tip with its live number.</span><span class="where">The HUD, any time</span><span class="try">Hover a skill pie, for example "Mana bolt Lv 2: fires every 1.6 s".</span></label></li>
+    <li data-id="ctl-start"><label><input type="checkbox"><span class="what">The controls line shows on the start screen only, under "Press any key", with pad names once a pad is seen.</span><span class="where">Start screen</span><span class="try">Press a pad button first. The line should switch to pad names.</span></label></li>
+    <li data-id="ctl-plan"><label><input type="checkbox"><span class="what">Plan a path through waypoints. With a plan made, the next pick extends it from its end, so you can steer round nodes you don't want.</span><span class="where"><span class="key">Select</span> skill tree, <span class="key">A</span> to pick</span><span class="try">Pick a far node, then another. Pick a node on the plan to cut back to it. Pick the end to cancel.</span></label></li>
+    <li data-id="ctl-wall" class="is-call"><label><input type="checkbox"><span class="what">Wall-jumps: you cling to a wall and can climb one wall alone. <span class="call">Your call</span></span><span class="where">Any wall</span><span class="try">Does the cling feel sticky or trap you? Is the one-wall climb fun, or too strong with the Trickster's Ricochet?</span></label></li>
+    <li data-id="ctl-trail"><label><input type="checkbox"><span class="what">Trailheads teach with gongs, including a Knight Charge trailhead, and sealed cracks you break open.</span><span class="where">The start of a zone</span><span class="try">Ring each gong. Does each one teach its move without words?</span></label></li>
+  </ol>
+</section>
+
+<p class="foot">Build on main as of 11 December 2026.</p>
+</div>
+<script>
+(() => {
+  const KEY = 'three-corners.playtest-checklist.v1';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+  let state = load();
+  const items = [...document.querySelectorAll('li[data-id]')];
+  const tally = () => {
+    let done = 0;
+    for (const sec of document.querySelectorAll('section')) {
+      const lis = sec.querySelectorAll('li[data-id]');
+      const d = sec.querySelectorAll('li.done').length;
+      sec.querySelector('.count').textContent = `${d} of ${lis.length}`;
+      done += d;
+    }
+    document.getElementById('total').textContent = `${done} of ${items.length} seen`;
+  };
+  for (const li of items) {
+    const box = li.querySelector('input');
+    box.checked = !!state[li.dataset.id];
+    li.classList.toggle('done', box.checked);
+    box.addEventListener('change', () => {
+      if (box.checked) state[li.dataset.id] = 1; else delete state[li.dataset.id];
+      li.classList.toggle('done', box.checked);
+      save(state); tally();
+    });
+  }
+  const calls = document.getElementById('calls');
+  calls.addEventListener('click', () => {
+    const on = calls.getAttribute('aria-pressed') !== 'true';
+    calls.setAttribute('aria-pressed', String(on));
+    document.body.classList.toggle('calls-only', on);
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    state = {}; save(state);
+    for (const li of items) { li.querySelector('input').checked = false; li.classList.remove('done'); }
+    tally();
+  });
+  tally();
+})();
+</script>
+</body>
+</html>
