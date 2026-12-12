@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Corners: tree gating</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#f4f6f9; --surface:#fff; --surface-2:#eef1f6; --ink:#17202c; --muted:#5a6575; --line:#dbe0e8;
+  --accent:#2553c9; --accent-soft:#e6edfc; --good:#1b7f3b; --good-soft:#e4f4e8; --warn:#9a5b00; --warn-soft:#fdf1dc;
+  --sans: system-ui,-apple-system,"Segoe UI",sans-serif; --mono: ui-monospace,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1319; --surface:#161c25; --surface-2:#1c2330; --ink:#e4e9f0;
+  --muted:#98a3b3; --line:#2a3240; --accent:#8aa8ff; --accent-soft:#1f2b47; --good:#7fd69a; --good-soft:#1a3324;
+  --warn:#f0b35a; --warn-soft:#3a2c14; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { background:var(--bg); color:var(--ink); font:15px/1.6 var(--sans); margin:0; padding:28px 16px 120px; }
+.wrap { max-width:880px; margin:0 auto; display:grid; gap:14px; }
+.eyebrow { font:12px var(--mono); color:var(--muted); }
+h1 { font:600 28px/1.2 var(--sans); margin:4px 0 6px; }
+h3 { font:600 16px/1.35 var(--sans); margin:0; flex:1; }
+p { margin:0 0 8px; max-width:76ch; }
+ul { margin:0 0 8px; padding-left:20px; max-width:76ch; }
+code { font:.86em var(--mono); background:var(--surface-2); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+a { color:var(--accent); overflow-wrap:anywhere; }
+table { border-collapse:collapse; margin:4px 0 10px; font-size:14px; }
+th, td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+th { background:var(--surface-2); }
+.intro p { color:var(--muted); }
+nav.jump { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:6px; padding:8px 0; background:var(--bg); }
+nav.jump a { font:12px var(--mono); text-decoration:none; color:var(--muted); border:1px solid var(--line);
+  border-radius:999px; padding:2px 9px; background:var(--surface); }
+nav.jump a.done { color:var(--good); border-color:var(--good); background:var(--good-soft); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); background:var(--warn-soft); }
+/* Mini map: the questions down the side, on screens wide enough to hold it beside the cards. */
+aside.minimap { display:none; }
+@media (min-width: 1360px) {
+  aside.minimap { display:block; position:fixed; top:24px; bottom:90px; width:230px; overflow-y:auto;
+    left:max(12px, calc(50% - 440px - 254px)); font-size:12.5px; line-height:1.35; }
+  aside.minimap a { display:flex; gap:7px; align-items:baseline; padding:4px 8px; margin-bottom:2px; border-radius:6px;
+    color:var(--muted); text-decoration:none; border-left:3px solid transparent; }
+  aside.minimap a:hover { background:var(--surface-2); color:var(--ink); }
+  aside.minimap .n { font:11px var(--mono); min-width:18px; }
+  aside.minimap .t { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  aside.minimap .b { color:var(--warn); }
+  aside.minimap a.done { color:var(--good); background:var(--good-soft); }
+  aside.minimap a.deferred { color:var(--warn); background:var(--warn-soft); }
+  aside.minimap a.current { border-left-color:var(--accent); color:var(--ink); }
+}
+.card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; scroll-margin-top:48px; }
+.card.focus { outline:2px solid var(--accent); outline-offset:2px; }
+.card.done { background:var(--good-soft); border-color:var(--good); }
+.card.deferred { background:var(--warn-soft); border-color:var(--warn); }
+.head { display:flex; gap:10px; align-items:baseline; margin-bottom:8px; }
+.num { font:500 13px var(--mono); color:var(--accent); }
+.pill { font:11px var(--mono); color:var(--warn); border:1px solid var(--warn); border-radius:999px; padding:0 7px; }
+.why { margin:8px 0; padding:8px 10px; border-left:3px solid var(--line); }
+.why .lbl { display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+.why p:first-of-type { margin-top:0; } .why p:last-child { margin-bottom:0; }
+figure.diagram { margin:10px 0; padding:10px; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:auto; text-align:center; }
+figure.diagram svg { max-width:100%; height:auto; }
+details { margin:4px 0 8px; } summary { cursor:pointer; color:var(--muted); font-size:13px; }
+details .body { border-left:3px solid var(--line); padding-left:10px; margin-top:6px; }
+.opts { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.opt { display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:start; padding:8px 10px;
+  border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+.opt:hover { border-color:var(--accent); }
+.opt:has(input:checked) { border-color:var(--accent); background:var(--accent-soft); }
+.opt.defer { border-style:dashed; color:var(--muted); }
+.opt input { margin-top:4px; }
+kbd { font:500 12px var(--mono); color:var(--accent); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; margin-right:6px; }
+.sub { display:block; color:var(--muted); font-size:13px; margin-top:2px; }
+.loc { font:11px var(--mono); color:var(--muted); border:1px solid currentColor; border-radius:4px; padding:0 5px; margin-left:8px; }
+.tag { font:11px var(--mono); color:var(--good); background:var(--good-soft); border-radius:4px; padding:1px 6px; margin-left:8px; }
+textarea { width:100%; margin-top:8px; font:14px/1.5 var(--sans); padding:8px 10px; border:1px solid var(--line);
+  border-radius:8px; background:var(--surface); color:var(--ink); resize:vertical; }
+.row { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
+.qstate { font:12px var(--mono); color:var(--muted); }
+button { font:500 14px var(--sans); border-radius:8px; padding:8px 14px; cursor:pointer; border:1px solid var(--accent);
+  background:var(--accent); color:#fff; }
+button.ghost { background:transparent; color:var(--muted); border-color:var(--line); padding:4px 10px; font-size:13px; }
+.bar { position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--line); padding:10px 16px; }
+.bar .in { max-width:880px; margin:0 auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+#status { flex:1; font-size:13px; color:var(--muted); }
+#out { font:12px/1.4 var(--mono); min-height:160px; }
+dialog#keys { border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); max-width:560px; padding:18px 20px; }
+dialog#keys::backdrop { background:rgba(0,0,0,.35); }
+dialog#keys td:first-child { white-space:nowrap; }
+.keys { font:12px var(--mono); color:var(--muted); }
+
+/* Three Corners paper (TRIP-254): the GMTK page's palette and type; touch first (Steam Deck). */
+:root { --bg:#fbf6ee; --surface:#fff; --surface-2:#f4ece2; --ink:#3b2b25; --muted:#8a766d; --line:#e6d9ca;
+  --accent:#3b2b25; --accent-soft:#f4ece2; --good:#2f7d4f; --good-soft:#e6f3ea; --warn:#8a5a00; --warn-soft:#fff4d6;
+  --yellow:#ffc93c; --sans: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1d1613; --surface:#2a201c; --surface-2:#3a2d27; --ink:#f4ece2;
+  --muted:#b09f94; --line:#46382f; --accent:#f4ece2; --accent-soft:#3a2d27; --good:#8fd8a8; --good-soft:#1f3326;
+  --warn:#ffc93c; --warn-soft:#3a2f14; color-scheme:dark; } }
+body { font:16px/1.55 var(--sans); padding-bottom:130px; }
+.wrap { max-width:920px; }
+h1, h3 { font-family:"Baloo 2", Nunito, system-ui, sans-serif; color:var(--ink); }
+h1 { font-weight:800; font-size:clamp(30px,4.6vw,42px); line-height:1.1; }
+h3 { font-weight:800; font-size:21px; line-height:1.2; }
+.eyebrow { font:800 14px/1.3 var(--sans); letter-spacing:.02em; }
+.intro p { color:var(--ink); }
+.card { border:3px solid var(--ink); border-radius:14px; padding:20px 22px; }
+.card.done { background:var(--surface); border-color:var(--good); box-shadow:0 0 0 2px var(--good) inset; }
+.card.deferred { background:var(--surface); border-color:var(--warn); box-shadow:0 0 0 2px var(--warn) inset; }
+.card.focus { outline:3px solid #6ec6ff; outline-offset:3px; }
+.num { display:inline-grid; place-items:center; width:34px; height:34px; flex:none; border-radius:50%; background:var(--yellow);
+  color:#3b2b25; border:2.5px solid var(--ink); font:800 17px/1 "Baloo 2", Nunito, sans-serif; align-self:center; }
+.head { align-items:center; }
+.why { border-left-color:var(--yellow); border-left-width:4px; }
+.why .lbl { font-weight:800; }
+figure.diagram { border:2px solid var(--line); border-radius:12px; }
+code { background:var(--surface-2); color:var(--ink); }
+th { background:var(--surface-2); font-weight:800; }
+.opt { min-height:52px; padding:12px 14px; border:2px solid var(--line); border-radius:12px; -webkit-tap-highlight-color:transparent; }
+.opt:hover { border-color:var(--ink); }
+.opt:has(input:checked) { border-color:var(--ink); background:var(--surface-2); box-shadow:0 0 0 1px var(--ink) inset; }
+.opt input { width:20px; height:20px; margin-top:2px; accent-color:var(--ink); }
+.opt > span { font-weight:700; color:var(--ink); }
+.opt .sub { font-weight:400; }
+.tag { font:800 11.5px/1 var(--sans); background:var(--yellow); color:#3b2b25; border:1.5px solid #3b2b25; border-radius:999px; padding:3px 7px; }
+.loc { font:700 11.5px/1 var(--sans); border-radius:999px; padding:3px 7px; }
+kbd { color:var(--muted); font-size:11px; }
+textarea { min-height:48px; font:16px/1.45 var(--sans); border:2px solid var(--line); border-radius:12px; background:var(--bg); }
+textarea:focus { outline:none; border-color:var(--ink); }
+nav.jump a { font:800 13px/1 var(--sans); padding:8px 13px; border:2px solid var(--ink); color:var(--ink); min-height:34px; }
+nav.jump a.done { color:var(--good); border-color:var(--good); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); }
+button { font:800 17px/1 var(--sans); min-height:48px; padding:10px 20px; border-radius:12px; border:3px solid var(--ink);
+  background:var(--surface); color:var(--ink); -webkit-tap-highlight-color:transparent; }
+button:disabled { opacity:.55; cursor:default; }
+button:focus-visible { outline:3px solid #6ec6ff; outline-offset:2px; }
+button#send { background:var(--yellow); color:#3b2b25; border-color:#3b2b25; }
+button.ghost { min-height:36px; font-size:14px; border-width:2px; }
+.bar { border-top:3px solid var(--ink); padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); }
+.bar .in { max-width:920px; }
+#status { font-size:15px; }
+#status.ok { color:var(--good); font-weight:800; }
+#status.bad { color:#d2483c; font-weight:800; }
+figure.diagram svg { max-width:min(100%, 640px); }
+
+/* player-tricks: lesson headers, the lesson pill, and the three facts on each card */
+.lesson { margin:22px 0 0; padding:0 2px; }
+.lesson h2 { font:800 26px/1.15 "Baloo 2", Nunito, system-ui, sans-serif; margin:0 0 4px; }
+.lesson p { color:var(--muted); margin:0; }
+.lesson .src { font-weight:800; color:var(--ink); }
+.facts { display:grid; grid-template-columns:118px 1fr; gap:6px 14px; margin:6px 0 10px; }
+.facts dt { font:800 12px/1.6 var(--sans); letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+.facts dd { margin:0; }
+@media (max-width: 560px) { .facts { grid-template-columns:1fr; } .facts dd { margin-bottom:6px; } }
+.meta { display:flex; flex-wrap:wrap; gap:6px; margin:-2px 0 8px 44px; }
+.chip { font:800 12px/1 var(--sans); border:2px solid var(--line); border-radius:999px; padding:4px 9px; color:var(--muted); }
+.chip.cost-cheap { color:var(--good); border-color:var(--good); }
+.chip.cost-medium { color:var(--warn); border-color:var(--warn); }
+.chip.cost-big { color:#c0392b; border-color:#c0392b; }
+.chip.swap { background:var(--yellow); color:#3b2b25; border-color:#3b2b25; }
+.chip.ships { color:var(--ink); border-color:var(--ink); }
+.swapnote { font-size:14px; color:var(--muted); margin:0 0 8px; }
+table.swaps { width:100%; }
+table.swaps td:first-child { white-space:nowrap; }
+@media (max-width: 560px) { .meta { margin-left:0; } }
+/* 20 tricks: one row of pills, sliding sideways where it does not fit, so it never covers a card's title */
+nav.jump { flex-wrap:nowrap; overflow-x:auto; gap:5px; scrollbar-width:none; }
+nav.jump::-webkit-scrollbar { display:none; }
+nav.jump a { flex:none; min-width:36px; padding:8px 0; text-align:center; }
+.card, .lesson { scroll-margin-top:64px; }
+.facts dt { padding-top:3px; }
+.bar { z-index:3; }
+
+/* tree-gating */
+.wrap > * { min-width:0; }
+.lead { font-size:18px; }
+.answer { background:var(--surface); border:3px solid var(--ink); border-left:10px solid var(--yellow); border-radius:14px; padding:14px 18px; margin:10px 0 12px; }
+.answer .lbl { display:block; font:800 12px/1.6 var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+.answer p { margin:0; }
+.panel { background:var(--surface); border:2px solid var(--line); border-radius:14px; padding:18px 22px; }
+.panel p, .panel li { max-width:78ch; }
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:0 0 14px; }
+.stats div { border:2px solid var(--line); border-radius:12px; padding:8px 12px; }
+.stats b { display:block; font:800 30px/1.1 "Baloo 2", Nunito, sans-serif; }
+.stats span { font-size:13px; color:var(--muted); }
+@media (max-width:560px) { .stats { grid-template-columns:repeat(2,1fr); } }
+.tablewrap { overflow-x:auto; margin:6px 0 10px; }
+table.data { width:100%; font-size:15px; }
+table.data td:not(:first-child), table.data th { text-align:center; }
+table.data td:nth-child(n+6) { background:var(--good-soft); font-weight:800; }
+table.data tfoot td { font-weight:800; }
+.note { color:var(--muted); font-size:14px; }
+ol.poe { padding-left:22px; max-width:none; }
+ol.poe li { margin-bottom:8px; }
+figure.diagram svg { max-width:100%; }
+figure.diagram figcaption { font-size:14px; color:var(--muted); margin-top:6px; text-align:left; }
+nav.jump a { min-width:auto; padding:8px 12px; }
+.lesson { margin-top:26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="jump"><a href="#today">Today</a><a href="#poe">Path of Exile</a><a href="#q-o1" data-nav="o1">1</a><a href="#q-o2" data-nav="o2">2</a><a href="#q-o3" data-nav="o3">3</a><a href="#q-cap" data-nav="cap">Cap</a><a href="#q-teach" data-nav="teach">Why</a></nav>
+<header class="intro"><div class="eyebrow">Three Corners · 2026-12-12 · TRIP-262</div><h1>Put plain nodes in front of the tree's rules</h1></header>
+<section class="intro">
+<p class="lead">You said the risk is that "the player gets overwhelmed by the number of complex skills they obtain and can't follow why such a node is even good." The tree makes that easy today. Every class has 1 to 4 rule nodes one point from its start. A player who takes every rule they can reach ends a 20-point run with 6 to 10 of them. Each class also starts with 2 to 4 more.</p>
+<div class="answer"><span class="lbl">My recommendation</span>
+<p><b>Option 1:</b> move every ring rule out by two plain nodes, the way Path of Exile puts travel nodes in front of its notables. A 20-point run then reaches 4 to 6 rules, and an early run (10 points) reaches 2 or 3. Aim for <b>about 5 rules from the tree</b> in a full run, as a target that a test checks, not as an in-game cap. Then make every rule's card say what it pays off.</p></div>
+<p>Below: what our tree looks like now, how Path of Exile handles the same problem, three options, the cap, and teaching. Pick Accept, Veto or Defer on each card. Then press <b>Send answers</b>. If sending fails, press <b>Copy JSON</b> and paste it to hq.</p>
+<p class="keys">Keyboard: press <kbd>⌘</kbd><kbd>K</kbd> (<kbd>Ctrl</kbd><kbd>K</kbd>) for the cheatsheet.</p></section>
+
+<header class="lesson" id="today"><h2>Our tree today</h2><p>Counted by running <code>tree.build()</code> from <code>src/tree.gleam</code> on main (a77595a), with the fog rules from <code>game.gleam</code>.</p></header>
+<section class="panel">
+<div class="stats"><div><b>321</b><span>nodes</span></div><div><b>16</b><span>class statues</span></div><div><b>74</b><span>rule, skill and move nodes</span></div><div><b>231</b><span>plain stat nodes</span></div></div>
+<p><b>Why rules are so close.</b> Each class's ring has 8, 10 or 12 nodes, and every ring node touches the class statue. Every ring node is therefore one point away, rules included. A ring holds the star (owned from the start) plus 1 to 4 more rules. Highways to the next class often land on a rule, so the neighbour's rules are close too.</p>
+<p><b>The spurs already work like Path of Exile.</b> Each spur is a plain node, two strong upgrades, then a rule-bender, so the bender costs 4 or 5 points. The ring is the problem, not the spur.</p>
+<p><b>How to read the table.</b> "Rule-chaser" is a script that always buys the cheapest rule it can reach, through the fog. A real player also takes plain nodes, so this is the ceiling, not the average. Every class also starts with 2 to 4 rules or skills: its class rule and its star, plus Long dash and Steal for the Thief and Landing cancel for the Warrior.</p>
+<div class="tablewrap"><table class="data">
+<thead><tr><th rowspan="2">Class</th><th rowspan="2">Ring</th><th rowspan="2">Rules 1 pt away</th><th colspan="2">Today, rule-chaser</th><th colspan="2">Option 1, rule-chaser</th></tr>
+<tr><th>10 pts</th><th>20 pts</th><th>10 pts</th><th>20 pts</th></tr></thead>
+<tbody>
+<tr><td>Warrior</td><td>8</td><td>3</td><td>5</td><td>8</td><td>3</td><td>4</td></tr>
+<tr><td>Cavalier</td><td>10</td><td>1</td><td>2</td><td>6</td><td>2</td><td>4</td></tr>
+<tr><td>Knight</td><td>12</td><td>3</td><td>5</td><td>8</td><td>3</td><td>5</td></tr>
+<tr><td>Thief</td><td>8</td><td>3</td><td>4</td><td>7</td><td>3</td><td>5</td></tr>
+<tr><td>Bandit</td><td>10</td><td>2</td><td>3</td><td>7</td><td>2</td><td>4</td></tr>
+<tr><td>Trickster</td><td>10</td><td>3</td><td>4</td><td>7</td><td>3</td><td>5</td></tr>
+<tr><td>Hunter</td><td>12</td><td>2</td><td>3</td><td>8</td><td>2</td><td>5</td></tr>
+<tr><td>Wizard</td><td>8</td><td>3</td><td>4</td><td>9</td><td>3</td><td>5</td></tr>
+<tr><td>Cleric</td><td>10</td><td>2</td><td>5</td><td>9</td><td>3</td><td>6</td></tr>
+<tr><td>Witch</td><td>10</td><td>3</td><td>5</td><td>9</td><td>3</td><td>6</td></tr>
+<tr><td>Sorcerer</td><td>12</td><td>4</td><td>5</td><td>10</td><td>3</td><td>6</td></tr>
+<tr><td>Bard</td><td>12</td><td>2</td><td>5</td><td>7</td><td>3</td><td>5</td></tr>
+<tr><td>Duelist</td><td>12</td><td>2</td><td>5</td><td>8</td><td>3</td><td>5</td></tr>
+<tr><td>Paladin</td><td>12</td><td>4</td><td>6</td><td>9</td><td>3</td><td>5</td></tr>
+<tr><td>Alchemist</td><td>12</td><td>2</td><td>5</td><td>9</td><td>3</td><td>5</td></tr>
+</tbody><tfoot><tr><td colspan="3">Range</td><td>2–6</td><td>6–10</td><td>2–3</td><td>4–6</td></tr></tfoot></table></div>
+<p class="note">The Berserker is parked and left out. Skill levels are a second point sink. The script ignores them, so a run that levels skills reaches fewer rules.</p>
+<p><b>The cards don't say why a rule is good.</b> Meteor's card reads: "Swing down in the air to drop as fast as a fast-fall. You land hard." It doesn't say that a hard landing sets off the Warrior's Shockwave, which is the reason to take it. Most ring rules are written the same way: what the rule does, but not what it pays off.</p>
+</section>
+
+<header class="lesson" id="poe"><h2>How Path of Exile keeps a huge tree manageable</h2><p>From sources I read. Links are at the end of each point.</p></header>
+<section class="panel">
+<p class="note">poewiki.net and Fandom blocked automated reads, so the PoE1 counts come from Grinding Gear's own tree export (<a href="https://github.com/grindinggear/skilltree-export">grindinggear/skilltree-export</a>, <code>data.json</code>, downloaded 2026-12-12), counted by script. "Unverified" marks what I could not confirm from a page I read.</p>
+<ol class="poe">
+<li><b>Points are scarce, and the tree is huge.</b> The PoE1 tree has about 2,000 nodes you can take: 1,476 small, 454 notables, 48 keystones and 21 jewel sockets (counted). A character gets 123 points at most: 99 from levels plus 22 to 24 from quests (<a href="https://poedb.tw/us/Passive_skill">poedb</a>; the export says <code>totalPoints: 123</code>). A maxed character owns about 6% of the tree. The size makes the choice. A build never holds everything.</li>
+<li><b>Small travel nodes come before notables.</b> The most common small nodes are +10 to one attribute (Strength 64, Dexterity 63, Intelligence 69). The rest are mostly small percentages, such as 10% elemental damage or 5–6% life (counted). In front of a notable sit 1 small node (239 cases), 2 (256), 3 (238) or 4 (57) (counted). So 1 to 3 is normal, and 2 is the middle.</li>
+<li><b>A notable is worth about 2 to 3 small nodes</b>, often with a second effect. Constitution is "+20 to maximum Life, 10% increased maximum Life" (counted). Notables have their own names and a bigger icon, and they sit at the end of a run of small nodes (<a href="https://maxroll.gg/poe/getting-started/passive-skill-tree-for-beginners">Maxroll beginner guide</a>).</li>
+<li><b>Keystones change rules, at a price, and they are far away.</b> For example, Resolute Technique: your hits can't be evaded and never crit. Chaos Inoculation: max life becomes 1, and you are immune to chaos (counted). Keystones are 6 to 12 steps from the nearest class start, 8 on average (counted). With 123 points, a build reaches only a few. Guides warn beginners off some of them (<a href="https://maxroll.gg/poe/getting-started/passive-skill-tree-for-beginners">Maxroll</a>).</li>
+<li><b>The strongest rule-changers are in a separate, capped tree.</b> Ascendancy gives 8 points, 2 from each Labyrinth (<a href="https://maxroll.gg/poe/getting-started/labyrinth-guide">Maxroll</a>). There are 37 ascendancies with about 14 nodes each, and roughly 6 of those are notables (counted). Each notable has a small node in front of it, so 8 points buy about 4 of them. That is my inference from the counts.</li>
+<li><b>Respecs cost something.</b> In PoE1, one Orb of Regret refunds one point, and quests give 20 refund points (<a href="https://poedb.tw/us/Passive_skill">poedb</a>). PoE2 charges gold that rises with level: 273 at level 20 and 10,129 at level 100. An ascendancy respec costs 5 times as much (<a href="https://poe2db.tw/us/Passive_skill">poe2db</a>). Your tree already has no unlearn (decision <code>map-and-stats-2026-12-06</code>).</li>
+<li><b>New players are steered by where they start.</b> PoE1 has 7 starts on one shared tree, and a search box highlights nodes by keyword (<a href="https://maxroll.gg/poe/getting-started/passive-skill-tree-for-beginners">Maxroll</a>). In PoE2, each class starts in an area whose nodes suit it, and some attribute nodes let you pick Strength, Dexterity or Intelligence (<a href="https://www.pcgamesn.com/path-of-exile-2/passive-skill-tree">PCGamesN</a>). Most players still follow build guides. I found no Grinding Gear statement that the tree overwhelms beginners (unverified). A player's forum thread says the director wants to keep the tree's size "iconic" (<a href="https://www.pathofexile.com/forum/view-thread/3511758">forum</a>, player-reported).</li>
+<li><b>No game I checked has a hard cap on rule-changers.</b> PoE limits them through points and distance. Last Epoch locks one permanent Mastery after 20 points (<a href="https://maxroll.gg/last-epoch/resources/passives-and-skills">Maxroll</a>, from a search summary). Grim Dawn lets each skill hold one Celestial Power, with no overall limit (<a href="https://www.grimdawn.com/guide/character/devotion">Grim Dawn guide</a>, from a search summary).</li>
+</ol>
+<p><b>What carries over to a 20-point run:</b> PoE's ratio is about 2 plain nodes per notable, and keystones sit 6 or more steps out. At 20 points, that ratio gives about 5 notables and maybe one keystone-like rule. That matches the about-5 target below. Our spur-end benders already sit 4 or 5 points out, like keystones.</p>
+
+</section>
+
+<header class="lesson"><h2>Three options</h2><p>Each one is sized for a run of about 20 points (TRIP-261). For each, I list how many rules a run ends with, how the player learns why a rule is good, and what the plain nodes do.</p></header>
+
+<section class="card" id="q-o1" data-qid="o1" data-type="single" data-title="Option 1: two plain nodes in front of every ring rule" data-rec="accept">
+<div class="head"><span class="num">1</span><h3>Option 1: two plain nodes in front of every ring rule</h3></div>
+<div class="meta"><span class="chip">layout</span><span class="chip">medium</span></div>
+<p>Each ring rule moves out one step. Its spot on the ring becomes a plain node, and one more plain node sits between that spot and the rule. A ring rule then costs 3 points from the start, not 1. Spurs stay as they are. Highways now reach a neighbour's ring through a plain node, not a rule.</p>
+<figure class="diagram"><svg viewBox="0 0 770 330" role="img" aria-label="The Warrior ring before and after Option 1">
+<style>.e{stroke:#b9a99a;stroke-width:2;fill:none}.sp{stroke:#d9cbbd;stroke-width:1.2;stroke-dasharray:3 3}.sm{fill:#fff;stroke:#3b2b25;stroke-width:2}.star{fill:#ffc93c;stroke:#3b2b25;stroke-width:2.5}.nt{fill:#ffc93c;stroke:#3b2b25;stroke-width:2.5}.ks{fill:#3b2b25}.kt{fill:#fff;font:800 9px Nunito,sans-serif;text-anchor:middle}.lb{fill:#3b2b25;font:700 12.5px Nunito,sans-serif}.h{fill:#3b2b25;font:800 16px "Baloo 2",Nunito,sans-serif;text-anchor:middle}.c{fill:#8a766d;font:700 12px Nunito,sans-serif;text-anchor:middle}</style>
+<text x="180" y="24" class="h">Today</text><text x="180" y="42" class="c">3 rules, each 1 point from the start</text>
+<text x="505" y="24" class="h">Option 1</text><text x="505" y="42" class="c">same 3 rules, each behind 2 plain nodes</text>
+<line x1="340" y1="60" x2="340" y2="320" stroke="#e6d9ca" stroke-width="2"/>
+<line x1="180.0" y1="98.0" x2="230.9" y2="119.1" class="e"/>
+<line x1="230.9" y1="119.1" x2="252.0" y2="170.0" class="e"/>
+<line x1="252.0" y1="170.0" x2="230.9" y2="220.9" class="e"/>
+<line x1="230.9" y1="220.9" x2="180.0" y2="242.0" class="e"/>
+<line x1="180.0" y1="242.0" x2="129.1" y2="220.9" class="e"/>
+<line x1="129.1" y1="220.9" x2="108.0" y2="170.0" class="e"/>
+<line x1="108.0" y1="170.0" x2="129.1" y2="119.1" class="e"/>
+<line x1="129.1" y1="119.1" x2="180.0" y2="98.0" class="e"/>
+<line x1="180" y1="170" x2="180.0" y2="98.0" class="sp"/>
+<line x1="180" y1="170" x2="230.9" y2="119.1" class="sp"/>
+<line x1="180" y1="170" x2="252.0" y2="170.0" class="sp"/>
+<line x1="180" y1="170" x2="230.9" y2="220.9" class="sp"/>
+<line x1="180" y1="170" x2="180.0" y2="242.0" class="sp"/>
+<line x1="180" y1="170" x2="129.1" y2="220.9" class="sp"/>
+<line x1="180" y1="170" x2="108.0" y2="170.0" class="sp"/>
+<line x1="180" y1="170" x2="129.1" y2="119.1" class="sp"/>
+<circle cx="180" cy="170" r="17" class="ks"/><text x="180" y="174" class="kt">Warrior</text>
+<circle cx="180.0" cy="98.0" r="9" class="star"/>
+<text x="180.0" y="83.0" class="lb" text-anchor="middle">Shockwave (owned)</text>
+<circle cx="230.9" cy="119.1" r="5" class="sm"/>
+<rect x="244.0" y="162.0" width="16" height="16" rx="3" transform="rotate(45 252.0 170.0)" class="nt"/>
+<text x="268.0" y="172.4" class="lb" text-anchor="start">Meteor · 1 pt</text>
+<circle cx="230.9" cy="220.9" r="5" class="sm"/>
+<rect x="172.0" y="234.0" width="16" height="16" rx="3" transform="rotate(45 180.0 242.0)" class="nt"/>
+<text x="180.0" y="267.6" class="lb" text-anchor="middle">Third swing · 1 pt</text>
+<rect x="121.1" y="212.9" width="16" height="16" rx="3" transform="rotate(45 129.1 220.9)" class="nt"/>
+<text x="117.8" y="241.8" class="lb" text-anchor="end">Wind-up · 1 pt</text>
+<circle cx="108.0" cy="170.0" r="5" class="sm"/>
+<circle cx="129.1" cy="119.1" r="5" class="sm"/>
+<line x1="505.0" y1="98.0" x2="555.9" y2="119.1" class="e"/>
+<line x1="555.9" y1="119.1" x2="577.0" y2="170.0" class="e"/>
+<line x1="577.0" y1="170.0" x2="555.9" y2="220.9" class="e"/>
+<line x1="555.9" y1="220.9" x2="505.0" y2="242.0" class="e"/>
+<line x1="505.0" y1="242.0" x2="454.1" y2="220.9" class="e"/>
+<line x1="454.1" y1="220.9" x2="433.0" y2="170.0" class="e"/>
+<line x1="433.0" y1="170.0" x2="454.1" y2="119.1" class="e"/>
+<line x1="454.1" y1="119.1" x2="505.0" y2="98.0" class="e"/>
+<line x1="505" y1="170" x2="505.0" y2="98.0" class="sp"/>
+<line x1="505" y1="170" x2="555.9" y2="119.1" class="sp"/>
+<line x1="505" y1="170" x2="577.0" y2="170.0" class="sp"/>
+<line x1="505" y1="170" x2="555.9" y2="220.9" class="sp"/>
+<line x1="505" y1="170" x2="505.0" y2="242.0" class="sp"/>
+<line x1="505" y1="170" x2="454.1" y2="220.9" class="sp"/>
+<line x1="505" y1="170" x2="433.0" y2="170.0" class="sp"/>
+<line x1="505" y1="170" x2="454.1" y2="119.1" class="sp"/>
+<circle cx="505" cy="170" r="17" class="ks"/><text x="505" y="174" class="kt">Warrior</text>
+<circle cx="505.0" cy="98.0" r="9" class="star"/>
+<text x="505.0" y="83.0" class="lb" text-anchor="middle">Shockwave (owned)</text>
+<circle cx="555.9" cy="119.1" r="5" class="sm"/>
+<circle cx="577.0" cy="170.0" r="5" class="sm"/>
+<line x1="577.0" y1="170.0" x2="637.0" y2="170.0" class="e"/>
+<circle cx="607.0" cy="170.0" r="5" class="sm"/>
+<rect x="629.0" y="162.0" width="16" height="16" rx="3" transform="rotate(45 637.0 170.0)" class="nt"/>
+<text x="653.0" y="172.4" class="lb" text-anchor="start">Meteor · 3 pts</text>
+<circle cx="555.9" cy="220.9" r="5" class="sm"/>
+<circle cx="505.0" cy="242.0" r="5" class="sm"/>
+<line x1="505.0" y1="242.0" x2="505.0" y2="302.0" class="e"/>
+<circle cx="505.0" cy="272.0" r="5" class="sm"/>
+<rect x="497.0" y="294.0" width="16" height="16" rx="3" transform="rotate(45 505.0 302.0)" class="nt"/>
+<text x="505.0" y="327.6" class="lb" text-anchor="middle">Third swing · 3 pts</text>
+<circle cx="454.1" cy="220.9" r="5" class="sm"/>
+<line x1="454.1" y1="220.9" x2="411.7" y2="263.3" class="e"/>
+<circle cx="432.9" cy="242.1" r="5" class="sm"/>
+<rect x="403.7" y="255.3" width="16" height="16" rx="3" transform="rotate(45 411.7 263.3)" class="nt"/>
+<text x="400.3" y="284.3" class="lb" text-anchor="end">Wind-up · 3 pts</text>
+<circle cx="433.0" cy="170.0" r="5" class="sm"/>
+<circle cx="454.1" cy="119.1" r="5" class="sm"/>
+</svg><figcaption>The Warrior's ring. Diamonds are rules, white dots are plain nodes, and dashed lines touch the statue. Today each rule is 1 point away. With Option 1, each one is 3 points away.</figcaption></figure>
+<dl class="facts"><dt>Rules at run end</dt><dd>The rule-chaser gets 4 to 6 tree rules at 20 points and 2 or 3 at 10 (table above). Today it gets 6 to 10 and 2 to 6. A player who also takes other plain nodes lands at about 4. The class kit adds 2 to 4.</dd><dt>Why it's good</dt><dd>On the map: the two plain nodes in front of a rule match it, for example +10% shockwave size in front of Meteor. The player builds toward the theme before the rule arrives. At pick time: the "Pays off" line (card 5).</dd><dt>Plain nodes</dt><dd>40 ring rules get 2 plain nodes each, so the tree grows from 321 to 401 nodes. Each is a stat from the class's corner pool that suits the rule behind it, so none is dead.</dd><dt>It touches</dt><dd>The ring builder in <code>tree.build()</code>, ring unlocks (the two new nodes are not part of the ring), where footholds can go, <code>node_effects_test</code>, plan routes, and the tree screen's layout. About 3 to 5 days with tests and a browser check.</dd><dt>Decisions</dt><dd>Keeps one price (1 point a node, <code>simplify-cuts-2026-12-06</code>). Keeps no dead nodes. Suits the <code>skill-ladder</code>: rules arrive one at a time, with plain points between them.</dd></dl>
+<div class="why"><span class="lbl">My read: Accept</span><p>This is Path of Exile's answer at our scale, and it shows on the map. The player sees the price before paying it. No new rule to learn. In the simulation, it was the only layout change that cut the count enough. Just unhooking the ring from the statue still let the rule-chaser reach 5 to 9 rules.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-o1" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it and build it.</span></span></label>
+<label class="opt"><input type="radio" name="q-o1" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-o1" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="o1" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="o1">Clear</button></div></section>
+<section class="card" id="q-o2" data-qid="o2" data-type="single" data-title="Option 2: each rule asks for one more plain node than the last" data-rec="defer">
+<div class="head"><span class="num">2</span><h3>Option 2: each rule asks for one more plain node than the last</h3></div>
+<div class="meta"><span class="chip">rule</span><span class="chip">small to medium</span></div>
+<p>The layout stays as it is. Your 1st tree rule needs 1 plain node taken first, the 2nd needs 2 more, the 3rd needs 3 more, and so on. A rule you can't take yet shows a counter on its card, for example "2 / 3 plain nodes".</p>
+<dl class="facts"><dt>Rules at run end</dt><dd>Rules open at 2, 5, 9, 14 and 20 points. That is at most 5 at 20 points and 3 at 10, the same for every class. The class kit adds 2 to 4.</dd><dt>Why it's good</dt><dd>Rules arrive one at a time, by construction. The counter explains why a rule is locked, but not why it is good. That still needs the "Pays off" line (card 5).</dd><dt>Plain nodes</dt><dd>Any plain node counts, anywhere. The player chooses the stats. Some players will read it as a tax.</dd><dt>It touches</dt><dd><code>can_allocate</code> and <code>take_node</code>, a lock state and counter on the tree screen, and plans (a plan can stall at a lock). About 2 to 3 days.</dd><dt>Decisions</dt><dd>Fits <code>stair-step-bonuses</code>. It adds a second gate, though, and <code>simplify-cuts-2026-12-06</code> chose a single one: the fog alone says where you can build.</dd></dl>
+<div class="why"><span class="lbl">My read: Defer</span><p>The pacing is even, and it is the cheapest to build. But the map looks open when it isn't, and that is one more rule to teach. Keep it as the fallback if Option 1 makes the tree too big to read.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-o2" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="sub">File it and build it.</span></span></label>
+<label class="opt"><input type="radio" name="q-o2" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-o2" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="tag">my pick</span><span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="o2" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="o2">Clear</button></div></section>
+<section class="card" id="q-o3" data-qid="o3" data-type="single" data-title="Option 3: fewer ring rules, and a hard cap of 5" data-rec="veto">
+<div class="head"><span class="num">3</span><h3>Option 3: fewer ring rules, and a hard cap of 5</h3></div>
+<div class="meta"><span class="chip">content cut</span><span class="chip">medium</span></div>
+<p>Each ring keeps its star and at most 2 rules. The rest become plain nodes or move out to the spur. You can hold at most 5 tree rules, and a 6th can't be taken, the way Focus holds only two skills.</p>
+<dl class="facts"><dt>Rules at run end</dt><dd>5 at most, always. Ring rules drop from 40 to 30, and rule nodes in all from 74 to 64.</dd><dt>Why it's good</dt><dd>Fewer rules to read on each ring. A message at the cap says why a rule is out of reach. That still doesn't explain why a rule is good.</dd><dt>Plain nodes</dt><dd>The 10 cut rules become plain nodes in place.</dd><dt>It touches</dt><dd>The content tables, a cap check, and the tree screen. It also cuts rules you asked for, such as Coil, Lurk and Rally.</dd><dt>Decisions</dt><dd>There is no unlearn, so once you reach the cap, every other rule on the tree is dead for that run. That goes against "no dead nodes". None of the games I checked uses a hard cap. They limit rules through distance instead.</dd></dl>
+<div class="why"><span class="lbl">My read: Veto</span><p>A hard cap fixes the count but kills nodes, and it throws away content. Option 1 gets the same count without either cost.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-o3" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="sub">File it and build it.</span></span></label>
+<label class="opt"><input type="radio" name="q-o3" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="tag">my pick</span><span class="sub">Drop it.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-o3" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="o3" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="o3">Clear</button></div></section>
+<header class="lesson"><h2>The cap, and teaching why</h2><p>These two apply whichever option you pick.</p></header>
+<section class="card" id="q-cap" data-qid="cap" data-type="single" data-title="Target: about 5 tree rules in a full run" data-rec="accept">
+<div class="head"><span class="num">4</span><h3>Target: about 5 tree rules in a full run</h3></div>
+<div class="meta"><span class="chip">target, not a game rule</span></div>
+<p>This is not an in-game cap. A unit test walks the rule-chaser through the built tree for each class. It fails if 20 points reach more than 6 tree rules, or 10 points reach more than 3. With the class kit, a full run ends with about 7 to 9 rules and skills to know.</p>
+<dl class="facts"><dt>Research</dt><dd>Path of Exile has no hard cap. Points and distance do the job: about 2 small nodes per notable, and keystones 6 to 12 steps out. Its capped tree of rule-changers, the Ascendancy, buys about 4 notables with 8 points. Our numbers at 20 points work out about the same.</dd><dt>Not a bot gate</dt><dd>You said bot numbers don't gate anything (<code>bot-not-valued</code>). This is a plain unit test on the tree's layout, like <code>node_effects_test</code>. It plays no runs.</dd></dl>
+<div class="why"><span class="lbl">My read: Accept</span><p>A number makes "too many" checkable. A test keeps it true when someone adds a rule to a ring later.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-cap" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it and build it.</span></span></label>
+<label class="opt"><input type="radio" name="q-cap" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-cap" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="cap" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="cap">Clear</button></div></section>
+<section class="card" id="q-teach" data-qid="teach" data-type="single" data-title="Every rule card says what it pays off" data-rec="accept">
+<div class="head"><span class="num">5</span><h3>Every rule card says what it pays off</h3></div>
+<div class="meta"><span class="chip">teaching</span><span class="chip">medium</span></div>
+<p>This applies with any option. Add one line to each rule's card that names what you already own that it works with. For example, Meteor: "Pays off: your Shockwave. A hard landing sets it off." On the tree, picking a rule lights up the owned nodes it pays off. After you take a rule, the next room shows a one-line hint once, such as "Swing down in the air."</p>
+<dl class="facts"><dt>Today</dt><dd><code>tree.details()</code> shows a rule's name and what it does. No line says why you would want it. Meteor's card never mentions Shockwave.</dd><dt>It touches</dt><dd>A table in <code>tree.gleam</code> with one "pays off" line per rule (about 60 lines of writing, most of the work), <code>details()</code>, the highlight in <code>treescreen.js</code>, and the hint in <code>hudtips.js</code>.</dd><dt>Decisions</dt><dd><code>skill-ladder</code> and <code>first-run-teaching</code>: teach one thing when it arrives.</dd></dl>
+<div class="why"><span class="lbl">My read: Accept</span><p>This answers "can't follow why such a node is even good" directly. Fewer rules alone don't fix it.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-teach" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it and build it.</span></span></label>
+<label class="opt"><input type="radio" name="q-teach" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-teach" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="teach" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="teach">Clear</button></div></section>
+
+<section class="card"><div class="head"><span class="num">+</span><h3>Anything else?</h3></div>
+<textarea data-note="_general" rows="3" placeholder="Optional. Something missing, or a class you want to see first."></textarea></section>
+<section class="card" id="outcard" hidden><div class="head"><h3>Your answers</h3></div>
+<p>If copying failed, select this text and copy it, then paste it to hq.</p><textarea id="out" readonly></textarea></section>
+</div>
+<div class="bar"><div class="in"><span id="status" role="status" aria-live="polite"></span>
+<button type="button" id="copy">Copy JSON</button><button type="button" id="send">Send answers</button></div></div>
+<dialog id="keys"><h3>Keyboard</h3><table>
+<tr><td><kbd>a</kbd> <kbd>s</kbd> <kbd>d</kbd> <kbd>f</kbd> <kbd>g</kbd> <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Pick the 1st-9th option of the highlighted question. Single choice moves on to the next unanswered question; multi choice toggles and stays.</td></tr>
+<tr><td><kbd>?</kbd></td><td>Defer the highlighted question</td></tr>
+<tr><td><kbd>n</kbd></td><td>Open the highlighted question's note</td></tr>
+<tr><td><kbd>N</kbd></td><td>Open the note of the question you just answered</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Leave a note (the highlight returns to the first unanswered question)</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous question, from a note too</td></tr>
+<tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Next / previous question</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>K</kbd></td><td>Open or close this sheet</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>C</kbd></td><td>Copy the answers as JSON, the same as Copy JSON (when no text is selected and you are not in a note)</td></tr>
+</table><p class="keys">The highlighted question is the first unanswered one, until you move.</p>
+<div class="row"><span></span><button type="button" class="ghost" id="keys-close">Close</button></div></dialog>
+<script id="meta" type="application/json">{"form":"tree-gating","spec":"treegate-v1","ids":["o1","o2","o3","cap","teach"]}</script>
+<script>
+(function () {
+  var META = JSON.parse(document.getElementById("meta").textContent);
+  var KEY = "decision-form:" + META.form + ":" + META.spec, store = null;
+  try { store = window.localStorage; store.getItem("x"); } catch (e) { store = null; }
+  var cards = Array.prototype.slice.call(document.querySelectorAll("section[data-qid]"));
+  function inputs(id) { return document.querySelectorAll('input[name="q-' + CSS.escape(id) + '"]'); }
+  function checked(id) { return Array.prototype.filter.call(inputs(id), function (x) { return x.checked; }); }
+  function note(id) { var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]');
+    return t ? t.value.replace(/^(\s*\n)+/, "").replace(/\s+$/, "") : ""; }
+  function card(id) { return document.getElementById("q-" + id); }
+  function state(id) { var c = checked(id), n = note(id);
+    if (c.some(function (x) { return x.value === "defer"; })) return "deferred";
+    return (c.length || n) ? "done" : "open"; }
+  function answer(id) {
+    var el = card(id), c = checked(id), n = note(id), rec = el.dataset.rec ? el.dataset.rec.split(",") : [];
+    var a = { title: el.dataset.title };
+    if (el.dataset.type === "multi") {
+      a.keys = c.map(function (x) { return x.dataset.key; });
+      a.choices = c.map(function (x) { return x.value; });
+      a.labels = c.map(function (x) { return x.dataset.label; });
+    } else if (el.dataset.type === "single") {
+      if (c.length) a.key = c[0].dataset.key;
+      a.choice = c.length ? c[0].value : (n ? "other" : null);
+      if (c.length) a.label = c[0].dataset.label;
+    }
+    if (rec.length) { a.recommended = el.dataset.type === "multi" ? rec : rec[0];
+      a.followed_recommendation = el.dataset.type === "multi"
+        ? JSON.stringify((a.choices || []).slice().sort()) === JSON.stringify(rec.slice().sort())
+        : a.choice === rec[0]; }
+    if (n) a.note = n;
+    return a; }
+  function json() { var answers = {}; META.ids.forEach(function (id) { answers[id] = answer(id); });
+    var out = { form: META.form, spec: META.spec, answered_at: new Date().toISOString(), answers: answers };
+    var g = note("_general"); if (g) out.note = g;
+    out.summary = { answered: META.ids.filter(function (id) { return state(id) === "done"; }).length,
+      deferred: META.ids.filter(function (id) { return state(id) === "deferred"; }),
+      unanswered: META.ids.filter(function (id) { return state(id) === "open"; }) };
+    return JSON.stringify(out, null, 2); }
+  // What the copy button gives: one line per question, `*` where the pick is not the recommendation, unanswered ones left out;
+  // a note's further lines follow indented by two spaces.
+  function compact() {
+    var lines = ["form " + META.form + " spec " + META.spec];
+    META.ids.forEach(function (id) { var a = answer(id), pick;
+      if (a.choices) pick = a.choices.length ? a.choices.join(",") : (a.note ? "other" : "-");
+      else if (a.choice === undefined) pick = a.note ? "text" : "-";
+      else pick = a.choice == null ? "-" : a.choice;
+      var off = a.recommended !== undefined && pick !== "-" && pick !== "defer" && pick !== "other" && !a.followed_recommendation;
+      if (pick === "-") return;
+      lines.push(id + ": " + pick + (off ? " *" : "") + (a.note ? " - " + a.note.replace(/\n/g, "\n  ") : "")); });
+    var g = note("_general"); if (g) lines.push("note: " + g.replace(/\n/g, "\n  "));
+    return lines.join("\n"); }
+  function snapshot() { var s = {};
+    META.ids.forEach(function (id) { s[id] = { c: checked(id).map(function (x) { return x.value; }), n: note(id) }; });
+    s._general = note("_general"); return JSON.stringify(s); }
+  // ?answers= mirrors the page, so the URL can be shared as a partly filled form.
+  // It is deflated and base64url-encoded: URL-escaped JSON is ~3x longer.
+  function pack(s) { return new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("deflate-raw")))
+    .arrayBuffer().then(function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }); }
+  function unpack(v) { var b = atob(v.replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
+  // Debounced: Safari throws once replaceState runs ~100 times in 10s, which typing a note would hit.
+  // seq keeps a slow, older pack from overwriting a newer one.
+  var timer = null, seq = 0;
+  function setParam() { clearTimeout(timer); timer = null; var mine = ++seq;
+    pack(snapshot()).then(function (v) { if (mine !== seq) return;
+      var u = new URL(location.href); u.searchParams.set("answers", v); history.replaceState(null, "", u); }); }
+  function save() { clearTimeout(timer); timer = setTimeout(setParam, 300);
+    if (!store) return; try { store.setItem(KEY, snapshot()); } catch (e) {} }
+  function load(raw) { try { var s = JSON.parse(raw);
+    META.ids.forEach(function (id) { if (!s[id]) return;
+      inputs(id).forEach(function (x) { x.checked = s[id].c.indexOf(x.value) >= 0; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = s[id].n || ""; });
+    var g = document.querySelector('textarea[data-note="_general"]'); if (g && s._general) g.value = s._general;
+  } catch (e) {} }
+  function refresh() { var done = 0, def = 0;
+    META.ids.forEach(function (id) { var st = state(id);
+      if (st === "done") done++; if (st === "deferred") def++;
+      document.querySelectorAll('[data-nav="' + CSS.escape(id) + '"]').forEach(function (a) {
+        a.classList.toggle("done", st === "done"); a.classList.toggle("deferred", st === "deferred"); });
+      card(id).classList.toggle("done", st === "done"); card(id).classList.toggle("deferred", st === "deferred");
+      var q = card(id).querySelector(".qstate"); q.textContent = st === "open" ? "" : st; });
+    document.getElementById("status").textContent = done + " answered, " + def + " deferred, "
+      + (META.ids.length - done - def) + " open of " + META.ids.length;
+    save(); }
+  function here(id) { document.querySelectorAll("aside.minimap a").forEach(function (a) {
+      a.classList.toggle("current", a.dataset.nav === id); }); }
+  // While scrolling, the current question is the first card whose bottom is still below the sticky bar.
+  var ticking = false;
+  function follow() { ticking = false;
+    var top = cards.filter(function (c) { return c.getBoundingClientRect().bottom > 80; })[0];
+    if (top) here(top.dataset.qid); }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(follow); } },
+    { passive: true });
+  follow();
+  // A radio cannot be unchecked by a click, so remember whether it was checked before the click.
+  var was = null;
+  document.addEventListener("pointerdown", function (e) { var l = e.target.closest && e.target.closest("label.opt");
+    var r = l && l.querySelector("input[type=radio]"); was = r && r.checked ? r : null; });
+  document.addEventListener("click", function (e) {
+    var clear = e.target.closest && e.target.closest("[data-clear]");
+    if (clear) { var id = clear.dataset.clear; inputs(id).forEach(function (x) { x.checked = false; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = ""; refresh(); return; }
+    var l = e.target.closest && e.target.closest("label.opt"), r = l && l.querySelector("input[type=radio]");
+    if (r && was === r) { setTimeout(function () { r.checked = false; refresh(); }, 0); } was = null; });
+  document.addEventListener("change", refresh);
+  document.addEventListener("input", refresh);
+  document.getElementById("copy").addEventListener("click", function () {
+    var t = JSON.stringify(payload(), null, 2), out = document.getElementById("out"), status = document.getElementById("status");
+    out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    function fallback() { out.focus(); out.select(); status.textContent = "Copy failed: select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { status.textContent = "Copied. Paste it to hq."; }, fallback);
+    } else fallback(); });
+
+  // Send (TRIP-254): post {form, answers} to the blog's netlify/functions/three-corners-answers.mjs.
+  function plain() { document.getElementById("status").className = ""; }
+  document.addEventListener("change", plain); document.addEventListener("input", plain);
+  function payload() { return { form: META.form, answers: JSON.parse(json()) }; }
+  function say(msg, cls) { var el = document.getElementById("status"); el.textContent = msg; el.className = cls || ""; }
+  document.getElementById("send").addEventListener("click", function () {
+    var p = payload(), btn = this;
+    if (!p.answers.summary.answered && !p.answers.summary.deferred.length && !p.answers.note) { say("Pick at least one answer first.", "bad"); return; }
+    btn.disabled = true; say("Sending…"); setParam();
+    fetch("/api/three-corners-answers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(p) })
+      .then(function (r) { if (!r.ok) throw new Error("the server said " + r.status); })
+      .then(function () { say("Sent. Thanks! You can change answers and send again; the newest one counts.", "ok"); })
+      .catch(function (e) { say("Send failed (" + e.message + "). Press Copy JSON and paste it to hq instead.", "bad"); })
+      .then(function () { btn.disabled = false; });
+  });
+  // Keyboard. The target is the question you moved to with j/k; otherwise the first unanswered one.
+  // a s d f g h j k l pick that question's nth option (multi: toggle, and stay until an arrow key), ? defers it, n opens its note.
+  // After answering a single-choice question, the target moves on to the next unanswered one.
+  var cur = -1;
+  function firstOpen() { for (var i = 0; i < cards.length; i++) if (state(cards[i].dataset.qid) === "open") return i; return -1; }
+  function target() { return cur >= 0 ? cur : firstOpen(); }
+  function mark(scroll) { var t = target();
+    cards.forEach(function (c, j) { c.classList.toggle("focus", j === t); });
+    if (t >= 0) here(cards[t].dataset.qid);
+    if (scroll && t >= 0) cards[t].scrollIntoView({ block: "center", behavior: "smooth" }); }
+  var last = -1;
+  function pick(input) { var c = input.closest("section[data-qid]"); last = cards.indexOf(c);
+    if (input.type === "checkbox") { input.checked = !input.checked; cur = cards.indexOf(c); refresh(); mark(false); return; }
+    input.checked = true; refresh(); cur = -1; mark(true); }
+  // Cmd/Ctrl+C with nothing selected (and not in a note) copies the answers, the same as the button.
+  document.addEventListener("copy", function (e) {
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "TEXTAREA" || tag === "INPUT" || String(window.getSelection()) !== "") return;
+    var t = JSON.stringify(payload(), null, 2); e.clipboardData.setData("text/plain", t); e.preventDefault();
+    var out = document.getElementById("out"); out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    var open = META.ids.filter(function (id) { return state(id) === "open"; }).length;
+    document.getElementById("status").textContent = "Copied" + (open ? " (" + open + " still open)" : "") + ". Paste it to hq."; });
+  var sheet = document.getElementById("keys");
+  document.getElementById("keys-close").addEventListener("click", function () { sheet.close(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+      if (sheet.open) sheet.close(); else sheet.showModal(); e.preventDefault(); return; }
+    if (sheet.open) return;
+    // Tab / Shift+Tab move the highlight one question, from a note too (leaving it).
+    if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.target.tagName === "TEXTAREA") e.target.blur();
+      var from = target() < 0 ? (e.shiftKey ? cards.length : -1) : target();
+      cur = Math.max(0, Math.min(cards.length - 1, from + (e.shiftKey ? -1 : 1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "Escape" && e.target.tagName === "TEXTAREA") { e.target.blur(); cur = -1; mark(true); return; }
+    if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = target();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { var base = t < 0 ? 0 : t;
+      cur = Math.max(0, Math.min(cards.length - 1, base + (e.key === "ArrowDown" ? 1 : -1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "N" && last >= 0) { var lt = cards[last].querySelector("textarea"); if (lt) { cur = last; mark(true); lt.focus(); e.preventDefault(); } return; }
+    if (t < 0) return;
+    var el = cards[t];
+    if (e.key === "n") { var ta = el.querySelector("textarea"); if (ta) { ta.focus(); e.preventDefault(); } return; }
+    if (e.key === "?") { var d = el.querySelector('input[value="defer"]'); if (d) { pick(d); e.preventDefault(); } return; }
+    var i = "asdfghjkl".indexOf(e.key);
+    if (i >= 0) { var opts = el.querySelectorAll(".opt:not(.defer) input"); if (opts[i]) { pick(opts[i]); e.preventDefault(); } } });
+  // Clicking anywhere in a question makes it the target. A radio click then hands it on (below).
+  document.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest("section[data-qid]");
+    if (c) { cur = cards.indexOf(c); mark(false); } });
+  // Clicking an option hands the target back to "first unanswered".
+  // Any option change (mouse included) also records the question N reopens.
+  document.addEventListener("change", function (e) { if (!e.target.matches || !e.target.matches(".opt input")) return;
+    last = cards.indexOf(e.target.closest("section[data-qid]"));
+    if (e.target.type === "radio") { cur = -1; mark(false); } });
+  var param = new URLSearchParams(location.search).get("answers"), bad = false;
+  Promise.resolve(param).then(function (v) { return v && unpack(v); }).catch(function () { bad = true; return null; }).then(function (fromUrl) {
+    load(fromUrl || (store && store.getItem(KEY)) || "{}"); refresh(); mark(false);
+    if (bad) document.getElementById("status").textContent = "This link's answers could not be read; showing your saved answers."; });
+})();
+</script>
+</body>
+</html>
