@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Three Corners: playtest checklist</title>
-<meta name="description" content="What to try in the current Three Corners build: one line per change, grouped by where you meet it, with a checkbox for each.">
+<meta name="description" content="A three-run playtest plan for the current Three Corners build, eight questions to answer from play, and one line per change to try.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -47,7 +47,48 @@ body.calls-only li:not(.is-call){display:none}
 body.calls-only section:not(:has(li.is-call)){display:none}
 .foot{margin-top:28px;font-size:15px;color:var(--muted)}
 :focus-visible{outline:3px solid #6ec6ff;outline-offset:2px}
+body{padding-bottom:84px}
+h3{font:800 15px/1.2 Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.sub{margin:4px 0 10px;font-size:15px;max-width:80ch}
+.runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;background:none;border:0;border-radius:0;overflow:visible}
+.runs li,.runs li+li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.runs b{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:20px;color:var(--ink);line-height:1.1;margin-bottom:4px}
+.runs span{font-size:15px}
+.setup{margin:12px 0 0;padding:12px 14px 12px 34px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:15px}
+.setup li,.setup li+li{margin:3px 0;border:0}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.q.has-note{border-color:#5a9e2f}
+.q p{margin:0}
+.q .ask{color:var(--ink);font-weight:800;display:flex;gap:10px}
+.q .n{flex:none;font:800 14px/24px Nunito,sans-serif;width:24px;height:24px;text-align:center;border-radius:999px;background:var(--chip);color:var(--ink)}
+.q.has-note .n{background:#5a9e2f;color:#fff}
+.q .hint{font-size:15px;padding-left:34px}
+textarea{width:100%;min-height:64px;resize:vertical;font:16px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+textarea:focus{outline:none;border-color:var(--ink)}
+.q textarea{margin-left:34px;width:calc(100% - 34px)}
+.general{margin-top:12px}
+.group{margin-top:18px}
+.group:first-of-type{margin-top:0}
+.divider{margin-top:40px;padding-top:18px;border-top:2px solid var(--line)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(59,43,37,.08)}
+.dock .in{max-width:1180px;margin:0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#status{flex:1;font-size:15px;min-width:12ch}
+#status.ok{color:#3f7d1c;font-weight:800}
+#status.bad{color:#c2412f;font-weight:800}
+.dock button{font:800 16px/1 Nunito,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.dock button#send{background:var(--call);color:#3b2b25;border-color:#3b2b25}
+.dock button:disabled{opacity:.55;cursor:default}
+#outcard{margin-top:14px}
+#outcard textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #status.ok{color:#9be564}}
+:root[data-theme="dark"] #status.ok{color:#9be564}
 @media (max-width:760px){
+  .runs,.qs{grid-template-columns:minmax(0,1fr)}
+  .q .hint{padding-left:0}
+  .q textarea{margin-left:0;width:100%}
+  #status{flex-basis:100%}
+  body{padding-bottom:130px}
   label{grid-template-columns:30px minmax(0,1fr);}
   label .where,label .try{grid-column:2}
   .cols{display:none}
@@ -58,7 +99,7 @@ body.calls-only section:not(:has(li.is-call)){display:none}
 <body>
 <div class="wrap">
 <h1>Three Corners: what to try in this build</h1>
-<p class="lede">These are the changes since your last playtest, plus the open questions from earlier play checks. Each line says what changed, where you meet it, and what to try. Tick a line when you have seen it. Ticks stay in this browser. Lines marked <span class="call">Your call</span> need your judgement, mostly about the economy and the pace after the points cut. <a href="https://escherize.netlify.app/triangle/">Play the build</a>.</p>
+<p class="lede">Play three full runs, then answer the eight questions below and press <b>Send answers</b>. The checklist after the questions has one line per change: what changed, where you meet it, and what to try. Lines marked <span class="call">Your call</span> need your judgement. Ticks and notes stay in this browser. <a href="https://escherize.netlify.app/triangle/">Play the build</a>.</p>
 
 <div class="legend" aria-label="Pad buttons">
   <span>Pad names as the game prints them, on the Steam Deck:</span>
@@ -69,9 +110,13 @@ body.calls-only section:not(:has(li.is-call)){display:none}
   <span><span class="key">Select</span> skill tree (Deck View)</span>
   <span><span class="key">Start</span> Options (Deck Menu)</span>
   <span><span class="key">B</span> back</span>
+  <span><span class="key">L3</span> playtest note (press the left stick)</span>
 </div>
 
 <nav class="bar" aria-label="Sections">
+  <a class="jump" href="#plan">Plan</a>
+  <a class="jump" href="#questions">Questions</a>
+  <a class="jump" href="#new">New</a>
   <a class="jump" href="#hub">Hub</a>
   <a class="jump" href="#run">Run</a>
   <a class="jump" href="#classes">Classes</a>
@@ -83,6 +128,99 @@ body.calls-only section:not(:has(li.is-call)){display:none}
   <button id="calls" type="button" aria-pressed="false">Your calls only</button>
   <button id="reset" type="button">Clear ticks</button>
 </nav>
+
+<section id="plan">
+  <div class="head"><h2>Session plan: three full runs on the Deck</h2></div>
+  <p class="sub">Play each run to the end, win or die. Pick the class from its statue in the hub.</p>
+  <ol class="runs">
+    <li><b>Run 1: Warrior or Bard</b><span>A melee run. Watch the kill combo pill and the last-kill slow motion.</span></li>
+    <li><b>Run 2: Sorcerer or Witch</b><span>A caster run. Look for a named tree combo, for example the Witch's Hex drip + Broomstick.</span></li>
+    <li><b>Run 3: Hunter with Glass cannon</b><span>Take the Glass cannon rule when you reach it (+60% damage, half max HP). Expect close calls and Clutch clears.</span></li>
+  </ol>
+  <ul class="setup">
+    <li>Before run 1, open Options with <span class="key">Start</span> and check that <b>Run uploads</b> says On. On a keyboard, <span class="key">O</span> turns uploads on and off.</li>
+    <li>Press <span class="key">L3</span> to note anything as it happens: a bug, a cheap death, a moment that felt good. The note freezes the game and rides the run upload.</li>
+    <li>If Options says <b>Run uploads: Not available</b>, save the run log after the last run: <span class="key">Start</span>, then <b>Run log: Download</b>. On a keyboard, press <span class="key">P</span>.</li>
+  </ul>
+</section>
+
+<section id="questions">
+  <div class="head"><h2>What hq needs to know</h2></div>
+  <p class="sub">Answer from play, in a few words each. Skip any you can't answer. Your notes save in this browser as you type, so you can fill them in between runs.</p>
+  <div class="qs">
+    <div class="q" data-qid="points" data-title="Points and the tree"><p class="ask"><span class="n">1</span>How many skill points did each run end with, and did you know what each pick would do?</p><p class="hint">Count them on the tree (<span class="key">Select</span>) at the end. Name any node, tab or plan step that confused you.</p><textarea data-note="points" aria-label="Note for question 1"></textarea></div>
+    <div class="q" data-qid="pace" data-title="Pace"><p class="ask"><span class="n">2</span>Where did a run drag, and where did it rush?</p><p class="hint">Name the zone and room number. Say how long each run took.</p><textarea data-note="pace" aria-label="Note for question 2"></textarea></div>
+    <div class="q" data-qid="death" data-title="What killed you"><p class="ask"><span class="n">3</span>What killed you in each run, and was it fair?</p><p class="hint">The enemy or hazard, the zone and room, and whether you saw it coming.</p><textarea data-note="death" aria-label="Note for question 3"></textarea></div>
+    <div class="q" data-qid="combo" data-title="Kill combo"><p class="ask"><span class="n">4</span>Did you notice the kill combo pill, and did you play to keep a chain going?</p><p class="hint">Also: did the slow motion on a room's last kill feel good, or get in the way?</p><textarea data-note="combo" aria-label="Note for question 4"></textarea></div>
+    <div class="q" data-qid="surprises" data-title="Room surprises"><p class="ask"><span class="n">5</span>Which surprises did you meet: a gilded room, a Clutch clear, a jackpot chest?</p><p class="hint">Did any of them make you sit up, or did they pass unseen?</p><textarea data-note="surprises" aria-label="Note for question 5"></textarea></div>
+    <div class="q" data-qid="cards" data-title="Run cards"><p class="ask"><span class="n">6</span>Did the cards and signs change what you did next?</p><p class="hint">The boss line on a zone's first room, the rest-stop sign ("Ahead", stamps), and the death card ("Kept", "So close", climb again).</p><textarea data-note="cards" aria-label="Note for question 6"></textarea></div>
+    <div class="q" data-qid="par" data-title="Par"><p class="ask"><span class="n">7</span>Did you chase par times, and how many golds did each run get?</p><p class="hint">Did the par clock push you to play faster, or just add stress?</p><textarea data-note="par" aria-label="Note for question 7"></textarea></div>
+    <div class="q" data-qid="deck" data-title="Deck basics"><p class="ask"><span class="n">8</span>Did the Deck basics work?</p><p class="hint">Were pad names on screen from the start? Did <span class="key">L3</span> open a note? Could you draw the note's box with a finger? Did Brave ask for the mic, and did a clip record?</p><textarea data-note="deck" aria-label="Note for question 8"></textarea></div>
+  </div>
+  <div class="general"><h3>Anything else</h3><textarea data-note="_general" aria-label="Anything else"></textarea></div>
+  <div id="outcard" hidden><h3>Your answers as JSON</h3><textarea id="out" readonly aria-label="Answers as JSON"></textarea></div>
+</section>
+
+<section id="new">
+  <div class="head"><h2>New in this build</h2><span class="count"></span></div>
+  <div class="group">
+  <h3>Playtest notes</h3>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="new-note"><label><input type="checkbox"><span class="what"><span class="key">L3</span> freezes the game and opens a note: box the problem, pick tags, record a clip. <span class="key">Start</span> or <span class="key">L3</span> saves it and the game resumes.</span><span class="where">Anywhere, in a run or in the hub</span><span class="try">Make at least one note per run. After it closes, the game should ignore the closing press.</span></label></li>
+    <li data-id="new-note-box"><label><input type="checkbox"><span class="what">The box: drag with a finger on the Deck screen. With the pad, the stick moves the aim and <span class="key">A</span> sets each corner.</span><span class="where">The first step of a note</span><span class="try">Try both. <span class="key">B</span> undoes a corner. <span class="key">Y</span> skips the box.</span></label></li>
+    <li data-id="new-note-tags"><label><input type="checkbox"><span class="what">Six tags: bug, too hard, too easy, unclear, ugly, feels good.</span><span class="where">The second step of a note</span><span class="try">Move with the stick left and right. <span class="key">A</span> toggles a tag.</span></label></li>
+    <li data-id="new-note-voice"><label><input type="checkbox"><span class="what">Hold <span class="key">X</span> to record a voice clip, up to 30 s. The browser asks for the mic the first time.</span><span class="where">Any step of a note</span><span class="try">Allow the mic. A red ● and a seconds count show while you talk.</span></label></li>
+  </ol>
+  </div>
+  <div class="group">
+  <h3>Kills</h3>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="new-combo"><label><input type="checkbox"><span class="what">Kill combo: each kill within 2.5 s of the last extends a chain. Each chained kill's shard pays 10% more, up to +50% from the 6th kill.</span><span class="where">A pill on the right edge of the hero card, from the 2nd kill ("×3 combo")</span><span class="try">Chain a pack. Do you see the pill without looking for it?</span></label></li>
+    <li data-id="new-sweep"><label><input type="checkbox"><span class="what">Clear a fight room in one chain of 3 or more kills for an extra shard. The pill turns gold: "×3 whole room".</span><span class="where">Fight rooms</span><span class="try">Clear a Forest room without a pause between kills.</span></label></li>
+    <li data-id="new-lastkill" class="is-call"><label><input type="checkbox"><span class="what">The last kill in a room slows the game for 0.3 s, or 0.5 s on a big overkill. A jump or a dash ends it. <span class="call">Your call</span></span><span class="where">The last enemy in any room</span><span class="try">Does it feel like a payoff, or does it break your run to the door?</span></label></li>
+  </ol>
+  </div>
+  <div class="group">
+  <h3>Room surprises</h3>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="new-gilded"><label><input type="checkbox"><span class="what">About 1 fight room in 20 is gilded. Its enemies glow gold and each drops a second shard. The door does not show it.</span><span class="where">The arrival card turns gold: "Gilded: gold enemies drop extra shards"</span><span class="try">Note whether you met one in three runs.</span></label></li>
+    <li data-id="new-breather"><label><input type="checkbox"><span class="what">The fight room right after a Challenge room has a third fewer enemies. Nothing tells you.</span><span class="where">The room after a Challenge door</span><span class="try">Did that room feel like a breather?</span></label></li>
+    <li data-id="new-clutch"><label><input type="checkbox"><span class="what">Clear a fight or boss room under 10% health for "Clutch! · a shard". It does not heal you.</span><span class="where">Any room with a par clock, and boss rooms</span><span class="try">With half max HP, the Glass cannon run is the likeliest place to see one.</span></label></li>
+    <li data-id="new-jackpot"><label><input type="checkbox"><span class="what">About 1 chest in 10 is a jackpot: a big flare, then "Jackpot! +3 shards". The chest's point and token are unchanged.</span><span class="where">Hidden-room chests and Cache prizes</span><span class="try">Does the flare read as good news?</span></label></li>
+  </ol>
+  </div>
+  <div class="group">
+  <h3>Finds and feats</h3>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="new-treecombo"><label><input type="checkbox"><span class="what">The first time two tree nodes work together, the game names the pair over you, for example "COMBO · Acid flask + Blast jump". There are 8 to find.</span><span class="where">In a run. A Combos tab on the tree lists the ones found (<span class="key">LT</span> <span class="key">RT</span> switch tabs)</span><span class="try">Warrior: Meteor + Shockwave. Witch: Hex drip + Broomstick. The tab shows only after your first combo.</span></label></li>
+    <li data-id="new-tricks" class="is-call"><label><input type="checkbox"><span class="what">Class tricks pay +15 Delta the first time: Alchemist rocket jump, Thief pogo (three down hits before you land), Cavalier triple vault. <span class="call">Your call</span></span><span class="where">A Class tricks row under the feat board. A trick not found yet shows as a riddle</span><span class="try">Read the riddles. Could you guess a trick from its riddle?</span></label></li>
+    <li data-id="new-featbest"><label><input type="checkbox"><span class="what">Counted feats show your best, for example "Best run: 3 of 5". In a run, each gold par says "Five gold pars · 2 of 5".</span><span class="where">The feat board, and under each gold stamp</span><span class="try">Check the board after each run. Is any feat out of reach?</span></label></li>
+  </ol>
+  </div>
+  <div class="group">
+  <h3>Run cards</h3>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="new-horizon"><label><input type="checkbox"><span class="what">A zone's first room names its boss: "At the top: the Thornmother". When the boss shows in a door's look-ahead, its sticker replaces the 👑.</span><span class="where">The room card, and the doors near a zone's end</span><span class="try">Does knowing the boss early change how you play the zone?</span></label></li>
+    <li data-id="new-briefing"><label><input type="checkbox"><span class="what">A sign by the rest-stop door says what is ahead: the next boss and the 1 or 2 new enemies, with how to get past each one's guard.</span><span class="where">Rest stops, by the door out</span><span class="try">Read it. Did it help in the next zone?</span></label></li>
+    <li data-id="new-stamps"><label><input type="checkbox"><span class="what">Each zone has three stamps: a gold par, its hidden room and its Cache prize. All three in one zone pays 10 Delta.</span><span class="where">A stamps sign at the rest stop, and a stamps row on the run-end card</span><span class="try">Did you go out of your way for a missing stamp?</span></label></li>
+    <li data-id="new-death" class="is-call"><label><input type="checkbox"><span class="what">The death card starts with what you kept, for example "Kept: 31 Delta · 1 feat · Knight". "So close" names your nearest unlock. <span class="call">Your call</span></span><span class="where">The card after a death</span><span class="try"><span class="key">A</span> climbs again through the same door. <span class="key">B</span> closes the card. Does climbing straight back feel right?</span></label></li>
+  </ol>
+  </div>
+  <div class="group">
+  <h3>Points</h3>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="new-points" class="is-call"><label><input type="checkbox"><span class="what">Skill points per run are being retuned so a typical full run ends with about 20, and early runs with fewer. This build still has the old numbers. <span class="call">Your call</span></span><span class="where">The tree, <span class="key">Select</span></span><span class="try">Count your points at the end of each run, for question 1. Was it too many to plan, or too few?</span></label></li>
+  </ol>
+  </div>
+</section>
+
+<p class="divider sub">Still open from the 11 December list. Skip anything you have already checked.</p>
 
 <section id="hub">
   <div class="head"><h2>Hub</h2><span class="count"></span></div>
@@ -149,12 +287,9 @@ body.calls-only section:not(:has(li.is-call)){display:none}
   <div class="head"><h2>Rewards</h2><span class="count"></span></div>
   <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
   <ol>
-    <li data-id="rw-points" class="is-call"><label><input type="checkbox"><span class="what">Every room that pays tree points pays 1: Red Shrine (was 2), hidden room (was 3), Cache (was up to 2), each boss (was 1, 2, 3). <span class="call">Your call</span></span><span class="where">Map door notes, and the reward line on clear</span><span class="try">Over a full run, do you feel short of points? Count the nodes you own at each rest stop.</span></label></li>
-    <li data-id="rw-xp" class="is-call"><label><input type="checkbox"><span class="what">Each level costs 20% more XP. You end each zone about one level lower. The hub shows "Lv 1 0 / 18 XP". <span class="call">Your call</span></span><span class="where">XP bar, top-left card</span><span class="try">Note your level at each zone's end. Is the pace right, or too slow?</span></label></li>
     <li data-id="rw-gold"><label><input type="checkbox"><span class="what">A gold par pays 3 shards and a heart. Silver still pays 1 shard.</span><span class="where">Fight rooms, cleared under par</span><span class="try">Clear under par. No heart with Bloodlust or Fasting.</span></label></li>
     <li data-id="rw-plat" class="is-call"><label><input type="checkbox"><span class="what">A hidden Platinum time (0.7× par) pays a skill-point token. The token flips out of where the last enemy fell. The first one shows a "Platinum!" banner. <span class="call">Your call</span></span><span class="where">Fight rooms, cleared very fast</span><span class="try">Walk into the token for +1 point. Is Platinum rare but reachable? It should come about 1 room in 12.</span></label></li>
     <li data-id="rw-chest"><label><input type="checkbox"><span class="what">A hidden-room chest pays its 1 point and a token.</span><span class="where">Hidden rooms</span><span class="try">Open a chest. Points should go up by 2 in all.</span></label></li>
-    <li data-id="rw-feats"><label><input type="checkbox"><span class="what">Speed feats, such as "Five gold pars", count from the first run.</span><span class="where">The feat board in the hub</span><span class="try">Check the board after a run. Is any feat out of reach?</span></label></li>
   </ol>
 </section>
 
@@ -187,19 +322,23 @@ body.calls-only section:not(:has(li.is-call)){display:none}
   </ol>
 </section>
 
-<p class="foot">Build on main as of 11 December 2026.</p>
+<p class="foot">Build 1eb99b7, 12 December 2026.</p>
 </div>
+<div class="dock"><div class="in"><span id="status" role="status" aria-live="polite"></span>
+<button type="button" id="copy">Copy JSON</button><button type="button" id="send">Send answers</button></div></div>
 <script>
 (() => {
-  const KEY = 'three-corners.playtest-checklist.v1';
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-  const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
-  let state = load();
+  const FORM = 'playtest-20261212', BUILD = '1eb99b7';
+  const KEY = 'three-corners.playtest-checklist.v1', NKEY = 'three-corners.' + FORM + '.notes';
+  const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+  const save = (k, s) => { try { localStorage.setItem(k, JSON.stringify(s)); } catch {} };
+  let state = load(KEY);
   const items = [...document.querySelectorAll('li[data-id]')];
   const tally = () => {
     let done = 0;
     for (const sec of document.querySelectorAll('section')) {
       const lis = sec.querySelectorAll('li[data-id]');
+      if (!lis.length) continue;
       const d = sec.querySelectorAll('li.done').length;
       sec.querySelector('.count').textContent = `${d} of ${lis.length}`;
       done += d;
@@ -213,7 +352,7 @@ body.calls-only section:not(:has(li.is-call)){display:none}
     box.addEventListener('change', () => {
       if (box.checked) state[li.dataset.id] = 1; else delete state[li.dataset.id];
       li.classList.toggle('done', box.checked);
-      save(state); tally();
+      save(KEY, state); tally();
     });
   }
   const calls = document.getElementById('calls');
@@ -223,11 +362,55 @@ body.calls-only section:not(:has(li.is-call)){display:none}
     document.body.classList.toggle('calls-only', on);
   });
   document.getElementById('reset').addEventListener('click', () => {
-    state = {}; save(state);
+    state = {}; save(KEY, state);
     for (const li of items) { li.querySelector('input').checked = false; li.classList.remove('done'); }
     tally();
   });
   tally();
+
+  // The eight questions: one note each, saved as you type.
+  const qs = [...document.querySelectorAll('.q[data-qid]')];
+  const areas = [...document.querySelectorAll('textarea[data-note]')];
+  const notes = load(NKEY);
+  const text = (id) => (document.querySelector(`textarea[data-note="${id}"]`).value || '').trim();
+  const status = document.getElementById('status');
+  const say = (msg, cls) => { status.textContent = msg; status.className = cls || ''; };
+  const count = () => {
+    let n = 0;
+    for (const q of qs) { const has = !!text(q.dataset.qid); q.classList.toggle('has-note', has); if (has) n++; }
+    say(`${n} of ${qs.length} questions answered`);
+  };
+  for (const a of areas) {
+    a.value = notes[a.dataset.note] || '';
+    a.addEventListener('input', () => { notes[a.dataset.note] = a.value; save(NKEY, notes); count(); });
+  }
+  count();
+  const payload = () => {
+    const answers = {};
+    for (const q of qs) { const n = text(q.dataset.qid); answers[q.dataset.qid] = n ? { title: q.dataset.title, note: n } : { title: q.dataset.title }; }
+    const out = { form: FORM, build: BUILD, answered_at: new Date().toISOString(), answers,
+      seen: items.filter((li) => li.classList.contains('done')).map((li) => li.dataset.id),
+      summary: { answered: qs.filter((q) => text(q.dataset.qid)).length, unanswered: qs.filter((q) => !text(q.dataset.qid)).map((q) => q.dataset.qid) } };
+    const g = text('_general'); if (g) out.note = g;
+    return { form: FORM, answers: out };
+  };
+  document.getElementById('copy').addEventListener('click', () => {
+    const t = JSON.stringify(payload(), null, 2), out = document.getElementById('out');
+    out.value = t; document.getElementById('outcard').hidden = false;
+    const fallback = () => { out.focus(); out.select(); say('Copy failed: select the text in the box and copy it.', 'bad'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => say('Copied. Paste it to hq.', 'ok'), fallback);
+    else fallback();
+  });
+  document.getElementById('send').addEventListener('click', function () {
+    const p = payload(), btn = this;
+    if (!p.answers.summary.answered && !p.answers.note && !p.answers.seen.length) { say('Write at least one answer first.', 'bad'); return; }
+    btn.disabled = true; say('Sending…');
+    fetch('/api/three-corners-answers', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p) })
+      .then((r) => { if (!r.ok) throw new Error('the server said ' + r.status); })
+      .then(() => say('Sent. Thanks! You can change answers and send again; the newest one counts.', 'ok'))
+      .catch((e) => say('Send failed (' + e.message + '). Press Copy JSON and paste it to hq instead.', 'bad'))
+      .then(() => { btn.disabled = false; });
+  });
 })();
 </script>
 </body>
