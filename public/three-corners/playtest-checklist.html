@@ -215,7 +215,7 @@ textarea:focus{outline:none;border-color:var(--ink)}
   <h3>Points</h3>
   <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
   <ol>
-    <li data-id="new-points" class="is-call"><label><input type="checkbox"><span class="what">Skill points per run are being retuned so a typical full run ends with about 20, and early runs with fewer. This build still has the old numbers. <span class="call">Your call</span></span><span class="where">The tree, <span class="key">Select</span></span><span class="try">Count your points at the end of each run, for question 1. Was it too many to plan, or too few?</span></label></li>
+    <li data-id="new-points" class="is-call"><label><input type="checkbox"><span class="what">Skill points per run are retuned: a typical full run ends with about 20, and early runs with fewer. Classes grow every level. <span class="call">Your call</span></span><span class="where">The tree, <span class="key">Select</span></span><span class="try">Count your points at the end of each run, for question 1. Was it too many to plan, or too few?</span></label></li>
   </ol>
   </div>
 </section>
@@ -322,13 +322,13 @@ textarea:focus{outline:none;border-color:var(--ink)}
   </ol>
 </section>
 
-<p class="foot">Build 1eb99b7, 12 December 2026.</p>
+<p class="foot">Build cf16648, 12 December 2026.</p>
 </div>
 <div class="dock"><div class="in"><span id="status" role="status" aria-live="polite"></span>
 <button type="button" id="copy">Copy JSON</button><button type="button" id="send">Send answers</button></div></div>
 <script>
 (() => {
-  const FORM = 'playtest-20261212', BUILD = '1eb99b7';
+  const FORM = 'playtest-20261212', BUILD = 'cf16648';
   const KEY = 'three-corners.playtest-checklist.v1', NKEY = 'three-corners.' + FORM + '.notes';
   const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
   const save = (k, s) => { try { localStorage.setItem(k, JSON.stringify(s)); } catch {} };
