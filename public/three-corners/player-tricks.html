@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Corners: player tricks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#f4f6f9; --surface:#fff; --surface-2:#eef1f6; --ink:#17202c; --muted:#5a6575; --line:#dbe0e8;
+  --accent:#2553c9; --accent-soft:#e6edfc; --good:#1b7f3b; --good-soft:#e4f4e8; --warn:#9a5b00; --warn-soft:#fdf1dc;
+  --sans: system-ui,-apple-system,"Segoe UI",sans-serif; --mono: ui-monospace,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1319; --surface:#161c25; --surface-2:#1c2330; --ink:#e4e9f0;
+  --muted:#98a3b3; --line:#2a3240; --accent:#8aa8ff; --accent-soft:#1f2b47; --good:#7fd69a; --good-soft:#1a3324;
+  --warn:#f0b35a; --warn-soft:#3a2c14; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { background:var(--bg); color:var(--ink); font:15px/1.6 var(--sans); margin:0; padding:28px 16px 120px; }
+.wrap { max-width:880px; margin:0 auto; display:grid; gap:14px; }
+.eyebrow { font:12px var(--mono); color:var(--muted); }
+h1 { font:600 28px/1.2 var(--sans); margin:4px 0 6px; }
+h3 { font:600 16px/1.35 var(--sans); margin:0; flex:1; }
+p { margin:0 0 8px; max-width:76ch; }
+ul { margin:0 0 8px; padding-left:20px; max-width:76ch; }
+code { font:.86em var(--mono); background:var(--surface-2); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+a { color:var(--accent); overflow-wrap:anywhere; }
+table { border-collapse:collapse; margin:4px 0 10px; font-size:14px; }
+th, td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+th { background:var(--surface-2); }
+.intro p { color:var(--muted); }
+nav.jump { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:6px; padding:8px 0; background:var(--bg); }
+nav.jump a { font:12px var(--mono); text-decoration:none; color:var(--muted); border:1px solid var(--line);
+  border-radius:999px; padding:2px 9px; background:var(--surface); }
+nav.jump a.done { color:var(--good); border-color:var(--good); background:var(--good-soft); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); background:var(--warn-soft); }
+/* Mini map: the questions down the side, on screens wide enough to hold it beside the cards. */
+aside.minimap { display:none; }
+@media (min-width: 1360px) {
+  aside.minimap { display:block; position:fixed; top:24px; bottom:90px; width:230px; overflow-y:auto;
+    left:max(12px, calc(50% - 440px - 254px)); font-size:12.5px; line-height:1.35; }
+  aside.minimap a { display:flex; gap:7px; align-items:baseline; padding:4px 8px; margin-bottom:2px; border-radius:6px;
+    color:var(--muted); text-decoration:none; border-left:3px solid transparent; }
+  aside.minimap a:hover { background:var(--surface-2); color:var(--ink); }
+  aside.minimap .n { font:11px var(--mono); min-width:18px; }
+  aside.minimap .t { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  aside.minimap .b { color:var(--warn); }
+  aside.minimap a.done { color:var(--good); background:var(--good-soft); }
+  aside.minimap a.deferred { color:var(--warn); background:var(--warn-soft); }
+  aside.minimap a.current { border-left-color:var(--accent); color:var(--ink); }
+}
+.card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; scroll-margin-top:48px; }
+.card.focus { outline:2px solid var(--accent); outline-offset:2px; }
+.card.done { background:var(--good-soft); border-color:var(--good); }
+.card.deferred { background:var(--warn-soft); border-color:var(--warn); }
+.head { display:flex; gap:10px; align-items:baseline; margin-bottom:8px; }
+.num { font:500 13px var(--mono); color:var(--accent); }
+.pill { font:11px var(--mono); color:var(--warn); border:1px solid var(--warn); border-radius:999px; padding:0 7px; }
+.why { margin:8px 0; padding:8px 10px; border-left:3px solid var(--line); }
+.why .lbl { display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+.why p:first-of-type { margin-top:0; } .why p:last-child { margin-bottom:0; }
+figure.diagram { margin:10px 0; padding:10px; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:auto; text-align:center; }
+figure.diagram svg { max-width:100%; height:auto; }
+details { margin:4px 0 8px; } summary { cursor:pointer; color:var(--muted); font-size:13px; }
+details .body { border-left:3px solid var(--line); padding-left:10px; margin-top:6px; }
+.opts { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.opt { display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:start; padding:8px 10px;
+  border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+.opt:hover { border-color:var(--accent); }
+.opt:has(input:checked) { border-color:var(--accent); background:var(--accent-soft); }
+.opt.defer { border-style:dashed; color:var(--muted); }
+.opt input { margin-top:4px; }
+kbd { font:500 12px var(--mono); color:var(--accent); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; margin-right:6px; }
+.sub { display:block; color:var(--muted); font-size:13px; margin-top:2px; }
+.loc { font:11px var(--mono); color:var(--muted); border:1px solid currentColor; border-radius:4px; padding:0 5px; margin-left:8px; }
+.tag { font:11px var(--mono); color:var(--good); background:var(--good-soft); border-radius:4px; padding:1px 6px; margin-left:8px; }
+textarea { width:100%; margin-top:8px; font:14px/1.5 var(--sans); padding:8px 10px; border:1px solid var(--line);
+  border-radius:8px; background:var(--surface); color:var(--ink); resize:vertical; }
+.row { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
+.qstate { font:12px var(--mono); color:var(--muted); }
+button { font:500 14px var(--sans); border-radius:8px; padding:8px 14px; cursor:pointer; border:1px solid var(--accent);
+  background:var(--accent); color:#fff; }
+button.ghost { background:transparent; color:var(--muted); border-color:var(--line); padding:4px 10px; font-size:13px; }
+.bar { position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--line); padding:10px 16px; }
+.bar .in { max-width:880px; margin:0 auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+#status { flex:1; font-size:13px; color:var(--muted); }
+#out { font:12px/1.4 var(--mono); min-height:160px; }
+dialog#keys { border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); max-width:560px; padding:18px 20px; }
+dialog#keys::backdrop { background:rgba(0,0,0,.35); }
+dialog#keys td:first-child { white-space:nowrap; }
+.keys { font:12px var(--mono); color:var(--muted); }
+
+/* Three Corners paper (TRIP-254): the GMTK page's palette and type; touch first (Steam Deck). */
+:root { --bg:#fbf6ee; --surface:#fff; --surface-2:#f4ece2; --ink:#3b2b25; --muted:#8a766d; --line:#e6d9ca;
+  --accent:#3b2b25; --accent-soft:#f4ece2; --good:#2f7d4f; --good-soft:#e6f3ea; --warn:#8a5a00; --warn-soft:#fff4d6;
+  --yellow:#ffc93c; --sans: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1d1613; --surface:#2a201c; --surface-2:#3a2d27; --ink:#f4ece2;
+  --muted:#b09f94; --line:#46382f; --accent:#f4ece2; --accent-soft:#3a2d27; --good:#8fd8a8; --good-soft:#1f3326;
+  --warn:#ffc93c; --warn-soft:#3a2f14; color-scheme:dark; } }
+body { font:16px/1.55 var(--sans); padding-bottom:130px; }
+.wrap { max-width:920px; }
+h1, h3 { font-family:"Baloo 2", Nunito, system-ui, sans-serif; color:var(--ink); }
+h1 { font-weight:800; font-size:clamp(30px,4.6vw,42px); line-height:1.1; }
+h3 { font-weight:800; font-size:21px; line-height:1.2; }
+.eyebrow { font:800 14px/1.3 var(--sans); letter-spacing:.02em; }
+.intro p { color:var(--ink); }
+.card { border:3px solid var(--ink); border-radius:14px; padding:20px 22px; }
+.card.done { background:var(--surface); border-color:var(--good); box-shadow:0 0 0 2px var(--good) inset; }
+.card.deferred { background:var(--surface); border-color:var(--warn); box-shadow:0 0 0 2px var(--warn) inset; }
+.card.focus { outline:3px solid #6ec6ff; outline-offset:3px; }
+.num { display:inline-grid; place-items:center; width:34px; height:34px; flex:none; border-radius:50%; background:var(--yellow);
+  color:#3b2b25; border:2.5px solid var(--ink); font:800 17px/1 "Baloo 2", Nunito, sans-serif; align-self:center; }
+.head { align-items:center; }
+.why { border-left-color:var(--yellow); border-left-width:4px; }
+.why .lbl { font-weight:800; }
+figure.diagram { border:2px solid var(--line); border-radius:12px; }
+code { background:var(--surface-2); color:var(--ink); }
+th { background:var(--surface-2); font-weight:800; }
+.opt { min-height:52px; padding:12px 14px; border:2px solid var(--line); border-radius:12px; -webkit-tap-highlight-color:transparent; }
+.opt:hover { border-color:var(--ink); }
+.opt:has(input:checked) { border-color:var(--ink); background:var(--surface-2); box-shadow:0 0 0 1px var(--ink) inset; }
+.opt input { width:20px; height:20px; margin-top:2px; accent-color:var(--ink); }
+.opt > span { font-weight:700; color:var(--ink); }
+.opt .sub { font-weight:400; }
+.tag { font:800 11.5px/1 var(--sans); background:var(--yellow); color:#3b2b25; border:1.5px solid #3b2b25; border-radius:999px; padding:3px 7px; }
+.loc { font:700 11.5px/1 var(--sans); border-radius:999px; padding:3px 7px; }
+kbd { color:var(--muted); font-size:11px; }
+textarea { min-height:48px; font:16px/1.45 var(--sans); border:2px solid var(--line); border-radius:12px; background:var(--bg); }
+textarea:focus { outline:none; border-color:var(--ink); }
+nav.jump a { font:800 13px/1 var(--sans); padding:8px 13px; border:2px solid var(--ink); color:var(--ink); min-height:34px; }
+nav.jump a.done { color:var(--good); border-color:var(--good); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); }
+button { font:800 17px/1 var(--sans); min-height:48px; padding:10px 20px; border-radius:12px; border:3px solid var(--ink);
+  background:var(--surface); color:var(--ink); -webkit-tap-highlight-color:transparent; }
+button:disabled { opacity:.55; cursor:default; }
+button:focus-visible { outline:3px solid #6ec6ff; outline-offset:2px; }
+button#send { background:var(--yellow); color:#3b2b25; border-color:#3b2b25; }
+button.ghost { min-height:36px; font-size:14px; border-width:2px; }
+.bar { border-top:3px solid var(--ink); padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); }
+.bar .in { max-width:920px; }
+#status { font-size:15px; }
+#status.ok { color:var(--good); font-weight:800; }
+#status.bad { color:#d2483c; font-weight:800; }
+figure.diagram svg { max-width:min(100%, 640px); }
+
+/* player-tricks: lesson headers, the lesson pill, and the three facts on each card */
+.lesson { margin:22px 0 0; padding:0 2px; }
+.lesson h2 { font:800 26px/1.15 "Baloo 2", Nunito, system-ui, sans-serif; margin:0 0 4px; }
+.lesson p { color:var(--muted); margin:0; }
+.lesson .src { font-weight:800; color:var(--ink); }
+.facts { display:grid; grid-template-columns:118px 1fr; gap:6px 14px; margin:6px 0 10px; }
+.facts dt { font:800 12px/1.6 var(--sans); letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+.facts dd { margin:0; }
+@media (max-width: 560px) { .facts { grid-template-columns:1fr; } .facts dd { margin-bottom:6px; } }
+.meta { display:flex; flex-wrap:wrap; gap:6px; margin:-2px 0 8px 44px; }
+.chip { font:800 12px/1 var(--sans); border:2px solid var(--line); border-radius:999px; padding:4px 9px; color:var(--muted); }
+.chip.cost-cheap { color:var(--good); border-color:var(--good); }
+.chip.cost-medium { color:var(--warn); border-color:var(--warn); }
+.chip.cost-big { color:#c0392b; border-color:#c0392b; }
+.chip.swap { background:var(--yellow); color:#3b2b25; border-color:#3b2b25; }
+.chip.ships { color:var(--ink); border-color:var(--ink); }
+.swapnote { font-size:14px; color:var(--muted); margin:0 0 8px; }
+table.swaps { width:100%; }
+table.swaps td:first-child { white-space:nowrap; }
+@media (max-width: 560px) { .meta { margin-left:0; } }
+/* 20 tricks: one row of pills, sliding sideways where it does not fit, so it never covers a card's title */
+nav.jump { flex-wrap:nowrap; overflow-x:auto; gap:5px; scrollbar-width:none; }
+nav.jump::-webkit-scrollbar { display:none; }
+nav.jump a { flex:none; min-width:36px; padding:8px 0; text-align:center; }
+.card, .lesson { scroll-margin-top:64px; }
+.facts dt { padding-top:3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="intro"><div class="eyebrow">Three Corners · 2026-12-11 · TRIP-256</div><h1>Three Corners: 20 player tricks</h1>
+<p>Dan Garon ran games at Zynga. He wrote <a href="https://x.com/dangaron/status/2131136725091328508">a thread on how games keep people playing</a>. x.com does not let a script read a whole thread, so only the opening post and three lessons came through:</p><ul><li><b>Wow moments.</b> Surprise and delight, hidden rewards, and discoveries that make you rethink the core loop.</li><li><b>Near-term goals.</b> Many small goals in view at once, never one giant progress bar.</li><li><b>Stress balanced by refuge.</b> Safe places, like a spawn point or a home, between the hard parts.</li></ul><p>The opening post frames the whole thread: games hook players on purpose. The fourth group of cards draws on that frame, using varied rewards and reasons to come back. Every trick here is the version that respects the player: no timers that punish you for missing a day, and no paid randomness.</p><p>hq drafted 20 tricks. I checked each one against the game as it is on 2026-12-11 and against your design decisions. Each card says what the player would feel, what is in the game today, what the change touches, and how big it is: <b>cheap</b> (an afternoon), <b>medium</b> (a few days) or <b>big</b> (a week or more). Five drafts already ship, or go against something you asked for, so I swapped them for the next best idea from the same lesson:</p>
+<table class="swaps"><thead><tr><th>#</th><th>Draft that already ships (or that you ruled out)</th><th>Swapped for</th></tr></thead><tbody><tr><td><a href="#q-t2">2</a></td><td>Secret walls with a cracked-wall tell</td><td>Combo found</td></tr><tr><td><a href="#q-t5">5</a></td><td>Living hub: statues that salute as you pass</td><td>Secret shortcut</td></tr><tr><td><a href="#q-t7">7</a></td><td>Next-node preview on level-up</td><td>Zone stamp card</td></tr><tr><td><a href="#q-t9">9</a></td><td>Rooms-to-boss pips on the map and HUD</td><td>Boss on the horizon</td></tr><tr><td><a href="#q-t11">11</a></td><td>Camps as true refuge: calm music, no par clock, a visible heal</td><td>Rest-stop briefing</td></tr></tbody></table>
+<p>Pick Accept, Veto or Defer on each card, add a note if you like, then press <b>Send answers</b> at the bottom. If sending fails, press <b>Copy JSON</b> and paste it to hq.</p>
+<p class="keys">Keyboard: press <kbd>⌘</kbd><kbd>K</kbd> (<kbd>Ctrl</kbd><kbd>K</kbd>) for the cheatsheet.</p></header>
+<nav class="jump"><a href="#q-t1" data-nav="t1">1</a><a href="#q-t2" data-nav="t2">2</a><a href="#q-t3" data-nav="t3">3</a><a href="#q-t4" data-nav="t4">4</a><a href="#q-t5" data-nav="t5">5</a><a href="#q-t6" data-nav="t6">6</a><a href="#q-t7" data-nav="t7">7</a><a href="#q-t8" data-nav="t8">8</a><a href="#q-t9" data-nav="t9">9</a><a href="#q-t10" data-nav="t10">10</a><a href="#q-t11" data-nav="t11">11</a><a href="#q-t12" data-nav="t12">12</a><a href="#q-t13" data-nav="t13">13</a><a href="#q-t14" data-nav="t14">14</a><a href="#q-t15" data-nav="t15">15</a><a href="#q-t16" data-nav="t16">16</a><a href="#q-t17" data-nav="t17">17</a><a href="#q-t18" data-nav="t18">18</a><a href="#q-t19" data-nav="t19">19</a><a href="#q-t20" data-nav="t20">20</a></nav>
+<aside class="minimap" aria-label="Tricks"><a href="#q-t1" data-nav="t1"><span class="n">1</span><span class="t">Gilded rooms</span></a><a href="#q-t2" data-nav="t2"><span class="n">2</span><span class="t">Combo found</span></a><a href="#q-t3" data-nav="t3"><span class="n">3</span><span class="t">One planted trick per class</span></a><a href="#q-t4" data-nav="t4"><span class="n">4</span><span class="t">Clutch bonus</span></a><a href="#q-t5" data-nav="t5"><span class="n">5</span><span class="t">Secret shortcut</span></a><a href="#q-t6" data-nav="t6"><span class="n">6</span><span class="t">A second room goal</span></a><a href="#q-t7" data-nav="t7"><span class="n">7</span><span class="t">Zone stamp card</span></a><a href="#q-t8" data-nav="t8"><span class="n">8</span><span class="t">Feat progress</span></a><a href="#q-t9" data-nav="t9"><span class="n">9</span><span class="t">Boss on the horizon</span></a><a href="#q-t10" data-nav="t10"><span class="n">10</span><span class="t">&quot;So close&quot; on the end-of-run card</span></a><a href="#q-t11" data-nav="t11"><span class="n">11</span><span class="t">Rest-stop briefing</span></a><a href="#q-t12" data-nav="t12"><span class="n">12</span><span class="t">A breather after a Dangerous room</span></a><a href="#q-t13" data-nav="t13"><span class="n">13</span><span class="t">Grace that protects</span></a><a href="#q-t14" data-nav="t14"><span class="n">14</span><span class="t">Boss antechamber</span></a><a href="#q-t15" data-nav="t15"><span class="n">15</span><span class="t">Jackpot chests</span></a><a href="#q-t16" data-nav="t16"><span class="n">16</span><span class="t">Last-kill slow motion</span></a><a href="#q-t17" data-nav="t17"><span class="n">17</span><span class="t">Movement style meter</span></a><a href="#q-t18" data-nav="t18"><span class="n">18</span><span class="t">Death card leads with what you kept</span></a><a href="#q-t19" data-nav="t19"><span class="n">19</span><span class="t">Par ghost</span></a><a href="#q-t20" data-nav="t20"><span class="n">20</span><span class="t">Daily run</span></a></aside>
+<header class="lesson" id="lesson-wow"><h2>1. Wow moments</h2><p><span class="src">From the thread:</span> surprise and delight, hidden rewards, and discoveries that make you rethink the core loop.</p></header><section class="card" id="q-t1" data-qid="t1" data-type="single" data-title="Gilded rooms" data-rec="accept"><div class="head"><span class="num">1</span><h3>Gilded rooms</h3></div><div class="meta"><span class="chip">Wow moments</span><span class="chip cost-medium">medium</span><span class="chip">not built</span></div><p>About 1 room in 20 gets a twist, with a banner as you come in. Start with one twist: golden enemies that drop shards. Low gravity and a room of chests could follow.</p><dl class="facts"><dt>Player feels</dt><dd>"Wait, what is this room?" A jolt on a run you thought you knew.</dd><dt>Today</dt><dd>Not built. Rooms differ by layout and by map type (Fight, Dangerous, Red Shrine, Camp, Cache), and every type shows on the doors before you choose.</dd><dt>It touches</dt><dd>The run's room deal, enemy drops, and the room card at the top of the screen.</dd><dt>Decisions</dt><dd><b>No level scaling:</b> the twist comes from the run's seed, never from your level or build. <b>Doors look ahead:</b> a twist you only see on arrival bends this; it would have to be a bonus, never a danger.</dd></dl><div class="why"><span class="lbl">My read: Accept</span><p>A good fit for the lesson, and a twist that only adds a reward keeps the doors honest. One twist first, then more if it lands in playtests.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t1" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t1" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t1" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t1" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t1">Clear</button></div></section><section class="card" id="q-t2" data-qid="t2" data-type="single" data-title="Combo found" data-rec="accept"><div class="head"><span class="num">2</span><h3>Combo found</h3></div><div class="meta"><span class="chip">Wow moments</span><span class="chip cost-medium">medium</span><span class="chip swap">swapped in</span></div><p class="swapnote"><b>Swapped.</b> The draft was secret walls. Those ship: hidden rooms (TRIP-191) sit behind a crack in the rock that only good movement reaches, finding one is a feat, and their chest pops a skill-point token.</p><p>The first time two of your tree nodes work together, the game names it over your head (for example "Combo: Acid flask + Rocket jump") and adds it to a combo list on the tree screen. Start with about 8 hand-named combos.</p><dl class="facts"><dt>Player feels</dt><dd>"I found something the game did not tell me." This is the lesson's "discovery that makes you rethink the loop".</dd><dt>Today</dt><dd>Partly, by accident: the game already says "Rocket jump" when your own blast throws you up. Nothing else is named, and there is no list.</dd><dt>It touches</dt><dd>A check for each named pair as it happens, the floating text, and a list on the tree screen.</dd><dt>Decisions</dt><dd><b>Core pleasure:</b> finding tree combos is half the fun, so this rewards the right thing. <b>Skill ladder:</b> combos appear only once found, never as a list of everything up front.</dd></dl><div class="why"><span class="lbl">My read: Accept</span><p>It points the wow at the thing you already call the game's core. Cost grows with each combo, so start small.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t2" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t2" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t2" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t2" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t2">Clear</button></div></section><section class="card" id="q-t3" data-qid="t3" data-type="single" data-title="One planted trick per class" data-rec="accept"><div class="head"><span class="num">3</span><h3>One planted trick per class</h3></div><div class="meta"><span class="chip">Wow moments</span><span class="chip cost-medium">medium</span><span class="chip ships">partly ships</span></div><p>Each class gets one legal, slightly broken trick (pogo off your own shot, a rocket jump), and doing it the first time pays a feat.</p><dl class="facts"><dt>Player feels</dt><dd>"Am I allowed to do that?" Then the game says yes, and pays you.</dd><dt>Today</dt><dd>Partly. Some tricks exist and stay on purpose: the Alchemist's rocket jump stays and says so, and the Thief's ring has the pogo. No feat pays for them, and most classes have none.</dd><dt>It touches</dt><dd>A check for each trick, and a class track of feats beside the hub's feat board.</dd><dt>Decisions</dt><dd><b>15 classes:</b> that is 15 tricks to find, so start with the classes that have one. <b>Feat board:</b> its order teaches, so class feats go on their own track. <b>Movement triggers:</b> you liked movement that triggers things, and most tricks would be movement.</dd></dl><div class="why"><span class="lbl">My read: Accept</span><p>Good wow per unit of work for the classes that already have a trick. The rest can come as classes get polished.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t3" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t3" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t3" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t3" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t3">Clear</button></div></section><section class="card" id="q-t4" data-qid="t4" data-type="single" data-title="Clutch bonus" data-rec="accept"><div class="head"><span class="num">4</span><h3>Clutch bonus</h3></div><div class="meta"><span class="chip">Wow moments</span><span class="chip cost-cheap">cheap</span><span class="chip">not built</span></div><p>Clear a room with less than 10% of your health left: "Clutch!" and a shard.</p><dl class="facts"><dt>Player feels</dt><dd>Pride in a narrow escape, instead of only relief.</dd><dt>Today</dt><dd>Not built. The death replay shows how you died; nothing marks a near-death save.</dd><dt>It touches</dt><dd>The room-clear check and one reward.</dd><dt>Decisions</dt><dd><b>No free sustain:</b> the reward is a shard, never a heal. <b>Par medals:</b> it stacks with par, so keep it small.</dd></dl><div class="why"><span class="lbl">My read: Accept</span><p>Cheap and on theme. Some players may sit at low health on purpose; at 10% that is a real gamble, which is fine.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t4" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t4" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t4" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t4" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t4">Clear</button></div></section><section class="card" id="q-t5" data-qid="t5" data-type="single" data-title="Secret shortcut" data-rec="defer"><div class="head"><span class="num">5</span><h3>Secret shortcut</h3></div><div class="meta"><span class="chip">Wow moments</span><span class="chip cost-medium">medium</span><span class="chip swap">swapped in</span></div><p class="swapnote"><b>Swapped.</b> The draft was a living hub. That mostly ships (TRIP-233): classes you own stand alive in place of their statues, each gets a tent, the gate gets a pennant per zone you reach, the summit gets a flag once you win, and the mentor has a line about your last run. Only the salute is missing.</p><p>About 1 hidden room in 3 has a second door: a shortcut that skips the next row of the zone map.</p><dl class="facts"><dt>Player feels</dt><dd>A find that changes your route, not only your purse.</dd><dt>Today</dt><dd>Not built. A hidden room leads back to the room you came from.</dd><dt>It touches</dt><dd>The hidden room's doors and the zone map (skip a row).</dd><dt>Decisions</dt><dd><b>Map rules:</b> every path has 6-8 fights, and a skip can take a path under 6. <b>Slower leveling:</b> a skipped room is a skipped point. That is the price, and it suits a par runner.</dd></dl><div class="why"><span class="lbl">My read: Defer</span><p>A real discovery, but it trades points for time, and the map rules would need a tweak. Worth it after Par settles.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t5" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t5" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t5" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="tag">my pick</span><span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t5" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t5">Clear</button></div></section><header class="lesson" id="lesson-goals"><h2>2. Near-term goals</h2><p><span class="src">From the thread:</span> many small goals in view at once, never one giant progress bar.</p></header><section class="card" id="q-t6" data-qid="t6" data-type="single" data-title="A second room goal" data-rec="defer"><div class="head"><span class="num">6</span><h3>A second room goal</h3></div><div class="meta"><span class="chip">Near-term goals</span><span class="chip cost-medium">medium</span><span class="chip ships">partly ships</span></div><p>Each fight room shows one extra goal in the room card, picked in turn: no hits, 3 air kills, or the like.</p><dl class="facts"><dt>Player feels</dt><dd>Always one small thing to aim at, right now.</dd><dt>Today</dt><dd>Partly. Par ships: every fight room on the map has a par clock; gold pays 2 shards and a heart, silver 1 shard. That is one room goal. There is no second.</dd><dt>It touches</dt><dd>The room card, the room-clear check, and a reward.</dd><dt>Decisions</dt><dd><b>Par:</b> it already pays per room, so a second goal must not double the pay. <b>Simplify first:</b> one more rule on screen while that priority stands.</dd></dl><div class="why"><span class="lbl">My read: Defer</span><p>Par already fills this slot. Revisit after Par has been played for a while; if it does come, show it only after a player's first gold.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t6" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t6" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t6" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="tag">my pick</span><span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t6" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t6">Clear</button></div></section><section class="card" id="q-t7" data-qid="t7" data-type="single" data-title="Zone stamp card" data-rec="accept"><div class="head"><span class="num">7</span><h3>Zone stamp card</h3></div><div class="meta"><span class="chip">Near-term goals</span><span class="chip cost-cheap">cheap</span><span class="chip swap">swapped in</span></div><p class="swapnote"><b>Swapped.</b> The draft was a preview of the node you are saving for. That ships (TRIP-204): the hero card shows a plan pill, "Next: Shadowstep · 6 pts", and the tree screen shows each ring's progress.</p><p>Each zone has three stamps: a gold par, its hidden room, and its Cache's prize. The rest stop's sign and the end-of-run card show them. All three in one zone pays a small Delta bonus.</p><dl class="facts"><dt>Player feels</dt><dd>Three small, named goals per zone, each in reach.</dd><dt>Today</dt><dd>Each of the three exists and pays on its own. Nothing groups them by zone.</dd><dt>It touches</dt><dd>A per-zone tally, a sign at the rest stop, a line on the end-of-run card, and the Delta pay.</dd><dt>Decisions</dt><dd><b>Small meta:</b> Delta buys looks, never power. <b>Stepped bonuses:</b> 3 of 3 pays a step, not a third each.</dd></dl><div class="why"><span class="lbl">My read: Accept</span><p>Cheap, uses things that already exist, and is exactly the lesson: small goals in view.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t7" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t7" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t7" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t7" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t7">Clear</button></div></section><section class="card" id="q-t8" data-qid="t8" data-type="single" data-title="Feat progress" data-rec="accept"><div class="head"><span class="num">8</span><h3>Feat progress</h3></div><div class="meta"><span class="chip">Near-term goals</span><span class="chip cost-cheap">cheap</span><span class="chip ships">partly ships</span></div><p>The feat board shows progress on each note ("3 of 5 golds"), and a run pops a line when a feat moves.</p><dl class="facts"><dt>Player feels</dt><dd>"Two more golds." A goal you can count down.</dd><dt>Today</dt><dd>Partly. The board in the hub (TRIP-201) shows three feats at a time, in a fixed order, with what each pays. It shows no progress, and you only see it at the board.</dd><dt>It touches</dt><dd>The feat board, and a floating line in a run.</dd><dt>Decisions</dt><dd><b>Skill ladder:</b> the board's order teaches, so it keeps the order. The draft said "the 3 closest to done"; I changed that to "with progress" for this reason.</dd></dl><div class="why"><span class="lbl">My read: Accept</span><p>Cheap and clear. Most feats are yes-or-no, so progress matters for the counted ones (golds, zone time).</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t8" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t8" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t8" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t8" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t8">Clear</button></div></section><section class="card" id="q-t9" data-qid="t9" data-type="single" data-title="Boss on the horizon" data-rec="accept"><div class="head"><span class="num">9</span><h3>Boss on the horizon</h3></div><div class="meta"><span class="chip">Near-term goals</span><span class="chip cost-cheap">cheap</span><span class="chip swap">swapped in</span></div><p class="swapnote"><b>Swapped.</b> The draft was pips counting the rooms to the boss. On 2026-12-07 you asked for no room counts ("mine 8 not mine 8/12", TRIP-204), and pips are a count.</p><p>The boss is a goal you can see, without a number: the zone's first room card names it ("Forest. At the top: the Thornmother"), and its face shows on the doors' look-ahead once it is in view.</p><dl class="facts"><dt>Player feels</dt><dd>You know what you are climbing toward.</dd><dt>Today</dt><dd>The room card says "Forest 3". The boss's name shows only in its own room and on the feat board.</dd><dt>It touches</dt><dd>The room card's text and the look-ahead card.</dd><dt>Decisions</dt><dd><b>No room counts (TRIP-204):</b> kept; there is no number. <b>Parallax backdrops:</b> the next zone already shows as a landmark; this does the same for the boss.</dd></dl><div class="why"><span class="lbl">My read: Accept</span><p>Cheap, and it gives the zone a destination without the count you turned down.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t9" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t9" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t9" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t9" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t9">Clear</button></div></section><section class="card" id="q-t10" data-qid="t10" data-type="single" data-title="&quot;So close&quot; on the end-of-run card" data-rec="accept"><div class="head"><span class="num">10</span><h3>&quot;So close&quot; on the end-of-run card</h3></div><div class="meta"><span class="chip">Near-term goals</span><span class="chip cost-cheap">cheap</span><span class="chip ships">partly ships</span></div><p>The card names the one unlock you are nearest to, whatever kind it is, and what it needs.</p><dl class="facts"><dt>Player feels</dt><dd>"One more run gets me the Knight."</dd><dt>Today</dt><dd>Partly. The card shows the Delta you earned, your bank, and "Next: Gold trim, 4 more" with a bar toward the cheapest look in the shop. It never names a class (150 Delta, or fill its ring in one run) or a feat.</dd><dt>It touches</dt><dd>The end-of-run card: compare shop looks, class prices, feats and ring progress, and show the nearest.</dd><dt>Decisions</dt><dd><b>Small meta:</b> unlocks and looks only.</dd></dl><div class="why"><span class="lbl">My read: Accept</span><p>Half built already. Pointing it at classes makes it much stronger.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t10" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t10" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t10" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t10" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t10">Clear</button></div></section><header class="lesson" id="lesson-refuge"><h2>3. Stress balanced by refuge</h2><p><span class="src">From the thread:</span> safe places, like a spawn point or a home, between the hard parts.</p></header><section class="card" id="q-t11" data-qid="t11" data-type="single" data-title="Rest-stop briefing" data-rec="accept"><div class="head"><span class="num">11</span><h3>Rest-stop briefing</h3></div><div class="meta"><span class="chip">Stress and refuge</span><span class="chip cost-cheap">cheap</span><span class="chip swap">swapped in</span></div><p class="swapnote"><b>Swapped.</b> The draft was Camps as a refuge. That mostly ships: a Camp has no enemies and no par clock, and Rest at its fire heals you. The rest stop between zones heals you as you come in. Only calm music is missing, and the game has no music yet, only sound effects.</p><p>A sign at the rest stop shows the next zone's boss and the one or two new enemies you will meet there, each with its armor's opening.</p><dl class="facts"><dt>Player feels</dt><dd>A breath before the climb, with a plan.</dd><dt>Today</dt><dd>The rest stop is a quiet room with training dummies. Nothing shows the zone ahead.</dd><dt>It touches</dt><dd>A sign in the rest room, like the Cache's sign, using the enemies' existing art.</dd><dt>Decisions</dt><dd><b>Armor has openings:</b> every guard has an opening, and this tells you where. <b>Skill ladder:</b> one or two new things at a time.</dd></dl><div class="why"><span class="lbl">My read: Accept</span><p>Cheap, and it turns the existing refuge into a moment of calm planning.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t11" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t11" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t11" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t11" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t11">Clear</button></div></section><section class="card" id="q-t12" data-qid="t12" data-type="single" data-title="A breather after a Dangerous room" data-rec="accept"><div class="head"><span class="num">12</span><h3>A breather after a Dangerous room</h3></div><div class="meta"><span class="chip">Stress and refuge</span><span class="chip cost-cheap">cheap</span><span class="chip ships">partly ships</span></div><p>The fight right after a Dangerous room has about two thirds of the usual enemies.</p><dl class="facts"><dt>Player feels</dt><dd>The spike is paid for. You get your breath back, then it builds again.</dd><dt>Today</dt><dd>Partly. The map spaces out the special rooms: no two non-fight rooms in a row, 1-2 Dangerous rooms a zone, a Camp in rows 6-10. But the fight after a Dangerous room is a full fight.</dd><dt>It touches</dt><dd>How many enemies a room gets, read from its place on the map.</dd><dt>Decisions</dt><dd><b>No level scaling:</b> set by the room's place on the map, never by your health or build. <b>Map rules:</b> keeps "no two non-fight rooms in a row". <b>Harder Normal:</b> you want Normal harder, and this eases one room a zone, at most two.</dd></dl><div class="why"><span class="lbl">My read: Accept</span><p>Small and it gives the zone a shape. Easy to tune or drop after a playtest.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t12" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t12" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t12" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t12" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t12">Clear</button></div></section><section class="card" id="q-t13" data-qid="t13" data-type="single" data-title="Grace that protects" data-rec="defer"><div class="head"><span class="num">13</span><h3>Grace that protects</h3></div><div class="meta"><span class="chip">Stress and refuge</span><span class="chip cost-cheap">cheap</span><span class="chip ships">partly ships</span></div><p>During the 1.5 s arrival grace, touching a frozen enemy does no damage.</p><dl class="facts"><dt>Player feels</dt><dd>The door really is a safe spot.</dd><dt>Today</dt><dd>Partly. TRIP-210 gives 1.5 s after you come in where the enemies hold still; it ends early once you step past the entry stretch. Walking into a still enemy still hurts.</dd><dt>It touches</dt><dd>One check in the damage code.</dd><dt>Decisions</dt><dd><b>TRIP-251:</b> the one-touch Hunter death is the same question, and the 2026-12-11 decisions page asks it with four fixes.</dd></dl><div class="why"><span class="lbl">My read: Defer</span><p>Let your TRIP-251 answer decide. Accept here means "do this as well, whatever I picked there".</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t13" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t13" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t13" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="tag">my pick</span><span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t13" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t13">Clear</button></div></section><section class="card" id="q-t14" data-qid="t14" data-type="single" data-title="Boss antechamber" data-rec="defer"><div class="head"><span class="num">14</span><h3>Boss antechamber</h3></div><div class="meta"><span class="chip">Stress and refuge</span><span class="chip cost-cheap">cheap</span><span class="chip">not built</span></div><p>The last row before each boss is always a quiet room with a Camp's choice: rest, or train.</p><dl class="facts"><dt>Player feels</dt><dd>A held breath before the fight, and a real choice: heal, or get stronger.</dd><dt>Today</dt><dd>Not built. Each zone has at least one Camp in rows 6-10, often on another lane. Row 11 leads to the boss. The rest stop comes after a boss, not before.</dd><dt>It touches</dt><dd>One map rule: row 11 becomes a Camp row.</dd><dt>Decisions</dt><dd><b>Map rules:</b> it moves the Camp, or adds a second one. <b>No free sustain:</b> Rest costs you the Train, so it is earned. <b>Harder Normal:</b> it makes bosses easier, while TRIP-130 says late bosses already die fast.</dd></dl><div class="why"><span class="lbl">My read: Defer</span><p>The feeling is right, but it pulls against the boss retune. Move the zone's Camp here rather than add one, and only after TRIP-130.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t14" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t14" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t14" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="tag">my pick</span><span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t14" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t14">Clear</button></div></section><header class="lesson" id="lesson-hooks"><h2>4. Varied rewards and coming back</h2><p><span class="src">From the opening post:</span> games keep people playing on purpose. These six use the two oldest hooks, rewards that vary and a pull to play again, without punishing anyone for stopping.</p></header><section class="card" id="q-t15" data-qid="t15" data-type="single" data-title="Jackpot chests" data-rec="accept"><div class="head"><span class="num">15</span><h3>Jackpot chests</h3></div><div class="meta"><span class="chip">Rewards and return</span><span class="chip cost-cheap">cheap</span><span class="chip">not built</span></div><p>About 1 chest in 10 bursts double, with a bigger burst.</p><dl class="facts"><dt>Player feels</dt><dd>A spike of luck you remember.</dd><dt>Today</dt><dd>Not built. The hidden room's chest and the Cache's prize pay a fixed amount.</dd><dt>It touches</dt><dd>The chest's payout and its pop.</dd><dt>Decisions</dt><dd><b>No level scaling:</b> the roll comes from the run's seed. <b>Slower leveling:</b> a double chest gives a point or two more, now and then.</dd></dl><div class="why"><span class="lbl">My read: Accept</span><p>Cheap, seeded, and only ever good news.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t15" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t15" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t15" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t15" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t15">Clear</button></div></section><section class="card" id="q-t16" data-qid="t16" data-type="single" data-title="Last-kill slow motion" data-rec="accept"><div class="head"><span class="num">16</span><h3>Last-kill slow motion</h3></div><div class="meta"><span class="chip">Rewards and return</span><span class="chip cost-cheap">cheap</span><span class="chip ships">partly ships</span></div><p>The last kill in a room slows the clock for about 0.3 s, longer for a big overkill. With less motion asked for, it is off.</p><dl class="facts"><dt>Player feels</dt><dd>The room ends with a full stop, not a fade.</dd><dt>Today</dt><dd>Partly. A crit gives a 40 ms hit stop; a death and a level-up slow the clock. Clearing a room plays a sound and nothing more.</dd><dt>It touches</dt><dd>The screen's clock only, as the level-up slow-down does, so replays never see it.</dd><dt>Decisions</dt><dd><b>Par:</b> the slow-down is the screen's, not the game's, so it costs no par time.</dd></dl><div class="why"><span class="lbl">My read: Accept</span><p>Cheap juice on a moment that happens every room.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t16" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t16" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t16" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t16" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t16">Clear</button></div></section><section class="card" id="q-t17" data-qid="t17" data-type="single" data-title="Movement style meter" data-rec="defer"><div class="head"><span class="num">17</span><h3>Movement style meter</h3></div><div class="meta"><span class="chip">Rewards and return</span><span class="chip cost-medium">medium</span><span class="chip">not built</span></div><p>Chain wall-jumps, air kills and long airtime for a small bonus. A hit resets it.</p><dl class="facts"><dt>Player feels</dt><dd>Moving well pays, and you can see it climb.</dd><dt>Today</dt><dd>Not built. Momentum (+25%) and Par reward speed, and some rings reward chains (Ricochet, Springheel).</dd><dt>It touches</dt><dd>A counter in the game, a meter on screen, and a reward.</dd><dt>Decisions</dt><dd><b>Dash is too strong:</b> no new dash triggers, so dashes do not count. <b>Movement is the skill:</b> fits. <b>Movement triggers:</b> you liked them. <b>Simplify first:</b> one more thing on screen.</dd></dl><div class="why"><span class="lbl">My read: Defer</span><p>On theme for the game, but another meter goes against simplify first. After that pass.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t17" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t17" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t17" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="tag">my pick</span><span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t17" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t17">Clear</button></div></section><section class="card" id="q-t18" data-qid="t18" data-type="single" data-title="Death card leads with what you kept" data-rec="accept"><div class="head"><span class="num">18</span><h3>Death card leads with what you kept</h3></div><div class="meta"><span class="chip">Rewards and return</span><span class="chip cost-cheap">cheap</span><span class="chip ships">partly ships</span></div><p>After a death, the end-of-run card leads with what you keep ("Kept: 31 Delta, 1 feat"), and a second button starts the same difficulty again.</p><dl class="facts"><dt>Player feels</dt><dd>"That run still counted." Then one press to try again.</dd><dt>Today</dt><dd>Partly. A death plays a slow replay of how you died, then the hub, with the card: Delta line by line, your bank, and the next shop look. A closes it, and then you walk to a door. Levels and tree points never carry over, by design.</dd><dt>It touches</dt><dd>The card's title and lines, and a start-again button.</dd><dt>Decisions</dt><dd><b>Hub basecamp:</b> walking through the hub is part of the loop, so the walk stays the default and the quick start is the second button.</dd></dl><div class="why"><span class="lbl">My read: Accept</span><p>Cheap, and it changes how a death feels.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t18" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="tag">my pick</span><span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t18" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t18" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t18" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t18">Clear</button></div></section><section class="card" id="q-t19" data-qid="t19" data-type="single" data-title="Par ghost" data-rec="veto"><div class="head"><span class="num">19</span><h3>Par ghost</h3></div><div class="meta"><span class="chip">Rewards and return</span><span class="chip cost-big">big</span><span class="chip">not built</span></div><p>A faint ghost of your best clear of this room.</p><dl class="facts"><dt>Player feels</dt><dd>Racing yourself.</dd><dt>Today</dt><dd>Not built. Every run is recorded as inputs, and the game replays the same way every time. But most fight rooms are stitched from chunks by seed, so the same room rarely comes twice. A ghost would only work in the hand-made rooms and boss rooms.</dd><dt>It touches</dt><dd>A store of best clears per room, and drawing the ghost.</dd><dt>Decisions</dt><dd><b>Rooms from chunks:</b> limits it to a few rooms. <b>Run uploads:</b> any change to the run format must pass the upload check.</dd></dl><div class="why"><span class="lbl">My read: Veto</span><p>Big, and few rooms repeat. Par already gives the racing feeling.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t19" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t19" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="tag">my pick</span><span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t19" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t19" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t19">Clear</button></div></section><section class="card" id="q-t20" data-qid="t20" data-type="single" data-title="Daily run" data-rec="defer"><div class="head"><span class="num">20</span><h3>Daily run</h3></div><div class="meta"><span class="chip">Rewards and return</span><span class="chip cost-medium">medium</span><span class="chip">not built</span></div><p>One fixed run a day, the same for everyone, on Normal. You see only your own best. No streaks, nothing lost for missing a day.</p><dl class="facts"><dt>Player feels</dt><dd>A small reason to open the game today.</dd><dt>Today</dt><dd>Not built. Runs are already seeded, so a run from the date is straightforward.</dd><dt>It touches</dt><dd>A hub door or sign, a seed from the date, and your best per day in the save.</dd><dt>Decisions</dt><dd><b>Difficulty doors:</b> Normal only. <b>Fixed zone order:</b> fine; only the shuffle inside changes. No timers that punish absence.</dd></dl><div class="why"><span class="lbl">My read: Defer</span><p>A good Steam feature, but content comes first. Later.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-t20" value="accept" data-label="Accept" data-key="a"><span><kbd>a</kbd> Accept<span class="sub">File it as an issue and build it.</span></span></label><label class="opt"><input type="radio" name="q-t20" value="veto" data-label="Veto" data-key="s"><span><kbd>s</kbd> Veto<span class="sub">Drop it.</span></span></label><label class="opt defer"><input type="radio" name="q-t20" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="tag">my pick</span><span class="sub">Not now, or I need more (say what in the note).</span></span></label></div><textarea data-note="t20" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="t20">Clear</button></div></section>
+<section class="card"><div class="head"><span class="num">+</span><h3>Anything else?</h3></div>
+<textarea data-note="_general" rows="3" placeholder="Optional. A trick that is missing, or an order to build them in."></textarea></section>
+<section class="card" id="outcard" hidden><div class="head"><h3>Your answers</h3></div>
+<p>If copying failed, select this text and copy it, then paste it to hq.</p><textarea id="out" readonly></textarea></section>
+</div>
+<div class="bar"><div class="in"><span id="status" role="status" aria-live="polite"></span>
+<button type="button" id="copy">Copy JSON</button><button type="button" id="send">Send answers</button></div></div>
+<dialog id="keys"><h3>Keyboard</h3><table>
+<tr><td><kbd>a</kbd> <kbd>s</kbd> <kbd>d</kbd> <kbd>f</kbd> <kbd>g</kbd> <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Pick the 1st-9th option of the highlighted question. Single choice moves on to the next unanswered question; multi choice toggles and stays.</td></tr>
+<tr><td><kbd>?</kbd></td><td>Defer the highlighted question</td></tr>
+<tr><td><kbd>n</kbd></td><td>Open the highlighted question's note</td></tr>
+<tr><td><kbd>N</kbd></td><td>Open the note of the question you just answered</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Leave a note (the highlight returns to the first unanswered question)</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous question, from a note too</td></tr>
+<tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Next / previous question</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>K</kbd></td><td>Open or close this sheet</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>C</kbd></td><td>Copy the answers as JSON, the same as Copy JSON (when no text is selected and you are not in a note)</td></tr>
+</table><p class="keys">The highlighted question is the first unanswered one, until you move.</p>
+<div class="row"><span></span><button type="button" class="ghost" id="keys-close">Close</button></div></dialog>
+<script id="meta" type="application/json">{"form":"player-tricks","spec":"tricks-v1","ids":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12","t13","t14","t15","t16","t17","t18","t19","t20"]}</script>
+<script>
+(function () {
+  var META = JSON.parse(document.getElementById("meta").textContent);
+  var KEY = "decision-form:" + META.form + ":" + META.spec, store = null;
+  try { store = window.localStorage; store.getItem("x"); } catch (e) { store = null; }
+  var cards = Array.prototype.slice.call(document.querySelectorAll("section[data-qid]"));
+  function inputs(id) { return document.querySelectorAll('input[name="q-' + CSS.escape(id) + '"]'); }
+  function checked(id) { return Array.prototype.filter.call(inputs(id), function (x) { return x.checked; }); }
+  function note(id) { var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]');
+    return t ? t.value.replace(/^(\s*\n)+/, "").replace(/\s+$/, "") : ""; }
+  function card(id) { return document.getElementById("q-" + id); }
+  function state(id) { var c = checked(id), n = note(id);
+    if (c.some(function (x) { return x.value === "defer"; })) return "deferred";
+    return (c.length || n) ? "done" : "open"; }
+  function answer(id) {
+    var el = card(id), c = checked(id), n = note(id), rec = el.dataset.rec ? el.dataset.rec.split(",") : [];
+    var a = { title: el.dataset.title };
+    if (el.dataset.type === "multi") {
+      a.keys = c.map(function (x) { return x.dataset.key; });
+      a.choices = c.map(function (x) { return x.value; });
+      a.labels = c.map(function (x) { return x.dataset.label; });
+    } else if (el.dataset.type === "single") {
+      if (c.length) a.key = c[0].dataset.key;
+      a.choice = c.length ? c[0].value : (n ? "other" : null);
+      if (c.length) a.label = c[0].dataset.label;
+    }
+    if (rec.length) { a.recommended = el.dataset.type === "multi" ? rec : rec[0];
+      a.followed_recommendation = el.dataset.type === "multi"
+        ? JSON.stringify((a.choices || []).slice().sort()) === JSON.stringify(rec.slice().sort())
+        : a.choice === rec[0]; }
+    if (n) a.note = n;
+    return a; }
+  function json() { var answers = {}; META.ids.forEach(function (id) { answers[id] = answer(id); });
+    var out = { form: META.form, spec: META.spec, answered_at: new Date().toISOString(), answers: answers };
+    var g = note("_general"); if (g) out.note = g;
+    out.summary = { answered: META.ids.filter(function (id) { return state(id) === "done"; }).length,
+      deferred: META.ids.filter(function (id) { return state(id) === "deferred"; }),
+      unanswered: META.ids.filter(function (id) { return state(id) === "open"; }) };
+    return JSON.stringify(out, null, 2); }
+  // What the copy button gives: one line per question, `*` where the pick is not the recommendation, unanswered ones left out;
+  // a note's further lines follow indented by two spaces.
+  function compact() {
+    var lines = ["form " + META.form + " spec " + META.spec];
+    META.ids.forEach(function (id) { var a = answer(id), pick;
+      if (a.choices) pick = a.choices.length ? a.choices.join(",") : (a.note ? "other" : "-");
+      else if (a.choice === undefined) pick = a.note ? "text" : "-";
+      else pick = a.choice == null ? "-" : a.choice;
+      var off = a.recommended !== undefined && pick !== "-" && pick !== "defer" && pick !== "other" && !a.followed_recommendation;
+      if (pick === "-") return;
+      lines.push(id + ": " + pick + (off ? " *" : "") + (a.note ? " - " + a.note.replace(/\n/g, "\n  ") : "")); });
+    var g = note("_general"); if (g) lines.push("note: " + g.replace(/\n/g, "\n  "));
+    return lines.join("\n"); }
+  function snapshot() { var s = {};
+    META.ids.forEach(function (id) { s[id] = { c: checked(id).map(function (x) { return x.value; }), n: note(id) }; });
+    s._general = note("_general"); return JSON.stringify(s); }
+  // ?answers= mirrors the page, so the URL can be shared as a partly filled form.
+  // It is deflated and base64url-encoded: URL-escaped JSON is ~3x longer.
+  function pack(s) { return new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("deflate-raw")))
+    .arrayBuffer().then(function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }); }
+  function unpack(v) { var b = atob(v.replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
+  // Debounced: Safari throws once replaceState runs ~100 times in 10s, which typing a note would hit.
+  // seq keeps a slow, older pack from overwriting a newer one.
+  var timer = null, seq = 0;
+  function setParam() { clearTimeout(timer); timer = null; var mine = ++seq;
+    pack(snapshot()).then(function (v) { if (mine !== seq) return;
+      var u = new URL(location.href); u.searchParams.set("answers", v); history.replaceState(null, "", u); }); }
+  function save() { clearTimeout(timer); timer = setTimeout(setParam, 300);
+    if (!store) return; try { store.setItem(KEY, snapshot()); } catch (e) {} }
+  function load(raw) { try { var s = JSON.parse(raw);
+    META.ids.forEach(function (id) { if (!s[id]) return;
+      inputs(id).forEach(function (x) { x.checked = s[id].c.indexOf(x.value) >= 0; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = s[id].n || ""; });
+    var g = document.querySelector('textarea[data-note="_general"]'); if (g && s._general) g.value = s._general;
+  } catch (e) {} }
+  function refresh() { var done = 0, def = 0;
+    META.ids.forEach(function (id) { var st = state(id);
+      if (st === "done") done++; if (st === "deferred") def++;
+      document.querySelectorAll('[data-nav="' + CSS.escape(id) + '"]').forEach(function (a) {
+        a.classList.toggle("done", st === "done"); a.classList.toggle("deferred", st === "deferred"); });
+      card(id).classList.toggle("done", st === "done"); card(id).classList.toggle("deferred", st === "deferred");
+      var q = card(id).querySelector(".qstate"); q.textContent = st === "open" ? "" : st; });
+    document.getElementById("status").textContent = done + " answered, " + def + " deferred, "
+      + (META.ids.length - done - def) + " open of " + META.ids.length;
+    save(); }
+  function here(id) { document.querySelectorAll("aside.minimap a").forEach(function (a) {
+      a.classList.toggle("current", a.dataset.nav === id); }); }
+  // While scrolling, the current question is the first card whose bottom is still below the sticky bar.
+  var ticking = false;
+  function follow() { ticking = false;
+    var top = cards.filter(function (c) { return c.getBoundingClientRect().bottom > 80; })[0];
+    if (top) here(top.dataset.qid); }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(follow); } },
+    { passive: true });
+  follow();
+  // A radio cannot be unchecked by a click, so remember whether it was checked before the click.
+  var was = null;
+  document.addEventListener("pointerdown", function (e) { var l = e.target.closest && e.target.closest("label.opt");
+    var r = l && l.querySelector("input[type=radio]"); was = r && r.checked ? r : null; });
+  document.addEventListener("click", function (e) {
+    var clear = e.target.closest && e.target.closest("[data-clear]");
+    if (clear) { var id = clear.dataset.clear; inputs(id).forEach(function (x) { x.checked = false; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = ""; refresh(); return; }
+    var l = e.target.closest && e.target.closest("label.opt"), r = l && l.querySelector("input[type=radio]");
+    if (r && was === r) { setTimeout(function () { r.checked = false; refresh(); }, 0); } was = null; });
+  document.addEventListener("change", refresh);
+  document.addEventListener("input", refresh);
+  document.getElementById("copy").addEventListener("click", function () {
+    var t = JSON.stringify(payload(), null, 2), out = document.getElementById("out"), status = document.getElementById("status");
+    out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    function fallback() { out.focus(); out.select(); status.textContent = "Copy failed: select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { status.textContent = "Copied. Paste it to hq."; }, fallback);
+    } else fallback(); });
+
+  // Send (TRIP-254): post {form, answers} to the blog's netlify/functions/three-corners-answers.mjs.
+  function plain() { document.getElementById("status").className = ""; }
+  document.addEventListener("change", plain); document.addEventListener("input", plain);
+  function payload() { return { form: META.form, answers: JSON.parse(json()) }; }
+  function say(msg, cls) { var el = document.getElementById("status"); el.textContent = msg; el.className = cls || ""; }
+  document.getElementById("send").addEventListener("click", function () {
+    var p = payload(), btn = this;
+    if (!p.answers.summary.answered && !p.answers.summary.deferred.length && !p.answers.note) { say("Pick at least one answer first.", "bad"); return; }
+    btn.disabled = true; say("Sending…"); setParam();
+    fetch("/api/three-corners-answers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(p) })
+      .then(function (r) { if (!r.ok) throw new Error("the server said " + r.status); })
+      .then(function () { say("Sent. Thanks! You can change answers and send again; the newest one counts.", "ok"); })
+      .catch(function (e) { say("Send failed (" + e.message + "). Press Copy JSON and paste it to hq instead.", "bad"); })
+      .then(function () { btn.disabled = false; });
+  });
+  // Keyboard. The target is the question you moved to with j/k; otherwise the first unanswered one.
+  // a s d f g h j k l pick that question's nth option (multi: toggle, and stay until an arrow key), ? defers it, n opens its note.
+  // After answering a single-choice question, the target moves on to the next unanswered one.
+  var cur = -1;
+  function firstOpen() { for (var i = 0; i < cards.length; i++) if (state(cards[i].dataset.qid) === "open") return i; return -1; }
+  function target() { return cur >= 0 ? cur : firstOpen(); }
+  function mark(scroll) { var t = target();
+    cards.forEach(function (c, j) { c.classList.toggle("focus", j === t); });
+    if (t >= 0) here(cards[t].dataset.qid);
+    if (scroll && t >= 0) cards[t].scrollIntoView({ block: "center", behavior: "smooth" }); }
+  var last = -1;
+  function pick(input) { var c = input.closest("section[data-qid]"); last = cards.indexOf(c);
+    if (input.type === "checkbox") { input.checked = !input.checked; cur = cards.indexOf(c); refresh(); mark(false); return; }
+    input.checked = true; refresh(); cur = -1; mark(true); }
+  // Cmd/Ctrl+C with nothing selected (and not in a note) copies the answers, the same as the button.
+  document.addEventListener("copy", function (e) {
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "TEXTAREA" || tag === "INPUT" || String(window.getSelection()) !== "") return;
+    var t = JSON.stringify(payload(), null, 2); e.clipboardData.setData("text/plain", t); e.preventDefault();
+    var out = document.getElementById("out"); out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    var open = META.ids.filter(function (id) { return state(id) === "open"; }).length;
+    document.getElementById("status").textContent = "Copied" + (open ? " (" + open + " still open)" : "") + ". Paste it to hq."; });
+  var sheet = document.getElementById("keys");
+  document.getElementById("keys-close").addEventListener("click", function () { sheet.close(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+      if (sheet.open) sheet.close(); else sheet.showModal(); e.preventDefault(); return; }
+    if (sheet.open) return;
+    // Tab / Shift+Tab move the highlight one question, from a note too (leaving it).
+    if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.target.tagName === "TEXTAREA") e.target.blur();
+      var from = target() < 0 ? (e.shiftKey ? cards.length : -1) : target();
+      cur = Math.max(0, Math.min(cards.length - 1, from + (e.shiftKey ? -1 : 1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "Escape" && e.target.tagName === "TEXTAREA") { e.target.blur(); cur = -1; mark(true); return; }
+    if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = target();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { var base = t < 0 ? 0 : t;
+      cur = Math.max(0, Math.min(cards.length - 1, base + (e.key === "ArrowDown" ? 1 : -1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "N" && last >= 0) { var lt = cards[last].querySelector("textarea"); if (lt) { cur = last; mark(true); lt.focus(); e.preventDefault(); } return; }
+    if (t < 0) return;
+    var el = cards[t];
+    if (e.key === "n") { var ta = el.querySelector("textarea"); if (ta) { ta.focus(); e.preventDefault(); } return; }
+    if (e.key === "?") { var d = el.querySelector('input[value="defer"]'); if (d) { pick(d); e.preventDefault(); } return; }
+    var i = "asdfghjkl".indexOf(e.key);
+    if (i >= 0) { var opts = el.querySelectorAll(".opt:not(.defer) input"); if (opts[i]) { pick(opts[i]); e.preventDefault(); } } });
+  // Clicking anywhere in a question makes it the target. A radio click then hands it on (below).
+  document.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest("section[data-qid]");
+    if (c) { cur = cards.indexOf(c); mark(false); } });
+  // Clicking an option hands the target back to "first unanswered".
+  // Any option change (mouse included) also records the question N reopens.
+  document.addEventListener("change", function (e) { if (!e.target.matches || !e.target.matches(".opt input")) return;
+    last = cards.indexOf(e.target.closest("section[data-qid]"));
+    if (e.target.type === "radio") { cur = -1; mark(false); } });
+  var param = new URLSearchParams(location.search).get("answers"), bad = false;
+  Promise.resolve(param).then(function (v) { return v && unpack(v); }).catch(function () { bad = true; return null; }).then(function (fromUrl) {
+    load(fromUrl || (store && store.getItem(KEY)) || "{}"); refresh(); mark(false);
+    if (bad) document.getElementById("status").textContent = "This link's answers could not be read; showing your saved answers."; });
+})();
+</script>
+</body>
+</html>
