@@ -43246,10 +43246,6 @@ function weights(f2, r2, m2, up3) {
   return [identity(f2) + k2, identity(r2) + k2, identity(m2) + k2];
 }
 __name(weights, "weights");
-function grows_at(level) {
-  return level >= 2 && level % 2 === 0;
-}
-__name(grows_at, "grows_at");
 function growth(w2, steps2) {
   let wf = w2[0];
   let wr2 = w2[1];
@@ -43297,12 +43293,7 @@ function growth(w2, steps2) {
 }
 __name(growth, "growth");
 function grows(w2, level) {
-  let $2 = grows_at(level);
-  if ($2) {
-    return last(growth(w2, globalThis.Math.trunc(level / 2)));
-  } else {
-    return new Error2(void 0);
-  }
+  return last(growth(w2, level - 1));
 }
 __name(grows, "grows");
 
@@ -48037,9 +48028,9 @@ var zone_names = /* @__PURE__ */ prepend(
   )
 );
 var final_depth = 51;
-var xp_steep = 12;
+var xp_steep = 60;
 var xp_per_level = 18;
-var xp_steep_from = 5;
+var xp_steep_from = 2;
 var no_dash = -1;
 var no_combo = /* @__PURE__ */ new Combo(0, 0, true);
 var second_elite = /* @__PURE__ */ prepend(
@@ -48528,10 +48519,10 @@ function player(world2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 64417,
-        end: 64451,
-        pattern_start: 64428,
-        pattern_end: 64435
+        start: 64443,
+        end: 64477,
+        pattern_start: 64454,
+        pattern_end: 64461
       }
     );
   } else {
@@ -49624,10 +49615,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 120329,
-          end: 120385,
-          pattern_start: 120340,
-          pattern_end: 120345
+          start: 120355,
+          end: 120411,
+          pattern_start: 120366,
+          pattern_end: 120371
         }
       );
     }
@@ -58436,10 +58427,10 @@ function nth_room(i2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 302243,
-        end: 302293,
-        pattern_start: 302254,
-        pattern_end: 302261
+        start: 302248,
+        end: 302298,
+        pattern_start: 302259,
+        pattern_end: 302266
       }
     );
   } else {
@@ -62521,10 +62512,10 @@ function cache_payoff(hits2, over_par, floor2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 288388,
-        end: 288439,
-        pattern_start: 288399,
-        pattern_end: 288409
+        start: 288393,
+        end: 288444,
+        pattern_start: 288404,
+        pattern_end: 288414
       }
     );
   }
@@ -62574,10 +62565,10 @@ function climb(world2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 289638,
-          end: 289769,
-          pattern_start: 289649,
-          pattern_end: 289662
+          start: 289643,
+          end: 289774,
+          pattern_start: 289654,
+          pattern_end: 289667
         }
       );
     }
@@ -65662,10 +65653,10 @@ function take_damage(world2) {
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 177615,
-              end: 177639,
-              pattern_start: 177626,
-              pattern_end: 177631
+              start: 177641,
+              end: 177665,
+              pattern_start: 177652,
+              pattern_end: 177657
             }
           );
         }
@@ -76460,10 +76451,10 @@ function npc_lines(world2, n2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 293645,
-          end: 293696,
-          pattern_start: 293656,
-          pattern_end: 293664
+          start: 293650,
+          end: 293701,
+          pattern_start: 293661,
+          pattern_end: 293669
         }
       );
     }
@@ -76480,10 +76471,10 @@ function npc_lines(world2, n2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 293761,
-          end: 293822,
-          pattern_start: 293772,
-          pattern_end: 293789
+          start: 293766,
+          end: 293827,
+          pattern_start: 293777,
+          pattern_end: 293794
         }
       );
     } else {
@@ -76498,10 +76489,10 @@ function npc_lines(world2, n2) {
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 293761,
-            end: 293822,
-            pattern_start: 293772,
-            pattern_end: 293789
+            start: 293766,
+            end: 293827,
+            pattern_start: 293777,
+            pattern_end: 293794
           }
         );
       } else {
@@ -85627,7 +85618,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "a307dc3eca19" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "dbd2d5b601bc" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -85682,7 +85673,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"1eb99b7"} \xB7 built ${true ? "2026-12-12" : "?"} \xB7 sim ${true ? "a307dc3eca19" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"cf16648"} \xB7 built ${true ? "2026-12-12" : "?"} \xB7 sim ${true ? "dbd2d5b601bc" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -86536,7 +86527,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "a307dc3eca19" : "dev";
+var BUILD = true ? "dbd2d5b601bc" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -87066,7 +87057,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "a307dc3eca19" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "dbd2d5b601bc" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
