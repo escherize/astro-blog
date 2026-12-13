@@ -84120,7 +84120,7 @@ function syncSigns() {
   }, "post");
   if (is_rest(world.depth) && !(world.trail instanceof Some)) {
     const z2 = zone_at(world.depth), got = stampsOf(z2);
-    post(5, 0, signCard([`${ZONES3[z2].name} stamps`, ...STAMPS.map(([, name3], i2) => `${stampMarks([got[i2]])} ${name3}`), `All three: +${PAY.stamps} Delta`]));
+    post(5, 0, signCard([`${ZONES3[z2].name} stamps`, ...STAMPS.map(([, name3], i2) => `${stampMarks([got[i2]])} ${name3}`), `All three: +${PAY.stamps} Delta`]), [0], POST_H + 1);
     const board2 = briefCard(z2 + 1), leg = board2.geometry.parameters.width / 2 - 0.8;
     post(22, 0, board2, [-leg, leg], POST_H + 0.5);
   }
@@ -86375,7 +86375,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "d0030f30a4b5" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "c3ea55b3c4b0" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -86430,7 +86430,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"7df3ffd"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "d0030f30a4b5" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"8b1bd2a"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "c3ea55b3c4b0" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -87285,7 +87285,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "d0030f30a4b5" : "dev";
+var BUILD = true ? "c3ea55b3c4b0" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -87817,7 +87817,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "d0030f30a4b5" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "c3ea55b3c4b0" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
