@@ -18399,6 +18399,114 @@ function collide(m2, w2, h2, level, dt2) {
   return new Motion(x2, y2, vx, vy, grounded, on_platform, wall2);
 }
 __name(collide, "collide");
+function collide_assisted(m2, w2, h2, level, dt2, reach4) {
+  let plain = collide(m2, w2, h2, level, dt2);
+  let solids = filter(level, (r2) => {
+    return !r2.one_way;
+  });
+  let hit = /* @__PURE__ */ __name((x2, y2) => {
+    return filter(
+      solids,
+      (_capture) => {
+        return inside(box(x2, y2, w2, h2), _capture);
+      }
+    );
+  }, "hit");
+  let retry = /* @__PURE__ */ __name((shifts, shift, going) => {
+    let _pipe = shifts;
+    let _pipe$1 = filter(
+      _pipe,
+      (d2) => {
+        return d2 !== 0 && absolute_value2(d2) <= reach4;
+      }
+    );
+    let _pipe$2 = sort(
+      _pipe$1,
+      (a2, b2) => {
+        return compare2(
+          absolute_value2(a2),
+          absolute_value2(b2)
+        );
+      }
+    );
+    let _pipe$3 = find_map(
+      _pipe$2,
+      (d2) => {
+        let start2 = shift(d2);
+        let t2 = collide(start2, w2, h2, level, dt2);
+        let $3 = hit(start2.x, start2.y) instanceof Empty && going(t2);
+        if ($3) {
+          return new Ok(t2);
+        } else {
+          return new Error2(void 0);
+        }
+      }
+    );
+    return unwrap2(_pipe$3, plain);
+  }, "retry");
+  let $2 = m2.vx !== 0 && plain.vx === 0;
+  let $1 = m2.vy > 0 && plain.vy === 0;
+  if ($2) {
+    let _pipe = hit(m2.x + m2.vx * dt2, m2.y);
+    let _pipe$1 = flat_map(
+      _pipe,
+      (r2) => {
+        return prepend(
+          r2.y + r2.h - m2.y,
+          prepend(r2.y - h2 - m2.y, List$Empty$const)
+        );
+      }
+    );
+    return retry(
+      _pipe$1,
+      (d2) => {
+        return new Motion(
+          m2.x,
+          m2.y + d2,
+          m2.vx,
+          m2.vy,
+          m2.grounded,
+          m2.on_platform,
+          m2.wall
+        );
+      },
+      (t2) => {
+        return t2.vx !== 0;
+      }
+    );
+  } else if ($1) {
+    let _pipe = hit(plain.x, m2.y + m2.vy * dt2);
+    let _pipe$1 = flat_map(
+      _pipe,
+      (r2) => {
+        return prepend(
+          r2.x - w2 / 2 - plain.x,
+          prepend(r2.x + r2.w + w2 / 2 - plain.x, List$Empty$const)
+        );
+      }
+    );
+    return retry(
+      _pipe$1,
+      (d2) => {
+        return new Motion(
+          m2.x + d2,
+          m2.y,
+          m2.vx,
+          m2.vy,
+          m2.grounded,
+          m2.on_platform,
+          m2.wall
+        );
+      },
+      (t2) => {
+        return t2.vy > 0;
+      }
+    );
+  } else {
+    return plain;
+  }
+}
+__name(collide_assisted, "collide_assisted");
 function ground_at(level, x2, y2) {
   return any(
     level,
@@ -42082,6 +42190,15 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
     return List$Empty$const;
   } else if (effect instanceof Bolt) {
     let d2 = 0.4 * b2.reach;
+    let b$1 = new Boost(
+      b2.damage,
+      b2.reach,
+      b2.slash,
+      b2.shockwave,
+      b2.knives,
+      false,
+      b2.level
+    );
     return volley(
       effect,
       px,
@@ -42092,7 +42209,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
       0.8,
       dmg(0.5),
       shots,
-      b2,
+      b$1,
       aim
     );
   } else if (effect instanceof Arrow) {
@@ -42125,7 +42242,15 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
       arrow_ttl,
       dmg(1),
       shots,
-      b2,
+      new Boost(
+        b2.damage,
+        b2.reach,
+        b2.slash,
+        b2.shockwave,
+        b2.knives,
+        false,
+        b2.level
+      ),
       aim$1
     );
   } else if (effect instanceof Orb) {
@@ -43379,7 +43504,7 @@ function of(class$) {
       0.03,
       0.06,
       0.18,
-      1.2,
+      1.5,
       0.8,
       0.85,
       0.5,
@@ -43887,12 +44012,12 @@ var Lurk2 = class extends CustomType {
   }
 };
 var Rule$Lurk$const = new Lurk2();
-var Coil = class extends CustomType {
+var QuickFeet = class extends CustomType {
   static {
-    __name(this, "Coil");
+    __name(this, "QuickFeet");
   }
 };
-var Rule$Coil$const = new Coil();
+var Rule$QuickFeet$const = new QuickFeet();
 var Leapfrog2 = class extends CustomType {
   static {
     __name(this, "Leapfrog");
@@ -44685,10 +44810,10 @@ function signature_node(t2, keystone) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 22846,
-          end: 22902,
-          pattern_start: 22857,
-          pattern_end: 22872
+          start: 22893,
+          end: 22949,
+          pattern_start: 22904,
+          pattern_end: 22919
         }
       );
     } else {
@@ -44704,10 +44829,10 @@ function signature_node(t2, keystone) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 22846,
-        end: 22902,
-        pattern_start: 22857,
-        pattern_end: 22872
+        start: 22893,
+        end: 22949,
+        pattern_start: 22904,
+        pattern_end: 22919
       }
     );
   }
@@ -44811,8 +44936,8 @@ function grant_name(g2) {
       return "Rally: Half of each hit you take turns grey. Hit back within 3s to win back what you deal, up to the grey.";
     } else if ($2 instanceof Lurk2) {
       return "Lurk: Hold down on the ground for 1.5s. For 4s the enemies lose you, and your first hit crits.";
-    } else if ($2 instanceof Coil) {
-      return "Coil: Hold down on the ground for 1.5s. A jump within 4s goes 1.6 times as high.";
+    } else if ($2 instanceof QuickFeet) {
+      return "Quick feet: Landing brings back your dash. A dash along the ground does not: hop or fall first.";
     } else if ($2 instanceof Leapfrog2) {
       return "Leapfrog: Jump over an enemy to mark it for 3s. Your next hit on it crits.";
     } else if ($2 instanceof Slipstream2) {
@@ -44936,7 +45061,7 @@ function ring_extra(name3) {
   } else if (name3 === "Thief") {
     return new Some(new GrantRule(Rule$Lurk$const));
   } else if (name3 === "Trickster") {
-    return new Some(new GrantRule(Rule$Coil$const));
+    return new Some(new GrantRule(Rule$QuickFeet$const));
   } else if (name3 === "Paladin") {
     return new Some(new GrantRule(Rule$Rally$const));
   } else if (name3 === "Witch") {
@@ -45081,9 +45206,9 @@ function upgrades(s2) {
   } else if ($2 instanceof Puddle) {
     return [Bonus$ExtraKnife$const, new ReachPct(8)];
   } else if ($2 instanceof Bolt) {
-    return [Bonus$ExtraKnife$const, Bonus$KnifePierce$const];
+    return [Bonus$ExtraKnife$const, new ReachPct(8)];
   } else if ($2 instanceof Arrow) {
-    return [Bonus$ExtraKnife$const, Bonus$KnifePierce$const];
+    return [Bonus$ExtraKnife$const, new ReachPct(8)];
   } else if ($2 instanceof Orb) {
     return [new DamagePct(10), new ReachPct(8)];
   } else if ($2 instanceof Crescent) {
@@ -45171,15 +45296,15 @@ function nth2(items, i2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      762,
+      764,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 31030,
-        end: 31082,
-        pattern_start: 31041,
-        pattern_end: 31046
+        start: 31219,
+        end: 31271,
+        pattern_start: 31230,
+        pattern_end: 31235
       }
     );
   }
@@ -45503,15 +45628,15 @@ function facing_among(x2, y2, cx, cy, allowed) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1048,
+      1050,
       "facing_among",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 38906,
-        end: 39049,
-        pattern_start: 38917,
-        pattern_end: 38925
+        start: 39095,
+        end: 39238,
+        pattern_start: 39106,
+        pattern_end: 39114
       }
     );
   }
@@ -45680,15 +45805,15 @@ function stand_in(c2, slot) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1139,
+      1141,
       "stand_in",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $1,
-        start: 41908,
-        end: 42057,
-        pattern_start: 41919,
-        pattern_end: 41924
+        start: 42097,
+        end: 42246,
+        pattern_start: 42108,
+        pattern_end: 42113
       }
     );
   }
@@ -45749,15 +45874,15 @@ function small_for(acc2, axis, for$) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1177,
+      1179,
       "small_for",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 43258,
-        end: 43422,
-        pattern_start: 43269,
-        pattern_end: 43278
+        start: 43447,
+        end: 43611,
+        pattern_start: 43458,
+        pattern_end: 43467
       }
     );
   }
@@ -45811,15 +45936,15 @@ function find3(acc2, id2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1207,
+      1209,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 44192,
-        end: 44253,
-        pattern_start: 44203,
-        pattern_end: 44208
+        start: 44381,
+        end: 44442,
+        pattern_start: 44392,
+        pattern_end: 44397
       }
     );
   }
@@ -46068,15 +46193,15 @@ function build2() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1306,
+        1308,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 48221,
-          end: 48267,
-          pattern_start: 48232,
-          pattern_end: 48240
+          start: 48410,
+          end: 48456,
+          pattern_start: 48421,
+          pattern_end: 48429
         }
       );
     }
@@ -46101,15 +46226,15 @@ function build2() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1307,
+        1309,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 48272,
-          end: 48446,
-          pattern_start: 48283,
-          pattern_end: 48290
+          start: 48461,
+          end: 48635,
+          pattern_start: 48472,
+          pattern_end: 48479
         }
       );
     } else {
@@ -46198,15 +46323,15 @@ function build2() {
                 "let_assert",
                 FILEPATH3,
                 "tree",
-                1369,
+                1371,
                 "build",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: ids2,
-                  start: 50942,
-                  end: 50969,
-                  pattern_start: 50953,
-                  pattern_end: 50963
+                  start: 51131,
+                  end: 51158,
+                  pattern_start: 51142,
+                  pattern_end: 51152
                 }
               );
             } else {
@@ -46223,15 +46348,15 @@ function build2() {
             "let_assert",
             FILEPATH3,
             "tree",
-            1372,
+            1374,
             "build",
             "Pattern match failed, no pattern matched the value.",
             {
               value: ids,
-              start: 51049,
-              end: 51076,
-              pattern_start: 51060,
-              pattern_end: 51070
+              start: 51238,
+              end: 51265,
+              pattern_start: 51249,
+              pattern_end: 51259
             }
           );
         } else {
@@ -46435,15 +46560,15 @@ function build2() {
           "let_assert",
           FILEPATH3,
           "tree",
-          1467,
+          1469,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 54998,
-            end: 55218,
-            pattern_start: 55009,
-            pattern_end: 55029
+            start: 55187,
+            end: 55407,
+            pattern_start: 55198,
+            pattern_end: 55218
           }
         );
       }
@@ -46779,7 +46904,7 @@ function bonus_name(b2) {
   } else if (b2 instanceof ExtraKnife) {
     return "+1 projectile per throw";
   } else if (b2 instanceof KnifePierce) {
-    return "Knives, bolts and arrows pass through enemies";
+    return "Knives pass through enemies";
   } else if (b2 instanceof ShockwavePct) {
     let n2 = b2[0];
     return pct2(n2, "shockwave size");
@@ -47560,7 +47685,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, grudge, conduit, quick, rebound, wall_coyote, wall_side, air_hits, touchdown, poise, run2, run_left, marks2, crossed, ram, crouch, primed, sharp, coiled, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp3, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, orbs_away, curses, opened, footholds, materials, offer, route, banked) {
+  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, grudge, conduit, quick, rebound, wall_coyote, wall_side, air_hits, touchdown, poise, run2, run_left, marks2, crossed, ram, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp3, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, orbs_away, curses, opened, footholds, materials, offer, route, banked) {
     super();
     this.x = x2;
     this.y = y2;
@@ -47576,6 +47701,7 @@ var Player = class extends CustomType {
     this.dash_time = dash_time;
     this.carry = carry2;
     this.dashes = dashes;
+    this.aloft = aloft;
     this.can_cut = can_cut;
     this.up_held = up_held;
     this.attack_held = attack_held;
@@ -47614,7 +47740,6 @@ var Player = class extends CustomType {
     this.crouch = crouch;
     this.primed = primed;
     this.sharp = sharp;
-    this.coiled = coiled;
     this.crescendo = crescendo;
     this.grey = grey;
     this.rally = rally2;
@@ -48201,6 +48326,8 @@ var called_wait = 0.8;
 var quickdraw_slow = 1.25;
 var fling_far = 4;
 var vault_chain = 0.5;
+var dash_assist_reach = 0.4;
+var dash_assist_grace = 0.1;
 var heavy_fall = 40;
 var dash_duration = 0.14;
 var long_dash = 1.5;
@@ -48209,7 +48336,6 @@ var float_grace = 0.08;
 var air_jump_speed = 17;
 var ground_float_lift = 0.2;
 var wall_jump_y = 17;
-var coil_speed = 1.2649;
 var drop_nudge = 0.01;
 var wall_jump_x = 9;
 var wall_climb_x = 3.5;
@@ -48525,15 +48651,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2053,
+      2047,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 65003,
-        end: 65037,
-        pattern_start: 65014,
-        pattern_end: 65021
+        start: 64870,
+        end: 64904,
+        pattern_start: 64881,
+        pattern_end: 64888
       }
     );
   } else {
@@ -48563,6 +48689,7 @@ function crash_ready(world2) {
           p2.dash_time,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -48601,7 +48728,6 @@ function crash_ready(world2) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -49192,6 +49318,7 @@ function vaulted(world2, targets2) {
             p2.dash_time,
             p2.carry,
             p2.dashes,
+            p2.aloft,
             p2.can_cut,
             p2.up_held,
             p2.attack_held,
@@ -49230,7 +49357,6 @@ function vaulted(world2, targets2) {
             p2.crouch,
             p2.primed,
             p2.sharp,
-            p2.coiled,
             p2.crescendo,
             p2.grey,
             p2.rally,
@@ -49628,15 +49754,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        3856,
+        3860,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 122299,
-          end: 122355,
-          pattern_start: 122310,
-          pattern_end: 122315
+          start: 122482,
+          end: 122538,
+          pattern_start: 122493,
+          pattern_end: 122498
         }
       );
     }
@@ -49660,6 +49786,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p2.dash_time,
     p2.carry,
     p2.dashes,
+    p2.aloft,
     p2.can_cut,
     p2.up_held,
     p2.attack_held,
@@ -49700,7 +49827,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p2.crouch,
     p2.primed,
     p2.sharp,
-    p2.coiled,
     p2.crescendo,
     p2.grey,
     p2.rally,
@@ -49795,6 +49921,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$1.dash_time,
       p$1.carry,
       p$1.mods.dashes,
+      p$1.aloft,
       p$1.can_cut,
       p$1.up_held,
       p$1.attack_held,
@@ -49833,7 +49960,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$1.crouch,
       p$1.primed,
       p$1.sharp,
-      p$1.coiled,
       p$1.crescendo,
       p$1.grey,
       p$1.rally,
@@ -49906,6 +50032,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$2.dash_time,
       p$2.carry,
       p$2.dashes,
+      p$2.aloft,
       p$2.can_cut,
       p$2.up_held,
       p$2.attack_held,
@@ -49944,7 +50071,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$2.crouch,
       p$2.primed,
       p$2.sharp,
-      p$2.coiled,
       p$2.crescendo,
       p$2.grey,
       p$2.rally,
@@ -50017,6 +50143,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$3.dash_time,
       p$3.carry,
       p$3.dashes,
+      p$3.aloft,
       p$3.can_cut,
       p$3.up_held,
       p$3.attack_held,
@@ -50055,7 +50182,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$3.crouch,
       p$3.primed,
       p$3.sharp,
-      p$3.coiled,
       min(crescendo_hits, p$3.crescendo + 1),
       p$3.grey,
       p$3.rally,
@@ -50129,6 +50255,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
           p$4.dash_time,
           p$4.carry,
           p$4.dashes,
+          p$4.aloft,
           p$4.can_cut,
           p$4.up_held,
           p$4.attack_held,
@@ -50167,7 +50294,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
           p$4.crouch,
           p$4.primed,
           p$4.sharp,
-          p$4.coiled,
           p$4.crescendo,
           p$4.grey,
           p$4.rally,
@@ -50234,6 +50360,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
           p$4.dash_time,
           p$4.carry,
           p$4.dashes,
+          p$4.aloft,
           p$4.can_cut,
           p$4.up_held,
           p$4.attack_held,
@@ -50272,7 +50399,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
           p$4.crouch,
           p$4.primed,
           p$4.sharp,
-          p$4.coiled,
           p$4.crescendo,
           p$4.grey,
           p$4.rally,
@@ -50340,6 +50466,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         p$4.dash_time,
         p$4.carry,
         p$4.dashes,
+        p$4.aloft,
         p$4.can_cut,
         p$4.up_held,
         p$4.attack_held,
@@ -50378,7 +50505,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         p$4.crouch,
         p$4.primed,
         p$4.sharp,
-        p$4.coiled,
         p$4.crescendo,
         p$4.grey,
         p$4.rally,
@@ -50461,6 +50587,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p$5.dash_time,
     p$5.carry,
     p$5.dashes,
+    p$5.aloft,
     p$5.can_cut,
     p$5.up_held,
     p$5.attack_held,
@@ -50499,7 +50626,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p$5.crouch,
     p$5.primed,
     p$5.sharp,
-    p$5.coiled,
     p$5.crescendo,
     p$5.grey,
     p$5.rally,
@@ -50575,6 +50701,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$6.dash_time,
       p$6.carry,
       p$6.dashes,
+      p$6.aloft,
       p$6.can_cut,
       p$6.up_held,
       p$6.attack_held,
@@ -50613,7 +50740,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$6.crouch,
       p$6.primed,
       p$6.sharp,
-      p$6.coiled,
       p$6.crescendo,
       p$6.grey - rallied,
       p$6.rally,
@@ -50691,6 +50817,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p$7.dash_time,
     p$7.carry,
     p$7.dashes,
+    p$7.aloft,
     p$7.can_cut,
     p$7.up_held,
     p$7.attack_held,
@@ -50739,7 +50866,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p$7.crouch,
     p$7.primed,
     p$7.sharp,
-    p$7.coiled,
     p$7.crescendo,
     p$7.grey,
     p$7.rally,
@@ -51033,6 +51159,7 @@ function leapfrog(world2, before, dt2) {
           p2.dash_time,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -51071,7 +51198,6 @@ function leapfrog(world2, before, dt2) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -51173,10 +51299,7 @@ function leapfrog(world2, before, dt2) {
 }
 __name(leapfrog, "leapfrog");
 function can_crouch(p2) {
-  return has3(p2, Rule$Sharpen$const) || has3(p2, Rule$Lurk$const) || has3(
-    p2,
-    Rule$Coil$const
-  );
+  return has3(p2, Rule$Sharpen$const) || has3(p2, Rule$Lurk$const);
 }
 __name(can_crouch, "can_crouch");
 function crouching(p2, input) {
@@ -51205,6 +51328,7 @@ function crouch_buff(world2) {
       p2.dash_time,
       p2.carry,
       p2.dashes,
+      p2.aloft,
       p2.can_cut,
       p2.up_held,
       p2.attack_held,
@@ -51250,7 +51374,6 @@ function crouch_buff(world2) {
           return 0;
         }
       })(),
-      has3(p2, Rule$Coil$const),
       p2.crescendo,
       p2.grey,
       p2.rally,
@@ -51325,17 +51448,7 @@ function crouch_buff(world2) {
               return List$Empty$const;
             }
           })(),
-          prepend(
-            (() => {
-              let $1 = has3(p$1, Rule$Coil$const);
-              if ($1) {
-                return prepend(new Said("Coiled"), List$Empty$const);
-              } else {
-                return List$Empty$const;
-              }
-            })(),
-            List$Empty$const
-          )
+          List$Empty$const
         )
       )
     );
@@ -51443,6 +51556,7 @@ function cross_up(world2, before, dt2) {
           p2.dash_time,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -51481,7 +51595,6 @@ function cross_up(world2, before, dt2) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -51645,15 +51758,15 @@ function make_waves(world2, depth, reward) {
         "let_assert",
         FILEPATH4,
         "game",
-        1303,
+        1297,
         "make_waves",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 43885,
-          end: 43943,
-          pattern_start: 43896,
-          pattern_end: 43911
+          start: 43753,
+          end: 43811,
+          pattern_start: 43764,
+          pattern_end: 43779
         }
       );
     } else {
@@ -53031,6 +53144,7 @@ function load_room(world2, t2, depth, breather) {
           no_dash,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -53069,7 +53183,6 @@ function load_room(world2, t2, depth, breather) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -53274,6 +53387,7 @@ function new_world(seed) {
     false,
     false,
     false,
+    false,
     Charge$Idle$const,
     Option$None$const,
     0,
@@ -53308,7 +53422,6 @@ function new_world(seed) {
     0,
     0,
     0,
-    false,
     0,
     0,
     0,
@@ -53709,6 +53822,7 @@ function with_route(world2, route) {
           _record.dash_time,
           _record.carry,
           _record.dashes,
+          _record.aloft,
           _record.can_cut,
           _record.up_held,
           _record.attack_held,
@@ -53747,7 +53861,6 @@ function with_route(world2, route) {
           _record.crouch,
           _record.primed,
           _record.sharp,
-          _record.coiled,
           _record.crescendo,
           _record.grey,
           _record.rally,
@@ -54107,6 +54220,7 @@ function raise2(p2, axis, n2) {
     p2.dash_time,
     p2.carry,
     p2.dashes,
+    p2.aloft,
     p2.can_cut,
     p2.up_held,
     p2.attack_held,
@@ -54145,7 +54259,6 @@ function raise2(p2, axis, n2) {
     p2.crouch,
     p2.primed,
     p2.sharp,
-    p2.coiled,
     p2.crescendo,
     p2.grey,
     p2.rally,
@@ -54208,6 +54321,7 @@ function raise2(p2, axis, n2) {
     q2.dash_time,
     q2.carry,
     q2.dashes,
+    q2.aloft,
     q2.can_cut,
     q2.up_held,
     q2.attack_held,
@@ -54246,7 +54360,6 @@ function raise2(p2, axis, n2) {
     q2.crouch,
     q2.primed,
     q2.sharp,
-    q2.coiled,
     q2.crescendo,
     q2.grey,
     q2.rally,
@@ -54314,6 +54427,7 @@ function apply_node(p2, kind2) {
       p2.dash_time,
       p2.carry,
       p2.dashes,
+      p2.aloft,
       p2.can_cut,
       p2.up_held,
       p2.attack_held,
@@ -54352,7 +54466,6 @@ function apply_node(p2, kind2) {
       p2.crouch,
       p2.primed,
       p2.sharp,
-      p2.coiled,
       p2.crescendo,
       p2.grey,
       p2.rally,
@@ -54427,6 +54540,7 @@ function apply_node(p2, kind2) {
         q2.dash_time,
         q2.carry,
         q2.dashes,
+        q2.aloft,
         q2.can_cut,
         q2.up_held,
         q2.attack_held,
@@ -54465,7 +54579,6 @@ function apply_node(p2, kind2) {
         q2.crouch,
         q2.primed,
         q2.sharp,
-        q2.coiled,
         q2.crescendo,
         q2.grey,
         q2.rally,
@@ -54566,6 +54679,7 @@ function apply_node(p2, kind2) {
         q2.dash_time,
         q2.carry,
         q2.dashes,
+        q2.aloft,
         q2.can_cut,
         q2.up_held,
         q2.attack_held,
@@ -54604,7 +54718,6 @@ function apply_node(p2, kind2) {
         q2.crouch,
         q2.primed,
         q2.sharp,
-        q2.coiled,
         q2.crescendo,
         q2.grey,
         q2.rally,
@@ -54918,6 +55031,7 @@ function apply_node(p2, kind2) {
         p$1.dash_time,
         p$1.carry,
         p$1.dashes,
+        p$1.aloft,
         p$1.can_cut,
         p$1.up_held,
         p$1.attack_held,
@@ -54956,7 +55070,6 @@ function apply_node(p2, kind2) {
         p$1.crouch,
         p$1.primed,
         p$1.sharp,
-        p$1.coiled,
         p$1.crescendo,
         p$1.grey,
         p$1.rally,
@@ -55216,6 +55329,7 @@ function apply_node(p2, kind2) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -55254,7 +55368,6 @@ function apply_node(p2, kind2) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -55458,6 +55571,7 @@ function apply_node(p2, kind2) {
           p$1.dash_time,
           p$1.carry,
           p$1.dashes,
+          p$1.aloft,
           p$1.can_cut,
           p$1.up_held,
           p$1.attack_held,
@@ -55496,7 +55610,6 @@ function apply_node(p2, kind2) {
           p$1.crouch,
           p$1.primed,
           p$1.sharp,
-          p$1.coiled,
           p$1.crescendo,
           p$1.grey,
           p$1.rally,
@@ -55560,6 +55673,7 @@ function apply_node(p2, kind2) {
           p$1.dash_time,
           p$1.carry,
           p$1.dashes,
+          p$1.aloft,
           p$1.can_cut,
           p$1.up_held,
           p$1.attack_held,
@@ -55598,7 +55712,6 @@ function apply_node(p2, kind2) {
           p$1.crouch,
           p$1.primed,
           p$1.sharp,
-          p$1.coiled,
           p$1.crescendo,
           p$1.grey,
           p$1.rally,
@@ -55662,6 +55775,7 @@ function apply_node(p2, kind2) {
           p$1.dash_time,
           p$1.carry,
           p$1.dashes,
+          p$1.aloft,
           p$1.can_cut,
           p$1.up_held,
           p$1.attack_held,
@@ -55700,7 +55814,6 @@ function apply_node(p2, kind2) {
           p$1.crouch,
           p$1.primed,
           p$1.sharp,
-          p$1.coiled,
           p$1.crescendo,
           p$1.grey,
           p$1.rally,
@@ -55787,6 +55900,7 @@ function apply_node(p2, kind2) {
           p$1.dash_time,
           p$1.carry,
           p$1.dashes,
+          p$1.aloft,
           p$1.can_cut,
           p$1.up_held,
           p$1.attack_held,
@@ -55825,7 +55939,6 @@ function apply_node(p2, kind2) {
           p$1.crouch,
           p$1.primed,
           p$1.sharp,
-          p$1.coiled,
           p$1.crescendo,
           p$1.grey,
           p$1.rally,
@@ -55889,6 +56002,7 @@ function apply_node(p2, kind2) {
           p$1.dash_time,
           p$1.carry,
           p$1.dashes,
+          p$1.aloft,
           p$1.can_cut,
           p$1.up_held,
           p$1.attack_held,
@@ -55927,7 +56041,6 @@ function apply_node(p2, kind2) {
           p$1.crouch,
           p$1.primed,
           p$1.sharp,
-          p$1.coiled,
           p$1.crescendo,
           p$1.grey,
           p$1.rally,
@@ -55991,6 +56104,7 @@ function apply_node(p2, kind2) {
           p$1.dash_time,
           p$1.carry,
           p$1.dashes,
+          p$1.aloft,
           p$1.can_cut,
           p$1.up_held,
           p$1.attack_held,
@@ -56029,7 +56143,6 @@ function apply_node(p2, kind2) {
           p$1.crouch,
           p$1.primed,
           p$1.sharp,
-          p$1.coiled,
           p$1.crescendo,
           p$1.grey,
           p$1.rally,
@@ -56125,6 +56238,7 @@ function transmute(world2, id2, otherwise) {
             p2.dash_time,
             p2.carry,
             p2.dashes,
+            p2.aloft,
             p2.can_cut,
             p2.up_held,
             p2.attack_held,
@@ -56163,7 +56277,6 @@ function transmute(world2, id2, otherwise) {
             p2.crouch,
             p2.primed,
             p2.sharp,
-            p2.coiled,
             p2.crescendo,
             p2.grey,
             p2.rally,
@@ -56375,6 +56488,7 @@ function level_up(world2, id2, otherwise) {
               p2.dash_time,
               p2.carry,
               p2.dashes,
+              p2.aloft,
               p2.can_cut,
               p2.up_held,
               p2.attack_held,
@@ -56413,7 +56527,6 @@ function level_up(world2, id2, otherwise) {
               p2.crouch,
               p2.primed,
               p2.sharp,
-              p2.coiled,
               p2.crescendo,
               p2.grey,
               p2.rally,
@@ -56528,6 +56641,7 @@ function level_up(world2, id2, otherwise) {
               p2.dash_time,
               p2.carry,
               p2.dashes,
+              p2.aloft,
               p2.can_cut,
               p2.up_held,
               p2.attack_held,
@@ -56566,7 +56680,6 @@ function level_up(world2, id2, otherwise) {
               p2.crouch,
               p2.primed,
               p2.sharp,
-              p2.coiled,
               p2.crescendo,
               p2.grey,
               p2.rally,
@@ -56734,6 +56847,7 @@ function take_node(world2, id2) {
               p2.dash_time,
               p2.carry,
               p2.dashes,
+              p2.aloft,
               p2.can_cut,
               p2.up_held,
               p2.attack_held,
@@ -56772,7 +56886,6 @@ function take_node(world2, id2) {
               p2.crouch,
               p2.primed,
               p2.sharp,
-              p2.coiled,
               p2.crescendo,
               p2.grey,
               p2.rally,
@@ -56928,6 +57041,7 @@ function spend_route(loop$world, loop$budget) {
               p2.dash_time,
               p2.carry,
               p2.dashes,
+              p2.aloft,
               p2.can_cut,
               p2.up_held,
               p2.attack_held,
@@ -56966,7 +57080,6 @@ function spend_route(loop$world, loop$budget) {
               p2.crouch,
               p2.primed,
               p2.sharp,
-              p2.coiled,
               p2.crescendo,
               p2.grey,
               p2.rally,
@@ -57489,6 +57602,7 @@ function camp_rest(world2) {
           p2.dash_time,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -57527,7 +57641,6 @@ function camp_rest(world2) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -57787,7 +57900,7 @@ function kit_mods(name3) {
     );
   } else if (name3 === "Trickster") {
     return new Mods(
-      bare.bonus_hp,
+      25,
       bare.damage_pct,
       bare.attack_speed_pct,
       bare.reach_pct,
@@ -57891,6 +58004,7 @@ function choose_class(world2, keystone) {
           p2.dash_time,
           p2.carry,
           0,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -57929,7 +58043,6 @@ function choose_class(world2, keystone) {
           0,
           0,
           0,
-          false,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -57984,7 +58097,7 @@ function choose_class(world2, keystone) {
           p2.lvl,
           p2.xp,
           p2.points,
-          max_hp2(s2),
+          max_hp2(s2) + kit_mods(c2.name).bonus_hp,
           p2.invuln,
           p2.hurt,
           p2.scalded,
@@ -58557,6 +58670,7 @@ function apply_reward(p2, r2) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -58595,7 +58709,6 @@ function apply_reward(p2, r2) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -58659,6 +58772,7 @@ function apply_reward(p2, r2) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -58697,7 +58811,6 @@ function apply_reward(p2, r2) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -59152,15 +59265,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9231,
+      9236,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 304883,
-        end: 304933,
-        pattern_start: 304894,
-        pattern_end: 304901
+        start: 305233,
+        end: 305283,
+        pattern_start: 305244,
+        pattern_end: 305251
       }
     );
   } else {
@@ -59374,6 +59487,7 @@ function enter_room(p2, reward, depth) {
     p2.dash_time,
     p2.carry,
     p2.dashes,
+    p2.aloft,
     p2.can_cut,
     p2.up_held,
     p2.attack_held,
@@ -59412,7 +59526,6 @@ function enter_room(p2, reward, depth) {
     p2.crouch,
     p2.primed,
     p2.sharp,
-    p2.coiled,
     p2.crescendo,
     p2.grey,
     p2.rally,
@@ -59475,6 +59588,7 @@ function enter_room(p2, reward, depth) {
     p$1.dash_time,
     p$1.carry,
     p$1.dashes,
+    p$1.aloft,
     p$1.can_cut,
     p$1.up_held,
     p$1.attack_held,
@@ -59513,7 +59627,6 @@ function enter_room(p2, reward, depth) {
     p$1.crouch,
     p$1.primed,
     p$1.sharp,
-    p$1.coiled,
     p$1.crescendo,
     p$1.grey,
     p$1.rally,
@@ -59772,6 +59885,7 @@ function enter_trail(world2, moves, d2) {
           no_dash,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -59810,7 +59924,6 @@ function enter_trail(world2, moves, d2) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -61502,6 +61615,7 @@ function check_clear(world2) {
               p2.dash_time,
               p2.carry,
               p2.dashes,
+              p2.aloft,
               p2.can_cut,
               p2.up_held,
               p2.attack_held,
@@ -61540,7 +61654,6 @@ function check_clear(world2) {
               p2.crouch,
               p2.primed,
               p2.sharp,
-              p2.coiled,
               p2.crescendo,
               p2.grey,
               p2.rally,
@@ -61614,6 +61727,7 @@ function check_clear(world2) {
             p$1.dash_time,
             p$1.carry,
             p$1.dashes,
+            p$1.aloft,
             p$1.can_cut,
             p$1.up_held,
             p$1.attack_held,
@@ -61652,7 +61766,6 @@ function check_clear(world2) {
             p$1.crouch,
             p$1.primed,
             p$1.sharp,
-            p$1.coiled,
             p$1.crescendo,
             p$1.grey,
             p$1.rally,
@@ -61741,6 +61854,7 @@ function check_clear(world2) {
             p2.dash_time,
             p2.carry,
             p2.dashes,
+            p2.aloft,
             p2.can_cut,
             p2.up_held,
             p2.attack_held,
@@ -61779,7 +61893,6 @@ function check_clear(world2) {
             p2.crouch,
             p2.primed,
             p2.sharp,
-            p2.coiled,
             p2.crescendo,
             p2.grey,
             p2.rally,
@@ -62275,6 +62388,7 @@ function go_in(world2, h2) {
           no_dash,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -62313,7 +62427,6 @@ function go_in(world2, h2) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -62470,6 +62583,7 @@ function come_back(world2, a2) {
           no_dash,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -62508,7 +62622,6 @@ function come_back(world2, a2) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -62655,6 +62768,7 @@ function away(world2, a2, up_fresh, move_x) {
           p2.dash_time,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -62693,7 +62807,6 @@ function away(world2, a2, up_fresh, move_x) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -63045,15 +63158,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      8792,
+      8797,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 290112,
-        end: 290163,
-        pattern_start: 290123,
-        pattern_end: 290133
+        start: 290462,
+        end: 290513,
+        pattern_start: 290473,
+        pattern_end: 290483
       }
     );
   }
@@ -63098,15 +63211,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8834,
+        8839,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 291362,
-          end: 291493,
-          pattern_start: 291373,
-          pattern_end: 291386
+          start: 291712,
+          end: 291843,
+          pattern_start: 291723,
+          pattern_end: 291736
         }
       );
     }
@@ -63119,15 +63232,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8838,
+        8843,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $3,
-          start: 291500,
-          end: 291550,
-          pattern_start: 291511,
-          pattern_end: 291527
+          start: 291850,
+          end: 291900,
+          pattern_start: 291861,
+          pattern_end: 291877
         }
       );
     }
@@ -63151,6 +63264,7 @@ function climb(world2) {
         p3.dash_time,
         p3.carry,
         p3.dashes,
+        p3.aloft,
         p3.can_cut,
         p3.up_held,
         p3.attack_held,
@@ -63189,7 +63303,6 @@ function climb(world2) {
         p3.crouch,
         p3.primed,
         p3.sharp,
-        p3.coiled,
         p3.crescendo,
         p3.grey,
         p3.rally,
@@ -63264,6 +63377,7 @@ function climb(world2) {
             no_dash,
             p2.carry,
             p2.dashes,
+            p2.aloft,
             p2.can_cut,
             p2.up_held,
             p2.attack_held,
@@ -63302,7 +63416,6 @@ function climb(world2) {
             p2.crouch,
             p2.primed,
             p2.sharp,
-            p2.coiled,
             p2.crescendo,
             p2.grey,
             p2.rally,
@@ -63388,6 +63501,7 @@ function climb(world2) {
             no_dash,
             p2.carry,
             p2.dashes,
+            p2.aloft,
             p2.can_cut,
             p2.up_held,
             p2.attack_held,
@@ -63426,7 +63540,6 @@ function climb(world2) {
             p2.crouch,
             p2.primed,
             p2.sharp,
-            p2.coiled,
             p2.crescendo,
             p2.grey,
             p2.rally,
@@ -63531,6 +63644,7 @@ function climb(world2) {
             p$1.dash_time,
             p$1.carry,
             p$1.dashes,
+            p$1.aloft,
             p$1.can_cut,
             p$1.up_held,
             p$1.attack_held,
@@ -63569,7 +63683,6 @@ function climb(world2) {
             p$1.crouch,
             p$1.primed,
             p$1.sharp,
-            p$1.coiled,
             p$1.crescendo,
             p$1.grey,
             p$1.rally,
@@ -63908,6 +64021,7 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -63946,7 +64060,6 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -64037,6 +64150,7 @@ function gain_xp(loop$p, loop$xp, loop$events) {
           p2.dash_time,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -64075,7 +64189,6 @@ function gain_xp(loop$p, loop$xp, loop$events) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -64145,6 +64258,7 @@ function forge(p2, events) {
     p2.dash_time,
     p2.carry,
     p2.dashes,
+    p2.aloft,
     p2.can_cut,
     p2.up_held,
     p2.attack_held,
@@ -64183,7 +64297,6 @@ function forge(p2, events) {
     p2.crouch,
     p2.primed,
     p2.sharp,
-    p2.coiled,
     p2.crescendo,
     p2.grey,
     p2.rally,
@@ -64420,6 +64533,7 @@ function loot(world2, dt2) {
           p2.dash_time,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -64458,7 +64572,6 @@ function loot(world2, dt2) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -64542,6 +64655,7 @@ function loot(world2, dt2) {
                     _record.dash_time,
                     _record.carry,
                     _record.dashes,
+                    _record.aloft,
                     _record.can_cut,
                     _record.up_held,
                     _record.attack_held,
@@ -64580,7 +64694,6 @@ function loot(world2, dt2) {
                     _record.crouch,
                     _record.primed,
                     _record.sharp,
-                    _record.coiled,
                     _record.crescendo,
                     _record.grey,
                     _record.rally,
@@ -64917,6 +65030,7 @@ function sicken(world2, dt2) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -64955,7 +65069,6 @@ function sicken(world2, dt2) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -65112,6 +65225,7 @@ function blocked_by_shield(world2, k2) {
           p2.dash_time,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -65150,7 +65264,6 @@ function blocked_by_shield(world2, k2) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -65310,6 +65423,7 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.dash_time,
                 p2.carry,
                 p2.dashes,
+                p2.aloft,
                 p2.can_cut,
                 p2.up_held,
                 p2.attack_held,
@@ -65348,7 +65462,6 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.crouch,
                 p2.primed,
                 p2.sharp,
-                p2.coiled,
                 p2.crescendo,
                 p2.grey,
                 p2.rally,
@@ -65474,6 +65587,7 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.dash_time,
                 p2.carry,
                 p2.dashes,
+                p2.aloft,
                 p2.can_cut,
                 p2.up_held,
                 p2.attack_held,
@@ -65512,7 +65626,6 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.crouch,
                 p2.primed,
                 p2.sharp,
-                p2.coiled,
                 p2.crescendo,
                 p2.grey,
                 p2.rally,
@@ -65684,6 +65797,7 @@ function hurt(world2, damage3, from_x, by, how) {
           p2.dash_time,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -65722,7 +65836,6 @@ function hurt(world2, damage3, from_x, by, how) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           0,
           p2.grey,
           p2.rally,
@@ -65788,6 +65901,7 @@ function hurt(world2, damage3, from_x, by, how) {
             p$1.dash_time,
             p$1.carry,
             p$1.dashes,
+            p$1.aloft,
             p$1.can_cut,
             p$1.up_held,
             p$1.attack_held,
@@ -65826,7 +65940,6 @@ function hurt(world2, damage3, from_x, by, how) {
             p$1.crouch,
             p$1.primed,
             p$1.sharp,
-            p$1.coiled,
             p$1.crescendo,
             globalThis.Math.trunc(damage$3 / 2),
             rally_time,
@@ -65897,6 +66010,7 @@ function hurt(world2, damage3, from_x, by, how) {
             no_dash,
             p$2.carry,
             p$2.dashes,
+            p$2.aloft,
             false,
             p$2.up_held,
             p$2.attack_held,
@@ -65935,7 +66049,6 @@ function hurt(world2, damage3, from_x, by, how) {
             p$2.crouch,
             p$2.primed,
             p$2.sharp,
-            p$2.coiled,
             p$2.crescendo,
             p$2.grey,
             p$2.rally,
@@ -66004,6 +66117,7 @@ function hurt(world2, damage3, from_x, by, how) {
               p$3.dash_time,
               p$3.carry,
               p$3.dashes,
+              p$3.aloft,
               p$3.can_cut,
               p$3.up_held,
               p$3.attack_held,
@@ -66042,7 +66156,6 @@ function hurt(world2, damage3, from_x, by, how) {
               p$3.crouch,
               p$3.primed,
               p$3.sharp,
-              p$3.coiled,
               p$3.crescendo,
               p$3.grey,
               p$3.rally,
@@ -66235,15 +66348,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5532,
+            5536,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 179503,
-              end: 179527,
-              pattern_start: 179514,
-              pattern_end: 179519
+              start: 179686,
+              end: 179710,
+              pattern_start: 179697,
+              pattern_end: 179702
             }
           );
         }
@@ -66332,6 +66445,7 @@ function take_damage(world2) {
                   _record.dash_time,
                   _record.carry,
                   _record.dashes,
+                  _record.aloft,
                   _record.can_cut,
                   _record.up_held,
                   _record.attack_held,
@@ -66370,7 +66484,6 @@ function take_damage(world2) {
                   _record.crouch,
                   _record.primed,
                   _record.sharp,
-                  _record.coiled,
                   _record.crescendo,
                   _record.grey,
                   _record.rally,
@@ -66492,6 +66605,7 @@ function take_damage(world2) {
                 p$1.dash_time,
                 p$1.carry,
                 p$1.dashes,
+                p$1.aloft,
                 p$1.can_cut,
                 p$1.up_held,
                 p$1.attack_held,
@@ -66530,7 +66644,6 @@ function take_damage(world2) {
                 p$1.crouch,
                 p$1.primed,
                 p$1.sharp,
-                p$1.coiled,
                 p$1.crescendo,
                 p$1.grey,
                 p$1.rally,
@@ -67117,6 +67230,7 @@ function scald(world2, s2, box3, blasts) {
           p2.dash_time,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           false,
           p2.up_held,
           p2.attack_held,
@@ -67155,7 +67269,6 @@ function scald(world2, s2, box3, blasts) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -67219,6 +67332,7 @@ function scald(world2, s2, box3, blasts) {
           p2.dash_time,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           false,
           p2.up_held,
           p2.attack_held,
@@ -67257,7 +67371,6 @@ function scald(world2, s2, box3, blasts) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -67756,6 +67869,7 @@ function strikes_act(world2, me3, dt2) {
               q2.dash_time,
               q2.carry,
               q2.dashes,
+              q2.aloft,
               q2.can_cut,
               q2.up_held,
               q2.attack_held,
@@ -67794,7 +67908,6 @@ function strikes_act(world2, me3, dt2) {
               q2.crouch,
               q2.primed,
               q2.sharp,
-              q2.coiled,
               q2.crescendo,
               q2.grey,
               q2.rally,
@@ -68464,6 +68577,7 @@ function strike(world2, a2, box3) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -68502,7 +68616,6 @@ function strike(world2, a2, box3) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -68566,6 +68679,7 @@ function strike(world2, a2, box3) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -68604,7 +68718,6 @@ function strike(world2, a2, box3) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -68683,6 +68796,7 @@ function strike(world2, a2, box3) {
         p$1.dash_time,
         p$1.carry,
         p$1.dashes,
+        p$1.aloft,
         false,
         p$1.up_held,
         p$1.attack_held,
@@ -68721,7 +68835,6 @@ function strike(world2, a2, box3) {
         p$1.crouch,
         p$1.primed,
         p$1.sharp,
-        p$1.coiled,
         p$1.crescendo,
         p$1.grey,
         p$1.rally,
@@ -68894,6 +69007,7 @@ function strike(world2, a2, box3) {
       p$2.dash_time,
       p$2.carry,
       p$2.dashes,
+      p$2.aloft,
       p$2.can_cut,
       p$2.up_held,
       p$2.attack_held,
@@ -68938,7 +69052,6 @@ function strike(world2, a2, box3) {
           return p$2.sharp;
         }
       })(),
-      p$2.coiled,
       p$2.crescendo,
       p$2.grey,
       p$2.rally,
@@ -69782,6 +69895,7 @@ function combat(world2, me3) {
             p2.dash_time,
             p2.carry,
             p2.dashes,
+            p2.aloft,
             p2.can_cut,
             p2.up_held,
             p2.attack_held,
@@ -69820,7 +69934,6 @@ function combat(world2, me3) {
             p2.crouch,
             p2.primed,
             p2.sharp,
-            p2.coiled,
             p2.crescendo,
             p2.grey,
             p2.rally,
@@ -70949,6 +71062,7 @@ function orbit(world2, me3) {
           p2.dash_time,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -70987,7 +71101,6 @@ function orbit(world2, me3) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -71310,6 +71423,7 @@ function fire_skills(world2, before, me3, dt2) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -71348,7 +71462,6 @@ function fire_skills(world2, before, me3, dt2) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -71696,6 +71809,7 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.dash_time,
         p$1.carry,
         p$1.dashes,
+        p$1.aloft,
         p$1.can_cut,
         p$1.up_held,
         p$1.attack_held,
@@ -71734,7 +71848,6 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.crouch,
         p$1.primed,
         p$1.sharp,
-        p$1.coiled,
         p$1.crescendo,
         p$1.grey,
         p$1.rally,
@@ -71972,6 +72085,7 @@ function halo(world2) {
             q2.dash_time,
             q2.carry,
             q2.dashes,
+            q2.aloft,
             q2.can_cut,
             q2.up_held,
             q2.attack_held,
@@ -72010,7 +72124,6 @@ function halo(world2) {
             q2.crouch,
             q2.primed,
             q2.sharp,
-            q2.coiled,
             q2.crescendo,
             q2.grey,
             q2.rally,
@@ -72165,6 +72278,7 @@ function swing(p2, input, charged2) {
     p2.dash_time,
     p2.carry,
     p2.dashes,
+    p2.aloft,
     p2.can_cut,
     p2.up_held,
     p2.attack_held,
@@ -72203,7 +72317,6 @@ function swing(p2, input, charged2) {
     p2.crouch,
     p2.primed,
     p2.sharp,
-    p2.coiled,
     p2.crescendo,
     p2.grey,
     p2.rally,
@@ -72296,6 +72409,7 @@ function hold_charge(p2, input, dt2) {
     p2.dash_time,
     p2.carry,
     p2.dashes,
+    p2.aloft,
     p2.can_cut,
     p2.up_held,
     p2.attack_held,
@@ -72334,7 +72448,6 @@ function hold_charge(p2, input, dt2) {
     p2.crouch,
     p2.primed,
     p2.sharp,
-    p2.coiled,
     p2.crescendo,
     p2.grey,
     p2.rally,
@@ -72408,6 +72521,7 @@ function hold_charge(p2, input, dt2) {
         p$1.dash_time,
         p$1.carry,
         p$1.dashes,
+        p$1.aloft,
         p$1.can_cut,
         p$1.up_held,
         p$1.attack_held,
@@ -72446,7 +72560,6 @@ function hold_charge(p2, input, dt2) {
         p$1.crouch,
         p$1.primed,
         p$1.sharp,
-        p$1.coiled,
         p$1.crescendo,
         p$1.grey,
         p$1.rally,
@@ -72512,6 +72625,7 @@ function hold_charge(p2, input, dt2) {
           p$1.dash_time,
           p$1.carry,
           p$1.dashes,
+          p$1.aloft,
           p$1.can_cut,
           p$1.up_held,
           p$1.attack_held,
@@ -72550,7 +72664,6 @@ function hold_charge(p2, input, dt2) {
           p$1.crouch,
           p$1.primed,
           p$1.sharp,
-          p$1.coiled,
           p$1.crescendo,
           p$1.grey,
           p$1.rally,
@@ -72619,6 +72732,7 @@ function hold_charge(p2, input, dt2) {
           p$1.dash_time,
           p$1.carry,
           p$1.dashes,
+          p$1.aloft,
           p$1.can_cut,
           p$1.up_held,
           p$1.attack_held,
@@ -72657,7 +72771,6 @@ function hold_charge(p2, input, dt2) {
           p$1.crouch,
           p$1.primed,
           p$1.sharp,
-          p$1.coiled,
           p$1.crescendo,
           p$1.grey,
           p$1.rally,
@@ -72723,6 +72836,7 @@ function hold_charge(p2, input, dt2) {
           p$1.dash_time,
           p$1.carry,
           p$1.dashes,
+          p$1.aloft,
           p$1.can_cut,
           p$1.up_held,
           p$1.attack_held,
@@ -72761,7 +72875,6 @@ function hold_charge(p2, input, dt2) {
           p$1.crouch,
           p$1.primed,
           p$1.sharp,
-          p$1.coiled,
           p$1.crescendo,
           p$1.grey,
           p$1.rally,
@@ -72827,6 +72940,7 @@ function hold_charge(p2, input, dt2) {
               p$2.dash_time,
               p$2.carry,
               p$2.dashes,
+              p$2.aloft,
               p$2.can_cut,
               p$2.up_held,
               p$2.attack_held,
@@ -72874,7 +72988,6 @@ function hold_charge(p2, input, dt2) {
               p$2.crouch,
               p$2.primed,
               p$2.sharp,
-              p$2.coiled,
               p$2.crescendo,
               p$2.grey,
               p$2.rally,
@@ -72947,6 +73060,7 @@ function hold_charge(p2, input, dt2) {
         p$1.dash_time,
         p$1.carry,
         p$1.dashes,
+        p$1.aloft,
         p$1.can_cut,
         p$1.up_held,
         p$1.attack_held,
@@ -72985,7 +73099,6 @@ function hold_charge(p2, input, dt2) {
         p$1.crouch,
         p$1.primed,
         p$1.sharp,
-        p$1.coiled,
         p$1.crescendo,
         p$1.grey,
         p$1.rally,
@@ -73050,6 +73163,7 @@ function hold_charge(p2, input, dt2) {
       p$1.dash_time,
       p$1.carry,
       p$1.dashes,
+      p$1.aloft,
       p$1.can_cut,
       p$1.up_held,
       p$1.attack_held,
@@ -73088,7 +73202,6 @@ function hold_charge(p2, input, dt2) {
       p$1.crouch,
       p$1.primed,
       p$1.sharp,
-      p$1.coiled,
       p$1.crescendo,
       p$1.grey,
       p$1.rally,
@@ -73160,6 +73273,7 @@ function vault(p2, before) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -73205,7 +73319,6 @@ function vault(p2, before) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -73269,6 +73382,7 @@ function vault(p2, before) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -73307,7 +73421,6 @@ function vault(p2, before) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -73373,6 +73486,7 @@ function vault(p2, before) {
           p2.dash_time,
           p2.carry,
           p2.dashes,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -73418,7 +73532,6 @@ function vault(p2, before) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -73553,30 +73666,39 @@ function sides(level) {
 }
 __name(sides, "sides");
 function move(p2, level, dt2) {
-  let m2 = collide(
+  let _block;
+  let $2 = p2.dash_time > 0 - dash_assist_grace;
+  if ($2) {
+    _block = dash_assist_reach;
+  } else {
+    _block = 0;
+  }
+  let reach$1 = _block;
+  let m2 = collide_assisted(
     new Motion(p2.x, p2.y, p2.vx, p2.vy, p2.grounded, p2.on_platform, p2.wall),
     width2,
     height2,
     level,
-    dt2
+    dt2,
+    reach$1
   );
-  let $2 = sides(level);
-  let lo2 = $2[0];
-  let hi2 = $2[1];
-  let _block;
-  let $1 = hi2 - lo2 > width2;
-  if ($1) {
-    _block = clamp2(m2.x, lo2 + width2 / 2, hi2 - width2 / 2);
+  let $1 = sides(level);
+  let lo2 = $1[0];
+  let hi2 = $1[1];
+  let _block$1;
+  let $22 = hi2 - lo2 > width2;
+  if ($22) {
+    _block$1 = clamp2(m2.x, lo2 + width2 / 2, hi2 - width2 / 2);
   } else {
-    _block = m2.x;
+    _block$1 = m2.x;
   }
-  let x2 = _block;
+  let x2 = _block$1;
   return new Player(
     x2,
     m2.y,
     (() => {
-      let $22 = x2 === m2.x;
-      if ($22) {
+      let $3 = x2 === m2.x;
+      if ($3) {
         return m2.vx;
       } else {
         return 0;
@@ -73593,6 +73715,7 @@ function move(p2, level, dt2) {
     p2.dash_time,
     p2.carry,
     p2.dashes,
+    p2.aloft,
     p2.can_cut,
     p2.up_held,
     p2.attack_held,
@@ -73631,7 +73754,6 @@ function move(p2, level, dt2) {
     p2.crouch,
     p2.primed,
     p2.sharp,
-    p2.coiled,
     p2.crescendo,
     p2.grey,
     p2.rally,
@@ -73759,6 +73881,7 @@ function dive(p2, input) {
     p2.dash_time,
     p2.carry,
     p2.dashes,
+    p2.aloft,
     p2.can_cut,
     p2.up_held,
     p2.attack_held,
@@ -73797,7 +73920,6 @@ function dive(p2, input) {
     p2.crouch,
     p2.primed,
     p2.sharp,
-    p2.coiled,
     p2.crescendo,
     p2.grey,
     p2.rally,
@@ -73896,6 +74018,7 @@ function dash2(p2, input) {
           })(),
           false,
           p2.dashes - 1,
+          p2.aloft,
           p2.can_cut,
           p2.up_held,
           p2.attack_held,
@@ -73934,7 +74057,6 @@ function dash2(p2, input) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -74009,6 +74131,7 @@ function float_start(p2, input) {
     p2.dash_time,
     p2.carry,
     p2.dashes,
+    p2.aloft,
     false,
     p2.up_held,
     p2.attack_held,
@@ -74047,7 +74170,6 @@ function float_start(p2, input) {
     p2.crouch,
     p2.primed,
     p2.sharp,
-    p2.coiled,
     p2.crescendo,
     p2.grey,
     p2.rally,
@@ -74119,6 +74241,7 @@ function float_start(p2, input) {
             start2.dash_time,
             start2.carry,
             start2.dashes,
+            start2.aloft,
             start2.can_cut,
             start2.up_held,
             start2.attack_held,
@@ -74157,7 +74280,6 @@ function float_start(p2, input) {
             start2.crouch,
             start2.primed,
             start2.sharp,
-            start2.coiled,
             start2.crescendo,
             start2.grey,
             start2.rally,
@@ -74228,6 +74350,7 @@ function float_start(p2, input) {
           start2.dash_time,
           start2.carry,
           start2.dashes,
+          start2.aloft,
           start2.can_cut,
           start2.up_held,
           start2.attack_held,
@@ -74266,7 +74389,6 @@ function float_start(p2, input) {
           start2.crouch,
           start2.primed,
           start2.sharp,
-          start2.coiled,
           start2.crescendo,
           start2.grey,
           start2.rally,
@@ -74361,6 +74483,7 @@ function jump2(p2, input) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -74399,7 +74522,6 @@ function jump2(p2, input) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -74457,14 +74579,7 @@ function jump2(p2, input) {
           p2.x,
           p2.y,
           p2.vx,
-          (() => {
-            let $3 = p2.coiled;
-            if ($3) {
-              return jump_speed * coil_speed;
-            } else {
-              return jump_speed;
-            }
-          })(),
+          jump_speed,
           false,
           p2.on_platform,
           p2.wall,
@@ -74475,6 +74590,7 @@ function jump2(p2, input) {
           min2(p2.dash_time, 0),
           p2.dash_time > 0,
           p2.dashes,
+          p2.aloft,
           true,
           p2.up_held,
           p2.attack_held,
@@ -74513,7 +74629,6 @@ function jump2(p2, input) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          false,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -74578,6 +74693,7 @@ function jump2(p2, input) {
         min2(p2.dash_time, 0),
         false,
         p2.dashes,
+        p2.aloft,
         true,
         p2.up_held,
         p2.attack_held,
@@ -74616,7 +74732,6 @@ function jump2(p2, input) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -74686,6 +74801,7 @@ function jump2(p2, input) {
           min2(p2.dash_time, 0),
           p2.carry || p2.dash_time > 0,
           p2.dashes,
+          p2.aloft,
           true,
           p2.up_held,
           p2.attack_held,
@@ -74731,7 +74847,6 @@ function jump2(p2, input) {
           p2.crouch,
           p2.primed,
           p2.sharp,
-          p2.coiled,
           p2.crescendo,
           p2.grey,
           p2.rally,
@@ -74805,6 +74920,7 @@ function jump2(p2, input) {
         min2(p2.dash_time, 0),
         p2.carry || p2.dash_time > 0,
         p2.dashes,
+        p2.aloft,
         true,
         p2.up_held,
         p2.attack_held,
@@ -74850,7 +74966,6 @@ function jump2(p2, input) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -74992,6 +75107,7 @@ function vertical(p2, input, dt2) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut && input.jump_held && vy$2 > 0,
         p2.up_held,
         p2.attack_held,
@@ -75030,7 +75146,6 @@ function vertical(p2, input, dt2) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -75155,6 +75270,7 @@ function horizontal(p2, input, dt2) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -75193,7 +75309,6 @@ function horizontal(p2, input, dt2) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -75266,6 +75381,7 @@ function air_shot(p2) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -75304,7 +75420,6 @@ function air_shot(p2) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -75425,13 +75540,17 @@ function tick2(p2, input, dt2) {
     dash_time,
     p2.carry && !p2.grounded,
     (() => {
-      let $2 = ricochet && p2.dash_time <= 0 || p2.grounded && p2.dash_time < 0 - dash_recharge;
+      let $2 = ricochet && p2.dash_time <= 0 || p2.grounded && p2.dash_time < 0 - dash_recharge || p2.grounded && p2.aloft && has3(
+        p2,
+        Rule$QuickFeet$const
+      );
       if ($2) {
         return p2.mods.dashes;
       } else {
         return p2.dashes;
       }
     })(),
+    !p2.grounded && (p2.aloft || p2.dash_time <= 0),
     p2.can_cut,
     p2.up_held,
     p2.attack_held,
@@ -75562,7 +75681,6 @@ function tick2(p2, input, dt2) {
         return 0;
       }
     })(),
-    p2.coiled && p2.primed > dt2,
     p2.crescendo,
     p2.grey,
     max3(0, p2.rally - dt2),
@@ -75686,6 +75804,7 @@ function move_player(p2, input, level, dt2) {
         p$1.dash_time,
         p$1.carry,
         p$1.dashes,
+        p$1.aloft,
         p$1.can_cut,
         p$1.up_held,
         p$1.attack_held,
@@ -75724,7 +75843,6 @@ function move_player(p2, input, level, dt2) {
         p$1.crouch,
         p$1.primed,
         p$1.sharp,
-        p$1.coiled,
         p$1.crescendo,
         p$1.grey,
         p$1.rally,
@@ -75797,6 +75915,7 @@ function move_player(p2, input, level, dt2) {
     p$3.dash_time,
     p$3.carry,
     p$3.dashes,
+    p$3.aloft,
     p$3.can_cut,
     input$1.move_y > 0.5,
     input$1.attack_pressed,
@@ -75835,7 +75954,6 @@ function move_player(p2, input, level, dt2) {
     p$3.crouch,
     p$3.primed,
     p$3.sharp,
-    p$3.coiled,
     p$3.crescendo,
     p$3.grey,
     p$3.rally,
@@ -76391,6 +76509,7 @@ function take_foothold(world2, id2) {
       p2.dash_time,
       p2.carry,
       p2.dashes,
+      p2.aloft,
       p2.can_cut,
       p2.up_held,
       p2.attack_held,
@@ -76429,7 +76548,6 @@ function take_foothold(world2, id2) {
       p2.crouch,
       p2.primed,
       p2.sharp,
-      p2.coiled,
       p2.crescendo,
       p2.grey,
       p2.rally,
@@ -76701,6 +76819,7 @@ function shrine_hp(p2) {
       p2.dash_time,
       p2.carry,
       p2.dashes,
+      p2.aloft,
       p2.can_cut,
       p2.up_held,
       p2.attack_held,
@@ -76739,7 +76858,6 @@ function shrine_hp(p2) {
       p2.crouch,
       p2.primed,
       p2.sharp,
-      p2.coiled,
       p2.crescendo,
       p2.grey,
       p2.rally,
@@ -76814,6 +76932,7 @@ function climb_again(world2, door) {
         p2.dash_time,
         p2.carry,
         p2.dashes,
+        p2.aloft,
         p2.can_cut,
         p2.up_held,
         p2.attack_held,
@@ -76852,7 +76971,6 @@ function climb_again(world2, door) {
         p2.crouch,
         p2.primed,
         p2.sharp,
-        p2.coiled,
         p2.crescendo,
         p2.grey,
         p2.rally,
@@ -77388,15 +77506,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8976,
+        8981,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 296285,
-          end: 296336,
-          pattern_start: 296296,
-          pattern_end: 296304
+          start: 296635,
+          end: 296686,
+          pattern_start: 296646,
+          pattern_end: 296654
         }
       );
     }
@@ -77408,15 +77526,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8978,
+        8983,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 296401,
-          end: 296462,
-          pattern_start: 296412,
-          pattern_end: 296429
+          start: 296751,
+          end: 296812,
+          pattern_start: 296762,
+          pattern_end: 296779
         }
       );
     } else {
@@ -77426,15 +77544,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          8978,
+          8983,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 296401,
-            end: 296462,
-            pattern_start: 296412,
-            pattern_end: 296429
+            start: 296751,
+            end: 296812,
+            pattern_start: 296762,
+            pattern_end: 296779
           }
         );
       } else {
@@ -78037,47 +78155,6 @@ var padFamily = /* @__PURE__ */ __name((gp2) => {
 var padName = /* @__PURE__ */ __name((b2, gp2) => NAMES[padFamily(gp2)]?.[b2] ?? b2, "padName");
 var buttonOr = /* @__PURE__ */ __name((b2, key4, gp2) => gp2 ? padName(b2, gp2) : key4, "buttonOr");
 
-// settings.js
-var STORE = "trip.settings";
-function parseSettings(text, systemCalm2) {
-  const chosen2 = {};
-  try {
-    const saved = JSON.parse(text || "null");
-    for (const k2 of ["calm", "dim"]) if (typeof saved?.[k2] === "boolean") chosen2[k2] = saved[k2];
-  } catch {
-  }
-  return { chosen: chosen2, calm: chosen2.calm ?? systemCalm2, dim: chosen2.dim ?? false };
-}
-__name(parseSettings, "parseSettings");
-var systemCalm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-var chosen = {};
-try {
-  ({ chosen } = parseSettings(localStorage.getItem(STORE), systemCalm));
-} catch {
-}
-var calm = false;
-var dim = false;
-function apply() {
-  calm = chosen.calm ?? systemCalm;
-  dim = chosen.dim ?? false;
-  if (typeof document === "undefined") return;
-  document.documentElement.classList.toggle("calm", calm);
-  document.documentElement.classList.toggle("noflash", dim);
-}
-__name(apply, "apply");
-apply();
-function set(k2, v3) {
-  chosen[k2] = v3;
-  try {
-    localStorage.setItem(STORE, JSON.stringify(chosen));
-  } catch {
-  }
-  apply();
-}
-__name(set, "set");
-var toggleCalm = /* @__PURE__ */ __name(() => set("calm", !calm), "toggleCalm");
-var toggleDim = /* @__PURE__ */ __name(() => set("dim", !dim), "toggleDim");
-
 // assetlist.js
 var assetlist_default = [
   ["art/cache/castle-ground.webp", 3686],
@@ -78429,7 +78506,7 @@ var CARD_TEXT = 470;
 var WHOLE_AREA = { ...PANE_AREA, h: PANE_AREA.h - WHOLE_CARD_H - 20 };
 var OR_RED = "#d0553f";
 var RING_BEND = 1;
-var FAMILY = { offence: "#cf6a26", defence: "#c2477b", utility: "#66788a", upgrade: "#a67c0c" };
+var FAMILY = { offence: "#cf6a26", defence: "#c2477b", utility: "#66788a", upgrade: "#a67c0c", rule: KIND.rule };
 var BONUS = [
   // [class, glyph, family]
   [DamagePct, "damage", "offence"],
@@ -78446,7 +78523,7 @@ var BONUS = [
   [Quake, "shockwave", "upgrade"],
   [SlashPct, "slash", "upgrade"],
   [ExtraKnife, "knife", "upgrade"],
-  [KnifePierce, "pierce", "upgrade"],
+  [KnifePierce, "pierce", "rule"],
   // the Knight's Charge (TRIP-155): its bash shoves; Ram leap (TRIP-222) lands hard
   [BashPct, "knockback", "upgrade"],
   [RamLeap2, "shockwave", "upgrade"]
@@ -78606,7 +78683,6 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   }, "foundCombos");
   const tabCount = /* @__PURE__ */ __name(() => foundCombos().length ? 4 : 3, "tabCount");
   let cam2 = null;
-  let camGoal = null, camAt = 0;
   let hoverId = null;
   let view2 = { s: 1, ox: 0, oy: 0 };
   let lastMove = 0, held2 = null, padPrev = {};
@@ -79093,22 +79169,14 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   __name(project, "project");
   const inPane = /* @__PURE__ */ __name((x2, y2) => x2 > PANE_AREA.x && x2 < PANE_AREA.x + PANE_AREA.w && y2 > PANE_AREA.y && y2 < PANE_AREA.y + PANE_AREA.h, "inPane");
   const DEADZONE = { w: 0.5, h: 0.36 };
-  const CAM_EASE = 0.16;
   function moveCamera(f2) {
     if (!cam2) {
       cam2 = [f2.x, f2.y];
-      camGoal = cam2;
-      camAt = performance.now();
       return;
     }
     const sc2 = baseScale(PANE_AREA) * ZOOM, hx = PANE_AREA.w * DEADZONE.w / 2 / sc2, hy = PANE_AREA.h * DEADZONE.h / 2 / sc2;
-    const goal = camGoal ?? cam2;
     const clampTo = /* @__PURE__ */ __name((v3, c2, h2) => v3 < c2 - h2 ? v3 + h2 : v3 > c2 + h2 ? v3 - h2 : c2, "clampTo");
-    camGoal = [clampTo(f2.x, goal[0], hx), clampTo(f2.y, goal[1], hy)];
-    const now = performance.now(), dt2 = Math.min(0.1, (now - camAt) / 1e3);
-    camAt = now;
-    const k2 = calm ? 1 : 1 - Math.exp(-dt2 / CAM_EASE);
-    cam2 = [cam2[0] + (camGoal[0] - cam2[0]) * k2, cam2[1] + (camGoal[1] - cam2[1]) * k2];
+    cam2 = [clampTo(f2.x, cam2[0], hx), clampTo(f2.y, cam2[1], hy)];
   }
   __name(moveCamera, "moveCamera");
   function drawPane(d2) {
@@ -80288,12 +80356,12 @@ var FIXED_KEYS = {
 };
 var FIXED_PAD = { 9: "opens Options", 10: "opens a playtest note", 13: "moves down", 14: "moves left", 15: "moves right", 16: "is a system button" };
 var PAD_NAMES = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Select", "Start", "L3", "R3", "D-pad \u2191", "D-pad \u2193", "D-pad \u2190", "D-pad \u2192", "Home"];
-var STORE2 = "trip.controls";
+var STORE = "trip.controls";
 var copy = /* @__PURE__ */ __name((b2) => ({ keys: Object.fromEntries(Object.entries(b2.keys).map(([k2, v3]) => [k2, [...v3]])), pad: Object.fromEntries(Object.entries(b2.pad).map(([k2, v3]) => [k2, [...v3]])) }), "copy");
 function load2() {
   const b2 = copy(DEFAULTS);
   try {
-    const s2 = JSON.parse(localStorage.getItem(STORE2) || "null");
+    const s2 = JSON.parse(localStorage.getItem(STORE) || "null");
     for (const { id: id2 } of ACTIONS) {
       const k2 = s2?.keys?.[id2], p2 = s2?.pad?.[id2];
       if (Array.isArray(k2) && k2.length === 2 && k2.every((c2) => c2 === null || typeof c2 === "string" && !FIXED_KEYS[c2]) && k2.some(Boolean)) b2.keys[id2] = k2;
@@ -80307,12 +80375,12 @@ __name(load2, "load");
 var binds = load2();
 var save = /* @__PURE__ */ __name(() => {
   try {
-    localStorage.setItem(STORE2, JSON.stringify(binds));
+    localStorage.setItem(STORE, JSON.stringify(binds));
   } catch {
   }
 }, "save");
 addEventListener("storage", (e2) => {
-  if (e2.key === STORE2 || e2.key === null) binds = load2();
+  if (e2.key === STORE || e2.key === null) binds = load2();
 });
 var boundKeys = /* @__PURE__ */ __name((id2) => binds.keys[id2].filter(Boolean), "boundKeys");
 var boundPad = /* @__PURE__ */ __name((id2) => binds.pad[id2], "boundPad");
@@ -80397,7 +80465,7 @@ __name(clearKey, "clearKey");
 function reset() {
   binds = copy(DEFAULTS);
   try {
-    localStorage.removeItem(STORE2);
+    localStorage.removeItem(STORE);
   } catch {
   }
 }
@@ -80929,6 +80997,47 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
 }
 __name(createNoteTool, "createNoteTool");
 
+// settings.js
+var STORE2 = "trip.settings";
+function parseSettings(text, systemCalm2) {
+  const chosen2 = {};
+  try {
+    const saved = JSON.parse(text || "null");
+    for (const k2 of ["calm", "dim"]) if (typeof saved?.[k2] === "boolean") chosen2[k2] = saved[k2];
+  } catch {
+  }
+  return { chosen: chosen2, calm: chosen2.calm ?? systemCalm2, dim: chosen2.dim ?? false };
+}
+__name(parseSettings, "parseSettings");
+var systemCalm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+var chosen = {};
+try {
+  ({ chosen } = parseSettings(localStorage.getItem(STORE2), systemCalm));
+} catch {
+}
+var calm = false;
+var dim = false;
+function apply() {
+  calm = chosen.calm ?? systemCalm;
+  dim = chosen.dim ?? false;
+  if (typeof document === "undefined") return;
+  document.documentElement.classList.toggle("calm", calm);
+  document.documentElement.classList.toggle("noflash", dim);
+}
+__name(apply, "apply");
+apply();
+function set(k2, v3) {
+  chosen[k2] = v3;
+  try {
+    localStorage.setItem(STORE2, JSON.stringify(chosen));
+  } catch {
+  }
+  apply();
+}
+__name(set, "set");
+var toggleCalm = /* @__PURE__ */ __name(() => set("calm", !calm), "toggleCalm");
+var toggleDim = /* @__PURE__ */ __name(() => set("dim", !dim), "toggleDim");
+
 // hudtips.js
 var sec = /* @__PURE__ */ __name((t2) => `${Math.max(0, t2).toFixed(1)} s`, "sec");
 var clock = /* @__PURE__ */ __name((t2) => `${Math.floor(t2 / 60)}:${String(Math.floor(t2 % 60)).padStart(2, "0")}`, "clock");
@@ -80970,7 +81079,7 @@ var PIECES = [
   ['#mini [data-tip^="skill:"]', (p2, w2, el2) => skillTip(p2, el2.dataset.tip.slice(6))],
   ["#crouchring.on", (p2) => {
     if (p2.primed <= 0) return `Crouch: hold down ${sec(crouch_time - p2.crouch)} more for your crouch buff.`;
-    const buffs = [p2.sharp > 0 && `Sharpen: ${p2.sharp} swing${p2.sharp === 1 ? "" : "s"} deal 2\xD7`, p2.coiled && "Coil: your next jump goes higher", p2.ambush && "Lurk: enemies lose you, your next hit crits"].filter(Boolean);
+    const buffs = [p2.sharp > 0 && `Sharpen: ${p2.sharp} swing${p2.sharp === 1 ? "" : "s"} deal 2\xD7`, p2.ambush && "Lurk: enemies lose you, your next hit crits"].filter(Boolean);
     return `${buffs.join(". ") || "Crouch buff"}. ${sec(p2.primed)} of ${sec(primed_time)} left.`;
   }],
   ["#runup.on", (p2) => `Run-up: ${sec(p2.run)}. Run ${sec(charge_run(p2))} for a shield bash, ${sec(charge_double_run(p2))} for a double one.`],
@@ -81263,7 +81372,7 @@ __name(createCampScreen, "createCampScreen");
 // camp.js
 var INK2 = "#3b2b25";
 var PX = { gate: [900, 642], firepit: [220, 116], bench: [300, 105], tent: [330, 197], flame: [108, 162] };
-var Z2 = { back: -0.9, prop: -0.75, glow: -0.95, front: -0.65 };
+var Z2 = { back: -0.9, prop: -0.75, glow: -0.95, front: -0.65, ground: 0.04 };
 var ZONE_CSS = ["#5c9a45", "#a9825a", "#6f8fa8", "#e0a21b"];
 var TENT_ROW = [-21.5, 3.5];
 var TENT_W = 2.6;
@@ -81452,10 +81561,10 @@ function campFire({ THREE, group: group2, texture, x: x2, y: y2 }) {
     group2.add(m2);
     return m2;
   }, "add");
-  const pitH = 2.2 * PX.firepit[1] / PX.firepit[0], pitY = y2 - 0.15;
-  add4(plane2(THREE, texture("camp/firepit"), 2.2, pitH, x2, pitY, Z2.prop));
+  const pitH = 2.2 * PX.firepit[1] / PX.firepit[0], pitY = y2 - 0.4;
+  add4(plane2(THREE, texture("camp/firepit"), 2.2, pitH, x2, pitY, Z2.ground));
   const glow = add4(plane2(THREE, glowMap(THREE), 4, 4, x2, y2 - 1.4, Z2.glow));
-  const flameH = 1.6, flame = add4(plane2(THREE, texture("camp/flame"), flameH * PX.flame[0] / PX.flame[1], flameH, x2, 0, Z2.prop - 0.01));
+  const flameH = 1.6, flame = add4(plane2(THREE, texture("camp/flame"), flameH * PX.flame[0] / PX.flame[1], flameH, x2, 0, Z2.ground - 0.01));
   flame.geometry.translate(0, flameH / 2, 0);
   flame.position.y = pitY + pitH * 0.5;
   const spark = dotMap(THREE, "#ff9a2e"), puff = dotMap(THREE, "rgba(236,226,214,0.9)", true);
@@ -81545,7 +81654,7 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
   for (const t2 of tents()) pitch2(t2, -Infinity);
   const wings = [wingMap(THREE, "#ffc93c"), wingMap(THREE, "#f4ecd6")];
   const flies = at3.butterflies.map(([x2, y2], i2) => {
-    const m2 = add4(plane2(THREE, wings[i2 % 2], 0.36, 0.27, x2, y2, -0.5));
+    const m2 = add4(plane2(THREE, wings[i2 % 2], 0.6, 0.45, x2, y2, -0.5));
     m2.userData.ownsMap = i2 < 2;
     return { m: m2, home: [x2, y2], shy: 0, phase: i2 * 2.1 };
   });
@@ -81605,8 +81714,8 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
     for (const f2 of flies) {
       const close = Math.hypot(you.x - f2.m.position.x, you.y - f2.m.position.y) < 1.8;
       f2.shy = Math.max(0, Math.min(1, f2.shy + (close ? dt2 * 3 : -dt2 * 0.4)));
-      const a2 = t2 * 0.6 + f2.phase;
-      f2.m.position.set(f2.home[0] + Math.sin(a2) * 2.6 + Math.sin(a2 * 3.1) * 0.5, f2.home[1] + Math.sin(a2 * 1.7) * 0.8 + Math.abs(Math.sin(t2 * 7 + f2.phase)) * 0.18 + f2.shy * 2.2, -0.5);
+      const a2 = t2 * 1.1 + f2.phase;
+      f2.m.position.set(f2.home[0] + Math.sin(a2) * 2.6 + Math.sin(a2 * 3.1) * 0.5, f2.home[1] + Math.sin(a2 * 1.7) * 0.8 + Math.abs(Math.sin(t2 * 7 + f2.phase)) * 0.3 + f2.shy * 2.2, -0.5);
       f2.m.scale.x = Math.abs(Math.sin(t2 * 14 + f2.phase)) * 0.8 + 0.2;
     }
   }
@@ -82216,9 +82325,10 @@ scene.add(roomGroup, doorGroup, signGroup, beaconGroup);
 var roomBox = { x0: -Infinity, x1: Infinity, y0: -Infinity, y1: Infinity };
 var CAMERA_LEAD = 3.5;
 var LEAD_TURN = 3;
+var LEAD_HOLD = 600;
 var LEAD_EASE = 2.5;
 var WINDOW = 1.5;
-var cam = { lead: 0, side: 1, turnX: null, focus: null, away: false, snap: false };
+var cam = { lead: 0, side: 1, turnX: null, turnAt: 0, focus: null, away: false, snap: false };
 var VEIL_IN = 70;
 var VEIL_OUT = 380;
 var veil = document.getElementById("veil");
@@ -82243,7 +82353,7 @@ var builtDoors = null;
 var enemyMeshes = /* @__PURE__ */ new Map();
 var npcMeshes = [];
 var npcLabels = [];
-var HUB = { name: "Basecamp", bg: 15984332, solid: 16777215, oneway: 15260879, edge: 3877669, art: "hedgelands", far: "camp-far", near: "camp-near", mirror: true, farScale: 0.5, farFoot: 1.2, nearFoot: 0, summit: [0.508, 0.016] };
+var HUB = { name: "Basecamp", bg: 15984332, solid: 16777215, oneway: 15260879, edge: 3877669, art: "hedgelands", far: "camp-far", near: "camp-near", mirror: true, farScale: 0.5, farFoot: 1.2, summit: [0.508, 0.016] };
 var ZONES3 = [
   { name: "Forest", bg: 14075350, solid: 16051414, oneway: 13215098, edge: 3877669, art: "hedgelands", far: "forest-far", near: "forest-near" },
   { name: "Mine", bg: 6373959, solid: 14861468, oneway: 11108954, edge: 3877669, art: "warren", far: "mine-far", near: "mine-near" },
@@ -82307,7 +82417,7 @@ function zoneBackdrop(zone, box3) {
       far3.add(flag);
     }
   }
-  const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W, NEAR_DRIFT), buried(zone.nearFoot ?? 0.5, NEAR_DRIFT, box3), NEAR_DRIFT, { mirror: zone.mirror });
+  const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W, NEAR_DRIFT), buried(0, NEAR_DRIFT, box3), NEAR_DRIFT, { mirror: zone.mirror });
   near.position.z = -5;
   group2.add(far3, near);
   return { group: group2, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3)[0], layers: [far3, near] };
@@ -82635,8 +82745,9 @@ function decorate(group2, r2, open, set2, deco, doors) {
       const k2 = x2 + y2 * 7.31;
       if (hash(k2 * 1.37) < (hang ? 0.6 : 0.3)) continue;
       const [name3, tall] = list[Math.floor(hash(k2 + 3.1) * list.length)], cx = x2 + (hash(k2 + 7.7) - 0.5) * 0.5;
+      const sink = 0.1 + 0.14 * hash(k2 + 11.3);
       if (cx - tall * 0.5 < a2 || cx + tall * 0.5 > b2) continue;
-      if (onDoor(cx, tall * 0.5, hang ? y2 - tall : y2 - 0.06, hang ? y2 : y2 + tall)) continue;
+      if (onDoor(cx, tall * 0.5, hang ? y2 - tall : y2 - sink, hang ? y2 : y2 + tall)) continue;
       const tex = decoTexture(`art/tiles/${set2}-deco/${name3}.webp`), flip2 = hash(k2 + 5.3) < 0.5 ? -1 : 1;
       const m2 = new Bs(new ha(1, 1), new es({ map: tex, transparent: true, side: p }));
       const fit = /* @__PURE__ */ __name(() => {
@@ -82644,10 +82755,10 @@ function decorate(group2, r2, open, set2, deco, doors) {
         const at3 = Math.min(Math.max(cx, lo2), hi2);
         m2.scale.set(flip2 * 2 * half, tall, 1);
         m2.position.x = at3;
-        return lo2 <= hi2 && !onDoor(at3, half, hang ? y2 - tall : y2 - 0.06, hang ? y2 : y2 + tall);
+        return lo2 <= hi2 && !onDoor(at3, half, hang ? y2 - tall : y2 - sink, hang ? y2 : y2 + tall);
       }, "fit");
       const front = !hang && tall <= FRONT_TALL && hash(k2 + 9.9) < frontChance;
-      m2.position.set(cx, hang ? y2 + 0.04 - tall / 2 : y2 - 0.06 + tall / 2, front ? FRONT_Z : 0.05);
+      m2.position.set(cx, hang ? y2 + 0.04 - tall / 2 : y2 - sink + tall / 2, front ? FRONT_Z : 0.05);
       if (tex.image) m2.visible = fit();
       else {
         m2.visible = false;
@@ -84009,7 +84120,7 @@ function syncSigns() {
   }, "post");
   if (is_rest(world.depth) && !(world.trail instanceof Some)) {
     const z2 = zone_at(world.depth), got = stampsOf(z2);
-    post(7, 0, signCard([`${ZONES3[z2].name} stamps`, ...STAMPS.map(([, name3], i2) => `${stampMarks([got[i2]])} ${name3}`), `All three: +${PAY.stamps} Delta`]));
+    post(5, 0, signCard([`${ZONES3[z2].name} stamps`, ...STAMPS.map(([, name3], i2) => `${stampMarks([got[i2]])} ${name3}`), `All three: +${PAY.stamps} Delta`]));
     const board2 = briefCard(z2 + 1), leg = board2.geometry.parameters.width / 2 - 0.8;
     post(22, 0, board2, [-leg, leg], POST_H + 0.5);
   }
@@ -85682,7 +85793,7 @@ function dust(a2, b2, now) {
 __name(dust, "dust");
 window.game.view.puffs = puffs;
 var stuck = [];
-var STUCK = { hold: 2.5, fade: 0.5, fall: 0.4, bury: 0.2, max: 24 };
+var STUCK = { hold: 2.5, fade: 0.5, fall: 0.4, bury: 0.3, max: 24 };
 var isArrow = /* @__PURE__ */ __name((s2) => s2.effect instanceof Arrow && s2.wait <= 0, "isArrow");
 function stick(a2, b2, now) {
   if (b2.depth !== a2.depth) {
@@ -85705,7 +85816,7 @@ function stick(a2, b2, now) {
     }
     let deep = 0;
     while (foe && tip && into(solids[0], tip.x + dx * deep, tip.y + dy * deep)) deep += 0.05;
-    const back2 = (foe ? deep / 2 : STUCK.bury) - len / 2, x2 = tip ? tip.x + dx * back2 : cx, y2 = tip ? tip.y + dy * back2 : cy;
+    const back2 = (foe ? deep / 2 : STUCK.bury * len) - len / 2, x2 = tip ? tip.x + dx * back2 : cx, y2 = tip ? tip.y + dy * back2 : cy;
     stuck.push({ at: { x: x2, y: y2 }, dx: foe && x2 - foe.x, dy: foe && y2 - foe.y, w: len, h: Math.min(r2.w, r2.h) * 4, turn: turn2, on: foe?.id, born: now });
     if (stuck.length > STUCK.max) stuck.shift();
   }
@@ -86264,7 +86375,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "94b4b2d8901f" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "d0030f30a4b5" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -86319,7 +86430,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"cd6adb7"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "94b4b2d8901f" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"7df3ffd"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "d0030f30a4b5" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -87174,7 +87285,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "94b4b2d8901f" : "dev";
+var BUILD = true ? "d0030f30a4b5" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -87325,6 +87436,8 @@ function snapshot() {
   drawNumbers(performance.now());
   const c2 = Object.assign(document.createElement("canvas"), { width: renderer.domElement.width, height: renderer.domElement.height });
   c2.getContext("2d").drawImage(renderer.domElement, 0, 0);
+  const tree = document.getElementById("tree"), k2 = tree.width / innerWidth;
+  if (treeScreen.isOpen()) c2.getContext("2d").drawImage(tree, view.x * k2, view.y * k2, view.w * k2, view.h * k2, 0, 0, c2.width, c2.height);
   return c2;
 }
 __name(snapshot, "snapshot");
@@ -87704,7 +87817,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "94b4b2d8901f" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "d0030f30a4b5" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -88142,7 +88255,7 @@ function frameBody(now) {
       flying2.glint.push({ x: h2.x + (i2 - 2) * w2 * 0.17, y: h2.ground + 0.5 + i2 % 2 * 0.45 + (calm ? 0 : age * 2.2), w: k2, h: k2, turn: calm ? 0 : age * 3 + i2, alpha: fade, z: 1.5 });
     }
   }
-  const behind2 = 0.5 - Object.keys(ART).indexOf("arrow") * 0.02;
+  const behind2 = 0.5 - Object.keys(ART).indexOf("arrow") * 0.02, IN_WALL_Z = -0.015 - Object.keys(ART).indexOf("arrow") * 0.02;
   for (let i2 = stuck.length - 1; i2 >= 0; i2--) {
     const a2 = stuck[i2], e2 = a2.on !== void 0 && !a2.drop && world.enemies.toArray().find((e3) => e3.id === a2.on);
     if (e2 && e2.hp > 0) {
@@ -88155,7 +88268,7 @@ function frameBody(now) {
       stuck.splice(i2, 1);
       continue;
     }
-    flying2.arrow.push({ x: a2.at.x, y: a2.at.y - (calm ? 0 : 3 * fell * fell), w: a2.w, h: a2.h, turn: a2.turn, alpha, z: a2.on === void 0 ? 1 : behind2 });
+    flying2.arrow.push({ x: a2.at.x, y: a2.at.y - (calm ? 0 : 3 * fell * fell), w: a2.w, h: a2.h, turn: a2.turn, alpha, z: a2.on === void 0 ? IN_WALL_Z : behind2 });
   }
   const band2 = Object.keys(ART).indexOf("puff");
   for (let i2 = puffs.length - 1; i2 >= 0; i2--) {
@@ -88192,8 +88305,10 @@ function frameBody(now) {
   const halfW = (camera.right - camera.left) / 2 / camera.zoom, halfH = VIEW_H / 2 / camera.zoom;
   const hold = /* @__PURE__ */ __name((v3, lo2, hi2) => lo2 > hi2 ? (lo2 + hi2) / 2 : Math.min(Math.max(v3, lo2), hi2), "hold");
   if (p2.facing === cam.side) cam.turnX = null;
-  else if (cam.turnX === null) cam.turnX = px;
-  else if ((px - cam.turnX) * p2.facing > LEAD_TURN) {
+  else if (cam.turnX === null) {
+    cam.turnX = px;
+    cam.turnAt = now;
+  } else if ((px - cam.turnX) * p2.facing > LEAD_TURN || now - cam.turnAt > LEAD_HOLD) {
     cam.side = p2.facing;
     cam.turnX = null;
   }
