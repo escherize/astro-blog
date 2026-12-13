@@ -49222,6 +49222,7 @@ var boss_points = /* @__PURE__ */ prepend(
 );
 var camp_train_points = 2;
 var base_crit = 5;
+var card_faded = 0.25;
 var hidden_room_w = room_w;
 var hidden_room_h = room_h;
 function has3(p2, rule) {
@@ -79007,6 +79008,25 @@ function room_cleared(world2) {
   }
 }
 __name(room_cleared, "room_cleared");
+function under_card(world2, card) {
+  return any(
+    world2.enemies,
+    (e2) => {
+      return alive(e2) && overlaps(body(e2), card);
+    }
+  ) || any(
+    world2.projectiles,
+    (s2) => {
+      return overlaps(shot_box(s2), card);
+    }
+  ) || any(
+    world2.players,
+    (p2) => {
+      return overlaps(box(p2.x, p2.y, width2, height2), card);
+    }
+  );
+}
+__name(under_card, "under_card");
 function hollow_face(h2) {
   let $2 = h2.face;
   if ($2 instanceof Ceiling) {
@@ -83422,6 +83442,7 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-13", lines: [
+    "The player card in the top left is now two rows (class, level, room; health, blocks, par time), and it fades when an enemy, a shot or you are behind it.",
     "Witch: press down while rising to float where you are; she floats on planks too (hold down to drop through). Her spur end is now Evil eye: enemies below her float are slowed, and your hits on them always crit.",
     "Tree nodes no longer sit on a class statue or its name; the hidden room chest sits on the floor.",
     "Auto attack style removed: every class swings once per press.",
@@ -87716,7 +87737,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "35c50c2bc04c" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "aa81307ffbec" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -87771,7 +87792,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"fd49b90"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "35c50c2bc04c" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"5d833a9"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "aa81307ffbec" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -87848,6 +87869,7 @@ var HINT = {
 };
 var treeKey = /* @__PURE__ */ __name(() => usingPad ? padHint("tree", lastPad, 1) : keyHint("tree"), "treeKey");
 var whoEl = document.getElementById("who");
+var lvlEl = document.getElementById("lvl");
 var whereEl = document.getElementById("where");
 var pointsEl = document.getElementById("points");
 var setText = /* @__PURE__ */ __name((el2, s2) => {
@@ -88321,9 +88343,23 @@ function drawHp(p2, dt2) {
   hpEl.classList.toggle("low", p2.hp / max4 < 0.3);
   hpEl.classList.toggle("healed", (healFlash -= dt2) > 0);
   drawPar();
-  setHtml(shieldsEl, p2.shield ? `<span class="pill teal">\u25C6 ${p2.shield} block${p2.shield > 1 ? "s" : ""}</span>` : "");
+  setHtml(shieldsEl, p2.shield ? `<span class="pill teal">\u25C6 ${p2.shield}</span>` : "");
 }
 __name(drawHp, "drawHp");
+var statusEl = document.getElementById("status");
+var cardBox = null;
+function fromScreen(sx, sy) {
+  v2.set(sx / (view.w / view.ui) * 2 - 1, 1 - sy / REF_H * 2, 0).unproject(camera);
+  return [v2.x, v2.y];
+}
+__name(fromScreen, "fromScreen");
+function drawCard() {
+  if (!cardBox) return;
+  const [x0, y0] = fromScreen(cardBox.left, cardBox.bottom), [x1, y1] = fromScreen(cardBox.right, cardBox.top);
+  const o2 = under_card(world, new Rect(x0, y0, x1 - x0, y1 - y0, false)) ? String(card_faded) : "";
+  if (statusEl.style.opacity !== o2) statusEl.style.opacity = o2;
+}
+__name(drawCard, "drawCard");
 var clockText = /* @__PURE__ */ __name((t2) => `${Math.floor(t2 / 60)}:${String(Math.floor(t2 % 60)).padStart(2, "0")}`, "clockText");
 function drawPar() {
   const c2 = world.clock[0], show = !!c2 && !(world.hideaway instanceof Some);
@@ -88606,7 +88642,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "35c50c2bc04c" : "dev";
+var BUILD = true ? "aa81307ffbec" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -89132,7 +89168,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "35c50c2bc04c" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "aa81307ffbec" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -89317,6 +89353,7 @@ function frameBody(now) {
   hurtFlash -= frameDt;
   player2.material.color.set(hurtFlash > 0 ? 16717636 : p2.dash_time > 0 ? 16777215 : p2.dashes > 0 ? 5227511 : 2781071);
   drawHp(p2, frameDt);
+  drawCard();
   drawCombo(now);
   dashHint(p2, px, py, frameDt);
   drawXp(p2);
@@ -89731,7 +89768,9 @@ function frameBody(now) {
   }
   if (++frames % 15 === 0) {
     if (watch) drawWatch();
-    setText(whoEl, class_name(world) === "No class" ? "Choose a class" : class_name(world));
+    const classless = class_name(world) === "No class";
+    setText(whoEl, classless ? "Choose a class" : class_name(world));
+    setText(lvlEl, classless ? "" : `Lv ${p2.lvl}`);
     const boss2 = is_boss2(world.depth), cleared = room_cleared(world) && world.depth > 0;
     let where = room_label(world);
     if (difficulty_name(world) !== "normal" && world.depth > 0) where += ` \xB7 ${difficulty_name(world)}`;
@@ -89743,6 +89782,8 @@ function frameBody(now) {
     const route = p2.route.toArray();
     if (route.length) pts += `<span class="pill plan">Next: ${treeScreen.nodeName(route.at(-1))} \xB7 ${plan_points(world)} pt${plan_points(world) === 1 ? "" : "s"}</span>`;
     setHtml(pointsEl, pts);
+    const r2 = statusEl.getBoundingClientRect();
+    cardBox = { left: r2.left / view.ui, right: r2.right / view.ui, top: (r2.top - view.y) / view.ui, bottom: (r2.bottom - view.y) / view.ui };
   }
   treeScreen.draw();
   requestAnimationFrame(frame);
