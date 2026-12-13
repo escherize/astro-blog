@@ -285,6 +285,7 @@
          holds long enough to read, not a quick float over the player (main.js arrive) */
       #arrive { position: fixed; top: 104px; left: 50%; transform: translateX(-50%) scale(0.95); padding: 8px 26px 10px; text-align: center;
                 opacity: 0; pointer-events: none; transition: opacity 0.25s ease-out, transform 0.25s ease-out; white-space: nowrap; }
+      #arrive.low { top: auto; bottom: 46px; } /* (an Arena's: over the floor, clear of its top plank, TRIP-279) */
       #arrive.on { opacity: 1; transform: translateX(-50%); transition-duration: 0.15s; }
       #arrive b { display: block; font: 800 2rem/1.1 "Baloo 2", system-ui; color: var(--strong); }
       #arrive span { display: block; font: 700 1.15rem/1.3 Nunito, system-ui; color: var(--body); }
