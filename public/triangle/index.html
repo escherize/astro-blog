@@ -24,9 +24,10 @@
       #fatal { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 99;
         width: min(30rem, 86vw); padding: 1rem 1.25rem; }
       /* the start screen (TRIP-183): the title over warm paper while every picture loads, then a
-         press to start. main.js fills the bar, adds .ready, then .gone, and removes it */
-      #start { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 22px; padding: 16px; box-sizing: border-box; background: var(--page); color: var(--body); font: var(--text); text-align: center;
+         press to start. main.js fills the bar, adds .ready, then .gone, and removes it. The title sits about
+         where centring put it, and an open fold (TRIP-284) grows down rather than push it up */
+      #start { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; overflow-y: auto;
+        gap: 22px; padding: max(16px, calc(50vh - 190px)) 16px 16px; box-sizing: border-box; background: var(--page); color: var(--body); font: var(--text); text-align: center;
         background-image: radial-gradient(rgba(59, 43, 37, 0.07) 1.2px, transparent 1.4px); background-size: 22px 22px;
         cursor: default; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: opacity 0.3s ease-out; }
       #start.gone { opacity: 0; pointer-events: none; }
@@ -44,6 +45,32 @@
       #start.ready #start-go { display: block; }
       #start-keys { display: none; margin: 0; max-width: min(46rem, 90vw); color: var(--section); font-size: 1rem; line-height: 1.5; white-space: pre-line; }
       #start.ready #start-keys { display: block; }
+      #start-go:focus { outline: none; }
+      /* its two folds (TRIP-284, landing.js): shut, they are two quiet titles under the controls line */
+      #start-info { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(42rem, 92vw); }
+      #start-info details { width: 100%; scroll-margin-bottom: 16px; }
+      #start-info summary { display: table; margin: 0 auto; list-style: none; cursor: pointer; padding: 4px 16px; border-radius: 999px; outline: none;
+        font: var(--title); color: var(--section); }
+      #start-info summary::-webkit-details-marker { display: none; }
+      #start-info summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 10px;
+        border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform 0.15s; }
+      #start-info details[open] summary::after { transform: translateY(3px) rotate(-135deg); }
+      #start-info summary:hover, #start-info details[open] summary { color: var(--strong); }
+      #start-info summary:focus-visible, #start-info .fold:has(#start-news:focus-visible) { box-shadow: 0 0 0 3px var(--gold); }
+      #start-info summary:focus-visible { background: #fff; color: var(--strong); }
+      #start-date { margin-left: 8px; color: var(--section); font: var(--text); }
+      #start-info .fold { margin-top: 8px; box-sizing: border-box; padding: 14px 20px; text-align: left; user-select: text; -webkit-user-select: text; cursor: auto; }
+      #start-info .fold p { margin: 0 0 8px; } #start-info .fold p:last-child { margin: 0; }
+      #start-info b { color: var(--strong); font-weight: 800; }
+      /* the changelog scrolls inside its card, its lines fading out at the card's top and bottom edges */
+      #start-news { --fade: linear-gradient(transparent, #000 12px, #000 calc(100% - 24px), transparent);
+        max-height: 14rem; overflow-y: auto; outline: none; overscroll-behavior: contain; margin: -14px 0; padding: 14px 0 24px;
+        mask-image: var(--fade); -webkit-mask-image: var(--fade); }
+      #start-news section { display: grid; grid-template-columns: 4.2rem 1fr; gap: 0 12px; }
+      #start-news section + section { margin-top: 10px; padding-top: 10px; border-top: 2px dashed #e9dccb; }
+      #start-news h3 { margin: 0; font: var(--title); font-size: 1rem; color: var(--strong); }
+      #start-news ul { margin: 0; padding: 0; list-style: none; }
+      #start-news li + li { margin-top: 4px; }
       #start-failed { max-width: min(34rem, 86vw); margin: 0; color: var(--red); font-size: 1rem; overflow-wrap: anywhere; }
       :root.calm #start-go { animation: none; } :root.calm #start-fill { transition: none; } /* (#start still fades out) */
       /* a held frame (TRIP-184): the game waits for a picture rather than draw it blank */
@@ -491,8 +518,22 @@
       <h1>Three Corners</h1>
       <div class="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="start-fill"></div></div>
       <p id="start-text">Loading the game</p>
-      <p id="start-go">Press any key or button, or tap, to start</p>
+      <p id="start-go" tabindex="0">Press any key or button, or tap, to start</p>
       <p id="start-keys"></p>
+      <div id="start-info">
+        <details name="start-info">
+          <summary>For playtesters</summary>
+          <div class="fold sticker">
+            <p><b>Take a note</b> with F, or L3 on a pad. The game freezes: box what you mean, pick tags, and hold a button to say it. The note keeps the picture, your voice, the tags and what was going on in the game.</p>
+            <p><b>Runs and notes upload by themselves</b> for game balance. O, or Options, turns sharing off.</p>
+            <p><b>Controls</b> are in the line above. Options (Esc, or Start on a pad) changes them.</p>
+          </div>
+        </details>
+        <details name="start-info">
+          <summary>What's new<span id="start-date"></span></summary>
+          <div class="fold sticker"><div id="start-news" tabindex="0" aria-label="What's new, newest first"></div></div>
+        </details>
+      </div>
       <p id="start-failed" role="alert" hidden></p>
     </div>
     <div id="fatal" class="sticker" role="alert"></div>
