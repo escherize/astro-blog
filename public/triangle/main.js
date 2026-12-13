@@ -33611,7 +33611,6 @@ var Section = class extends CustomType {
 };
 var hub_lookout = 5.2;
 var hub_chimney = 29.5;
-var hub_chimney_top = 6;
 var hub_step = 3;
 var hub_centre = 17;
 var hub_gap = 3;
@@ -33765,15 +33764,9 @@ function hub() {
           prepend(
             ceiling2(-23, 48, 28),
             prepend(
-              new Rect(hub_chimney, 2.5, 1.2, hub_chimney_top - 2.5, false),
+              new Rect(hub_chimney, 2.5, 1.2, hub_lookout - 2.5, false),
               prepend(
-                new Rect(
-                  hub_chimney + 3.3,
-                  2.5,
-                  1.2,
-                  hub_chimney_top - 2.5,
-                  false
-                ),
+                new Rect(hub_chimney + 3.3, 2.5, 1.2, hub_lookout - 2.5, false),
                 prepend(
                   new Rect(hub_chimney + 1.2, hub_lookout - 0.3, 2.1, 0.3, true),
                   shelves
@@ -79341,7 +79334,7 @@ var assetlist_default = [
   ["art/camp/sign-rogue.webp", 6108],
   ["art/camp/tent.webp", 13464],
   ["art/camp/tower.webp", 61618],
-  ["art/camp/wagon.webp", 28410],
+  ["art/camp/wagon.webp", 37528],
   ["art/door.webp", 22994],
   ["art/enemies/bellkeeper.webp", 26016],
   ["art/enemies/boss.webp", 21626],
@@ -79523,7 +79516,7 @@ var assetlist_default = [
   ["art/tiles/warren-deco/stake.webp", 11168],
   ["art/tiles/warren-fill.webp", 115910],
   ["art/zones/camp-far.webp", 94186],
-  ["art/zones/camp-near.webp", 115360],
+  ["art/zones/camp-near.webp", 143326],
   ["art/zones/castle-far.webp", 44364],
   ["art/zones/castle-near.webp", 162980],
   ["art/zones/forest-far.webp", 36334],
@@ -82537,6 +82530,15 @@ var Z2 = { back: -0.9, prop: -0.75, glow: -0.95, front: -0.65, ground: 0.04 };
 var ZONE_CSS = ["#5c9a45", "#a9825a", "#6f8fa8", "#e0a21b"];
 var TENT_ROW = [-21.5, 3.5];
 var TENT_W = 2.6;
+var SKY = [[7.6, 0, 1], [8.3, 0.8, 1], [9.4, 0, -1], [8.8, 1.1, -1]];
+var SKY_X = [-30, 54];
+var SKY_SPEED = 2.4;
+function skyBird(i2, t2) {
+  const [y2, behind2, way] = SKY[i2], span = SKY_X[1] - SKY_X[0];
+  const along = (((t2 - behind2) * SKY_SPEED + i2 * 21) % span + span) % span;
+  return [way > 0 ? SKY_X[0] + along : SKY_X[1] - along, y2 + Math.sin(t2 * 0.7 + i2) * 0.3, Math.sin(t2 * 14 + i2 * 2) > 0.3];
+}
+__name(skyBird, "skyBird");
 function canvasTexture(THREE, w2, h2, draw) {
   const c2 = Object.assign(document.createElement("canvas"), { width: w2, height: h2 });
   const g2 = c2.getContext("2d");
@@ -82795,10 +82797,11 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
     m2.userData.ownsMap = i2 === 0;
     return { m: m2, home: home3, state: "sit", t: 0, vx: 0, vy: 0, phase: i2 };
   });
-  const gliders = [0, 1].map((i2) => {
+  const gliders = SKY.map(([, , way], i2) => {
     const m2 = add4(plane2(THREE, flying2, 0.7, 0.5, 0, 0, -1.2));
     m2.userData.ownsMap = i2 === 0;
-    return { m: m2, t: i2 * 17 };
+    m2.scale.x = way;
+    return m2;
   });
   const fire = campFire({ THREE, group: group2, texture, x: at3.fire, y: 0 });
   const bench = add4(plane2(THREE, texture("camp/bench"), 2.6, 2.6 * PX.bench[1] / PX.bench[0], at3.bench, -0.3, Z2.prop));
@@ -82865,13 +82868,11 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
         }
       }
     }
-    for (const g2 of gliders) {
-      g2.t = (g2.t + dt2) % 40;
-      const u2 = g2.t / 14;
-      g2.m.visible = u2 < 1;
-      g2.m.position.set(you.x - 16 + u2 * 32, you.y + 5.5 + Math.sin(u2 * 6 + g2.m.id) * 0.4, -1.2);
-      g2.m.scale.y = Math.sin(t2 * 14 + g2.m.id) > 0.3 ? 1 : -0.6;
-    }
+    gliders.forEach((m2, i2) => {
+      const [x2, y2, up3] = skyBird(i2, t2);
+      m2.position.set(x2, y2, -1.2);
+      m2.scale.y = up3 ? 1 : -0.6;
+    });
     for (const f2 of flies) {
       const close = Math.hypot(you.x - f2.m.position.x, you.y - f2.m.position.y) < 1.8;
       f2.shy = Math.max(0, Math.min(1, f2.shy + (close ? dt2 * 3 : -dt2 * 0.4)));
@@ -83442,6 +83443,7 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-13", lines: [
+    "Basecamp: the shop wagon and the treeline are see-through where they should be, birds cross the sky on their own, you stand on the lookout's deck, and floors lose their black top line.",
     "The player card in the top left is now two rows (class, level, room; health, blocks, par time), and it fades when an enemy, a shot or you are behind it.",
     "Witch: press down while rising to float where you are; she floats on planks too (hold down to drop through). Her spur end is now Evil eye: enemies below her float are slowed, and your hits on them always crit.",
     "Tree nodes no longer sit on a class statue or its name; the hidden room chest sits on the floor.",
@@ -84187,6 +84189,9 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
     }
     g2.save();
     g2.clip(cap2);
+    g2.beginPath();
+    g2.rect(L2 - 1, y0, Rt2 - L2 + 2, r2.h - 0.05);
+    g2.clip();
     g2.globalAlpha = 0.6;
     g2.lineWidth = 0.08;
     g2.stroke(cap2);
@@ -84197,9 +84202,9 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
       g2.moveTo(L2, y1 - capH - drop2 * 0.6);
       g2.lineTo(L2, y1 - rl2);
       g2.arcTo(L2, y1, L2 + rl2, y1, rl2);
-    } else g2.moveTo(L2, y1);
-    g2.lineTo(Rt2 - rr2, y1);
+    }
     if (endR) {
+      g2.moveTo(Rt2 - rr2, y1);
       g2.arcTo(Rt2, y1, Rt2, y1 - rr2, rr2);
       g2.lineTo(Rt2, y1 - capH - drop2 * 0.6);
     }
@@ -87737,7 +87742,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "aa81307ffbec" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "d61a97285158" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -87792,7 +87797,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"5d833a9"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "aa81307ffbec" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"9bd69c3"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "d61a97285158" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -88121,10 +88126,25 @@ function campProp(path, x2, y2, z2, k2 = 1) {
   return m2;
 }
 __name(campProp, "campProp");
+function campPiece(path, cx, [x0, x1], [y0, y1], z2) {
+  const map5 = stickerTexture(`camp/${path}`), m2 = new Bs(new ha(x1 - x0, y1 - y0), new es({ map: map5, transparent: true, depthWrite: false }));
+  m2.position.set((x0 + x1) / 2, (y0 + y1) / 2, z2);
+  m2.onBeforeRender = () => {
+    const img = map5.image, uv = m2.geometry.attributes.uv;
+    if (!img || m2.userData.cut) return;
+    const w2 = img.width / CAMP_PX, h2 = img.height / CAMP_PX, left = cx - w2 / 2;
+    for (let i2 = 0; i2 < uv.count; i2++) uv.setXY(i2, ((uv.getX(i2) ? x1 : x0) - left) / w2, (uv.getY(i2) ? y1 : y0) / h2);
+    uv.needsUpdate = m2.userData.cut = true;
+  };
+  roomGroup.add(m2);
+}
+__name(campPiece, "campPiece");
 function buildHill(rs2) {
   const shelves = rs2.filter((r2) => r2.one_way), base = shelves.reduce((a2, r2) => r2.w > a2.w ? r2 : a2);
   campProp("hill", base.x + base.w / 2, -0.05, -3);
   campProp("tower", hub_chimney + 1.2 + 1.13, 0, -0.1);
+  for (const [x0, x1] of [[hub_chimney - 0.5, hub_chimney + 1.25], [hub_chimney + 3.25, hub_chimney + 5.15]])
+    campPiece("tower", hub_chimney + 1.2 + 1.13, [x0, x1], [hub_lookout, hub_lookout + 0.85], 0.95);
   const statues = npcMeshes.filter((m2) => m2.statue).map((m2) => m2.n), low = statues.filter((n2) => n2.y === 0);
   const top = statues.reduce((a2, n2) => n2.y > a2.y ? n2 : a2);
   campProp("sign-fighter", top.x + 1.05, top.y - 0.1, -0.9, 0.8);
@@ -88642,7 +88662,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "aa81307ffbec" : "dev";
+var BUILD = true ? "d61a97285158" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -89168,7 +89188,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "aa81307ffbec" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "d61a97285158" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
