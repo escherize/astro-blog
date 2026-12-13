@@ -33547,8 +33547,9 @@ var Section = class extends CustomType {
     this.clean = clean;
   }
 };
-var hub_chimney_top = 6;
+var hub_lookout = 5.2;
 var hub_chimney = 29.5;
+var hub_chimney_top = 6;
 var hub_step = 3;
 var hub_centre = 17;
 var hub_gap = 3;
@@ -33706,7 +33707,10 @@ function hub() {
                   hub_chimney_top - 2.5,
                   false
                 ),
-                shelves
+                prepend(
+                  new Rect(hub_chimney + 1.2, hub_lookout - 0.3, 2.1, 0.3, true),
+                  shelves
+                )
               )
             )
           )
@@ -34672,7 +34676,7 @@ function layout_name(i2) {
 __name(layout_name, "layout_name");
 function rest_room() {
   return new Template(
-    prepend(plat(16, 2.2, 6), walls(34, 20)),
+    prepend(plat(11, 2.2, 6), walls(34, 20)),
     [2, 0],
     prepend(
       [13, 0, Kind$Dummy$const],
@@ -44856,7 +44860,7 @@ function grant_name(g2) {
     } else if ($2 instanceof Downbeat) {
       return "Downbeat: A Tempo hit also stuns for 0.5s.";
     } else if ($2 instanceof AirShot2) {
-      return "Air shot: Each attack you start in the air stops your fall for 0.2s. Keep shooting to hang.";
+      return "Air shot: Each attack you start in the air stops your fall for 0.1s. Keep shooting to fall slower.";
     } else if ($2 instanceof CalledShot) {
       return "Called shot: A swing after 0.8s without swinging always crits. Other swings never crit by chance.";
     } else if ($2 instanceof Venom) {
@@ -47711,7 +47715,7 @@ var World = class extends CustomType {
   static {
     __name(this, "World");
   }
-  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, peak, peaks_open, danger, map5, lane2, run_seed, drops2, trail, trails_done, beacon2, thorns2, climb2, ahead2, hollow, hideaway, hollow_zone, sealed_zone, waves, clock3, golds, fell, combo) {
+  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, hard_open, peak, peaks_open, danger, map5, lane2, run_seed, drops2, trail, trails_done, beacon2, thorns2, climb2, ahead2, hollow, hideaway, hollow_zone, sealed_zone, waves, clock3, golds, fell, combo, reading) {
     super();
     this.players = players;
     this.level = level;
@@ -47758,6 +47762,7 @@ var World = class extends CustomType {
     this.golds = golds;
     this.fell = fell;
     this.combo = combo;
+    this.reading = reading;
   }
 };
 var Combo = class extends CustomType {
@@ -48212,7 +48217,7 @@ var air_drag = 10;
 var air_accel = 35;
 var ground_friction = 60;
 var ground_accel = 80;
-var air_stall = 0.2;
+var air_stall = 0.1;
 var long_charge = 1.5;
 var wall_coyote_time = 0.1;
 var buffer_time = 0.12;
@@ -48516,15 +48521,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2035,
+      2045,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 64622,
-        end: 64656,
-        pattern_start: 64633,
-        pattern_end: 64640
+        start: 64937,
+        end: 64971,
+        pattern_start: 64948,
+        pattern_end: 64955
       }
     );
   } else {
@@ -48688,7 +48693,8 @@ function crash_ready(world2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -48754,7 +48760,8 @@ function afflict2(world2, ids, with$2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -48986,7 +48993,8 @@ function drop_loot(world2, killed) {
     world2.clock,
     world2.golds,
     fell,
-    combo
+    combo,
+    world2.reading
   );
 }
 __name(drop_loot, "drop_loot");
@@ -49314,7 +49322,8 @@ function vaulted(world2, targets2) {
         world2.clock,
         world2.golds,
         world2.fell,
-        world2.combo
+        world2.combo,
+        world2.reading
       ),
       times,
       new Some([Status$Stun$const, stun])
@@ -49389,7 +49398,8 @@ function bat_away(world2, targets2, push) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   }
 }
@@ -49614,15 +49624,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        3841,
+        3852,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 121906,
-          end: 121962,
-          pattern_start: 121917,
-          pattern_end: 121922
+          start: 122290,
+          end: 122346,
+          pattern_start: 122301,
+          pattern_end: 122306
         }
       );
     }
@@ -50858,7 +50868,8 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     world$2.clock,
     world$2.golds,
     world$2.fell,
-    world$2.combo
+    world$2.combo,
+    world$2.reading
   );
   let _pipe$3 = drop_loot(_pipe$2, killed);
   let _pipe$4 = afflict2(
@@ -51149,7 +51160,8 @@ function leapfrog(world2, before, dt2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -51368,7 +51380,8 @@ function crouch_buff(world2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -51557,7 +51570,8 @@ function cross_up(world2, before, dt2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -51627,15 +51641,15 @@ function make_waves(world2, depth, reward) {
         "let_assert",
         FILEPATH4,
         "game",
-        1300,
+        1303,
         "make_waves",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 43711,
-          end: 43769,
-          pattern_start: 43722,
-          pattern_end: 43737
+          start: 43885,
+          end: 43943,
+          pattern_start: 43896,
+          pattern_end: 43911
         }
       );
     } else {
@@ -51693,7 +51707,8 @@ function make_waves(world2, depth, reward) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -51819,7 +51834,8 @@ function next_wave(world2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -53155,7 +53171,8 @@ function load_room(world2, t2, depth, breather) {
     Option$None$const,
     world2.golds,
     world2.fell,
-    no_combo
+    no_combo,
+    world2.reading
   );
 }
 __name(load_room, "load_room");
@@ -53228,7 +53245,8 @@ function hub_doors(world2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(hub_doors, "hub_doors");
@@ -53379,7 +53397,8 @@ function new_world(seed) {
     Option$None$const,
     0,
     Option$None$const,
-    no_combo
+    no_combo,
+    Option$None$const
   );
   return hub_doors(load(world2, hub(), 0));
 }
@@ -53430,7 +53449,8 @@ function open_hard(world2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
   let $2 = world$1.depth;
   if ($2 === 0) {
@@ -53487,7 +53507,8 @@ function open_peaks(world2, n2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
   let $2 = world$1.depth;
   if ($2 === 0) {
@@ -53561,7 +53582,8 @@ function turn_dial(world2, down_fresh) {
         world2.clock,
         world2.golds,
         world2.fell,
-        world2.combo
+        world2.combo,
+        world2.reading
       )
     );
   } else {
@@ -53815,7 +53837,8 @@ function with_route(world2, route) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(with_route, "with_route");
@@ -54050,7 +54073,8 @@ function unlock_rings(world2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(unlock_rings, "unlock_rings");
@@ -56259,7 +56283,8 @@ function transmute(world2, id2, otherwise) {
         world2.clock,
         world2.golds,
         world2.fell,
-        world2.combo
+        world2.combo,
+        world2.reading
       );
     } else {
       return otherwise();
@@ -56477,7 +56502,8 @@ function level_up(world2, id2, otherwise) {
           world2.clock,
           world2.golds,
           world2.fell,
-          world2.combo
+          world2.combo,
+          world2.reading
         );
       } else if ($3 instanceof GrantRule) {
         let r2 = $3[0];
@@ -56655,7 +56681,8 @@ function level_up(world2, id2, otherwise) {
           world2.clock,
           world2.golds,
           world2.fell,
-          world2.combo
+          world2.combo,
+          world2.reading
         );
       } else {
         return otherwise();
@@ -56836,7 +56863,8 @@ function take_node(world2, id2) {
                 world2.clock,
                 world2.golds,
                 world2.fell,
-                world2.combo
+                world2.combo,
+                world2.reading
               )
             );
           } else {
@@ -57027,7 +57055,8 @@ function spend_route(loop$world, loop$budget) {
           world2.clock,
           world2.golds,
           world2.fell,
-          world2.combo
+          world2.combo,
+          world2.reading
         );
       }
     }
@@ -57130,7 +57159,8 @@ function tick_enemies(world2, dt2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
   return drop_loot(_pipe$1, fallen);
 }
@@ -57239,10 +57269,76 @@ function hold_grace(world2, dt2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(hold_grace, "hold_grace");
+function each(world2, xs2, phase) {
+  return fold2(
+    xs2,
+    world2,
+    (w2, x2) => {
+      let w$1 = phase(w2, x2);
+      let $2 = w$1.players;
+      if ($2 instanceof Empty) {
+        return w$1;
+      } else {
+        let p2 = $2.head;
+        let rest = $2.tail;
+        return new World(
+          append(rest, prepend(p2, List$Empty$const)),
+          w$1.level,
+          w$1.enemies,
+          w$1.projectiles,
+          w$1.strikes,
+          w$1.events,
+          w$1.depth,
+          w$1.cleared,
+          w$1.doors,
+          w$1.exits,
+          w$1.spare,
+          w$1.seed,
+          w$1.tree,
+          w$1.unlocked,
+          w$1.npcs,
+          w$1.time,
+          w$1.kills,
+          w$1.room_time,
+          w$1.safe_x,
+          w$1.sealed,
+          w$1.plan,
+          w$1.difficulty,
+          w$1.hard_open,
+          w$1.peak,
+          w$1.peaks_open,
+          w$1.danger,
+          w$1.map,
+          w$1.lane,
+          w$1.run_seed,
+          w$1.drops,
+          w$1.trail,
+          w$1.trails_done,
+          w$1.beacon,
+          w$1.thorns,
+          w$1.climb,
+          w$1.ahead,
+          w$1.hollow,
+          w$1.hideaway,
+          w$1.hollow_zone,
+          w$1.sealed_zone,
+          w$1.waves,
+          w$1.clock,
+          w$1.golds,
+          w$1.fell,
+          w$1.combo,
+          w$1.reading
+        );
+      }
+    }
+  );
+}
+__name(each, "each");
 function kit_mods(name3) {
   if (name3 === "Hunter") {
     return new Mods(
@@ -57665,7 +57761,8 @@ function choose_class(world2, keystone) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -57686,134 +57783,441 @@ function near_npc(world2) {
 __name(near_npc, "near_npc");
 function talk(world2, up_fresh) {
   let $2 = near_npc(world2);
-  if (up_fresh && $2 instanceof Ok) {
-    let $1 = $2[0].role;
-    if ($1 instanceof Statue) {
-      let k2 = $1.keystone;
-      return choose_class(world2, k2);
-    } else if ($1 instanceof Campfire && !$1.used) {
-      return new World(
-        world2.players,
-        world2.level,
-        world2.enemies,
-        world2.projectiles,
-        world2.strikes,
-        append(
+  let $1 = world2.reading;
+  if ($2 instanceof Ok) {
+    if ($1 instanceof Some) {
+      if (up_fresh) {
+        let $22 = $2[0].role;
+        if ($22 instanceof Statue) {
+          let r2 = $1[0];
+          let k2 = $22.keystone;
+          if (r2 === k2) {
+            return choose_class(world2, k2);
+          } else {
+            let k$1 = $22.keystone;
+            return new World(
+              world2.players,
+              world2.level,
+              world2.enemies,
+              world2.projectiles,
+              world2.strikes,
+              world2.events,
+              world2.depth,
+              world2.cleared,
+              world2.doors,
+              world2.exits,
+              world2.spare,
+              world2.seed,
+              world2.tree,
+              world2.unlocked,
+              world2.npcs,
+              world2.time,
+              world2.kills,
+              world2.room_time,
+              world2.safe_x,
+              world2.sealed,
+              world2.plan,
+              world2.difficulty,
+              world2.hard_open,
+              world2.peak,
+              world2.peaks_open,
+              world2.danger,
+              world2.map,
+              world2.lane,
+              world2.run_seed,
+              world2.drops,
+              world2.trail,
+              world2.trails_done,
+              world2.beacon,
+              world2.thorns,
+              world2.climb,
+              world2.ahead,
+              world2.hollow,
+              world2.hideaway,
+              world2.hollow_zone,
+              world2.sealed_zone,
+              world2.waves,
+              world2.clock,
+              world2.golds,
+              world2.fell,
+              world2.combo,
+              new Some(k$1)
+            );
+          }
+        } else if ($22 instanceof Campfire && !$22.used) {
+          return new World(
+            world2.players,
+            world2.level,
+            world2.enemies,
+            world2.projectiles,
+            world2.strikes,
+            append(
+              world2.events,
+              prepend(Event$Camped$const, List$Empty$const)
+            ),
+            world2.depth,
+            world2.cleared,
+            world2.doors,
+            world2.exits,
+            world2.spare,
+            world2.seed,
+            world2.tree,
+            world2.unlocked,
+            world2.npcs,
+            world2.time,
+            world2.kills,
+            world2.room_time,
+            world2.safe_x,
+            world2.sealed,
+            world2.plan,
+            world2.difficulty,
+            world2.hard_open,
+            world2.peak,
+            world2.peaks_open,
+            world2.danger,
+            world2.map,
+            world2.lane,
+            world2.run_seed,
+            world2.drops,
+            world2.trail,
+            world2.trails_done,
+            world2.beacon,
+            world2.thorns,
+            world2.climb,
+            world2.ahead,
+            world2.hollow,
+            world2.hideaway,
+            world2.hollow_zone,
+            world2.sealed_zone,
+            world2.waves,
+            world2.clock,
+            world2.golds,
+            world2.fell,
+            world2.combo,
+            world2.reading
+          );
+        } else {
+          return new World(
+            world2.players,
+            world2.level,
+            world2.enemies,
+            world2.projectiles,
+            world2.strikes,
+            world2.events,
+            world2.depth,
+            world2.cleared,
+            world2.doors,
+            world2.exits,
+            world2.spare,
+            world2.seed,
+            world2.tree,
+            world2.unlocked,
+            world2.npcs,
+            world2.time,
+            world2.kills,
+            world2.room_time,
+            world2.safe_x,
+            world2.sealed,
+            world2.plan,
+            world2.difficulty,
+            world2.hard_open,
+            world2.peak,
+            world2.peaks_open,
+            world2.danger,
+            world2.map,
+            world2.lane,
+            world2.run_seed,
+            world2.drops,
+            world2.trail,
+            world2.trails_done,
+            world2.beacon,
+            world2.thorns,
+            world2.climb,
+            world2.ahead,
+            world2.hollow,
+            world2.hideaway,
+            world2.hollow_zone,
+            world2.sealed_zone,
+            world2.waves,
+            world2.clock,
+            world2.golds,
+            world2.fell,
+            world2.combo,
+            Option$None$const
+          );
+        }
+      } else {
+        let $22 = $2[0].role;
+        if ($22 instanceof Statue) {
+          let r2 = $1[0];
+          let k2 = $22.keystone;
+          if (r2 === k2) {
+            return world2;
+          } else {
+            return new World(
+              world2.players,
+              world2.level,
+              world2.enemies,
+              world2.projectiles,
+              world2.strikes,
+              world2.events,
+              world2.depth,
+              world2.cleared,
+              world2.doors,
+              world2.exits,
+              world2.spare,
+              world2.seed,
+              world2.tree,
+              world2.unlocked,
+              world2.npcs,
+              world2.time,
+              world2.kills,
+              world2.room_time,
+              world2.safe_x,
+              world2.sealed,
+              world2.plan,
+              world2.difficulty,
+              world2.hard_open,
+              world2.peak,
+              world2.peaks_open,
+              world2.danger,
+              world2.map,
+              world2.lane,
+              world2.run_seed,
+              world2.drops,
+              world2.trail,
+              world2.trails_done,
+              world2.beacon,
+              world2.thorns,
+              world2.climb,
+              world2.ahead,
+              world2.hollow,
+              world2.hideaway,
+              world2.hollow_zone,
+              world2.sealed_zone,
+              world2.waves,
+              world2.clock,
+              world2.golds,
+              world2.fell,
+              world2.combo,
+              Option$None$const
+            );
+          }
+        } else {
+          return new World(
+            world2.players,
+            world2.level,
+            world2.enemies,
+            world2.projectiles,
+            world2.strikes,
+            world2.events,
+            world2.depth,
+            world2.cleared,
+            world2.doors,
+            world2.exits,
+            world2.spare,
+            world2.seed,
+            world2.tree,
+            world2.unlocked,
+            world2.npcs,
+            world2.time,
+            world2.kills,
+            world2.room_time,
+            world2.safe_x,
+            world2.sealed,
+            world2.plan,
+            world2.difficulty,
+            world2.hard_open,
+            world2.peak,
+            world2.peaks_open,
+            world2.danger,
+            world2.map,
+            world2.lane,
+            world2.run_seed,
+            world2.drops,
+            world2.trail,
+            world2.trails_done,
+            world2.beacon,
+            world2.thorns,
+            world2.climb,
+            world2.ahead,
+            world2.hollow,
+            world2.hideaway,
+            world2.hollow_zone,
+            world2.sealed_zone,
+            world2.waves,
+            world2.clock,
+            world2.golds,
+            world2.fell,
+            world2.combo,
+            Option$None$const
+          );
+        }
+      }
+    } else if (up_fresh) {
+      let $22 = $2[0].role;
+      if ($22 instanceof Statue) {
+        let k2 = $22.keystone;
+        return new World(
+          world2.players,
+          world2.level,
+          world2.enemies,
+          world2.projectiles,
+          world2.strikes,
           world2.events,
-          prepend(Event$Camped$const, List$Empty$const)
-        ),
-        world2.depth,
-        world2.cleared,
-        world2.doors,
-        world2.exits,
-        world2.spare,
-        world2.seed,
-        world2.tree,
-        world2.unlocked,
-        world2.npcs,
-        world2.time,
-        world2.kills,
-        world2.room_time,
-        world2.safe_x,
-        world2.sealed,
-        world2.plan,
-        world2.difficulty,
-        world2.hard_open,
-        world2.peak,
-        world2.peaks_open,
-        world2.danger,
-        world2.map,
-        world2.lane,
-        world2.run_seed,
-        world2.drops,
-        world2.trail,
-        world2.trails_done,
-        world2.beacon,
-        world2.thorns,
-        world2.climb,
-        world2.ahead,
-        world2.hollow,
-        world2.hideaway,
-        world2.hollow_zone,
-        world2.sealed_zone,
-        world2.waves,
-        world2.clock,
-        world2.golds,
-        world2.fell,
-        world2.combo
-      );
+          world2.depth,
+          world2.cleared,
+          world2.doors,
+          world2.exits,
+          world2.spare,
+          world2.seed,
+          world2.tree,
+          world2.unlocked,
+          world2.npcs,
+          world2.time,
+          world2.kills,
+          world2.room_time,
+          world2.safe_x,
+          world2.sealed,
+          world2.plan,
+          world2.difficulty,
+          world2.hard_open,
+          world2.peak,
+          world2.peaks_open,
+          world2.danger,
+          world2.map,
+          world2.lane,
+          world2.run_seed,
+          world2.drops,
+          world2.trail,
+          world2.trails_done,
+          world2.beacon,
+          world2.thorns,
+          world2.climb,
+          world2.ahead,
+          world2.hollow,
+          world2.hideaway,
+          world2.hollow_zone,
+          world2.sealed_zone,
+          world2.waves,
+          world2.clock,
+          world2.golds,
+          world2.fell,
+          world2.combo,
+          new Some(k2)
+        );
+      } else if ($22 instanceof Campfire && !$22.used) {
+        return new World(
+          world2.players,
+          world2.level,
+          world2.enemies,
+          world2.projectiles,
+          world2.strikes,
+          append(
+            world2.events,
+            prepend(Event$Camped$const, List$Empty$const)
+          ),
+          world2.depth,
+          world2.cleared,
+          world2.doors,
+          world2.exits,
+          world2.spare,
+          world2.seed,
+          world2.tree,
+          world2.unlocked,
+          world2.npcs,
+          world2.time,
+          world2.kills,
+          world2.room_time,
+          world2.safe_x,
+          world2.sealed,
+          world2.plan,
+          world2.difficulty,
+          world2.hard_open,
+          world2.peak,
+          world2.peaks_open,
+          world2.danger,
+          world2.map,
+          world2.lane,
+          world2.run_seed,
+          world2.drops,
+          world2.trail,
+          world2.trails_done,
+          world2.beacon,
+          world2.thorns,
+          world2.climb,
+          world2.ahead,
+          world2.hollow,
+          world2.hideaway,
+          world2.hollow_zone,
+          world2.sealed_zone,
+          world2.waves,
+          world2.clock,
+          world2.golds,
+          world2.fell,
+          world2.combo,
+          world2.reading
+        );
+      } else {
+        return world2;
+      }
     } else {
       return world2;
     }
+  } else if ($1 instanceof Some) {
+    return new World(
+      world2.players,
+      world2.level,
+      world2.enemies,
+      world2.projectiles,
+      world2.strikes,
+      world2.events,
+      world2.depth,
+      world2.cleared,
+      world2.doors,
+      world2.exits,
+      world2.spare,
+      world2.seed,
+      world2.tree,
+      world2.unlocked,
+      world2.npcs,
+      world2.time,
+      world2.kills,
+      world2.room_time,
+      world2.safe_x,
+      world2.sealed,
+      world2.plan,
+      world2.difficulty,
+      world2.hard_open,
+      world2.peak,
+      world2.peaks_open,
+      world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
+      world2.drops,
+      world2.trail,
+      world2.trails_done,
+      world2.beacon,
+      world2.thorns,
+      world2.climb,
+      world2.ahead,
+      world2.hollow,
+      world2.hideaway,
+      world2.hollow_zone,
+      world2.sealed_zone,
+      world2.waves,
+      world2.clock,
+      world2.golds,
+      world2.fell,
+      world2.combo,
+      Option$None$const
+    );
   } else {
     return world2;
   }
 }
 __name(talk, "talk");
-function each(world2, xs2, phase) {
-  return fold2(
-    xs2,
-    world2,
-    (w2, x2) => {
-      let w$1 = phase(w2, x2);
-      let $2 = w$1.players;
-      if ($2 instanceof Empty) {
-        return w$1;
-      } else {
-        let p2 = $2.head;
-        let rest = $2.tail;
-        return new World(
-          append(rest, prepend(p2, List$Empty$const)),
-          w$1.level,
-          w$1.enemies,
-          w$1.projectiles,
-          w$1.strikes,
-          w$1.events,
-          w$1.depth,
-          w$1.cleared,
-          w$1.doors,
-          w$1.exits,
-          w$1.spare,
-          w$1.seed,
-          w$1.tree,
-          w$1.unlocked,
-          w$1.npcs,
-          w$1.time,
-          w$1.kills,
-          w$1.room_time,
-          w$1.safe_x,
-          w$1.sealed,
-          w$1.plan,
-          w$1.difficulty,
-          w$1.hard_open,
-          w$1.peak,
-          w$1.peaks_open,
-          w$1.danger,
-          w$1.map,
-          w$1.lane,
-          w$1.run_seed,
-          w$1.drops,
-          w$1.trail,
-          w$1.trails_done,
-          w$1.beacon,
-          w$1.thorns,
-          w$1.climb,
-          w$1.ahead,
-          w$1.hollow,
-          w$1.hideaway,
-          w$1.hollow_zone,
-          w$1.sealed_zone,
-          w$1.waves,
-          w$1.clock,
-          w$1.golds,
-          w$1.fell,
-          w$1.combo
-        );
-      }
-    }
-  );
-}
-__name(each, "each");
 function reward_label(r2) {
   if (r2 instanceof Some) {
     let $2 = r2[0];
@@ -58128,7 +58532,8 @@ function start_clock(world2) {
     new Some(new Clock(par_for(world2), Option$None$const)),
     world2.golds,
     Option$None$const,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(start_clock, "start_clock");
@@ -58200,7 +58605,8 @@ function dig_perch(world2, seed) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   }
 }
@@ -58334,7 +58740,8 @@ function place_sealed(world2, depth) {
         world2.clock,
         world2.golds,
         world2.fell,
-        world2.combo
+        world2.combo,
+        world2.reading
       );
     } else {
       return world2;
@@ -58447,7 +58854,8 @@ function place_hollow(world2, depth) {
         world2.clock,
         world2.golds,
         world2.fell,
-        world2.combo
+        world2.combo,
+        world2.reading
       );
     } else {
       return world2;
@@ -58463,15 +58871,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9215,
+      9221,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 303799,
-        end: 303849,
-        pattern_start: 303810,
-        pattern_end: 303817
+        start: 304392,
+        end: 304442,
+        pattern_start: 304403,
+        pattern_end: 304410
       }
     );
   } else {
@@ -58585,7 +58993,8 @@ function load_cache(world2, depth) {
     w2.clock,
     w2.golds,
     w2.fell,
-    w2.combo
+    w2.combo,
+    w2.reading
   );
 }
 __name(load_cache, "load_cache");
@@ -58636,7 +59045,8 @@ function load_camp(world2, depth) {
     w2.clock,
     w2.golds,
     w2.fell,
-    w2.combo
+    w2.combo,
+    w2.reading
   );
 }
 __name(load_camp, "load_camp");
@@ -59270,7 +59680,8 @@ function enter_trail(world2, moves, d2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(enter_trail, "enter_trail");
@@ -59375,7 +59786,8 @@ function home2(world2) {
     _record.clock,
     _record.golds,
     _record.fell,
-    _record.combo
+    _record.combo,
+    _record.reading
   );
   let fresh2 = _block;
   let _block$1;
@@ -59434,7 +59846,8 @@ function home2(world2) {
     fresh$2.clock,
     fresh$2.golds,
     fresh$2.fell,
-    fresh$2.combo
+    fresh$2.combo,
+    fresh$2.reading
   );
   return each(
     fresh$3,
@@ -59534,7 +59947,8 @@ function use_door(world2, up_fresh) {
         _record.clock,
         _record.golds,
         _record.fell,
-        _record.combo
+        _record.combo,
+        _record.reading
       );
     } else {
       let d2 = door[0];
@@ -59588,7 +60002,8 @@ function use_door(world2, up_fresh) {
             world2.clock,
             world2.golds,
             world2.fell,
-            world2.combo
+            world2.combo,
+            world2.reading
           ),
           t2.door
         ];
@@ -59763,7 +60178,8 @@ function use_door(world2, up_fresh) {
             world$1.clock,
             world$1.golds,
             world$1.fell,
-            world$1.combo
+            world$1.combo,
+            world$1.reading
           );
           let world$3 = new World(
             world$2.players,
@@ -59810,7 +60226,8 @@ function use_door(world2, up_fresh) {
             world$2.clock,
             world$2.golds,
             world$2.fell,
-            world$2.combo
+            world$2.combo,
+            world$2.reading
           );
           let _block$9;
           let $14 = is_boss2(depth);
@@ -59877,7 +60294,8 @@ function use_door(world2, up_fresh) {
                       world$3.clock,
                       world$3.golds,
                       world$3.fell,
-                      world$3.combo
+                      world$3.combo,
+                      world$3.reading
                     )
                   ),
                   depth,
@@ -59938,7 +60356,8 @@ function use_door(world2, up_fresh) {
                     world$3.clock,
                     world$3.golds,
                     world$3.fell,
-                    world$3.combo
+                    world$3.combo,
+                    world$3.reading
                   )
                 ),
                 depth,
@@ -59999,7 +60418,8 @@ function use_door(world2, up_fresh) {
                   world$3.clock,
                   world$3.golds,
                   world$3.fell,
-                  world$3.combo
+                  world$3.combo,
+                  world$3.reading
                 )
               ),
               depth,
@@ -60181,7 +60601,8 @@ function use_door(world2, up_fresh) {
               world$4.clock,
               world$4.golds,
               world$4.fell,
-              world$4.combo
+              world$4.combo,
+              world$4.reading
             );
           } else {
             _block$10 = world$4;
@@ -60252,7 +60673,8 @@ function use_door(world2, up_fresh) {
                   world$5.clock,
                   world$5.golds,
                   world$5.fell,
-                  world$5.combo
+                  world$5.combo,
+                  world$5.reading
                 );
               }
             } else {
@@ -60308,7 +60730,8 @@ function use_door(world2, up_fresh) {
                 world$5.clock,
                 world$5.golds,
                 world$5.fell,
-                world$5.combo
+                world$5.combo,
+                world$5.reading
               );
             }
           } else {
@@ -60363,7 +60786,8 @@ function use_door(world2, up_fresh) {
             world$6.clock,
             world$6.golds,
             world$6.fell,
-            world$6.combo
+            world$6.combo,
+            world$6.reading
           );
         }
       );
@@ -60429,7 +60853,8 @@ function use_door(world2, up_fresh) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -60508,7 +60933,8 @@ function sun_flare(world2, before) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
     return afflict2(
       world$1,
@@ -60597,7 +61023,8 @@ function clutch(world2, was2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -60664,7 +61091,8 @@ function sweep(world2) {
         world2.clock,
         world2.golds,
         world2.fell,
-        world2.combo
+        world2.combo,
+        world2.reading
       );
     } else {
       return world2;
@@ -60800,7 +61228,8 @@ function stamp_clock(world2) {
         }
       })(),
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -61378,7 +61807,8 @@ function check_clear(world2) {
                   world2.clock,
                   world2.golds,
                   world2.fell,
-                  world2.combo
+                  world2.combo,
+                  world2.reading
                 )
               ),
               next2(seed)
@@ -61467,7 +61897,8 @@ function check_clear(world2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
     let _pipe$1 = stamp_clock(_pipe);
     let _pipe$2 = sweep(_pipe$1);
@@ -61733,7 +62164,8 @@ function ring_gongs(world2, before, was2, dt2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -61913,7 +62345,8 @@ function go_in(world2, h2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(go_in, "go_in");
@@ -62104,7 +62537,8 @@ function come_back(world2, a2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(come_back, "come_back");
@@ -62329,7 +62763,8 @@ function away(world2, a2, up_fresh, move_x) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
   let _block$1;
   let $22 = a$1.door.x > room_w / 2;
@@ -62429,7 +62864,8 @@ function hideout(world2, up_fresh, move_x) {
           world2.clock,
           world2.golds,
           world2.fell,
-          world2.combo
+          world2.combo,
+          world2.reading
         );
       }
     }
@@ -62536,7 +62972,8 @@ function look_ahead(world2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   }
 }
@@ -62558,15 +62995,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      8797,
+      8796,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 289944,
-        end: 289995,
-        pattern_start: 289955,
-        pattern_end: 289965
+        start: 290142,
+        end: 290193,
+        pattern_start: 290153,
+        pattern_end: 290163
       }
     );
   }
@@ -62611,15 +63048,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8839,
+        8838,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 291194,
-          end: 291325,
-          pattern_start: 291205,
-          pattern_end: 291218
+          start: 291392,
+          end: 291523,
+          pattern_start: 291403,
+          pattern_end: 291416
         }
       );
     }
@@ -63193,7 +63630,8 @@ function climb(world2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -63253,7 +63691,8 @@ function seal(world2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -64186,7 +64625,8 @@ function loot(world2, dt2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(loot, "loot");
@@ -64308,7 +64748,8 @@ function steal(world2) {
         world2.clock,
         world2.golds,
         world2.fell,
-        world2.combo
+        world2.combo,
+        world2.reading
       );
     } else {
       return new World(
@@ -64356,7 +64797,8 @@ function steal(world2) {
         world2.clock,
         world2.golds,
         world2.fell,
-        world2.combo
+        world2.combo,
+        world2.reading
       );
     }
   } else {
@@ -64548,7 +64990,8 @@ function sicken(world2, dt2) {
         world2.clock,
         world2.golds,
         world2.fell,
-        world2.combo
+        world2.combo,
+        world2.reading
       );
     }
   );
@@ -64732,7 +65175,8 @@ function blocked_by_shield(world2, k2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return k2();
@@ -64938,7 +65382,8 @@ function hurt(world2, damage3, from_x, by, how) {
             world2.clock,
             world2.golds,
             world2.fell,
-            world2.combo
+            world2.combo,
+            world2.reading
           );
         } else if (others_up) {
           return new World(
@@ -65089,7 +65534,8 @@ function hurt(world2, damage3, from_x, by, how) {
             world2.clock,
             world2.golds,
             world2.fell,
-            world2.combo
+            world2.combo,
+            world2.reading
           );
         } else {
           let _record = home2(world2);
@@ -65147,7 +65593,8 @@ function hurt(world2, damage3, from_x, by, how) {
             _record.clock,
             _record.golds,
             _record.fell,
-            _record.combo
+            _record.combo,
+            _record.reading
           );
         }
       } else {
@@ -65636,7 +66083,8 @@ function hurt(world2, damage3, from_x, by, how) {
           world2.clock,
           world2.golds,
           world2.fell,
-          world2.combo
+          world2.combo,
+          world2.reading
         );
       }
     }
@@ -65716,15 +66164,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5520,
+            5531,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 179192,
-              end: 179216,
-              pattern_start: 179203,
-              pattern_end: 179208
+              start: 179576,
+              end: 179600,
+              pattern_start: 179587,
+              pattern_end: 179592
             }
           );
         }
@@ -65779,7 +66227,8 @@ function take_damage(world2) {
             world2.clock,
             world2.golds,
             world2.fell,
-            world2.combo
+            world2.combo,
+            world2.reading
           ),
           s2.damage,
           s2.x - s2.vx,
@@ -65950,7 +66399,8 @@ function take_damage(world2) {
             w2.clock,
             w2.golds,
             w2.fell,
-            w2.combo
+            w2.combo,
+            w2.reading
           );
         } else if ($22) {
           let p$1 = player(w2);
@@ -66102,7 +66552,8 @@ function take_damage(world2) {
             w2.clock,
             w2.golds,
             w2.fell,
-            w2.combo
+            w2.combo,
+            w2.reading
           );
         } else {
           return w2;
@@ -66429,7 +66880,8 @@ function envenom2(world2, ids, p2, dmg) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -66836,7 +67288,8 @@ function scald(world2, s2, box3, blasts) {
         world2.clock,
         world2.golds,
         world2.fell,
-        world2.combo
+        world2.combo,
+        world2.reading
       );
     }
   } else {
@@ -66935,7 +67388,8 @@ function catalyse(world2, targets2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     ),
     blasts
   ];
@@ -66995,7 +67449,8 @@ function strikes_act(world2, me3, dt2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     ),
     (w3, s2) => {
       let box3 = strike_box(s2, p2.x, p2.y);
@@ -67361,7 +67816,8 @@ function strikes_act(world2, me3, dt2) {
           w$4.clock,
           w$4.golds,
           w$4.fell,
-          w$4.combo
+          w$4.combo,
+          w$4.reading
         );
       } else {
         _block$6 = w$4;
@@ -67579,7 +68035,8 @@ function strikes_act(world2, me3, dt2) {
         w$6.clock,
         w$6.golds,
         w$6.fell,
-        w$6.combo
+        w$6.combo,
+        w$6.reading
       );
     }
   );
@@ -67628,7 +68085,8 @@ function strikes_act(world2, me3, dt2) {
     w2.clock,
     w2.golds,
     w2.fell,
-    w2.combo
+    w2.combo,
+    w2.reading
   );
 }
 __name(strikes_act, "strikes_act");
@@ -67707,7 +68165,8 @@ function pricked(world2, targets2) {
         w2.clock,
         w2.golds,
         w2.fell,
-        w2.combo
+        w2.combo,
+        w2.reading
       );
     })(_pipe);
   } else {
@@ -68527,7 +68986,8 @@ function strike(world2, a2, box3) {
         world2.clock,
         world2.golds,
         world2.fell,
-        world2.combo
+        world2.combo,
+        world2.reading
       ),
       targets2,
       Element$Physical$const,
@@ -69058,7 +69518,8 @@ function loose(world2, dir, effect, me3, charged2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(loose, "loose");
@@ -69150,7 +69611,8 @@ function throw_wave(world2, me3) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(throw_wave, "throw_wave");
@@ -69212,7 +69674,8 @@ function combat(world2, me3) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
     _block = ((w2) => {
       if (rule instanceof GreatSlash) {
@@ -69379,7 +69842,8 @@ function combat(world2, me3) {
         world$1.clock,
         world$1.golds,
         world$1.fell,
-        world$1.combo
+        world$1.combo,
+        world$1.reading
       );
     } else if ($4 instanceof Some) {
       let effect = $4[0];
@@ -69539,7 +70003,8 @@ function off_the_roof(world2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -69605,7 +70070,8 @@ function brambles(world2, dt2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return new World(
@@ -69702,7 +70168,8 @@ function brambles(world2, dt2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   }
 }
@@ -69814,7 +70281,8 @@ function summon(world2, summons) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   }
   let world$1 = _block$1;
@@ -69922,7 +70390,8 @@ function summon(world2, summons) {
           w2.clock,
           w2.golds,
           w2.fell,
-          w2.combo
+          w2.combo,
+          w2.reading
         );
       }
     }
@@ -70294,7 +70763,8 @@ function enemies_act(world2, dt2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
   let _pipe$2 = summon(_pipe$1, summons);
   return brambles(_pipe$2, dt2);
@@ -70539,7 +71009,8 @@ function orbit(world2, me3) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return new World(
@@ -70587,7 +71058,8 @@ function orbit(world2, me3) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   }
 }
@@ -71320,7 +71792,8 @@ function fire_skills(world2, before, me3, dt2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(fire_skills, "fire_skills");
@@ -71394,7 +71867,8 @@ function halo(world2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
     if (targets2 instanceof Empty) {
       return world$1;
@@ -71558,7 +72032,8 @@ function halo(world2) {
         world$2.clock,
         world$2.golds,
         world$2.fell,
-        world$2.combo
+        world$2.combo,
+        world$2.reading
       );
     }
   } else {
@@ -75435,7 +75910,8 @@ function step_many(world2, inputs, dt2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    tick_combo(world2.combo, dt2)
+    tick_combo(world2.combo, dt2),
+    world2.reading
   );
   let _pipe$1 = each(
     _pipe,
@@ -75445,8 +75921,8 @@ function step_many(world2, inputs, dt2) {
         w2,
         () => {
           let _pipe$110 = halo(w2);
-          let _pipe$25 = fire_skills(_pipe$110, turn2[0], turn2[1], dt2);
-          let _pipe$32 = ram_landing(_pipe$25, turn2[0]);
+          let _pipe$26 = fire_skills(_pipe$110, turn2[0], turn2[1], dt2);
+          let _pipe$32 = ram_landing(_pipe$26, turn2[0]);
           let _pipe$42 = leapfrog(_pipe$32, turn2[0], dt2);
           let _pipe$52 = cross_up(_pipe$42, turn2[0], dt2);
           return crouch_buff(_pipe$52);
@@ -75558,7 +76034,8 @@ function step_many(world2, inputs, dt2) {
       w2.clock,
       w2.golds,
       w2.fell,
-      w2.combo
+      w2.combo,
+      w2.reading
     );
   })(_pipe$10);
   let _pipe$12 = seal(_pipe$11);
@@ -75605,8 +76082,66 @@ function step_many(world2, inputs, dt2) {
   let _pipe$20 = each(_pipe$19, down_fresh, turn_dial);
   let _pipe$21 = each(_pipe$20, up_fresh, use_door);
   let _pipe$22 = each(_pipe$21, up_fresh, talk);
-  let _pipe$23 = hold_grace(_pipe$22, dt2);
-  let _pipe$24 = tick_enemies(_pipe$23, dt2);
+  let _pipe$23 = each(
+    _pipe$22,
+    down_fresh,
+    (w2, down) => {
+      if (down) {
+        return new World(
+          w2.players,
+          w2.level,
+          w2.enemies,
+          w2.projectiles,
+          w2.strikes,
+          w2.events,
+          w2.depth,
+          w2.cleared,
+          w2.doors,
+          w2.exits,
+          w2.spare,
+          w2.seed,
+          w2.tree,
+          w2.unlocked,
+          w2.npcs,
+          w2.time,
+          w2.kills,
+          w2.room_time,
+          w2.safe_x,
+          w2.sealed,
+          w2.plan,
+          w2.difficulty,
+          w2.hard_open,
+          w2.peak,
+          w2.peaks_open,
+          w2.danger,
+          w2.map,
+          w2.lane,
+          w2.run_seed,
+          w2.drops,
+          w2.trail,
+          w2.trails_done,
+          w2.beacon,
+          w2.thorns,
+          w2.climb,
+          w2.ahead,
+          w2.hollow,
+          w2.hideaway,
+          w2.hollow_zone,
+          w2.sealed_zone,
+          w2.waves,
+          w2.clock,
+          w2.golds,
+          w2.fell,
+          w2.combo,
+          Option$None$const
+        );
+      } else {
+        return w2;
+      }
+    }
+  );
+  let _pipe$24 = hold_grace(_pipe$23, dt2);
+  let _pipe$25 = tick_enemies(_pipe$24, dt2);
   return ((w2) => {
     let $1 = player(w2).route;
     if ($1 instanceof Empty) {
@@ -75617,7 +76152,7 @@ function step_many(world2, inputs, dt2) {
         player(w2).points - player(world2).points
       );
     }
-  })(_pipe$24);
+  })(_pipe$25);
 }
 __name(step_many, "step_many");
 function step(world2, input, dt2) {
@@ -75941,7 +76476,8 @@ function take_foothold(world2, id2) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
     let _pipe$1 = keep_route(_pipe);
     let _pipe$2 = follow_route(_pipe$1, gift);
@@ -76047,7 +76583,8 @@ function set_trails_done(world2, names) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(set_trails_done, "set_trails_done");
@@ -76070,26 +76607,118 @@ function shut_door(world2) {
   }
 }
 __name(shut_door, "shut_door");
-function curse_label(c2) {
-  let _block;
-  let $2 = c2.kind;
-  _block = "Red Shrine \xB7 \u221220% max HP";
-  let what = _block;
-  return what + " \xB7 " + (() => {
-    let $1 = c2.rooms;
-    if ($1 === 1) {
-      return "this room";
-    } else {
-      let n2 = $1;
-      return to_string(n2) + " rooms";
+function shrine_hp(p2) {
+  let free = filter(
+    p2.curses,
+    (c2) => {
+      return !(c2.kind instanceof Frail);
     }
-  })();
+  );
+  return max_hp3(
+    new Player(
+      p2.x,
+      p2.y,
+      p2.vx,
+      p2.vy,
+      p2.grounded,
+      p2.on_platform,
+      p2.wall,
+      p2.facing,
+      p2.coyote,
+      p2.jump_buffer,
+      p2.air_jumps,
+      p2.dash_time,
+      p2.carry,
+      p2.dashes,
+      p2.can_cut,
+      p2.up_held,
+      p2.attack_held,
+      p2.attack_spent,
+      p2.charge,
+      p2.fling,
+      p2.attack_buffer,
+      p2.down_held,
+      p2.jumped,
+      p2.dashed,
+      p2.air_jumped,
+      p2.wall_jumped,
+      p2.float_grace_left,
+      p2.vaults,
+      p2.vaulting,
+      p2.struck,
+      p2.landed,
+      p2.plunged,
+      p2.encore,
+      p2.pogos,
+      p2.slam,
+      p2.grudge,
+      p2.conduit,
+      p2.quick,
+      p2.rebound,
+      p2.wall_coyote,
+      p2.wall_side,
+      p2.air_hits,
+      p2.touchdown,
+      p2.poise,
+      p2.run,
+      p2.run_left,
+      p2.marks,
+      p2.crossed,
+      p2.ram,
+      p2.crouch,
+      p2.primed,
+      p2.sharp,
+      p2.coiled,
+      p2.crescendo,
+      p2.grey,
+      p2.rally,
+      p2.weapon,
+      p2.loadout,
+      p2.trained,
+      p2.class,
+      p2.allocated,
+      p2.mods,
+      p2.tree_stats,
+      p2.shield,
+      p2.block_charge,
+      p2.crash_wait,
+      p2.swings,
+      p2.risen,
+      p2.attack,
+      p2.stats,
+      p2.lvl,
+      p2.xp,
+      p2.points,
+      p2.hp,
+      p2.invuln,
+      p2.hurt,
+      p2.scalded,
+      p2.hexed,
+      p2.venom,
+      p2.doses,
+      p2.rush,
+      p2.hits,
+      p2.lunge,
+      p2.stall,
+      p2.blessed,
+      p2.lit,
+      p2.shadow,
+      p2.ambush,
+      p2.hover,
+      p2.floating,
+      p2.floated,
+      p2.orbs_away,
+      free,
+      p2.opened,
+      p2.footholds,
+      p2.materials,
+      p2.offer,
+      p2.route,
+      p2.banked
+    )
+  ) - max_hp3(p2);
 }
-__name(curse_label, "curse_label");
-function curse_is_boon(_2) {
-  return false;
-}
-__name(curse_is_boon, "curse_is_boon");
+__name(shrine_hp, "shrine_hp");
 function climb_again(world2, door) {
   let $2 = world2.depth === 0 && world2.trail instanceof None;
   let $1 = drop(world2.doors, door);
@@ -76246,7 +76875,8 @@ function climb_again(world2, door) {
           world2.clock,
           world2.golds,
           world2.fell,
-          world2.combo
+          world2.combo,
+          world2.reading
         ),
         true
       );
@@ -76568,7 +77198,8 @@ function set_unlocked(world2, unlocked) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(set_unlocked, "set_unlocked");
@@ -76686,15 +77317,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8960,
+        8966,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 295201,
-          end: 295252,
-          pattern_start: 295212,
-          pattern_end: 295220
+          start: 295794,
+          end: 295845,
+          pattern_start: 295805,
+          pattern_end: 295813
         }
       );
     }
@@ -76706,15 +77337,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8962,
+        8968,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 295317,
-          end: 295378,
-          pattern_start: 295328,
-          pattern_end: 295345
+          start: 295910,
+          end: 295971,
+          pattern_start: 295921,
+          pattern_end: 295938
         }
       );
     } else {
@@ -76724,15 +77355,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          8962,
+          8968,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 295317,
-            end: 295378,
-            pattern_start: 295328,
-            pattern_end: 295345
+            start: 295910,
+            end: 295971,
+            pattern_start: 295921,
+            pattern_end: 295938
           }
         );
       } else {
@@ -76896,7 +77527,8 @@ function camp_used(world2) {
     world2.clock,
     world2.golds,
     world2.fell,
-    world2.combo
+    world2.combo,
+    world2.reading
   );
 }
 __name(camp_used, "camp_used");
@@ -77060,7 +77692,8 @@ function camp_rest(world2) {
       _record.clock,
       _record.golds,
       _record.fell,
-      _record.combo
+      _record.combo,
+      _record.reading
     );
   } else {
     return world2;
@@ -77125,7 +77758,8 @@ function camp_train(world2, axis) {
       _record.clock,
       _record.golds,
       _record.fell,
-      _record.combo
+      _record.combo,
+      _record.reading
     );
   } else {
     return world2;
@@ -77203,7 +77837,8 @@ function dig_hollow(world2, strong, seed) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -77266,7 +77901,8 @@ function dig_sealed(world2, bash, seed) {
       world2.clock,
       world2.golds,
       world2.fell,
-      world2.combo
+      world2.combo,
+      world2.reading
     );
   } else {
     return world2;
@@ -77633,7 +78269,7 @@ var assetlist_default = [
   ["art/camp/sign-mage.webp", 6076],
   ["art/camp/sign-rogue.webp", 6108],
   ["art/camp/tent.webp", 13464],
-  ["art/camp/tower.webp", 60096],
+  ["art/camp/tower.webp", 61618],
   ["art/camp/wagon.webp", 28410],
   ["art/door.webp", 22994],
   ["art/enemies/bellkeeper.webp", 26016],
@@ -77804,10 +78440,10 @@ var assetlist_default = [
   ["art/tiles/summit-fill.webp", 67874],
   ["art/tiles/warren-cap.webp", 47218],
   ["art/tiles/warren-deco/crate.webp", 11476],
-  ["art/tiles/warren-deco/crystal.webp", 10632],
+  ["art/tiles/warren-deco/crystal.webp", 10566],
   ["art/tiles/warren-deco/crystals.webp", 12396],
   ["art/tiles/warren-deco/drygrass.webp", 18860],
-  ["art/tiles/warren-deco/glowcaps.webp", 11156],
+  ["art/tiles/warren-deco/glowcaps.webp", 11390],
   ["art/tiles/warren-deco/hang-chain.webp", 9846],
   ["art/tiles/warren-deco/hang-moss.webp", 8216],
   ["art/tiles/warren-deco/hang-stalactites.webp", 8922],
@@ -80486,7 +81122,7 @@ function skillTip(p2, effect) {
 __name(skillTip, "skillTip");
 var PIECES = [
   ["#xp", (p2) => `Level ${p2.lvl}: ${p2.xp} / ${xp_needed(p2.lvl)} XP. Each level gives a tree point.`],
-  ["#hp", (p2) => `Health ${p2.hp} / ${max_hp3(p2)}. At 0 you are down.` + (rally_grey(p2) > 0 ? ` Grey ${rally_grey(p2)}: land hits soon to win it back.` : "")],
+  ["#hp", (p2) => `Health ${p2.hp} / ${max_hp3(p2)}. At 0 you are down.` + (rally_grey(p2) > 0 ? ` Grey ${rally_grey(p2)}: land hits soon to win it back.` : "") + (shrine_hp(p2) > 0 ? ` \u26E9\uFE0F The Red Shrine took ${shrine_hp(p2)} max HP, until the rest stop.` : "")],
   ["#shields", (p2) => `Blocks ${p2.shield} of ${Math.max(p2.shield, blocks2(p2))}: each stops one hit. Every 3 kills readies one.`],
   ["#par", (p2, w2) => {
     const c2 = w2.clock[0];
@@ -80979,6 +81615,54 @@ var wingMap = /* @__PURE__ */ __name((THREE, fill) => canvasTexture(THREE, 64, 4
   g2.lineWidth = 4;
   g2.stroke();
 }), "wingMap");
+function campFire({ THREE, group: group2, texture, x: x2, y: y2 }) {
+  const add4 = /* @__PURE__ */ __name((m2) => {
+    group2.add(m2);
+    return m2;
+  }, "add");
+  const pitH = 2.2 * PX.firepit[1] / PX.firepit[0], pitY = y2 - 0.15;
+  add4(plane2(THREE, texture("camp/firepit"), 2.2, pitH, x2, pitY, Z2.prop));
+  const glow = add4(plane2(THREE, glowMap(THREE), 4, 4, x2, y2 - 1.4, Z2.glow));
+  const flameH = 1.6, flame = add4(plane2(THREE, texture("camp/flame"), flameH * PX.flame[0] / PX.flame[1], flameH, x2, 0, Z2.prop - 0.01));
+  flame.geometry.translate(0, flameH / 2, 0);
+  flame.position.y = pitY + pitH * 0.5;
+  const spark = dotMap(THREE, "#ff9a2e"), puff = dotMap(THREE, "rgba(236,226,214,0.9)", true);
+  const sparks = Array.from({ length: 10 }, (_2, i2) => {
+    const m2 = add4(plane2(THREE, spark, 0.13, 0.13, x2, 0, Z2.front));
+    m2.userData.ownsMap = i2 === 0;
+    return { m: m2, t: i2 / 10 };
+  });
+  const smoke = Array.from({ length: 5 }, (_2, i2) => {
+    const m2 = add4(plane2(THREE, puff, 1, 1, x2, 0, Z2.back - 0.05));
+    m2.userData.ownsMap = i2 === 0;
+    return { m: m2, t: i2 / 5 };
+  });
+  function tick3(now, dt2, spent = false) {
+    const t2 = now / 1e3;
+    const k2 = 1 + Math.sin(t2 * 9) * 0.07 + Math.sin(t2 * 23) * 0.04;
+    flame.visible = !spent;
+    flame.scale.set(1 + Math.sin(t2 * 7) * 0.05, k2, 1);
+    flame.rotation.z = Math.sin(t2 * 3.3) * 0.05;
+    glow.material.opacity = spent ? 0.15 : 0.6 + Math.sin(t2 * 5) * 0.1;
+    for (const s2 of sparks) {
+      s2.t = (s2.t + dt2 * 0.7) % 1;
+      const u2 = s2.t, seed = Math.sin((s2.m.id + Math.floor(t2 * 0.7 + s2.t)) * 12.9898) * 0.5;
+      s2.m.visible = !spent;
+      s2.m.position.set(x2 + seed * 0.8 + Math.sin(u2 * 9 + seed * 6) * 0.15, pitY + pitH * 0.6 + u2 * 3.2, Z2.front);
+      s2.m.material.opacity = 1 - u2;
+    }
+    for (const s2 of smoke) {
+      s2.t = (s2.t + dt2 * 0.12) % 1;
+      const u2 = s2.t, size3 = 0.5 + u2 * 1.3;
+      s2.m.scale.set(size3, size3, 1);
+      s2.m.position.set(x2 + Math.sin(u2 * 4 + s2.m.id) * 0.3 + u2 * 1.2, y2 + 1.5 + u2 * 5, Z2.back - 0.05);
+      s2.m.material.opacity = Math.sin(u2 * Math.PI) * 0.35;
+    }
+  }
+  __name(tick3, "tick");
+  return { tick: tick3 };
+}
+__name(campFire, "campFire");
 function summitFlag(THREE, h2) {
   const m2 = plane2(THREE, flagMap(THREE), h2 * 0.75, h2, 0, 0, 0);
   m2.geometry.translate(h2 * 0.75 * (0.5 - 14 / 96), 0, 0);
@@ -80991,7 +81675,7 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
     group2.add(...ms2);
     return ms2[0];
   }, "add");
-  const GATE_H = 6, gw = at3.gate[1] - at3.gate[0] + 5.2, gx = (at3.gate[0] + at3.gate[1]) / 2;
+  const GATE_H = 6, LINTEL = 5.2, gw = at3.gate[1] - at3.gate[0] + 5.2, gx = (at3.gate[0] + at3.gate[1]) / 2;
   const gate = add4(sliced(THREE, texture("camp/gate"), PX.gate, GATE_H, gw, [0, 0.25, 0.42, 0.58, 0.75, 1]));
   gate.position.set(gx, 0, Z2.back);
   const k2 = GATE_H / PX.gate[1], post = [gx - gw / 2 + 0.094 * PX.gate[0] * k2, gx + gw / 2 - 0.096 * PX.gate[0] * k2];
@@ -81004,7 +81688,7 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
   }
   const sitting = birdMap(THREE, false), flying2 = birdMap(THREE, true);
   const birds = [-0.3, 0.1, 0.32].map((u2, i2) => {
-    const home3 = [gx + u2 * gw, GATE_H - 0.05];
+    const home3 = [gx + u2 * gw, LINTEL];
     const m2 = add4(plane2(THREE, sitting, 0.6, 0.45, home3[0], home3[1], Z2.back + 0.03));
     m2.userData.ownsMap = i2 === 0;
     return { m: m2, home: home3, state: "sit", t: 0, vx: 0, vy: 0, phase: i2 };
@@ -81014,29 +81698,13 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
     m2.userData.ownsMap = i2 === 0;
     return { m: m2, t: i2 * 17 };
   });
-  const pitH = 2.2 * PX.firepit[1] / PX.firepit[0], pitY = -0.15;
-  add4(plane2(THREE, texture("camp/firepit"), 2.2, pitH, at3.fire, pitY, Z2.prop));
-  const glow = add4(plane2(THREE, glowMap(THREE), 4, 4, at3.fire, -1.4, Z2.glow));
-  const flameH = 1.6, flame = add4(plane2(THREE, texture("camp/flame"), flameH * PX.flame[0] / PX.flame[1], flameH, at3.fire, 0, Z2.prop - 0.01));
-  flame.geometry.translate(0, flameH / 2, 0);
-  flame.position.y = pitY + pitH * 0.5;
-  const spark = dotMap(THREE, "#ff9a2e"), puff = dotMap(THREE, "rgba(236,226,214,0.9)", true);
-  const sparks = Array.from({ length: 10 }, (_2, i2) => {
-    const m2 = add4(plane2(THREE, spark, 0.13, 0.13, at3.fire, 0, Z2.front));
-    m2.userData.ownsMap = i2 === 0;
-    return { m: m2, t: i2 / 10 };
-  });
-  const smoke = Array.from({ length: 5 }, (_2, i2) => {
-    const m2 = add4(plane2(THREE, puff, 1, 1, at3.fire, 0, Z2.back - 0.05));
-    m2.userData.ownsMap = i2 === 0;
-    return { m: m2, t: i2 / 5 };
-  });
+  const fire = campFire({ THREE, group: group2, texture, x: at3.fire, y: 0 });
   const bench = add4(plane2(THREE, texture("camp/bench"), 2.6, 2.6 * PX.bench[1] / PX.bench[0], at3.bench, -0.3, Z2.prop));
   bench.rotation.z = 0.22;
   const tentMap = texture("camp/tent"), tentH = TENT_W * PX.tent[1] / PX.tent[0], pitched = /* @__PURE__ */ new Map();
   const pitch2 = /* @__PURE__ */ __name(({ k: k3, color }, now) => {
     const back2 = k3 % 2, x2 = TENT_ROW[0] + (TENT_ROW[1] - TENT_ROW[0]) * k3 / 15;
-    const m2 = add4(plane2(THREE, tentMap, TENT_W, tentH, x2, back2 * 0.3, -2.4 - back2 * 0.1, { color }));
+    const m2 = add4(plane2(THREE, tentMap, TENT_W, tentH, x2, 0, -2.4 - back2 * 0.1, { color }));
     m2.geometry.translate(0, tentH / 2, 0);
     m2.position.y -= tentH / 2;
     if (back2) m2.scale.setScalar(0.86);
@@ -81060,23 +81728,7 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
     for (const v3 of movers) {
       v3.m.rotation.z = Math.sin(t2 * v3.speed + v3.phase) * v3.sway + Math.sin(t2 * 0.6 + v3.phase) * v3.sway * 0.4;
     }
-    const k3 = 1 + Math.sin(t2 * 9) * 0.07 + Math.sin(t2 * 23) * 0.04;
-    flame.scale.set(1 + Math.sin(t2 * 7) * 0.05, k3, 1);
-    flame.rotation.z = Math.sin(t2 * 3.3) * 0.05;
-    glow.material.opacity = 0.6 + Math.sin(t2 * 5) * 0.1;
-    for (const s2 of sparks) {
-      s2.t = (s2.t + dt2 * 0.7) % 1;
-      const u2 = s2.t, seed = Math.sin((s2.m.id + Math.floor(t2 * 0.7 + s2.t)) * 12.9898) * 0.5;
-      s2.m.position.set(at3.fire + seed * 0.8 + Math.sin(u2 * 9 + seed * 6) * 0.15, pitY + pitH * 0.6 + u2 * 3.2, Z2.front);
-      s2.m.material.opacity = 1 - u2;
-    }
-    for (const s2 of smoke) {
-      s2.t = (s2.t + dt2 * 0.12) % 1;
-      const u2 = s2.t, size3 = 0.5 + u2 * 1.3;
-      s2.m.scale.set(size3, size3, 1);
-      s2.m.position.set(at3.fire + Math.sin(u2 * 4 + s2.m.id) * 0.3 + u2 * 1.2, 1.5 + u2 * 5, Z2.back - 0.05);
-      s2.m.material.opacity = Math.sin(u2 * Math.PI) * 0.35;
-    }
+    fire.tick(now, dt2);
     for (const b2 of birds) {
       const near = Math.abs(you.x - b2.home[0]) < 4 && you.y < b2.home[1] + 3;
       if (b2.state === "sit") {
@@ -81119,9 +81771,10 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
       g2.m.scale.y = Math.sin(t2 * 14 + g2.m.id) > 0.3 ? 1 : -0.6;
     }
     for (const f2 of flies) {
-      const close = Math.hypot(you.x - f2.home[0], you.y - f2.home[1]) < 1.8;
+      const close = Math.hypot(you.x - f2.m.position.x, you.y - f2.m.position.y) < 1.8;
       f2.shy = Math.max(0, Math.min(1, f2.shy + (close ? dt2 * 3 : -dt2 * 0.4)));
-      f2.m.position.set(f2.home[0] + Math.sin(t2 * 0.9 + f2.phase) * 1.1, f2.home[1] + Math.sin(t2 * 1.7 + f2.phase) * 0.45 + f2.shy * 2.2, -0.5);
+      const a2 = t2 * 0.6 + f2.phase;
+      f2.m.position.set(f2.home[0] + Math.sin(a2) * 2.6 + Math.sin(a2 * 3.1) * 0.5, f2.home[1] + Math.sin(a2 * 1.7) * 0.8 + Math.abs(Math.sin(t2 * 7 + f2.phase)) * 0.18 + f2.shy * 2.2, -0.5);
       f2.m.scale.x = Math.abs(Math.sin(t2 * 14 + f2.phase)) * 0.8 + 0.2;
     }
   }
@@ -81758,7 +82411,7 @@ var builtDoors = null;
 var enemyMeshes = /* @__PURE__ */ new Map();
 var npcMeshes = [];
 var npcLabels = [];
-var HUB = { name: "Basecamp", bg: 15984332, solid: 16777215, oneway: 15260879, edge: 3877669, art: "hedgelands", far: "camp-far", near: "camp-near", mirror: true, farScale: 0.5, farFoot: 1.2, summit: [0.508, 0.016] };
+var HUB = { name: "Basecamp", bg: 15984332, solid: 16777215, oneway: 15260879, edge: 3877669, art: "hedgelands", far: "camp-far", near: "camp-near", mirror: true, farScale: 0.5, farFoot: 1.2, nearFoot: 0, summit: [0.508, 0.016] };
 var ZONES3 = [
   { name: "Forest", bg: 14075350, solid: 16051414, oneway: 13215098, edge: 3877669, art: "hedgelands", far: "forest-far", near: "forest-near" },
   { name: "Mine", bg: 6373959, solid: 14861468, oneway: 11108954, edge: 3877669, art: "warren", far: "mine-far", near: "mine-near" },
@@ -81822,7 +82475,7 @@ function zoneBackdrop(zone, box3) {
       far3.add(flag);
     }
   }
-  const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W, NEAR_DRIFT), buried(0.5, NEAR_DRIFT, box3), NEAR_DRIFT, { mirror: zone.mirror });
+  const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W, NEAR_DRIFT), buried(zone.nearFoot ?? 0.5, NEAR_DRIFT, box3), NEAR_DRIFT, { mirror: zone.mirror });
   near.position.z = -5;
   group2.add(far3, near);
   return { group: group2, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3)[0], layers: [far3, near] };
@@ -82351,15 +83004,6 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
 }
 __name(paintBlock, "paintBlock");
 var edgeMat = new es({ color: 3877669 });
-function outline(m2) {
-  if (pal.edge === null) return;
-  const { width: width3, height: height3 } = m2.geometry.parameters;
-  const mat = pal.edge === 3877669 ? edgeMat : new es({ color: pal.edge });
-  const back2 = new Bs(new ks(width3 + 0.14, height3 + 0.14, 1), mat);
-  back2.position.z = -0.05;
-  m2.add(back2);
-}
-__name(outline, "outline");
 var HERO_H = 1.8;
 var PEDESTAL_H = 0.42;
 var STONE = 15260879;
@@ -82763,31 +83407,8 @@ function tint(cell) {
   return c2.lerp(new Kr(HUB.bg), 0.3);
 }
 __name(tint, "tint");
-function flameTexture() {
-  const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), s2 = 160;
-  c2.width = c2.height = s2;
-  g2.font = "130px system-ui, sans-serif";
-  g2.textAlign = "center";
-  g2.textBaseline = "middle";
-  g2.fillText("\u{1F525}", s2 / 2, s2 / 2 + 10);
-  const map5 = new Vh(c2);
-  map5.colorSpace = Je;
-  return map5;
-}
-__name(flameTexture, "flameTexture");
 function campfire(n2) {
-  for (const tilt of [0.35, -0.35]) {
-    const log2 = box2(1.5, 0.28, 8014378);
-    outline(log2);
-    log2.rotation.z = tilt;
-    log2.position.set(n2.x, n2.y + 0.2, -0.7);
-    roomGroup.add(log2);
-  }
-  const hero = new Bs(new ha(1.6, 1.6), new es({ map: flameTexture(), transparent: true }));
-  hero.userData = { ownsMap: true };
-  hero.position.set(n2.x, n2.y + 0.95, -0.6);
-  roomGroup.add(hero);
-  return { hero, n: n2, fire: true, lift: 0, name: "Camp fire", y: hero.position.y };
+  return { fire: campFire({ THREE: three_module_min_exports, group: roomGroup, texture: stickerTexture, x: n2.x, y: n2.y }), n: n2, lift: 0, name: "Camp fire" };
 }
 __name(campfire, "campfire");
 function redShrine(x2, y2) {
@@ -83599,16 +84220,20 @@ function syncSigns() {
   if (builtSigns === world.level && signsPad === usingPad) return;
   [builtSigns, signsPad] = [world.level, usingPad];
   empty(signGroup);
-  const post = /* @__PURE__ */ __name((x2, y2, card) => {
-    const p2 = box2(0.18, POST_H, POST);
-    p2.position.set(x2, y2 + POST_H / 2, -0.7);
-    card.position.set(x2, y2 + POST_H + card.userData.tall / 2 - 0.2, LABEL_Z);
-    signGroup.add(p2, card);
+  const post = /* @__PURE__ */ __name((x2, y2, card, legs = [0], tall = POST_H) => {
+    for (const dx of legs) {
+      const p2 = box2(0.18, tall, POST);
+      p2.position.set(x2 + dx, y2 + tall / 2, -0.7);
+      signGroup.add(p2);
+    }
+    card.position.set(x2, y2 + tall + card.userData.tall / 2 - 0.2, LABEL_Z);
+    signGroup.add(card);
   }, "post");
   if (is_rest(world.depth) && !(world.trail instanceof Some)) {
     const z2 = zone_at(world.depth), got = stampsOf(z2);
     post(7, 0, signCard([`${ZONES3[z2].name} stamps`, ...STAMPS.map(([, name3], i2) => `${stampMarks([got[i2]])} ${name3}`), `All three: +${PAY.stamps} Delta`]));
-    post(22.5, 0, briefCard(z2 + 1));
+    const board2 = briefCard(z2 + 1), leg = board2.geometry.parameters.width / 2 - 0.8;
+    post(22, 0, board2, [-leg, leg], POST_H + 0.5);
   }
   const th2 = trailhead2(world);
   if (!(th2 instanceof Some)) return;
@@ -84422,7 +85047,7 @@ var ART = {
   // a boar's tusks mid-charge: a hard white glint (blades glance off it)
   // the boar's iron plate (TRIP-209): a riveted steel shield, lit along its top edge
   plate: drawn((g2) => {
-    const outline2 = /* @__PURE__ */ __name(() => {
+    const outline = /* @__PURE__ */ __name(() => {
       g2.beginPath();
       g2.moveTo(14, 14);
       g2.lineTo(82, 14);
@@ -84431,18 +85056,18 @@ var ART = {
       g2.quadraticCurveTo(20, 78, 16, 50);
       g2.closePath();
     }, "outline");
-    outline2();
+    outline();
     g2.fillStyle = "#8f9ba7";
     g2.fill();
     g2.save();
-    outline2();
+    outline();
     g2.clip();
     g2.fillStyle = "#ccd5de";
     g2.fillRect(0, 0, 96, 34);
     g2.fillStyle = "#76828e";
     g2.fillRect(44, 34, 8, 60);
     g2.restore();
-    outline2();
+    outline();
     g2.stroke();
     for (const [x2, y2] of [[26, 24], [70, 24], [30, 52], [66, 52]]) blob(g2, x2, y2, 5, "#4f5a65");
   }),
@@ -85300,7 +85925,9 @@ function stick(a2, b2, now) {
       const x3 = cx + dx * t2, y3 = cy + dy * t2;
       if (solids.some((q2) => into(q2, x3, y3))) tip = { x: x3, y: y3 };
     }
-    const back2 = (foe ? 0 : STUCK.bury) - len / 2, x2 = tip ? tip.x + dx * back2 : cx, y2 = tip ? tip.y + dy * back2 : cy;
+    let deep = 0;
+    while (foe && tip && into(solids[0], tip.x + dx * deep, tip.y + dy * deep)) deep += 0.05;
+    const back2 = (foe ? deep / 2 : STUCK.bury) - len / 2, x2 = tip ? tip.x + dx * back2 : cx, y2 = tip ? tip.y + dy * back2 : cy;
     stuck.push({ at: { x: x2, y: y2 }, dx: foe && x2 - foe.x, dy: foe && y2 - foe.y, w: len, h: Math.min(r2.w, r2.h) * 4, turn: turn2, on: foe?.id, born: now });
     if (stuck.length > STUCK.max) stuck.shift();
   }
@@ -85859,7 +86486,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "d2ae6b99b0f6" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "1e6f503bb975" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -85914,7 +86541,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"639619f"} \xB7 built ${true ? "2026-12-12" : "?"} \xB7 sim ${true ? "d2ae6b99b0f6" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"7c1df96"} \xB7 built ${true ? "2026-12-12" : "?"} \xB7 sim ${true ? "1e6f503bb975" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -85973,7 +86600,7 @@ function dashHint(p2, px, py, dt2) {
   }
   if (p2.dash_time > 0) dashHintLeft = 0;
   if (!treeScreen.isOpen()) dashHintLeft -= dt2;
-  const on2 = dashHintLeft > 0 && !treeScreen.isOpen();
+  const on2 = dashHintLeft > 0 && !treeScreen.isOpen() && !(world.reading instanceof Some);
   if (dashHintEl.style.display !== (on2 ? "block" : "none")) dashHintEl.style.display = on2 ? "block" : "none";
   if (!on2) return;
   setText(dashHintEl, `${controlHint("dash")}: dash`);
@@ -86016,7 +86643,7 @@ var hpFill = document.getElementById("hp-fill");
 var hpGhost = document.getElementById("hp-ghost");
 var hpText = document.getElementById("hp-text");
 var hpGrey = document.getElementById("hp-grey");
-var cursesEl = document.getElementById("curses");
+var hpShrine = document.getElementById("hp-shrine");
 var shieldsEl = document.getElementById("shields");
 var vignette = document.getElementById("vignette");
 var parEl = document.getElementById("par");
@@ -86094,6 +86721,7 @@ var STALL_W = 4.2;
 var STALL_H = STALL_W * 334 / 420;
 var stall = null;
 var upWas = false;
+var readWas = -1;
 var shop = createShopScreen({ save: delta, padIn, changed: dressHero });
 function buildStall() {
   stall = null;
@@ -86452,18 +87080,18 @@ function drawLevelRing(x2, y2, now) {
 __name(drawLevelRing, "drawLevelRing");
 window.game.view.levelUp = () => ({ slow: slowLeft, ring: levelRing[1].visible, scale: levelRing[1].scale.x });
 function drawHp(p2, dt2) {
-  const max4 = max_hp3(p2);
+  const max4 = max_hp3(p2), bar = max4 + shrine_hp(p2);
   if (ghostHp === null || p2.hp > ghostHp) ghostHp = p2.hp;
   if ((ghostHold -= dt2) <= 0) ghostHp = Math.max(p2.hp, ghostHp - max4 * 1.5 * dt2);
-  setFill(hpFill, p2.hp / max4);
-  setFill(hpGhost, ghostHp / max4);
-  setFill(hpGrey, (p2.hp + rally_grey(p2)) / max4);
+  setFill(hpFill, p2.hp / bar);
+  setFill(hpGhost, ghostHp / bar);
+  setFill(hpGrey, (p2.hp + rally_grey(p2)) / bar);
+  const shrine = `${Math.round((1 - max4 / bar) * 1e3) / 10}%`;
+  if (hpShrine.style.width !== shrine) hpShrine.style.width = shrine;
   setText(hpText, `${p2.hp} / ${max4}`);
   hpEl.classList.toggle("low", p2.hp / max4 < 0.3);
   hpEl.classList.toggle("healed", (healFlash -= dt2) > 0);
   drawPar();
-  const curses = p2.curses.toArray().map((c2) => `<span class="pill ${curse_is_boon(c2) ? "boon" : "curse"}">${curse_label(c2)}</span>`).join("");
-  setHtml(cursesEl, curses);
   setHtml(shieldsEl, p2.shield ? `<span class="pill teal">\u25C6 ${p2.shield} block${p2.shield > 1 ? "s" : ""}</span>` : "");
 }
 __name(drawHp, "drawHp");
@@ -86659,7 +87287,7 @@ function track(before, after) {
     feat("cache");
     stamp2("cache", after.depth);
   }
-  if (after.depth === 0 && !(after.trail instanceof Some) && after.players.head.y >= hub_chimney_top - 0.2 && after.players.head.x > hub_chimney - 0.2 && after.players.head.x < hub_chimney + 4.7) feat("chimney");
+  if (after.depth === 0 && !(after.trail instanceof Some) && after.players.head.y >= hub_lookout - 0.2 && after.players.head.x > hub_chimney - 0.2 && after.players.head.x < hub_chimney + 4.7) feat("chimney");
   for (const ev of after.events.toArray()) {
     if (ev instanceof EnteredRoom && ev.depth === 1) run = { v: 1, at: (/* @__PURE__ */ new Date()).toISOString(), class: class_name(after), easy: difficulty_name(after) === "easy", difficulty: difficulty_name(after), peak: after.peak, hits: 0, damage: 0, rooms: [], notes: waitingNotes.splice(0), replay: replay.id, from: replay.steps - 1 };
     if (ev instanceof EnteredRoom && ev.depth === 1) {
@@ -86768,7 +87396,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "d2ae6b99b0f6" : "dev";
+var BUILD = true ? "1e6f503bb975" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -87298,7 +87926,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "d2ae6b99b0f6" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "1e6f503bb975" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -87843,11 +88471,7 @@ function frameBody(now) {
   const mine = world.players.head.class instanceof Some ? world.players.head.class[0] : -1;
   npcMeshes.forEach((s2, i2) => {
     if (s2.fire) {
-      const used = world.npcs.toArray()[i2]?.role.used, t2 = performance.now() / 1e3;
-      const k3 = used ? 0.45 : 1 + Math.sin(t2 * 9) * 0.06 + Math.sin(t2 * 23) * 0.03;
-      s2.hero.scale.set(used ? 0.7 : 1 + Math.sin(t2 * 7) * 0.04, k3, 1);
-      s2.hero.position.y = s2.n.y + 0.25 + 0.7 * k3;
-      s2.hero.material.color.set(used ? 8939093 : 16777215);
+      s2.fire.tick(calm ? 0 : now, calm ? 0 : frameDt, world.npcs.toArray()[i2]?.role.used);
       npcLabels[i2].y = s2.n.y + 2.7;
       return;
     }
@@ -87876,16 +88500,23 @@ function frameBody(now) {
   speech.style.display = near.isOk() && !camp.isOpen() ? "block" : "none";
   const upNow = my > 0.5, upFresh = upNow && !upWas;
   upWas = upNow;
-  if (!near.isOk()) atStall(p2, upFresh);
+  if (!near.isOk()) {
+    atStall(p2, upFresh);
+    readWas = -1;
+  }
   lookTexel();
   if (near.isOk()) {
     const lines = npc_lines(world, near[0]).toArray().map((l2) => l2.replace(/\{(up|tree)\}/g, (_2, id2) => controlHint(id2)));
     if (near[0].role instanceof Mentor && mentorSays()) lines.splice(1, 0, `\u201C${mentorSays()}\u201D`);
-    const offer = statueOffer(near[0], upFresh);
-    if (near[0].role instanceof Statue && lines.length > 2) setHtml(speech, statueCard(lines, offer));
+    const k2 = near[0].role instanceof Statue ? near[0].role.keystone : -1, open = world.reading instanceof Some && world.reading[0] === k2;
+    const offer = statueOffer(near[0], upFresh && readWas === k2);
+    readWas = open ? k2 : -1;
+    if (k2 >= 0 && lines.length > 2) setHtml(speech, open ? statueCard(lines, offer) : `<b class="tag">${lines[0]}<span>${controlHint("up")}: more</span></b>`);
     else setHtml(speech, `<b>${lines[0]}</b>` + [...lines.slice(1), offer].filter(Boolean).map((l2) => `<p>${l2}</p>`).join(""));
     const [sx, sy] = toScreen(near[0].x, near[0].y + npc_box(near[0]).h + 1.2), half = speech.offsetWidth / 2;
-    placeOver(speech, Math.min(Math.max(sx, half + 8), view.w / view.ui - half - 8), Math.max(sy, speech.offsetHeight + 32));
+    const y2 = Math.max(sy, speech.offsetHeight + 32), hud = document.getElementById("status");
+    const left = y2 - speech.offsetHeight < hud.offsetTop + hud.offsetHeight ? hud.offsetLeft + hud.offsetWidth + 12 : 8;
+    placeOver(speech, Math.min(Math.max(sx, left + half), view.w / view.ui - half - 8), y2);
   }
   if (++frames % 15 === 0) {
     if (watch) drawWatch();

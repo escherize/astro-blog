@@ -69,7 +69,7 @@
 
       /* status card: who you are, where you are, HP */
       /* compact (2026-12-11, "too big now the UI is sized for the Deck"): a header line, a slim bar,
-         the par clock beside it, then one wrapping row of small chips (blocks, points, plan, curses) */
+         the par clock beside it, then a row of chips (blocks). Points to spend hang under the card (TRIP-268) */
       #status { position: fixed; top: 34px; left: 12px; width: max-content; min-width: 220px; max-width: 300px; padding: 6px 9px 8px; }
       #status .row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 8px; } /* (a long room name drops under the class) */
       #who { font: 800 1.15rem/1.1 "Baloo 2", system-ui; color: var(--strong); }
@@ -82,6 +82,9 @@
       #hp-ghost { background: #ffffff; }
       #hp-grey { background: #b9aca3; }
       #hp-fill { background: var(--red); }
+      /* the Red Shrine (TRIP-268): the max HP it takes, greyed out at the bar's right end with its door's mark */
+      #hp #hp-shrine { left: auto; right: 0; width: 0; transform: none; display: flex; align-items: center; justify-content: center; overflow: hidden;
+                       font-size: 13px; background: repeating-linear-gradient(135deg, #a39790 0 3px, #8d827c 3px 6px); box-shadow: inset 2px 0 0 var(--ink); }
       #hp-text { position: absolute; inset: 0; color: #fff; font: 800 15px/18px "Baloo 2", system-ui; text-align: center;
                  paint-order: stroke; -webkit-text-stroke: 3px var(--ink); }
       /* low HP: a red ring over the bar's edge pulses (opacity, not the border's colour) */
@@ -116,11 +119,11 @@
       @keyframes hpheal { 0%, 30% { opacity: 1; } to { opacity: 0; } } /* (bright for a beat, as it is far from the action) */
       #chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 5px; }
       #chips:not(:has(.pill)) { display: none; }
-      #extras, #curses { display: contents; }
       #status .pill { font-size: 14px; padding: 3px 8px; }
       #status .pill.urgent { font-size: 15px; padding: 4px 9px; }
-      #points { display: contents; } /* (pills wrap inside the hero card, TRIP-204) */
-      #extras > span:empty { display: none; }
+      /* points to spend (TRIP-268, "should be its own thing"): their own tag under the card, not a chip in it */
+      #points { position: absolute; left: -3px; top: calc(100% + 6px); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: max-content; max-width: 320px; }
+      #points .pill { transform-origin: 0 50%; } /* (its pulse grows rightward, not off the card's edge) */
       /* mini HUD over your head: a small pill of pips (air jumps, dash, blocks) and pies (timed skills) */
       #mini { position: fixed; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: none; display: flex; align-items: center; gap: 2px;
         background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 2px 6px; }
@@ -181,10 +184,6 @@
       .pill.plan { background: var(--page); color: var(--body); border: 2px dashed var(--gold);
                    max-width: 260px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; } /* (stays inside the hero card, TRIP-204) */
       .pill + .pill.plan { margin-left: 0; }
-      /* the Red Shrine (TRIP-43, TRIP-161): its curse is red like its door's label (TRIP-198); a boon would be green */
-      /* (#curses: chips in the hero card's row, above) */
-      .pill.curse { background: #b3261e; }
-      .pill.boon { background: var(--green); }
       .pill.urgent { font-size: 1.1rem; padding: 7px 13px; box-shadow: 0 0 0 3px rgba(245, 185, 40, 0.45); animation: nudge 1.2s ease-in-out infinite; }
       @keyframes nudge { 50% { transform: scale(1.08); } }
       :root.calm .pill.urgent { animation: none; }
@@ -268,6 +267,9 @@
       #speech dd { margin: 0; }
       #speech .foot { padding: 8px 16px 10px; border-top: 2px solid #efe5d8; color: var(--section); font-weight: 800; }
       #speech .foot + .foot { padding-top: 0; border: 0; }
+      /* walking past a statue (TRIP-269): its name and how to open its card, on one line */
+      #speech b.tag { border-bottom: 0; }
+      #speech b.tag span { margin-left: 12px; font: 700 1rem/1.2 Nunito, system-ui; opacity: 0.85; }
 
       /* run summary */
       /* the Camp's choice (TRIP-169): a sticker card of two (or three) cards */
@@ -459,8 +461,9 @@
     <div id="xp"><div id="xp-fill"></div><span id="xp-text"></span></div>
     <div id="status" class="sticker">
       <div class="row"><span id="who"></span><span id="where"></span></div>
-      <div id="life"><div id="hp"><div id="hp-ghost"></div><div id="hp-grey"></div><div id="hp-fill"></div><span id="hp-text"></span></div><div id="par"></div></div>
-      <div id="chips"><div id="extras"><span id="shields"></span><span id="points"></span></div><div id="curses"></div></div>
+      <div id="life"><div id="hp"><div id="hp-ghost"></div><div id="hp-grey"></div><div id="hp-fill"></div><div id="hp-shrine">⛩️</div><span id="hp-text"></span></div><div id="par"></div></div>
+      <div id="chips"><span id="shields"></span></div>
+      <div id="points"></div>
       <div id="combo"><b></b><span>combo</span><i></i></div>
       <div id="par-tip" style="display: none">Clear the room under par for bonus shards</div>
     </div>
