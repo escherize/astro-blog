@@ -37964,6 +37964,33 @@ function pools(zone) {
   return [both_ways(path_chunks(zone)), both_ways(bonus_chunks(zone))];
 }
 __name(pools, "pools");
+function kind(ch2) {
+  if (ch2 === "c") {
+    return Kind$Charger$const;
+  } else if (ch2 === "b") {
+    return Kind$Bouncer$const;
+  } else if (ch2 === "h") {
+    return Kind$Hexer$const;
+  } else {
+    return Kind$Shooter$const;
+  }
+}
+__name(kind, "kind");
+function ranged(m2) {
+  let $2 = kind(m2[2]);
+  if ($2 instanceof Shooter) {
+    return true;
+  } else if ($2 instanceof Hexer) {
+    return true;
+  } else {
+    return false;
+  }
+}
+__name(ranged, "ranged");
+function ranged_cap(n2) {
+  return globalThis.Math.trunc((11 * n2 + 10) / 20);
+}
+__name(ranged_cap, "ranged_cap");
 function greedy(loop$views, loop$seen, loop$acc) {
   while (true) {
     let views = loop$views;
@@ -37976,20 +38003,31 @@ function greedy(loop$views, loop$seen, loop$acc) {
         v3[1]
       );
     }, "score");
-    let $2 = map3(views, (v3) => {
-      return [v3, score(v3)];
+    let room$1 = ranged_cap(length(acc2) + 1) > count(acc2, ranged);
+    let _block;
+    let $2 = filter(views, (v3) => {
+      return room$1 || !ranged(v3[0]);
     });
     if ($2 instanceof Empty) {
+      _block = views;
+    } else {
+      _block = $2;
+    }
+    let open = _block;
+    let $1 = map3(open, (v3) => {
+      return [v3, score(v3)];
+    });
+    if ($1 instanceof Empty) {
       return reverse2(acc2);
     } else {
-      let first3 = $2.head;
-      let rest = $2.tail;
+      let first3 = $1.head;
+      let rest = $1.tail;
       let best = fold2(
         rest,
         first3,
         (b2, v3) => {
-          let $1 = v3[1] > b2[1];
-          if ($1) {
+          let $22 = v3[1] > b2[1];
+          if ($22) {
             return v3;
           } else {
             return b2;
@@ -38139,18 +38177,6 @@ function watchful(spawns, g2, base) {
   return greedy(views, new$(), List$Empty$const);
 }
 __name(watchful, "watchful");
-function kind(ch2) {
-  if (ch2 === "c") {
-    return Kind$Charger$const;
-  } else if (ch2 === "b") {
-    return Kind$Bouncer$const;
-  } else if (ch2 === "h") {
-    return Kind$Hexer$const;
-  } else {
-    return Kind$Shooter$const;
-  }
-}
-__name(kind, "kind");
 function spots(marks2) {
   return map3(
     marks2,
@@ -44848,7 +44874,7 @@ function grant_name(g2) {
     if ($2 instanceof DoubleJump) {
       return "Air jump: +1";
     } else if ($2 instanceof Dash2) {
-      return "Dash: +1 charge";
+      return "Dash: +1 charge. None with Long dash.";
     } else if ($2 instanceof WallJump2) {
       return "Wall-jump";
     } else {
@@ -44907,7 +44933,7 @@ function grant_name(g2) {
     } else if ($2 instanceof Hover2) {
       return "Hover: Hold down and press jump to float in place, or hold jump to float at its top. Keep jump held, up to 1s. Once per jump; landing restores it.";
     } else if ($2 instanceof LongDash) {
-      return "Long dash: Your dash goes 1.5\xD7 as far.";
+      return "Long dash: Your dash goes 1.5\xD7 as far. One charge, never more.";
     } else if ($2 instanceof LongHover) {
       return "Long hover: Hover lasts " + float_to_string(long_hover) + "s longer.";
     } else if ($2 instanceof Backstab) {
@@ -55445,32 +55471,37 @@ function apply_node(p2, kind2) {
           )
         );
       } else if ($1 instanceof Dash2) {
-        return with$2(
-          new Mods(
-            m2.bonus_hp,
-            m2.damage_pct,
-            m2.attack_speed_pct,
-            m2.reach_pct,
-            m2.cooldown_pct,
-            m2.iframes,
-            m2.xp_pct,
-            m2.knockback_pct,
-            m2.crit_pct,
-            m2.shields,
-            m2.knives,
-            m2.pierce,
-            m2.shockwave_pct,
-            m2.slash_pct,
-            m2.bash_pct,
-            m2.ram_leap,
-            m2.quake,
-            m2.air_jumps,
-            m2.dashes + 1,
-            m2.wall_jump,
-            m2.slow_fall,
-            m2.rules
-          )
-        );
+        let $22 = has3(p2, Rule$LongDash$const);
+        if ($22) {
+          return p2;
+        } else {
+          return with$2(
+            new Mods(
+              m2.bonus_hp,
+              m2.damage_pct,
+              m2.attack_speed_pct,
+              m2.reach_pct,
+              m2.cooldown_pct,
+              m2.iframes,
+              m2.xp_pct,
+              m2.knockback_pct,
+              m2.crit_pct,
+              m2.shields,
+              m2.knives,
+              m2.pierce,
+              m2.shockwave_pct,
+              m2.slash_pct,
+              m2.bash_pct,
+              m2.ram_leap,
+              m2.quake,
+              m2.air_jumps,
+              m2.dashes + 1,
+              m2.wall_jump,
+              m2.slow_fall,
+              m2.rules
+            )
+          );
+        }
       } else if ($1 instanceof WallJump2) {
         return with$2(
           new Mods(
@@ -59265,15 +59296,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9236,
+      9240,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 305233,
-        end: 305283,
-        pattern_start: 305244,
-        pattern_end: 305251
+        start: 305374,
+        end: 305424,
+        pattern_start: 305385,
+        pattern_end: 305392
       }
     );
   } else {
@@ -63158,15 +63189,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      8797,
+      8801,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 290462,
-        end: 290513,
-        pattern_start: 290473,
-        pattern_end: 290483
+        start: 290603,
+        end: 290654,
+        pattern_start: 290614,
+        pattern_end: 290624
       }
     );
   }
@@ -63211,15 +63242,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8839,
+        8843,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 291712,
-          end: 291843,
-          pattern_start: 291723,
-          pattern_end: 291736
+          start: 291853,
+          end: 291984,
+          pattern_start: 291864,
+          pattern_end: 291877
         }
       );
     }
@@ -63232,15 +63263,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8843,
+        8847,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $3,
-          start: 291850,
-          end: 291900,
-          pattern_start: 291861,
-          pattern_end: 291877
+          start: 291991,
+          end: 292041,
+          pattern_start: 292002,
+          pattern_end: 292018
         }
       );
     }
@@ -77506,15 +77537,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8981,
+        8985,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 296635,
-          end: 296686,
-          pattern_start: 296646,
-          pattern_end: 296654
+          start: 296776,
+          end: 296827,
+          pattern_start: 296787,
+          pattern_end: 296795
         }
       );
     }
@@ -77526,15 +77557,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8983,
+        8987,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 296751,
-          end: 296812,
-          pattern_start: 296762,
-          pattern_end: 296779
+          start: 296892,
+          end: 296953,
+          pattern_start: 296903,
+          pattern_end: 296920
         }
       );
     } else {
@@ -77544,15 +77575,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          8983,
+          8987,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 296751,
-            end: 296812,
-            pattern_start: 296762,
-            pattern_end: 296779
+            start: 296892,
+            end: 296953,
+            pattern_start: 296903,
+            pattern_end: 296920
           }
         );
       } else {
@@ -86375,7 +86406,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "c3ea55b3c4b0" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "aa56abd31b86" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -86430,7 +86461,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"8b1bd2a"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "c3ea55b3c4b0" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"beb1d47"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "aa56abd31b86" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -87285,7 +87316,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "c3ea55b3c4b0" : "dev";
+var BUILD = true ? "aa56abd31b86" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -87817,7 +87848,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "c3ea55b3c4b0" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "aa56abd31b86" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
