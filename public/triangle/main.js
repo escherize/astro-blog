@@ -34817,13 +34817,13 @@ function arenas(zone) {
                 prepend(
                   [19.5, 0, Kind$Bouncer$const],
                   prepend(
-                    [6.5, 5, Kind$Shooter$const],
+                    [8, 5, Kind$Shooter$const],
                     prepend(
-                      [8, 0, Kind$Charger$const],
+                      [9.5, 0, Kind$Charger$const],
                       prepend(
                         [9.5, 2.5, Kind$Shooter$const],
                         prepend(
-                          [5, 0, Kind$Charger$const],
+                          [10.5, 0, Kind$Charger$const],
                           List$Empty$const
                         )
                       )
@@ -34857,7 +34857,7 @@ function arenas(zone) {
                       prepend(
                         [11, 1.5, Kind$Bouncer$const],
                         prepend(
-                          [7, 0, Kind$Charger$const],
+                          [9, 0, Kind$Charger$const],
                           prepend(
                             [9.5, 4, Kind$Shooter$const],
                             List$Empty$const
@@ -34895,7 +34895,7 @@ function arenas(zone) {
                           prepend(
                             [11, 2.5, Kind$Shooter$const],
                             prepend(
-                              [7, 0, Kind$Charger$const],
+                              [9.5, 0, Kind$Charger$const],
                               List$Empty$const
                             )
                           )
@@ -34937,7 +34937,7 @@ function arenas(zone) {
                     prepend(
                       [11, 0, Kind$Bouncer$const],
                       prepend(
-                        [6, 0, Kind$Charger$const],
+                        [8, 5, Kind$Charger$const],
                         prepend(
                           [10, 5, Kind$Shooter$const],
                           List$Empty$const
@@ -34972,13 +34972,13 @@ function arenas(zone) {
                   prepend(
                     [14, 0, Kind$Charger$const],
                     prepend(
-                      [6, 5, Kind$Hexer$const],
+                      [7.5, 5, Kind$Hexer$const],
                       prepend(
-                        [8, 2.5, Kind$Shooter$const],
+                        [9.5, 2.5, Kind$Shooter$const],
                         prepend(
                           [11, 7.5, Kind$Shooter$const],
                           prepend(
-                            [5, 0, Kind$Charger$const],
+                            [20.5, 0, Kind$Charger$const],
                             List$Empty$const
                           )
                         )
@@ -35010,11 +35010,11 @@ function arenas(zone) {
                       prepend(
                         [11, 2.5, Kind$Bouncer$const],
                         prepend(
-                          [6.5, 5, Kind$Shooter$const],
+                          [8, 5, Kind$Shooter$const],
                           prepend(
                             [9, 7.5, Kind$Shooter$const],
                             prepend(
-                              [6, 0, Kind$Charger$const],
+                              [20, 0, Kind$Charger$const],
                               List$Empty$const
                             )
                           )
@@ -35049,13 +35049,13 @@ function arenas(zone) {
                 prepend(
                   [19, 0, Kind$Charger$const],
                   prepend(
-                    [6.5, 5, Kind$Shooter$const],
+                    [8, 5, Kind$Shooter$const],
                     prepend(
                       [11, 7.5, Kind$Shooter$const],
                       prepend(
                         [9.5, 2.5, Kind$Shooter$const],
                         prepend(
-                          [7, 0, Kind$Bouncer$const],
+                          [10, 0, Kind$Bouncer$const],
                           List$Empty$const
                         )
                       )
@@ -35093,11 +35093,11 @@ function arenas(zone) {
                     prepend(
                       [11, 7.5, Kind$Hexer$const],
                       prepend(
-                        [6.25, 5, Kind$Bouncer$const],
+                        [7.25, 5, Kind$Bouncer$const],
                         prepend(
                           [9.5, 2.5, Kind$Shooter$const],
                           prepend(
-                            [6, 0, Kind$Charger$const],
+                            [10, 0, Kind$Charger$const],
                             List$Empty$const
                           )
                         )
@@ -35129,7 +35129,7 @@ function arenas(zone) {
                       prepend(
                         [9, 5, Kind$Shooter$const],
                         prepend(
-                          [5, 2.5, Kind$Shooter$const],
+                          [12, 5, Kind$Shooter$const],
                           prepend(
                             [11, 0, Kind$Bouncer$const],
                             prepend(
@@ -35171,13 +35171,13 @@ function arenas(zone) {
                 prepend(
                   [14.5, 0, Kind$Bouncer$const],
                   prepend(
-                    [7, 5, Kind$Shooter$const],
+                    [8, 5, Kind$Shooter$const],
                     prepend(
                       [11, 7.5, Kind$Shooter$const],
                       prepend(
                         [11, 2.5, Kind$Shooter$const],
                         prepend(
-                          [6, 0, Kind$Charger$const],
+                          [9, 0, Kind$Charger$const],
                           List$Empty$const
                         )
                       )
@@ -35207,13 +35207,13 @@ function arenas(zone) {
                   prepend(
                     [12.5, 7.5, Kind$Shooter$const],
                     prepend(
-                      [6, 5, Kind$Shooter$const],
+                      [7.5, 5, Kind$Shooter$const],
                       prepend(
                         [9.5, 7.5, Kind$Shooter$const],
                         prepend(
                           [9.5, 2.5, Kind$Bouncer$const],
                           prepend(
-                            [7, 0, Kind$Charger$const],
+                            [9.5, 0, Kind$Charger$const],
                             List$Empty$const
                           )
                         )
@@ -35249,7 +35249,7 @@ function arenas(zone) {
                           prepend(
                             [11, 2.5, Kind$Bouncer$const],
                             prepend(
-                              [6, 0, Kind$Charger$const],
+                              [9, 0, Kind$Charger$const],
                               List$Empty$const
                             )
                           )
@@ -49417,15 +49417,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2070,
+      2080,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 65727,
-        end: 65761,
-        pattern_start: 65738,
-        pattern_end: 65745
+        start: 66062,
+        end: 66096,
+        pattern_start: 66073,
+        pattern_end: 66080
       }
     );
   } else {
@@ -50525,15 +50525,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        3883,
+        3893,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 123339,
-          end: 123395,
-          pattern_start: 123350,
-          pattern_end: 123355
+          start: 123674,
+          end: 123730,
+          pattern_start: 123685,
+          pattern_end: 123690
         }
       );
     }
@@ -52558,6 +52558,51 @@ function make_waves(world2) {
     }
   );
   let waves = $2[1];
+  let wait = /* @__PURE__ */ __name((e2) => {
+    let $1 = e2.kind;
+    if ($1 instanceof Bouncer) {
+      return new Enemy(
+        e2.id,
+        e2.kind,
+        e2.x,
+        e2.y,
+        e2.vx,
+        e2.vy,
+        e2.home_x,
+        e2.home_y,
+        e2.facing,
+        e2.grounded,
+        e2.wall,
+        e2.hp,
+        e2.max_hp,
+        e2.respawn,
+        e2.flash,
+        e2.mode,
+        e2.cooldown,
+        e2.pattern,
+        false,
+        e2.tier,
+        e2.ail,
+        e2.robbed,
+        e2.ward,
+        e2.stroll,
+        e2.seed,
+        e2.tether,
+        e2.mend,
+        e2.mended,
+        e2.dead,
+        e2.grace,
+        e2.linked,
+        e2.guard,
+        e2.risen,
+        e2.halved,
+        e2.elite,
+        e2.bare
+      );
+    } else {
+      return e2;
+    }
+  }, "wait");
   if (waves instanceof Empty) {
     return world2;
   } else {
@@ -52566,7 +52611,7 @@ function make_waves(world2) {
     return new World(
       world2.players,
       world2.level,
-      first3,
+      map3(first3, wait),
       world2.projectiles,
       world2.strikes,
       world2.events,
@@ -60191,15 +60236,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9295,
+      9305,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 307103,
-        end: 307153,
-        pattern_start: 307114,
-        pattern_end: 307121
+        start: 307438,
+        end: 307488,
+        pattern_start: 307449,
+        pattern_end: 307456
       }
     );
   } else {
@@ -64131,15 +64176,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      8856,
+      8866,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 292332,
-        end: 292383,
-        pattern_start: 292343,
-        pattern_end: 292353
+        start: 292667,
+        end: 292718,
+        pattern_start: 292678,
+        pattern_end: 292688
       }
     );
   }
@@ -64184,15 +64229,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8898,
+        8908,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 293582,
-          end: 293713,
-          pattern_start: 293593,
-          pattern_end: 293606
+          start: 293917,
+          end: 294048,
+          pattern_start: 293928,
+          pattern_end: 293941
         }
       );
     }
@@ -64205,15 +64250,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        8902,
+        8912,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $3,
-          start: 293720,
-          end: 293770,
-          pattern_start: 293731,
-          pattern_end: 293747
+          start: 294055,
+          end: 294105,
+          pattern_start: 294066,
+          pattern_end: 294082
         }
       );
     }
@@ -67332,15 +67377,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5559,
+            5569,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 180543,
-              end: 180567,
-              pattern_start: 180554,
-              pattern_end: 180559
+              start: 180878,
+              end: 180902,
+              pattern_start: 180889,
+              pattern_end: 180894
             }
           );
         }
@@ -78524,15 +78569,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9040,
+        9050,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 298505,
-          end: 298556,
-          pattern_start: 298516,
-          pattern_end: 298524
+          start: 298840,
+          end: 298891,
+          pattern_start: 298851,
+          pattern_end: 298859
         }
       );
     }
@@ -78544,15 +78589,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9042,
+        9052,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 298621,
-          end: 298682,
-          pattern_start: 298632,
-          pattern_end: 298649
+          start: 298956,
+          end: 299017,
+          pattern_start: 298967,
+          pattern_end: 298984
         }
       );
     } else {
@@ -78562,15 +78607,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9042,
+          9052,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 298621,
-            end: 298682,
-            pattern_start: 298632,
-            pattern_end: 298649
+            start: 298956,
+            end: 299017,
+            pattern_start: 298967,
+            pattern_end: 298984
           }
         );
       } else {
@@ -84440,6 +84485,7 @@ var DOOR_H = 2.3;
 var SHRINE_RED = "#b3261e";
 var CHALLENGE_PURPLE = "#6b2f8f";
 var LABEL_Z = 0.2;
+var DOOR_UI_Z = 0.3;
 var LABEL_PX = 110;
 var NAME_NEAR = 2.5;
 function nameLabel(text, small, fill = false) {
@@ -85364,7 +85410,7 @@ function syncRoom() {
       m2.material.color.set(5592405);
       m2.position.set(sx, sy + DOOR_H / 2, -0.5);
       const label2 = nameLabel("\u{1F512} Ring the gong to open", false);
-      label2.position.set(sx, sy + DOOR_H + 0.12 + label2.userData.tall / 2, LABEL_Z);
+      label2.position.set(sx, sy + DOOR_H + 0.12 + label2.userData.tall / 2, DOOR_UI_Z);
       doorGroup.add(m2, label2);
     }
     for (const d2 of world.doors.toArray()) {
@@ -85378,11 +85424,11 @@ function syncRoom() {
       if (room4) {
         const badge = room4.kind === "Boss" ? doorBadge("", ROOM_STICKER.Boss[1]) : doorBadge(...ROOM_STICKER[room4.kind]);
         if (room4.kind === "Boss") badge.add(bossFace(zone_at(world.depth), 0.85, 0, 0.01));
-        badge.position.set(d2.x, b2.y + DOOR_H * 0.62, -0.45);
+        badge.position.set(d2.x, b2.y + DOOR_H * 0.62, DOOR_UI_Z);
         doorGroup.add(badge);
         if (room4.rows.length) {
           const strip = aheadStrip(room4.rows), card = lookAhead(room4.rows, world.golds);
-          strip.position.set(d2.x, b2.y + DOOR_H * 0.3, -0.44);
+          strip.position.set(d2.x, b2.y + DOOR_H * 0.3, DOOR_UI_Z + 0.01);
           card.position.set(d2.x, b2.y + DOOR_H * 0.3, 0.45);
           card.visible = false;
           doorGroup.add(strip, card);
@@ -85393,7 +85439,7 @@ function syncRoom() {
       const note = door_note(world, d2), stack = [], dial = has_dial(world, d2);
       for (const card of [note && noteCard(note), dial && peakCard(world)]) {
         if (!card) continue;
-        card.position.set(d2.x, top + card.userData.tall / 2, LABEL_Z);
+        card.position.set(d2.x, top + card.userData.tall / 2, DOOR_UI_Z);
         doorGroup.add(card);
         stack.push(card);
         top += card.userData.tall + 0.06;
@@ -85401,7 +85447,7 @@ function syncRoom() {
       const icon = { locked: "\u{1F512} " }[kind2] ?? "";
       const named = (world.depth > 0 || world.trail instanceof Some) && d2.reward instanceof None ? onward_label(world) : reward_label(d2.reward);
       const label2 = nameLabel(icon + named + (dial && world.peak > 0 ? ` \xB7 Peak ${world.peak}` : ""), false, { shrine: SHRINE_RED, challenge: CHALLENGE_PURPLE }[kind2] || false);
-      label2.position.set(d2.x, top + label2.userData.tall / 2, LABEL_Z);
+      label2.position.set(d2.x, top + label2.userData.tall / 2, DOOR_UI_Z);
       doorGroup.add(m2, label2);
       stack.push(label2);
       for (const it2 of stack) it2.userData.y = it2.position.y;
@@ -87435,7 +87481,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "11d004b5d4ca" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "213d309e7b2d" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -87490,7 +87536,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"57c7a4e"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "11d004b5d4ca" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"4c3f29f"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "213d309e7b2d" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -88345,7 +88391,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "11d004b5d4ca" : "dev";
+var BUILD = true ? "213d309e7b2d" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -88877,7 +88923,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "11d004b5d4ca" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "213d309e7b2d" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
