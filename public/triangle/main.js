@@ -1,8 +1,8 @@
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
-var __export = (target, all2) => {
-  for (var name3 in all2)
-    __defProp(target, name3, { get: all2[name3], enumerable: true });
+var __export = (target, all3) => {
+  for (var name4 in all3)
+    __defProp(target, name4, { get: all3[name4], enumerable: true });
 };
 
 // vendor/three.module.min.js
@@ -15805,6 +15805,10 @@ function is_some(option) {
   return !(option instanceof None);
 }
 __name(is_some, "is_some");
+function is_none(option) {
+  return option instanceof None;
+}
+__name(is_none, "is_none");
 function to_result(option, e2) {
   if (option instanceof Some) {
     let a2 = option[0];
@@ -19085,9 +19089,9 @@ var Enemy = class extends CustomType {
   static {
     __name(this, "Enemy");
   }
-  constructor(id2, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite, bare2) {
+  constructor(id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite, bare2) {
     super();
-    this.id = id2;
+    this.id = id3;
     this.kind = kind2;
     this.x = x2;
     this.y = y2;
@@ -19125,8 +19129,8 @@ var Enemy = class extends CustomType {
     this.bare = bare2;
   }
 };
-var Enemy$Enemy = /* @__PURE__ */ __name((id2, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite, bare2) => new Enemy(
-  id2,
+var Enemy$Enemy = /* @__PURE__ */ __name((id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite, bare2) => new Enemy(
+  id3,
   kind2,
   x2,
   y2,
@@ -19317,15 +19321,15 @@ var Blame = class extends CustomType {
   static {
     __name(this, "Blame");
   }
-  constructor(id2, kind2, tier, elite) {
+  constructor(id3, kind2, tier, elite) {
     super();
-    this.id = id2;
+    this.id = id3;
     this.kind = kind2;
     this.tier = tier;
     this.elite = elite;
   }
 };
-var Blame$Blame = /* @__PURE__ */ __name((id2, kind2, tier, elite) => new Blame(id2, kind2, tier, elite), "Blame$Blame");
+var Blame$Blame = /* @__PURE__ */ __name((id3, kind2, tier, elite) => new Blame(id3, kind2, tier, elite), "Blame$Blame");
 var Blame$isBlame = /* @__PURE__ */ __name((value) => value instanceof Blame, "Blame$isBlame");
 var Blame$Blame$id = /* @__PURE__ */ __name((value) => value.id, "Blame$Blame$id");
 var Blame$Blame$0 = /* @__PURE__ */ __name((value) => value.id, "Blame$Blame$0");
@@ -19966,16 +19970,16 @@ function max_hp(kind2) {
   }
 }
 __name(max_hp, "max_hp");
-function spawn(id2, kind2, x2, y2) {
+function spawn(id3, kind2, x2, y2) {
   let hp2 = max_hp(kind2);
   let seed = absolute_value(
-    id2 * 7919 + round(x2 * 13 + y2 * 7)
+    id3 * 7919 + round(x2 * 13 + y2 * 7)
   ) % 2147483646 + 1;
   let $2 = between(seed, 0.2, 1.6);
   let seed$1 = $2[0];
   let pause = $2[1];
   return new Enemy(
-    id2,
+    id3,
     kind2,
     x2,
     y2,
@@ -19984,7 +19988,7 @@ function spawn(id2, kind2, x2, y2) {
     x2,
     y2,
     (() => {
-      let $1 = kind2 instanceof Crawler && id2 % 2 === 0;
+      let $1 = kind2 instanceof Crawler && id3 % 2 === 0;
       if ($1) {
         return 1;
       } else {
@@ -31001,7 +31005,7 @@ function grow(t2, dt2) {
   }
 }
 __name(grow, "grow");
-function piglets(id2, x2, y2, n2) {
+function piglets(id3, x2, y2, n2) {
   let _pipe = repeat(void 0, n2);
   return index_map(
     _pipe,
@@ -31014,7 +31018,7 @@ function piglets(id2, x2, y2, n2) {
         _block = 1;
       }
       let side2 = _block;
-      let _record = spawn(id2 + k2, Kind$Piglet$const, x2 + side2 * 1, y2);
+      let _record = spawn(id3 + k2, Kind$Piglet$const, x2 + side2 * 1, y2);
       return new Enemy(
         _record.id,
         _record.kind,
@@ -31057,8 +31061,8 @@ function piglets(id2, x2, y2, n2) {
   );
 }
 __name(piglets, "piglets");
-function slinger(id2, x2, y2) {
-  let _record = spawn(id2, Kind$Slinger$const, x2, y2);
+function slinger(id3, x2, y2) {
+  let _record = spawn(id3, Kind$Slinger$const, x2, y2);
   return new Enemy(
     _record.id,
     _record.kind,
@@ -33093,10 +33097,10 @@ function will_split(e2) {
   return e2.elite instanceof Splitting || e2.kind instanceof Bouncer && e2.tier >= 2 && !e2.halved;
 }
 __name(will_split, "will_split");
-function splinter(e2, id2, from) {
+function splinter(e2, id3, from) {
   let away2 = sign(e2.x - from(e2.x, e2.y));
   let hp2 = max(1, globalThis.Math.trunc(e2.max_hp * splinter_share / 100));
-  let _record = spawn(id2, e2.kind, e2.x, e2.y);
+  let _record = spawn(id3, e2.kind, e2.x, e2.y);
   return new Enemy(
     _record.id,
     _record.kind,
@@ -33145,16 +33149,16 @@ function split2(enemies, from) {
     enemies,
     [next3, List$Empty$const],
     (acc2, e2) => {
-      let id2 = acc2[0];
+      let id3 = acc2[0];
       let out2 = acc2[1];
       let done3 = !alive(e2) && !dying(e2);
       let $1 = e2.elite instanceof Splitting && done3;
       let $22 = e2.kind instanceof Bouncer && will_split(e2) && done3;
       if ($1) {
         return [
-          id2 + 1,
+          id3 + 1,
           prepend(
-            splinter(e2, id2, from),
+            splinter(e2, id3, from),
             prepend(
               new Enemy(
                 e2.id,
@@ -33200,8 +33204,8 @@ function split2(enemies, from) {
         ];
       } else if ($22) {
         let away2 = sign(e2.x - from(e2.x, e2.y));
-        let child = /* @__PURE__ */ __name((id3, pop) => {
-          let _record = spawn(id3, Kind$Bouncer$const, e2.x, e2.y);
+        let child = /* @__PURE__ */ __name((id4, pop) => {
+          let _record = spawn(id4, Kind$Bouncer$const, e2.x, e2.y);
           return new Enemy(
             _record.id,
             _record.kind,
@@ -33242,11 +33246,11 @@ function split2(enemies, from) {
           );
         }, "child");
         return [
-          id2 + 2,
+          id3 + 2,
           prepend(
-            child(id2 + 1, 1),
+            child(id3 + 1, 1),
             prepend(
-              child(id2, 0.6),
+              child(id3, 0.6),
               prepend(
                 new Enemy(
                   e2.id,
@@ -33292,7 +33296,7 @@ function split2(enemies, from) {
           )
         ];
       } else {
-        return [id2, prepend(e2, out2)];
+        return [id3, prepend(e2, out2)];
       }
     }
   );
@@ -34723,14 +34727,14 @@ function layout_name(i2) {
     if ($1 instanceof Empty) {
       return "?";
     } else {
-      let name3 = $1.head;
-      return name3;
+      let name4 = $1.head;
+      return name4;
     }
   } else if ($22 instanceof Empty) {
     return "?";
   } else {
-    let name3 = $22.head;
-    return name3 + " (mirrored)";
+    let name4 = $22.head;
+    return name4 + " (mirrored)";
   }
 }
 __name(layout_name, "layout_name");
@@ -36344,8 +36348,8 @@ function sections() {
 }
 __name(sections, "sections");
 function cache_room(seed) {
-  let all2 = sections();
-  let n2 = length(all2);
+  let all3 = sections();
+  let n2 = length(all3);
   let $2 = unit(seed);
   let seed$1 = $2[0];
   let $1 = unit(seed$1);
@@ -36361,7 +36365,7 @@ function cache_room(seed) {
   let chosen2 = filter_map(
     prepend(first3, prepend(second, List$Empty$const)),
     (i2) => {
-      let $3 = drop(all2, i2);
+      let $3 = drop(all3, i2);
       if ($3 instanceof Empty) {
         return new Error2(void 0);
       } else {
@@ -40931,9 +40935,9 @@ function find2(level, entry, avoid, tier, seed) {
   _block = map3(_pipe$2, (f2) => {
     return f2[0];
   });
-  let all2 = _block;
-  let n2 = length(all2);
-  let best = take(all2, max(1, globalThis.Math.trunc((n2 + 2) / 3)));
+  let all3 = _block;
+  let n2 = length(all3);
+  let best = take(all3, max(1, globalThis.Math.trunc((n2 + 2) / 3)));
   let $2 = unit(seed);
   let u2 = $2[1];
   let i2 = truncate(u2 * identity(length(best)));
@@ -41000,11 +41004,11 @@ function lane(opener) {
 }
 __name(lane, "lane");
 function find_sealed(level, entry, avoid, opener, seed) {
-  let all2 = low_walls(level, entry, avoid, lane(opener));
+  let all3 = low_walls(level, entry, avoid, lane(opener));
   let $2 = unit(seed);
   let u2 = $2[1];
-  let i2 = truncate(u2 * identity(length(all2)));
-  let $1 = drop(all2, i2);
+  let i2 = truncate(u2 * identity(length(all3)));
+  let $1 = drop(all3, i2);
   if ($1 instanceof Empty) {
     return new Error2(void 0);
   } else {
@@ -41531,15 +41535,15 @@ function fights(map5) {
 }
 __name(fights, "fights");
 function broken(map5, zone, easy) {
-  let all2 = numbered(map5);
+  let all3 = numbered(map5);
   let count2 = /* @__PURE__ */ __name((k2) => {
-    return count(all2, (x2) => {
+    return count(all3, (x2) => {
       return isEqual(x2[1].kind, k2);
     });
   }, "count");
   let rows_of = /* @__PURE__ */ __name((k2) => {
     return filter_map(
-      all2,
+      all3,
       (x2) => {
         let $3 = isEqual(x2[1].kind, k2);
         if ($3) {
@@ -41647,11 +41651,11 @@ function broken(map5, zone, easy) {
     ["one exit goes straight on", straight_on(map5)],
     ["a fork's doors differ", forks_differ(map5)]
   ]);
-  let _pipe$1 = filter(_pipe, (rule) => {
-    return !rule[1];
+  let _pipe$1 = filter(_pipe, (rule2) => {
+    return !rule2[1];
   });
-  return map3(_pipe$1, (rule) => {
-    return rule[0];
+  return map3(_pipe$1, (rule2) => {
+    return rule2[0];
   });
 }
 __name(broken, "broken");
@@ -43956,9 +43960,9 @@ var Weapon = class extends CustomType {
   static {
     __name(this, "Weapon");
   }
-  constructor(name3, feel, startup, active, total, long, tall, power3, push, shot2) {
+  constructor(name4, feel, startup, active, total, long, tall, power3, push, shot2) {
     super();
-    this.name = name3;
+    this.name = name4;
     this.feel = feel;
     this.startup = startup;
     this.active = active;
@@ -44220,25 +44224,25 @@ function crit_times(w2) {
   }
 }
 __name(crit_times, "crit_times");
-function material(step2) {
-  if (step2 === 0) {
+function material(step3) {
+  if (step3 === 0) {
     return "Thornmother's barbs";
-  } else if (step2 === 1) {
+  } else if (step3 === 1) {
     return "Foreman's steel";
   } else {
     return "Warden's iron";
   }
 }
 __name(material, "material");
-function forged(name3, steps2) {
+function forged(name4, steps2) {
   if (steps2 === 0) {
-    return capitalise(name3);
+    return capitalise(name4);
   } else if (steps2 === 1) {
-    return "Barbed " + name3;
+    return "Barbed " + name4;
   } else if (steps2 === 2) {
-    return "Mine-steel " + name3;
+    return "Mine-steel " + name4;
   } else {
-    return "Warden-iron " + name3;
+    return "Warden-iron " + name4;
   }
 }
 __name(forged, "forged");
@@ -44272,10 +44276,10 @@ var Cell = class extends CustomType {
   static {
     __name(this, "Cell");
   }
-  constructor(id2, name3, f2, r2, m2, up3, x2, y2, starter) {
+  constructor(id3, name4, f2, r2, m2, up3, x2, y2, starter) {
     super();
-    this.id = id2;
-    this.name = name3;
+    this.id = id3;
+    this.name = name4;
     this.f = f2;
     this.r = r2;
     this.m = m2;
@@ -44946,9 +44950,9 @@ var Keystone = class extends CustomType {
   static {
     __name(this, "Keystone");
   }
-  constructor(name3) {
+  constructor(name4) {
     super();
-    this.name = name3;
+    this.name = name4;
   }
 };
 var Small = class extends CustomType {
@@ -44964,9 +44968,9 @@ var Notable = class extends CustomType {
   static {
     __name(this, "Notable");
   }
-  constructor(name3, grant) {
+  constructor(name4, grant) {
     super();
-    this.name = name3;
+    this.name = name4;
     this.grant = grant;
   }
 };
@@ -44974,9 +44978,9 @@ var Node2 = class extends CustomType {
   static {
     __name(this, "Node");
   }
-  constructor(id2, kind2, cell, x2, y2) {
+  constructor(id3, kind2, cell, x2, y2) {
     super();
-    this.id = id2;
+    this.id = id3;
     this.kind = kind2;
     this.cell = cell;
     this.x = x2;
@@ -45076,56 +45080,56 @@ var spur_room = 3;
 var loop_width = 2.5;
 var layout_seed = 20261122;
 var run_cap = 20;
-function keystone_rule(name3) {
-  if (name3 === "Knight") {
+function keystone_rule(name4) {
+  if (name4 === "Knight") {
     return new Some(Rule$Crash$const);
-  } else if (name3 === "Hunter") {
+  } else if (name4 === "Hunter") {
     return new Some(Rule$Bow$const);
-  } else if (name3 === "Sorcerer") {
+  } else if (name4 === "Sorcerer") {
     return new Some(Rule$Orbit$const);
-  } else if (name3 === "Bard") {
+  } else if (name4 === "Bard") {
     return new Some(Rule$AllRounder$const);
-  } else if (name3 === "Paladin") {
+  } else if (name4 === "Paladin") {
     return new Some(Rule$Aegis$const);
-  } else if (name3 === "Thief") {
+  } else if (name4 === "Thief") {
     return new Some(Rule$Plunge$const);
-  } else if (name3 === "Warrior") {
+  } else if (name4 === "Warrior") {
     return new Some(Rule$Vengeance$const);
-  } else if (name3 === "Cavalier") {
+  } else if (name4 === "Cavalier") {
     return new Some(Rule$Vault$const);
-  } else if (name3 === "Berserker") {
+  } else if (name4 === "Berserker") {
     return new Some(Rule$Bloodlust$const);
-  } else if (name3 === "Bandit") {
+  } else if (name4 === "Bandit") {
     return new Some(Rule$Quickdraw$const);
-  } else if (name3 === "Trickster") {
+  } else if (name4 === "Trickster") {
     return new Some(Rule$Ricochet$const);
-  } else if (name3 === "Wizard") {
+  } else if (name4 === "Wizard") {
     return new Some(Rule$Arcanist$const);
-  } else if (name3 === "Witch") {
+  } else if (name4 === "Witch") {
     return new Some(Rule$Hover$const);
-  } else if (name3 === "Cleric") {
+  } else if (name4 === "Cleric") {
     return new Some(Rule$Smite$const);
-  } else if (name3 === "Duelist") {
+  } else if (name4 === "Duelist") {
     return new Some(Rule$Punish$const);
-  } else if (name3 === "Alchemist") {
+  } else if (name4 === "Alchemist") {
     return new Some(Rule$Transmute$const);
   } else {
     return Option$None$const;
   }
 }
 __name(keystone_rule, "keystone_rule");
-function kit_rules(name3) {
+function kit_rules(name4) {
   let _block;
-  if (name3 === "Thief") {
+  if (name4 === "Thief") {
     _block = prepend(
       Rule$LongDash$const,
       prepend(Rule$Steal$const, List$Empty$const)
     );
-  } else if (name3 === "Warrior") {
+  } else if (name4 === "Warrior") {
     _block = prepend(Rule$LandingCancel$const, List$Empty$const);
-  } else if (name3 === "Alchemist") {
+  } else if (name4 === "Alchemist") {
     _block = prepend(Rule$Flask$const, List$Empty$const);
-  } else if (name3 === "Bard") {
+  } else if (name4 === "Bard") {
     _block = prepend(Rule$Tempo$const, List$Empty$const);
   } else {
     _block = List$Empty$const;
@@ -45133,7 +45137,7 @@ function kit_rules(name3) {
   let extra = _block;
   return append(
     extra,
-    values(prepend(keystone_rule(name3), List$Empty$const))
+    values(prepend(keystone_rule(name4), List$Empty$const))
   );
 }
 __name(kit_rules, "kit_rules");
@@ -45195,8 +45199,8 @@ function cells2() {
   ]);
   return index_map(
     _pipe,
-    (c2, id2) => {
-      let name3 = c2[0];
+    (c2, id3) => {
+      let name4 = c2[0];
       let f2 = c2[1];
       let r2 = c2[2];
       let m2 = c2[3];
@@ -45216,7 +45220,7 @@ function cells2() {
       );
       let x2 = $2[0];
       let y2 = $2[1];
-      return new Cell(id2, name3, f2, r2, m2, up3, x2, y2, starter);
+      return new Cell(id3, name4, f2, r2, m2, up3, x2, y2, starter);
     }
   );
 }
@@ -45231,83 +45235,83 @@ function starters() {
   });
 }
 __name(starters, "starters");
-function spec(name3) {
-  if (name3 === "Warrior") {
+function spec(name4) {
+  if (name4 === "Warrior") {
     return new Spec(
       new Skill(Trigger$OnHardLanding$const, Effect$Shockwave$const, 0),
       new GrantRule(Rule$ThirdSwingBig$const)
     );
-  } else if (name3 === "Cavalier") {
+  } else if (name4 === "Cavalier") {
     return new Spec(
       new Skill(Trigger$OnDash$const, Effect$DashStrike$const, 0),
       new GrantMove(Move$Dash$const2)
     );
-  } else if (name3 === "Berserker") {
+  } else if (name4 === "Berserker") {
     return new Spec(
       new Skill(Trigger$OnJump$const, Effect$JumpSlash$const, 0),
       new GrantRule(Rule$Whirl$const)
     );
-  } else if (name3 === "Knight") {
+  } else if (name4 === "Knight") {
     return new Spec(
       new Skill(new OnRun(0.6), Effect$Bash$const, 0),
       new GrantRule(Rule$LongCharge$const)
     );
-  } else if (name3 === "Thief") {
+  } else if (name4 === "Thief") {
     return new Spec(
       new Skill(Trigger$OnDash$const, Effect$Knife$const, 0),
       new GrantRule(Rule$Backstab$const)
     );
-  } else if (name3 === "Bandit") {
+  } else if (name4 === "Bandit") {
     return new Spec(
       new Skill(Trigger$EveryJump$const, Effect$JumpSlash$const, 0),
       new GrantRule(Rule$CalledShot$const)
     );
-  } else if (name3 === "Trickster") {
+  } else if (name4 === "Trickster") {
     return new Spec(
       new Skill(Trigger$OnWallJump$const, Effect$Lunge$const, 0),
       new GrantRule(Rule$Venom$const)
     );
-  } else if (name3 === "Hunter") {
+  } else if (name4 === "Hunter") {
     return new Spec(
       new Skill(new OnHits(3), Effect$Rush$const, 0),
       new GrantRule(Rule$AirShot$const)
     );
-  } else if (name3 === "Wizard") {
+  } else if (name4 === "Wizard") {
     return new Spec(
       new Skill(new Every(2), Effect$Bolt$const, 2),
       new GrantSkill(new Skill(new Every(1.5), Effect$Firebolt$const, 1.5))
     );
-  } else if (name3 === "Cleric") {
+  } else if (name4 === "Cleric") {
     return new Spec(
       new Skill(new OnSwings(5), Effect$Heal$const, 0),
       new GrantRule(Rule$SunFlare$const)
     );
-  } else if (name3 === "Witch") {
+  } else if (name4 === "Witch") {
     return new Spec(
       new Skill(Trigger$WhileHovering$const, Effect$HexDrop$const, 0),
       new GrantMove(Move$DoubleJump$const)
     );
-  } else if (name3 === "Sorcerer") {
+  } else if (name4 === "Sorcerer") {
     return new Spec(
       new Skill(Trigger$Always$const, Effect$Orb$const, 0),
       new GrantRule(Rule$OrbitRun$const)
     );
-  } else if (name3 === "Bard") {
+  } else if (name4 === "Bard") {
     return new Spec(
       new Skill(Trigger$EveryJump$const, Effect$JumpSlash$const, 0),
       new GrantRule(Rule$Downbeat$const)
     );
-  } else if (name3 === "Duelist") {
+  } else if (name4 === "Duelist") {
     return new Spec(
       new Skill(Trigger$OnDash$const, Effect$Shadowstep$const, 0),
       new GrantRule(Rule$Duel$const)
     );
-  } else if (name3 === "Paladin") {
+  } else if (name4 === "Paladin") {
     return new Spec(
       new Skill(new OnSwings(10), Effect$Hammer$const, 0),
       new GrantRule(Rule$Phoenix$const)
     );
-  } else if (name3 === "Alchemist") {
+  } else if (name4 === "Alchemist") {
     return new Spec(
       new Skill(Trigger$Always$const, Effect$Acid$const, 0),
       new GrantRule(Rule$BlastJump$const)
@@ -45320,21 +45324,21 @@ function spec(name3) {
   }
 }
 __name(spec, "spec");
-function parked(name3) {
-  if (name3 === "Berserker") {
+function parked(name4) {
+  if (name4 === "Berserker") {
     return true;
   } else {
     return false;
   }
 }
 __name(parked, "parked");
-function star(name3) {
-  if (name3 === "Alchemist") {
+function star(name4) {
+  if (name4 === "Alchemist") {
     return new GrantSkill(acid_bottle);
-  } else if (name3 === "Bard") {
+  } else if (name4 === "Bard") {
     return new GrantRule(Rule$Tempo$const);
   } else {
-    return new GrantSkill(spec(name3).skill);
+    return new GrantSkill(spec(name4).skill);
   }
 }
 __name(star, "star");
@@ -45343,9 +45347,9 @@ function star_name(s2) {
   return uppercase(slice(n2, 0, 1)) + drop_start(n2, 1);
 }
 __name(star_name, "star_name");
-function signature(name3) {
-  let $2 = star(name3);
-  if (name3 === "Alchemist") {
+function signature(name4) {
+  let $2 = star(name4);
+  if (name4 === "Alchemist") {
     return Option$None$const;
   } else if ($2 instanceof GrantSkill) {
     let s2 = $2[0];
@@ -45355,18 +45359,18 @@ function signature(name3) {
   }
 }
 __name(signature, "signature");
-function choice(name3) {
-  if (name3 === "Alchemist") {
+function choice(name4) {
+  if (name4 === "Alchemist") {
     return new Some([Rule$RicochetFlask$const, Rule$Catalyst$const]);
-  } else if (name3 === "Wizard") {
+  } else if (name4 === "Wizard") {
     return new Some([Rule$Channeler$const, Rule$Conduit$const]);
   } else {
     return Option$None$const;
   }
 }
 __name(choice, "choice");
-function levels(rule) {
-  return rule instanceof RicochetFlask || rule instanceof AcidPools;
+function levels(rule2) {
+  return rule2 instanceof RicochetFlask || rule2 instanceof AcidPools;
 }
 __name(levels, "levels");
 function signature_node(t2, keystone) {
@@ -45594,111 +45598,111 @@ function brief(g2) {
     let s2 = g2[0];
     return star_name(s2);
   } else if (g2 instanceof GrantRule && $2 instanceof Ok) {
-    let name3 = $2[0][0];
-    return name3;
+    let name4 = $2[0][0];
+    return name4;
   } else {
     return grant_name(g2);
   }
 }
 __name(brief, "brief");
-function ring_bend(name3) {
-  if (name3 === "Thief") {
+function ring_bend(name4) {
+  if (name4 === "Thief") {
     return new Some(Rule$Encore$const);
-  } else if (name3 === "Warrior") {
+  } else if (name4 === "Warrior") {
     return new Some(Rule$Meteor$const);
-  } else if (name3 === "Trickster") {
+  } else if (name4 === "Trickster") {
     return new Some(Rule$PogoStreak$const);
-  } else if (name3 === "Knight") {
+  } else if (name4 === "Knight") {
     return new Some(Rule$Parry$const);
-  } else if (name3 === "Hunter") {
+  } else if (name4 === "Hunter") {
     return new Some(Rule$HighGround$const);
-  } else if (name3 === "Bandit") {
+  } else if (name4 === "Bandit") {
     return new Some(Rule$Leapfrog$const);
-  } else if (name3 === "Duelist") {
+  } else if (name4 === "Duelist") {
     return new Some(Rule$CrossUp$const);
-  } else if (name3 === "Paladin") {
+  } else if (name4 === "Paladin") {
     return new Some(Rule$Sharpen$const);
-  } else if (name3 === "Sorcerer") {
+  } else if (name4 === "Sorcerer") {
     return new Some(Rule$Shatter$const);
-  } else if (name3 === "Alchemist") {
+  } else if (name4 === "Alchemist") {
     return new Some(Rule$AcidPools$const);
-  } else if (name3 === "Wizard") {
+  } else if (name4 === "Wizard") {
     return new Some(Rule$BloodPrice$const);
   } else {
     return Option$None$const;
   }
 }
 __name(ring_bend, "ring_bend");
-function ring_extra(name3) {
-  if (name3 === "Bard") {
+function ring_extra(name4) {
+  if (name4 === "Bard") {
     return new Some(new GrantRule(Rule$AutoAttack$const));
-  } else if (name3 === "Thief") {
+  } else if (name4 === "Thief") {
     return new Some(new GrantRule(Rule$Lurk$const));
-  } else if (name3 === "Trickster") {
+  } else if (name4 === "Trickster") {
     return new Some(new GrantRule(Rule$QuickFeet$const));
-  } else if (name3 === "Paladin") {
+  } else if (name4 === "Paladin") {
     return new Some(new GrantRule(Rule$Rally$const));
-  } else if (name3 === "Witch") {
+  } else if (name4 === "Witch") {
     return new Some(new GrantRule(Rule$LongHover$const));
-  } else if (name3 === "Cleric") {
+  } else if (name4 === "Cleric") {
     return new Some(new GrantRule(Rule$Halo$const));
-  } else if (name3 === "Sorcerer") {
+  } else if (name4 === "Sorcerer") {
     return new Some(new GrantMove(Move$SlowFall$const));
   } else {
     return Option$None$const;
   }
 }
 __name(ring_extra, "ring_extra");
-function ring_charge(name3) {
-  if (name3 === "Sorcerer") {
+function ring_charge(name4) {
+  if (name4 === "Sorcerer") {
     return new Some(Rule$SpinUp$const);
-  } else if (name3 === "Wizard") {
+  } else if (name4 === "Wizard") {
     return new Some(Rule$ChargedBolt$const);
-  } else if (name3 === "Witch") {
+  } else if (name4 === "Witch") {
     return new Some(Rule$ChargedBolt$const);
-  } else if (name3 === "Knight") {
+  } else if (name4 === "Knight") {
     return new Some(Rule$GreatSlash$const);
-  } else if (name3 === "Paladin") {
+  } else if (name4 === "Paladin") {
     return new Some(Rule$GreatSlash$const);
-  } else if (name3 === "Warrior") {
+  } else if (name4 === "Warrior") {
     return new Some(Rule$WindUp$const);
   } else {
     return Option$None$const;
   }
 }
 __name(ring_charge, "ring_charge");
-function spur_grant(name3) {
+function spur_grant(name4) {
   return new GrantRule(
     (() => {
-      if (name3 === "Warrior") {
+      if (name4 === "Warrior") {
         return Rule$Heavy$const;
-      } else if (name3 === "Cavalier") {
+      } else if (name4 === "Cavalier") {
         return Rule$Momentum$const;
-      } else if (name3 === "Berserker") {
+      } else if (name4 === "Berserker") {
         return Rule$LastStand$const;
-      } else if (name3 === "Knight") {
+      } else if (name4 === "Knight") {
         return Rule$Juggernaut$const;
-      } else if (name3 === "Thief") {
+      } else if (name4 === "Thief") {
         return Rule$Opener$const;
-      } else if (name3 === "Bandit") {
+      } else if (name4 === "Bandit") {
         return Rule$Gambler$const;
-      } else if (name3 === "Trickster") {
+      } else if (name4 === "Trickster") {
         return Rule$Aerialist$const;
-      } else if (name3 === "Hunter") {
+      } else if (name4 === "Hunter") {
         return Rule$Slipstream$const;
-      } else if (name3 === "Wizard") {
+      } else if (name4 === "Wizard") {
         return Rule$Channeler$const;
-      } else if (name3 === "Cleric") {
+      } else if (name4 === "Cleric") {
         return Rule$Fasting$const;
-      } else if (name3 === "Witch") {
+      } else if (name4 === "Witch") {
         return Rule$EvilEye$const;
-      } else if (name3 === "Sorcerer") {
+      } else if (name4 === "Sorcerer") {
         return Rule$Focus$const;
-      } else if (name3 === "Bard") {
+      } else if (name4 === "Bard") {
         return Rule$Crescendo$const;
-      } else if (name3 === "Duelist") {
+      } else if (name4 === "Duelist") {
         return Rule$GlassCannon$const;
-      } else if (name3 === "Paladin") {
+      } else if (name4 === "Paladin") {
         return Rule$Retribution$const;
       } else {
         return Rule$Conduit$const;
@@ -45949,8 +45953,8 @@ function cell_region(c2) {
   }
 }
 __name(cell_region, "cell_region");
-function home_cell(t2, id2) {
-  let $2 = get(t2.nodes, id2);
+function home_cell(t2, id3) {
+  let $2 = get(t2.nodes, id3);
   if ($2 instanceof Ok) {
     let n2 = $2[0];
     let $1 = find(t2.cells, (c2) => {
@@ -45976,8 +45980,8 @@ function home_cell(t2, id2) {
   }
 }
 __name(home_cell, "home_cell");
-function region_of(t2, id2) {
-  let $2 = home_cell(t2, id2);
+function region_of(t2, id3) {
+  let $2 = home_cell(t2, id3);
   if ($2 instanceof Ok) {
     let c2 = $2[0];
     return cell_region(c2);
@@ -45986,8 +45990,8 @@ function region_of(t2, id2) {
   }
 }
 __name(region_of, "region_of");
-function cell_of(t2, id2) {
-  let $2 = home_cell(t2, id2);
+function cell_of(t2, id3) {
+  let $2 = home_cell(t2, id3);
   if ($2 instanceof Ok) {
     let c2 = $2[0];
     return c2.id;
@@ -45996,9 +46000,9 @@ function cell_of(t2, id2) {
   }
 }
 __name(cell_of, "cell_of");
-function cell_neighbours(t2, id2) {
+function cell_neighbours(t2, id3) {
   let $2 = find(t2.cells, (c2) => {
-    return c2.id === id2;
+    return c2.id === id3;
   });
   if ($2 instanceof Ok) {
     let a2 = $2[0];
@@ -46031,8 +46035,8 @@ function foothold_rings(t2, r2, clear3) {
         let ring = $1[0];
         let $22 = filter(
           ring,
-          (id2) => {
-            let $3 = get(t2.nodes, id2);
+          (id3) => {
+            let $3 = get(t2.nodes, id3);
             if ($3 instanceof Ok && $3[0].kind instanceof Small) {
               return true;
             } else {
@@ -46112,17 +46116,17 @@ function footholds_past(t2, opened, clear3, seed) {
         let seed$2 = acc2[2];
         let r2 = nth2(closed$1, remainderInt(i2, length(closed$1)));
         let rings2 = foothold_rings(t2, r2, clear3);
-        let fresh2 = filter(
+        let fresh3 = filter(
           rings2,
           (ring) => {
             return !contains(used, ring);
           }
         );
         let _block;
-        if (fresh2 instanceof Empty) {
+        if (fresh3 instanceof Empty) {
           _block = rings2;
         } else {
-          _block = fresh2;
+          _block = fresh3;
         }
         let pool$1 = _block;
         if (pool$1 instanceof Empty) {
@@ -46132,8 +46136,8 @@ function footholds_past(t2, opened, clear3, seed) {
           let ring = nth2(pool$1, remainderInt(s2, length(pool$1)));
           let spots3 = filter(
             ring,
-            (id2) => {
-              return !contains(picks2, id2);
+            (id3) => {
+              return !contains(picks2, id3);
             }
           );
           let s22 = next(s2);
@@ -46328,20 +46332,20 @@ function link2(acc2, a2, b2) {
   );
 }
 __name(link2, "link");
-function idle(name3, bonus) {
+function idle(name4, bonus) {
   if (bonus instanceof CooldownPct) {
-    if (name3 === "Knight") {
+    if (name4 === "Knight") {
       return true;
-    } else if (name3 === "Bandit") {
+    } else if (name4 === "Bandit") {
       return true;
-    } else if (name3 === "Bard") {
+    } else if (name4 === "Bard") {
       return true;
     } else {
       return false;
     }
-  } else if (bonus instanceof Iframes && name3 === "Sorcerer") {
+  } else if (bonus instanceof Iframes && name4 === "Sorcerer") {
     return true;
-  } else if (bonus instanceof CritPct && name3 === "Alchemist") {
+  } else if (bonus instanceof CritPct && name4 === "Alchemist") {
     return true;
   } else {
     return false;
@@ -46413,16 +46417,16 @@ function own(c2, bonus, slot) {
   }
 }
 __name(own, "own");
-function bends_skills(rule) {
-  if (rule instanceof BloodPrice) {
+function bends_skills(rule2) {
+  if (rule2 instanceof BloodPrice) {
     return true;
-  } else if (rule instanceof Channeler) {
+  } else if (rule2 instanceof Channeler) {
     return true;
-  } else if (rule instanceof Focus) {
+  } else if (rule2 instanceof Focus) {
     return true;
-  } else if (rule instanceof Conduit) {
+  } else if (rule2 instanceof Conduit) {
     return true;
-  } else if (rule instanceof Grounded) {
+  } else if (rule2 instanceof Grounded) {
     return true;
   } else {
     return false;
@@ -46515,9 +46519,9 @@ function path_small(acc2, cs2, axis, x2, y2) {
   }
 }
 __name(path_small, "path_small");
-function find3(acc2, id2) {
+function find3(acc2, id3) {
   let $2 = find(acc2.nodes, (n3) => {
-    return n3.id === id2;
+    return n3.id === id3;
   });
   let n2;
   if ($2 instanceof Ok) {
@@ -47295,11 +47299,11 @@ function build2() {
       if ($13 instanceof Some) {
         let a2 = $13[0][0];
         let b2 = $13[0][1];
-        let branch = /* @__PURE__ */ __name((acc4, s4, side2, rule) => {
+        let branch = /* @__PURE__ */ __name((acc4, s4, side2, rule2) => {
           let $14 = at3(11, side2);
           let x4 = $14[0];
           let y4 = $14[1];
-          let g2 = new GrantRule(rule);
+          let g2 = new GrantRule(rule2);
           let $15 = add3(acc4, new Notable(grant_name(g2), g2), c2.id, x4, y4);
           let acc$82 = $15[0];
           let tip = $15[1];
@@ -47321,8 +47325,8 @@ function build2() {
           (() => {
             let $15 = parked(c2.name);
             if ($15 && g2 instanceof GrantRule) {
-              let rule = g2[0];
-              let $16 = bends_skills(rule);
+              let rule2 = g2[0];
+              let $16 = bends_skills(rule2);
               if ($16) {
                 return new Small(stand_in(c2, 5));
               } else {
@@ -47482,13 +47486,13 @@ function build2() {
       );
     }
   );
-  let holder = /* @__PURE__ */ __name((c2, rule) => {
+  let holder = /* @__PURE__ */ __name((c2, rule2) => {
     let _pipe = find(
       acc$4.nodes,
       (n2) => {
         return n2.cell === c2.id && isEqual(
           n2.kind,
-          new Notable(grant_name(new GrantRule(rule)), new GrantRule(rule))
+          new Notable(grant_name(new GrantRule(rule2)), new GrantRule(rule2))
         );
       }
     );
@@ -47530,17 +47534,17 @@ function build2() {
   );
 }
 __name(build2, "build");
-function twin(t2, id2) {
+function twin(t2, id3) {
   let _pipe = find_map(
     t2.exclusive,
     (pair) => {
       let a2 = pair[0];
-      if (a2 === id2) {
+      if (a2 === id3) {
         let b2 = pair[1];
         return new Ok(b2);
       } else {
         let b$1 = pair[1];
-        if (b$1 === id2) {
+        if (b$1 === id3) {
           let a$1 = pair[0];
           return new Ok(a$1);
         } else {
@@ -47552,8 +47556,8 @@ function twin(t2, id2) {
   return from_result(_pipe);
 }
 __name(twin, "twin");
-function locked(t2, owned2, id2) {
-  let $2 = twin(t2, id2);
+function locked(t2, owned2, id3) {
+  let $2 = twin(t2, id3);
   if ($2 instanceof Some) {
     let other = $2[0];
     return contains(owned2, other);
@@ -47565,9 +47569,9 @@ __name(locked, "locked");
 function transmuted(t2, owned2, own2) {
   let _pipe = find(
     owned2,
-    (id2) => {
-      return id2 !== own2 && (() => {
-        let $2 = get(t2.nodes, id2);
+    (id3) => {
+      return id3 !== own2 && (() => {
+        let $2 = get(t2.nodes, id3);
         if ($2 instanceof Ok && $2[0].kind instanceof Keystone) {
           return true;
         } else {
@@ -47579,19 +47583,19 @@ function transmuted(t2, owned2, own2) {
   return from_result(_pipe);
 }
 __name(transmuted, "transmuted");
-function transmutable(t2, owned2, own2, id2) {
-  let $2 = get(t2.nodes, id2);
+function transmutable(t2, owned2, own2, id3) {
+  let $2 = get(t2.nodes, id3);
   if ($2 instanceof Ok) {
     let $1 = $2[0].kind;
     if ($1 instanceof Keystone) {
-      let name3 = $1.name;
-      return id2 !== own2 && !parked(name3) && !(keystone_rule(name3) instanceof None) && transmuted(
+      let name4 = $1.name;
+      return id3 !== own2 && !parked(name4) && !(keystone_rule(name4) instanceof None) && transmuted(
         t2,
         owned2,
         own2
       ) instanceof None && any(
         (() => {
-          let _pipe = get(t2.neighbours, id2);
+          let _pipe = get(t2.neighbours, id3);
           let _pipe$1 = from_result(_pipe);
           return unwrap(_pipe$1, List$Empty$const);
         })(),
@@ -47607,15 +47611,15 @@ function transmutable(t2, owned2, own2, id2) {
   }
 }
 __name(transmutable, "transmutable");
-function can_allocate(t2, owned2, id2) {
-  let $2 = get(t2.nodes, id2);
+function can_allocate(t2, owned2, id3) {
+  let $2 = get(t2.nodes, id3);
   if ($2 instanceof Ok) {
     if ($2[0].kind instanceof Keystone) {
       return false;
     } else {
-      return !contains(owned2, id2) && !locked(t2, owned2, id2) && any(
+      return !contains(owned2, id3) && !locked(t2, owned2, id3) && any(
         (() => {
-          let _pipe = get(t2.neighbours, id2);
+          let _pipe = get(t2.neighbours, id3);
           let _pipe$1 = from_result(_pipe);
           return unwrap(_pipe$1, List$Empty$const);
         })(),
@@ -47630,8 +47634,8 @@ function can_allocate(t2, owned2, id2) {
 }
 __name(can_allocate, "can_allocate");
 function saturated(t2, owned2, own2) {
-  let filled = /* @__PURE__ */ __name((id2) => {
-    return contains(owned2, id2) || locked(t2, owned2, id2);
+  let filled = /* @__PURE__ */ __name((id3) => {
+    return contains(owned2, id3) || locked(t2, owned2, id3);
   }, "filled");
   let _pipe = to_list(t2.rings);
   return filter_map(
@@ -47721,14 +47725,14 @@ __name(bonus_name, "bonus_name");
 function label(n2) {
   let $2 = n2.kind;
   if ($2 instanceof Keystone) {
-    let name3 = $2.name;
-    return name3;
+    let name4 = $2.name;
+    return name4;
   } else if ($2 instanceof Small) {
     let b2 = $2.bonus;
     return bonus_name(b2);
   } else {
-    let name3 = $2.name;
-    return name3;
+    let name4 = $2.name;
+    return name4;
   }
 }
 __name(label, "label");
@@ -47743,8 +47747,8 @@ function bfs(loop$t, loop$target, loop$frontier, loop$seen, loop$depth) {
     let _pipe = frontier;
     let _pipe$1 = flat_map(
       _pipe,
-      (id2) => {
-        let _pipe$12 = get(t2.neighbours, id2);
+      (id3) => {
+        let _pipe$12 = get(t2.neighbours, id3);
         let _pipe$22 = from_result(_pipe$12);
         return unwrap(_pipe$22, List$Empty$const);
       }
@@ -47752,9 +47756,9 @@ function bfs(loop$t, loop$target, loop$frontier, loop$seen, loop$depth) {
     let _pipe$2 = unique(_pipe$1);
     _block = filter(
       _pipe$2,
-      (id2) => {
-        return !contains(seen2, id2) && (() => {
-          let $3 = get(t2.nodes, id2);
+      (id3) => {
+        return !contains(seen2, id3) && (() => {
+          let $3 = get(t2.nodes, id3);
           if ($3 instanceof Ok && $3[0].kind instanceof Keystone) {
             return false;
           } else {
@@ -47779,12 +47783,12 @@ function bfs(loop$t, loop$target, loop$frontier, loop$seen, loop$depth) {
   }
 }
 __name(bfs, "bfs");
-function distance(t2, owned2, id2) {
-  let $2 = contains(owned2, id2);
+function distance(t2, owned2, id3) {
+  let $2 = contains(owned2, id3);
   if ($2) {
     return 0;
   } else {
-    return bfs(t2, id2, owned2, owned2, 1);
+    return bfs(t2, id3, owned2, owned2, 1);
   }
 }
 __name(distance, "distance");
@@ -47810,10 +47814,10 @@ function is_alchemist_star(t2, n2) {
   }
 }
 __name(is_alchemist_star, "is_alchemist_star");
-function rule_level_note(rule) {
-  if (rule instanceof RicochetFlask) {
+function rule_level_note(rule2) {
+  if (rule2 instanceof RicochetFlask) {
     return "+1 bounce";
-  } else if (rule instanceof AcidPools) {
+  } else if (rule2 instanceof AcidPools) {
     return "a quarter wider and +0.5s duration";
   } else {
     return "";
@@ -47990,8 +47994,8 @@ __name(list_words, "list_words");
 function details(t2, n2) {
   let $2 = n2.kind;
   if ($2 instanceof Keystone) {
-    let name3 = $2.name;
-    let sp2 = spec(name3);
+    let name4 = $2.name;
+    let sp2 = spec(name4);
     let _block;
     let _pipe = get(t2.rings, n2.id);
     let _pipe$1 = from_result(_pipe);
@@ -47999,28 +48003,28 @@ function details(t2, n2) {
     let ring = _block;
     return flatten(
       prepend(
-        prepend(name3, prepend("Class", List$Empty$const)),
+        prepend(name4, prepend("Class", List$Empty$const)),
         prepend(
           map3(
-            kit_rules(name3),
-            (rule) => {
-              return grant_name(new GrantRule(rule));
+            kit_rules(name4),
+            (rule2) => {
+              return grant_name(new GrantRule(rule2));
             }
           ),
           prepend(
             prepend(
-              "Weapon: " + describe2(of(name3)),
+              "Weapon: " + describe2(of(name4)),
               List$Empty$const
             ),
             prepend(
               prepend(
                 (() => {
-                  let $1 = signature(name3);
+                  let $1 = signature(name4);
                   if ($1 instanceof Some) {
                     let s2 = $1[0];
                     return "Skill: " + describe(s2);
                   } else {
-                    let $22 = star(name3);
+                    let $22 = star(name4);
                     if ($22 instanceof GrantRule) {
                       let g2 = $22;
                       return "Starts with: " + brief(g2);
@@ -48036,11 +48040,11 @@ function details(t2, n2) {
                         prepend(ring_word(sp2.second), List$Empty$const),
                         prepend(
                           (() => {
-                            let $1 = ring_bend(name3);
+                            let $1 = ring_bend(name4);
                             if ($1 instanceof Some) {
-                              let rule = $1[0];
+                              let rule2 = $1[0];
                               return prepend(
-                                brief(new GrantRule(rule)),
+                                brief(new GrantRule(rule2)),
                                 List$Empty$const
                               );
                             } else {
@@ -48049,7 +48053,7 @@ function details(t2, n2) {
                           })(),
                           prepend(
                             (() => {
-                              let $1 = ring_extra(name3);
+                              let $1 = ring_extra(name4);
                               if ($1 instanceof Some) {
                                 let g2 = $1[0];
                                 return prepend(
@@ -48062,11 +48066,11 @@ function details(t2, n2) {
                             })(),
                             prepend(
                               (() => {
-                                let $1 = ring_charge(name3);
+                                let $1 = ring_charge(name4);
                                 if ($1 instanceof Some) {
-                                  let rule = $1[0];
+                                  let rule2 = $1[0];
                                   return prepend(
-                                    brief(new GrantRule(rule)),
+                                    brief(new GrantRule(rule2)),
                                     List$Empty$const
                                   );
                                 } else {
@@ -48080,7 +48084,7 @@ function details(t2, n2) {
                       )
                     )
                   ) + (() => {
-                    let $1 = choice(name3);
+                    let $1 = choice(name4);
                     if ($1 instanceof Some) {
                       let a2 = $1[0][0];
                       let b2 = $1[0][1];
@@ -48093,11 +48097,11 @@ function details(t2, n2) {
                   })() + ".",
                   prepend(
                     (() => {
-                      let $1 = parked(name3);
+                      let $1 = parked(name4);
                       if ($1) {
                         return "Coming soon.";
                       } else {
-                        return "Unlock " + name3 + " by taking all " + to_string(
+                        return "Unlock " + name4 + " by taking all " + to_string(
                           length(ring)
                         ) + " ring nodes in one run.";
                       }
@@ -48148,11 +48152,11 @@ function details(t2, n2) {
       return prepend(bonus_name(b2), List$Empty$const);
     }
   } else {
-    let name3 = $2.name;
+    let name4 = $2.name;
     let g2 = $2.grant;
     let _pipe = unique(
       prepend(
-        name3,
+        name4,
         prepend(
           grant_name(g2),
           prepend(
@@ -48165,11 +48169,11 @@ function details(t2, n2) {
                     sk.effect
                   ) + ".";
                 } else if (g2 instanceof GrantRule) {
-                  let rule = g2[0];
-                  let $1 = levels(rule);
+                  let rule2 = g2[0];
+                  let $1 = levels(rule2);
                   if ($1) {
                     return "Up to level " + to_string(max_level) + ". Each level: " + rule_level_note(
-                      rule
+                      rule2
                     ) + ".";
                   } else {
                     return "";
@@ -48193,8 +48197,8 @@ function details(t2, n2) {
                       let _pipe2 = twin(t2, n2.id);
                       return then$(
                         _pipe2,
-                        (id2) => {
-                          let _pipe$1 = get(t2.nodes, id2);
+                        (id3) => {
+                          let _pipe$1 = get(t2.nodes, id3);
                           return from_result(_pipe$1);
                         }
                       );
@@ -48507,9 +48511,9 @@ var Unlocked = class extends CustomType {
   static {
     __name(this, "Unlocked");
   }
-  constructor(name3) {
+  constructor(name4) {
     super();
-    this.name = name3;
+    this.name = name4;
   }
 };
 var Stamped = class extends CustomType {
@@ -48960,10 +48964,10 @@ var Ring2 = class extends CustomType {
   static {
     __name(this, "Ring");
   }
-  constructor(gong, id2, rung) {
+  constructor(gong, id3, rung) {
     super();
     this.gong = gong;
-    this.id = id2;
+    this.id = id3;
     this.rung = rung;
   }
 };
@@ -49030,10 +49034,10 @@ var Brief = class extends CustomType {
   static {
     __name(this, "Brief");
   }
-  constructor(kind2, name3, tip) {
+  constructor(kind2, name4, tip) {
     super();
     this.kind = kind2;
-    this.name = name3;
+    this.name = name4;
     this.tip = tip;
   }
 };
@@ -49365,8 +49369,8 @@ var base_crit = 5;
 var card_faded = 0.25;
 var hidden_room_w = room_w;
 var hidden_room_h = room_h;
-function has3(p2, rule) {
-  return contains(p2.mods.rules, rule);
+function has3(p2, rule2) {
+  return contains(p2.mods.rules, rule2);
 }
 __name(has3, "has");
 function hover_full(p2) {
@@ -49505,9 +49509,9 @@ __name(bought_level, "bought_level");
 function class_cell(p2) {
   let $2 = p2.class;
   if ($2 instanceof Some) {
-    let id2 = $2[0];
+    let id3 = $2[0];
     return find(cells2(), (c2) => {
-      return c2.id === id2;
+      return c2.id === id3;
     });
   } else {
     return new Error2(void 0);
@@ -49638,10 +49642,10 @@ function player(world2) {
 __name(player, "player");
 function spare(world2, ids) {
   let p2 = player(world2);
-  let fresh2 = map3(ids, (id2) => {
-    return [id2, bash_spare];
+  let fresh3 = map3(ids, (id3) => {
+    return [id3, bash_spare];
   });
-  let kept = filter(
+  let kept2 = filter(
     p2.bashed,
     (b2) => {
       return !contains(ids, b2[0]);
@@ -49699,7 +49703,7 @@ function spare(world2, ids) {
         p2.marks,
         p2.crossed,
         p2.ram,
-        append(kept, fresh2),
+        append(kept2, fresh3),
         p2.crouch,
         p2.primed,
         p2.sharp,
@@ -50801,7 +50805,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       _block$52 = 100;
     }
     let ripost = _block$52;
-    let all2 = prepend(
+    let all3 = prepend(
       opener,
       prepend(
         luck,
@@ -50816,7 +50820,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     );
     return truncate(
       100 * fold2(
-        all2,
+        all3,
         1,
         (k2, pc2) => {
           return k2 * identity(pc2) / 100;
@@ -50884,9 +50888,9 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
   );
   let seed = $22[0];
   let rolls = $22[1];
-  let roll3 = /* @__PURE__ */ __name((id2) => {
+  let roll3 = /* @__PURE__ */ __name((id3) => {
     let $32 = find(rolls, (r3) => {
-      return r3[0] === id2;
+      return r3[0] === id3;
     });
     let r2;
     if ($32 instanceof Ok) {
@@ -52325,7 +52329,7 @@ function leapfrog(world2, before, dt2) {
         );
       }
     );
-    let fresh2 = map3(over, (e2) => {
+    let fresh3 = map3(over, (e2) => {
       return [e2.id, leapfrog_time];
     });
     let _block;
@@ -52384,7 +52388,7 @@ function leapfrog(world2, before, dt2) {
           p2.poise,
           p2.run,
           p2.run_left,
-          append(left, fresh2),
+          append(left, fresh3),
           p2.crossed,
           p2.ram,
           p2.bashed,
@@ -52730,7 +52734,7 @@ function cross_up(world2, before, dt2) {
         );
       }
     );
-    let fresh2 = map3(
+    let fresh3 = map3(
       passed,
       (e2) => {
         return [e2.id, riposte_wait + riposte_window + p2.dash_time];
@@ -52786,7 +52790,7 @@ function cross_up(world2, before, dt2) {
           p2.run,
           p2.run_left,
           p2.marks,
-          append(left, fresh2),
+          append(left, fresh3),
           p2.ram,
           p2.bashed,
           p2.crouch,
@@ -52918,9 +52922,9 @@ function zone_at(depth) {
 }
 __name(zone_at, "zone_at");
 function arena_at(run_seed, depth) {
-  let all2 = arenas(zone_at(depth));
-  let i2 = remainderInt(absolute_value(run_seed + depth), length(all2));
-  let $2 = drop(all2, i2);
+  let all3 = arenas(zone_at(depth));
+  let i2 = remainderInt(absolute_value(run_seed + depth), length(all3));
+  let $2 = drop(all3, i2);
   let picked;
   if ($2 instanceof Empty) {
     throw makeError(
@@ -53329,8 +53333,8 @@ function zone_name(zone) {
   if ($2 instanceof Empty) {
     return "?";
   } else {
-    let name3 = $2.head;
-    return name3;
+    let name4 = $2.head;
+    return name4;
   }
 }
 __name(zone_name, "zone_name");
@@ -53623,11 +53627,11 @@ function make_elite(enemies, seed, depth) {
     );
     return first(_pipe$3);
   }, "nth");
-  let crown = /* @__PURE__ */ __name((enemies2, id2, elite) => {
+  let crown = /* @__PURE__ */ __name((enemies2, id3, elite) => {
     return map3(
       enemies2,
       (e2) => {
-        let $62 = e2.id === id2;
+        let $62 = e2.id === id3;
         if ($62) {
           return new Enemy(
             e2.id,
@@ -53677,11 +53681,11 @@ function make_elite(enemies, seed, depth) {
   let $7 = nth4(picks, which);
   let $8 = nth4(pool2, mod);
   if ($6 && $7 instanceof Ok && $8 instanceof Ok) {
-    let id2 = $7[0];
+    let id3 = $7[0];
     let elite = $8[0];
-    let enemies$1 = crown(enemies, id2, elite);
+    let enemies$1 = crown(enemies, id3, elite);
     let rest = filter(picks, (p2) => {
-      return p2 !== id2;
+      return p2 !== id3;
     });
     let $9 = roll22 < of_zone(second_elite);
     let $10 = nth4(rest, which2);
@@ -55327,9 +55331,9 @@ function with_route(world2, route) {
   );
 }
 __name(with_route, "with_route");
-function full_of_skills(world2, id2) {
+function full_of_skills(world2, id3) {
   let p2 = player(world2);
-  let $2 = get(world2.tree.nodes, id2);
+  let $2 = get(world2.tree.nodes, id3);
   if ($2 instanceof Ok) {
     let $1 = $2[0].kind;
     if ($1 instanceof Notable && $1.grant instanceof GrantSkill) {
@@ -55365,11 +55369,11 @@ function spread_clear(loop$t, loop$built, loop$queue, loop$clear) {
       } else {
         _block = List$Empty$const;
       }
-      let fresh2 = _block;
+      let fresh3 = _block;
       loop$t = t2;
       loop$built = built;
-      loop$queue = append(rest, fresh2);
-      loop$clear = append(clear3, fresh2);
+      loop$queue = append(rest, fresh3);
+      loop$clear = append(clear3, fresh3);
     }
   }
 }
@@ -55412,22 +55416,22 @@ function clear_cells(world2) {
   }
 }
 __name(clear_cells, "clear_cells");
-function is_open(world2, id2) {
-  return contains(clear_cells(world2), cell_of(world2.tree, id2));
+function is_open(world2, id3) {
+  return contains(clear_cells(world2), cell_of(world2.tree, id3));
 }
 __name(is_open, "is_open");
-function passable(world2, id2) {
+function passable(world2, id3) {
   let p2 = player(world2);
-  let $2 = get(world2.tree.nodes, id2);
+  let $2 = get(world2.tree.nodes, id3);
   if ($2 instanceof Ok) {
     if ($2[0].kind instanceof Keystone) {
       return false;
     } else {
-      return !contains(p2.allocated, id2) && !locked(
+      return !contains(p2.allocated, id3) && !locked(
         world2.tree,
         p2.allocated,
-        id2
-      ) && is_open(world2, id2) && !full_of_skills(world2, id2);
+        id3
+      ) && is_open(world2, id3) && !full_of_skills(world2, id3);
     }
   } else {
     return false;
@@ -55448,8 +55452,8 @@ function keep_route(world2) {
   let owned$1 = /* @__PURE__ */ __name((_capture) => {
     return contains(p2.allocated, _capture);
   }, "owned$1");
-  let left = filter(p2.route, (id2) => {
-    return !owned$1(id2);
+  let left = filter(p2.route, (id3) => {
+    return !owned$1(id3);
   });
   let reached2 = owned$1(
     (() => {
@@ -55501,11 +55505,11 @@ function unlock_rings(world2) {
   _block = ((_capture) => {
     return playable(world2, _capture);
   })(_pipe$1);
-  let fresh2 = _block;
+  let fresh3 = _block;
   let names = filter_map(
     world2.tree.cells,
     (c2) => {
-      let $2 = contains(fresh2, c2.id);
+      let $2 = contains(fresh3, c2.id);
       if ($2) {
         return new Ok(new Unlocked(c2.name));
       } else {
@@ -55527,7 +55531,7 @@ function unlock_rings(world2) {
     world2.spare,
     world2.seed,
     world2.tree,
-    append(world2.unlocked, fresh2),
+    append(world2.unlocked, fresh3),
     world2.npcs,
     world2.time,
     world2.kills,
@@ -56958,7 +56962,7 @@ function apply_node(p2, kind2) {
         );
       }
     } else {
-      let rule = $2[0];
+      let rule2 = $2[0];
       let p$1 = with$2(
         new Mods(
           m2.bonus_hp,
@@ -56983,11 +56987,11 @@ function apply_node(p2, kind2) {
           m2.wall_jump,
           m2.slow_fall,
           m2.run_pct,
-          prepend(rule, m2.rules)
+          prepend(rule2, m2.rules)
         )
       );
       let m$1 = p$1.mods;
-      if (rule instanceof BloodPrice) {
+      if (rule2 instanceof BloodPrice) {
         return new Player(
           p$1.x,
           p$1.y,
@@ -57090,7 +57094,7 @@ function apply_node(p2, kind2) {
           p$1.route,
           p$1.banked
         );
-      } else if (rule instanceof Retribution) {
+      } else if (rule2 instanceof Retribution) {
         return new Player(
           p$1.x,
           p$1.y,
@@ -57193,7 +57197,7 @@ function apply_node(p2, kind2) {
           p$1.route,
           p$1.banked
         );
-      } else if (rule instanceof Aerialist) {
+      } else if (rule2 instanceof Aerialist) {
         return new Player(
           p$1.x,
           p$1.y,
@@ -57320,7 +57324,7 @@ function apply_node(p2, kind2) {
           p$1.route,
           p$1.banked
         );
-      } else if (rule instanceof GlassCannon) {
+      } else if (rule2 instanceof GlassCannon) {
         return new Player(
           p$1.x,
           p$1.y,
@@ -57423,7 +57427,7 @@ function apply_node(p2, kind2) {
           p$1.route,
           p$1.banked
         );
-      } else if (rule instanceof Focus) {
+      } else if (rule2 instanceof Focus) {
         return new Player(
           p$1.x,
           p$1.y,
@@ -57526,7 +57530,7 @@ function apply_node(p2, kind2) {
           p$1.route,
           p$1.banked
         );
-      } else if (rule instanceof Phoenix) {
+      } else if (rule2 instanceof Phoenix) {
         return new Player(
           p$1.x,
           p$1.y,
@@ -57636,7 +57640,7 @@ function apply_node(p2, kind2) {
   }
 }
 __name(apply_node, "apply_node");
-function transmutable2(world2, id2) {
+function transmutable2(world2, id3) {
   let p2 = player(world2);
   let $2 = p2.class;
   if ($2 instanceof Some) {
@@ -57645,21 +57649,21 @@ function transmutable2(world2, id2) {
       world2.tree,
       p2.allocated,
       own2,
-      id2
+      id3
     );
   } else {
     return false;
   }
 }
 __name(transmutable2, "transmutable");
-function transmute(world2, id2, otherwise) {
+function transmute(world2, id3, otherwise) {
   let p2 = player(world2);
-  let $2 = p2.points >= transmute_cost && transmutable2(world2, id2);
-  let $1 = get(world2.tree.nodes, id2);
+  let $2 = p2.points >= transmute_cost && transmutable2(world2, id3);
+  let $1 = get(world2.tree.nodes, id3);
   if ($2 && $1 instanceof Ok) {
     let $22 = $1[0].kind;
     if ($22 instanceof Keystone) {
-      let name3 = $22.name;
+      let name4 = $22.name;
       return new World(
         prepend(
           new Player(
@@ -57723,7 +57727,7 @@ function transmute(world2, id2, otherwise) {
             p2.loadout,
             p2.trained,
             p2.class,
-            prepend(id2, p2.allocated),
+            prepend(id3, p2.allocated),
             (() => {
               let _record = p2.mods;
               return new Mods(
@@ -57752,7 +57756,7 @@ function transmute(world2, id2, otherwise) {
                 append(
                   p2.mods.rules,
                   values(
-                    prepend(keystone_rule(name3), List$Empty$const)
+                    prepend(keystone_rule(name4), List$Empty$const)
                   )
                 )
               );
@@ -57853,27 +57857,27 @@ function transmute(world2, id2, otherwise) {
   }
 }
 __name(transmute, "transmute");
-function rule_level(p2, rule) {
+function rule_level(p2, rule2) {
   return count(p2.mods.rules, (r2) => {
-    return isEqual(r2, rule);
+    return isEqual(r2, rule2);
   });
 }
 __name(rule_level, "rule_level");
-function can_level(world2, id2) {
+function can_level(world2, id3) {
   let p2 = player(world2);
-  let $2 = get(world2.tree.nodes, id2);
+  let $2 = get(world2.tree.nodes, id3);
   if ($2 instanceof Ok) {
     let $1 = $2[0].kind;
     if ($1 instanceof Notable) {
       let $22 = $1.grant;
       if ($22 instanceof GrantSkill) {
         let s2 = $22[0];
-        return contains(p2.allocated, id2) && (!isEqual(
+        return contains(p2.allocated, id3) && (!isEqual(
           p2.class,
-          new Some(cell_of(world2.tree, id2))
-        ) || id2 !== signature_node(
+          new Some(cell_of(world2.tree, id3))
+        ) || id3 !== signature_node(
           world2.tree,
-          cell_of(world2.tree, id2)
+          cell_of(world2.tree, id3)
         ) || any(
           p2.loadout,
           (w2) => {
@@ -57887,7 +57891,7 @@ function can_level(world2, id2) {
         ) + mage_levels(p2, s2.effect) < max_level;
       } else if ($22 instanceof GrantRule) {
         let r2 = $22[0];
-        return levels(r2) && contains(p2.allocated, id2) && rule_level(
+        return levels(r2) && contains(p2.allocated, id3) && rule_level(
           p2,
           r2
         ) < max_level;
@@ -57902,11 +57906,11 @@ function can_level(world2, id2) {
   }
 }
 __name(can_level, "can_level");
-function level_up(world2, id2, otherwise) {
+function level_up(world2, id3, otherwise) {
   let p2 = player(world2);
   let price = node_price;
-  let $2 = p2.points >= price && can_level(world2, id2);
-  let $1 = get(world2.tree.nodes, id2);
+  let $2 = p2.points >= price && can_level(world2, id3);
+  let $1 = get(world2.tree.nodes, id3);
   if ($2 && $1 instanceof Ok) {
     let $22 = $1[0].kind;
     if ($22 instanceof Notable) {
@@ -58259,24 +58263,24 @@ function level_up(world2, id2, otherwise) {
   }
 }
 __name(level_up, "level_up");
-function take_node(world2, id2) {
+function take_node(world2, id3) {
   let p2 = player(world2);
   let price = node_price;
   let ok = p2.points >= price && !(p2.class instanceof None) && can_allocate(
     world2.tree,
     p2.allocated,
-    id2
-  ) && is_open(world2, id2);
+    id3
+  ) && is_open(world2, id3);
   return level_up(
     world2,
-    id2,
+    id3,
     () => {
       return transmute(
         world2,
-        id2,
+        id3,
         () => {
-          let ok$1 = ok && !full_of_skills(world2, id2);
-          let $2 = get(world2.tree.nodes, id2);
+          let ok$1 = ok && !full_of_skills(world2, id3);
+          let $2 = get(world2.tree.nodes, id3);
           if (ok$1 && $2 instanceof Ok) {
             let node3 = $2[0];
             let p$1 = new Player(
@@ -58340,7 +58344,7 @@ function take_node(world2, id2) {
               p2.loadout,
               p2.trained,
               p2.class,
-              prepend(id2, p2.allocated),
+              prepend(id3, p2.allocated),
               p2.mods,
               p2.tree_stats,
               p2.shield,
@@ -58442,8 +58446,8 @@ function take_node(world2, id2) {
   );
 }
 __name(take_node, "take_node");
-function cost(world2, id2) {
-  let $2 = transmutable2(world2, id2);
+function cost(world2, id3) {
+  let $2 = transmutable2(world2, id3);
   if ($2) {
     return transmute_cost;
   } else {
@@ -59204,8 +59208,8 @@ function camp_rest(world2) {
   }
 }
 __name(camp_rest, "camp_rest");
-function kit_mods(name3) {
-  if (name3 === "Hunter") {
+function kit_mods(name4) {
+  if (name4 === "Hunter") {
     return new Mods(
       bare.bonus_hp,
       bare.damage_pct,
@@ -59231,7 +59235,7 @@ function kit_mods(name3) {
       bare.run_pct,
       bare.rules
     );
-  } else if (name3 === "Sorcerer") {
+  } else if (name4 === "Sorcerer") {
     return new Mods(
       bare.bonus_hp,
       bare.damage_pct,
@@ -59257,7 +59261,7 @@ function kit_mods(name3) {
       bare.run_pct,
       bare.rules
     );
-  } else if (name3 === "Thief") {
+  } else if (name4 === "Thief") {
     return new Mods(
       bare.bonus_hp,
       bare.damage_pct,
@@ -59283,7 +59287,7 @@ function kit_mods(name3) {
       bare.run_pct,
       bare.rules
     );
-  } else if (name3 === "Cavalier") {
+  } else if (name4 === "Cavalier") {
     return new Mods(
       bare.bonus_hp,
       bare.damage_pct,
@@ -59309,7 +59313,7 @@ function kit_mods(name3) {
       bare.run_pct,
       bare.rules
     );
-  } else if (name3 === "Bandit") {
+  } else if (name4 === "Bandit") {
     return new Mods(
       bare.bonus_hp,
       bare.damage_pct,
@@ -59335,7 +59339,7 @@ function kit_mods(name3) {
       bare.run_pct,
       bare.rules
     );
-  } else if (name3 === "Duelist") {
+  } else if (name4 === "Duelist") {
     return new Mods(
       bare.bonus_hp,
       bare.damage_pct,
@@ -59361,7 +59365,7 @@ function kit_mods(name3) {
       bare.run_pct,
       bare.rules
     );
-  } else if (name3 === "Trickster") {
+  } else if (name4 === "Trickster") {
     return new Mods(
       25,
       bare.damage_pct,
@@ -59387,7 +59391,7 @@ function kit_mods(name3) {
       bare.run_pct,
       bare.rules
     );
-  } else if (name3 === "Bard") {
+  } else if (name4 === "Bard") {
     return new Mods(
       bare.bonus_hp,
       bare.damage_pct,
@@ -60417,15 +60421,15 @@ function perch_xp(zone) {
 }
 __name(perch_xp, "perch_xp");
 function dig_perch(world2, seed) {
-  let all2 = perches2(
+  let all3 = perches2(
     world2.level,
     [tunnel_end + 1, 0],
     prepend(world2.spare, world2.exits)
   );
   let $2 = unit(seed);
   let v3 = $2[1];
-  let i2 = truncate(v3 * identity(length(all2)));
-  let $1 = drop(all2, i2);
+  let i2 = truncate(v3 * identity(length(all3)));
+  let $1 = drop(all3, i2);
   if ($1 instanceof Empty) {
     return world2;
   } else {
@@ -61674,13 +61678,13 @@ function home2(world2) {
     _record.combo,
     _record.reading
   );
-  let fresh2 = _block;
+  let fresh3 = _block;
   let _block$1;
   let $2 = world2.hard_open;
   if ($2) {
-    _block$1 = open_hard(fresh2);
+    _block$1 = open_hard(fresh3);
   } else {
-    _block$1 = fresh2;
+    _block$1 = fresh3;
   }
   let fresh$1 = _block$1;
   let fresh$2 = open_peaks(fresh$1, world2.peaks_open);
@@ -68320,13 +68324,13 @@ function take_damage(world2) {
   );
 }
 __name(take_damage, "take_damage");
-function charge_full(p2, rule) {
+function charge_full(p2, rule2) {
   let $2 = inflicts(p2.weapon);
-  if (rule instanceof SpinUp) {
+  if (rule2 instanceof SpinUp) {
     return 1;
-  } else if (rule instanceof ChargedBolt && $2 instanceof Some && $2[0][0] instanceof Poison) {
+  } else if (rule2 instanceof ChargedBolt && $2 instanceof Some && $2[0][0] instanceof Poison) {
     return hex_charge;
-  } else if (rule instanceof WindUp) {
+  } else if (rule2 instanceof WindUp) {
     return 0.7;
   } else {
     return 0.8;
@@ -69819,12 +69823,12 @@ function parry(world2, box3) {
       }
     );
     let broken2 = $1[0];
-    let kept = $1[1];
+    let kept2 = $1[1];
     return new World(
       world2.players,
       world2.level,
       world2.enemies,
-      kept,
+      kept2,
       world2.strikes,
       append(
         world2.events,
@@ -69968,12 +69972,12 @@ function on_tempo(p2) {
   return has3(p2, Rule$Tempo$const) && p2.grounded && p2.touchdown <= tempo_window && p2.dash_time <= 0;
 }
 __name(on_tempo, "on_tempo");
-function charged_times(rule) {
-  if (rule instanceof ChargedBolt) {
+function charged_times(rule2) {
+  if (rule2 instanceof ChargedBolt) {
     return 3;
-  } else if (rule instanceof GreatSlash) {
+  } else if (rule2 instanceof GreatSlash) {
     return 2;
-  } else if (rule instanceof WindUp) {
+  } else if (rule2 instanceof WindUp) {
     return 3;
   } else {
     return 1;
@@ -70007,12 +70011,12 @@ function slip_step(p2) {
   }
 }
 __name(slip_step, "slip_step");
-function slipstream(step2) {
-  if (step2 === 0) {
+function slipstream(step3) {
+  if (step3 === 0) {
     return 0.8;
-  } else if (step2 === 1) {
+  } else if (step3 === 1) {
     return 1;
-  } else if (step2 === 2) {
+  } else if (step3 === 2) {
     return 1.2;
   } else {
     return 1.6;
@@ -70020,8 +70024,8 @@ function slipstream(step2) {
 }
 __name(slipstream, "slipstream");
 function surge(p2) {
-  let when3 = /* @__PURE__ */ __name((rule, yes, no2, cond) => {
-    let $3 = has3(p2, rule);
+  let when3 = /* @__PURE__ */ __name((rule2, yes, no2, cond) => {
+    let $3 = has3(p2, rule2);
     if ($3) {
       if (cond) {
         return yes;
@@ -70575,8 +70579,8 @@ function strike(world2, a2, box3) {
     let _block$15;
     let $12 = charged(p$2);
     if ($12 instanceof Some) {
-      let rule = $12[0];
-      _block$15 = dmg$1 * charged_times(rule);
+      let rule2 = $12[0];
+      _block$15 = dmg$1 * charged_times(rule2);
     } else {
       _block$15 = dmg$1;
     }
@@ -71328,7 +71332,7 @@ function combat(world2, me3) {
   let $2 = p2.attack;
   let $1 = charged(p2);
   if ($2 instanceof Some && $1 instanceof Some && $2[0].time === 0) {
-    let rule = $1[0];
+    let rule2 = $1[0];
     let _pipe = new World(
       world2.players,
       world2.level,
@@ -71338,7 +71342,7 @@ function combat(world2, me3) {
       append(
         world2.events,
         prepend(
-          new Said(brief(new GrantRule(rule)) + "!"),
+          new Said(brief(new GrantRule(rule2)) + "!"),
           List$Empty$const
         )
       ),
@@ -71385,7 +71389,7 @@ function combat(world2, me3) {
       world2.reading
     );
     _block = ((w2) => {
-      if (rule instanceof GreatSlash) {
+      if (rule2 instanceof GreatSlash) {
         return throw_wave(w2, me3);
       } else {
         return w2;
@@ -71944,7 +71948,7 @@ function summon(world2, summons) {
   } else {
     _block = world2.thorns;
   }
-  let kept = _block;
+  let kept2 = _block;
   let _block$1;
   if (raised instanceof Empty) {
     _block$1 = world2;
@@ -71983,7 +71987,7 @@ function summon(world2, summons) {
       world2.trail,
       world2.trails_done,
       world2.beacon,
-      append(kept, raised),
+      append(kept2, raised),
       world2.climb,
       world2.ahead,
       world2.hollow,
@@ -72504,7 +72508,7 @@ function orbit(world2, me3) {
     }
   );
   if ($1) {
-    let all2 = spawn2(
+    let all3 = spawn2(
       Effect$Orb$const,
       p2.x,
       p2.y,
@@ -72524,7 +72528,7 @@ function orbit(world2, me3) {
       [1, 0],
       p2.facing
     );
-    let _pipe = take(all2, length(all2) - length(p2.orbs_away));
+    let _pipe = take(all3, length(all3) - length(p2.orbs_away));
     _block = map3(_pipe, (_capture) => {
       return owned(_capture, me3);
     });
@@ -72552,7 +72556,7 @@ function orbit(world2, me3) {
       [orbs$1, List$Empty$const, 0],
       (acc2, shot2) => {
         let orbs$22 = acc2[0];
-        let kept2 = acc2[1];
+        let kept3 = acc2[1];
         let spent2 = acc2[2];
         let meets = /* @__PURE__ */ __name((o2) => {
           return overlaps(
@@ -72565,16 +72569,16 @@ function orbit(world2, me3) {
         });
         let $5 = $4[1];
         if ($5 instanceof Empty) {
-          return [orbs$22, prepend(shot2, kept2), spent2];
+          return [orbs$22, prepend(shot2, kept3), spent2];
         } else {
           let before = $4[0];
           let after = $5.tail;
-          return [append(before, after), kept2, spent2 + 1];
+          return [append(before, after), kept3, spent2 + 1];
         }
       }
     );
     let orbs$2 = $3[0];
-    let kept = $3[1];
+    let kept2 = $3[1];
     let spent = $3[2];
     let away$1 = append(repeat(orb_rooms, spent), p2.orbs_away);
     return new World(
@@ -72685,7 +72689,7 @@ function orbit(world2, me3) {
       ),
       world2.level,
       world2.enemies,
-      reverse2(kept),
+      reverse2(kept2),
       append(rest, orbs$2),
       world2.events,
       world2.depth,
@@ -74468,7 +74472,7 @@ function hold_charge(p2, input, dt2) {
           p$1.banked
         );
       } else {
-        let rule = $1[0];
+        let rule2 = $1[0];
         let t$1 = $22[0];
         let p$2 = new Player(
           p$1.x,
@@ -74572,8 +74576,8 @@ function hold_charge(p2, input, dt2) {
           p$1.route,
           p$1.banked
         );
-        let full = t$1 >= charge_full(p$2, rule);
-        if (rule instanceof SpinUp) {
+        let full = t$1 >= charge_full(p$2, rule2);
+        if (rule2 instanceof SpinUp) {
           if (t$1 >= 0.3) {
             return new Player(
               p$2.x,
@@ -74602,7 +74606,7 @@ function hold_charge(p2, input, dt2) {
                   orb_circle(p$2, t$1),
                   1 + (fling_far - 1) * min2(
                     1,
-                    divideFloat(t$1, charge_full(p$2, rule))
+                    divideFloat(t$1, charge_full(p$2, rule2))
                   )
                 ]
               ),
@@ -78058,8 +78062,8 @@ function clash(p2, n2) {
       if ($22 instanceof AutoAttack && charge2) {
         return "This will not work with your charge move: holding attack will keep swinging instead of charging.";
       } else {
-        let rule = $22;
-        let $3 = contains(charge_rules, rule) && has3(
+        let rule2 = $22;
+        let $3 = contains(charge_rules, rule2) && has3(
           p2,
           Rule$AutoAttack$const
         );
@@ -78081,9 +78085,9 @@ function charge_frac(p2) {
   let $2 = p2.charge;
   let $1 = charge_move(p2);
   if ($1 instanceof Some && $2 instanceof Charging2) {
-    let rule = $1[0];
+    let rule2 = $1[0];
     let t2 = $2[0];
-    return min2(1, divideFloat(t2, charge_full(p2, rule)));
+    return min2(1, divideFloat(t2, charge_full(p2, rule2)));
   } else {
     return 0;
   }
@@ -78181,14 +78185,14 @@ function at_beacon(world2) {
   }
 }
 __name(at_beacon, "at_beacon");
-function take_foothold(world2, id2) {
+function take_foothold(world2, id3) {
   let p2 = player(world2);
-  let $2 = contains(p2.offer, id2);
-  let $1 = get(world2.tree.nodes, id2);
+  let $2 = contains(p2.offer, id3);
+  let $1 = get(world2.tree.nodes, id3);
   if ($2 && $1 instanceof Ok) {
     let node3 = $1[0];
     let gift = foothold_points(p2);
-    let region2 = region_of(world2.tree, id2);
+    let region2 = region_of(world2.tree, id3);
     let q2 = new Player(
       p2.x,
       p2.y,
@@ -78250,7 +78254,7 @@ function take_foothold(world2, id2) {
       p2.loadout,
       p2.trained,
       p2.class,
-      prepend(id2, p2.allocated),
+      prepend(id3, p2.allocated),
       p2.mods,
       p2.tree_stats,
       p2.shield,
@@ -78285,7 +78289,7 @@ function take_foothold(world2, id2) {
       p2.orbs_away,
       p2.curses,
       unique(prepend(region2, p2.opened)),
-      prepend(id2, p2.footholds),
+      prepend(id3, p2.footholds),
       p2.materials,
       List$Empty$const,
       p2.route,
@@ -78296,7 +78300,7 @@ function take_foothold(world2, id2) {
     let $22 = find(
       world2.tree.cells,
       (c2) => {
-        return c2.id === cell_of(world2.tree, id2);
+        return c2.id === cell_of(world2.tree, id3);
       }
     );
     if ($22 instanceof Ok) {
@@ -78776,21 +78780,21 @@ function climb_again(world2, door) {
   }
 }
 __name(climb_again, "climb_again");
-function allocate(world2, id2) {
-  let _pipe = take_node(world2, id2);
+function allocate(world2, id3) {
+  let _pipe = take_node(world2, id3);
   return keep_route(_pipe);
 }
 __name(allocate, "allocate");
-function can_take(world2, id2) {
-  return can_allocate(world2.tree, player(world2).allocated, id2) && is_open(
+function can_take(world2, id3) {
+  return can_allocate(world2.tree, player(world2).allocated, id3) && is_open(
     world2,
-    id2
-  ) && !full_of_skills(world2, id2) || transmutable2(world2, id2);
+    id3
+  ) && !full_of_skills(world2, id3) || transmutable2(world2, id3);
 }
 __name(can_take, "can_take");
 function path_cost(world2, path) {
-  return fold2(path, 0, (sum3, id2) => {
-    return sum3 + cost(world2, id2);
+  return fold2(path, 0, (sum3, id3) => {
+    return sum3 + cost(world2, id3);
   });
 }
 __name(path_cost, "path_cost");
@@ -78799,26 +78803,26 @@ function plan_points(world2) {
   return path_cost(world2, p2.route) - min(p2.banked, p2.points);
 }
 __name(plan_points, "plan_points");
-function neighbours_of(world2, id2) {
-  let _pipe = get(world2.tree.neighbours, id2);
+function neighbours_of(world2, id3) {
+  let _pipe = get(world2.tree.neighbours, id3);
   return result_or(_pipe, List$Empty$const);
 }
 __name(neighbours_of, "neighbours_of");
 function walk_back(loop$came, loop$id, loop$acc) {
   while (true) {
     let came = loop$came;
-    let id2 = loop$id;
+    let id3 = loop$id;
     let acc2 = loop$acc;
-    let $2 = get(came, id2);
+    let $2 = get(came, id3);
     if ($2 instanceof Ok) {
       let $1 = $2[0];
       if ($1 === -1) {
-        return prepend(id2, acc2);
+        return prepend(id3, acc2);
       } else {
         let from = $1;
         loop$came = came;
         loop$id = from;
-        loop$acc = prepend(id2, acc2);
+        loop$acc = prepend(id3, acc2);
       }
     } else {
       return acc2;
@@ -78844,9 +78848,9 @@ function search(loop$world, loop$open, loop$target, loop$layer, loop$came) {
       let $1 = fold(
         layer,
         [make(), came],
-        (acc2, id2, n2) => {
+        (acc2, id3, n2) => {
           return fold2(
-            neighbours_of(world2, id2),
+            neighbours_of(world2, id3),
             acc2,
             (acc3, m2) => {
               let next$12 = acc3[0];
@@ -78862,7 +78866,7 @@ function search(loop$world, loop$open, loop$target, loop$layer, loop$came) {
                 } else {
                   return [
                     insert(next$12, m2, n2),
-                    insert(came$12, m2, id2)
+                    insert(came$12, m2, id3)
                   ];
                 }
               }
@@ -78887,8 +78891,8 @@ function search(loop$world, loop$open, loop$target, loop$layer, loop$came) {
 }
 __name(search, "search");
 function fewest(world2, target, from, avoid) {
-  let open = /* @__PURE__ */ __name((id2) => {
-    return passable(world2, id2) && !contains(avoid, id2);
+  let open = /* @__PURE__ */ __name((id3) => {
+    return passable(world2, id3) && !contains(avoid, id3);
   }, "open");
   let _block;
   let _pipe = flat_map(
@@ -78904,21 +78908,21 @@ function fewest(world2, target, from, avoid) {
     world2,
     open,
     target,
-    from_list(map3(first3, (id2) => {
-      return [id2, 1];
+    from_list(map3(first3, (id3) => {
+      return [id3, 1];
     })),
-    from_list(map3(first3, (id2) => {
-      return [id2, -1];
+    from_list(map3(first3, (id3) => {
+      return [id3, -1];
     }))
   );
 }
 __name(fewest, "fewest");
 function ways(world2, target) {
   let p2 = player(world2);
-  let $2 = split_while(p2.route, (id2) => {
-    return id2 !== target;
+  let $2 = split_while(p2.route, (id3) => {
+    return id3 !== target;
   });
-  let kept = $2[0];
+  let kept2 = $2[0];
   let rest = $2[1];
   let $1 = !(p2.class instanceof None) && passable(world2, target);
   let $22 = last(p2.route);
@@ -78944,16 +78948,16 @@ function ways(world2, target) {
         return fewest(world2, target, p2.allocated, List$Empty$const);
       }
     } else {
-      return [append(kept, prepend(target, List$Empty$const)), 1];
+      return [append(kept2, prepend(target, List$Empty$const)), 1];
     }
   } else {
     return [List$Empty$const, 0];
   }
 }
 __name(ways, "ways");
-function set_plan(world2, id2) {
-  let $2 = ways(world2, id2);
-  if (id2 === -1) {
+function set_plan(world2, id3) {
+  let $2 = ways(world2, id3);
+  if (id3 === -1) {
     return with_route(world2, List$Empty$const);
   } else if ($2[1] === 1) {
     let path = $2[0];
@@ -78977,15 +78981,15 @@ function spend_plan(world2) {
   }
 }
 __name(spend_plan, "spend_plan");
-function plan_ways(world2, id2) {
-  return ways(world2, id2)[1];
+function plan_ways(world2, id3) {
+  return ways(world2, id3)[1];
 }
 __name(plan_ways, "plan_ways");
-function plan_spend(world2, id2) {
-  let $2 = plan_ways(world2, id2);
+function plan_spend(world2, id3) {
+  let $2 = plan_ways(world2, id3);
   if ($2 === 1) {
     let had = player(world2).allocated;
-    let _pipe = player(spend_plan(set_plan(world2, id2))).allocated;
+    let _pipe = player(spend_plan(set_plan(world2, id3))).allocated;
     let _pipe$1 = filter(
       _pipe,
       (n2) => {
@@ -78998,8 +79002,8 @@ function plan_spend(world2, id2) {
   }
 }
 __name(plan_spend, "plan_spend");
-function plan_path(world2, id2) {
-  return ways(world2, id2)[0];
+function plan_path(world2, id3) {
+  return ways(world2, id3)[0];
 }
 __name(plan_path, "plan_path");
 function build_points(world2) {
@@ -79015,9 +79019,9 @@ function build_points(world2) {
     let nodes2 = fold2(
       p2.allocated,
       0,
-      (sum3, id2) => {
-        let $1 = contains(free, id2);
-        let $22 = isEqual(new Some(id2), transmuted2);
+      (sum3, id3) => {
+        let $1 = contains(free, id3);
+        let $22 = isEqual(new Some(id3), transmuted2);
         if ($1) {
           return sum3;
         } else if ($22) {
@@ -79095,9 +79099,9 @@ function set_unlocked(world2, unlocked) {
 }
 __name(set_unlocked, "set_unlocked");
 function class_name(world2) {
-  let id2 = unwrap(player(world2).class, -1);
+  let id3 = unwrap(player(world2).class, -1);
   let $2 = find(world2.tree.cells, (c2) => {
-    return c2.id === id2;
+    return c2.id === id3;
   });
   if ($2 instanceof Ok) {
     let c2 = $2[0];
@@ -79107,10 +79111,10 @@ function class_name(world2) {
   }
 }
 __name(class_name, "class_name");
-function node_level(world2, id2) {
+function node_level(world2, id3) {
   let p2 = player(world2);
-  let $2 = contains(p2.allocated, id2);
-  let $1 = get(world2.tree.nodes, id2);
+  let $2 = contains(p2.allocated, id3);
+  let $1 = get(world2.tree.nodes, id3);
   if ($2 && $1 instanceof Ok) {
     let $22 = $1[0].kind;
     if ($22 instanceof Notable) {
@@ -79158,8 +79162,8 @@ function cache_payoff_now(world2) {
   }
 }
 __name(cache_payoff_now, "cache_payoff_now");
-function kit_move(name3) {
-  let m2 = kit_mods(name3);
+function kit_move(name4) {
+  let m2 = kit_mods(name4);
   let $2 = m2.dashes;
   let $1 = m2.wall_jump;
   if ($1) {
@@ -79221,7 +79225,7 @@ function npc_lines(world2, n2) {
       );
     }
     let $22 = details(world2.tree, node3);
-    let name3;
+    let name4;
     let rest;
     if ($22 instanceof Empty) {
       throw makeError(
@@ -79258,7 +79262,7 @@ function npc_lines(world2, n2) {
           }
         );
       } else {
-        name3 = $22.head;
+        name4 = $22.head;
         rest = $3.tail;
       }
     }
@@ -79269,23 +79273,23 @@ function npc_lines(world2, n2) {
     if ($4) {
       _block = "Current class.";
     } else if ($5) {
-      _block = "{up}: become " + name3 + ".";
+      _block = "{up}: become " + name4 + ".";
     } else {
-      _block = "Locked \xB7 complete " + name3 + "'s ring in one run.";
+      _block = "Locked \xB7 complete " + name4 + "'s ring in one run.";
     }
     let status = _block;
-    let $6 = parked(name3);
+    let $6 = parked(name4);
     if ($6) {
-      return prepend(name3, prepend("Coming soon.", List$Empty$const));
+      return prepend(name4, prepend("Coming soon.", List$Empty$const));
     } else {
       return flatten(
         prepend(
-          prepend(name3, List$Empty$const),
+          prepend(name4, List$Empty$const),
           prepend(
             about,
             prepend(
               prepend(
-                "Move: " + kit_move(name3),
+                "Move: " + kit_move(name4),
                 prepend(status, List$Empty$const)
               ),
               List$Empty$const
@@ -79752,8 +79756,8 @@ function casts(p2, which) {
   return any(p2.loadout, which);
 }
 __name(casts, "casts");
-function owns(p2, rule) {
-  return rule_level(p2, rule) > 0;
+function owns(p2, rule2) {
+  return rule_level(p2, rule2) > 0;
 }
 __name(owns, "owns");
 function drops2(w2) {
@@ -79886,9 +79890,9 @@ var NAMES = {
   nintendo: { A: "B", B: "A", X: "Y", Y: "X", LB: "L", RB: "R", LT: "ZL", RT: "ZR", Select: "\u2212", Start: "+", L: "L Stick" }
 };
 var padFamily = /* @__PURE__ */ __name((gp2) => {
-  const id2 = gp2?.id ?? "";
-  if (/054c|playstation|dualsense|dualshock/i.test(id2)) return "playstation";
-  if (/057e|nintendo|pro controller|joy-con/i.test(id2)) return "nintendo";
+  const id3 = gp2?.id ?? "";
+  if (/054c|playstation|dualsense|dualshock/i.test(id3)) return "playstation";
+  if (/057e|nintendo|pro controller|joy-con/i.test(id3)) return "nintendo";
   return "xbox";
 }, "padFamily");
 var padName = /* @__PURE__ */ __name((b2, gp2) => NAMES[padFamily(gp2)]?.[b2] ?? b2, "padName");
@@ -80383,8 +80387,8 @@ function bonusGlyph(ctx2, g2, x2, y2, u2, col) {
 }
 __name(bonusGlyph, "bonusGlyph");
 var heroImages = /* @__PURE__ */ new Map();
-function heroImage(name3) {
-  const key4 = name3.toLowerCase();
+function heroImage(name4) {
+  const key4 = name4.toLowerCase();
   if (!heroImages.has(key4)) {
     const img = new Image();
     want(`art/heroes/${key4}.webp`).then((u2) => img.src = u2);
@@ -80395,8 +80399,8 @@ function heroImage(name3) {
 __name(heroImage, "heroImage");
 var ATLASES = new Set(ASSETS.map(([path]) => path));
 var heroSheets = /* @__PURE__ */ new Map();
-function heroSheet(name3) {
-  const key4 = name3.toLowerCase(), path = `art/sprites/${key4}`;
+function heroSheet(name4) {
+  const key4 = name4.toLowerCase(), path = `art/sprites/${key4}`;
   if (!ATLASES.has(`${path}.json`)) return null;
   if (!heroSheets.has(key4)) {
     const sheet = { table: null, img: new Image() };
@@ -80660,15 +80664,15 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     const from = byId.get(focusId);
     const pick3 = /* @__PURE__ */ __name((ids, cone) => {
       let best = null, bestScore = -Infinity;
-      for (const id2 of ids) {
-        const n2 = byId.get(id2), vx = n2.x - from.x, vy = n2.y - from.y, len = Math.hypot(vx, vy);
+      for (const id3 of ids) {
+        const n2 = byId.get(id3), vx = n2.x - from.x, vy = n2.y - from.y, len = Math.hypot(vx, vy);
         if (!len) continue;
         const cos2 = (vx * dx + vy * dy) / len;
         if (cos2 < cone) continue;
         const score = cos2 * 2 - len / 40;
         if (score > bestScore) {
           bestScore = score;
-          best = id2;
+          best = id3;
         }
       }
       return best;
@@ -80702,14 +80706,14 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     }
     if (!picking && !d2.available(n2)) {
       if (!shown("plan") && d2.target !== n2.id) return;
-      const id2 = d2.target === n2.id ? -1 : n2.id;
-      if (id2 >= 0 && plan_ways(w2, id2) !== 1) return;
-      const spend = id2 >= 0 ? plan_spend(w2, id2).toArray() : [];
+      const id3 = d2.target === n2.id ? -1 : n2.id;
+      if (id3 >= 0 && plan_ways(w2, id3) !== 1) return;
+      const spend = id3 >= 0 ? plan_spend(w2, id3).toArray() : [];
       if (spend.length) {
-        confirm = { id: id2, spend, points: d2.p.points };
+        confirm = { id: id3, spend, points: d2.p.points };
         return;
       }
-      setWorld(set_plan(w2, id2), ["p", id2]);
+      setWorld(set_plan(w2, id3), ["p", id3]);
       return;
     }
     const after = picking ? choose_class(w2, n2.id) : allocate(w2, n2.id);
@@ -80728,13 +80732,13 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (after.events.toArray().some((ev) => ev instanceof Unlocked)) onUnlock();
   }
   __name(answer, "answer");
-  function jumpClass(step2) {
+  function jumpClass(step3) {
     hoverId = null;
     const order = cells3.map((c2) => c2.id);
     const cur = byId.get(focusId);
     const here = cur.kind instanceof Keystone ? cur.id : cur.cell >= 0 ? cur.cell : order[0];
     const i2 = order.indexOf(here);
-    focusId = order[(i2 + step2 + order.length) % order.length];
+    focusId = order[(i2 + step3 + order.length) % order.length];
   }
   __name(jumpClass, "jumpClass");
   let focusFor, ownedBefore = 0;
@@ -80774,8 +80778,8 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (!open) toggle2();
     const { w: w2, p: p2, owned: owned2 } = derive();
     const home3 = byId.get(p2.class[0] ?? focusId) ?? byId.get(focusId);
-    const fresh2 = nodes2.filter((n2) => !(n2.kind instanceof Keystone) && !owned2.has(n2.id) && can_take(w2, n2.id));
-    const pool2 = fresh2.length ? fresh2 : nodes2.filter((n2) => !(n2.kind instanceof Keystone) && can_level(w2, n2.id));
+    const fresh3 = nodes2.filter((n2) => !(n2.kind instanceof Keystone) && !owned2.has(n2.id) && can_take(w2, n2.id));
+    const pool2 = fresh3.length ? fresh3 : nodes2.filter((n2) => !(n2.kind instanceof Keystone) && can_level(w2, n2.id));
     const near = /* @__PURE__ */ __name((n2) => Math.hypot(n2.x - home3.x, n2.y - home3.y), "near");
     const best = pool2.sort((a2, b2) => near(a2) - near(b2))[0];
     if (best) focusId = best.id;
@@ -81022,16 +81026,16 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
         say(String(lv2), bx, by + br2 * 0.42, `800 ${wholeTree ? 11 : 16}px "Baloo 2"`, "#fff", "center");
       }
     }
-    for (const id2 of d2.route) {
-      const n2 = byId.get(id2), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
+    for (const id3 of d2.route) {
+      const n2 = byId.get(id3), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
       ctx2.strokeStyle = GOLD;
-      ctx2.lineWidth = id2 === d2.target ? 4 : 2.5;
-      shapePath(k2, x2, y2, r2 + (id2 === d2.target ? 6 : 4));
+      ctx2.lineWidth = id3 === d2.target ? 4 : 2.5;
+      shapePath(k2, x2, y2, r2 + (id3 === d2.target ? 6 : 4));
       ctx2.stroke();
     }
     drawFog(d2);
-    for (const id2 of d2.offer) {
-      const n2 = byId.get(id2), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
+    for (const id3 of d2.offer) {
+      const n2 = byId.get(id3), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
       const pulse2 = (Math.sin(performance.now() / 180) + 1) / 2;
       ctx2.beginPath();
       ctx2.arc(x2, y2, r2 + 7 + pulse2 * 6, 0, Math.PI * 2);
@@ -81090,8 +81094,8 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     let title = lines[0];
     let body3 = lines.slice(1).filter((l2) => l2 !== "Class" && (shown("rings") || !l2.startsWith("Unlock ")));
     if (kindOf(f2) === "rule" && title.includes(": ")) {
-      const [name3, ...rest] = title.split(": ");
-      title = name3;
+      const [name4, ...rest] = title.split(": ");
+      title = name4;
       body3 = [...wrap(rest.join(": "), F2.body, CARD_TEXT), ...body3];
     }
     body3 = clamp3(body3.flatMap((l2) => wrap(l2, F2.body, CARD_TEXT)), 14, F2.body, CARD_TEXT);
@@ -81194,7 +81198,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   const edgeAt = new Map(edges3.map(([a2, b2], i2) => [`${a2}-${b2}`, i2]));
   function drawWay(d2, way, dashed) {
     if (!way.length) return;
-    const start2 = neighbours.get(way[0]).find((id2) => d2.owned.has(id2));
+    const start2 = neighbours.get(way[0]).find((id3) => d2.owned.has(id3));
     const ids = start2 == null ? way : [start2, ...way];
     ctx2.save();
     ctx2.strokeStyle = GOLD;
@@ -81250,11 +81254,11 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   const cardOrder = /* @__PURE__ */ __name((offer) => [...offer].sort((a2, b2) => byId.get(a2).x - byId.get(b2).x), "cardOrder");
   let cardRects = [];
   const opensCache = /* @__PURE__ */ new Map();
-  function footholdOpens(w2, id2) {
-    const key5 = `${id2}:${w2.players.head.allocated.toArray().length}:${w2.players.head.footholds.toArray().length}`;
+  function footholdOpens(w2, id3) {
+    const key5 = `${id3}:${w2.players.head.allocated.toArray().length}:${w2.players.head.footholds.toArray().length}`;
     if (!opensCache.has(key5)) {
       const before = new Set(clear_cells(w2).toArray());
-      opensCache.set(key5, clear_cells(take_foothold(w2, id2)).toArray().filter((c2) => !before.has(c2)));
+      opensCache.set(key5, clear_cells(take_foothold(w2, id3)).toArray().filter((c2) => !before.has(c2)));
     }
     return opensCache.get(key5);
   }
@@ -81266,7 +81270,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     say("Pick a foothold", CARD.x + 4, 46, '800 32px "Baloo 2"', STRONG);
     const gift = `Whichever you pick: the node is yours free, +${pointWords(foothold_points(d2.p))}. Its class and the classes next to it come out of the fog.`;
     clamp3(wrap(gift, F2.hint, W2 - 40), 1, F2.hint, W2 - 40).forEach((l2) => say(l2, CARD.x + 4, 76, F2.hint, BODY));
-    cardRects = order.map((id2, i2) => ({ id: id2, x: CARD.x + i2 * (cw + CARD.gap), y: CARD.y, w: cw, h: CARD.h }));
+    cardRects = order.map((id3, i2) => ({ id: id3, x: CARD.x + i2 * (cw + CARD.gap), y: CARD.y, w: cw, h: CARD.h }));
     for (const r2 of cardRects) drawFootholdCard(d2, r2, r2.id === focusId);
   }
   __name(drawFootholds, "drawFootholds");
@@ -81310,11 +81314,11 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     for (const nb of notables) {
       if (yy > mapY - 44) break;
       const k2 = kindOf(nb), text = grant_name(nb.kind.grant), named = text.includes(": ");
-      const name3 = named ? text.split(": ")[0] : notableName(nb), what = named ? text.split(": ").slice(1).join(": ") : text;
+      const name4 = named ? text.split(": ")[0] : notableName(nb), what = named ? text.split(": ").slice(1).join(": ") : text;
       shapePath(k2, ix + 7, yy - 5, 6);
       ctx2.fillStyle = KIND[k2];
       ctx2.fill();
-      say(fit(name3, F2.strong, iw - 24), ix + 20, yy, F2.strong, STRONG);
+      say(fit(name4, F2.strong, iw - 24), ix + 20, yy, F2.strong, STRONG);
       yy += 20;
       for (const l2 of wrap(what, F2.small, iw - 20).slice(0, 2)) {
         if (yy > mapY - 30) break;
@@ -81484,7 +81488,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     if (m2.dashes > 0) tiles.push({ k: "move", name: "Dash", sub: `\xD7${m2.dashes}`, detail: `${m2.dashes} dash charge${m2.dashes > 1 ? "s" : ""}. They refill when you land.` });
     if (m2.wall_jump) tiles.push({ k: "move", name: "Wall-jump", sub: "move", detail: "Jump off walls." });
     if (m2.slow_fall) tiles.push({ k: "move", name: "Slow fall", sub: "move", detail: "Hold jump while falling to drift down." });
-    const all2 = m2.rules.toArray(), rules = all2.filter((r2, i2) => all2.findIndex((q2) => q2.constructor === r2.constructor) === i2);
+    const all3 = m2.rules.toArray(), rules = all3.filter((r2, i2) => all3.findIndex((q2) => q2.constructor === r2.constructor) === i2);
     const ks2 = keystone_rule(class_name(getWorld()))[0];
     rules.forEach((r2) => {
       const text = grant_name(new GrantRule(r2)), lv = rule_level(p2, r2);
@@ -81506,7 +81510,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     const { p: p2, w: w2 } = d2, x2 = 16, sw = 436;
     card(x2, 16, sw, PANE_AREA.h);
     const st2 = p2.stats;
-    const name3 = d2.picking ? "Choose a class" : class_name(w2);
+    const name4 = d2.picking ? "Choose a class" : class_name(w2);
     ctx2.fillStyle = d2.picking ? "#c9bdb3" : mix2(st2.fighter, st2.rogue, st2.mage);
     ctx2.strokeStyle = INK;
     ctx2.lineWidth = 3;
@@ -81514,7 +81518,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     ctx2.roundRect(x2 + 16, 32, 104, 124, 14);
     ctx2.fill();
     ctx2.stroke();
-    const sheet = d2.picking ? null : heroSheet(name3), img = d2.picking ? null : heroImage(name3);
+    const sheet = d2.picking ? null : heroSheet(name4), img = d2.picking ? null : heroImage(name4);
     const t2 = sheet?.table;
     if (t2 && sheet.img.complete && sheet.img.naturalWidth) {
       const f2 = t2.idle[Math.floor(performance.now() / 1e3 / t2.breath) % t2.idle.length];
@@ -81529,8 +81533,8 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     } else if (img && img.complete && img.naturalWidth) {
       const s2 = Math.min(94 / img.naturalWidth, 114 / img.naturalHeight), iw = img.naturalWidth * s2, ih2 = img.naturalHeight * s2;
       ctx2.drawImage(img, x2 + 68 - iw / 2, 94 - ih2 / 2, iw, ih2);
-    } else say(d2.picking ? "?" : name3[0], x2 + 68, 116, '800 60px "Baloo 2"', "#fff", "center");
-    say(fit(name3, '800 32px "Baloo 2"', 280), x2 + 136, 64, '800 32px "Baloo 2"', STRONG);
+    } else say(d2.picking ? "?" : name4[0], x2 + 68, 116, '800 60px "Baloo 2"', "#fff", "center");
+    say(fit(name4, '800 32px "Baloo 2"', 280), x2 + 136, 64, '800 32px "Baloo 2"', STRONG);
     say(`Level ${p2.lvl}`, x2 + 138, 92, '700 19px "Baloo 2"', "#6b5a52");
     const need = xp_needed(p2.lvl), bx = x2 + 138, by = 102, bw = 160;
     ctx2.fillStyle = "#efe5d8";
@@ -81717,7 +81721,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       tabX += tw + 6;
     });
     button("RT", tabX + 2, ty2 + 2);
-    rows2.push(found2.map((name4) => [name4, "", true]));
+    rows2.push(found2.map((name5) => [name5, "", true]));
     rows2[tab].forEach(([label2, v3, raised], i2) => {
       const cx = x2 + 18 + i2 % 2 * 206, cy = ty2 + 30 + Math.floor(i2 / 2) * 23;
       ctx2.globalAlpha = raised ? 1 : 0.45;
@@ -81728,8 +81732,8 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   }
   __name(drawSheet, "drawSheet");
   function drawConfirm(d2) {
-    const c2 = confirm, spent = c2.spend.reduce((s2, id2) => s2 + cost(d2.w, id2), 0);
-    const names = c2.spend.map((id2) => label_brief(byId.get(id2)));
+    const c2 = confirm, spent = c2.spend.reduce((s2, id3) => s2 + cost(d2.w, id3), 0);
+    const names = c2.spend.map((id3) => label_brief(byId.get(id3)));
     const left = c2.points - spent;
     const lines = [...names.map((n2, i2) => `${i2 + 1}. ${n2}`), ...left > 0 ? [`${left} point${left > 1 ? "s" : ""} saved for next node`] : []];
     const cw = 500, ch2 = 138 + lines.length * 25, cx = PANE_AREA.x + (PANE_AREA.w - cw) / 2, cy = PANE_AREA.y + (PANE_AREA.h - ch2) / 2;
@@ -81763,9 +81767,9 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
   __name(drawPrompts, "drawPrompts");
   function noteLayers(d2) {
     if (watching() || d2.picking) return;
-    const fogNext = [...d2.owned].some((id2) => (neighbours.get(id2) ?? []).some((n2) => d2.fogged(byId.get(n2))));
-    const fresh2 = layers2.note({ spent: build_points(d2.w), fogNext, bossBeaten: d2.p.footholds.toArray().length > 0 || d2.offer.length > 0 });
-    const line3 = fresh2.map((l2) => NEW_LAYER[l2]).find(Boolean);
+    const fogNext = [...d2.owned].some((id3) => (neighbours.get(id3) ?? []).some((n2) => d2.fogged(byId.get(n2))));
+    const fresh3 = layers2.note({ spent: build_points(d2.w), fogNext, bossBeaten: d2.p.footholds.toArray().length > 0 || d2.offer.length > 0 });
+    const line3 = fresh3.map((l2) => NEW_LAYER[l2]).find(Boolean);
     if (line3 && !d2.choosing) teaching = line3;
   }
   __name(noteLayers, "noteLayers");
@@ -81796,10 +81800,10 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     cv.style.cursor = mouseNode != null && d2.available(byId.get(mouseNode)) ? "pointer" : "default";
   }
   __name(draw, "draw");
-  const point2 = /* @__PURE__ */ __name((id2) => {
-    if (byId.has(id2)) focusId = id2;
+  const point2 = /* @__PURE__ */ __name((id3) => {
+    if (byId.has(id3)) focusId = id3;
   }, "point");
-  const nodeName = /* @__PURE__ */ __name((id2) => byId.has(id2) ? label_brief(byId.get(id2)) : `node ${id2}`, "nodeName");
+  const nodeName = /* @__PURE__ */ __name((id3) => byId.has(id3) ? label_brief(byId.get(id3)) : `node ${id3}`, "nodeName");
   return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle: toggle2, teach, beacon: beacon2, key: key4, pad, draw, point: point2, nodeName, focus: /* @__PURE__ */ __name(() => focusId, "focus"), hover: /* @__PURE__ */ __name(() => hoverId, "hover"), camera: /* @__PURE__ */ __name(() => cam2, "camera") };
 }
 __name(createTreeScreen, "createTreeScreen");
@@ -81843,10 +81847,10 @@ function createDisclosure(storage, opts = {}) {
   return {
     has: /* @__PURE__ */ __name((layer) => on2.has(layer), "has"),
     note(facts) {
-      const fresh2 = reached(facts).filter((l2) => !on2.has(l2));
-      fresh2.forEach((l2) => on2.add(l2));
-      if (fresh2.length) save2();
-      return fresh2;
+      const fresh3 = reached(facts).filter((l2) => !on2.has(l2));
+      fresh3.forEach((l2) => on2.add(l2));
+      if (fresh3.length) save2();
+      return fresh3;
     }
   };
 }
@@ -82060,15 +82064,15 @@ function repeat3(n2, jitter = 0) {
   return { gain: 0.7 ** k2, pitch: 0.89 ** k2 * (1 + 0.03 * jitter) };
 }
 __name(repeat3, "repeat");
-function play(name3) {
-  played[name3] = (played[name3] || 0) + 1;
+function play(name4) {
+  played[name4] = (played[name4] || 0) + 1;
   if (!ctx || ctx.state !== "running") return;
-  const now = ctx.currentTime, since = now - (last2[name3] ?? -1);
+  const now = ctx.currentTime, since = now - (last2[name4] ?? -1);
   if (since < 0.045) return;
-  streak[name3] = since < 0.5 ? (streak[name3] ?? 0) + 1 : 0;
-  ({ gain, pitch } = repeat3(streak[name3], Math.random() * 2 - 1));
-  last2[name3] = now;
-  SOUNDS[name3]();
+  streak[name4] = since < 0.5 ? (streak[name4] ?? 0) + 1 : 0;
+  ({ gain, pitch } = repeat3(streak[name4], Math.random() * 2 - 1));
+  last2[name4] = now;
+  SOUNDS[name4]();
 }
 __name(play, "play");
 
@@ -82106,10 +82110,10 @@ function load2() {
   const b2 = copy(DEFAULTS);
   try {
     const s2 = JSON.parse(localStorage.getItem(STORE) || "null");
-    for (const { id: id2 } of ACTIONS) {
-      const k2 = s2?.keys?.[id2], p2 = s2?.pad?.[id2];
-      if (Array.isArray(k2) && k2.length === 2 && k2.every((c2) => c2 === null || typeof c2 === "string" && !FIXED_KEYS[c2]) && k2.some(Boolean)) b2.keys[id2] = k2;
-      if (Array.isArray(p2) && p2.length && p2.every((n2) => Number.isInteger(n2) && n2 >= 0 && n2 < 17 && !FIXED_PAD[n2])) b2.pad[id2] = p2;
+    for (const { id: id3 } of ACTIONS) {
+      const k2 = s2?.keys?.[id3], p2 = s2?.pad?.[id3];
+      if (Array.isArray(k2) && k2.length === 2 && k2.every((c2) => c2 === null || typeof c2 === "string" && !FIXED_KEYS[c2]) && k2.some(Boolean)) b2.keys[id3] = k2;
+      if (Array.isArray(p2) && p2.length && p2.every((n2) => Number.isInteger(n2) && n2 >= 0 && n2 < 17 && !FIXED_PAD[n2])) b2.pad[id3] = p2;
     }
   } catch {
   }
@@ -82126,8 +82130,8 @@ var save = /* @__PURE__ */ __name(() => {
 addEventListener("storage", (e2) => {
   if (e2.key === STORE || e2.key === null) binds = load2();
 });
-var boundKeys = /* @__PURE__ */ __name((id2) => binds.keys[id2].filter(Boolean), "boundKeys");
-var boundPad = /* @__PURE__ */ __name((id2) => binds.pad[id2], "boundPad");
+var boundKeys = /* @__PURE__ */ __name((id3) => binds.keys[id3].filter(Boolean), "boundKeys");
+var boundPad = /* @__PURE__ */ __name((id3) => binds.pad[id3], "boundPad");
 var keyName = /* @__PURE__ */ __name((c2) => {
   if (!c2) return "";
   if (c2.startsWith("Key")) return c2.slice(3);
@@ -82162,46 +82166,46 @@ var keyName = /* @__PURE__ */ __name((c2) => {
   return named[c2] ?? c2;
 }, "keyName");
 var buttonName = /* @__PURE__ */ __name((n2, gp2) => padName(PAD_NAMES[n2] ?? `Button ${n2}`, gp2), "buttonName");
-var keyHint = /* @__PURE__ */ __name((id2) => keyName(boundKeys(id2)[0]), "keyHint");
-var padHint = /* @__PURE__ */ __name((id2, gp2, most = 2) => boundPad(id2).slice(0, most).map((n2) => buttonName(n2, gp2)).join(" / "), "padHint");
-function bindKey(id2, s2, code) {
+var keyHint = /* @__PURE__ */ __name((id3) => keyName(boundKeys(id3)[0]), "keyHint");
+var padHint = /* @__PURE__ */ __name((id3, gp2, most = 2) => boundPad(id3).slice(0, most).map((n2) => buttonName(n2, gp2)).join(" / "), "padHint");
+function bindKey(id3, s2, code) {
   if (FIXED_KEYS[code]) return [false, `${keyName(code)} ${FIXED_KEYS[code]}. Choose another key.`];
-  const old = binds.keys[id2][s2];
+  const old = binds.keys[id3][s2];
   if (old === code) return [true, ""];
   let note = "";
-  for (const { id: other, name: name3 } of ACTIONS) {
+  for (const { id: other, name: name4 } of ACTIONS) {
     const t2 = binds.keys[other].indexOf(code);
     if (t2 < 0) continue;
-    if (other !== id2 && !old && !binds.keys[other][1 - t2]) return [false, `${keyName(code)} is ${name3}'s only key. Choose another.`];
-    binds.keys[other][t2] = other === id2 ? null : old;
-    if (other === id2) note = old ? `${name3}: ${keyName(code)} only. ${keyName(old)} cleared.` : "";
-    else note = old ? `${keyName(code)} moved here. ${name3} now uses ${keyName(old)}.` : `${keyName(code)} reassigned from ${name3}.`;
+    if (other !== id3 && !old && !binds.keys[other][1 - t2]) return [false, `${keyName(code)} is ${name4}'s only key. Choose another.`];
+    binds.keys[other][t2] = other === id3 ? null : old;
+    if (other === id3) note = old ? `${name4}: ${keyName(code)} only. ${keyName(old)} cleared.` : "";
+    else note = old ? `${keyName(code)} moved here. ${name4} now uses ${keyName(old)}.` : `${keyName(code)} reassigned from ${name4}.`;
   }
-  binds.keys[id2][s2] = code;
+  binds.keys[id3][s2] = code;
   save();
   return [true, note];
 }
 __name(bindKey, "bindKey");
-function bindPad(id2, n2) {
+function bindPad(id3, n2) {
   if (FIXED_PAD[n2]) return [false, `${buttonName(n2, padNow2)} ${FIXED_PAD[n2]}. Choose another.`];
-  const old = binds.pad[id2];
+  const old = binds.pad[id3];
   if (old.length === 1 && old[0] === n2) return [true, ""];
   let note = "";
-  for (const { id: other, name: name3 } of ACTIONS) {
-    if (other === id2 || !binds.pad[other].includes(n2)) continue;
+  for (const { id: other, name: name4 } of ACTIONS) {
+    if (other === id3 || !binds.pad[other].includes(n2)) continue;
     binds.pad[other] = binds.pad[other].filter((b2) => b2 !== n2);
     if (!binds.pad[other].length) binds.pad[other] = old;
-    note = `${buttonName(n2, padNow2)} moved here. ${name3} now uses ${padHint(other, padNow2, 4)}.`;
+    note = `${buttonName(n2, padNow2)} moved here. ${name4} now uses ${padHint(other, padNow2, 4)}.`;
   }
-  binds.pad[id2] = [n2];
+  binds.pad[id3] = [n2];
   save();
   return [true, note];
 }
 __name(bindPad, "bindPad");
-function clearKey(id2, s2) {
-  const other = binds.keys[id2][1 - s2];
-  if (!other) return `${ACTIONS.find((a2) => a2.id === id2).name} needs at least one key.`;
-  binds.keys[id2][s2] = null;
+function clearKey(id3, s2) {
+  const other = binds.keys[id3][1 - s2];
+  if (!other) return `${ACTIONS.find((a2) => a2.id === id3).name} needs at least one key.`;
+  binds.keys[id3][s2] = null;
   save();
   return "";
 }
@@ -82493,9 +82497,9 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
   }
   __name(close, "close");
   function noteOf() {
-    const v3 = view2(), id2 = [...crypto.getRandomValues(new Uint8Array(6))].map((b2) => b2.toString(16).padStart(2, "0")).join("");
+    const v3 = view2(), id3 = [...crypto.getRandomValues(new Uint8Array(6))].map((b2) => b2.toString(16).padStart(2, "0")).join("");
     const frac = box3 && [(box3[0] - v3.x) / v3.w, (box3[1] - v3.y) / v3.h, box3[2] / v3.w, box3[3] / v3.h].map((n2) => Math.round(n2 * 1e3) / 1e3);
-    return [{ id: id2, tags: TAGS.filter((t2) => tags.has(t2)), text: input.value.trim(), box: frac, img: !!box3, clip: Math.round(clipMs / 100) / 10 }, { img: box3 && crop(box3, v3), clip }];
+    return [{ id: id3, tags: TAGS.filter((t2) => tags.has(t2)), text: input.value.trim(), box: frac, img: !!box3, clip: Math.round(clipMs / 100) / 10 }, { img: box3 && crop(box3, v3), clip }];
   }
   __name(noteOf, "noteOf");
   function crop([x2, y2, w2, h2], v3) {
@@ -82706,7 +82710,7 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
   const cap2 = /* @__PURE__ */ __name((n2, cls) => `<span class="cap face ${cls}">${buttonName(n2, pad)}</span>`, "cap");
   const capWord = /* @__PURE__ */ __name((n2) => `<span class="cap">${buttonName(n2, pad)}</span>`, "capWord");
   const secs = /* @__PURE__ */ __name((ms2) => `${Math.max(1, Math.round(ms2 / 1e3))} s`, "secs");
-  function render(fresh2 = false) {
+  function render(fresh3 = false) {
     el2.style.display = open ? "block" : "none";
     if (!open) return;
     el2.classList.toggle("boxed", !!box3);
@@ -82720,15 +82724,15 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
     const half = card.offsetWidth / 2;
     card.style.left = top ? `${Math.min(Math.max(v3.x + v3.w / 2, hud().right + 16 + half), v3.x + v3.w - 16 - half)}px` : "";
     const recording = !!rec, voice = recording ? `<b class="rec">\u25CF ${secs(performance.now() - recAt)}</b>` : clip ? `Clip ${secs(clipMs)} \u2713` : micNote || "";
-    const step2 = stage === "box" ? byPad ? anchor ? `${cap2(A2, "a")} other corner \xB7 ${cap2(B2, "b")} undo` : `${cap2(A2, "a")} set a corner \xB7 ${cap2(Y2, "y")} no box \xB7 ${cap2(B2, "b")} drop note` : "Drag a box over it, or just pick tags" : byPad ? `${cap2(A2, "a")} tag \xB7 ${cap2(B2, "b")} redo box` : "Pick tags";
+    const step3 = stage === "box" ? byPad ? anchor ? `${cap2(A2, "a")} other corner \xB7 ${cap2(B2, "b")} undo` : `${cap2(A2, "a")} set a corner \xB7 ${cap2(Y2, "y")} no box \xB7 ${cap2(B2, "b")} drop note` : "Drag a box over it, or just pick tags" : byPad ? `${cap2(A2, "a")} tag \xB7 ${cap2(B2, "b")} redo box` : "Pick tags";
     const tagsHtml = TAGS.map((t2, i2) => `<button type="button" class="tag${tags.has(t2) ? " on" : ""}${byPad && stage === "tags" && i2 === focus ? " focus" : ""}" data-tag="${i2}">${t2}</button>`).join("");
     const talk2 = byPad ? `Hold ${cap2(X2, "x")} to talk` : '<button type="button" class="talk" data-act="talk">Hold to talk</button><span class="cap">Ctrl</span>';
     const save3 = byPad ? `${capWord(START)} save` : '<button type="button" class="save" data-act="save">Save</button><button type="button" class="drop" data-act="drop">Drop</button>';
-    stepEl.innerHTML = step2;
+    stepEl.innerHTML = step3;
     tagsEl.innerHTML = tagsHtml;
     footEl.innerHTML = `<span class="voice">${talk2}<span class="said">${voice}</span></span><span class="end">${save3}</span>`;
     input.hidden = byPad;
-    if (fresh2) {
+    if (fresh3) {
       input.value = "";
       if (!byPad) input.focus();
     }
@@ -82866,14 +82870,14 @@ function createHudTips({ getWorld }) {
   }
   __name(hover, "hover");
   function showGuide() {
-    const all2 = pieces(getWorld());
-    guide.innerHTML = all2.map((s2) => `<p class="label">${s2.text}</p>`).join("") + "<svg></svg>";
+    const all3 = pieces(getWorld());
+    guide.innerHTML = all3.map((s2) => `<p class="label">${s2.text}</p>`).join("") + "<svg></svg>";
     guide.style.display = "block";
     const labels = [...guide.querySelectorAll(".label")];
     const status = document.getElementById("status").getBoundingClientRect(), under = document.getElementById("xp").getBoundingClientRect().bottom + 8;
     const lines = [];
     for (const hero of [false, true]) {
-      const group2 = all2.map((s2, i2) => ({ ...s2, label: labels[i2] })).filter((s2) => s2.hero === hero).sort((a2, b2) => mid(a2.box) - mid(b2.box) || a2.box.left - b2.box.left);
+      const group2 = all3.map((s2, i2) => ({ ...s2, label: labels[i2] })).filter((s2) => s2.hero === hero).sort((a2, b2) => mid(a2.box) - mid(b2.box) || a2.box.left - b2.box.left);
       if (!group2.length) continue;
       const w2 = Math.max(...group2.map((s2) => s2.label.offsetWidth));
       const left = Math.min(...group2.map((s2) => s2.box.left)), right = Math.max(...group2.map((s2) => s2.box.right));
@@ -82914,23 +82918,23 @@ var cacheArt = /* @__PURE__ */ __name((zone) => ZONES[Math.max(0, Math.min(3, zo
 var cachePaths = /* @__PURE__ */ __name((zone) => [`cache/${cacheArt(zone)}-ground`, `cache/${cacheArt(zone)}-hang`, "cache/chain", "cache/gem"], "cachePaths");
 var plane = /* @__PURE__ */ __name((THREE, map5, w2, h2) => new THREE.Mesh(new THREE.PlaneGeometry(w2, h2), new THREE.MeshBasicMaterial({ map: map5, transparent: true })), "plane");
 function cacheHazard({ THREE, texture, kind: kind2, zone, rect: r2, roof }) {
-  const name3 = cacheArt(zone), group2 = new THREE.Group(), pivot = new THREE.Group();
+  const name4 = cacheArt(zone), group2 = new THREE.Group(), pivot = new THREE.Group();
   group2.add(pivot);
   if (kind2 === "thorns") {
-    const a3 = GROUND[name3], m3 = plane(THREE, texture(`cache/${name3}-ground`), a3.w, a3.h);
+    const a3 = GROUND[name4], m3 = plane(THREE, texture(`cache/${name4}-ground`), a3.w, a3.h);
     pivot.position.set(r2.x + r2.w / 2, r2.y - DIP, 0);
     m3.position.y = a3.h / 2 - a3.sink;
     pivot.add(m3);
     return { group: group2, pivot, hangs: false, len: 0 };
   }
-  const a2 = HANG[name3], cx = r2.x + r2.w / 2, cy = r2.y + r2.h / 2;
+  const a2 = HANG[name4], cx = r2.x + r2.w / 2, cy = r2.y + r2.h / 2;
   const join2 = cy + a2.mid - a2.top, len = Math.max(0, roof - join2);
   pivot.position.set(cx + a2.join - a2.w / 2, roof, 0);
-  const m2 = plane(THREE, texture(`cache/${name3}-hang`), a2.w, a2.h);
+  const m2 = plane(THREE, texture(`cache/${name4}-hang`), a2.w, a2.h);
   m2.position.set(a2.w / 2 - a2.join, -len - a2.h / 2 + a2.top, 0);
   pivot.add(m2);
   if (len > 0) {
-    const line3 = name3 === "forest" ? vine(THREE, len) : chain2(THREE, texture("cache/chain"), len);
+    const line3 = name4 === "forest" ? vine(THREE, len) : chain2(THREE, texture("cache/chain"), len);
     line3.position.y = -len / 2;
     pivot.add(line3);
   }
@@ -83024,7 +83028,7 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
         }, "act") }
       ];
     }
-    return AXES.map(([name3, axis], i2) => ({ title: `+${train_gain(w2, axis)} ${name3}`, line: `Each point: ${explain(axis)}`, act: /* @__PURE__ */ __name(() => choose(camp_train(w2, axis), i2), "act") }));
+    return AXES.map(([name4, axis], i2) => ({ title: `+${train_gain(w2, axis)} ${name4}`, line: `Each point: ${explain(axis)}`, act: /* @__PURE__ */ __name(() => choose(camp_train(w2, axis), i2), "act") }));
   }
   __name(cards, "cards");
   const blocked = /* @__PURE__ */ __name((p2) => p2.mods.rules.toArray().some((r2) => ["Bloodlust", "Fasting"].includes(r2.constructor.name)), "blocked");
@@ -83086,7 +83090,7 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
       if (k2 === "ArrowLeft" || k2 === "KeyA") move3(-1);
       else if (k2 === "ArrowRight" || k2 === "KeyD") move3(1);
       else if (k2 === "Escape" || k2 === "Backspace") back3();
-      else if (k2 === "Enter" || ["jump", "attack", "up"].some((id2) => boundKeys(id2).includes(k2))) pick3(at3);
+      else if (k2 === "Enter" || ["jump", "attack", "up"].some((id3) => boundKeys(id3).includes(k2))) pick3(at3);
       return true;
     },
     pad(gp2, now) {
@@ -83510,8 +83514,8 @@ function payLines({ rooms = 0, bosses = 0, zone = 0, won = false, difficulty = "
   const base = lines.reduce((s2, l2) => s2 + l2.amount, 0), m2 = multiplier(difficulty, peak);
   const total = Math.round(base * m2);
   if (total !== base) {
-    const name3 = difficulty === "easy" ? "Easy pays half" : peak ? `Peak ${peak} \xD7${+m2.toFixed(3)}` : `Hard \xD7${m2}`;
-    lines.push({ label: name3, amount: total - base });
+    const name4 = difficulty === "easy" ? "Easy pays half" : peak ? `Peak ${peak} \xD7${+m2.toFixed(3)}` : `Hard \xD7${m2}`;
+    lines.push({ label: name4, amount: total - base });
   }
   for (const z2 of stamped) lines.push({ label: `${ZONES2[z2]}: all three stamps`, amount: PAY.stamps, step: true });
   return { lines, total: total + stamped.length * PAY.stamps };
@@ -83578,7 +83582,7 @@ var CATALOG = [
   { id: "trim-sky", slot: "trim", name: "Sky trim", what: "Feat: climb the hub chimney", price: null, feat: "chimney", color: "#7fd3ff" },
   { id: "trim-bronze", slot: "trim", name: "Bell-bronze trim", what: "Feat: win a run", price: null, feat: "win", color: "#b8743a" }
 ];
-var item = /* @__PURE__ */ __name((id2) => CATALOG.find((c2) => c2.id === id2) ?? null, "item");
+var item = /* @__PURE__ */ __name((id3) => CATALOG.find((c2) => c2.id === id3) ?? null, "item");
 var FEATS = [
   { id: "boss-room", on: "bossroom:0", name: "Reach the Thornmother", what: "Get to the Forest's last room.", pay: 10 },
   { id: "hidden", on: "hidden", name: "Find a hidden room", what: "A crack in the rock, somewhere only good movement reaches.", pay: 15 },
@@ -83609,11 +83613,11 @@ var CLASS_FEATS = [
   { id: "triple-vault", cls: "Cavalier", name: "Triple vault", hint: "Three vaults, one chain.", pay: 15 }
 ];
 var STAMPS = [["gold", "Gold par"], ["hidden", "Hidden room"], ["cache", "Cache prize"]];
-var stampedZones = /* @__PURE__ */ __name((got) => Object.keys(got).map(Number).filter((z2) => STAMPS.every(([id2]) => got[z2].has(id2))).sort(), "stampedZones");
+var stampedZones = /* @__PURE__ */ __name((got) => Object.keys(got).map(Number).filter((z2) => STAMPS.every(([id3]) => got[z2].has(id3))).sort(), "stampedZones");
 var CLASS_PRICE = 150;
 function soClose(s2, { rings: rings2 = [], golds = 0 } = {}) {
   const near = [];
-  const buy = /* @__PURE__ */ __name((name3, price, where) => near.push({ name: name3, k: s2.delta / price, need: `${price - s2.delta} more Delta`, where }), "buy");
+  const buy = /* @__PURE__ */ __name((name4, price, where) => near.push({ name: name4, k: s2.delta / price, need: `${price - s2.delta} more Delta`, where }), "buy");
   for (const c2 of CATALOG) if (c2.price != null && !s2.owned.includes(c2.id)) buy(c2.name, c2.price, "at the shop");
   if (rings2[0]) buy(rings2[0].name, CLASS_PRICE, "at its statue");
   for (const r2 of rings2) if (r2.of) near.push({ name: r2.name, k: r2.have / r2.of, need: `fill its ring in one run (${r2.have} of ${r2.of})` });
@@ -83622,7 +83626,7 @@ function soClose(s2, { rings: rings2 = [], golds = 0 } = {}) {
   return near.reduce((a2, b2) => b2.k > a2.k ? b2 : a2, near[0] ?? null);
 }
 __name(soClose, "soClose");
-var fresh = /* @__PURE__ */ __name(() => ({ v: VERSION, delta: 0, earned: 0, runs: 0, owned: [], wear: {}, feats: { done: [], tricks: [], best: {} }, combos: [], best: {}, reached: -1 }), "fresh");
+var fresh = /* @__PURE__ */ __name(() => ({ v: VERSION, delta: 0, earned: 0, runs: 0, owned: [], wear: {}, feats: { done: [], tricks: [], best: {} }, combos: [], achieved: [], best: {}, reached: -1 }), "fresh");
 function migrate(saved, { runs = [] } = {}) {
   let s2 = saved && typeof saved === "object" && !Array.isArray(saved) ? { ...saved } : null;
   if (!s2) {
@@ -83640,6 +83644,7 @@ function migrate(saved, { runs = [] } = {}) {
   if (!Array.isArray(s2.feats.tricks)) s2.feats.tricks = [];
   if (!s2.feats.best || typeof s2.feats.best !== "object") s2.feats.best = {};
   if (!Array.isArray(s2.combos)) s2.combos = [];
+  if (!Array.isArray(s2.achieved)) s2.achieved = [];
   if (!s2.best || typeof s2.best !== "object") s2.best = {};
   if (!Number.isInteger(s2.reached)) s2.reached = reachedFrom(runs);
   return s2;
@@ -83695,12 +83700,12 @@ function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), 
       return b2.total > 0 ? b2 : null;
     },
     // buy an item: false if owned, unknown or too dear. A bought look is put on at once.
-    buy(id2) {
-      const it2 = item(id2);
-      if (!it2 || it2.price == null || s2.owned.includes(id2) || it2.price > s2.delta) return false;
+    buy(id3) {
+      const it2 = item(id3);
+      if (!it2 || it2.price == null || s2.owned.includes(id3) || it2.price > s2.delta) return false;
       s2.delta -= it2.price;
-      s2.owned.push(id2);
-      s2.wear[it2.slot] = id2;
+      s2.owned.push(id3);
+      s2.wear[it2.slot] = id3;
       write();
       return true;
     },
@@ -83717,44 +83722,51 @@ function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), 
       return f2;
     },
     // a class trick done (CLASS_FEATS): paid the first time only. Returns it, else null.
-    trick(id2) {
-      const f2 = CLASS_FEATS.find((x2) => x2.id === id2);
-      if (!f2 || s2.feats.tricks.includes(id2)) return null;
-      s2.feats.tricks.push(id2);
+    trick(id3) {
+      const f2 = CLASS_FEATS.find((x2) => x2.id === id3);
+      if (!f2 || s2.feats.tricks.includes(id3)) return null;
+      s2.feats.tricks.push(id3);
       s2.delta += f2.pay;
       s2.earned += f2.pay;
       write();
       return f2;
     },
     // a counted feat moved: keep `value` if it beats the best (most golds, fastest zone). True if it did.
-    best(id2, value) {
-      const was2 = s2.feats.best[id2];
-      if (was2 != null && (id2 === "fast-zone" ? value >= was2 : value <= was2)) return false;
-      s2.feats.best[id2] = value;
+    best(id3, value) {
+      const was2 = s2.feats.best[id3];
+      if (was2 != null && (id3 === "fast-zone" ? value >= was2 : value <= was2)) return false;
+      s2.feats.best[id3] = value;
       write();
       return true;
     },
     // a tree combo found (src/discover.gleam): true the first time
-    combo(id2) {
-      if (s2.combos.includes(id2)) return false;
-      s2.combos.push(id2);
+    combo(id3) {
+      if (s2.combos.includes(id3)) return false;
+      s2.combos.push(id3);
+      write();
+      return true;
+    },
+    // an achievement earned (src/achieve.gleam): true the first time. It pays nothing.
+    achieve(id3) {
+      if (s2.achieved.includes(id3)) return false;
+      s2.achieved.push(id3);
       write();
       return true;
     },
     // buy a class: false if too dear. The shell unlocks it (trip.unlocked, as a ring does).
-    buyClass(name3) {
+    buyClass(name4) {
       if (CLASS_PRICE > s2.delta) return false;
       s2.delta -= CLASS_PRICE;
       if (!Array.isArray(s2.classes)) s2.classes = [];
-      s2.classes.push(name3);
+      s2.classes.push(name4);
       write();
       return true;
     },
     // put on an owned look, or take the slot's off (`id` null)
-    wear(slot, id2) {
-      if (id2 != null && (!s2.owned.includes(id2) || item(id2)?.slot !== slot)) return false;
-      if (id2 == null) delete s2.wear[slot];
-      else s2.wear[slot] = id2;
+    wear(slot, id3) {
+      if (id3 != null && (!s2.owned.includes(id3) || item(id3)?.slot !== slot)) return false;
+      if (id3 == null) delete s2.wear[slot];
+      else s2.wear[slot] = id3;
       write();
       return true;
     },
@@ -83773,6 +83785,674 @@ function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), 
 }
 __name(createSave, "createSave");
 
+// build/dev/javascript/triangle_platformer/achieve.mjs
+var TwoForOne = class extends CustomType {
+  static {
+    __name(this, "TwoForOne");
+  }
+};
+var Achievement$TwoForOne$const = new TwoForOne();
+var Trifecta = class extends CustomType {
+  static {
+    __name(this, "Trifecta");
+  }
+};
+var Achievement$Trifecta$const = new Trifecta();
+var OneBreath = class extends CustomType {
+  static {
+    __name(this, "OneBreath");
+  }
+};
+var Achievement$OneBreath$const = new OneBreath();
+var ChainOfFifteen = class extends CustomType {
+  static {
+    __name(this, "ChainOfFifteen");
+  }
+};
+var Achievement$ChainOfFifteen$const = new ChainOfFifteen();
+var FloorIsLava = class extends CustomType {
+  static {
+    __name(this, "FloorIsLava");
+  }
+};
+var Achievement$FloorIsLava$const = new FloorIsLava();
+var Untouched = class extends CustomType {
+  static {
+    __name(this, "Untouched");
+  }
+};
+var Achievement$Untouched$const = new Untouched();
+var ByAThread = class extends CustomType {
+  static {
+    __name(this, "ByAThread");
+  }
+};
+var Achievement$ByAThread$const = new ByAThread();
+var LastHitPoint = class extends CustomType {
+  static {
+    __name(this, "LastHitPoint");
+  }
+};
+var Achievement$LastHitPoint$const = new LastHitPoint();
+var TurnedAside = class extends CustomType {
+  static {
+    __name(this, "TurnedAside");
+  }
+};
+var Achievement$TurnedAside$const = new TurnedAside();
+var BankShot = class extends CustomType {
+  static {
+    __name(this, "BankShot");
+  }
+};
+var Achievement$BankShot$const = new BankShot();
+var EveryCorner = class extends CustomType {
+  static {
+    __name(this, "EveryCorner");
+  }
+};
+var Achievement$EveryCorner$const = new EveryCorner();
+var FieldNotes = class extends CustomType {
+  static {
+    __name(this, "FieldNotes");
+  }
+};
+var Achievement$FieldNotes$const = new FieldNotes();
+var OnePerBoss = class extends CustomType {
+  static {
+    __name(this, "OnePerBoss");
+  }
+};
+var Achievement$OnePerBoss$const = new OnePerBoss();
+var TheHardWay = class extends CustomType {
+  static {
+    __name(this, "TheHardWay");
+  }
+};
+var Achievement$TheHardWay$const = new TheHardWay();
+var AuthorTime = class extends CustomType {
+  static {
+    __name(this, "AuthorTime");
+  }
+};
+var Achievement$AuthorTime$const = new AuthorTime();
+var GoldenZone = class extends CustomType {
+  static {
+    __name(this, "GoldenZone");
+  }
+};
+var Achievement$GoldenZone$const = new GoldenZone();
+var FlawlessVictory = class extends CustomType {
+  static {
+    __name(this, "FlawlessVictory");
+  }
+};
+var Achievement$FlawlessVictory$const = new FlawlessVictory();
+var OffTheMap = class extends CustomType {
+  static {
+    __name(this, "OffTheMap");
+  }
+};
+var Achievement$OffTheMap$const = new OffTheMap();
+var CleanHands = class extends CustomType {
+  static {
+    __name(this, "CleanHands");
+  }
+};
+var Achievement$CleanHands$const = new CleanHands();
+var Elsewhere = class extends CustomType {
+  static {
+    __name(this, "Elsewhere");
+  }
+};
+var Room$Elsewhere$const = new Elsewhere();
+var Fight2 = class extends CustomType {
+  static {
+    __name(this, "Fight");
+  }
+};
+var Room$Fight$const = new Fight2();
+var Boss2 = class extends CustomType {
+  static {
+    __name(this, "Boss");
+  }
+  constructor(zone) {
+    super();
+    this.zone = zone;
+  }
+};
+var Arena2 = class extends CustomType {
+  static {
+    __name(this, "Arena");
+  }
+};
+var Room$Arena$const = new Arena2();
+var Cache3 = class extends CustomType {
+  static {
+    __name(this, "Cache");
+  }
+};
+var Room$Cache$const = new Cache3();
+var Hidden = class extends CustomType {
+  static {
+    __name(this, "Hidden");
+  }
+};
+var Room$Hidden$const = new Hidden();
+var Moment = class extends CustomType {
+  static {
+    __name(this, "Moment");
+  }
+  constructor(class$, room4, zone, entered, cleared, kills, hits2, hurt2, grounded, volley2, arrows, rebound, hp2, max_hp4, combo, swept2, parried, stamp3, prize, hidden) {
+    super();
+    this.class = class$;
+    this.room = room4;
+    this.zone = zone;
+    this.entered = entered;
+    this.cleared = cleared;
+    this.kills = kills;
+    this.hits = hits2;
+    this.hurt = hurt2;
+    this.grounded = grounded;
+    this.volley = volley2;
+    this.arrows = arrows;
+    this.rebound = rebound;
+    this.hp = hp2;
+    this.max_hp = max_hp4;
+    this.combo = combo;
+    this.swept = swept2;
+    this.parried = parried;
+    this.stamp = stamp3;
+    this.prize = prize;
+    this.hidden = hidden;
+  }
+};
+var Run2 = class extends CustomType {
+  static {
+    __name(this, "Run");
+  }
+  constructor(volley_kills, air_kills, bank, room_hurt, zone, golds, missed, bosses) {
+    super();
+    this.volley_kills = volley_kills;
+    this.air_kills = air_kills;
+    this.bank = bank;
+    this.room_hurt = room_hurt;
+    this.zone = zone;
+    this.golds = golds;
+    this.missed = missed;
+    this.bosses = bosses;
+  }
+};
+function all2() {
+  return toList([
+    Achievement$TwoForOne$const,
+    Achievement$Trifecta$const,
+    Achievement$OneBreath$const,
+    Achievement$ChainOfFifteen$const,
+    Achievement$FloorIsLava$const,
+    Achievement$Untouched$const,
+    Achievement$ByAThread$const,
+    Achievement$LastHitPoint$const,
+    Achievement$TurnedAside$const,
+    Achievement$BankShot$const,
+    Achievement$EveryCorner$const,
+    Achievement$FieldNotes$const,
+    Achievement$OnePerBoss$const,
+    Achievement$TheHardWay$const,
+    Achievement$AuthorTime$const,
+    Achievement$GoldenZone$const,
+    Achievement$FlawlessVictory$const,
+    Achievement$OffTheMap$const,
+    Achievement$CleanHands$const
+  ]);
+}
+__name(all2, "all");
+function id2(a2) {
+  if (a2 instanceof TwoForOne) {
+    return "two-for-one";
+  } else if (a2 instanceof Trifecta) {
+    return "trifecta";
+  } else if (a2 instanceof OneBreath) {
+    return "one-breath";
+  } else if (a2 instanceof ChainOfFifteen) {
+    return "chain-of-fifteen";
+  } else if (a2 instanceof FloorIsLava) {
+    return "floor-is-lava";
+  } else if (a2 instanceof Untouched) {
+    return "untouched";
+  } else if (a2 instanceof ByAThread) {
+    return "by-a-thread";
+  } else if (a2 instanceof LastHitPoint) {
+    return "last-hit-point";
+  } else if (a2 instanceof TurnedAside) {
+    return "turned-aside";
+  } else if (a2 instanceof BankShot) {
+    return "bank-shot";
+  } else if (a2 instanceof EveryCorner) {
+    return "every-corner";
+  } else if (a2 instanceof FieldNotes) {
+    return "field-notes";
+  } else if (a2 instanceof OnePerBoss) {
+    return "one-per-boss";
+  } else if (a2 instanceof TheHardWay) {
+    return "the-hard-way";
+  } else if (a2 instanceof AuthorTime) {
+    return "author-time";
+  } else if (a2 instanceof GoldenZone) {
+    return "golden-zone";
+  } else if (a2 instanceof FlawlessVictory) {
+    return "flawless-victory";
+  } else if (a2 instanceof OffTheMap) {
+    return "off-the-map";
+  } else {
+    return "clean-hands";
+  }
+}
+__name(id2, "id");
+function name3(a2) {
+  if (a2 instanceof TwoForOne) {
+    return "Two for one";
+  } else if (a2 instanceof Trifecta) {
+    return "Trifecta";
+  } else if (a2 instanceof OneBreath) {
+    return "One breath";
+  } else if (a2 instanceof ChainOfFifteen) {
+    return "Chain of fifteen";
+  } else if (a2 instanceof FloorIsLava) {
+    return "Floor is lava";
+  } else if (a2 instanceof Untouched) {
+    return "Untouched";
+  } else if (a2 instanceof ByAThread) {
+    return "By a thread";
+  } else if (a2 instanceof LastHitPoint) {
+    return "Last hit point";
+  } else if (a2 instanceof TurnedAside) {
+    return "Turned aside";
+  } else if (a2 instanceof BankShot) {
+    return "Bank shot";
+  } else if (a2 instanceof EveryCorner) {
+    return "Every corner";
+  } else if (a2 instanceof FieldNotes) {
+    return "Field notes";
+  } else if (a2 instanceof OnePerBoss) {
+    return "One per boss";
+  } else if (a2 instanceof TheHardWay) {
+    return "The hard way";
+  } else if (a2 instanceof AuthorTime) {
+    return "Author time";
+  } else if (a2 instanceof GoldenZone) {
+    return "Golden zone";
+  } else if (a2 instanceof FlawlessVictory) {
+    return "Flawless victory";
+  } else if (a2 instanceof OffTheMap) {
+    return "Off the map";
+  } else {
+    return "Clean hands";
+  }
+}
+__name(name3, "name");
+function rule(a2) {
+  if (a2 instanceof TwoForOne) {
+    return "Kill two enemies with one Hunter shot.";
+  } else if (a2 instanceof Trifecta) {
+    return "Kill three enemies with one hit.";
+  } else if (a2 instanceof OneBreath) {
+    return "Clear a fight room in one kill combo.";
+  } else if (a2 instanceof ChainOfFifteen) {
+    return "Make a 15-kill combo.";
+  } else if (a2 instanceof FloorIsLava) {
+    return "Kill 5 enemies without landing.";
+  } else if (a2 instanceof Untouched) {
+    return "Beat a boss without being hit.";
+  } else if (a2 instanceof ByAThread) {
+    return "Beat a boss with under a tenth of your health.";
+  } else if (a2 instanceof LastHitPoint) {
+    return "Clear a room with exactly 1 health.";
+  } else if (a2 instanceof TurnedAside) {
+    return "Parry a boss's attack as the Knight.";
+  } else if (a2 instanceof BankShot) {
+    return "Land 3 Ricochet hits from one wall-jump as the Trickster.";
+  } else if (a2 instanceof EveryCorner) {
+    return "Win a run with every class.";
+  } else if (a2 instanceof FieldNotes) {
+    return "Find all 8 tree combos and all 3 class tricks.";
+  } else if (a2 instanceof OnePerBoss) {
+    return "Beat the Thornmother, Foreman, Warden and Bell-Keeper.";
+  } else if (a2 instanceof TheHardWay) {
+    return "Win on Hard, then on Peak 1, 3 and 5.";
+  } else if (a2 instanceof AuthorTime) {
+    return "Earn a Platinum par.";
+  } else if (a2 instanceof GoldenZone) {
+    return "Gold par or better in every room of one zone, in one run.";
+  } else if (a2 instanceof FlawlessVictory) {
+    return "Clear every wave of an Arena without being hit.";
+  } else if (a2 instanceof OffTheMap) {
+    return "Find a hidden room.";
+  } else {
+    return "Take a Cache's prize without taking damage.";
+  }
+}
+__name(rule, "rule");
+function fresh2() {
+  return new Run2(0, 0, 0, false, 0, 0, false, List$Empty$const);
+}
+__name(fresh2, "fresh");
+function is_boss3(room4) {
+  if (room4 instanceof Boss2) {
+    return true;
+  } else {
+    return false;
+  }
+}
+__name(is_boss3, "is_boss");
+function step2(run2, m2) {
+  let room_hurt = run2.room_hurt && !m2.entered || m2.hurt;
+  let _block;
+  let $2 = m2.volley;
+  let $1 = m2.arrows;
+  if ($2) {
+    _block = m2.kills;
+  } else if ($1) {
+    _block = run2.volley_kills + m2.kills;
+  } else {
+    _block = 0;
+  }
+  let volley_kills = _block;
+  let _block$1;
+  let $22 = m2.grounded;
+  if ($22) {
+    _block$1 = 0;
+  } else {
+    _block$1 = run2.air_kills + m2.kills;
+  }
+  let air_kills = _block$1;
+  let _block$2;
+  let $3 = m2.rebound;
+  if ($3) {
+    _block$2 = run2.bank + m2.hits;
+  } else {
+    _block$2 = 0;
+  }
+  let bank = _block$2;
+  let _block$3;
+  let $5 = m2.zone === run2.zone;
+  if ($5) {
+    _block$3 = [run2.golds, run2.missed];
+  } else {
+    _block$3 = [0, false];
+  }
+  let $4 = _block$3;
+  let golds = $4[0];
+  let missed = $4[1];
+  let _block$4;
+  let $7 = m2.stamp;
+  if ($7 instanceof Some) {
+    let $82 = $7[0];
+    if ($82 instanceof Platinum) {
+      _block$4 = [golds + 1, missed];
+    } else if ($82 instanceof Gold) {
+      _block$4 = [golds + 1, missed];
+    } else {
+      _block$4 = [golds, true];
+    }
+  } else {
+    _block$4 = [golds, missed];
+  }
+  let $6 = _block$4;
+  let golds$1 = $6[0];
+  let missed$1 = $6[1];
+  let _block$5;
+  let $8 = m2.room;
+  let $9 = m2.cleared;
+  if ($9 && $8 instanceof Boss2) {
+    _block$5 = $9;
+  } else {
+    _block$5 = false;
+  }
+  let boss2 = _block$5;
+  let _block$6;
+  let $10 = m2.room;
+  if (boss2 && $10 instanceof Boss2) {
+    let z2 = $10.zone;
+    _block$6 = prepend(
+      z2,
+      filter(run2.bosses, (b2) => {
+        return b2 !== z2;
+      })
+    );
+  } else {
+    _block$6 = run2.bosses;
+  }
+  let bosses = _block$6;
+  let earned = filter(
+    all2(),
+    (a2) => {
+      if (a2 instanceof TwoForOne) {
+        return m2.class === "Hunter" && volley_kills >= 2;
+      } else if (a2 instanceof Trifecta) {
+        return m2.kills >= 3;
+      } else if (a2 instanceof OneBreath) {
+        return m2.swept;
+      } else if (a2 instanceof ChainOfFifteen) {
+        return m2.combo >= 15;
+      } else if (a2 instanceof FloorIsLava) {
+        return air_kills >= 5;
+      } else if (a2 instanceof Untouched) {
+        return boss2 && !room_hurt;
+      } else if (a2 instanceof ByAThread) {
+        return boss2 && m2.hp > 0 && m2.hp * 10 < m2.max_hp;
+      } else if (a2 instanceof LastHitPoint) {
+        return m2.cleared && !(m2.room instanceof Elsewhere) && m2.hp === 1;
+      } else if (a2 instanceof TurnedAside) {
+        return m2.class === "Knight" && m2.parried && is_boss3(m2.room);
+      } else if (a2 instanceof BankShot) {
+        return m2.class === "Trickster" && bank >= 3;
+      } else if (a2 instanceof EveryCorner) {
+        return false;
+      } else if (a2 instanceof FieldNotes) {
+        return false;
+      } else if (a2 instanceof OnePerBoss) {
+        return length(bosses) >= 4;
+      } else if (a2 instanceof TheHardWay) {
+        return false;
+      } else if (a2 instanceof AuthorTime) {
+        return isEqual(m2.stamp, new Some(Stamp$Platinum$const));
+      } else if (a2 instanceof GoldenZone) {
+        return boss2 && golds$1 > 0 && !missed$1;
+      } else if (a2 instanceof FlawlessVictory) {
+        return m2.room instanceof Arena2 && m2.cleared && !room_hurt;
+      } else if (a2 instanceof OffTheMap) {
+        return m2.hidden;
+      } else {
+        return m2.room instanceof Cache3 && m2.prize && !room_hurt;
+      }
+    }
+  );
+  return [
+    new Run2(
+      volley_kills,
+      air_kills,
+      bank,
+      room_hurt,
+      m2.zone,
+      golds$1,
+      missed$1,
+      bosses
+    ),
+    earned
+  ];
+}
+__name(step2, "step");
+function kept(won, tier, combos2, tricks2) {
+  let _block;
+  let _pipe = cells2();
+  let _pipe$1 = map3(_pipe, (c2) => {
+    return c2.name;
+  });
+  _block = filter(_pipe$1, (c2) => {
+    return !parked(c2);
+  });
+  let classes = _block;
+  let found2 = /* @__PURE__ */ __name((ids, have) => {
+    return all(
+      ids,
+      (_capture) => {
+        return contains(have, _capture);
+      }
+    );
+  }, "found");
+  return filter(
+    prepend(
+      Achievement$EveryCorner$const,
+      prepend(
+        Achievement$FieldNotes$const,
+        prepend(Achievement$TheHardWay$const, List$Empty$const)
+      )
+    ),
+    (a2) => {
+      if (a2 instanceof EveryCorner) {
+        return found2(classes, won);
+      } else if (a2 instanceof FieldNotes) {
+        return found2(map3(combos(), combo_id), combos2) && found2(
+          map3(tricks(), trick_id),
+          tricks2
+        );
+      } else {
+        return tier >= 2 + 5;
+      }
+    }
+  );
+}
+__name(kept, "kept");
+function moment(before, after) {
+  let p2 = player(after);
+  let in_run = after.depth > 0 && is_none(after.trail);
+  let hidden = is_some(after.hideaway);
+  let _block;
+  let $2 = after.climb;
+  if (!in_run) {
+    _block = Room$Elsewhere$const;
+  } else if (hidden) {
+    _block = Room$Hidden$const;
+  } else if ($2 instanceof Some) {
+    _block = Room$Cache$const;
+  } else {
+    let $1 = is_rest(after.depth);
+    let $22 = is_boss2(after.depth);
+    if ($1) {
+      _block = Room$Elsewhere$const;
+    } else if ($22) {
+      _block = new Boss2(zone_at(after.depth));
+    } else {
+      let $3 = in_arena(after);
+      if ($3) {
+        _block = Room$Arena$const;
+      } else {
+        _block = Room$Fight$const;
+      }
+    }
+  }
+  let room4 = _block;
+  let arrows = /* @__PURE__ */ __name((w2) => {
+    return count(
+      w2.strikes,
+      (s2) => {
+        return s2.effect instanceof Arrow && s2.weapon;
+      }
+    );
+  }, "arrows");
+  let prize = /* @__PURE__ */ __name((w2) => {
+    let $1 = w2.climb;
+    if ($1 instanceof Some) {
+      let c2 = $1[0];
+      return is_some(c2.prize);
+    } else {
+      return false;
+    }
+  }, "prize");
+  return new Moment(
+    class_name(after),
+    room4,
+    zone_at(after.depth),
+    after.depth !== before.depth || is_some(after.hideaway) !== is_some(
+      before.hideaway
+    ),
+    in_run && after.depth === before.depth && room_cleared(after) && !room_cleared(
+      before
+    ),
+    max(0, after.kills - before.kills),
+    count(
+      after.events,
+      (e2) => {
+        if (e2 instanceof Hit) {
+          return true;
+        } else {
+          return false;
+        }
+      }
+    ),
+    any(
+      after.events,
+      (e2) => {
+        if (e2 instanceof Sickened) {
+          return true;
+        } else if (e2 instanceof Hurt) {
+          return true;
+        } else {
+          return false;
+        }
+      }
+    ),
+    p2.grounded,
+    arrows(after) > arrows(before),
+    arrows(before) > 0,
+    p2.rebound && p2.wall === 0 && rule_level(
+      p2,
+      Rule$Ricochet$const
+    ) > 0,
+    p2.hp,
+    max_hp3(p2),
+    after.combo.count,
+    any(
+      after.events,
+      (e2) => {
+        if (e2 instanceof Swept) {
+          return true;
+        } else {
+          return false;
+        }
+      }
+    ),
+    any(
+      after.events,
+      (e2) => {
+        if (e2 instanceof Parried) {
+          return true;
+        } else {
+          return false;
+        }
+      }
+    ),
+    (() => {
+      let _pipe = find_map(
+        after.events,
+        (e2) => {
+          if (e2 instanceof Stamped) {
+            let st2 = e2.stamp;
+            return new Ok(st2);
+          } else {
+            return new Error2(void 0);
+          }
+        }
+      );
+      return from_result(_pipe);
+    })(),
+    prize(before) && !prize(after) && is_some(after.climb),
+    hidden && is_none(before.hideaway)
+  );
+}
+__name(moment, "moment");
+
 // deltaui.js
 function deltaIcon(px = 18, cls = "delta-ic") {
   return `<svg class="${cls}" width="${px}" height="${Math.round(px * 4 / 3)}" viewBox="0 0 24 32" aria-hidden="true"><path d="M2.5 3 H21.5 L13.6 30 H10.4Z" fill="#e0a21b" stroke="#3b2b25" stroke-width="2.6" stroke-linejoin="round"/><path d="M6.5 6 L10.6 25" stroke="#fff1c2" stroke-width="1.8" stroke-linecap="round"/><circle cx="12.6" cy="9.5" r="3.1" fill="#fbf6ee" stroke="#3b2b25" stroke-width="2.2"/></svg>`;
@@ -83782,7 +84462,7 @@ var esc = /* @__PURE__ */ __name((s2) => String(s2).replace(/[&<>"]/g, (c2) => (
 var signed = /* @__PURE__ */ __name((n2) => n2 < 0 ? `\u2212${-n2}` : `+${n2}`, "signed");
 function tallyHtml(t2) {
   const rows2 = t2.lines.map((l2, i2) => `<div class="ln${l2.step ? " step" : ""}" style="--i:${i2}"><span>${esc(l2.label)}</span><b>${signed(l2.amount)}</b></div>`).join("");
-  return `<h2>${esc(t2.title)}</h2>` + (t2.kept ? `<p class="kept">Kept: ${esc(t2.kept)}</p>` : "") + (t2.sub ? `<p class="dim">${esc(t2.sub)}</p>` : "") + (t2.more ?? []).map((m2) => `<p>${esc(m2)}</p>`).join("") + `<div class="tally">${rows2 || '<div class="ln"><span>Nothing cleared this time</span><b>+0</b></div>'}<div class="ln tot" style="--i:${t2.lines.length}"><span>Delta</span><span>${deltaIcon(16)}<b class="count" data-to="${t2.total}">${signed(t2.total)}</b></span></div></div><p class="bank">Banked: ${deltaIcon(14)} <b>${t2.bank}</b>${t2.note ? ` \xB7 ${esc(t2.note)}` : ""}</p>` + (t2.stamps?.length ? stampsHtml(t2.stamps) : "") + (t2.near ? nearHtml(t2.near) : "") + `<p class="dim">${esc(t2.hint ?? "Esc or Enter to close")}</p>`;
+  return `<h2>${esc(t2.title)}</h2>` + (t2.kept ? `<p class="kept">Kept: ${esc(t2.kept)}</p>` : "") + (t2.sub ? `<p class="dim">${esc(t2.sub)}</p>` : "") + (t2.more ?? []).map((m2) => `<p>${esc(m2)}</p>`).join("") + `<div class="tally">${rows2 || '<div class="ln"><span>Nothing cleared this time</span><b>+0</b></div>'}<div class="ln tot" style="--i:${t2.lines.length}"><span>Delta</span><span>${deltaIcon(16)}<b class="count" data-to="${t2.total}">${signed(t2.total)}</b></span></div></div><p class="bank">Banked: ${deltaIcon(14)} <b>${t2.bank}</b>${t2.note ? ` \xB7 ${esc(t2.note)}` : ""}</p>` + (t2.stamps?.length ? stampsHtml(t2.stamps) : "") + (t2.achieved?.length ? `<p class="ach">Achievement${t2.achieved.length === 1 ? "" : "s"}: <b>${t2.achieved.map(esc).join(", ")}</b></p>` : "") + (t2.near ? nearHtml(t2.near) : "") + `<p class="dim">${esc(t2.hint ?? "Esc or Enter to close")}</p>`;
 }
 __name(tallyHtml, "tallyHtml");
 var stampMarks = /* @__PURE__ */ __name((got) => got.map((on2) => on2 ? "\u2605" : "\u2606").join(""), "stampMarks");
@@ -83895,7 +84575,7 @@ function createShopScreen({ save: save2, changed, padIn: padIn2 = /* @__PURE__ *
       else if (k2 === "ArrowUp") move3(0, -1);
       else if (k2 === "ArrowDown" || k2 === "KeyS") move3(0, 1);
       else if (k2 === "Escape" || k2 === "Backspace") close();
-      else if (k2 === "Enter" || ["jump", "attack"].some((id2) => boundKeys(id2).includes(k2))) pick3();
+      else if (k2 === "Enter" || ["jump", "attack"].some((id3) => boundKeys(id3).includes(k2))) pick3();
       return true;
     },
     pad(gp2) {
@@ -83937,7 +84617,9 @@ function createFeatBoard({ save: save2, padIn: padIn2 = /* @__PURE__ */ __name((
     const s2 = save2.get(), notes2 = board(s2), done3 = s2.feats.done.length;
     const note = /* @__PURE__ */ __name((f2, i2) => `<div class="note" style="--r:${[-1.5, 1.2, -0.6][i2 % 3]}deg"><b>${esc3(f2.name)}</b><span>${esc3(f2.what)}</span>` + (progress(s2, f2) ? `<i>${esc3(progress(s2, f2))}</i>` : "") + `<em>${deltaIcon(12)}+${f2.pay}${f2.look ? ` and ${esc3(item(f2.look).name)}` : ""}</em></div>`, "note");
     const trick = /* @__PURE__ */ __name((t2) => s2.feats.tricks.includes(t2.id) ? `<li class="found"><b>${esc3(t2.cls)}</b><span>${esc3(t2.name)} \u2713</span></li>` : `<li><b>${esc3(t2.cls)}</b><span>${esc3(t2.hint)}</span><em>${deltaIcon(12)}+${t2.pay}</em></li>`, "trick");
-    el2.innerHTML = `<h2>Feats</h2>` + (notes2.length ? `<div class="notes">${notes2.map(note).join("")}</div>` : "<p>Every feat on the board is done.</p>") + `<h3>Class tricks</h3><ul class="tricks">${CLASS_FEATS.map(trick).join("")}</ul><p class="dim">${done3} of ${FEATS.length} done \xB7 finish one and the next goes up \xB7 ${buttonOr("B", "Esc", padIn2())}: close</p>`;
+    const list = all2().toArray(), got = list.filter((a2) => s2.achieved.includes(id2(a2)));
+    const ach = /* @__PURE__ */ __name((a2) => s2.achieved.includes(id2(a2)) ? `<li class="got" title="${esc3(rule(a2))}">\u2713 ${esc3(name3(a2))}</li>` : "<li>?</li>", "ach");
+    el2.innerHTML = `<h2>Feats</h2>` + (notes2.length ? `<div class="notes">${notes2.map(note).join("")}</div>` : "<p>Every feat on the board is done.</p>") + `<h3>Class tricks</h3><ul class="tricks">${CLASS_FEATS.map(trick).join("")}</ul><h3>Achievements \xB7 ${got.length} / ${list.length}</h3><ul class="ach">${[...got, ...list.filter((a2) => !got.includes(a2))].map(ach).join("")}</ul><p class="dim">${done3} of ${FEATS.length} done \xB7 finish one and the next goes up \xB7 ${buttonOr("B", "Esc", padIn2())}: close</p>`;
   }
   __name(render, "render");
   function close() {
@@ -83956,7 +84638,7 @@ function createFeatBoard({ save: save2, padIn: padIn2 = /* @__PURE__ */ __name((
     key(e2) {
       if (!open) return false;
       e2.preventDefault();
-      if (!e2.repeat && (["Escape", "Enter", "Backspace"].includes(e2.code) || ["jump", "attack", "up"].some((id2) => boundKeys(id2).includes(e2.code)))) close();
+      if (!e2.repeat && (["Escape", "Enter", "Backspace"].includes(e2.code) || ["jump", "attack", "up"].some((id3) => boundKeys(id3).includes(e2.code)))) close();
       return true;
     },
     pad(gp2) {
@@ -84003,14 +84685,14 @@ __name(init, "init");
 var inside2 = /* @__PURE__ */ __name((el2) => info().contains(el2), "inside");
 var stops = /* @__PURE__ */ __name(() => [document.getElementById("start-go"), ...info().querySelectorAll("summary, [tabindex]")].filter((el2) => el2.offsetParent), "stops");
 function move2(dir) {
-  const at3 = document.activeElement, all2 = stops();
+  const at3 = document.activeElement, all3 = stops();
   if (at3?.id === "start-news") {
     const before = at3.scrollTop;
     at3.scrollTop += dir * STEP;
     if (at3.scrollTop !== before) return;
   }
-  const i2 = all2.indexOf(at3);
-  const next3 = all2[i2 < 0 ? 0 : Math.max(0, Math.min(all2.length - 1, i2 + dir))];
+  const i2 = all3.indexOf(at3);
+  const next3 = all3[i2 < 0 ? 0 : Math.max(0, Math.min(all3.length - 1, i2 + dir))];
   next3?.focus({ focusVisible: true });
 }
 __name(move2, "move");
@@ -84033,6 +84715,7 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-13", lines: [
+    "Achievements: 19 secret ones to find, listed on the hub's feat board, with a card when you earn one.",
     "The Knight's Executioner is now Parry: swing at an arrow or bolt to break it. New run speed nodes (+5% each, up to +20%) on the Knight, Warrior and Berserker rings and the Fighter highways.",
     "The Knight's Ram leap and shield bash no longer get hit by the enemy they ram into.",
     "Basecamp: the shop wagon and the treeline are see-through where they should be, birds cross the sky on their own, you stand on the lookout's deck, and floors lose their black top line.",
@@ -84385,9 +85068,9 @@ var TILES = {
 var INK3 = "#3b2b25";
 var tileImages = /* @__PURE__ */ new Map();
 var tilesIn = /* @__PURE__ */ new Map();
-function tileImage(name3) {
-  if (!tileImages.has(name3)) tileImages.set(name3, want(`art/tiles/${name3}.webp`).then(picture).then((img) => (tilesIn.set(name3, img), img)));
-  return tileImages.get(name3);
+function tileImage(name4) {
+  if (!tileImages.has(name4)) tileImages.set(name4, want(`art/tiles/${name4}.webp`).then(picture).then((img) => (tilesIn.set(name4, img), img)));
+  return tileImages.get(name4);
 }
 __name(tileImage, "tileImage");
 var viaImg = /* @__PURE__ */ __name((src) => new Promise((ok, fail) => Object.assign(new Image(), { onload() {
@@ -84613,11 +85296,11 @@ function decorate(group2, r2, open, set2, deco, doors) {
     for (let x2 = Math.ceil(a2) + 0.5; x2 < b2; x2 += 1) {
       const k2 = x2 + y2 * 7.31;
       if (hash(k2 * 1.37) < (hang ? 0.6 : 0.3)) continue;
-      const [name3, tall] = list[Math.floor(hash(k2 + 3.1) * list.length)], cx = x2 + (hash(k2 + 7.7) - 0.5) * 0.5;
+      const [name4, tall] = list[Math.floor(hash(k2 + 3.1) * list.length)], cx = x2 + (hash(k2 + 7.7) - 0.5) * 0.5;
       const sink = 0.1 + 0.14 * hash(k2 + 11.3);
       if (cx - tall * 0.5 < a2 || cx + tall * 0.5 > b2) continue;
       if (onDoor(cx, tall * 0.5, hang ? y2 - tall : y2 - sink, hang ? y2 : y2 + tall)) continue;
-      const tex = decoTexture(`art/tiles/${set2}-deco/${name3}.webp`), flip2 = hash(k2 + 5.3) < 0.5 ? -1 : 1;
+      const tex = decoTexture(`art/tiles/${set2}-deco/${name4}.webp`), flip2 = hash(k2 + 5.3) < 0.5 ? -1 : 1;
       const m2 = new Bs(new ha(1, 1), new es({ map: tex, transparent: true, side: p }));
       const fit = /* @__PURE__ */ __name(() => {
         const half = tall * tex.image.width / tex.image.height / 2, lo2 = a2 + edge + half, hi2 = b2 - edge - half;
@@ -84938,7 +85621,7 @@ function recoloured(src, pixel) {
   return t2;
 }
 __name(recoloured, "recoloured");
-var heroTexture = /* @__PURE__ */ __name((name3) => stickerTexture(`heroes/${name3.toLowerCase()}`), "heroTexture");
+var heroTexture = /* @__PURE__ */ __name((name4) => stickerTexture(`heroes/${name4.toLowerCase()}`), "heroTexture");
 function sticker(path) {
   const m2 = new Bs(new ha(1, 1), new es({ map: stickerTexture(path), transparent: true, side: p }));
   m2.scale.set(HERO_H, HERO_H, 1);
@@ -84994,12 +85677,12 @@ function table(path, keep2) {
   }).finally(() => tablesOut.delete(path));
 }
 __name(table, "table");
-var heroTable = /* @__PURE__ */ __name((name3) => `art/sprites/${name3.toLowerCase()}.json`, "heroTable");
-function loadSprites(name3) {
-  if (asked.has(name3) || !ANIMATED.has(name3)) return;
-  asked.add(name3);
-  table(heroTable(name3), (t2) => {
-    if (t2) SPRITES[name3] = t2;
+var heroTable = /* @__PURE__ */ __name((name4) => `art/sprites/${name4.toLowerCase()}.json`, "heroTable");
+function loadSprites(name4) {
+  if (asked.has(name4) || !ANIMATED.has(name4)) return;
+  asked.add(name4);
+  table(heroTable(name4), (t2) => {
+    if (t2) SPRITES[name4] = t2;
   });
 }
 __name(loadSprites, "loadSprites");
@@ -85056,17 +85739,17 @@ function preloadZone(zone) {
   const set2 = zone.tiles ?? zone.art, t2 = TILES[set2];
   if (!t2) return;
   for (const part of ["fill", "cap"]) preload(`tile:${set2}-${part}`, () => tileImage(`${set2}-${part}`));
-  for (const [name3] of [...t2.deco?.top ?? [], ...t2.deco?.under ?? []]) {
-    const path = `art/tiles/${set2}-deco/${name3}.webp`;
+  for (const [name4] of [...t2.deco?.top ?? [], ...t2.deco?.under ?? []]) {
+    const path = `art/tiles/${set2}-deco/${name4}.webp`;
     preloadTexture(path, () => decoTexture(path));
   }
 }
 __name(preloadZone, "preloadZone");
-function preloadHero(name3) {
-  preloadTexture(`heroes/${name3}`, () => heroTexture(name3));
-  if (!ANIMATED.has(name3)) return;
-  loadSprites(name3);
-  const path = `sprites/${name3.toLowerCase()}`;
+function preloadHero(name4) {
+  preloadTexture(`heroes/${name4}`, () => heroTexture(name4));
+  if (!ANIMATED.has(name4)) return;
+  loadSprites(name4);
+  const path = `sprites/${name4.toLowerCase()}`;
   preloadTexture(path, () => stickerTexture(path));
 }
 __name(preloadHero, "preloadHero");
@@ -85105,9 +85788,9 @@ function spriteFrame(p2, s2, dt2) {
   if (!p2.grounded && seen.grounded) seen.moment = null;
   Object.assign(seen, { grounded: p2.grounded, vy: p2.vy, airJumps: p2.air_jumps, shield: p2.shield, facing: p2.facing });
   seen.left -= dt2;
-  const moment = seen.left > 0 ? seen.moment : null;
+  const moment2 = seen.left > 0 ? seen.moment : null;
   if (p2.hurt > 0 || death) return s2.hurt;
-  if (moment === "block") return s2.block;
+  if (moment2 === "block") return s2.block;
   if (p2.dash_time > 0) return s2.dash;
   if (p2.attack instanceof Some && p2.weapon.shot instanceof Some && s2.shoot !== void 0) {
     const dir = p2.attack[0].dir.constructor.name;
@@ -85120,7 +85803,7 @@ function spriteFrame(p2, s2, dt2) {
     if (dir !== "Forward") return dir === "Up" ? s2.up : s2.down;
     return t2 < wu2 + p2.weapon.active ? s2.slash : s2.follow;
   }
-  if (moment === "tuck") return s2.tuck;
+  if (moment2 === "tuck") return s2.tuck;
   if (!p2.grounded) {
     if (p2.floating && s2.hover !== void 0) return s2.hover;
     if (p2.mods.wall_jump && p2.wall * p2.facing > 0 && p2.vy < 0 && p2.vy > -4.5) return s2.wall;
@@ -85128,7 +85811,7 @@ function spriteFrame(p2, s2, dt2) {
     return s2.fall;
   }
   if (p2.crouch > 0 && s2.duck !== void 0) return Math.floor(p2.crouch / DUCK_BREATH) % 2 ? s2.duck2 : s2.duck;
-  if (moment === "land" || moment === "slam" || moment === "skid") return s2[moment];
+  if (moment2 === "land" || moment2 === "slam" || moment2 === "skid") return s2[moment2];
   if (Math.abs(p2.vx) <= 0.5) {
     idled += dt2;
     return s2.idle[Math.floor(idled / s2.breath) % s2.idle.length];
@@ -85215,7 +85898,7 @@ for (const [x2, len] of [[-0.28, 0.8], [0, 1.2], [0.28, 0.8]]) {
 speedLines.visible = false;
 scene.add(speedLines);
 window.game.view = { camera, me: me2, player: player2, speedLines, screen: view };
-window.game.view.enemyFrames = () => [...enemyMeshes].map(([id2, m2]) => ({ id: id2, art: m2.art, frame: m2.body.userData.frame ?? null, flip: Math.sign(m2.body.scale.x) }));
+window.game.view.enemyFrames = () => [...enemyMeshes].map(([id3, m2]) => ({ id: id3, art: m2.art, frame: m2.body.userData.frame ?? null, flip: Math.sign(m2.body.scale.x) }));
 function tint(cell) {
   const c2 = new Kr(0, 0, 0), n2 = cell.f + cell.r + cell.m;
   [cell.f, cell.r, cell.m].forEach((w2, i2) => c2.add(new Kr(AXIS[i2]).multiplyScalar(w2 / n2)));
@@ -85503,11 +86186,11 @@ __name(noteCard, "noteCard");
 function peakCard(w2) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d");
   const big = '800 36px "Baloo 2", system-ui, sans-serif', font = '700 30px "Baloo 2", system-ui, sans-serif', line3 = 38, pad = 12;
-  const n2 = w2.peak, open = w2.peaks_open, all2 = peak_rules.toArray().length;
+  const n2 = w2.peak, open = w2.peaks_open, all3 = peak_rules.toArray().length;
   const rows2 = [{ text: n2 ? `Peak ${n2}` : "Hard \xB7 no Peak", font: big }];
-  peak_card(n2).toArray().forEach(([rule, hot], i2) => rows2.push({ text: `${i2 + 1} \xB7 ${rule}`, font, hot }));
+  peak_card(n2).toArray().forEach(([rule2, hot], i2) => rows2.push({ text: `${i2 + 1} \xB7 ${rule2}`, font, hot }));
   rows2.push({ text: `Press down to change Peak (Peak 1${open > 1 ? `-${open}` : ""} open)`, font, dim: true });
-  rows2.push({ text: open < peak_top ? `Win Peak ${open} to unlock Peak ${open + 1}` : `Peak ${peak_top + 1}-${all2}: coming`, font, dim: true });
+  rows2.push({ text: open < peak_top ? `Win Peak ${open} to unlock Peak ${open + 1}` : `Peak ${peak_top + 1}-${all3}: coming`, font, dim: true });
   const w0 = Math.ceil(Math.max(...rows2.map((r2) => {
     g2.font = r2.font;
     return g2.measureText(r2.text).width;
@@ -85547,8 +86230,8 @@ __name(peakCard, "peakCard");
 function signCard(lines) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d");
   const big = '800 40px "Baloo 2", system-ui, sans-serif', small = '700 30px "Baloo 2", system-ui, sans-serif', pad = 14;
-  const hint = /* @__PURE__ */ __name((id2) => usingPad ? padHint(id2, lastPad, 1) : keyHint(id2), "hint");
-  const text = lines.map((l2) => l2.replace(/\{(jump|dash|up|attack)\}/g, (_2, id2) => hint(id2)));
+  const hint = /* @__PURE__ */ __name((id3) => usingPad ? padHint(id3, lastPad, 1) : keyHint(id3), "hint");
+  const text = lines.map((l2) => l2.replace(/\{(jump|dash|up|attack)\}/g, (_2, id3) => hint(id3)));
   const font = /* @__PURE__ */ __name((i2) => i2 === 0 ? big : small, "font"), line3 = /* @__PURE__ */ __name((i2) => i2 === 0 ? 48 : 38, "line");
   const w2 = Math.ceil(Math.max(...text.map((l2, i2) => {
     g2.font = font(i2);
@@ -85994,7 +86677,7 @@ function syncSigns() {
   }, "post");
   if (is_rest(world.depth) && !(world.trail instanceof Some)) {
     const z2 = zone_at(world.depth), got = stampsOf(z2);
-    post(5, 0, signCard([`${ZONES3[z2].name} stamps`, ...STAMPS.map(([, name3], i2) => `${stampMarks([got[i2]])} ${name3}`), `All three: +${PAY.stamps} Delta`]), [0], POST_H + 1);
+    post(5, 0, signCard([`${ZONES3[z2].name} stamps`, ...STAMPS.map(([, name4], i2) => `${stampMarks([got[i2]])} ${name4}`), `All three: +${PAY.stamps} Delta`]), [0], POST_H + 1);
     const board2 = briefCard(z2 + 1), leg = board2.geometry.parameters.width / 2 - 0.8;
     post(22, 0, board2, [-leg, leg], POST_H + 0.5);
   }
@@ -86006,7 +86689,7 @@ __name(syncSigns, "syncSigns");
 function briefCard(zone) {
   const rows2 = briefing(zone).toArray();
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d");
-  const big = '800 40px "Baloo 2", system-ui, sans-serif', name3 = '800 30px "Baloo 2", system-ui, sans-serif', tip = '700 26px "Baloo 2", system-ui, sans-serif';
+  const big = '800 40px "Baloo 2", system-ui, sans-serif', name4 = '800 30px "Baloo 2", system-ui, sans-serif', tip = '700 26px "Baloo 2", system-ui, sans-serif';
   const pad = 14, head = 58, row = 100, face = 92, left = 22 + face + 16;
   const title = `Ahead: the ${ZONES3[zone].name}`;
   g2.font = tip;
@@ -86030,7 +86713,7 @@ function briefCard(zone) {
   g2.textAlign = "left";
   rows2.forEach((r2, i2) => {
     const y2 = pad + head + i2 * row;
-    g2.font = name3;
+    g2.font = name4;
     g2.fillStyle = i2 === 0 ? "#b3261e" : "#2b1d18";
     g2.fillText(r2.name, left, y2 + 34);
     g2.font = tip;
@@ -86170,19 +86853,19 @@ function syncRoom() {
     npcMeshes = world.npcs.toArray().map((n2) => {
       if (n2.role instanceof Campfire) return campfire(n2);
       const statue = n2.role instanceof Statue, cell = statue ? cells3[n2.role.keystone] : null;
-      const name3 = statue ? cell.name : "Mentor", lift = statue ? PEDESTAL_H : 0;
-      const hero = sticker(statue ? `statues/${name3.toLowerCase()}` : "heroes/mentor");
+      const name4 = statue ? cell.name : "Mentor", lift = statue ? PEDESTAL_H : 0;
+      const hero = sticker(statue ? `statues/${name4.toLowerCase()}` : "heroes/mentor");
       hero.position.set(n2.x, n2.y + lift + HERO_H / 2, -0.6);
       roomGroup.add(hero);
-      if (!statue) return { hero, n: n2, statue, lift, name: name3, y: hero.position.y };
+      if (!statue) return { hero, n: n2, statue, lift, name: name4, y: hero.position.y };
       const live = new Bs(new ha(1, 1), new es({ transparent: true, side: p }));
       live.visible = false;
       roomGroup.add(live);
       const pedestal = campProp("plinth", n2.x, n2.y - 0.05, -1.2);
-      return { hero, live, pedestal, n: n2, statue, lift, name: name3, parked: parked(name3), tint: tint(cell).lerp(new Kr(16777215), 0.35), y: hero.position.y };
+      return { hero, live, pedestal, n: n2, statue, lift, name: name4, parked: parked(name4), tint: tint(cell).lerp(new Kr(16777215), 0.35), y: hero.position.y };
     });
-    npcLabels = npcMeshes.map(({ n: n2, lift, name: name3, parked: soon }) => {
-      const mesh = nameLabel(soon ? `${name3} \xB7 coming soon` : name3, true);
+    npcLabels = npcMeshes.map(({ n: n2, lift, name: name4, parked: soon }) => {
+      const mesh = nameLabel(soon ? `${name4} \xB7 coming soon` : name4, true);
       roomGroup.add(mesh);
       return { mesh, x: n2.x, y: n2.y + lift + HERO_H + 0.15, n: n2 };
     });
@@ -86327,8 +87010,8 @@ function toScreen(x2, y2) {
   return [(v2.x + 1) / 2 * (view.w / view.ui), (1 - v2.y) / 2 * REF_H];
 }
 __name(toScreen, "toScreen");
-function dropEnemyMesh(id2) {
-  const m2 = enemyMeshes.get(id2);
+function dropEnemyMesh(id3) {
+  const m2 = enemyMeshes.get(id3);
   if (m2) {
     roomGroup.remove(m2.body, m2.bar, m2.alert);
     for (const o2 of [m2.body, m2.bar, m2.alert]) {
@@ -86337,7 +87020,7 @@ function dropEnemyMesh(id2) {
     }
     m2.alert.material.map?.dispose();
   }
-  enemyMeshes.delete(id2);
+  enemyMeshes.delete(id3);
 }
 __name(dropEnemyMesh, "dropEnemyMesh");
 function enemyMesh(e2) {
@@ -86523,7 +87206,7 @@ function deathPose(e2) {
 __name(deathPose, "deathPose");
 var SINK = 0.1;
 var BODY_Z = 0.2;
-var livingOrder = /* @__PURE__ */ __name((id2) => (id2 % 97 + 97) % 97 * 5e-5, "livingOrder");
+var livingOrder = /* @__PURE__ */ __name((id3) => (id3 % 97 + 97) % 97 * 5e-5, "livingOrder");
 function bodyPose(e2) {
   const fade = calm ? 0.9 : Math.min(0.9, (e2.dead - dying_time) / 0.25 * 0.9);
   return { sx: 0.6, sy: 0.95, tilt: (e2.facing > 0 ? 1 : -1) * (Math.PI / 2), dx: 0, dy: 0, u: 1, fade };
@@ -86653,11 +87336,11 @@ function diggerMarks(e2, ex, ey, w2, h2, tall, marks2, now) {
 __name(diggerMarks, "diggerMarks");
 var ELITE_BADGE = 0.55;
 function eliteMarks(e2, ex, ey, h2, wide, tall, barW, marks2, now) {
-  const name3 = e2.elite.constructor.name, aura = `aura${name3}`;
+  const name4 = e2.elite.constructor.name, aura = `aura${name4}`;
   const cy = artOf(e2).flies ? ey + h2 / 2 : ey + tall / 2;
   const beat = calm ? 1 : 0.85 + 0.15 * Math.sin(now / 260 + e2.id), r2 = Math.max(wide, tall) * 1.5 * beat;
   marks2.push({ art: aura, x: ex, y: cy, w: r2, h: r2, z: 0.53 - Object.keys(ART).indexOf(aura) * 0.02 });
-  marks2.push({ art: `elite${name3}`, x: ex - barW / 2 - ELITE_BADGE / 2 - 0.05, y: ey + h2 + 0.3, w: ELITE_BADGE, h: ELITE_BADGE });
+  marks2.push({ art: `elite${name4}`, x: ex - barW / 2 - ELITE_BADGE / 2 - 0.05, y: ey + h2 + 0.3, w: ELITE_BADGE, h: ELITE_BADGE });
 }
 __name(eliteMarks, "eliteMarks");
 function menderMarks(e2, ex, ey, w2, h2, tall, marks2, now) {
@@ -87083,7 +87766,7 @@ var ART = {
     blob(g2, 60, 48, 9, "#3b2b25");
   }),
   // elites (TRIP-19): a soft glow of the modifier's colour, and its mark (`eliteMarks`); a gilded room's enemies glow gold (TRIP-257)
-  ...Object.fromEntries(Object.entries({ Swift: "95,208,255", Thorned: "232,72,79", Splitting: "192,124,255", Gold: "255,196,40" }).map(([name3, rgb2]) => [`aura${name3}`, drawn((g2) => {
+  ...Object.fromEntries(Object.entries({ Swift: "95,208,255", Thorned: "232,72,79", Splitting: "192,124,255", Gold: "255,196,40" }).map(([name4, rgb2]) => [`aura${name4}`, drawn((g2) => {
     const glow = g2.createRadialGradient(48, 48, 6, 48, 48, 47);
     glow.addColorStop(0, `rgba(${rgb2},0.85)`);
     glow.addColorStop(0.55, `rgba(${rgb2},0.5)`);
@@ -87698,18 +88381,18 @@ function sparkFan(m2, part, tier) {
 }
 __name(sparkFan, "sparkFan");
 function strikeArt(s2) {
-  const name3 = s2.effect.constructor.name;
-  if (name3 === "Firebolt") return s2.pierce ? ["blast", 1, 1] : ["fire", 2, 1.4];
-  if (name3 === "Bolt") return ["bolt", 3, 1.5];
-  if (name3 === "HexDrop") return ["drip", 2.6, 1.9];
-  if (name3 === "BigDrop") return ["bigdrip", 2.5, 2.3];
-  if (name3 === "Orb") return ["orb", 1.4, 1.4];
-  if (name3 === "Knife") return ["knife", 1.7, 3];
-  if (name3 === "Caltrops") return ["caltrops", 1, 1.6];
-  if (name3 === "Acid") return s2.pierce ? ["splash", 1, 1] : ["bottle", 2.6, 2.6];
-  if (name3 === "Puddle") return ["puddle", 1.1, 1];
-  if (name3 === "Arrow") return ["arrow", 1.5, 4];
-  return [name3 === "Shockwave" || name3 === "Hammer" ? "wave" : "sweep", 1, 1];
+  const name4 = s2.effect.constructor.name;
+  if (name4 === "Firebolt") return s2.pierce ? ["blast", 1, 1] : ["fire", 2, 1.4];
+  if (name4 === "Bolt") return ["bolt", 3, 1.5];
+  if (name4 === "HexDrop") return ["drip", 2.6, 1.9];
+  if (name4 === "BigDrop") return ["bigdrip", 2.5, 2.3];
+  if (name4 === "Orb") return ["orb", 1.4, 1.4];
+  if (name4 === "Knife") return ["knife", 1.7, 3];
+  if (name4 === "Caltrops") return ["caltrops", 1, 1.6];
+  if (name4 === "Acid") return s2.pierce ? ["splash", 1, 1] : ["bottle", 2.6, 2.6];
+  if (name4 === "Puddle") return ["puddle", 1.1, 1];
+  if (name4 === "Arrow") return ["arrow", 1.5, 4];
+  return [name4 === "Shockwave" || name4 === "Hammer" ? "wave" : "sweep", 1, 1];
 }
 __name(strikeArt, "strikeArt");
 var smiting = /* @__PURE__ */ __name((p2) => p2.mods.rules.toArray().some((r2) => r2.constructor.name === "Smite") && !p2.loadout.toArray().some((s2) => s2.effect.constructor.name === "Shockwave"), "smiting");
@@ -87820,9 +88503,9 @@ __name(waveMarks, "waveMarks");
 var POP_LIVE = 0.35;
 var pops = [];
 function popTokens(now) {
-  const fresh2 = world.drops.toArray().filter((d2) => d2.loot instanceof Token && d2.vy > 6);
-  for (const d2 of fresh2) pops.push({ x: d2.x, y: d2.y + 0.3, born: now });
-  if (fresh2.length) play("pop");
+  const fresh3 = world.drops.toArray().filter((d2) => d2.loot instanceof Token && d2.vy > 6);
+  for (const d2 of fresh3) pops.push({ x: d2.x, y: d2.y + 0.3, born: now });
+  if (fresh3.length) play("pop");
 }
 __name(popTokens, "popTokens");
 var JACKPOT_LINE_MS = 400;
@@ -87988,7 +88671,7 @@ addEventListener("keydown", (e2) => {
     return;
   }
   keys2.add(e2.code);
-  if (ACTION_IDS.some((id2) => boundKeys(id2).includes(e2.code))) e2.preventDefault();
+  if (ACTION_IDS.some((id3) => boundKeys(id3).includes(e2.code))) e2.preventDefault();
   if (!e2.repeat) {
     pendJump ||= boundKeys("jump").includes(e2.code);
     pendDash ||= boundKeys("dash").includes(e2.code);
@@ -88334,7 +89017,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "336b23d239a1" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "ed49d3f2fabb" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -88389,7 +89072,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"6839e84"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "336b23d239a1" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"416bc6c"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "ed49d3f2fabb" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -88431,7 +89114,7 @@ var DASH_HINT_KEY = "trip.dashHint";
 var dashHintEl = document.getElementById("dashhint");
 var dashHintSeen = false;
 var dashHintLeft = 0;
-var controlHint = /* @__PURE__ */ __name((id2) => usingPad ? padHint(id2, lastPad, 1) : keyHint(id2), "controlHint");
+var controlHint = /* @__PURE__ */ __name((id3) => usingPad ? padHint(id3, lastPad, 1) : keyHint(id3), "controlHint");
 try {
   dashHintSeen = localStorage.getItem(DASH_HINT_KEY) === "1";
 } catch {
@@ -88460,7 +89143,7 @@ var HINT = {
     return `Move ${upW ? "WASD" : `A D S + ${k2("up")}`} \xB7 Jump ${k2("jump")} \xB7 Attack ${k2("attack")} \xB7 Dash ${k2("dash")} \xB7 Use ${k2("up")} \xB7 Tree ${k2("tree")} \xB7 Options Esc \xB7 Save run log P`;
   }, "keys"),
   pad: /* @__PURE__ */ __name(() => {
-    const n2 = /* @__PURE__ */ __name((id2) => padHint(id2, lastPad), "n");
+    const n2 = /* @__PURE__ */ __name((id3) => padHint(id3, lastPad), "n");
     return `Move stick \xB7 Jump ${n2("jump")} \xB7 Attack ${n2("attack")} \xB7 Dash ${n2("dash")} \xB7 Use ${n2("up")} \xB7 Tree ${n2("tree")} \xB7 Options ${padName("Start", lastPad)}`;
   }, "pad")
 };
@@ -88559,11 +89242,11 @@ function payFacts(w2) {
 __name(payFacts, "payFacts");
 var runStamps = {};
 var openAtStart = [];
-function stamp2(id2, depth) {
-  if (runPay && depth > 0) (runStamps[zone_at(depth)] ??= /* @__PURE__ */ new Set()).add(id2);
+function stamp2(id3, depth) {
+  if (runPay && depth > 0) (runStamps[zone_at(depth)] ??= /* @__PURE__ */ new Set()).add(id3);
 }
 __name(stamp2, "stamp");
-var stampsOf = /* @__PURE__ */ __name((z2) => STAMPS.map(([id2]) => !!runStamps[z2]?.has(id2)), "stampsOf");
+var stampsOf = /* @__PURE__ */ __name((z2) => STAMPS.map(([id3]) => !!runStamps[z2]?.has(id3)), "stampsOf");
 var STALL_X = -12;
 var STALL_W = 4.2;
 var STALL_H = STALL_W * 334 / 420;
@@ -88583,14 +89266,14 @@ __name(buildStall, "buildStall");
 var BOARD_X = -7.5;
 var feats = createFeatBoard({ save: delta, padIn });
 var buildBoard = /* @__PURE__ */ __name(() => campProp("board", BOARD_X, -0.05, -0.7), "buildBoard");
-function atStall(p2, fresh2) {
+function atStall(p2, fresh3) {
   if (!stall || world.depth !== 0 || shop.isOpen() || feats.isOpen() || p2.y > 1.5) return;
   const spot = Math.abs(p2.x - STALL_X) <= 1.3 ? { x: STALL_X, h: STALL_H, title: "Shop", line: "to look. Delta buys looks, never stats.", screen: shop } : Math.abs(p2.x - BOARD_X) <= 1.2 ? { x: BOARD_X, h: 2.3, title: "Feats", line: "to read. Three goals at a time, each pays Delta.", screen: feats } : null;
   if (!spot) return;
   speech.style.display = "block";
   setHtml(speech, `<b>${spot.title}</b><p>${controlHint("up")} ${spot.line}</p>`);
   placeOver(speech, ...toScreen(spot.x, spot.h + 1.6));
-  if (fresh2 && !watch) {
+  if (fresh3 && !watch) {
     spot.screen.open();
     speech.style.display = "none";
   }
@@ -88607,10 +89290,10 @@ function feat(on2) {
   floatText(world.players.head.x, world.players.head.y + 3.4, `FEAT \xB7 ${f2.name} \xB7 +${f2.pay} Delta`, "lvl");
 }
 __name(feat, "feat");
-function featMoved(id2, value) {
-  const better = delta.best(id2, value), f2 = board(delta.get()).find((x2) => x2.id === id2);
-  if (!f2 || (id2 === "golds" ? value >= f2.goal : !better || value < f2.goal)) return;
-  const said = id2 === "golds" ? `${value} of ${f2.goal}` : progress(delta.get(), f2);
+function featMoved(id3, value) {
+  const better = delta.best(id3, value), f2 = board(delta.get()).find((x2) => x2.id === id3);
+  if (!f2 || (id3 === "golds" ? value >= f2.goal : !better || value < f2.goal)) return;
+  const said = id3 === "golds" ? `${value} of ${f2.goal}` : progress(delta.get(), f2);
   floatText(world.players.head.x, world.players.head.y + 2.4, `${f2.name} \xB7 ${said}`, "moved", 1800);
 }
 __name(featMoved, "featMoved");
@@ -88619,6 +89302,7 @@ function discover(before, after) {
   for (const t2 of done(before, after).toArray()) {
     const f2 = delta.trick(trick_id(t2));
     if (!f2) continue;
+    earnKept();
     runFeats.push(f2);
     play("pick");
     floatText(world.players.head.x, world.players.head.y + 3.4, `TRICK \xB7 ${f2.name} \xB7 +${f2.pay} Delta`, "lvl");
@@ -88626,6 +89310,7 @@ function discover(before, after) {
   }
   for (const c2 of found(before, after).toArray()) {
     if (!delta.combo(combo_id(c2))) continue;
+    earnKept();
     setTimeout(() => {
       play("pick");
       floatText(world.players.head.x, world.players.head.y + 3.4, `COMBO \xB7 ${combo_name(c2)}`, "combo", 2e3);
@@ -88633,6 +89318,27 @@ function discover(before, after) {
   }
 }
 __name(discover, "discover");
+var achieveRun = fresh2();
+var runAchieved = [];
+var toasts = document.getElementById("toasts");
+function earn(a2, quiet2 = false) {
+  if (!delta.achieve(id2(a2))) return;
+  if (quiet2) return;
+  runAchieved.push(name3(a2));
+  play("pick");
+  const el2 = Object.assign(document.createElement("div"), { className: "sticker" });
+  el2.append(Object.assign(document.createElement("small"), { textContent: "Achievement" }), Object.assign(document.createElement("b"), { textContent: name3(a2) }), Object.assign(document.createElement("span"), { textContent: rule(a2) }));
+  toasts.append(el2);
+  setTimeout(() => el2.remove(), 3500);
+}
+__name(earn, "earn");
+function earnKept(quiet2 = false) {
+  const s2 = delta.get();
+  const tier = Math.max(-1, ...Object.values(s2.best));
+  for (const a2 of kept(toList(Object.keys(s2.best)), tier, toList(s2.combos), toList(s2.feats.tricks)).toArray()) earn(a2, quiet2);
+}
+__name(earnKept, "earnKept");
+earnKept(true);
 var flagMaps = /* @__PURE__ */ new Map();
 function flagTexture(tier) {
   if (flagMaps.has(tier)) return flagMaps.get(tier);
@@ -88785,32 +89491,32 @@ function mentorSays() {
 __name(mentorSays, "mentorSays");
 var KIT_LABEL = /^(Weapon|Skill|Starts with|On its ring|Move): (.*)$/;
 function statueCard(lines, offer) {
-  const [name3, ...rest] = lines, status = rest.pop();
+  const [name4, ...rest] = lines, status = rest.pop();
   const rows2 = rest.map((l2) => l2.match(KIT_LABEL) ?? (l2.startsWith("No starting skill") ? [l2, "Skill", l2] : null));
   const lead = rest.filter((_2, i2) => !rows2[i2]).map((l2) => `<p class="lead">${l2}</p>`).join("");
   const kit = rows2.filter(Boolean).map(([, k2, v3]) => `<dt>${k2 === "On its ring" ? "Ring" : k2}</dt><dd>${v3}</dd>`).join("");
-  return `<b class="name">${name3}</b>${lead}<dl>${kit}</dl>` + [status, offer].filter(Boolean).map((l2) => `<p class="foot">${l2}</p>`).join("");
+  return `<b class="name">${name4}</b>${lead}<dl>${kit}</dl>` + [status, offer].filter(Boolean).map((l2) => `<p class="foot">${l2}</p>`).join("");
 }
 __name(statueCard, "statueCard");
 var buyArmed = null;
-function statueOffer(n2, fresh2) {
+function statueOffer(n2, fresh3) {
   if (!(n2.role instanceof Statue) || world.depth !== 0 || watch || delta.get().runs < 1) return null;
-  const k2 = n2.role.keystone, name3 = world.tree.cells.toArray()[k2].name;
-  if (world.unlocked.toArray().includes(k2) || parked(name3)) return null;
+  const k2 = n2.role.keystone, name4 = world.tree.cells.toArray()[k2].name;
+  if (world.unlocked.toArray().includes(k2) || parked(name4)) return null;
   const have = delta.get().delta, now = performance.now(), up3 = controlHint("up");
   const armed = buyArmed?.k === k2 && now < buyArmed.until;
   if (have < CLASS_PRICE) return `Or buy it for ${CLASS_PRICE} Delta: ${CLASS_PRICE - have} more to go.`;
-  if (fresh2 && armed && delta.buyClass(name3)) {
+  if (fresh3 && armed && delta.buyClass(name4)) {
     buyArmed = null;
     world = set_unlocked(world, toList([...world.unlocked.toArray(), k2]));
     saveUnlocks();
     replay.log.push(["b", replay.steps, k2]);
     play("pick");
-    floatText(world.players.head.x, world.players.head.y + 3, `UNLOCKED ${name3.toUpperCase()}`, "lvl");
-    return `Bought for ${CLASS_PRICE} Delta. ${up3}: become ${name3}.`;
+    floatText(world.players.head.x, world.players.head.y + 3, `UNLOCKED ${name4.toUpperCase()}`, "lvl");
+    return `Bought for ${CLASS_PRICE} Delta. ${up3}: become ${name4}.`;
   }
-  if (fresh2) buyArmed = { k: k2, until: now + 3e3 };
-  return buyArmed?.k === k2 && now < buyArmed.until ? `${up3} again to buy ${name3} for ${CLASS_PRICE} Delta.` : `Or ${up3} twice to buy it: ${CLASS_PRICE} Delta (you have ${have}).`;
+  if (fresh3) buyArmed = { k: k2, until: now + 3e3 };
+  return buyArmed?.k === k2 && now < buyArmed.until ? `${up3} again to buy ${name4} for ${CLASS_PRICE} Delta.` : `Or ${up3} twice to buy it: ${CLASS_PRICE} Delta (you have ${have}).`;
 }
 __name(statueOffer, "statueOffer");
 window.game.view.shop = () => (shop.open(), !!stall);
@@ -89061,7 +89767,7 @@ function drawMini(p2, x2, top) {
     miniKey = key4;
     const svg = /* @__PURE__ */ __name((kind2, cls = "") => `<svg class="${cls}" viewBox="0 0 12 12"><path d="${SHAPE[kind2]}"/></svg>`, "svg");
     const pip = /* @__PURE__ */ __name((kind2, on2) => kind2 === "dash" ? `<i class="pip dash ${on2 ? "ready" : "off"}" data-tip="dash" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}${on2 ? "" : svg(kind2, "fill")}</i>` : `<i class="pip ${on2 ? "" : "off"}" data-tip="${kind2}" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}</i>`, "pip");
-    const groups = rows2.map(([kind2, ready2, all2]) => all2 > MAX_PIPS ? pip(kind2, ready2 > 0) + `<b>${ready2}</b>` : Array.from({ length: all2 }, (_2, i2) => pip(kind2, i2 < ready2)).join(""));
+    const groups = rows2.map(([kind2, ready2, all3]) => all3 > MAX_PIPS ? pip(kind2, ready2 > 0) + `<b>${ready2}</b>` : Array.from({ length: all3 }, (_2, i2) => pip(kind2, i2 < ready2)).join(""));
     if (pies.length) groups.push(pies.map((s2) => `<i class="pip pie" data-tip="skill:${s2.name}" style="--c:${SKILL_COLOR[s2.name] ?? "#ffc23d"}"></i>`).join("") + (timed.length > MAX_PIES ? `<b>+${timed.length - MAX_PIES}</b>` : ""));
     mini.innerHTML = groups.join('<i class="gap"></i>');
   }
@@ -89137,6 +89843,9 @@ function track(before, after) {
   if (after.golds > before.golds) featMoved("golds", after.golds);
   if (after.golds >= 5 && before.golds < 5) feat("golds:5");
   discover(before, after);
+  const [next3, got] = step2(achieveRun, moment(before, after));
+  achieveRun = next3;
+  for (const a2 of got.toArray()) earn(a2);
   if (after.golds > before.golds) stamp2("gold", after.depth);
   if (after.hideaway instanceof Some && !(before.hideaway instanceof Some)) {
     feat("hidden");
@@ -89152,6 +89861,8 @@ function track(before, after) {
     if (ev instanceof EnteredRoom && ev.depth === 1) {
       runPay = { rooms: 0, bosses: 0, zone: 0 };
       runFeats = [];
+      achieveRun = fresh2();
+      runAchieved = [];
       runStamps = {};
       openAtStart = after.unlocked.toArray();
     }
@@ -89201,12 +89912,13 @@ function endRun(end, w2) {
   saveRun(runRecord(end, w2));
   if (runPay) {
     const t2 = delta.endRun({ ...payFacts(w2), won: end === "won" }, class_name(w2));
+    earnKept();
     for (const f2 of runFeats) {
       t2.lines.push({ label: `Feat: ${f2.name}`, amount: f2.pay, step: true });
       t2.total += f2.pay;
     }
     const cells3 = w2.tree.cells.toArray(), opened = w2.unlocked.toArray().filter((k2) => !openAtStart.includes(k2)).map((k2) => cells3[k2].name);
-    const kept = [`${t2.total} Delta`, runFeats.length && `${runFeats.length} feat${runFeats.length === 1 ? "" : "s"}`, ...opened].filter(Boolean).join(" \xB7 ");
+    const kept2 = [`${t2.total} Delta`, runFeats.length && `${runFeats.length} feat${runFeats.length === 1 ? "" : "s"}`, ...opened].filter(Boolean).join(" \xB7 ");
     const rings2 = [...Array(16).keys()].filter((k2) => !w2.unlocked.toArray().includes(k2) && !parked(cells3[k2].name)).map((k2) => {
       const [have, of2] = ring_progress(w2.tree, w2.players.head.allocated, k2);
       return { name: cells3[k2].name, have, of: of2 };
@@ -89218,8 +89930,9 @@ function endRun(end, w2) {
       fell: end !== "won",
       title: end === "won" ? "Spire cleared!" : `You fell in the ${zoneAt2(w2.depth).name}`,
       sub: `${class_name(w2)} \xB7 ${difficulty_name(w2)}${w2.peak ? ` \xB7 Peak ${w2.peak}` : ""} \xB7 ${room_label(w2)}`,
-      kept: end === "won" ? null : kept,
+      kept: end === "won" ? null : kept2,
       stamps,
+      achieved: runAchieved.splice(0),
       near: soClose(delta.get(), { rings: rings2, golds: w2.golds }),
       again: end === "died" ? ["easy", "normal", "hard"].indexOf(difficulty_name(w2)) : -1
     };
@@ -89254,7 +89967,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "336b23d239a1" : "dev";
+var BUILD = true ? "ed49d3f2fabb" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -89265,9 +89978,9 @@ try {
 var shareNote = /* @__PURE__ */ __name(() => !canShare ? "" : sharing ? "Runs upload for game balance by default \xB7 O turns this off" : "Run uploads off \xB7 O to enable", "shareNote");
 function installId() {
   try {
-    let id2 = localStorage.getItem("trip.install");
-    if (!id2) localStorage.setItem("trip.install", id2 = [...crypto.getRandomValues(new Uint8Array(16))].map((b2) => b2.toString(16).padStart(2, "0")).join(""));
-    return id2;
+    let id3 = localStorage.getItem("trip.install");
+    if (!id3) localStorage.setItem("trip.install", id3 = [...crypto.getRandomValues(new Uint8Array(16))].map((b2) => b2.toString(16).padStart(2, "0")).join(""));
+    return id3;
   } catch {
     return null;
   }
@@ -89638,20 +90351,20 @@ function sceneTick(dt2) {
   if (!sc2.acts.length && sc2.wait <= 0) watch.scene = null;
 }
 __name(sceneTick, "sceneTick");
-function watchPick(kind2, id2) {
+function watchPick(kind2, id3) {
   if (kind2 === "p") {
-    const to2 = id2 >= 0 ? id2 : world.players.head.route.toArray().at(-1);
-    world = set_plan(world, id2);
-    return watchNote(`${id2 >= 0 ? "Plan:" : "Canceled plan:"} ${treeScreen.nodeName(to2)}`);
+    const to2 = id3 >= 0 ? id3 : world.players.head.route.toArray().at(-1);
+    world = set_plan(world, id3);
+    return watchNote(`${id3 >= 0 ? "Plan:" : "Canceled plan:"} ${treeScreen.nodeName(to2)}`);
   }
   if (kind2 === "s") {
     world = spend_plan(world);
-    return watchNote(`Plan purchase: ${treeScreen.nodeName(id2)}`);
+    return watchNote(`Plan purchase: ${treeScreen.nodeName(id3)}`);
   }
-  if (kind2 === "u") return watchNote(`Unlearned ${treeScreen.nodeName(id2)} (no longer in the game)`);
-  world = kind2 === "c" ? choose_class(world, id2) : kind2 === "f" ? take_foothold(world, id2) : allocate(world, id2);
+  if (kind2 === "u") return watchNote(`Unlearned ${treeScreen.nodeName(id3)} (no longer in the game)`);
+  world = kind2 === "c" ? choose_class(world, id3) : kind2 === "f" ? take_foothold(world, id3) : allocate(world, id3);
   if (kind2 === "c") play("pick");
-  watchNote(`${kind2 === "c" ? "Class:" : kind2 === "f" ? "Foothold:" : "Took"} ${treeScreen.nodeName(id2)}`);
+  watchNote(`${kind2 === "c" ? "Class:" : kind2 === "f" ? "Foothold:" : "Took"} ${treeScreen.nodeName(id3)}`);
 }
 __name(watchPick, "watchPick");
 function watchWaits(dt2) {
@@ -89700,7 +90413,7 @@ function watchNotes(a2, b2) {
 __name(watchNotes, "watchNotes");
 function planNote(a2, b2) {
   const was2 = a2.players.head.route.toArray(), now = b2.players.head.route.toArray(), owned2 = b2.players.head.allocated.toArray();
-  const took = was2.filter((id2) => owned2.includes(id2));
+  const took = was2.filter((id3) => owned2.includes(id3));
   if (!took.length) return;
   const p2 = b2.players.head, last4 = took.at(-1);
   floatText(p2.x, p2.y + 2.6, now.length ? `Plan: took ${treeScreen.nodeName(last4)}` : `Plan complete: ${treeScreen.nodeName(last4)}`, "plan", 1800);
@@ -89733,7 +90446,7 @@ function drawWatch() {
   watchEl.style.display = "block";
   const { rep } = watch, m2 = Math.floor(world.time / 60), s2 = String(Math.floor(world.time % 60)).padStart(2, "0");
   const over = watch.step >= watch.end && !watch.scene;
-  const btn = /* @__PURE__ */ __name((id2, label2, on2) => `<button data-w="${id2}"${on2 ? ' class="on"' : ""}>${label2}</button>`, "btn");
+  const btn = /* @__PURE__ */ __name((id3, label2, on2) => `<button data-w="${id3}"${on2 ? ' class="on"' : ""}>${label2}</button>`, "btn");
   const onTree = treeScreen.isOpen();
   watchEl.innerHTML = `<div class="row"><b>${onTree ? `Tree${/^(Took|Class)/.test(watch.notes.at(-1) ?? "") ? ` \xB7 ${watch.notes.at(-1)}` : ""}` : `Replay: ${runTitle(watch)}`}</b>
     ${btn("pause", watch.paused ? "Play" : "Pause")}${[1, 2, 4].map((k2) => btn(`x${k2}`, `${k2}x`, watch.speed === k2)).join("")}
@@ -89745,16 +90458,16 @@ function drawWatch() {
 }
 __name(drawWatch, "drawWatch");
 watchEl.addEventListener("click", (e2) => {
-  const id2 = e2.target.dataset?.w;
-  if (!id2) return;
-  if (id2 === "pause") watch.paused = !watch.paused;
-  if (id2.startsWith("x")) watch.speed = Number(id2.slice(1));
-  if (id2 === "next") watchSkip(Infinity, true, performance.now());
-  if (id2 === "runs") {
+  const id3 = e2.target.dataset?.w;
+  if (!id3) return;
+  if (id3 === "pause") watch.paused = !watch.paused;
+  if (id3.startsWith("x")) watch.speed = Number(id3.slice(1));
+  if (id3 === "next") watchSkip(Infinity, true, performance.now());
+  if (id3 === "runs") {
     watch.paused = true;
     showPicker(watch.runs);
   }
-  if (id2 === "exit") {
+  if (id3 === "exit") {
     location.href = location.pathname;
     return;
   }
@@ -89780,7 +90493,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "336b23d239a1" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "ed49d3f2fabb" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -90129,10 +90842,10 @@ function frameBody(now) {
         marks2.push({ art: "Stun", x: ex + Math.cos(a2) * 0.5, y: head + 0.05 + Math.sin(a2) * 0.13, w: 0.3, h: 0.3 });
       }
     }
-    ails.forEach((name3, i2) => {
-      const doses = name3 === "Poison" && e2.ail.stacks > 0, bite = doses && !calm ? Math.max(0, 1 - (now - (bitten.get(e2.id) ?? -1e9)) / 250) : 0;
+    ails.forEach((name4, i2) => {
+      const doses = name4 === "Poison" && e2.ail.stacks > 0, bite = doses && !calm ? Math.max(0, 1 - (now - (bitten.get(e2.id) ?? -1e9)) / 250) : 0;
       const k2 = (doses ? 0.85 : 0.36) * (1 + 0.3 * bite);
-      marks2.push({ art: doses ? `Poison${Math.min(e2.ail.stacks, 5)}` : name3, x: ex + (i2 - (ails.length - 1) / 2) * 0.42, y: ey + h2 + 0.62 + (k2 - 0.36) / 2, w: k2, h: k2 });
+      marks2.push({ art: doses ? `Poison${Math.min(e2.ail.stacks, 5)}` : name4, x: ex + (i2 - (ails.length - 1) / 2) * 0.42, y: ey + h2 + 0.62 + (k2 - 0.36) / 2, w: k2, h: k2 });
     });
     const kind2 = e2.kind.constructor.name;
     if (e2.hp > 0) healMarks(e2.id, ex, ey + h2 / 2, HEAL.them, 0.53, marks2, now);
@@ -90166,7 +90879,7 @@ function frameBody(now) {
     bar.scale.x = Math.max(frac, 1e-3);
     bar.position.set(ex - barW * (1 - frac) / 2, ey + h2 + 0.3, 0);
   }
-  for (const id2 of [...enemyMeshes.keys()]) if (!here.has(id2)) dropEnemyMesh(id2);
+  for (const id3 of [...enemyMeshes.keys()]) if (!here.has(id3)) dropEnemyMesh(id3);
   frontOfBodies(bodies);
   thornMarks(marks2, now);
   const back3 = DT * (1 - part);
@@ -90323,8 +91036,8 @@ function frameBody(now) {
       it2.position.y = it2.userData.y - over;
       it2.visible = !away2 || i2 === stack.length - 1;
     });
-    const name3 = stack[stack.length - 1], foot = stack[0].userData.y - stack[0].userData.tall / 2;
-    if (away2) name3.position.y = foot + name3.userData.tall / 2 - over;
+    const name4 = stack[stack.length - 1], foot = stack[0].userData.y - stack[0].userData.tall / 2;
+    if (away2) name4.position.y = foot + name4.userData.tall / 2 - over;
   }
   if (holdFrame(now)) {
     if (started) requestAnimationFrame(frame);
@@ -90371,7 +91084,7 @@ function frameBody(now) {
   }
   lookTexel();
   if (near.isOk()) {
-    const lines = npc_lines(world, near[0]).toArray().map((l2) => l2.replace(/\{(up|tree)\}/g, (_2, id2) => controlHint(id2)));
+    const lines = npc_lines(world, near[0]).toArray().map((l2) => l2.replace(/\{(up|tree)\}/g, (_2, id3) => controlHint(id3)));
     if (near[0].role instanceof Mentor && mentorSays()) lines.splice(1, 0, `\u201C${mentorSays()}\u201D`);
     const k2 = near[0].role instanceof Statue ? near[0].role.keystone : -1, open = world.reading instanceof Some && world.reading[0] === k2;
     const offer = statueOffer(near[0], upFresh && readWas === k2);
@@ -90479,7 +91192,7 @@ function preloadEverything(w2) {
     const m2 = path.match(/^art\/((?:heroes|statues|enemies)\/[a-z0-9-]+)\.webp$/);
     if (m2) preloadTexture(m2[1], () => stickerTexture(m2[1]));
   }
-  for (const name3 of ANIMATED) loadSprites(name3);
+  for (const name4 of ANIMATED) loadSprites(name4);
   preload("every file", async () => {
     for (const [path] of ASSETS) if (!/^art\/sprites\/[a-z]+\.webp$/.test(path)) want(path);
   });
@@ -90522,9 +91235,9 @@ __name(prepare, "prepare");
 var FONTS = ['800 16px "Baloo 2"', '700 16px "Baloo 2"', "600 16px Nunito", "700 16px Nunito", "800 16px Nunito"];
 async function loadFonts() {
   if (!document.fonts) return [];
-  const all2 = Promise.all(FONTS.map((f2) => document.fonts.load(f2))).catch(() => {
+  const all3 = Promise.all(FONTS.map((f2) => document.fonts.load(f2))).catch(() => {
   });
-  await Promise.race([all2, new Promise((ok) => setTimeout(ok, 5e3))]);
+  await Promise.race([all3, new Promise((ok) => setTimeout(ok, 5e3))]);
   const have = /* @__PURE__ */ __name((family) => [...document.fonts].some((f2) => f2.family.replace(/"/g, "") === family && f2.status === "loaded"), "have");
   return ["Baloo 2", "Nunito"].filter((f2) => !have(f2)).map((f2) => `font: ${f2}`);
 }
