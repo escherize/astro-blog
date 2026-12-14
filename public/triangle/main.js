@@ -44336,12 +44336,6 @@ var Encore2 = class extends CustomType {
   }
 };
 var Rule$Encore$const = new Encore2();
-var Meteor = class extends CustomType {
-  static {
-    __name(this, "Meteor");
-  }
-};
-var Rule$Meteor$const = new Meteor();
 var PogoStreak2 = class extends CustomType {
   static {
     __name(this, "PogoStreak");
@@ -45400,15 +45394,15 @@ function signature_node(t2, keystone) {
         "let_assert",
         FILEPATH3,
         "tree",
-        610,
+        606,
         "signature_node",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 24536,
-          end: 24592,
-          pattern_start: 24547,
-          pattern_end: 24562
+          start: 24335,
+          end: 24391,
+          pattern_start: 24346,
+          pattern_end: 24361
         }
       );
     } else {
@@ -45419,15 +45413,15 @@ function signature_node(t2, keystone) {
       "let_assert",
       FILEPATH3,
       "tree",
-      610,
+      606,
       "signature_node",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 24536,
-        end: 24592,
-        pattern_start: 24547,
-        pattern_end: 24562
+        start: 24335,
+        end: 24391,
+        pattern_start: 24346,
+        pattern_end: 24361
       }
     );
   }
@@ -45453,8 +45447,6 @@ function grant_name(g2) {
     let $2 = g2[0];
     if ($2 instanceof Encore2) {
       return "Encore: A dive that hits readies another. 2nd dive before landing deals +25%. 3rd and on also stun for 0.75s.";
-    } else if ($2 instanceof Meteor) {
-      return "Meteor: Swing down in the air to drop as fast as a fast-fall. You land hard.";
     } else if ($2 instanceof PogoStreak2) {
       return "Pogo streak: Each pogo before landing hits harder. 2nd: +25%. 4th: +50%. 6th and on: double.";
     } else if ($2 instanceof KillRefreshesDash) {
@@ -45625,8 +45617,6 @@ __name(brief, "brief");
 function ring_bend(name4) {
   if (name4 === "Thief") {
     return new Some(Rule$Encore$const);
-  } else if (name4 === "Warrior") {
-    return new Some(Rule$Meteor$const);
   } else if (name4 === "Trickster") {
     return new Some(Rule$PogoStreak$const);
   } else if (name4 === "Knight") {
@@ -45891,15 +45881,15 @@ function nth2(items, i2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      818,
+      812,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 32781,
-        end: 32833,
-        pattern_start: 32792,
-        pattern_end: 32797
+        start: 32485,
+        end: 32537,
+        pattern_start: 32496,
+        pattern_end: 32501
       }
     );
   }
@@ -46219,15 +46209,15 @@ function facing_among(x2, y2, cx, cy, allowed) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1104,
+      1098,
       "facing_among",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 40657,
-        end: 40800,
-        pattern_start: 40668,
-        pattern_end: 40676
+        start: 40361,
+        end: 40504,
+        pattern_start: 40372,
+        pattern_end: 40380
       }
     );
   }
@@ -46410,15 +46400,15 @@ function stand_in(c2, slot) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1204,
+      1198,
       "stand_in",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $1,
-        start: 43955,
-        end: 44104,
-        pattern_start: 43966,
-        pattern_end: 43971
+        start: 43659,
+        end: 43808,
+        pattern_start: 43670,
+        pattern_end: 43675
       }
     );
   }
@@ -46479,15 +46469,15 @@ function small_for(acc2, axis, for$) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1242,
+      1236,
       "small_for",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 45305,
-        end: 45469,
-        pattern_start: 45316,
-        pattern_end: 45325
+        start: 45009,
+        end: 45173,
+        pattern_start: 45020,
+        pattern_end: 45029
       }
     );
   }
@@ -46548,15 +46538,15 @@ function find3(acc2, id3) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1284,
+      1278,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 46691,
-        end: 46752,
-        pattern_start: 46702,
-        pattern_end: 46707
+        start: 46395,
+        end: 46456,
+        pattern_start: 46406,
+        pattern_end: 46411
       }
     );
   }
@@ -46622,15 +46612,15 @@ function clear_of_names(nodes2, n2) {
         "let_assert",
         FILEPATH3,
         "tree",
-        1725,
+        1726,
         "clear_of_names",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 63585,
-          end: 63655,
-          pattern_start: 63596,
-          pattern_end: 63607
+          start: 63581,
+          end: 63651,
+          pattern_start: 63592,
+          pattern_end: 63603
         }
       );
     }
@@ -46841,38 +46831,54 @@ function build2() {
           let acc$6 = $9[0];
           let node3 = $9[1];
           let _block$2;
+          let _block$3;
           {
             if (k2 === divideInt(n2, 2)) {
-              _block$2 = new Some(sp2.second);
+              _block$3 = new Some(sp2.second);
             } else if (k2 === divideInt(n2, 2) + 1) {
-              _block$2 = map(
+              _block$3 = map(
                 ring_charge(c2.name),
                 (var0) => {
                   return new GrantRule(var0);
                 }
               );
             } else if (k2 === 2) {
-              _block$2 = map(
+              _block$3 = map(
                 ring_bend(c2.name),
                 (var0) => {
                   return new GrantRule(var0);
                 }
               );
             } else if (k2 === 3) {
-              _block$2 = ring_extra(c2.name);
+              _block$3 = ring_extra(c2.name);
             } else {
-              _block$2 = Option$None$const;
+              _block$3 = Option$None$const;
             }
           }
+          let _pipe = _block$3;
+          _block$2 = map(
+            _pipe,
+            (g2) => {
+              return new Notable(grant_name(g2), g2);
+            }
+          );
           let out = _block$2;
-          let _block$3;
-          if (out instanceof Some) {
-            let g2 = out[0];
-            _block$3 = prepend([c2, node3.id, g2], outs$12);
+          let _block$4;
+          let $10 = c2.name;
+          if (k2 === 2 && $10 === "Warrior") {
+            _block$4 = new Some(new Small(stand_in(c2, 9)));
           } else {
-            _block$3 = outs$12;
+            _block$4 = out;
           }
-          let outs$2 = _block$3;
+          let out$1 = _block$4;
+          let _block$5;
+          if (out$1 instanceof Some) {
+            let end = out$1[0];
+            _block$5 = prepend([c2, node3.id, end], outs$12);
+          } else {
+            _block$5 = outs$12;
+          }
+          let outs$2 = _block$5;
           return [link2(acc$6, c2.id, node3.id), prepend(node3.id, ids2), outs$2];
         }
       );
@@ -46918,15 +46924,15 @@ function build2() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1374,
+        1375,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 50410,
-          end: 50456,
-          pattern_start: 50421,
-          pattern_end: 50429
+          start: 50424,
+          end: 50470,
+          pattern_start: 50435,
+          pattern_end: 50443
         }
       );
     }
@@ -46951,15 +46957,15 @@ function build2() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1375,
+        1376,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 50461,
-          end: 50635,
-          pattern_start: 50472,
-          pattern_end: 50479
+          start: 50475,
+          end: 50649,
+          pattern_start: 50486,
+          pattern_end: 50493
         }
       );
     } else {
@@ -47048,15 +47054,15 @@ function build2() {
                 "let_assert",
                 FILEPATH3,
                 "tree",
-                1437,
+                1438,
                 "build",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: ids2,
-                  start: 53131,
-                  end: 53158,
-                  pattern_start: 53142,
-                  pattern_end: 53152
+                  start: 53145,
+                  end: 53172,
+                  pattern_start: 53156,
+                  pattern_end: 53166
                 }
               );
             } else {
@@ -47073,15 +47079,15 @@ function build2() {
             "let_assert",
             FILEPATH3,
             "tree",
-            1440,
+            1441,
             "build",
             "Pattern match failed, no pattern matched the value.",
             {
               value: ids,
-              start: 53238,
-              end: 53265,
-              pattern_start: 53249,
-              pattern_end: 53259
+              start: 53252,
+              end: 53279,
+              pattern_start: 53263,
+              pattern_end: 53273
             }
           );
         } else {
@@ -47259,15 +47265,15 @@ function build2() {
           "let_assert",
           FILEPATH3,
           "tree",
-          1522,
+          1523,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 56674,
-            end: 56894,
-            pattern_start: 56685,
-            pattern_end: 56705
+            start: 56688,
+            end: 56908,
+            pattern_start: 56699,
+            pattern_end: 56719
           }
         );
       }
@@ -47373,7 +47379,7 @@ function build2() {
     (acc3, out, i2) => {
       let c2 = out[0];
       let spot_id = out[1];
-      let g2 = out[2];
+      let kind2 = out[2];
       let spot = find3(acc3, spot_id);
       let $1 = unit2(spot.x - c2.x, spot.y - c2.y);
       let dx = $1[0];
@@ -47436,15 +47442,15 @@ function build2() {
           "let_assert",
           FILEPATH3,
           "tree",
-          1629,
+          1630,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 60704,
-            end: 60915,
-            pattern_start: 60715,
-            pattern_end: 60728
+            start: 60721,
+            end: 60932,
+            pattern_start: 60732,
+            pattern_end: 60745
           }
         );
       }
@@ -47470,7 +47476,7 @@ function build2() {
       let plain = $5[1];
       let $6 = add3(
         acc$42,
-        new Notable(grant_name(g2), g2),
+        kind2,
         c2.id,
         spot.x + rx * 2 * spacing,
         spot.y + ry * 2 * spacing
@@ -47841,136 +47847,6 @@ function rule_level_note(rule2) {
   }
 }
 __name(rule_level_note, "rule_level_note");
-function pays_off(g2) {
-  if (g2 instanceof GrantSkill) {
-    if (g2[0].effect instanceof Firebolt) {
-      return "Pays off Arcanist: one more skill, at +50% damage.";
-    } else {
-      return "";
-    }
-  } else if (g2 instanceof GrantMove) {
-    let $2 = g2[0];
-    if ($2 instanceof DoubleJump) {
-      return "Pays off Hover: more time in the air is more hovers, and more Hex drip.";
-    } else if ($2 instanceof Dash2) {
-      return "Pays off Dash strike: another dash is another strike.";
-    } else if ($2 instanceof SlowFall) {
-      return "Pays off Orb: drift down over a pack while your orbs hit it.";
-    } else {
-      return "";
-    }
-  } else {
-    let $2 = g2[0];
-    if ($2 instanceof Encore2) {
-      return "Pays off Plunge: chain dives without landing.";
-    } else if ($2 instanceof Meteor) {
-      return "Pays off Shockwave: the hard landing sets it off.";
-    } else if ($2 instanceof PogoStreak2) {
-      return "Pays off Ricochet and Aerialist: stay in the air, and each pogo hits harder.";
-    } else if ($2 instanceof Whirl) {
-      return "Pays off a crowd: enemies on both sides take each swing.";
-    } else if ($2 instanceof ThirdSwingBig) {
-      return "Pays off Landing cancel: quicker swings bring the third one sooner.";
-    } else if ($2 instanceof EvilEye) {
-      return "Pays off Hover: float over enemies to slow them, and every drop and hit on them crits.";
-    } else if ($2 instanceof LongHover) {
-      return "Pays off Hex drip: a longer hover drops more doses.";
-    } else if ($2 instanceof Backstab) {
-      return "Pays off Steal: you dash through enemies, so turn and hit their backs.";
-    } else if ($2 instanceof Heavy) {
-      return "Pays off Shockwave: land hard whenever you want.";
-    } else if ($2 instanceof LastStand) {
-      return "Pays off Bloodlust: kills heal you, so you can fight your way back up.";
-    } else if ($2 instanceof Juggernaut) {
-      return "Pays off Shield bash: every bash can slam an enemy into a wall.";
-    } else if ($2 instanceof BloodPrice) {
-      return "Pays off Mana bolt: skills are your damage, and now they deal more.";
-    } else if ($2 instanceof Retribution) {
-      return "Pays off Aegis: you stand in contact anyway, and now contact hurts them.";
-    } else if ($2 instanceof Momentum) {
-      return "Pays off Dash strike and Vault: you dash all the time, so you keep the bonus.";
-    } else if ($2 instanceof CrossUp2) {
-      return "Pays off Shadowstep: you dash past enemies anyway. Hit them right after.";
-    } else if ($2 instanceof Sharpen2) {
-      return "Pays off Aegis: you shrug off hits, so you can crouch mid-fight.";
-    } else if ($2 instanceof Rally) {
-      return "Pays off Aegis: you take hits anyway. Hit back to win the health back.";
-    } else if ($2 instanceof Lurk2) {
-      return "Pays off Backstab and Plunge: unseen, you pick where your first hit lands.";
-    } else if ($2 instanceof QuickFeet) {
-      return "Pays off Ricochet: walls and landings both give your dash back.";
-    } else if ($2 instanceof Leapfrog2) {
-      return "Pays off Slash: you jump all the time, so jump over enemies to mark them.";
-    } else if ($2 instanceof Slipstream2) {
-      return "Pays off speed: a dash, a dash-jump or a hard fall hits hardest.";
-    } else if ($2 instanceof Opener) {
-      return "Pays off Plunge and Lurk: they make your first hit count, and now it triples.";
-    } else if ($2 instanceof AutoAttack) {
-      return "Pays off Tempo: you keep swinging, so you can watch your landings.";
-    } else if ($2 instanceof SpinUp) {
-      return "Pays off Orb: fling them out to hit enemies beyond their circle.";
-    } else if ($2 instanceof ChargedBolt) {
-      return "Pays off your wand: one held shot goes through a whole line of enemies.";
-    } else if ($2 instanceof GreatSlash) {
-      return "Pays off standing your ground: the wave reaches enemies far past your sword.";
-    } else if ($2 instanceof WindUp) {
-      return "Pays off Vengeance: after you take a hit, make your next swing a charged one.";
-    } else if ($2 instanceof Aerialist) {
-      return "Pays off Ricochet and Pogo streak: one more air jump keeps you off the ground.";
-    } else if ($2 instanceof Gambler) {
-      return "Pays off Quickdraw, Leapfrog and Called shot: they make sure crits, and crits now deal 4\xD7.";
-    } else if ($2 instanceof GlassCannon) {
-      return "Pays off Punish and Shadowstep: they let you hit without being hit.";
-    } else if ($2 instanceof Channeler) {
-      return "Pays off Arcanist: you stop attacking, and your skills cast twice as often.";
-    } else if ($2 instanceof Focus) {
-      return "Pays off Orb: with one or two skills, each acts two levels higher.";
-    } else if ($2 instanceof Conduit) {
-      return "Pays off Mana bolt: your wand's hits cast it, so keep swinging.";
-    } else if ($2 instanceof Crescendo) {
-      return "Pays off a long fight: each hit adds damage, so keep hitting and don't get hurt.";
-    } else if ($2 instanceof Fasting) {
-      return "Pays off Heal: your heals come from swings, so you never needed hearts.";
-    } else if ($2 instanceof SunFlare) {
-      return "Pays off Heal: each heal now also weakens enemies near you.";
-    } else if ($2 instanceof Halo2) {
-      return "Pays off Heal: each enemy it lights counts toward your next heal.";
-    } else if ($2 instanceof LongCharge) {
-      return "Pays off Shield bash: you can stop, aim, and still bash.";
-    } else if ($2 instanceof OrbitRun) {
-      return "Pays off Orb: run, and your orbs hit twice as often.";
-    } else if ($2 instanceof BlastJump) {
-      return "Pays off Acid flask: drop one at your feet, and you jump twice as high.";
-    } else if ($2 instanceof Downbeat) {
-      return "Pays off Tempo: your best hits now also stop enemies.";
-    } else if ($2 instanceof AirShot2) {
-      return "Pays off High ground: keep shooting, and you hang above enemies longer.";
-    } else if ($2 instanceof CalledShot) {
-      return "Pays off Quickdraw: jump or wait, and the swing you planned crits.";
-    } else if ($2 instanceof Venom) {
-      return "Pays off quick hits: each one adds a dose, and the poison keeps biting.";
-    } else if ($2 instanceof Parry) {
-      return "Pays off Crash: save your block for blows up close, and swing the shots away.";
-    } else if ($2 instanceof Phoenix) {
-      return "Pays off Aegis and Rally: you stay in the fight, and you get one more life.";
-    } else if ($2 instanceof HighGround) {
-      return "Pays off Air shot: shoot down from above.";
-    } else if ($2 instanceof Duel) {
-      return "Pays off Punish: fight one enemy at a time, and hit it in its wind-up.";
-    } else if ($2 instanceof Shatter) {
-      return "Pays off Orb: your orbs chill what they hit, ready to shatter.";
-    } else if ($2 instanceof RicochetFlask) {
-      return "Pays off Acid flask: one throw splashes twice.";
-    } else if ($2 instanceof AcidPools) {
-      return "Pays off Acid flask: every throw leaves poison on the floor.";
-    } else if ($2 instanceof Catalyst) {
-      return "Pays off Acid pools: let poison build up, then splash it off all at once.";
-    } else {
-      return "";
-    }
-  }
-}
-__name(pays_off, "pays_off");
 function ring_word(g2) {
   if (g2 instanceof GrantSkill) {
     let s2 = g2[0];
@@ -48177,58 +48053,55 @@ function details(t2, n2) {
         prepend(
           grant_name(g2),
           prepend(
-            pays_off(g2),
+            (() => {
+              if (g2 instanceof GrantSkill) {
+                let sk = g2[0];
+                return "Up to level " + to_string(max_level) + ". " + level_note(
+                  sk.effect
+                ) + ".";
+              } else if (g2 instanceof GrantRule) {
+                let rule2 = g2[0];
+                let $1 = levels(rule2);
+                if ($1) {
+                  return "Up to level " + to_string(max_level) + ". Each level: " + rule_level_note(
+                    rule2
+                  ) + ".";
+                } else {
+                  return "";
+                }
+              } else {
+                return "";
+              }
+            })(),
             prepend(
               (() => {
-                if (g2 instanceof GrantSkill) {
-                  let sk = g2[0];
-                  return "Up to level " + to_string(max_level) + ". " + level_note(
-                    sk.effect
-                  ) + ".";
-                } else if (g2 instanceof GrantRule) {
-                  let rule2 = g2[0];
-                  let $1 = levels(rule2);
-                  if ($1) {
-                    return "Up to level " + to_string(max_level) + ". Each level: " + rule_level_note(
-                      rule2
-                    ) + ".";
-                  } else {
-                    return "";
-                  }
+                let $1 = is_alchemist_star(t2, n2);
+                if ($1) {
+                  return "The Alchemist throws its flask instead and doesn't get this.";
                 } else {
                   return "";
                 }
               })(),
               prepend(
                 (() => {
-                  let $1 = is_alchemist_star(t2, n2);
-                  if ($1) {
-                    return "The Alchemist throws its flask instead and doesn't get this.";
+                  let $1 = (() => {
+                    let _pipe2 = twin(t2, n2.id);
+                    return then$(
+                      _pipe2,
+                      (id3) => {
+                        let _pipe$1 = get(t2.nodes, id3);
+                        return from_result(_pipe$1);
+                      }
+                    );
+                  })();
+                  if ($1 instanceof Some) {
+                    let other = $1[0];
+                    return "Taking this locks " + label_brief(other) + " for the run.";
                   } else {
                     return "";
                   }
                 })(),
-                prepend(
-                  (() => {
-                    let $1 = (() => {
-                      let _pipe2 = twin(t2, n2.id);
-                      return then$(
-                        _pipe2,
-                        (id3) => {
-                          let _pipe$1 = get(t2.nodes, id3);
-                          return from_result(_pipe$1);
-                        }
-                      );
-                    })();
-                    if ($1 instanceof Some) {
-                      let other = $1[0];
-                      return "Taking this locks " + label_brief(other) + " for the run.";
-                    } else {
-                      return "";
-                    }
-                  })(),
-                  List$Empty$const
-                )
+                List$Empty$const
               )
             )
           )
@@ -49645,10 +49518,10 @@ function player(world2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 68192,
-        end: 68226,
-        pattern_start: 68203,
-        pattern_end: 68210
+        start: 68193,
+        end: 68227,
+        pattern_start: 68204,
+        pattern_end: 68211
       }
     );
   } else {
@@ -50917,15 +50790,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        4037,
+        4028,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 128862,
-          end: 128918,
-          pattern_start: 128873,
-          pattern_end: 128878
+          start: 128596,
+          end: 128652,
+          pattern_start: 128607,
+          pattern_end: 128612
         }
       );
     }
@@ -52953,10 +52826,10 @@ function arena_at(run_seed, depth) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 45296,
-        end: 45339,
-        pattern_start: 45307,
-        pattern_end: 45319
+        start: 45297,
+        end: 45340,
+        pattern_start: 45308,
+        pattern_end: 45320
       }
     );
   } else {
@@ -60770,15 +60643,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9447,
+      9438,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 312336,
-        end: 312386,
-        pattern_start: 312347,
-        pattern_end: 312354
+        start: 312070,
+        end: 312120,
+        pattern_start: 312081,
+        pattern_end: 312088
       }
     );
   } else {
@@ -64719,15 +64592,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9008,
+      8999,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 297565,
-        end: 297616,
-        pattern_start: 297576,
-        pattern_end: 297586
+        start: 297299,
+        end: 297350,
+        pattern_start: 297310,
+        pattern_end: 297320
       }
     );
   }
@@ -64772,15 +64645,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9050,
+        9041,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 298815,
-          end: 298946,
-          pattern_start: 298826,
-          pattern_end: 298839
+          start: 298549,
+          end: 298680,
+          pattern_start: 298560,
+          pattern_end: 298573
         }
       );
     }
@@ -64793,15 +64666,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9054,
+        9045,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $3,
-          start: 298953,
-          end: 299003,
-          pattern_start: 298964,
-          pattern_end: 298980
+          start: 298687,
+          end: 298737,
+          pattern_start: 298698,
+          pattern_end: 298714
         }
       );
     }
@@ -67937,15 +67810,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5709,
+            5700,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 185890,
-              end: 185914,
-              pattern_start: 185901,
-              pattern_end: 185906
+              start: 185624,
+              end: 185648,
+              pattern_start: 185635,
+              pattern_end: 185640
             }
           );
         }
@@ -75494,14 +75367,7 @@ function dive(p2, input) {
     _block = false;
   }
   let swinging_down = _block;
-  let meteor = has3(p2, Rule$Meteor$const) && !p2.grounded && (() => {
-    let $12 = p2.attack;
-    if ($12 instanceof Some && $12[0].hit instanceof Empty && $12[0].dir instanceof Down) {
-      return true;
-    } else {
-      return false;
-    }
-  })() || ramming(p2);
+  let ram = ramming(p2);
   let down = can_fast_fall(p2) && input.move_y < -0.5 && !p2.down_held && !input.jump_held && !swinging_down;
   let dashing = p2.dash_time > 0;
   let _block$1;
@@ -75518,7 +75384,7 @@ function dive(p2, input) {
       }
     } else if ($23 instanceof DownDash && p2.dash_time > 0 - 0.1 && p2.vy < 0) {
       _block$1 = $23;
-    } else if (meteor) {
+    } else if (ram) {
       _block$1 = Slam$FastFall$const;
     } else if (p2.vy <= 0 && (down || p2.slam instanceof FastFall)) {
       _block$1 = Slam$FastFall$const;
@@ -75543,7 +75409,7 @@ function dive(p2, input) {
   } else {
     _block$3 = 0;
   }
-  let ram = _block$3;
+  let ram$1 = _block$3;
   return new Player(
     p2.x,
     p2.y,
@@ -75593,7 +75459,7 @@ function dive(p2, input) {
     p2.run_left,
     p2.marks,
     p2.crossed,
-    ram,
+    ram$1,
     p2.bashed,
     p2.crouch,
     p2.primed,
@@ -79229,15 +79095,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9192,
+        9183,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 303738,
-          end: 303789,
-          pattern_start: 303749,
-          pattern_end: 303757
+          start: 303472,
+          end: 303523,
+          pattern_start: 303483,
+          pattern_end: 303491
         }
       );
     }
@@ -79249,15 +79115,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9194,
+        9185,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 303854,
-          end: 303915,
-          pattern_start: 303865,
-          pattern_end: 303882
+          start: 303588,
+          end: 303649,
+          pattern_start: 303599,
+          pattern_end: 303616
         }
       );
     } else {
@@ -79267,15 +79133,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9194,
+          9185,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 303854,
-            end: 303915,
-            pattern_start: 303865,
-            pattern_end: 303882
+            start: 303588,
+            end: 303649,
+            pattern_start: 303599,
+            pattern_end: 303616
           }
         );
       } else {
@@ -79644,12 +79510,6 @@ var FlaskBlastJump = class extends CustomType {
   }
 };
 var Combo$FlaskBlastJump$const = new FlaskBlastJump();
-var MeteorShockwave = class extends CustomType {
-  static {
-    __name(this, "MeteorShockwave");
-  }
-};
-var Combo$MeteorShockwave$const = new MeteorShockwave();
 var PogoAerialist = class extends CustomType {
   static {
     __name(this, "PogoAerialist");
@@ -79708,19 +79568,16 @@ function combos() {
   return prepend(
     Combo$FlaskBlastJump$const,
     prepend(
-      Combo$MeteorShockwave$const,
+      Combo$PogoAerialist$const,
       prepend(
-        Combo$PogoAerialist$const,
+        Combo$QuickdrawGambler$const,
         prepend(
-          Combo$QuickdrawGambler$const,
+          Combo$SharpenGreatSlash$const,
           prepend(
-            Combo$SharpenGreatSlash$const,
+            Combo$HexDripEvilEye$const,
             prepend(
-              Combo$HexDripEvilEye$const,
-              prepend(
-                Combo$RamLeapCrash$const,
-                prepend(Combo$ConduitFirebolt$const, List$Empty$const)
-              )
+              Combo$RamLeapCrash$const,
+              prepend(Combo$ConduitFirebolt$const, List$Empty$const)
             )
           )
         )
@@ -79732,8 +79589,6 @@ __name(combos, "combos");
 function combo_id(c2) {
   if (c2 instanceof FlaskBlastJump) {
     return "flask-blast-jump";
-  } else if (c2 instanceof MeteorShockwave) {
-    return "meteor-shockwave";
   } else if (c2 instanceof PogoAerialist) {
     return "pogo-aerialist";
   } else if (c2 instanceof QuickdrawGambler) {
@@ -79752,8 +79607,6 @@ __name(combo_id, "combo_id");
 function combo_name(c2) {
   if (c2 instanceof FlaskBlastJump) {
     return "Acid flask + Blast jump";
-  } else if (c2 instanceof MeteorShockwave) {
-    return "Meteor + Shockwave";
   } else if (c2 instanceof PogoAerialist) {
     return "Pogo streak + Aerialist";
   } else if (c2 instanceof QuickdrawGambler) {
@@ -79798,16 +79651,6 @@ function found(before, after) {
     (c2) => {
       if (c2 instanceof FlaskBlastJump) {
         return said("Rocket jump") && owns(p2, Rule$BlastJump$const);
-      } else if (c2 instanceof MeteorShockwave) {
-        return owns(p2, Rule$Meteor$const) && !owns(
-          p2,
-          Rule$Heavy$const
-        ) && landed2 && b2.slam instanceof FastFall && casts(
-          p2,
-          (s2) => {
-            return s2.trigger instanceof OnHardLanding;
-          }
-        );
       } else if (c2 instanceof PogoAerialist) {
         return owns(p2, Rule$PogoStreak$const) && owns(
           p2,
@@ -84162,7 +84005,7 @@ function rule(a2) {
   } else if (a2 instanceof EveryCorner) {
     return "Win a run with every class.";
   } else if (a2 instanceof FieldNotes) {
-    return "Find all 8 tree combos and all 3 class tricks.";
+    return "Find every tree combo and all 3 class tricks.";
   } else if (a2 instanceof OnePerBoss) {
     return "Beat the Thornmother, Foreman, Warden and Bell-Keeper.";
   } else if (a2 instanceof TheHardWay) {
@@ -84793,6 +84636,7 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-13", lines: [
+    "Skill cards no longer tell you what they pay off, so finding combos is up to you. Meteor is gone (Heavy already does its job), and a plain node takes its place.",
     "Bosses no longer flinch when you hit them, so you can't lock the Foreman in place, and the Thornmother backs out past her thorn walls after she raises them.",
     "Castle walls no longer show up in a lighter stone than the floor on some screens.",
     "Hedges and walls keep their dark outline all the way down to the grass.",
@@ -89029,7 +88873,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "04b6597d6a32" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "6207ce0cb0ae" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -89084,7 +88928,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"87a9977"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "04b6597d6a32" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"f6163f0"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "6207ce0cb0ae" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -89979,7 +89823,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "04b6597d6a32" : "dev";
+var BUILD = true ? "6207ce0cb0ae" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -90505,7 +90349,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "04b6597d6a32" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "6207ce0cb0ae" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
