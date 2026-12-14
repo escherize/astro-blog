@@ -42374,6 +42374,7 @@ var firebolt_ahead = 2.4;
 var drop_hit = 0.35;
 var drop_ttl = 1;
 var drop_fall = 14;
+var drip_ahead = 0.8;
 var big_drop = 2;
 var big_drop_size = 1.8;
 var acid_power = 80;
@@ -42828,7 +42829,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
     return prepend(
       new Strike(
         effect,
-        px - d2 / 2,
+        px + sign2(facing) * drip_ahead - d2 / 2,
         py - d2,
         d2,
         d2,
@@ -42860,7 +42861,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
     return prepend(
       new Strike(
         effect,
-        px - d2 / 2,
+        px + sign2(facing) * drip_ahead - d2 / 2,
         py - d2,
         d2,
         d2,
@@ -43278,7 +43279,7 @@ function act2(effect) {
   } else if (effect instanceof Hammer) {
     return "call down a hammer of light";
   } else if (effect instanceof HexDrop) {
-    return "drip poison below you";
+    return "drip poison in front of you";
   } else if (effect instanceof BigDrop) {
     return "drop a big drop of poison";
   } else {
@@ -45450,7 +45451,7 @@ function grant_name(g2) {
     } else if ($2 instanceof Punish) {
       return "Punish: Hits during enemy wind-ups always crit.";
     } else if ($2 instanceof Hover2) {
-      return "Hover: In the air, press down with jump held to float in place, or hold jump to float at its top. Down held from the ground does not float. Keep jump held, up to 1s. Once per jump; landing restores it. On a plank, hold down alone to drop.";
+      return "Hover: In the air, press down with jump held to float in place, or hold jump to float at its top. Down held from the ground does not float. Keep jump held, up to 1s. Once per jump; landing restores it.";
     } else if ($2 instanceof LongDash) {
       return "Long dash: Your dash goes 1.5\xD7 as far. One charge, never more.";
     } else if ($2 instanceof LongHover) {
@@ -48945,7 +48946,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, grudge, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks2, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp3, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, sinking, orbs_away, curses, opened, footholds, materials, offer, route, banked) {
+  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, grudge, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks2, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp3, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, materials, offer, route, banked) {
     super();
     this.x = x2;
     this.y = y2;
@@ -49039,7 +49040,6 @@ var Player = class extends CustomType {
     this.floating = floating;
     this.floated = floated;
     this.down_from_ground = down_from_ground;
-    this.sinking = sinking;
     this.orbs_away = orbs_away;
     this.curses = curses;
     this.opened = opened;
@@ -49612,7 +49612,6 @@ var wall_jump_y = 17;
 var drop_nudge = 0.01;
 var wall_jump_x = 9;
 var wall_climb_x = 3.5;
-var plank_drop_hold = 0.2;
 var slow_fall = 4.5;
 var wall_slide = 4;
 var jump_cut = 8;
@@ -49943,15 +49942,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2162,
+      2157,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 69040,
-        end: 69074,
-        pattern_start: 69051,
-        pattern_end: 69058
+        start: 68794,
+        end: 68828,
+        pattern_start: 68805,
+        pattern_end: 68812
       }
     );
   } else {
@@ -50066,7 +50065,6 @@ function spare(world2, ids) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -50233,7 +50231,6 @@ function crash_ready(world2) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -50867,7 +50864,6 @@ function vaulted(world2, targets2) {
             p2.floating,
             p2.floated,
             p2.down_from_ground,
-            p2.sinking,
             p2.orbs_away,
             p2.curses,
             p2.opened,
@@ -51223,15 +51219,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        4037,
+        4017,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 128926,
-          end: 128982,
-          pattern_start: 128937,
-          pattern_end: 128942
+          start: 128152,
+          end: 128208,
+          pattern_start: 128163,
+          pattern_end: 128168
         }
       );
     }
@@ -51335,7 +51331,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p2.floating,
     p2.floated,
     p2.down_from_ground,
-    p2.sinking,
     p2.orbs_away,
     p2.curses,
     p2.opened,
@@ -51470,7 +51465,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$1.floating,
       p$1.floated,
       p$1.down_from_ground,
-      p$1.sinking,
       p$1.orbs_away,
       p$1.curses,
       p$1.opened,
@@ -51586,7 +51580,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$2.floating,
       p$2.floated,
       p$2.down_from_ground,
-      p$2.sinking,
       p$2.orbs_away,
       p$2.curses,
       p$2.opened,
@@ -51700,7 +51693,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
           p$3.floating,
           p$3.floated,
           p$3.down_from_ground,
-          p$3.sinking,
           p$3.orbs_away,
           p$3.curses,
           p$3.opened,
@@ -51807,7 +51799,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
           p$3.floating,
           p$3.floated,
           p$3.down_from_ground,
-          p$3.sinking,
           p$3.orbs_away,
           p$3.curses,
           p$3.opened,
@@ -51915,7 +51906,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         p$3.floating,
         p$3.floated,
         p$3.down_from_ground,
-        p$3.sinking,
         p$3.orbs_away,
         p$3.curses,
         p$3.opened,
@@ -52038,7 +52028,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p$4.floating,
     p$4.floated,
     p$4.down_from_ground,
-    p$4.sinking,
     p$4.orbs_away,
     p$4.curses,
     p$4.opened,
@@ -52154,7 +52143,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$5.floating,
       p$5.floated,
       p$5.down_from_ground,
-      p$5.sinking,
       p$5.orbs_away,
       p$5.curses,
       p$5.opened,
@@ -52282,7 +52270,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p$6.floating,
     p$6.floated,
     p$6.down_from_ground,
-    p$6.sinking,
     p$6.orbs_away,
     p$6.curses,
     p$6.opened,
@@ -52769,7 +52756,6 @@ function leapfrog(world2, before, dt2) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -52954,7 +52940,6 @@ function crouch_buff(world2) {
       p2.floating,
       p2.floated,
       p2.down_from_ground,
-      p2.sinking,
       p2.orbs_away,
       p2.curses,
       p2.opened,
@@ -53172,7 +53157,6 @@ function cross_up(world2, before, dt2) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -53269,15 +53253,15 @@ function arena_at(run_seed, depth) {
       "let_assert",
       FILEPATH4,
       "game",
-      1361,
+      1357,
       "arena_at",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 46113,
-        end: 46156,
-        pattern_start: 46124,
-        pattern_end: 46136
+        start: 45887,
+        end: 45930,
+        pattern_start: 45898,
+        pattern_end: 45910
       }
     );
   } else {
@@ -54920,7 +54904,6 @@ function load_room(world2, t2, depth, breather, extra_foes) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -55163,7 +55146,6 @@ function new_world(seed) {
     false,
     false,
     false,
-    0,
     List$Empty$const,
     List$Empty$const,
     List$Empty$const,
@@ -55610,7 +55592,6 @@ function with_route(world2, route) {
           _record.floating,
           _record.floated,
           _record.down_from_ground,
-          _record.sinking,
           _record.orbs_away,
           _record.curses,
           _record.opened,
@@ -55921,7 +55902,6 @@ function raise2(p2, axis, n2) {
     p2.floating,
     p2.floated,
     p2.down_from_ground,
-    p2.sinking,
     p2.orbs_away,
     p2.curses,
     p2.opened,
@@ -56024,7 +56004,6 @@ function raise2(p2, axis, n2) {
     q2.floating,
     q2.floated,
     q2.down_from_ground,
-    q2.sinking,
     q2.orbs_away,
     q2.curses,
     q2.opened,
@@ -56132,7 +56111,6 @@ function apply_node(p2, kind2) {
       p2.floating,
       p2.floated,
       p2.down_from_ground,
-      p2.sinking,
       p2.orbs_away,
       p2.curses,
       p2.opened,
@@ -56257,7 +56235,6 @@ function apply_node(p2, kind2) {
         q2.floating,
         q2.floated,
         q2.down_from_ground,
-        q2.sinking,
         q2.orbs_away,
         q2.curses,
         q2.opened,
@@ -56389,7 +56366,6 @@ function apply_node(p2, kind2) {
         q2.floating,
         q2.floated,
         q2.down_from_ground,
-        q2.sinking,
         q2.orbs_away,
         q2.curses,
         q2.opened,
@@ -56781,7 +56757,6 @@ function apply_node(p2, kind2) {
         p$1.floating,
         p$1.floated,
         p$1.down_from_ground,
-        p$1.sinking,
         p$1.orbs_away,
         p$1.curses,
         p$1.opened,
@@ -57088,7 +57063,6 @@ function apply_node(p2, kind2) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -57342,7 +57316,6 @@ function apply_node(p2, kind2) {
           p$1.floating,
           p$1.floated,
           p$1.down_from_ground,
-          p$1.sinking,
           p$1.orbs_away,
           p$1.curses,
           p$1.opened,
@@ -57446,7 +57419,6 @@ function apply_node(p2, kind2) {
           p$1.floating,
           p$1.floated,
           p$1.down_from_ground,
-          p$1.sinking,
           p$1.orbs_away,
           p$1.curses,
           p$1.opened,
@@ -57574,7 +57546,6 @@ function apply_node(p2, kind2) {
           p$1.floating,
           p$1.floated,
           p$1.down_from_ground,
-          p$1.sinking,
           p$1.orbs_away,
           p$1.curses,
           p$1.opened,
@@ -57678,7 +57649,6 @@ function apply_node(p2, kind2) {
           p$1.floating,
           p$1.floated,
           p$1.down_from_ground,
-          p$1.sinking,
           p$1.orbs_away,
           p$1.curses,
           p$1.opened,
@@ -57782,7 +57752,6 @@ function apply_node(p2, kind2) {
           p$1.floating,
           p$1.floated,
           p$1.down_from_ground,
-          p$1.sinking,
           p$1.orbs_away,
           p$1.curses,
           p$1.opened,
@@ -57886,7 +57855,6 @@ function apply_node(p2, kind2) {
           p$1.floating,
           p$1.floated,
           p$1.down_from_ground,
-          p$1.sinking,
           p$1.orbs_away,
           p$1.curses,
           p$1.opened,
@@ -58054,7 +58022,6 @@ function transmute(world2, id3, otherwise) {
             p2.floating,
             p2.floated,
             p2.down_from_ground,
-            p2.sinking,
             p2.orbs_away,
             p2.curses,
             p2.opened,
@@ -58276,7 +58243,6 @@ function level_up(world2, id3, otherwise) {
               p2.floating,
               p2.floated,
               p2.down_from_ground,
-              p2.sinking,
               p2.orbs_away,
               p2.curses,
               p2.opened,
@@ -58459,7 +58425,6 @@ function level_up(world2, id3, otherwise) {
               p2.floating,
               p2.floated,
               p2.down_from_ground,
-              p2.sinking,
               p2.orbs_away,
               p2.curses,
               p2.opened,
@@ -58642,7 +58607,6 @@ function take_node(world2, id3) {
               p2.floating,
               p2.floated,
               p2.down_from_ground,
-              p2.sinking,
               p2.orbs_away,
               p2.curses,
               p2.opened,
@@ -58837,7 +58801,6 @@ function spend_route(loop$world, loop$budget) {
               p2.floating,
               p2.floated,
               p2.down_from_ground,
-              p2.sinking,
               p2.orbs_away,
               p2.curses,
               p2.opened,
@@ -59405,7 +59368,6 @@ function camp_rest(world2) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -59854,7 +59816,6 @@ function choose_class(world2, keystone) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           prepend(cell_region(c2), List$Empty$const),
@@ -60497,7 +60458,6 @@ function apply_reward(p2, r2) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -60601,7 +60561,6 @@ function apply_reward(p2, r2) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -61023,15 +60982,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9442,
+      9422,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 312466,
-        end: 312516,
-        pattern_start: 312477,
-        pattern_end: 312484
+        start: 311692,
+        end: 311742,
+        pattern_start: 311703,
+        pattern_end: 311710
       }
     );
   } else {
@@ -61325,7 +61284,6 @@ function enter_room(p2, reward, depth) {
     p2.floating,
     p2.floated,
     p2.down_from_ground,
-    p2.sinking,
     p2.orbs_away,
     append(curses, new$2),
     p2.opened,
@@ -61428,7 +61386,6 @@ function enter_room(p2, reward, depth) {
     p$1.floating,
     p$1.floated,
     p$1.down_from_ground,
-    p$1.sinking,
     p$1.orbs_away,
     p$1.curses,
     p$1.opened,
@@ -61727,7 +61684,6 @@ function enter_trail(world2, moves, d2) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -63496,7 +63452,6 @@ function check_clear(world2) {
               p2.floating,
               p2.floated,
               p2.down_from_ground,
-              p2.sinking,
               p2.orbs_away,
               p2.curses,
               p2.opened,
@@ -63610,7 +63565,6 @@ function check_clear(world2) {
             p$1.floating,
             p$1.floated,
             p$1.down_from_ground,
-            p$1.sinking,
             filter_map(
               p$1.orbs_away,
               (n2) => {
@@ -63739,7 +63693,6 @@ function check_clear(world2) {
             p2.floating,
             p2.floated,
             p2.down_from_ground,
-            p2.sinking,
             p2.orbs_away,
             p2.curses,
             p2.opened,
@@ -64289,7 +64242,6 @@ function go_in(world2, h2) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -64487,7 +64439,6 @@ function come_back(world2, a2) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -64675,7 +64626,6 @@ function away(world2, a2, up_fresh, move_x) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -64992,15 +64942,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9010,
+      8990,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 297981,
-        end: 298032,
-        pattern_start: 297992,
-        pattern_end: 298002
+        start: 297207,
+        end: 297258,
+        pattern_start: 297218,
+        pattern_end: 297228
       }
     );
   }
@@ -65045,15 +64995,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9052,
+        9032,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 299231,
-          end: 299362,
-          pattern_start: 299242,
-          pattern_end: 299255
+          start: 298457,
+          end: 298588,
+          pattern_start: 298468,
+          pattern_end: 298481
         }
       );
     }
@@ -65066,15 +65016,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9056,
+        9036,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $3,
-          start: 299369,
-          end: 299419,
-          pattern_start: 299380,
-          pattern_end: 299396
+          start: 298595,
+          end: 298645,
+          pattern_start: 298606,
+          pattern_end: 298622
         }
       );
     }
@@ -65176,7 +65126,6 @@ function climb(world2) {
         p3.floating,
         p3.floated,
         p3.down_from_ground,
-        p3.sinking,
         p3.orbs_away,
         p3.curses,
         p3.opened,
@@ -65291,7 +65240,6 @@ function climb(world2) {
             p2.floating,
             p2.floated,
             p2.down_from_ground,
-            p2.sinking,
             p2.orbs_away,
             p2.curses,
             p2.opened,
@@ -65417,7 +65365,6 @@ function climb(world2) {
             p2.floating,
             p2.floated,
             p2.down_from_ground,
-            p2.sinking,
             p2.orbs_away,
             p2.curses,
             p2.opened,
@@ -65562,7 +65509,6 @@ function climb(world2) {
             p$1.floating,
             p$1.floated,
             p$1.down_from_ground,
-            p$1.sinking,
             p$1.orbs_away,
             p$1.curses,
             p$1.opened,
@@ -65943,7 +65889,6 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -66074,7 +66019,6 @@ function gain_xp(loop$p, loop$xp, loop$events) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -66184,7 +66128,6 @@ function forge(p2, events) {
     p2.floating,
     p2.floated,
     p2.down_from_ground,
-    p2.sinking,
     p2.orbs_away,
     p2.curses,
     p2.opened,
@@ -66461,7 +66404,6 @@ function loot(world2, dt2) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -66585,7 +66527,6 @@ function loot(world2, dt2) {
                     _record.floating,
                     _record.floated,
                     _record.down_from_ground,
-                    _record.sinking,
                     _record.orbs_away,
                     _record.curses,
                     _record.opened,
@@ -66965,7 +66906,6 @@ function sicken(world2, dt2) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -67163,7 +67103,6 @@ function blocked_by_shield(world2, k2) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -67364,7 +67303,6 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.floating,
                 p2.floated,
                 p2.down_from_ground,
-                p2.sinking,
                 p2.orbs_away,
                 p2.curses,
                 p2.opened,
@@ -67531,7 +67469,6 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.floating,
                 p2.floated,
                 p2.down_from_ground,
-                p2.sinking,
                 p2.orbs_away,
                 p2.curses,
                 p2.opened,
@@ -67745,7 +67682,6 @@ function hurt(world2, damage3, from_x, by, how) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -67851,7 +67787,6 @@ function hurt(world2, damage3, from_x, by, how) {
             p$1.floating,
             p$1.floated,
             p$1.down_from_ground,
-            p$1.sinking,
             p$1.orbs_away,
             p$1.curses,
             p$1.opened,
@@ -67962,7 +67897,6 @@ function hurt(world2, damage3, from_x, by, how) {
             p$2.floating,
             p$2.floated,
             p$2.down_from_ground,
-            p$2.sinking,
             p$2.orbs_away,
             p$2.curses,
             p$2.opened,
@@ -68071,7 +68005,6 @@ function hurt(world2, damage3, from_x, by, how) {
               p$3.floating,
               p$3.floated,
               p$3.down_from_ground,
-              p$3.sinking,
               p$3.orbs_away,
               p$3.curses,
               p$3.opened,
@@ -68227,15 +68160,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5709,
+            5689,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 185954,
-              end: 185978,
-              pattern_start: 185965,
-              pattern_end: 185970
+              start: 185180,
+              end: 185204,
+              pattern_start: 185191,
+              pattern_end: 185196
             }
           );
         }
@@ -68403,7 +68336,6 @@ function take_damage(world2) {
                   _record.floating,
                   _record.floated,
                   _record.down_from_ground,
-                  _record.sinking,
                   _record.orbs_away,
                   _record.curses,
                   _record.opened,
@@ -68566,7 +68498,6 @@ function take_damage(world2) {
                 p$1.floating,
                 p$1.floated,
                 p$1.down_from_ground,
-                p$1.sinking,
                 p$1.orbs_away,
                 p$1.curses,
                 p$1.opened,
@@ -69147,7 +69078,6 @@ function scald(world2, s2, box3, blasts) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -69251,7 +69181,6 @@ function scald(world2, s2, box3, blasts) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -69793,7 +69722,6 @@ function strikes_act(world2, me3, dt2) {
               q2.floating,
               q2.floated,
               q2.down_from_ground,
-              q2.sinking,
               q2.orbs_away,
               q2.curses,
               q2.opened,
@@ -70567,7 +70495,6 @@ function strike(world2, a2, box3) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -70682,7 +70609,6 @@ function strike(world2, a2, box3) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -70790,7 +70716,6 @@ function strike(world2, a2, box3) {
         p$1.floating,
         p$1.floated,
         p$1.down_from_ground,
-        p$1.sinking,
         p$1.orbs_away,
         p$1.curses,
         p$1.opened,
@@ -71016,7 +70941,6 @@ function strike(world2, a2, box3) {
       p$2.floating,
       p$2.floated,
       p$2.down_from_ground,
-      p$2.sinking,
       p$2.orbs_away,
       p$2.curses,
       p$2.opened,
@@ -71825,7 +71749,6 @@ function combat(world2, me3) {
             p2.floating,
             p2.floated,
             p2.down_from_ground,
-            p2.sinking,
             p2.orbs_away,
             p2.curses,
             p2.opened,
@@ -73002,7 +72925,6 @@ function orbit(world2, me3) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           away$1,
           p2.curses,
           p2.opened,
@@ -73367,7 +73289,6 @@ function fire_skills(world2, before, me3, dt2) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -73781,7 +73702,6 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.floating,
         p$1.floated,
         p$1.down_from_ground,
-        p$1.sinking,
         p$1.orbs_away,
         p$1.curses,
         p$1.opened,
@@ -74138,7 +74058,6 @@ function halo(world2) {
             q2.floating,
             q2.floated,
             q2.down_from_ground,
-            q2.sinking,
             q2.orbs_away,
             q2.curses,
             q2.opened,
@@ -74345,7 +74264,6 @@ function swing(p2, input, charged2) {
     p2.floating,
     p2.floated,
     p2.down_from_ground,
-    p2.sinking,
     p2.orbs_away,
     p2.curses,
     p2.opened,
@@ -74467,7 +74385,6 @@ function hold_charge(p2, input, dt2) {
     p2.floating,
     p2.floated,
     p2.down_from_ground,
-    p2.sinking,
     p2.orbs_away,
     p2.curses,
     p2.opened,
@@ -74581,7 +74498,6 @@ function hold_charge(p2, input, dt2) {
         p$1.floating,
         p$1.floated,
         p$1.down_from_ground,
-        p$1.sinking,
         p$1.orbs_away,
         p$1.curses,
         p$1.opened,
@@ -74687,7 +74603,6 @@ function hold_charge(p2, input, dt2) {
           p$1.floating,
           p$1.floated,
           p$1.down_from_ground,
-          p$1.sinking,
           p$1.orbs_away,
           p$1.curses,
           p$1.opened,
@@ -74796,7 +74711,6 @@ function hold_charge(p2, input, dt2) {
           p$1.floating,
           p$1.floated,
           p$1.down_from_ground,
-          p$1.sinking,
           p$1.orbs_away,
           p$1.curses,
           p$1.opened,
@@ -74902,7 +74816,6 @@ function hold_charge(p2, input, dt2) {
           p$1.floating,
           p$1.floated,
           p$1.down_from_ground,
-          p$1.sinking,
           p$1.orbs_away,
           p$1.curses,
           p$1.opened,
@@ -75017,7 +74930,6 @@ function hold_charge(p2, input, dt2) {
               p$2.floating,
               p$2.floated,
               p$2.down_from_ground,
-              p$2.sinking,
               p$2.orbs_away,
               p$2.curses,
               p$2.opened,
@@ -75130,7 +75042,6 @@ function hold_charge(p2, input, dt2) {
         p$1.floating,
         p$1.floated,
         p$1.down_from_ground,
-        p$1.sinking,
         p$1.orbs_away,
         p$1.curses,
         p$1.opened,
@@ -75235,7 +75146,6 @@ function hold_charge(p2, input, dt2) {
       p$1.floating,
       p$1.floated,
       p$1.down_from_ground,
-      p$1.sinking,
       p$1.orbs_away,
       p$1.curses,
       p$1.opened,
@@ -75354,7 +75264,6 @@ function vault(p2, before) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -75458,7 +75367,6 @@ function vault(p2, before) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -75571,7 +75479,6 @@ function vault(p2, before) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -75795,7 +75702,6 @@ function move(p2, level, dt2) {
     p2.floating,
     p2.floated,
     p2.down_from_ground,
-    p2.sinking,
     p2.orbs_away,
     p2.curses,
     p2.opened,
@@ -75956,7 +75862,6 @@ function dive(p2, input) {
     p2.floating,
     p2.floated,
     p2.down_from_ground,
-    p2.sinking,
     p2.orbs_away,
     p2.curses,
     p2.opened,
@@ -76095,7 +76000,6 @@ function dash2(p2, input) {
           false,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -76210,7 +76114,6 @@ function float_start(p2, input) {
     true,
     true,
     p2.down_from_ground,
-    p2.sinking,
     p2.orbs_away,
     p2.curses,
     p2.opened,
@@ -76321,7 +76224,6 @@ function float_start(p2, input) {
           start2.floating,
           start2.floated,
           start2.down_from_ground,
-          start2.sinking,
           start2.orbs_away,
           start2.curses,
           start2.opened,
@@ -76342,33 +76244,25 @@ function float_start(p2, input) {
 __name(float_start, "float_start");
 function jump2(p2, input) {
   let wants = p2.jump_buffer > 0;
-  let on_plank = input.move_y < -0.5 && p2.grounded && p2.on_platform;
-  let _block;
-  let $2 = hovers(p2);
-  if ($2) {
-    _block = on_plank && p2.sinking >= plank_drop_hold;
-  } else {
-    _block = on_plank && wants;
-  }
-  let drop2 = _block;
+  let drop2 = input.move_y < -0.5 && p2.grounded && p2.on_platform && wants;
   let on_ground = p2.grounded || p2.coyote > 0;
-  let _block$1;
-  let $1 = p2.wall !== 0;
-  if ($1) {
-    _block$1 = p2.wall;
+  let _block;
+  let $2 = p2.wall !== 0;
+  if ($2) {
+    _block = p2.wall;
   } else {
-    _block$1 = p2.wall_side;
+    _block = p2.wall_side;
   }
-  let side2 = _block$1;
+  let side2 = _block;
   let on_wall = p2.mods.wall_jump && !p2.grounded && (p2.wall !== 0 || p2.wall_coyote > 0 && side2 !== 0);
-  let _block$2;
-  let $22 = input.move_x * side2 > 0.1;
-  if ($22) {
-    _block$2 = wall_climb_x;
+  let _block$1;
+  let $1 = input.move_x * side2 > 0.1;
+  if ($1) {
+    _block$1 = wall_climb_x;
   } else {
-    _block$2 = wall_jump_x;
+    _block$1 = wall_jump_x;
   }
-  let kick_x = _block$2;
+  let kick_x = _block$1;
   if (drop2) {
     return new Player(
       p2.x,
@@ -76463,7 +76357,6 @@ function jump2(p2, input) {
       p2.floating,
       p2.floated,
       p2.down_from_ground,
-      p2.sinking,
       p2.orbs_away,
       p2.curses,
       p2.opened,
@@ -76568,7 +76461,6 @@ function jump2(p2, input) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -76672,7 +76564,6 @@ function jump2(p2, input) {
         false,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -76683,12 +76574,12 @@ function jump2(p2, input) {
         p2.banked
       );
     } else {
-      let $3 = float_start(p2, input);
-      let $4 = input.jump_pressed && p2.air_jumps > 0 && input.move_y >= -0.5;
-      if ($3 instanceof Some) {
-        let q2 = $3[0];
+      let $22 = float_start(p2, input);
+      let $3 = input.jump_pressed && p2.air_jumps > 0 && input.move_y >= -0.5;
+      if ($22 instanceof Some) {
+        let q2 = $22[0];
         return q2;
-      } else if ($4) {
+      } else if ($3) {
         return new Player(
           p2.x,
           p2.y,
@@ -76718,8 +76609,8 @@ function jump2(p2, input) {
           true,
           p2.wall_jumped,
           (() => {
-            let $5 = hovers(p2);
-            if ($5) {
+            let $4 = hovers(p2);
+            if ($4) {
               return float_grace;
             } else {
               return 0;
@@ -76789,7 +76680,6 @@ function jump2(p2, input) {
           p2.floating,
           p2.floated,
           p2.down_from_ground,
-          p2.sinking,
           p2.orbs_away,
           p2.curses,
           p2.opened,
@@ -76804,12 +76694,12 @@ function jump2(p2, input) {
       }
     }
   } else {
-    let $3 = float_start(p2, input);
-    let $4 = input.jump_pressed && p2.air_jumps > 0 && input.move_y >= -0.5;
-    if ($3 instanceof Some) {
-      let q2 = $3[0];
+    let $22 = float_start(p2, input);
+    let $3 = input.jump_pressed && p2.air_jumps > 0 && input.move_y >= -0.5;
+    if ($22 instanceof Some) {
+      let q2 = $22[0];
       return q2;
-    } else if ($4) {
+    } else if ($3) {
       return new Player(
         p2.x,
         p2.y,
@@ -76839,8 +76729,8 @@ function jump2(p2, input) {
         true,
         p2.wall_jumped,
         (() => {
-          let $5 = hovers(p2);
-          if ($5) {
+          let $4 = hovers(p2);
+          if ($4) {
             return float_grace;
           } else {
             return 0;
@@ -76910,7 +76800,6 @@ function jump2(p2, input) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -77092,7 +76981,6 @@ function vertical(p2, input, dt2) {
         hovering && hover > 0,
         p2.floated || hovering,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -77257,7 +77145,6 @@ function horizontal(p2, input, dt2) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -77370,7 +77257,6 @@ function air_shot(p2) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -77666,14 +77552,6 @@ function tick2(p2, input, dt2) {
     p2.floating && !p2.grounded,
     p2.floated && !p2.grounded,
     input.move_y < -0.5 && (p2.grounded || p2.down_from_ground),
-    (() => {
-      let $2 = input.move_y < -0.5 && !input.jump_held && p2.grounded && p2.on_platform;
-      if ($2) {
-        return p2.sinking + dt2;
-      } else {
-        return 0;
-      }
-    })(),
     p2.orbs_away,
     p2.curses,
     p2.opened,
@@ -77806,7 +77684,6 @@ function move_player(p2, input, level, dt2) {
         p$1.floating,
         p$1.floated,
         p$1.down_from_ground,
-        p$1.sinking,
         p$1.orbs_away,
         p$1.curses,
         p$1.opened,
@@ -77919,7 +77796,6 @@ function move_player(p2, input, level, dt2) {
     p$3.floating,
     p$3.floated,
     p$3.down_from_ground,
-    p$3.sinking,
     p$3.orbs_away,
     p$3.curses,
     p$3.opened,
@@ -78519,7 +78395,6 @@ function take_foothold(world2, id3) {
       p2.floating,
       p2.floated,
       p2.down_from_ground,
-      p2.sinking,
       p2.orbs_away,
       p2.curses,
       unique(prepend(region2, p2.opened)),
@@ -78832,7 +78707,6 @@ function shrine_hp(p2) {
       p2.floating,
       p2.floated,
       p2.down_from_ground,
-      p2.sinking,
       p2.orbs_away,
       free,
       p2.opened,
@@ -78947,7 +78821,6 @@ function climb_again(world2, door) {
         p2.floating,
         p2.floated,
         p2.down_from_ground,
-        p2.sinking,
         p2.orbs_away,
         p2.curses,
         p2.opened,
@@ -79446,15 +79319,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9188,
+        9168,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 303969,
-          end: 304020,
-          pattern_start: 303980,
-          pattern_end: 303988
+          start: 303195,
+          end: 303246,
+          pattern_start: 303206,
+          pattern_end: 303214
         }
       );
     }
@@ -79466,15 +79339,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9190,
+        9170,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 304085,
-          end: 304147,
-          pattern_start: 304096,
-          pattern_end: 304114
+          start: 303311,
+          end: 303373,
+          pattern_start: 303322,
+          pattern_end: 303340
         }
       );
     } else {
@@ -79484,15 +79357,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9190,
+          9170,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 304085,
-            end: 304147,
-            pattern_start: 304096,
-            pattern_end: 304114
+            start: 303311,
+            end: 303373,
+            pattern_start: 303322,
+            pattern_end: 303340
           }
         );
       } else {
@@ -84974,6 +84847,7 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-13", lines: [
+    "Witch: down + jump now drops her through a plank like everyone else, so holding down on a plank crouches. Hex drip's poison falls a little in front of her instead of straight down.",
     "Everyone has more health (70 to start) and hearts heal twice as much. Rogues (Thief, Bandit, Trickster, Hunter) get their dash back twice as fast and hit half again as hard during and just after a dash, and their blades hit harder. Warriors hit a quarter harder in the air.",
     "The mentor keeps it short, class cards no longer talk about ring unlocks, the lesson gong stops showing giant poison numbers, and voice notes can run a full minute.",
     "Filling a ring no longer unlocks a class; classes are bought at their statues for Delta.",
@@ -89218,7 +89092,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "ae36505d143b" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "b15d976dcea3" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -89272,7 +89146,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"37044d5"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "ae36505d143b" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"7be144c"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "b15d976dcea3" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -90165,7 +90039,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "ae36505d143b" : "dev";
+var BUILD = true ? "b15d976dcea3" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -90691,7 +90565,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "ae36505d143b" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "b15d976dcea3" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
