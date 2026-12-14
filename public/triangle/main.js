@@ -15894,16 +15894,6 @@ function is_empty(dict) {
   return size(dict) === 0;
 }
 __name(is_empty, "is_empty");
-function to_list(dict) {
-  return fold(
-    dict,
-    List$Empty$const,
-    (acc2, key4, value) => {
-      return prepend([key4, value], acc2);
-    }
-  );
-}
-__name(to_list, "to_list");
 function from_list_loop(loop$transient, loop$list) {
   while (true) {
     let transient = loop$transient;
@@ -17682,10 +17672,10 @@ function contains2(set2, member) {
   return is_ok(_pipe$1);
 }
 __name(contains2, "contains");
-function to_list2(set2) {
+function to_list(set2) {
   return keys(set2.dict);
 }
-__name(to_list2, "to_list");
+__name(to_list, "to_list");
 function from_list2(members) {
   let dict = fold2(
     members,
@@ -38562,7 +38552,7 @@ function watchful(spawns, g2, base) {
       }
     }
   );
-  _block = to_list2(_pipe);
+  _block = to_list(_pipe);
   let spots$1 = _block;
   let views = map3(
     spawns,
@@ -45361,15 +45351,15 @@ function signature_node(t2, keystone) {
         "let_assert",
         FILEPATH3,
         "tree",
-        606,
+        607,
         "signature_node",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $2,
-          start: 24335,
-          end: 24391,
-          pattern_start: 24346,
-          pattern_end: 24361
+          start: 24369,
+          end: 24425,
+          pattern_start: 24380,
+          pattern_end: 24395
         }
       );
     } else {
@@ -45380,15 +45370,15 @@ function signature_node(t2, keystone) {
       "let_assert",
       FILEPATH3,
       "tree",
-      606,
+      607,
       "signature_node",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 24335,
-        end: 24391,
-        pattern_start: 24346,
-        pattern_end: 24361
+        start: 24369,
+        end: 24425,
+        pattern_start: 24380,
+        pattern_end: 24395
       }
     );
   }
@@ -45860,15 +45850,15 @@ function nth2(items, i2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      825,
+      826,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 33080,
-        end: 33132,
-        pattern_start: 33091,
-        pattern_end: 33096
+        start: 33114,
+        end: 33166,
+        pattern_start: 33125,
+        pattern_end: 33130
       }
     );
   }
@@ -46188,15 +46178,15 @@ function facing_among(x2, y2, cx, cy, allowed) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1111,
+      1112,
       "facing_among",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 40956,
-        end: 41099,
-        pattern_start: 40967,
-        pattern_end: 40975
+        start: 40990,
+        end: 41133,
+        pattern_start: 41001,
+        pattern_end: 41009
       }
     );
   }
@@ -46538,15 +46528,15 @@ function along(o2, n2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1323,
+      1324,
       "along",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 47917,
-        end: 47954,
-        pattern_start: 47928,
-        pattern_end: 47943
+        start: 47951,
+        end: 47988,
+        pattern_start: 47962,
+        pattern_end: 47977
       }
     );
   } else {
@@ -46596,15 +46586,15 @@ function along(o2, n2) {
             "let_assert",
             FILEPATH3,
             "tree",
-            1334,
+            1335,
             "along",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $3,
-              start: 48366,
-              end: 48616,
-              pattern_start: 48377,
-              pattern_end: 48393
+              start: 48400,
+              end: 48650,
+              pattern_start: 48411,
+              pattern_end: 48427
             }
           );
         }
@@ -46784,15 +46774,15 @@ function stand_in(c2, slot) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1436,
+      1437,
       "stand_in",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $1,
-        start: 51613,
-        end: 51762,
-        pattern_start: 51624,
-        pattern_end: 51629
+        start: 51647,
+        end: 51796,
+        pattern_start: 51658,
+        pattern_end: 51663
       }
     );
   }
@@ -46853,15 +46843,15 @@ function small_for(acc2, axis, for$) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1474,
+      1475,
       "small_for",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 52963,
-        end: 53127,
-        pattern_start: 52974,
-        pattern_end: 52983
+        start: 52997,
+        end: 53161,
+        pattern_start: 53008,
+        pattern_end: 53017
       }
     );
   }
@@ -46922,15 +46912,15 @@ function find3(acc2, id3) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1516,
+      1517,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 54349,
-        end: 54410,
-        pattern_start: 54360,
-        pattern_end: 54365
+        start: 54383,
+        end: 54444,
+        pattern_start: 54394,
+        pattern_end: 54399
       }
     );
   }
@@ -46996,15 +46986,15 @@ function clear_of_names(nodes2, n2) {
         "let_assert",
         FILEPATH3,
         "tree",
-        1973,
+        1974,
         "clear_of_names",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 71676,
-          end: 71746,
-          pattern_start: 71687,
-          pattern_end: 71698
+          start: 71710,
+          end: 71780,
+          pattern_start: 71721,
+          pattern_end: 71732
         }
       );
     }
@@ -47032,15 +47022,15 @@ function inside2(outline, x2, y2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      2015,
+      2016,
       "inside",
       "Pattern match failed, no pattern matched the value.",
       {
         value: outline,
-        start: 72935,
-        end: 72971,
-        pattern_start: 72946,
-        pattern_end: 72961
+        start: 72969,
+        end: 73005,
+        pattern_start: 72980,
+        pattern_end: 72995
       }
     );
   } else {
@@ -47341,15 +47331,15 @@ function build2() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1613,
+        1614,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 58143,
-          end: 58189,
-          pattern_start: 58154,
-          pattern_end: 58162
+          start: 58177,
+          end: 58223,
+          pattern_start: 58188,
+          pattern_end: 58196
         }
       );
     }
@@ -47374,15 +47364,15 @@ function build2() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1614,
+        1615,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 58194,
-          end: 58368,
-          pattern_start: 58205,
-          pattern_end: 58212
+          start: 58228,
+          end: 58402,
+          pattern_start: 58239,
+          pattern_end: 58246
         }
       );
     } else {
@@ -47471,15 +47461,15 @@ function build2() {
                 "let_assert",
                 FILEPATH3,
                 "tree",
-                1676,
+                1677,
                 "build",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: ids2,
-                  start: 60864,
-                  end: 60891,
-                  pattern_start: 60875,
-                  pattern_end: 60885
+                  start: 60898,
+                  end: 60925,
+                  pattern_start: 60909,
+                  pattern_end: 60919
                 }
               );
             } else {
@@ -47496,15 +47486,15 @@ function build2() {
             "let_assert",
             FILEPATH3,
             "tree",
-            1679,
+            1680,
             "build",
             "Pattern match failed, no pattern matched the value.",
             {
               value: ids,
-              start: 60971,
-              end: 60998,
-              pattern_start: 60982,
-              pattern_end: 60992
+              start: 61005,
+              end: 61032,
+              pattern_start: 61016,
+              pattern_end: 61026
             }
           );
         } else {
@@ -47682,15 +47672,15 @@ function build2() {
           "let_assert",
           FILEPATH3,
           "tree",
-          1761,
+          1762,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 64407,
-            end: 64627,
-            pattern_start: 64418,
-            pattern_end: 64438
+            start: 64441,
+            end: 64661,
+            pattern_start: 64452,
+            pattern_end: 64472
           }
         );
       }
@@ -47810,15 +47800,15 @@ function build2() {
           "let_assert",
           FILEPATH3,
           "tree",
-          1846,
+          1847,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 67845,
-            end: 67888,
-            pattern_start: 67856,
-            pattern_end: 67864
+            start: 67879,
+            end: 67922,
+            pattern_start: 67890,
+            pattern_end: 67898
           }
         );
       }
@@ -47887,15 +47877,15 @@ function build2() {
           "let_assert",
           FILEPATH3,
           "tree",
-          1877,
+          1878,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $3,
-            start: 68816,
-            end: 69027,
-            pattern_start: 68827,
-            pattern_end: 68840
+            start: 68850,
+            end: 69061,
+            pattern_start: 68861,
+            pattern_end: 68874
           }
         );
       }
@@ -48101,26 +48091,6 @@ function can_allocate(t2, owned2, id3) {
   }
 }
 __name(can_allocate, "can_allocate");
-function saturated(t2, owned2, own2) {
-  let filled = /* @__PURE__ */ __name((id3) => {
-    return contains(owned2, id3) || locked(t2, owned2, id3);
-  }, "filled");
-  let _pipe = to_list(t2.rings);
-  return filter_map(
-    _pipe,
-    (pair) => {
-      let key4 = pair[0];
-      let ring = pair[1];
-      let $2 = key4 !== own2 && all(ring, filled);
-      if ($2) {
-        return new Ok(key4);
-      } else {
-        return new Error2(void 0);
-      }
-    }
-  );
-}
-__name(saturated, "saturated");
 function nodes(t2) {
   return values2(t2.nodes);
 }
@@ -48334,11 +48304,6 @@ function details(t2, n2) {
   if ($2 instanceof Keystone) {
     let name4 = $2.name;
     let sp2 = spec(name4);
-    let _block;
-    let _pipe = get(t2.rings, n2.id);
-    let _pipe$1 = from_result(_pipe);
-    _block = unwrap(_pipe$1, List$Empty$const);
-    let ring = _block;
     return flatten(
       prepend(
         prepend(name4, prepend("Class", List$Empty$const)),
@@ -48441,22 +48406,20 @@ function details(t2, n2) {
                       return "";
                     }
                   })() + ".",
-                  prepend(
-                    (() => {
-                      let $1 = parked(name4);
-                      if ($1) {
-                        return "Coming soon.";
-                      } else {
-                        return "Unlock " + name4 + " by taking all " + to_string(
-                          length(ring)
-                        ) + " ring nodes in one run.";
-                      }
-                    })(),
-                    List$Empty$const
-                  )
+                  List$Empty$const
                 )
               ),
-              List$Empty$const
+              prepend(
+                (() => {
+                  let $1 = parked(name4);
+                  if ($1) {
+                    return prepend("Coming soon.", List$Empty$const);
+                  } else {
+                    return List$Empty$const;
+                  }
+                })(),
+                List$Empty$const
+              )
             )
           )
         )
@@ -48848,15 +48811,6 @@ var WaveComing = class extends CustomType {
   constructor(left) {
     super();
     this.left = left;
-  }
-};
-var Unlocked = class extends CustomType {
-  static {
-    __name(this, "Unlocked");
-  }
-  constructor(name4) {
-    super();
-    this.name = name4;
   }
 };
 var Stamped = class extends CustomType {
@@ -49966,15 +49920,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2141,
+      2139,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 68396,
-        end: 68430,
-        pattern_start: 68407,
-        pattern_end: 68414
+        start: 68297,
+        end: 68331,
+        pattern_start: 68308,
+        pattern_end: 68315
       }
     );
   } else {
@@ -51246,15 +51200,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        4016,
+        4014,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 128317,
-          end: 128373,
-          pattern_start: 128328,
-          pattern_end: 128333
+          start: 128180,
+          end: 128236,
+          pattern_start: 128191,
+          pattern_end: 128196
         }
       );
     }
@@ -53292,15 +53246,15 @@ function arena_at(run_seed, depth) {
       "let_assert",
       FILEPATH4,
       "game",
-      1340,
+      1338,
       "arena_at",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 45469,
-        end: 45512,
-        pattern_start: 45480,
-        pattern_end: 45492
+        start: 45370,
+        end: 45413,
+        pattern_start: 45381,
+        pattern_end: 45393
       }
     );
   } else {
@@ -55841,97 +55795,6 @@ function keep_route(world2) {
   }
 }
 __name(keep_route, "keep_route");
-function playable(world2, keystones) {
-  return filter(
-    keystones,
-    (k2) => {
-      return !any(
-        world2.tree.cells,
-        (c2) => {
-          return c2.id === k2 && parked(c2.name);
-        }
-      );
-    }
-  );
-}
-__name(playable, "playable");
-function unlock_rings(world2) {
-  let p2 = player(world2);
-  let own2 = unwrap(p2.class, -1);
-  let _block;
-  let _pipe = saturated(world2.tree, p2.allocated, own2);
-  let _pipe$1 = filter(
-    _pipe,
-    (k2) => {
-      return !contains(world2.unlocked, k2);
-    }
-  );
-  _block = ((_capture) => {
-    return playable(world2, _capture);
-  })(_pipe$1);
-  let fresh3 = _block;
-  let names = filter_map(
-    world2.tree.cells,
-    (c2) => {
-      let $2 = contains(fresh3, c2.id);
-      if ($2) {
-        return new Ok(new Unlocked(c2.name));
-      } else {
-        return new Error2(void 0);
-      }
-    }
-  );
-  return new World(
-    world2.players,
-    world2.level,
-    world2.enemies,
-    world2.projectiles,
-    world2.strikes,
-    append(world2.events, names),
-    world2.depth,
-    world2.cleared,
-    world2.doors,
-    world2.exits,
-    world2.spare,
-    world2.seed,
-    world2.tree,
-    append(world2.unlocked, fresh3),
-    world2.npcs,
-    world2.time,
-    world2.kills,
-    world2.room_time,
-    world2.safe_x,
-    world2.sealed,
-    world2.plan,
-    world2.difficulty,
-    world2.hard_open,
-    world2.peak,
-    world2.peaks_open,
-    world2.danger,
-    world2.map,
-    world2.lane,
-    world2.run_seed,
-    world2.drops,
-    world2.trail,
-    world2.trails_done,
-    world2.beacon,
-    world2.thorns,
-    world2.climb,
-    world2.ahead,
-    world2.hollow,
-    world2.hideaway,
-    world2.hollow_zone,
-    world2.sealed_zone,
-    world2.waves,
-    world2.wave_in,
-    world2.clock,
-    world2.golds,
-    world2.fell,
-    world2.combo,
-    world2.reading
-  );
-}
-__name(unlock_rings, "unlock_rings");
 function raise2(p2, axis, n2) {
   let _block;
   let $2 = has3(p2, Rule$AllRounder$const) && lowest(p2.stats, axis);
@@ -58767,56 +58630,54 @@ function take_node(world2, id3) {
               p2.banked
             );
             let p$2 = apply_node(p$1, node3.kind);
-            return unlock_rings(
-              new World(
-                prepend(p$2, others(world2)),
-                world2.level,
-                world2.enemies,
-                world2.projectiles,
-                world2.strikes,
-                world2.events,
-                world2.depth,
-                world2.cleared,
-                world2.doors,
-                world2.exits,
-                world2.spare,
-                world2.seed,
-                world2.tree,
-                world2.unlocked,
-                world2.npcs,
-                world2.time,
-                world2.kills,
-                world2.room_time,
-                world2.safe_x,
-                world2.sealed,
-                world2.plan,
-                world2.difficulty,
-                world2.hard_open,
-                world2.peak,
-                world2.peaks_open,
-                world2.danger,
-                world2.map,
-                world2.lane,
-                world2.run_seed,
-                world2.drops,
-                world2.trail,
-                world2.trails_done,
-                world2.beacon,
-                world2.thorns,
-                world2.climb,
-                world2.ahead,
-                world2.hollow,
-                world2.hideaway,
-                world2.hollow_zone,
-                world2.sealed_zone,
-                world2.waves,
-                world2.wave_in,
-                world2.clock,
-                world2.golds,
-                world2.fell,
-                world2.combo,
-                world2.reading
-              )
+            return new World(
+              prepend(p$2, others(world2)),
+              world2.level,
+              world2.enemies,
+              world2.projectiles,
+              world2.strikes,
+              world2.events,
+              world2.depth,
+              world2.cleared,
+              world2.doors,
+              world2.exits,
+              world2.spare,
+              world2.seed,
+              world2.tree,
+              world2.unlocked,
+              world2.npcs,
+              world2.time,
+              world2.kills,
+              world2.room_time,
+              world2.safe_x,
+              world2.sealed,
+              world2.plan,
+              world2.difficulty,
+              world2.hard_open,
+              world2.peak,
+              world2.peaks_open,
+              world2.danger,
+              world2.map,
+              world2.lane,
+              world2.run_seed,
+              world2.drops,
+              world2.trail,
+              world2.trails_done,
+              world2.beacon,
+              world2.thorns,
+              world2.climb,
+              world2.ahead,
+              world2.hollow,
+              world2.hideaway,
+              world2.hollow_zone,
+              world2.sealed_zone,
+              world2.waves,
+              world2.wave_in,
+              world2.clock,
+              world2.golds,
+              world2.fell,
+              world2.combo,
+              world2.reading
             );
           } else {
             return world2;
@@ -61139,15 +61000,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9426,
+      9401,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 311791,
-        end: 311841,
-        pattern_start: 311802,
-        pattern_end: 311809
+        start: 311033,
+        end: 311083,
+        pattern_start: 311044,
+        pattern_end: 311051
       }
     );
   } else {
@@ -64167,7 +64028,18 @@ function ring_gongs(world2, before, was2, dt2) {
             e2.pattern,
             e2.awake,
             e2.tier,
-            e2.ail,
+            (() => {
+              let _record = e2.ail;
+              return new Ailments(
+                _record.chill,
+                _record.root,
+                _record.weak,
+                0,
+                _record.stun,
+                0,
+                0
+              );
+            })(),
             e2.robbed,
             e2.ward,
             e2.stroll,
@@ -65097,15 +64969,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      8987,
+      8969,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 297020,
-        end: 297071,
-        pattern_start: 297031,
-        pattern_end: 297041
+        start: 296548,
+        end: 296599,
+        pattern_start: 296559,
+        pattern_end: 296569
       }
     );
   }
@@ -65150,15 +65022,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9029,
+        9011,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 298270,
-          end: 298401,
-          pattern_start: 298281,
-          pattern_end: 298294
+          start: 297798,
+          end: 297929,
+          pattern_start: 297809,
+          pattern_end: 297822
         }
       );
     }
@@ -65171,15 +65043,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9033,
+        9015,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $3,
-          start: 298408,
-          end: 298458,
-          pattern_start: 298419,
-          pattern_end: 298435
+          start: 297936,
+          end: 297986,
+          pattern_start: 297947,
+          pattern_end: 297963
         }
       );
     }
@@ -68332,15 +68204,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5688,
+            5686,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 185345,
-              end: 185369,
-              pattern_start: 185356,
-              pattern_end: 185361
+              start: 185208,
+              end: 185232,
+              pattern_start: 185219,
+              pattern_end: 185224
             }
           );
         }
@@ -78701,8 +78573,7 @@ function take_foothold(world2, id3) {
       world2.reading
     );
     let _pipe$1 = keep_route(_pipe);
-    let _pipe$2 = follow_route(_pipe$1, gift);
-    return unlock_rings(_pipe$2);
+    return follow_route(_pipe$1, gift);
   } else {
     return world2;
   }
@@ -79374,6 +79245,20 @@ function build_points(world2) {
   }
 }
 __name(build_points, "build_points");
+function playable(world2, keystones) {
+  return filter(
+    keystones,
+    (k2) => {
+      return !any(
+        world2.tree.cells,
+        (c2) => {
+          return c2.id === k2 && parked(c2.name);
+        }
+      );
+    }
+  );
+}
+__name(playable, "playable");
 function set_unlocked(world2, unlocked) {
   return new World(
     world2.players,
@@ -79517,22 +79402,7 @@ function npc_lines(world2, n2) {
   if ($2 instanceof Mentor) {
     return prepend(
       "Mentor",
-      prepend(
-        "Try your attacks on these dummies first.",
-        prepend(
-          "Aim up to hit above. In the air, aim down to hit below.",
-          prepend(
-            "{up} at a statue to pick a class. {tree} to open the tree.",
-            prepend(
-              "Gain 1 tree point per level.",
-              prepend(
-                "Choose a door when the room is clear.",
-                List$Empty$const
-              )
-            )
-          )
-        )
-      )
+      prepend("Try your attacks on these dummies.", List$Empty$const)
     );
   } else if ($2 instanceof Statue) {
     let k2 = $2.keystone;
@@ -79545,35 +79415,35 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9171,
+        9147,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 303193,
-          end: 303244,
-          pattern_start: 303204,
-          pattern_end: 303212
+          start: 302536,
+          end: 302587,
+          pattern_start: 302547,
+          pattern_end: 302555
         }
       );
     }
     let $22 = details(world2.tree, node3);
     let name4;
-    let rest;
+    let about;
     if ($22 instanceof Empty) {
       throw makeError(
         "let_assert",
         FILEPATH4,
         "game",
-        9173,
+        9149,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 303309,
-          end: 303370,
-          pattern_start: 303320,
-          pattern_end: 303337
+          start: 302652,
+          end: 302714,
+          pattern_start: 302663,
+          pattern_end: 302681
         }
       );
     } else {
@@ -79583,23 +79453,22 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9173,
+          9149,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 303309,
-            end: 303370,
-            pattern_start: 303320,
-            pattern_end: 303337
+            start: 302652,
+            end: 302714,
+            pattern_start: 302663,
+            pattern_end: 302681
           }
         );
       } else {
         name4 = $22.head;
-        rest = $3.tail;
+        about = $3.tail;
       }
     }
-    let about = take(rest, length(rest) - 1);
     let _block;
     let $4 = isEqual(player(world2).class, new Some(k2));
     let $5 = contains(world2.unlocked, k2);
@@ -79608,7 +79477,7 @@ function npc_lines(world2, n2) {
     } else if ($5) {
       _block = "{up}: become " + name4 + ".";
     } else {
-      _block = "Locked \xB7 complete " + name4 + "'s ring in one run.";
+      _block = "Locked.";
     }
     let status = _block;
     let $6 = parked(name4);
@@ -80723,7 +80592,7 @@ function heroSheet(name4) {
 __name(heroSheet, "heroSheet");
 var ALL_LAYERS = { has: /* @__PURE__ */ __name(() => true, "has"), note: /* @__PURE__ */ __name(() => [], "note") };
 var NEW_LAYER = { plan: "New: plans \xB7 A on a far node plans the way there", fog: "New: fog \xB7 build next to a class to clear it" };
-function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE__ */ __name(() => ["KeyT", "Tab"], "treeKeys"), treeButtons = /* @__PURE__ */ __name(() => [8], "treeButtons"), watching = /* @__PURE__ */ __name(() => false, "watching"), layers: layers2 = ALL_LAYERS, combos: combos2 = /* @__PURE__ */ __name(() => [], "combos") }) {
+function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __name(() => ["KeyT", "Tab"], "treeKeys"), treeButtons = /* @__PURE__ */ __name(() => [8], "treeButtons"), watching = /* @__PURE__ */ __name(() => false, "watching"), layers: layers2 = ALL_LAYERS, combos: combos2 = /* @__PURE__ */ __name(() => [], "combos") }) {
   const shown = /* @__PURE__ */ __name((layer) => watching() || layers2.has(layer), "shown");
   const cv = document.createElement("canvas");
   cv.id = "tree";
@@ -81003,7 +80872,6 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       wholeTree = false;
       focusId = n2.id;
       cam2 = null;
-      if (after2.events.toArray().some((ev) => ev instanceof Unlocked)) onUnlock();
       return;
     }
     if (!picking && !d2.available(n2)) {
@@ -81020,7 +80888,6 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     }
     const after = picking ? choose_class(w2, n2.id) : allocate(w2, n2.id);
     setWorld(after, [picking ? "c" : "n", n2.id]);
-    if (after.events.toArray().some((ev) => ev instanceof Unlocked)) onUnlock();
   }
   __name(take3, "take");
   function answer(yes) {
@@ -81031,7 +80898,6 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     setWorld(planned, ["p", c2.id]);
     const after = spend_plan(planned);
     setWorld(after, ["s", c2.id]);
-    if (after.events.toArray().some((ev) => ev instanceof Unlocked)) onUnlock();
   }
   __name(answer, "answer");
   function jumpClass(step3) {
@@ -81394,7 +81260,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
     say(wholeTree ? "Zoom in" : "Whole tree", PANE_AREA.x + PANE_AREA.w - 122, PANE_AREA.y + 36, F2.hint, BODY);
     const lines = cardLines(d2, f2);
     let title = lines[0];
-    let body3 = lines.slice(1).filter((l2) => l2 !== "Class" && (shown("rings") || !l2.startsWith("Unlock ")));
+    let body3 = lines.slice(1).filter((l2) => l2 !== "Class");
     if (kindOf(f2) === "rule" && title.includes(": ")) {
       const [name4, ...rest] = title.split(": ");
       title = name4;
@@ -81417,7 +81283,7 @@ function createTreeScreen({ getWorld, setWorld, onUnlock, treeKeys = /* @__PURE_
       } else status = `Need ${price} points`;
     } else if (f2.kind instanceof Keystone) {
       const [have, of2] = ring_progress(d2.w.tree, d2.p.allocated, f2.id);
-      status = parked(f2.kind.name) ? "Coming soon" : d2.picking ? d2.unlocked.has(f2.id) ? (go2 = true, `Choose ${f2.kind.name}`) : shown("rings") ? "Locked \xB7 complete ring in one run" : "Locked" : shown("rings") ? `Ring ${have}/${of2}${d2.unlocked.has(f2.id) ? " \xB7 unlocked" : ""}` : f2.id === d2.p.class[0] ? "Your class" : "";
+      status = parked(f2.kind.name) ? "Coming soon" : d2.picking ? d2.unlocked.has(f2.id) ? (go2 = true, `Choose ${f2.kind.name}`) : "Locked" : shown("rings") ? `Ring ${have}/${of2}${d2.unlocked.has(f2.id) ? " \xB7 unlocked" : ""}` : f2.id === d2.p.class[0] ? "Your class" : "";
     } else if (d2.picking) status = "Pick a class first";
     else if (d2.available(f2)) {
       status = `Take${priced}`;
@@ -82742,7 +82608,7 @@ __name(createOptionsScreen, "createOptionsScreen");
 
 // notes.js
 var TAGS = ["bug", "too hard", "too easy", "unclear", "ugly", "feels good"];
-var CLIP_MS = 3e4;
+var CLIP_MS = 6e4;
 var IMG_SIDE = 640;
 var L3 = 10;
 var A2 = 0;
@@ -83952,7 +83818,6 @@ function soClose(s2, { rings: rings2 = [], golds = 0 } = {}) {
   const buy = /* @__PURE__ */ __name((name4, price, where) => near.push({ name: name4, k: s2.delta / price, need: `${price - s2.delta} more Delta`, where }), "buy");
   for (const c2 of CATALOG) if (c2.price != null && !s2.owned.includes(c2.id)) buy(c2.name, c2.price, "at the shop");
   if (rings2[0]) buy(rings2[0].name, CLASS_PRICE, "at its statue");
-  for (const r2 of rings2) if (r2.of) near.push({ name: r2.name, k: r2.have / r2.of, need: `fill its ring in one run (${r2.have} of ${r2.of})` });
   const fives = board(s2).find((f2) => f2.id === "golds");
   if (fives) near.push({ name: fives.name, k: Math.min(golds, 4) / 5, need: `${5 - Math.min(golds, 4)} more in one run` });
   return near.reduce((a2, b2) => b2.k > a2.k ? b2 : a2, near[0] ?? null);
@@ -84085,7 +83950,7 @@ function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), 
       write();
       return true;
     },
-    // buy a class: false if too dear. The shell unlocks it (trip.unlocked, as a ring does).
+    // buy a class: false if too dear. The shell unlocks it (trip.unlocked).
     buyClass(name4) {
       if (CLASS_PRICE > s2.delta) return false;
       s2.delta -= CLASS_PRICE;
@@ -85078,6 +84943,8 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-13", lines: [
+    "The mentor keeps it short, class cards no longer talk about ring unlocks, the lesson gong stops showing giant poison numbers, and voice notes can run a full minute.",
+    "Filling a ring no longer unlocks a class; classes are bought at their statues for Delta.",
     "Witch: a crouch jump no longer floats. Jump, then press down with jump held to float.",
     "Every class's ring now has its own shape (a heart, a sparkle, a spiral, a shield\u2026), and every Rogue has a dash node by its ring: a second dash for the Bandit and Trickster, and Second wind (a kill refills your dash) for the Thief.",
     "The Trickster's down attack is bigger: twice as wide as he is and half again as deep, so pogoing off enemies is easier.",
@@ -88763,6 +88630,7 @@ function mends(a2, b2, now) {
   for (const e2 of b2.enemies.toArray()) {
     const hp2 = was2.get(e2.id);
     if (!(hp2 > 0 && e2.hp > hp2)) continue;
+    if (e2.kind.constructor.name === "Dummy") continue;
     healed.set(e2.id, now);
     damageText(e2.x, e2.y + size2(e2.kind)[1], `+${e2.hp - hp2}`, "heal them");
   }
@@ -89318,7 +89186,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "e4a795fecf9e" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "5a2a4542e7eb" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -89366,14 +89234,13 @@ var treeScreen = createTreeScreen({
     world = w2;
     if (act3) replay.log.push([act3[0], replay.steps, act3[1]]);
   }, "setWorld"),
-  onUnlock: saveUnlocks,
   treeKeys: /* @__PURE__ */ __name(() => boundKeys("tree"), "treeKeys"),
   treeButtons: /* @__PURE__ */ __name(() => boundPad("tree"), "treeButtons"),
   watching: /* @__PURE__ */ __name(() => !!watch, "watching")
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"305147f"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "e4a795fecf9e" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"a6fd230"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "5a2a4542e7eb" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -89542,7 +89409,6 @@ function payFacts(w2) {
 }
 __name(payFacts, "payFacts");
 var runStamps = {};
-var openAtStart = [];
 function stamp2(id3, depth) {
   if (runPay && depth > 0) (runStamps[zone_at(depth)] ??= /* @__PURE__ */ new Set()).add(id3);
 }
@@ -89806,7 +89672,7 @@ function statueOffer(n2, fresh3) {
   if (world.unlocked.toArray().includes(k2) || parked(name4)) return null;
   const have = delta.get().delta, now = performance.now(), up3 = controlHint("up");
   const armed = buyArmed?.k === k2 && now < buyArmed.until;
-  if (have < CLASS_PRICE) return `Or buy it for ${CLASS_PRICE} Delta: ${CLASS_PRICE - have} more to go.`;
+  if (have < CLASS_PRICE) return `Buy it for ${CLASS_PRICE} Delta: ${CLASS_PRICE - have} more to go.`;
   if (fresh3 && armed && delta.buyClass(name4)) {
     buyArmed = null;
     world = set_unlocked(world, toList([...world.unlocked.toArray(), k2]));
@@ -89817,7 +89683,7 @@ function statueOffer(n2, fresh3) {
     return `Bought for ${CLASS_PRICE} Delta. ${up3}: become ${name4}.`;
   }
   if (fresh3) buyArmed = { k: k2, until: now + 3e3 };
-  return buyArmed?.k === k2 && now < buyArmed.until ? `${up3} again to buy ${name4} for ${CLASS_PRICE} Delta.` : `Or ${up3} twice to buy it: ${CLASS_PRICE} Delta (you have ${have}).`;
+  return buyArmed?.k === k2 && now < buyArmed.until ? `${up3} again to buy ${name4} for ${CLASS_PRICE} Delta.` : `${up3} twice to buy it: ${CLASS_PRICE} Delta (you have ${have}).`;
 }
 __name(statueOffer, "statueOffer");
 window.game.view.shop = () => (shop.open(), !!stall);
@@ -90165,7 +90031,6 @@ function track(before, after) {
       achieveRun = fresh2();
       runAchieved = [];
       runStamps = {};
-      openAtStart = after.unlocked.toArray();
     }
     if (ev instanceof EnteredRoom && ev.depth > 0 && runPay && !(after.trail instanceof Some)) {
       if (place(ev.depth) === 1) zoneFrom = after.time;
@@ -90218,8 +90083,8 @@ function endRun(end, w2) {
       t2.lines.push({ label: `Feat: ${f2.name}`, amount: f2.pay, step: true });
       t2.total += f2.pay;
     }
-    const cells3 = w2.tree.cells.toArray(), opened = w2.unlocked.toArray().filter((k2) => !openAtStart.includes(k2)).map((k2) => cells3[k2].name);
-    const kept2 = [`${t2.total} Delta`, runFeats.length && `${runFeats.length} feat${runFeats.length === 1 ? "" : "s"}`, ...opened].filter(Boolean).join(" \xB7 ");
+    const cells3 = w2.tree.cells.toArray();
+    const kept2 = [`${t2.total} Delta`, runFeats.length && `${runFeats.length} feat${runFeats.length === 1 ? "" : "s"}`].filter(Boolean).join(" \xB7 ");
     const rings2 = [...Array(16).keys()].filter((k2) => !w2.unlocked.toArray().includes(k2) && !parked(cells3[k2].name)).map((k2) => {
       const [have, of2] = ring_progress(w2.tree, w2.players.head.allocated, k2);
       return { name: cells3[k2].name, have, of: of2 };
@@ -90268,7 +90133,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "e4a795fecf9e" : "dev";
+var BUILD = true ? "5a2a4542e7eb" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -90794,7 +90659,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "e4a795fecf9e" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "5a2a4542e7eb" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -90904,7 +90769,6 @@ function frameBody(now) {
       if (ev instanceof Died) play("die");
       if (ev instanceof EnteredRoom) play("door");
       if (ev instanceof RunComplete) play("win");
-      if (ev instanceof Unlocked) play("pick");
       if (ev instanceof Blocked) floatText(ev.x, ev.y, "BLOCK", "lvl");
       if (ev instanceof LevelUp) {
         onLevelUp(now);
@@ -90936,10 +90800,6 @@ function frameBody(now) {
           localStorage.setItem(PEAKS_KEY, String(world.peaks_open));
         } catch {
         }
-      }
-      if (ev instanceof Unlocked) {
-        floatText(world.players.head.x, world.players.head.y + 3, `UNLOCKED ${ev.name}`, "lvl");
-        if (!watch) saveUnlocks();
       }
       if (ev instanceof Rewarded) floatText(world.players.head.x, world.players.head.y + 2.5, ev.label, "lvl");
       if (ev instanceof Forged) forgedCard(ev);
@@ -91385,8 +91245,8 @@ function frameBody(now) {
   }
   lookTexel();
   if (near.isOk()) {
-    const lines = npc_lines(world, near[0]).toArray().map((l2) => l2.replace(/\{(up|tree)\}/g, (_2, id3) => controlHint(id3)));
-    if (near[0].role instanceof Mentor && mentorSays()) lines.splice(1, 0, `\u201C${mentorSays()}\u201D`);
+    const lines = npc_lines(world, near[0]).toArray().map((l2) => l2.replace(/\{up\}/g, () => controlHint("up")));
+    if (near[0].role instanceof Mentor && mentorSays()) lines[1] = `\u201C${mentorSays()}\u201D`;
     const k2 = near[0].role instanceof Statue ? near[0].role.keystone : -1, open = world.reading instanceof Some && world.reading[0] === k2;
     const offer = statueOffer(near[0], upFresh && readWas === k2);
     readWas = open ? k2 : -1;
