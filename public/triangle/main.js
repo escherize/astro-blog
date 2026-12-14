@@ -49592,6 +49592,18 @@ var Bramble = class extends CustomType {
   }
 };
 var Blow$Bramble$const = new Bramble();
+var Mix = class extends CustomType {
+  static {
+    __name(this, "Mix");
+  }
+  constructor(ground, perch, air3, roamers) {
+    super();
+    this.ground = ground;
+    this.perch = perch;
+    this.air = air3;
+    this.roamers = roamers;
+  }
+};
 var hover_time = 1;
 var base_dash_recharge = 1;
 var rogue_dash_recharge = 0.5;
@@ -49653,6 +49665,7 @@ var forest_elites = 4;
 var pace_tenths = 25;
 var support_step = 0.8;
 var support_min_x = 12.5;
+var lift = 0.4;
 var boss_hp = /* @__PURE__ */ prepend(
   1e3,
   prepend(2400, prepend(6e3, prepend(13e3, List$Empty$const)))
@@ -50152,15 +50165,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2157,
+      2169,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 68794,
-        end: 68828,
-        pattern_start: 68805,
-        pattern_end: 68812
+        start: 69198,
+        end: 69232,
+        pattern_start: 69209,
+        pattern_end: 69216
       }
     );
   } else {
@@ -51429,15 +51442,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        4017,
+        4029,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 128152,
-          end: 128208,
-          pattern_start: 128163,
-          pattern_end: 128168
+          start: 128556,
+          end: 128612,
+          pattern_start: 128567,
+          pattern_end: 128572
         }
       );
     }
@@ -53980,6 +53993,18 @@ function briefing(zone) {
   }
 }
 __name(briefing, "briefing");
+function zone_ask(zone) {
+  if (zone === 1) {
+    return "Goblins on every ledge. Close the gap.";
+  } else if (zone === 2) {
+    return "Boars in packs, a helper behind. Hit the helper first.";
+  } else if (zone === 3) {
+    return "Bats hunt you up the shaft. Fight in the air.";
+  } else {
+    return "";
+  }
+}
+__name(zone_ask, "zone_ask");
 function room_name(world2) {
   let $2 = world2.depth === 0;
   let $1 = is_boss2(world2.depth);
@@ -54398,14 +54423,15 @@ function support_kind_at(depth, peak) {
   }
 }
 __name(support_kind_at, "support_kind_at");
-function beside_pack(t2, count2) {
-  let pack = take(t2.spawns, count2);
+function beside_pack(t2, pack) {
   let walker = /* @__PURE__ */ __name((k2) => {
     if (k2 instanceof Charger) {
       return true;
     } else if (k2 instanceof Shooter) {
       return true;
     } else if (k2 instanceof Hexer) {
+      return true;
+    } else if (k2 instanceof Poisoner) {
       return true;
     } else {
       return false;
@@ -54446,7 +54472,7 @@ function beside_pack(t2, count2) {
   let floor2 = /* @__PURE__ */ __name((x2, y2) => {
     return ground_at(t2.level, x2, y2);
   }, "floor");
-  let $2 = drop(t2.spawns, count2);
+  let $2 = drop(t2.spawns, length(pack));
   let $1 = last(t2.spawns);
   if (best instanceof Ok) {
     let x2 = best[0][0][0];
@@ -54480,9 +54506,9 @@ function beside_pack(t2, count2) {
   }
 }
 __name(beside_pack, "beside_pack");
-function support3(t2, depth, count2, peak) {
+function support3(t2, pack, depth, peak) {
   let fights2 = depth > 0 && !is_boss2(depth) && !is_rest(depth);
-  let $2 = beside_pack(t2, count2);
+  let $2 = beside_pack(t2, pack);
   let $1 = support_kind_at(depth, peak);
   if (fights2 && $2 instanceof Ok && $1 instanceof Some) {
     let kind2 = $1[0];
@@ -54529,23 +54555,149 @@ function has_poisoner(depth) {
   })();
 }
 __name(has_poisoner, "has_poisoner");
-function with_poisoner(spawns, depth) {
+function zone_mix(zone) {
+  if (zone === 0) {
+    return new Mix(
+      prepend([Kind$Charger$const, 1], List$Empty$const),
+      prepend(
+        [Kind$Charger$const, 2],
+        prepend([Kind$Shooter$const, 1], List$Empty$const)
+      ),
+      prepend([Kind$Wisp$const, 1], List$Empty$const),
+      prepend(Kind$Wisp$const, List$Empty$const)
+    );
+  } else if (zone === 1) {
+    return new Mix(
+      prepend(
+        [Kind$Charger$const, 2],
+        prepend([Kind$Shooter$const, 1], List$Empty$const)
+      ),
+      prepend(
+        [Kind$Shooter$const, 2],
+        prepend(
+          [Kind$Poisoner$const, 1],
+          prepend([Kind$Hexer$const, 1], List$Empty$const)
+        )
+      ),
+      prepend([Kind$Bouncer$const, 1], List$Empty$const),
+      List$Empty$const
+    );
+  } else if (zone === 2) {
+    return new Mix(
+      prepend([Kind$Charger$const, 1], List$Empty$const),
+      prepend(
+        [Kind$Charger$const, 1],
+        prepend(
+          [Kind$Shooter$const, 1],
+          prepend(
+            [Kind$Poisoner$const, 1],
+            prepend([Kind$Hexer$const, 1], List$Empty$const)
+          )
+        )
+      ),
+      prepend([Kind$Bouncer$const, 1], List$Empty$const),
+      prepend(
+        Kind$Flyer$const,
+        prepend(Kind$Flyer$const, List$Empty$const)
+      )
+    );
+  } else {
+    return new Mix(
+      prepend(
+        [Kind$Charger$const, 1],
+        prepend([Kind$Flyer$const, 1], List$Empty$const)
+      ),
+      prepend(
+        [Kind$Flyer$const, 2],
+        prepend(
+          [Kind$Bouncer$const, 1],
+          prepend(
+            [Kind$Shooter$const, 1],
+            prepend([Kind$Hexer$const, 1], List$Empty$const)
+          )
+        )
+      ),
+      prepend([Kind$Bouncer$const, 1], List$Empty$const),
+      prepend(Kind$Bouncer$const, List$Empty$const)
+    );
+  }
+}
+__name(zone_mix, "zone_mix");
+function cast(spawns, seed, depth) {
+  let mix2 = zone_mix(zone_at(depth));
+  let _block;
+  let _pipe = absolute_value(seed * 31 + depth * 7919) % 2147483646 + 1;
+  let _pipe$1 = next(_pipe);
+  _block = next(_pipe$1);
+  let start2 = _block;
   let $2 = map_fold(
     spawns,
-    !has_poisoner(depth),
-    (done3, s2) => {
-      let $1 = !done3 && s2[2] instanceof Shooter;
-      if ($1) {
-        return [true, [s2[0], s2[1], Kind$Poisoner$const]];
+    [0, 0, 0],
+    (dealt, s2) => {
+      let x2 = s2[0];
+      let y2 = s2[1];
+      let kind2 = s2[2];
+      let ground = dealt[0];
+      let perch = dealt[1];
+      let air3 = dealt[2];
+      let _block$1;
+      if (kind2 instanceof Charger) {
+        _block$1 = [mix2.ground, ground, [ground + 1, perch, air3]];
+      } else if (kind2 instanceof Shooter) {
+        _block$1 = [mix2.perch, perch, [ground, perch + 1, air3]];
+      } else if (kind2 instanceof Bouncer) {
+        _block$1 = [mix2.air, air3, [ground, perch, air3 + 1]];
+      } else if (kind2 instanceof Hexer) {
+        _block$1 = [mix2.perch, perch, [ground, perch + 1, air3]];
       } else {
-        return [done3, s2];
+        _block$1 = [List$Empty$const, 0, dealt];
       }
+      let $1 = _block$1;
+      let deck = $1[0];
+      let n2 = $1[1];
+      let dealt$1 = $1[2];
+      let cards = flat_map(
+        deck,
+        (card) => {
+          return repeat(card[0], card[1]);
+        }
+      );
+      let _block$2;
+      let $22 = drop(
+        cards,
+        remainderInt(start2 + n2, max(1, length(cards)))
+      );
+      if ($22 instanceof Empty) {
+        _block$2 = kind2;
+      } else {
+        let k2 = $22.head;
+        _block$2 = k2;
+      }
+      let dealt_kind = _block$2;
+      let _block$3;
+      let $3 = dealt_kind instanceof Poisoner && !has_poisoner(depth);
+      if ($3) {
+        _block$3 = Kind$Shooter$const;
+      } else {
+        _block$3 = dealt_kind;
+      }
+      let dealt_kind$1 = _block$3;
+      let flies = dealt_kind$1 instanceof Flyer || dealt_kind$1 instanceof Wisp;
+      let _block$4;
+      let $4 = flies && !(kind2 instanceof Bouncer) && !(deck instanceof Empty);
+      if ($4) {
+        _block$4 = y2 + lift;
+      } else {
+        _block$4 = y2;
+      }
+      let y$1 = _block$4;
+      return [dealt$1, [x2, y$1, dealt_kind$1]];
     }
   );
-  let spawns$1 = $2[1];
-  return spawns$1;
+  let cast$1 = $2[1];
+  return cast$1;
 }
-__name(with_poisoner, "with_poisoner");
+__name(cast, "cast");
 function cramped_spot(s2, level, width3) {
   let $2 = s2[2];
   if ($2 instanceof Charger) {
@@ -54590,6 +54742,20 @@ function walk_room(s2, spawns, level) {
   }
 }
 __name(walk_room, "walk_room");
+function roamer_count(pace3) {
+  let d2 = pace3;
+  if (d2 >= 6) {
+    return 2;
+  } else {
+    let d$1 = pace3;
+    if (d$1 >= 2) {
+      return 1;
+    } else {
+      return 0;
+    }
+  }
+}
+__name(roamer_count, "roamer_count");
 function calmer(n2) {
   return globalThis.Math.trunc((2 * n2 + 2) / 3);
 }
@@ -54681,31 +54847,14 @@ function load_room(world2, t2, depth, breather, extra_foes) {
   if (quiet2) {
     _block$5 = List$Empty$const;
   } else {
-    let d2 = pace$1;
-    if (d2 >= 6) {
-      _block$5 = prepend(
-        [ax, ay, Kind$Flyer$const],
-        prepend(
-          [ax + 4, ay, Kind$Bouncer$const],
-          List$Empty$const
-        )
-      );
-    } else if (pace$1 === 5) {
-      _block$5 = prepend(
-        [ax, ay, Kind$Flyer$const],
-        List$Empty$const
-      );
-    } else {
-      let d$1 = pace$1;
-      if (d$1 >= 2) {
-        _block$5 = prepend(
-          [ax, ay, Kind$Wisp$const],
-          List$Empty$const
-        );
-      } else {
-        _block$5 = List$Empty$const;
+    let _pipe2 = zone_mix(zone_at(depth)).roamers;
+    let _pipe$12 = take(_pipe2, roamer_count(pace$1));
+    _block$5 = index_map(
+      _pipe$12,
+      (k2, i2) => {
+        return [ax + 4 * identity(i2), ay, k2];
       }
-    }
+    );
   }
   let roamers = _block$5;
   let sturdy = /* @__PURE__ */ __name((e2) => {
@@ -54758,15 +54907,15 @@ function load_room(world2, t2, depth, breather, extra_foes) {
       return walk_room(_capture, t$1.spawns, t$1.level);
     }
   );
-  let _pipe$3 = with_poisoner(_pipe$2, depth);
-  let _pipe$4 = one_hexer(_pipe$3);
-  let _pipe$5 = append(_pipe$4, extra);
+  let _pipe$3 = append(_pipe$2, extra);
+  let _pipe$4 = cast(_pipe$3, world2.seed, depth);
+  _block$6 = one_hexer(_pipe$4);
+  let pack = _block$6;
+  let _block$7;
+  let _pipe$5 = pack;
   let _pipe$6 = append(_pipe$5, roamers);
-  let _pipe$7 = append(
-    _pipe$6,
-    support3(t$1, depth, count2 + more, world2.peak)
-  );
-  _block$6 = append(
+  let _pipe$7 = append(_pipe$6, support3(t$1, pack, depth, world2.peak));
+  _block$7 = append(
     _pipe$7,
     (() => {
       let _pipe$82 = drop(t$1.spawns, count2 + 2);
@@ -54785,7 +54934,7 @@ function load_room(world2, t2, depth, breather, extra_foes) {
       );
     })()
   );
-  let spawns = _block$6;
+  let spawns = _block$7;
   let placed = index_map(
     spawns,
     (s2, i2) => {
@@ -54965,14 +55114,14 @@ function load_room(world2, t2, depth, breather, extra_foes) {
         ];
       } else {
         let wanted = tier_at(depth, i2) + tier_bump(world2);
-        let _block$72;
+        let _block$82;
         let $9 = supports(e2.kind);
         if ($9) {
-          _block$72 = [min(3, wanted), 0];
+          _block$82 = [min(3, wanted), 0];
         } else {
-          _block$72 = split_tier(wanted);
+          _block$82 = split_tier(wanted);
         }
-        let $8 = _block$72;
+        let $8 = _block$82;
         let tier = $8[0];
         let more$1 = $8[1];
         return [sturdy(promote(e2, tier)), more$1];
@@ -54985,38 +55134,38 @@ function load_room(world2, t2, depth, breather, extra_foes) {
     (next3, pair) => {
       let e2 = pair[0];
       let more$1 = pair[1];
-      let _block$72;
+      let _block$82;
       let _pipe$82 = repeat(void 0, more$1);
-      _block$72 = index_map(
+      _block$82 = index_map(
         _pipe$82,
         (_2, k2) => {
-          let _block$8;
+          let _block$9;
           let $8 = k2 % 2;
           if ($8 === 0) {
-            _block$8 = 0.8;
+            _block$9 = 0.8;
           } else {
-            _block$8 = -0.8;
+            _block$9 = -0.8;
           }
-          let side2 = _block$8;
+          let side2 = _block$9;
           return sturdy(
             spawn(next3 + k2, e2.kind, e2.home_x + side2, e2.home_y)
           );
         }
       );
-      let kin = _block$72;
+      let kin = _block$82;
       return [next3 + more$1, kin];
     }
   );
   let joined = $7[1];
-  let _block$7;
+  let _block$8;
   let _pipe$8 = append(
     map3(placed, (pair) => {
       return pair[0];
     }),
     flatten(joined)
   );
-  _block$7 = make_elite(_pipe$8, world2.seed, depth);
-  let enemies = _block$7;
+  _block$8 = make_elite(_pipe$8, world2.seed, depth);
+  let enemies = _block$8;
   return new World(
     map3(
       world2.players,
@@ -61192,15 +61341,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9422,
+      9569,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 311692,
-        end: 311742,
-        pattern_start: 311703,
-        pattern_end: 311710
+        start: 317055,
+        end: 317105,
+        pattern_start: 317066,
+        pattern_end: 317073
       }
     );
   } else {
@@ -65152,15 +65301,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      8990,
+      9137,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 297207,
-        end: 297258,
-        pattern_start: 297218,
-        pattern_end: 297228
+        start: 302570,
+        end: 302621,
+        pattern_start: 302581,
+        pattern_end: 302591
       }
     );
   }
@@ -65205,15 +65354,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9032,
+        9179,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 298457,
-          end: 298588,
-          pattern_start: 298468,
-          pattern_end: 298481
+          start: 303820,
+          end: 303951,
+          pattern_start: 303831,
+          pattern_end: 303844
         }
       );
     }
@@ -65226,15 +65375,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9036,
+        9183,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $3,
-          start: 298595,
-          end: 298645,
-          pattern_start: 298606,
-          pattern_end: 298622
+          start: 303958,
+          end: 304008,
+          pattern_start: 303969,
+          pattern_end: 303985
         }
       );
     }
@@ -68370,15 +68519,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5689,
+            5701,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 185180,
-              end: 185204,
-              pattern_start: 185191,
-              pattern_end: 185196
+              start: 185584,
+              end: 185608,
+              pattern_start: 185595,
+              pattern_end: 185600
             }
           );
         }
@@ -69408,14 +69557,14 @@ function scald(world2, s2, box3, blasts) {
       } else {
         _block$2 = List$Empty$const;
       }
-      let lift = _block$2;
+      let lift$1 = _block$2;
       return new World(
         prepend(p$1, others(world2)),
         world2.level,
         world2.enemies,
         world2.projectiles,
         world2.strikes,
-        append(world2.events, lift),
+        append(world2.events, lift$1),
         world2.depth,
         world2.cleared,
         world2.doors,
@@ -79529,15 +79678,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9168,
+        9315,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 303195,
-          end: 303246,
-          pattern_start: 303206,
-          pattern_end: 303214
+          start: 308558,
+          end: 308609,
+          pattern_start: 308569,
+          pattern_end: 308577
         }
       );
     }
@@ -79549,15 +79698,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9170,
+        9317,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 303311,
-          end: 303373,
-          pattern_start: 303322,
-          pattern_end: 303340
+          start: 308674,
+          end: 308736,
+          pattern_start: 308685,
+          pattern_end: 308703
         }
       );
     } else {
@@ -79567,15 +79716,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9170,
+          9317,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 303311,
-            end: 303373,
-            pattern_start: 303322,
-            pattern_end: 303340
+            start: 308674,
+            end: 308736,
+            pattern_start: 308685,
+            pattern_end: 308703
           }
         );
       } else {
@@ -85479,6 +85628,7 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "Each zone now has its own crowd: boars in the Forest; goblins on every ledge in the Mine, where nothing flies; boar packs with their helper and bats overhead in the Castle; bats and bouncers in the Spire. Slingers, which made 13 of the last 29 deaths on Normal, are now rare outside the Mine.",
     "On the skill tree, the arrow keys and d-pad now step only to nearby nodes and stop at the end of a branch, instead of jumping into another class's fog. LB/RB (Q/E) still switch class.",
     "The skill tree's big nodes now show an icon of what they do (Shatter's snowflake, Tempo's note, and all the rest), and stand out more from the small nodes."
   ] },
@@ -87400,10 +87550,10 @@ function briefCard(zone) {
   const rows2 = briefing(zone).toArray();
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d");
   const big = '800 40px "Baloo 2", system-ui, sans-serif', name4 = '800 30px "Baloo 2", system-ui, sans-serif', tip = '700 26px "Baloo 2", system-ui, sans-serif';
-  const pad = 14, head = 58, row = 100, face = 92, left = 22 + face + 16;
-  const title = `Ahead: the ${ZONES3[zone].name}`;
+  const pad = 14, row = 100, face = 92, left = 22 + face + 16;
+  const title = `Ahead: the ${ZONES3[zone].name}`, ask = zone_ask(zone), head = ask ? 96 : 58;
   g2.font = tip;
-  const wt2 = Math.max(...rows2.map((r2) => g2.measureText(r2.tip).width));
+  const wt2 = Math.max(g2.measureText(ask).width + 44 - left, ...rows2.map((r2) => g2.measureText(r2.tip).width));
   g2.font = big;
   const w2 = Math.ceil(Math.max(g2.measureText(title).width + 44, left + wt2 + 24)), h2 = pad * 2 + head + rows2.length * row;
   c2.width = w2;
@@ -87419,7 +87569,10 @@ function briefCard(zone) {
   g2.textAlign = "center";
   g2.font = big;
   g2.fillStyle = "#2b1d18";
-  g2.fillText(title, w2 / 2, pad + head / 2 + 2);
+  g2.fillText(title, w2 / 2, pad + 31);
+  g2.font = tip;
+  g2.fillStyle = "#5b4a43";
+  g2.fillText(ask, w2 / 2, pad + 72);
   g2.textAlign = "left";
   rows2.forEach((r2, i2) => {
     const y2 = pad + head + i2 * row;
@@ -87563,21 +87716,21 @@ function syncRoom() {
     npcMeshes = world.npcs.toArray().map((n2) => {
       if (n2.role instanceof Campfire) return campfire(n2);
       const statue = n2.role instanceof Statue, cell = statue ? cells3[n2.role.keystone] : null;
-      const name4 = statue ? cell.name : "Mentor", lift = statue ? PEDESTAL_H : 0;
+      const name4 = statue ? cell.name : "Mentor", lift2 = statue ? PEDESTAL_H : 0;
       const hero = sticker(statue ? `statues/${name4.toLowerCase()}` : "heroes/mentor");
-      hero.position.set(n2.x, n2.y + lift + HERO_H / 2, -0.6);
+      hero.position.set(n2.x, n2.y + lift2 + HERO_H / 2, -0.6);
       roomGroup.add(hero);
-      if (!statue) return { hero, n: n2, statue, lift, name: name4, y: hero.position.y };
+      if (!statue) return { hero, n: n2, statue, lift: lift2, name: name4, y: hero.position.y };
       const live = new Bs(new ha(1, 1), new es({ transparent: true, side: p }));
       live.visible = false;
       roomGroup.add(live);
       const pedestal = campProp("plinth", n2.x, n2.y - 0.05, -1.2);
-      return { hero, live, pedestal, n: n2, statue, lift, name: name4, parked: parked(name4), tint: tint(cell).lerp(new Kr(16777215), 0.35), y: hero.position.y };
+      return { hero, live, pedestal, n: n2, statue, lift: lift2, name: name4, parked: parked(name4), tint: tint(cell).lerp(new Kr(16777215), 0.35), y: hero.position.y };
     });
-    npcLabels = npcMeshes.map(({ n: n2, lift, name: name4, parked: soon }) => {
+    npcLabels = npcMeshes.map(({ n: n2, lift: lift2, name: name4, parked: soon }) => {
       const mesh = nameLabel(soon ? `${name4} \xB7 coming soon` : name4, true);
       roomGroup.add(mesh);
-      return { mesh, x: n2.x, y: n2.y + lift + HERO_H + 0.15, n: n2 };
+      return { mesh, x: n2.x, y: n2.y + lift2 + HERO_H + 0.15, n: n2 };
     });
     const arrived = arrival_door(world);
     if (arrived.isOk()) {
@@ -89728,7 +89881,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "92d8939d0ac6" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "241b17762b9b" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -89782,7 +89935,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"405a90e"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "92d8939d0ac6" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"601615b"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "241b17762b9b" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -90675,7 +90828,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "92d8939d0ac6" : "dev";
+var BUILD = true ? "241b17762b9b" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -91201,7 +91354,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "92d8939d0ac6" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "241b17762b9b" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -91432,8 +91585,8 @@ function frameBody(now) {
     const high = tall * pose.sy;
     me2.scale.set(wide * pose.sx * Math.sin(turn * Math.PI / 2), high, 1);
     me2.rotation.z = pose.tilt;
-    const lift = high / 2 - (sheet ? ME_H * sheet.feet * pose.sy / sheet.px : 0);
-    me2.position.set(px + pose.dx - Math.sin(pose.tilt) * lift, py + pose.dy + Math.cos(pose.tilt) * lift, 0.6);
+    const lift2 = high / 2 - (sheet ? ME_H * sheet.feet * pose.sy / sheet.px : 0);
+    me2.position.set(px + pose.dx - Math.sin(pose.tilt) * lift2, py + pose.dy + Math.cos(pose.tilt) * lift2, 0.6);
     me2.material.color.set(hurtFlash > 0 || death && !death.idle ? 16739179 : death ? 12103872 : p2.hexed > 0 ? 13808895 : p2.venom > 0 ? 11989154 : 16777215);
     me2.material.opacity = p2.shadow > 0 ? 0.4 : 1;
   }
@@ -91499,13 +91652,13 @@ function frameBody(now) {
       body3.material.needsUpdate = true;
     }
     const img = still.image, wide = w2 * artOf(e2).wide * small;
-    let tall = (img ? wide * img.height / img.width : wide) * pose.sy, lift = tall / 2;
+    let tall = (img ? wide * img.height / img.width : wide) * pose.sy, lift2 = tall / 2;
     if (atlas) {
       const f2 = enemyFrame(e2, sheet, now), k2 = wide / sheet.unit;
       showCell(body3, f2, sheet.cols, sheet.rows);
       body3.userData.frame = f2;
       tall = sheet.fig * k2 * pose.sy;
-      lift = sheet.below * k2 * pose.sy;
+      lift2 = sheet.below * k2 * pose.sy;
       body3.scale.set(sheet.cell[0] * k2 * pose.sx * (e2.facing > 0 ? -1 : 1), sheet.cell[1] * k2 * pose.sy, 1);
     } else {
       body3.userData.frame = null;
@@ -91518,8 +91671,8 @@ function frameBody(now) {
     if (lying) {
       body3.position.set(ex, ey + thick / 2 - SINK, BODY_Z + own2);
       bodies.push({ x0: ex - lying_length(e2) / 2, x1: ex + lying_length(e2) / 2, y0: ey - SINK, y1: ey + thick - SINK });
-    } else if (artOf(e2).flies) body3.position.set(ex + pose.dx, ey + h2 / 2 + pose.dy + (atlas ? lift : 0), 0.55 + own2);
-    else body3.position.set(ex + pose.dx - Math.sin(pose.tilt) * lift, ey + pose.dy + Math.cos(pose.tilt) * lift, 0.55 + own2);
+    } else if (artOf(e2).flies) body3.position.set(ex + pose.dx, ey + h2 / 2 + pose.dy + (atlas ? lift2 : 0), 0.55 + own2);
+    else body3.position.set(ex + pose.dx - Math.sin(pose.tilt) * lift2, ey + pose.dy + Math.cos(pose.tilt) * lift2, 0.55 + own2);
     const warn = e2.hp > 0 && telegraphing(e2) && !death?.idle;
     alert.visible = warn;
     alert.position.set(ex, (artOf(e2).flies ? ey + h2 / 2 + tall / 2 : ey + tall) + 0.7, 0.7);
