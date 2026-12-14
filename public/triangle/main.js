@@ -44211,6 +44211,15 @@ function stabs(w2) {
   }
 }
 __name(stabs, "stabs");
+function down_box(w2) {
+  let $2 = w2.name;
+  if ($2 === "razor cards") {
+    return [1.5, 1.65];
+  } else {
+    return [1, 1.1];
+  }
+}
+__name(down_box, "down_box");
 function targets(w2) {
   let $2 = w2.name;
   if ($2 === "greatsword") {
@@ -50790,15 +50799,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        4028,
+        4029,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 128596,
-          end: 128652,
-          pattern_start: 128607,
-          pattern_end: 128612
+          start: 128662,
+          end: 128718,
+          pattern_start: 128673,
+          pattern_end: 128678
         }
       );
     }
@@ -52168,8 +52177,11 @@ function hitbox(p2, dir) {
     let w2 = 1.2 * s2;
     return new Rect(p2.x - w2 / 2, p2.y + height2 - 0.2, w2, 1.3 * s2, false);
   } else {
-    let w2 = 1 * s2;
-    let h2 = 1.3 * s2;
+    let $2 = down_box(p2.weapon);
+    let wide = $2[0];
+    let deep = $2[1];
+    let w2 = wide * s2;
+    let h2 = (deep + 0.2) * s2;
     return new Rect(p2.x - w2 / 2, p2.y - h2 + 0.2, w2, h2, false);
   }
 }
@@ -60643,15 +60655,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9438,
+      9439,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 312070,
-        end: 312120,
-        pattern_start: 312081,
-        pattern_end: 312088
+        start: 312136,
+        end: 312186,
+        pattern_start: 312147,
+        pattern_end: 312154
       }
     );
   } else {
@@ -64592,15 +64604,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      8999,
+      9e3,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 297299,
-        end: 297350,
-        pattern_start: 297310,
-        pattern_end: 297320
+        start: 297365,
+        end: 297416,
+        pattern_start: 297376,
+        pattern_end: 297386
       }
     );
   }
@@ -64645,15 +64657,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9041,
+        9042,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 298549,
-          end: 298680,
-          pattern_start: 298560,
-          pattern_end: 298573
+          start: 298615,
+          end: 298746,
+          pattern_start: 298626,
+          pattern_end: 298639
         }
       );
     }
@@ -64666,15 +64678,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9045,
+        9046,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $3,
-          start: 298687,
-          end: 298737,
-          pattern_start: 298698,
-          pattern_end: 298714
+          start: 298753,
+          end: 298803,
+          pattern_start: 298764,
+          pattern_end: 298780
         }
       );
     }
@@ -67810,15 +67822,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5700,
+            5701,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 185624,
-              end: 185648,
-              pattern_start: 185635,
-              pattern_end: 185640
+              start: 185690,
+              end: 185714,
+              pattern_start: 185701,
+              pattern_end: 185706
             }
           );
         }
@@ -79095,15 +79107,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9183,
+        9184,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 303472,
-          end: 303523,
-          pattern_start: 303483,
-          pattern_end: 303491
+          start: 303538,
+          end: 303589,
+          pattern_start: 303549,
+          pattern_end: 303557
         }
       );
     }
@@ -79115,15 +79127,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9185,
+        9186,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 303588,
-          end: 303649,
-          pattern_start: 303599,
-          pattern_end: 303616
+          start: 303654,
+          end: 303715,
+          pattern_start: 303665,
+          pattern_end: 303682
         }
       );
     } else {
@@ -79133,15 +79145,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9185,
+          9186,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 303588,
-            end: 303649,
-            pattern_start: 303599,
-            pattern_end: 303616
+            start: 303654,
+            end: 303715,
+            pattern_start: 303665,
+            pattern_end: 303682
           }
         );
       } else {
@@ -84636,6 +84648,7 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-13", lines: [
+    "The Trickster's down attack is bigger: twice as wide as he is and half again as deep, so pogoing off enemies is easier.",
     "Skill cards no longer tell you what they pay off, so finding combos is up to you. Meteor is gone (Heavy already does its job), and a plain node takes its place.",
     "Bosses no longer flinch when you hit them, so you can't lock the Foreman in place, and the Thornmother backs out past her thorn walls after she raises them.",
     "Castle walls no longer show up in a lighter stone than the floor on some screens.",
@@ -88873,7 +88886,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "6207ce0cb0ae" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "6d73a3ef23f2" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -88928,7 +88941,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"f6163f0"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "6207ce0cb0ae" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"f8bbeed"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "6d73a3ef23f2" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -89823,7 +89836,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "6207ce0cb0ae" : "dev";
+var BUILD = true ? "6d73a3ef23f2" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -90349,7 +90362,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "6207ce0cb0ae" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "6d73a3ef23f2" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
