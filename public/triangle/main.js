@@ -50047,6 +50047,7 @@ var boss_points = /* @__PURE__ */ prepend(
   1,
   prepend(1, prepend(1, List$Empty$const))
 );
+var attack_lessons = 3;
 var camp_train_points = 2;
 var base_crit = 5;
 var card_faded = 0.25;
@@ -61517,15 +61518,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9574,
+      9590,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $2,
-        start: 317087,
-        end: 317137,
-        pattern_start: 317098,
-        pattern_end: 317105
+        start: 317651,
+        end: 317701,
+        pattern_start: 317662,
+        pattern_end: 317669
       }
     );
   } else {
@@ -79615,6 +79616,18 @@ function cache_payoff_now(world2) {
   }
 }
 __name(cache_payoff_now, "cache_payoff_now");
+function attack_hint(world2, swung2) {
+  let p2 = player(world2);
+  return swung2 < attack_lessons && any(
+    world2.enemies,
+    (e2) => {
+      return alive(e2) && absolute_value2(e2.x - p2.x) <= 8 && absolute_value2(
+        e2.y - p2.y
+      ) <= 3;
+    }
+  );
+}
+__name(attack_hint, "attack_hint");
 function kit_move(name4) {
   let m2 = kit_mods(name4);
   let $2 = m2.dashes;
@@ -79650,15 +79663,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9320,
+        9336,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 308590,
-          end: 308641,
-          pattern_start: 308601,
-          pattern_end: 308609
+          start: 309154,
+          end: 309205,
+          pattern_start: 309165,
+          pattern_end: 309173
         }
       );
     }
@@ -79670,15 +79683,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9322,
+        9338,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 308706,
-          end: 308768,
-          pattern_start: 308717,
-          pattern_end: 308735
+          start: 309270,
+          end: 309332,
+          pattern_start: 309281,
+          pattern_end: 309299
         }
       );
     } else {
@@ -79688,15 +79701,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9322,
+          9338,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 308706,
-            end: 308768,
-            pattern_start: 308717,
-            pattern_end: 308735
+            start: 309270,
+            end: 309332,
+            pattern_start: 309281,
+            pattern_end: 309299
           }
         );
       } else {
@@ -83657,6 +83670,9 @@ __name(set, "set");
 var toggleCalm = /* @__PURE__ */ __name(() => set("calm", !calm), "toggleCalm");
 var toggleDim = /* @__PURE__ */ __name(() => set("dim", !dim), "toggleDim");
 
+// help.js
+var helpKey = /* @__PURE__ */ __name((e2, open) => open ? "close" : e2.key === "/" || e2.key === "?" || e2.code === "Slash" ? "open" : null, "helpKey");
+
 // hudtips.js
 var sec = /* @__PURE__ */ __name((t2) => `${Math.max(0, t2).toFixed(1)} s`, "sec");
 var clock = /* @__PURE__ */ __name((t2) => `${Math.floor(t2 / 60)}:${String(Math.floor(t2 % 60)).padStart(2, "0")}`, "clock");
@@ -83995,6 +84011,11 @@ var Z2 = { back: -0.9, prop: -0.75, glow: -0.95, front: -0.65, ground: 0.04 };
 var ZONE_CSS = ["#5c9a45", "#a9825a", "#6f8fa8", "#e0a21b"];
 var TENT_ROW = [-21.5, 3.5];
 var TENT_W = 2.6;
+function tentSpot(k2) {
+  const back3 = k2 % 2;
+  return [TENT_ROW[0] + (TENT_ROW[1] - TENT_ROW[0]) * k2 / 15, back3 ? -0.15 : -0.3, -2.4 - back3 * 0.1, back3 ? 0.86 : 1];
+}
+__name(tentSpot, "tentSpot");
 var SKY = [[7.6, 0, 1], [8.3, 0.8, 1], [9.4, 0, -1], [8.8, 1.1, -1]];
 var SKY_X = [-30, 54];
 var SKY_SPEED = 2.4;
@@ -84273,11 +84294,11 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
   bench.rotation.z = 0.22;
   const tentMap = texture("camp/tent"), tentH = TENT_W * PX.tent[1] / PX.tent[0], pitched = /* @__PURE__ */ new Map();
   const pitch2 = /* @__PURE__ */ __name(({ k: k3, color }, now) => {
-    const back3 = k3 % 2, x2 = TENT_ROW[0] + (TENT_ROW[1] - TENT_ROW[0]) * k3 / 15;
-    const m2 = add4(plane2(THREE, tentMap, TENT_W, tentH, x2, 0, -2.4 - back3 * 0.1, { color }));
+    const [x2, y2, z2, size3] = tentSpot(k3);
+    const m2 = add4(plane2(THREE, tentMap, TENT_W, tentH, x2, y2, z2, { color }));
     m2.geometry.translate(0, tentH / 2, 0);
     m2.position.y -= tentH / 2;
-    if (back3) m2.scale.setScalar(0.86);
+    m2.scale.setScalar(size3);
     pitched.set(k3, { m: m2, at: now, size: m2.scale.x });
   }, "pitch");
   for (const t2 of tents()) pitch2(t2, -Infinity);
@@ -85646,6 +85667,8 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "New players see which button attacks: a small prompt over your hero near enemies, until you've attacked three times. Press ? for a card of all the controls.",
+    "The basecamp's tents stand in the grass now instead of floating above it.",
     "The Warrior's keystone is now Ram: swing down in the air and your landing slams. Vengeance is gone. The Knight's spur readies Charge faster (0.4 s run). Each class card on the tree shows its keystone as a badge; press X for the full numbers.",
     "Playtest notes now upload the moment you write them, even in the hub or if you close the game right after.",
     "Each zone now has its own crowd: boars in the Forest; goblins on every ledge in the Mine, where nothing flies; boar packs with their helper and bats overhead in the Castle; bats and bouncers in the Spire. Slingers, which made 13 of the last 29 deaths on Normal, are now rare outside the Mine.",
@@ -89522,6 +89545,7 @@ var padIn = /* @__PURE__ */ __name(() => usingPad ? lastPad : null, "padIn");
 var pendJump = false;
 var pendDash = false;
 var pendAttack = false;
+var helpEl = document.getElementById("help");
 addEventListener("keydown", (e2) => {
   if (!started) {
     if (e2.metaKey || e2.ctrlKey || e2.altKey || e2.key === "Tab") return;
@@ -89549,6 +89573,13 @@ addEventListener("keydown", (e2) => {
   if (camp.key(e2)) return;
   if (shop.key(e2)) return;
   if (feats.key(e2)) return;
+  const helpDo = helpKey(e2, helpEl.style.display === "block");
+  if (helpDo) {
+    e2.preventDefault();
+    if (helpDo === "open") setHtml(helpEl, `<h2>Controls</h2><p>${HINT.keys().split(" \xB7 ").join("<br>")}</p><p class="dim">Any key closes this</p>`);
+    helpEl.style.display = helpDo === "open" ? "block" : "none";
+    return;
+  }
   if (!e2.repeat && (e2.code === "Escape" || e2.code === "Enter") && summary.style.display === "block") {
     e2.preventDefault();
     if (!(e2.code === "Enter" && climbAgain())) summary.style.display = "none";
@@ -89901,7 +89932,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "5d8cfbcba859" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "56f04f28bef8" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -89955,7 +89986,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"210e4f8"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "5d8cfbcba859" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"331bc9b"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "56f04f28bef8" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -89994,15 +90025,33 @@ function teachTree() {
 }
 __name(teachTree, "teachTree");
 var DASH_HINT_KEY = "trip.dashHint";
+var ATTACK_HINT_KEY = "trip.attackHint";
 var dashHintEl = document.getElementById("dashhint");
 var dashHintSeen = false;
 var dashHintLeft = 0;
+var swung = 0;
+var swingsWas = 0;
 var controlHint = /* @__PURE__ */ __name((id3) => usingPad ? padHint(id3, lastPad, 1) : keyHint(id3), "controlHint");
 try {
   dashHintSeen = localStorage.getItem(DASH_HINT_KEY) === "1";
+  swung = +localStorage.getItem(ATTACK_HINT_KEY) || 0;
 } catch {
 }
 function dashHint(p2, px, py, dt2) {
+  if (p2.swings > swingsWas && swung < attack_lessons && !watch && !death) {
+    swung += p2.swings - swingsWas;
+    try {
+      localStorage.setItem(ATTACK_HINT_KEY, swung);
+    } catch {
+    }
+  }
+  swingsWas = p2.swings;
+  const quiet2 = treeScreen.isOpen() || world.reading instanceof Some || watch || death;
+  if (!quiet2 && attack_hint(world, swung)) {
+    if (dashHintEl.style.display !== "block") dashHintEl.style.display = "block";
+    setText(dashHintEl, `${controlHint("attack")}: attack`);
+    return placeOver(dashHintEl, ...toScreen(px, py + height2 + 1.4));
+  }
   if (!dashHintSeen && p2.class instanceof Some && p2.mods.dashes > 0) {
     dashHintSeen = true;
     dashHintLeft = 6;
@@ -90848,7 +90897,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "5d8cfbcba859" : "dev";
+var BUILD = true ? "56f04f28bef8" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -91380,7 +91429,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "5d8cfbcba859" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "56f04f28bef8" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
