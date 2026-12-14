@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Corners: open questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#f4f6f9; --surface:#fff; --surface-2:#eef1f6; --ink:#17202c; --muted:#5a6575; --line:#dbe0e8;
+  --accent:#2553c9; --accent-soft:#e6edfc; --good:#1b7f3b; --good-soft:#e4f4e8; --warn:#9a5b00; --warn-soft:#fdf1dc;
+  --sans: system-ui,-apple-system,"Segoe UI",sans-serif; --mono: ui-monospace,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1319; --surface:#161c25; --surface-2:#1c2330; --ink:#e4e9f0;
+  --muted:#98a3b3; --line:#2a3240; --accent:#8aa8ff; --accent-soft:#1f2b47; --good:#7fd69a; --good-soft:#1a3324;
+  --warn:#f0b35a; --warn-soft:#3a2c14; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { background:var(--bg); color:var(--ink); font:15px/1.6 var(--sans); margin:0; padding:28px 16px 120px; }
+.wrap { max-width:880px; margin:0 auto; display:grid; gap:14px; }
+.eyebrow { font:12px var(--mono); color:var(--muted); }
+h1 { font:600 28px/1.2 var(--sans); margin:4px 0 6px; }
+h3 { font:600 16px/1.35 var(--sans); margin:0; flex:1; }
+p { margin:0 0 8px; max-width:76ch; }
+ul { margin:0 0 8px; padding-left:20px; max-width:76ch; }
+code { font:.86em var(--mono); background:var(--surface-2); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+a { color:var(--accent); overflow-wrap:anywhere; }
+table { border-collapse:collapse; margin:4px 0 10px; font-size:14px; }
+th, td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+th { background:var(--surface-2); }
+.intro p { color:var(--muted); }
+nav.jump { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:6px; padding:8px 0; background:var(--bg); }
+nav.jump a { font:12px var(--mono); text-decoration:none; color:var(--muted); border:1px solid var(--line);
+  border-radius:999px; padding:2px 9px; background:var(--surface); }
+nav.jump a.done { color:var(--good); border-color:var(--good); background:var(--good-soft); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); background:var(--warn-soft); }
+/* Mini map: the questions down the side, on screens wide enough to hold it beside the cards. */
+aside.minimap { display:none; }
+@media (min-width: 1360px) {
+  aside.minimap { display:block; position:fixed; top:24px; bottom:90px; width:230px; overflow-y:auto;
+    left:max(12px, calc(50% - 440px - 254px)); font-size:12.5px; line-height:1.35; }
+  aside.minimap a { display:flex; gap:7px; align-items:baseline; padding:4px 8px; margin-bottom:2px; border-radius:6px;
+    color:var(--muted); text-decoration:none; border-left:3px solid transparent; }
+  aside.minimap a:hover { background:var(--surface-2); color:var(--ink); }
+  aside.minimap .n { font:11px var(--mono); min-width:18px; }
+  aside.minimap .t { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  aside.minimap .b { color:var(--warn); }
+  aside.minimap a.done { color:var(--good); background:var(--good-soft); }
+  aside.minimap a.deferred { color:var(--warn); background:var(--warn-soft); }
+  aside.minimap a.current { border-left-color:var(--accent); color:var(--ink); }
+}
+.card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; scroll-margin-top:48px; }
+.card.focus { outline:2px solid var(--accent); outline-offset:2px; }
+.card.done { background:var(--good-soft); border-color:var(--good); }
+.card.deferred { background:var(--warn-soft); border-color:var(--warn); }
+.head { display:flex; gap:10px; align-items:baseline; margin-bottom:8px; }
+.num { font:500 13px var(--mono); color:var(--accent); }
+.pill { font:11px var(--mono); color:var(--warn); border:1px solid var(--warn); border-radius:999px; padding:0 7px; }
+.why { margin:8px 0; padding:8px 10px; border-left:3px solid var(--line); }
+.why .lbl { display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+.why p:first-of-type { margin-top:0; } .why p:last-child { margin-bottom:0; }
+figure.diagram { margin:10px 0; padding:10px; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:auto; text-align:center; }
+figure.diagram svg { max-width:100%; height:auto; }
+details { margin:4px 0 8px; } summary { cursor:pointer; color:var(--muted); font-size:13px; }
+details .body { border-left:3px solid var(--line); padding-left:10px; margin-top:6px; }
+.opts { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.opt { display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:start; padding:8px 10px;
+  border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+.opt:hover { border-color:var(--accent); }
+.opt:has(input:checked) { border-color:var(--accent); background:var(--accent-soft); }
+.opt.defer { border-style:dashed; color:var(--muted); }
+.opt input { margin-top:4px; }
+kbd { font:500 12px var(--mono); color:var(--accent); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; margin-right:6px; }
+.sub { display:block; color:var(--muted); font-size:13px; margin-top:2px; }
+.loc { font:11px var(--mono); color:var(--muted); border:1px solid currentColor; border-radius:4px; padding:0 5px; margin-left:8px; }
+.tag { font:11px var(--mono); color:var(--good); background:var(--good-soft); border-radius:4px; padding:1px 6px; margin-left:8px; }
+textarea { width:100%; margin-top:8px; font:14px/1.5 var(--sans); padding:8px 10px; border:1px solid var(--line);
+  border-radius:8px; background:var(--surface); color:var(--ink); resize:vertical; }
+.row { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
+.qstate { font:12px var(--mono); color:var(--muted); }
+button { font:500 14px var(--sans); border-radius:8px; padding:8px 14px; cursor:pointer; border:1px solid var(--accent);
+  background:var(--accent); color:#fff; }
+button.ghost { background:transparent; color:var(--muted); border-color:var(--line); padding:4px 10px; font-size:13px; }
+.bar { position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--line); padding:10px 16px; }
+.bar .in { max-width:880px; margin:0 auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+#status { flex:1; font-size:13px; color:var(--muted); }
+#out { font:12px/1.4 var(--mono); min-height:160px; }
+dialog#keys { border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); max-width:560px; padding:18px 20px; }
+dialog#keys::backdrop { background:rgba(0,0,0,.35); }
+dialog#keys td:first-child { white-space:nowrap; }
+.keys { font:12px var(--mono); color:var(--muted); }
+
+/* Three Corners paper (TRIP-254): the GMTK page's palette and type; touch first (Steam Deck). */
+:root { --bg:#fbf6ee; --surface:#fff; --surface-2:#f4ece2; --ink:#3b2b25; --muted:#8a766d; --line:#e6d9ca;
+  --accent:#3b2b25; --accent-soft:#f4ece2; --good:#2f7d4f; --good-soft:#e6f3ea; --warn:#8a5a00; --warn-soft:#fff4d6;
+  --yellow:#ffc93c; --sans: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1d1613; --surface:#2a201c; --surface-2:#3a2d27; --ink:#f4ece2;
+  --muted:#b09f94; --line:#46382f; --accent:#f4ece2; --accent-soft:#3a2d27; --good:#8fd8a8; --good-soft:#1f3326;
+  --warn:#ffc93c; --warn-soft:#3a2f14; color-scheme:dark; } }
+body { font:16px/1.55 var(--sans); padding-bottom:130px; }
+.wrap { max-width:920px; }
+h1, h3 { font-family:"Baloo 2", Nunito, system-ui, sans-serif; color:var(--ink); }
+h1 { font-weight:800; font-size:clamp(30px,4.6vw,42px); line-height:1.1; }
+h3 { font-weight:800; font-size:21px; line-height:1.2; }
+.eyebrow { font:800 14px/1.3 var(--sans); letter-spacing:.02em; }
+.intro p { color:var(--ink); }
+.card { border:3px solid var(--ink); border-radius:14px; padding:20px 22px; }
+.card.done { background:var(--surface); border-color:var(--good); box-shadow:0 0 0 2px var(--good) inset; }
+.card.deferred { background:var(--surface); border-color:var(--warn); box-shadow:0 0 0 2px var(--warn) inset; }
+.card.focus { outline:3px solid #6ec6ff; outline-offset:3px; }
+.num { display:inline-grid; place-items:center; width:34px; height:34px; flex:none; border-radius:50%; background:var(--yellow);
+  color:#3b2b25; border:2.5px solid var(--ink); font:800 17px/1 "Baloo 2", Nunito, sans-serif; align-self:center; }
+.head { align-items:center; }
+.why { border-left-color:var(--yellow); border-left-width:4px; }
+.why .lbl { font-weight:800; }
+figure.diagram { border:2px solid var(--line); border-radius:12px; }
+code { background:var(--surface-2); color:var(--ink); }
+th { background:var(--surface-2); font-weight:800; }
+.opt { min-height:52px; padding:12px 14px; border:2px solid var(--line); border-radius:12px; -webkit-tap-highlight-color:transparent; }
+.opt:hover { border-color:var(--ink); }
+.opt:has(input:checked) { border-color:var(--ink); background:var(--surface-2); box-shadow:0 0 0 1px var(--ink) inset; }
+.opt input { width:20px; height:20px; margin-top:2px; accent-color:var(--ink); }
+.opt > span { font-weight:700; color:var(--ink); }
+.opt .sub { font-weight:400; }
+.tag { font:800 11.5px/1 var(--sans); background:var(--yellow); color:#3b2b25; border:1.5px solid #3b2b25; border-radius:999px; padding:3px 7px; }
+.loc { font:700 11.5px/1 var(--sans); border-radius:999px; padding:3px 7px; }
+kbd { color:var(--muted); font-size:11px; }
+textarea { min-height:48px; font:16px/1.45 var(--sans); border:2px solid var(--line); border-radius:12px; background:var(--bg); }
+textarea:focus { outline:none; border-color:var(--ink); }
+nav.jump a { font:800 13px/1 var(--sans); padding:8px 13px; border:2px solid var(--ink); color:var(--ink); min-height:34px; }
+nav.jump a.done { color:var(--good); border-color:var(--good); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); }
+button { font:800 17px/1 var(--sans); min-height:48px; padding:10px 20px; border-radius:12px; border:3px solid var(--ink);
+  background:var(--surface); color:var(--ink); -webkit-tap-highlight-color:transparent; }
+button:disabled { opacity:.55; cursor:default; }
+button:focus-visible { outline:3px solid #6ec6ff; outline-offset:2px; }
+button#send { background:var(--yellow); color:#3b2b25; border-color:#3b2b25; }
+button.ghost { min-height:36px; font-size:14px; border-width:2px; }
+.bar { border-top:3px solid var(--ink); padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); }
+.bar .in { max-width:920px; }
+#status { font-size:15px; }
+#status.ok { color:var(--good); font-weight:800; }
+#status.bad { color:#d2483c; font-weight:800; }
+figure.diagram svg { max-width:min(100%, 640px); }
+
+/* player-tricks: lesson headers, the lesson pill, and the three facts on each card */
+.lesson { margin:22px 0 0; padding:0 2px; }
+.lesson h2 { font:800 26px/1.15 "Baloo 2", Nunito, system-ui, sans-serif; margin:0 0 4px; }
+.lesson p { color:var(--muted); margin:0; }
+.lesson .src { font-weight:800; color:var(--ink); }
+.facts { display:grid; grid-template-columns:118px 1fr; gap:6px 14px; margin:6px 0 10px; }
+.facts dt { font:800 12px/1.6 var(--sans); letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+.facts dd { margin:0; }
+@media (max-width: 560px) { .facts { grid-template-columns:1fr; } .facts dd { margin-bottom:6px; } }
+.meta { display:flex; flex-wrap:wrap; gap:6px; margin:-2px 0 8px 44px; }
+.chip { font:800 12px/1 var(--sans); border:2px solid var(--line); border-radius:999px; padding:4px 9px; color:var(--muted); }
+.chip.cost-cheap { color:var(--good); border-color:var(--good); }
+.chip.cost-medium { color:var(--warn); border-color:var(--warn); }
+.chip.cost-big { color:#c0392b; border-color:#c0392b; }
+.chip.swap { background:var(--yellow); color:#3b2b25; border-color:#3b2b25; }
+.chip.ships { color:var(--ink); border-color:var(--ink); }
+.swapnote { font-size:14px; color:var(--muted); margin:0 0 8px; }
+table.swaps { width:100%; }
+table.swaps td:first-child { white-space:nowrap; }
+@media (max-width: 560px) { .meta { margin-left:0; } }
+/* 20 tricks: one row of pills, sliding sideways where it does not fit, so it never covers a card's title */
+nav.jump { flex-wrap:nowrap; overflow-x:auto; gap:5px; scrollbar-width:none; }
+nav.jump::-webkit-scrollbar { display:none; }
+nav.jump a { flex:none; min-width:36px; padding:8px 0; text-align:center; }
+.card, .lesson { scroll-margin-top:64px; }
+.facts dt { padding-top:3px; }
+.bar { z-index:3; }
+
+/* tree-gating */
+.wrap > * { min-width:0; }
+.lead { font-size:18px; }
+.answer { background:var(--surface); border:3px solid var(--ink); border-left:10px solid var(--yellow); border-radius:14px; padding:14px 18px; margin:10px 0 12px; }
+.answer .lbl { display:block; font:800 12px/1.6 var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+.answer p { margin:0; }
+.panel { background:var(--surface); border:2px solid var(--line); border-radius:14px; padding:18px 22px; }
+.panel p, .panel li { max-width:78ch; }
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:0 0 14px; }
+.stats div { border:2px solid var(--line); border-radius:12px; padding:8px 12px; }
+.stats b { display:block; font:800 30px/1.1 "Baloo 2", Nunito, sans-serif; }
+.stats span { font-size:13px; color:var(--muted); }
+@media (max-width:560px) { .stats { grid-template-columns:repeat(2,1fr); } }
+.tablewrap { overflow-x:auto; margin:6px 0 10px; }
+table.data { width:100%; font-size:15px; }
+table.data td:not(:first-child), table.data th { text-align:center; }
+table.data td:nth-child(n+6) { background:var(--good-soft); font-weight:800; }
+table.data tfoot td { font-weight:800; }
+.note { color:var(--muted); font-size:14px; }
+ol.poe { padding-left:22px; max-width:none; }
+ol.poe li { margin-bottom:8px; }
+figure.diagram svg { max-width:100%; }
+figure.diagram figcaption { font-size:14px; color:var(--muted); margin-top:6px; text-align:left; }
+nav.jump a { min-width:auto; padding:8px 12px; }
+.lesson { margin-top:26px; }
+</style>
+<style>
+/* open-questions */
+.lesson .count { font-weight:800; color:var(--ink); }
+.opt .then { display:block; color:var(--muted); font-size:14px; font-weight:400; margin-top:3px; }
+.opt .then b { color:var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="jump"><a href="#q-equip" data-nav="equip">1</a><a href="#q-coop" data-nav="coop">2</a><a href="#q-zonerules" data-nav="zonerules">3</a><a href="#q-forks" data-nav="forks">4</a><a href="#q-bard" data-nav="bard">5</a><a href="#q-vengeance" data-nav="vengeance">6</a><a href="#q-thiefdash" data-nav="thiefdash">7</a><a href="#q-hunterbow" data-nav="hunterbow">8</a><a href="#q-walljump" data-nav="walljump">9</a><a href="#q-delta" data-nav="delta">10</a><a href="#q-peaks" data-nav="peaks">11</a><a href="#q-extras" data-nav="extras">12</a></nav>
+<header class="intro"><div class="eyebrow">Three Corners · 2026-12-14 · TRIP-318</div><h1>Twelve questions nobody has answered yet</h1></header>
+<section class="intro">
+<p class="lead">I read every playtest note, the transcript summaries, the decision docs, the open proposals and the board, and listed each question you raised or a doc left open. There were 51. Most are already settled: 22 by a later decision or a build (rewards you can see, the hub card, the 60,000 numbers, Normal being too hard), and 8 were not real questions. The 22 still open fold into 11 questions. The docs check (TRIP-319) added one more, about the Thief's dash. Each of the 12 changes what we build next.</p>
+<p>Each card says what is built today, your own words where you said something, and my pick. Pick an option, or press Defer. The note box is for anything else. Then press <b>Send answers</b>. If sending fails, press <b>Copy JSON</b> and paste it to hq.</p>
+<p class="keys">Keyboard: press <kbd>⌘</kbd><kbd>K</kbd> (<kbd>Ctrl</kbd><kbd>K</kbd>) for the cheatsheet.</p></section>
+<header class="lesson"><h2>Big builds</h2><p>Each of these is days of work, or a system nobody has started.</p></header>
+<section class="card" id="q-equip" data-qid="equip" data-type="single" data-title="Rest stops: build the helmet / armor / shoes items?" data-rec="pilot">
+<div class="head"><span class="num">1</span><h3>Rest stops: build the helmet / armor / shoes items?</h3></div>
+<div class="meta"><span class="chip">big build</span><span class="chip">rest stop</span></div>
+<p>The decision <code>rest-stop-choice</code> says a rest stop offers one pick from three. It was never built, because the items were waiting on you. The proposal <code>rest-stop-equipment</code> has three slots (helmet, armor, shoes). Every item is one rule with one cost, such as "Hawk visor: a hit on an enemy that is winding up crits; enemies wind up 10% faster". Big items take two slots.</p>
+<dl class="facts"><dt>You said</dt><dd>"dont make it something boring please. maybe we need inventory now? ... so u get to the third one and have to weigh the 'better helmet and no shoes' vs 'current helmet and ok shoes'" (2026-11-28)</dd><dt>Already answered</dt><dd>Two-slot items: yes. Take back the item you dropped before you leave: yes. Set bonuses: later. Zone bosses drop an item too: yes. Then: "ask before building items".</dd><dt>Today</dt><dd>A rest stop has a campfire (it heals once, when you use it), training dummies and a briefing card. No item exists. Peak 6 ("rest stops offer 2 items, not 3") waits on this.</dd></dl>
+<div class="why"><span class="lbl">My pick: A pilot of 6 items</span><p>Items are the one build-changing system that is still missing. They also give the three rest stops a real choice. A pilot is two items a slot plus one two-slot item, tested in one playtest. It shows whether the dilemma you described is fun before we write all 13.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-equip" value="pilot" data-label="Build a pilot: 6 items, then a playtest" data-key="a"><span><kbd>a</kbd> Build a pilot: 6 items, then a playtest<span class="tag">my pick</span><span class="then"><b>Then:</b> An issue for slots, the swap at the stop and 6 items (2 per slot, 1 two-slot). About 2-3 days. You play one run, then we add the rest.</span></span></label>
+<label class="opt"><input type="radio" name="q-equip" value="all" data-label="Build all 13 proposed items now" data-key="s"><span><kbd>s</kbd> Build all 13 proposed items now<span class="then"><b>Then:</b> The same work plus 7 more items before you play any. Faster to the finished set, more to throw away if the idea misses.</span></span></label>
+<label class="opt"><input type="radio" name="q-equip" value="drop" data-label="No items: the rest stop stays a campfire and dummies" data-key="d"><span><kbd>d</kbd> No items: the rest stop stays a campfire and dummies<span class="then"><b>Then:</b> <code>rest-stop-choice</code> is superseded. Peak 6 gets a different rule. The tree stays the only build choice.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-equip" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="equip" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="equip">Clear</button></div></section>
+<section class="card" id="q-coop" data-qid="coop" data-type="single" data-title="Co-op: how do two people play together at launch?" data-rec="couch">
+<div class="head"><span class="num">2</span><h3>Co-op: how do two people play together at launch?</h3></div>
+<div class="meta"><span class="chip">big build</span><span class="chip">Steam</span></div>
+<p>You accepted co-op for 1 to 4 players, with revive by standing still (<code>coop-players</code>). The doc <code>online-coop-mode</code> is still only proposed: rollback netcode over a small relay server. The game keeps a list of players in its code, but only one plays today. Neither couch nor online co-op is built.</p>
+<dl class="facts"><dt>Steam has a shortcut</dt><dd>Steam Remote Play Together streams a couch co-op game to friends online. The host owns the game; friends need no copy. A game with couch co-op gets online play this way with no netcode.</dd><dt>Rollback cost</dt><dd>Seven steps in the doc: deterministic sin/cos, effects that survive a rewind, no pausing on the tree screen, a desync check, the relay, the rollback loop. Weeks, not days.</dd></dl>
+<div class="why"><span class="lbl">My pick: Couch co-op first</span><p>Couch co-op is needed by both paths. With Remote Play Together it is online co-op on Steam for free. Rollback netcode can come after launch if people ask for it. Content comes first (<code>steam-goal</code>).</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-coop" value="couch" data-label="Couch co-op, plus Steam Remote Play Together" data-key="a"><span><kbd>a</kbd> Couch co-op, plus Steam Remote Play Together<span class="tag">my pick</span><span class="then"><b>Then:</b> One issue for 2-4 local players (shared camera, revive). Online play on Steam comes from Remote Play. <code>online-coop-mode</code> waits until after launch.</span></span></label>
+<label class="opt"><input type="radio" name="q-coop" value="rollback" data-label="Couch co-op, then rollback online before launch" data-key="s"><span><kbd>s</kbd> Couch co-op, then rollback online before launch<span class="then"><b>Then:</b> Both. Adds the seven netcode steps and a server to run. It delays content.</span></span></label>
+<label class="opt"><input type="radio" name="q-coop" value="solo" data-label="No co-op at launch" data-key="d"><span><kbd>d</kbd> No co-op at launch<span class="then"><b>Then:</b> Both co-op docs wait. Nothing to build now.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-coop" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="coop" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="coop">Clear</button></div></section>
+<section class="card" id="q-zonerules" data-qid="zonerules" data-type="single" data-title="Zone rules: should each zone add one rule of its own?" data-rec="proto">
+<div class="head"><span class="num">3</span><h3>Zone rules: should each zone add one rule of its own?</h3></div>
+<div class="meta"><span class="chip">zones</span><span class="chip">content</span></div>
+<p>Zones come in a fixed order: Forest, Mine, Castle, Spire. Today they differ by enemies, one hazard, the layout and the boss. A zone rule would be one more twist per zone, for example "the Mine is dark beyond a lantern's reach" or "Castle archers fire in volleys". The decision <code>zone-order-fixed</code> says zone rules are not agreed: you wanted to see them first.</p>
+<dl class="facts"><dt>Why now</dt><dd>Each zone needs to feel different for a 40-minute run and a Steam page. You also prefer richer enemy behaviour over new enemy kinds (<code>enemy-behaviour-over-kinds</code>).</dd></dl>
+<div class="why"><span class="lbl">My pick: Prototype one rule per zone</span><p>You asked to see them before deciding. Four small rules, each behind a switch, are cheap to build and easy to throw away.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-zonerules" value="proto" data-label="Prototype one rule per zone for you to play" data-key="a"><span><kbd>a</kbd> Prototype one rule per zone for you to play<span class="tag">my pick</span><span class="then"><b>Then:</b> A form with 2-3 candidate rules per zone; you pick one each; it is built behind a switch; you play a run with them on.</span></span></label>
+<label class="opt"><input type="radio" name="q-zonerules" value="none" data-label="No zone rules: enemies, hazard and layout are enough" data-key="s"><span><kbd>s</kbd> No zone rules: enemies, hazard and layout are enough<span class="then"><b>Then:</b> The open line in <code>zone-order-fixed</code> closes. Zone variety comes from enemy behaviour.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-zonerules" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="zonerules" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="zonerules">Clear</button></div></section>
+<header class="lesson"><h2>The tree and the classes</h2><p>Leftovers from earlier forms and proposals.</p></header>
+<section class="card" id="q-forks" data-qid="forks" data-type="single" data-title="Exclusive forks: give every class an easy-or-hard pair?" data-rec="three">
+<div class="head"><span class="num">4</span><h3>Exclusive forks: give every class an easy-or-hard pair?</h3></div>
+<div class="meta"><span class="chip">tree</span><span class="chip">classes</span></div>
+<p>You asked for this on 2026-11-28: each class gets one pick between "be stronger, with an easier weapon" and "learn the hard weapon". Taking one locks the other for the run. Two pairs exist: the Alchemist (Ricochet flask or Catalyst) and the Wizard (Channeler or Conduit). The other 13 classes have none. The proposal <code>exclusive-pairs-per-class</code> drafted one pair per class.</p>
+<dl class="facts"><dt>You said</dt><dd>"each class can have a 'be stronger, with a harder to use weapon' (easier to pickup) and 'learn the hard weapon' (easier once u 'get it')" (2026-11-28)</dd><dt>What changed since</dt><dd>Three drafted "hard" picks now exist as ordinary nodes: Knight Parry, Wizard Charged bolt and Thief Backstab. The tree now aims at about 5 rules a run (<code>tree-gating-answers</code>), so a fork is one of those 5.</dd></dl>
+<div class="why"><span class="lbl">My pick: Three classes first</span><p>A fork is a rule with a real choice, which is what the tree is for. Doing three classes first shows whether a lock reads well on the tree before we write 13. The drafts need fresh picks, because some of them shipped elsewhere.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-forks" value="three" data-label="Three classes first (one per corner), then a playtest" data-key="a"><span><kbd>a</kbd> Three classes first (one per corner), then a playtest<span class="tag">my pick</span><span class="then"><b>Then:</b> A short form with a fresh pair for e.g. Warrior, Hunter, Sorcerer; build; you play; then the rest in batches.</span></span></label>
+<label class="opt"><input type="radio" name="q-forks" value="all" data-label="All 13 at once" data-key="s"><span><kbd>s</kbd> All 13 at once<span class="then"><b>Then:</b> One form with 13 pairs, one build. Faster, harder to tune.</span></span></label>
+<label class="opt"><input type="radio" name="q-forks" value="stop" data-label="Stop at the two pairs we have" data-key="d"><span><kbd>d</kbd> Stop at the two pairs we have<span class="then"><b>Then:</b> The proposal closes. Forks stay an Alchemist and Wizard thing.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-forks" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="forks" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="forks">Clear</button></div></section>
+<section class="card" id="q-bard" data-qid="bard" data-type="single" data-title="The Bard's identity: Tempo, or a visible beat?" data-rec="tempo">
+<div class="head"><span class="num">5</span><h3>The Bard's identity: Tempo, or a visible beat?</h3></div>
+<div class="meta"><span class="chip">class</span><span class="chip">Bard</span></div>
+<p>Today the Bard has Tempo: a hit just after you land deals double. On the TRIP-207 form you deferred "on the beat": a pulse every 0.5 s that you see, and swings on the beat hit harder. The jump slash went to the Bandit.</p>
+<dl class="facts"><dt>Fit</dt><dd>Tempo is about movement (land, then hit), which is the core pleasure (<code>core-pleasure</code>). A beat is about timing your button presses.</dd><dt>Cost</dt><dd>A beat needs a pulse on the HUD or the hero, a sound, and a streak counter. About a day.</dd></dl>
+<div class="why"><span class="lbl">My pick: Keep Tempo</span><p>Tempo already works and is about movement. A beat would be a second clock on screen next to Par and the combo meter. If the Bard feels flat in a playtest, revisit.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-bard" value="tempo" data-label="Keep Tempo; drop the beat idea" data-key="a"><span><kbd>a</kbd> Keep Tempo; drop the beat idea<span class="tag">my pick</span><span class="then"><b>Then:</b> Nothing to build. The deferred line in <code>trip-207-answers</code> closes.</span></span></label>
+<label class="opt"><input type="radio" name="q-bard" value="beat" data-label="Replace Tempo with a visible beat" data-key="s"><span><kbd>s</kbd> Replace Tempo with a visible beat<span class="then"><b>Then:</b> An issue: pulse, sound, +damage on the beat, a streak. Tempo goes.</span></span></label>
+<label class="opt"><input type="radio" name="q-bard" value="both" data-label="Keep Tempo and add the beat as a tree pick" data-key="d"><span><kbd>d</kbd> Keep Tempo and add the beat as a tree pick<span class="then"><b>Then:</b> The beat becomes a ring node or a fork side (see the forks question).</span></span></label>
+<label class="opt defer"><input type="radio" name="q-bard" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="bard" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="bard">Clear</button></div></section>
+<section class="card" id="q-vengeance" data-qid="vengeance" data-type="single" data-title="The Warrior's Vengeance: keep it?" data-rec="replace">
+<div class="head"><span class="num">6</span><h3>The Warrior's Vengeance: keep it?</h3></div>
+<div class="meta"><span class="chip">class</span><span class="chip">Warrior</span></div>
+<p>Vengeance is the Warrior's keystone: being hit makes your next swing hit three times as hard. The keystone proposal asked whether to keep it or replace it with a rule you set off on purpose, and that question was never answered. You said of the Knight's similar Retribution: "i didnt take much damage tho".</p>
+<dl class="facts"><dt>Since then</dt><dd>The Warrior corner now leans on the jump button (<code>three-buttons-three-corners</code>). The Warrior also has Shockwave on hard landings and Heavy.</dd><dt>Settled</dt><dd>The Trickster cost 8a ("dash comes back only at a wall") is moot: Quick feet gives the dash back on the ground (<code>trickster-quick-feet</code>).</dd></dl>
+<div class="why"><span class="lbl">My pick: Replace it with a jump rule</span><p>A rule that waits for you to get hit does little for a careful player, and the Warrior is now the jump corner. hq would bring 2-3 jump-driven keystones on a short form.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-vengeance" value="replace" data-label="Replace it with a jump-driven rule (pick on a short form)" data-key="a"><span><kbd>a</kbd> Replace it with a jump-driven rule (pick on a short form)<span class="tag">my pick</span><span class="then"><b>Then:</b> A form with 2-3 candidates, then one issue to swap the keystone and its test.</span></span></label>
+<label class="opt"><input type="radio" name="q-vengeance" value="keep" data-label="Keep Vengeance as it is" data-key="s"><span><kbd>s</kbd> Keep Vengeance as it is<span class="then"><b>Then:</b> Nothing to build. The question in <code>keystone-rule-benders</code> closes.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-vengeance" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="vengeance" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="vengeance">Clear</button></div></section>
+<section class="card" id="q-thiefdash" data-qid="thiefdash" data-type="single" data-title="The Thief's dash node: keep Second wind, or a real second dash?" data-rec="wind">
+<div class="head"><span class="num">7</span><h3>The Thief's dash node: keep Second wind, or a real second dash?</h3></div>
+<div class="meta"><span class="chip">class</span><span class="chip">Thief</span></div>
+<p>The Thief starts with Long dash, and a long dash is one charge, never more (TRIP-278). So a "+1 dash" node does nothing for him. His ring's dash node is <b>Second wind</b> instead: a kill refills your dash. The other choice is to let +1 dash work with Long dash, so the Thief can hold two long dashes.</p>
+<dl class="facts"><dt>You said</dt><dd>"maybe the thief needs one too ... because they need to be fast" (2026-12-14, on the dash nodes), and earlier "dash is OP btw".</dd><dt>Found by</dt><dd>The docs check (TRIP-319): the decisions say a dash node near the Thief, and the code gives him Second wind.</dd></dl>
+<div class="why"><span class="lbl">My pick: Keep Second wind</span><p>Two long dashes cross most of a room, and you have called dash OP. Second wind still gives the Thief more dashing, but only when he fights well. It also keeps Long dash a single, simple rule.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-thiefdash" value="wind" data-label="Keep Second wind (a kill refills your dash)" data-key="a"><span><kbd>a</kbd> Keep Second wind (a kill refills your dash)<span class="tag">my pick</span><span class="then"><b>Then:</b> Nothing to build. The docs note that the Thief's dash node is Second wind.</span></span></label>
+<label class="opt"><input type="radio" name="q-thiefdash" value="two" data-label="Let +1 dash work with Long dash: two long dashes" data-key="s"><span><kbd>s</kbd> Let +1 dash work with Long dash: two long dashes<span class="then"><b>Then:</b> An issue to drop the one-charge rule and its test (TRIP-278), and swap Second wind for +1 dash on his ring.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-thiefdash" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="thiefdash" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="thiefdash">Clear</button></div></section>
+<section class="card" id="q-hunterbow" data-qid="hunterbow" data-type="single" data-title="Hunter: add bow upgrades to its spur?" data-rec="no">
+<div class="head"><span class="num">8</span><h3>Hunter: add bow upgrades to its spur?</h3></div>
+<div class="meta"><span class="chip">class</span><span class="chip">Hunter</span></div>
+<p>The class-fit audit asked whether the Hunter's spur should get bow upgrades (more arrows, piercing, and the like). You answered "idk", and it was left open.</p>
+<dl class="facts"><dt>You said since</dt><dd>"the hunter's already op so we need to find good ways to make it worse" (2026-12-13). The Thief's piercing node was then limited to knives (TRIP-275).</dd></dl>
+<div class="why"><span class="lbl">My pick: No bow upgrades</span><p>The Hunter is the class you call too strong. More bow power goes the wrong way. Close it.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-hunterbow" value="no" data-label="No bow upgrades; close it" data-key="a"><span><kbd>a</kbd> No bow upgrades; close it<span class="tag">my pick</span><span class="then"><b>Then:</b> Nothing to build. The open line in <code>class-fit-fixes</code> closes.</span></span></label>
+<label class="opt"><input type="radio" name="q-hunterbow" value="trade" data-label="Bow upgrades, but each with a cost" data-key="s"><span><kbd>s</kbd> Bow upgrades, but each with a cost<span class="then"><b>Then:</b> A short form of 2-3 bow rules that each trade something away, as the tree does.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-hunterbow" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="hunterbow" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="hunterbow">Clear</button></div></section>
+<section class="card" id="q-walljump" data-qid="walljump" data-type="single" data-title="Wall-jump: is the payoff done?" data-rec="done">
+<div class="head"><span class="num">9</span><h3>Wall-jump: is the payoff done?</h3></div>
+<div class="meta"><span class="chip">movement</span></div>
+<p>Wall-jump felt useless because no room needed it. Built since: bonus chimneys in rooms with a reward at the top that only a wall-jump reaches, the hub chimney feat, and a slide down walls. Not built: wall-jump nodes on more rings, or giving the Bard an air jump instead. The 12-05 answers kept this open: "make it better, or remove wall-jumps".</p>
+<dl class="facts"><dt>Who has it</dt><dd>The Bard and the Trickster start with wall-jump. The Trickster also has Ricochet (a wall gives back the air jump and dash).</dd></dl>
+<div class="why"><span class="lbl">My pick: Call it done</span><p>Chimneys and the slide are built. No playtest note since has said wall-jump is useless. Close it, and reopen it only if a note says so.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-walljump" value="done" data-label="Done: chimneys and the slide are enough" data-key="a"><span><kbd>a</kbd> Done: chimneys and the slide are enough<span class="tag">my pick</span><span class="then"><b>Then:</b> The proposal is marked built; the open line in <code>decisions-2026-12-05</code> closes.</span></span></label>
+<label class="opt"><input type="radio" name="q-walljump" value="nodes" data-label="Add wall-jump to 2-3 more rings" data-key="s"><span><kbd>s</kbd> Add wall-jump to 2-3 more rings<span class="then"><b>Then:</b> An issue to put "Move: wall-jump" on e.g. Thief, Duelist and Hunter rings.</span></span></label>
+<label class="opt"><input type="radio" name="q-walljump" value="bard" data-label="Give the Bard an air jump; wall-jump stays with the Trickster" data-key="d"><span><kbd>d</kbd> Give the Bard an air jump; wall-jump stays with the Trickster<span class="then"><b>Then:</b> An issue to swap the Bard's move and its trailhead.</span></span></label>
+<label class="opt"><input type="radio" name="q-walljump" value="remove" data-label="Remove wall-jumps" data-key="f"><span><kbd>f</kbd> Remove wall-jumps<span class="then"><b>Then:</b> Chimney rewards change to something else; Ricochet needs a new trigger.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-walljump" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="walljump" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="walljump">Clear</button></div></section>
+<header class="lesson"><h2>Progression and extras</h2><p>Smaller, but each is a yes or no on work.</p></header>
+<section class="card" id="q-delta" data-qid="delta" data-type="single" data-title="What should Delta buy, besides looks and classes?" data-rec="pool">
+<div class="head"><span class="num">10</span><h3>What should Delta buy, besides looks and classes?</h3></div>
+<div class="meta"><span class="chip">meta</span><span class="chip">Delta</span></div>
+<p>Every run pays Delta, win or lose. The hub shop sells looks and classes. Two parts of the old proposal are not built: <b>pool unlocks</b> (buying a new tree rule or rest-stop item so it can turn up in runs) and a <b>starting pick</b> (one small choice before each run). The 12-05 answers say currency buys unlocks and looks, never stats.</p>
+<dl class="facts"><dt>You said</dt><dd>"u should recieve some between-run currency each time u play as well, like every roguelite" (2026-11-28), and you picked "small" meta progression.</dd></dl>
+<div class="why"><span class="lbl">My pick: Pool unlocks, once items exist</span><p>Unlocks that add variety, not power, match "small". They need things to unlock, so they come with the rest-stop items. A starting pick is one more choice at the start of every run, which works against "simplify first".</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-delta" value="pool" data-label="Add pool unlocks when there are items to unlock; no starting pick" data-key="a"><span><kbd>a</kbd> Add pool unlocks when there are items to unlock; no starting pick<span class="tag">my pick</span><span class="then"><b>Then:</b> Nothing now. The item pilot gets a "locked until bought" flag on some items.</span></span></label>
+<label class="opt"><input type="radio" name="q-delta" value="start" data-label="Pool unlocks and a starting pick" data-key="s"><span><kbd>s</kbd> Pool unlocks and a starting pick<span class="then"><b>Then:</b> Also an issue for a starting-pick slot in the hub.</span></span></label>
+<label class="opt"><input type="radio" name="q-delta" value="none" data-label="Looks and classes only, for good" data-key="d"><span><kbd>d</kbd> Looks and classes only, for good<span class="then"><b>Then:</b> The proposal closes as built.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-delta" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="delta" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="delta">Clear</button></div></section>
+<section class="card" id="q-peaks" data-qid="peaks" data-type="single" data-title="Peaks: stop the ladder at 5?" data-rec="six">
+<div class="head"><span class="num">11</span><h3>Peaks: stop the ladder at 5?</h3></div>
+<div class="meta"><span class="chip">difficulty</span></div>
+<p>Peaks are the ladder above Hard: winning Hard opens Peak 1, and so on. Peaks 1-5 are playable. The proposal had 8. Peak 7 (support enemies from Forest room 3) is built but not playable. Peak 6 waits on rest-stop items, and Peak 8 (bosses get a third phase) needs boss work.</p>
+
+<div class="why"><span class="lbl">My pick: Open Peak 7 as Peak 6 now</span><p>It is built, so it costs almost nothing. The rest can wait until items and boss phases exist for their own sake.</p></div>
+<div class="opts">
+<label class="opt"><input type="radio" name="q-peaks" value="six" data-label="Open the built support-enemy rule as Peak 6; stop there for now" data-key="a"><span><kbd>a</kbd> Open the built support-enemy rule as Peak 6; stop there for now<span class="tag">my pick</span><span class="then"><b>Then:</b> One small issue: renumber and raise the top to 6.</span></span></label>
+<label class="opt"><input type="radio" name="q-peaks" value="eight" data-label="Build all 8 as proposed" data-key="s"><span><kbd>s</kbd> Build all 8 as proposed<span class="then"><b>Then:</b> Waits on items and on a third boss phase for four bosses.</span></span></label>
+<label class="opt"><input type="radio" name="q-peaks" value="five" data-label="Stop at 5" data-key="d"><span><kbd>d</kbd> Stop at 5<span class="then"><b>Then:</b> The proposal closes as built; the Peak 7 code stays unused.</span></span></label>
+<label class="opt defer"><input type="radio" name="q-peaks" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="peaks" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="peaks">Clear</button></div></section>
+<section class="card" id="q-extras" data-qid="extras" data-type="multi" data-title="Deferred extras: build any of these now?" data-rec="quick">
+<div class="head"><span class="num">12</span><h3>Deferred extras: build any of these now?</h3></div>
+<div class="meta"><span class="chip">pick any</span></div>
+<p>You deferred these on earlier forms. Pick the ones to build now; pick none to leave them all for later.</p>
+
+<div class="why"><span class="lbl">My pick: Quick climb only</span><p>It is an achievement for a fast win, and the achievement list is built, so it is cheap. The daily run is a good Steam feature but comes after content. The rest need playtesting of what we have first.</p></div>
+<div class="opts">
+<label class="opt"><input type="checkbox" name="q-extras" value="quick" data-label="Quick climb: an achievement for a win in under N minutes" data-key="a"><span><kbd>a</kbd> Quick climb: an achievement for a win in under N minutes<span class="tag">my pick</span><span class="then"><b>Then:</b> Add one achievement; you pick N.</span></span></label>
+<label class="opt"><input type="checkbox" name="q-extras" value="daily" data-label="Daily run: one seeded Normal run a day, your best only" data-key="s"><span><kbd>s</kbd> Daily run: one seeded Normal run a day, your best only<span class="then"><b>Then:</b> A hub door, a seed from the date, and your best per day.</span></span></label>
+<label class="opt"><input type="checkbox" name="q-extras" value="shortcut" data-label="Secret shortcut: some hidden rooms skip a row of the zone map" data-key="d"><span><kbd>d</kbd> Secret shortcut: some hidden rooms skip a row of the zone map<span class="then"><b>Then:</b> A second door in about 1 in 3 hidden rooms.</span></span></label>
+<label class="opt"><input type="checkbox" name="q-extras" value="goal" data-label="A second room goal (no hits, 3 air kills...) beside Par" data-key="f"><span><kbd>f</kbd> A second room goal (no hits, 3 air kills...) beside Par<span class="then"><b>Then:</b> One more line on the room card; no extra pay.</span></span></label>
+<label class="opt"><input type="checkbox" name="q-extras" value="antechamber" data-label="Boss antechamber: a Camp right before each boss" data-key="g"><span><kbd>g</kbd> Boss antechamber: a Camp right before each boss<span class="then"><b>Then:</b> Moves each zone's Camp to the row before the boss.</span></span></label>
+<label class="opt"><input type="checkbox" name="q-extras" value="sign" data-label="A hub sign to replay the movement trailheads" data-key="h"><span><kbd>h</kbd> A hub sign to replay the movement trailheads<span class="then"><b>Then:</b> A sign in the hub; no medals.</span></span></label>
+<label class="opt defer"><input type="checkbox" name="q-extras" value="defer" data-label="Defer" data-key="?"><span><kbd>?</kbd> Defer<span class="sub">Not now, or I need more (say what in the note).</span></span></label></div>
+<textarea data-note="extras" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="extras">Clear</button></div></section>
+
+<section class="card"><div class="head"><span class="num">+</span><h3>Anything else?</h3></div>
+<textarea data-note="_general" rows="3" placeholder="Optional. A question I missed, or one you want answered first."></textarea></section>
+<section class="card" id="outcard" hidden><div class="head"><h3>Your answers</h3></div>
+<p>If copying failed, select this text and copy it, then paste it to hq.</p><textarea id="out" readonly></textarea></section>
+</div>
+<div class="bar"><div class="in"><span id="status" role="status" aria-live="polite"></span>
+<button type="button" id="copy">Copy JSON</button><button type="button" id="send">Send answers</button></div></div>
+<dialog id="keys"><h3>Keyboard</h3><table>
+<tr><td><kbd>a</kbd> <kbd>s</kbd> <kbd>d</kbd> <kbd>f</kbd> <kbd>g</kbd> <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Pick the 1st-9th option of the highlighted question. Single choice moves on to the next unanswered question; multi choice toggles and stays.</td></tr>
+<tr><td><kbd>?</kbd></td><td>Defer the highlighted question</td></tr>
+<tr><td><kbd>n</kbd></td><td>Open the highlighted question's note</td></tr>
+<tr><td><kbd>N</kbd></td><td>Open the note of the question you just answered</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Leave a note (the highlight returns to the first unanswered question)</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous question, from a note too</td></tr>
+<tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Next / previous question</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>K</kbd></td><td>Open or close this sheet</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>C</kbd></td><td>Copy the answers as JSON, the same as Copy JSON (when no text is selected and you are not in a note)</td></tr>
+</table><p class="keys">The highlighted question is the first unanswered one, until you move.</p>
+<div class="row"><span></span><button type="button" class="ghost" id="keys-close">Close</button></div></dialog>
+<script id="meta" type="application/json">{"form":"open-questions-2026-12-14","spec":"openq-v1","ids":["equip","coop","zonerules","forks","bard","vengeance","thiefdash","hunterbow","walljump","delta","peaks","extras"]}</script>
+<script>
+(function () {
+  var META = JSON.parse(document.getElementById("meta").textContent);
+  var KEY = "decision-form:" + META.form + ":" + META.spec, store = null;
+  try { store = window.localStorage; store.getItem("x"); } catch (e) { store = null; }
+  var cards = Array.prototype.slice.call(document.querySelectorAll("section[data-qid]"));
+  function inputs(id) { return document.querySelectorAll('input[name="q-' + CSS.escape(id) + '"]'); }
+  function checked(id) { return Array.prototype.filter.call(inputs(id), function (x) { return x.checked; }); }
+  function note(id) { var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]');
+    return t ? t.value.replace(/^(\s*\n)+/, "").replace(/\s+$/, "") : ""; }
+  function card(id) { return document.getElementById("q-" + id); }
+  function state(id) { var c = checked(id), n = note(id);
+    if (c.some(function (x) { return x.value === "defer"; })) return "deferred";
+    return (c.length || n) ? "done" : "open"; }
+  function answer(id) {
+    var el = card(id), c = checked(id), n = note(id), rec = el.dataset.rec ? el.dataset.rec.split(",") : [];
+    var a = { title: el.dataset.title };
+    if (el.dataset.type === "multi") {
+      a.keys = c.map(function (x) { return x.dataset.key; });
+      a.choices = c.map(function (x) { return x.value; });
+      a.labels = c.map(function (x) { return x.dataset.label; });
+    } else if (el.dataset.type === "single") {
+      if (c.length) a.key = c[0].dataset.key;
+      a.choice = c.length ? c[0].value : (n ? "other" : null);
+      if (c.length) a.label = c[0].dataset.label;
+    }
+    if (rec.length) { a.recommended = el.dataset.type === "multi" ? rec : rec[0];
+      a.followed_recommendation = el.dataset.type === "multi"
+        ? JSON.stringify((a.choices || []).slice().sort()) === JSON.stringify(rec.slice().sort())
+        : a.choice === rec[0]; }
+    if (n) a.note = n;
+    return a; }
+  function json() { var answers = {}; META.ids.forEach(function (id) { answers[id] = answer(id); });
+    var out = { form: META.form, spec: META.spec, answered_at: new Date().toISOString(), answers: answers };
+    var g = note("_general"); if (g) out.note = g;
+    out.summary = { answered: META.ids.filter(function (id) { return state(id) === "done"; }).length,
+      deferred: META.ids.filter(function (id) { return state(id) === "deferred"; }),
+      unanswered: META.ids.filter(function (id) { return state(id) === "open"; }) };
+    return JSON.stringify(out, null, 2); }
+  // What the copy button gives: one line per question, `*` where the pick is not the recommendation, unanswered ones left out;
+  // a note's further lines follow indented by two spaces.
+  function compact() {
+    var lines = ["form " + META.form + " spec " + META.spec];
+    META.ids.forEach(function (id) { var a = answer(id), pick;
+      if (a.choices) pick = a.choices.length ? a.choices.join(",") : (a.note ? "other" : "-");
+      else if (a.choice === undefined) pick = a.note ? "text" : "-";
+      else pick = a.choice == null ? "-" : a.choice;
+      var off = a.recommended !== undefined && pick !== "-" && pick !== "defer" && pick !== "other" && !a.followed_recommendation;
+      if (pick === "-") return;
+      lines.push(id + ": " + pick + (off ? " *" : "") + (a.note ? " - " + a.note.replace(/\n/g, "\n  ") : "")); });
+    var g = note("_general"); if (g) lines.push("note: " + g.replace(/\n/g, "\n  "));
+    return lines.join("\n"); }
+  function snapshot() { var s = {};
+    META.ids.forEach(function (id) { s[id] = { c: checked(id).map(function (x) { return x.value; }), n: note(id) }; });
+    s._general = note("_general"); return JSON.stringify(s); }
+  // ?answers= mirrors the page, so the URL can be shared as a partly filled form.
+  // It is deflated and base64url-encoded: URL-escaped JSON is ~3x longer.
+  function pack(s) { return new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("deflate-raw")))
+    .arrayBuffer().then(function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }); }
+  function unpack(v) { var b = atob(v.replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
+  // Debounced: Safari throws once replaceState runs ~100 times in 10s, which typing a note would hit.
+  // seq keeps a slow, older pack from overwriting a newer one.
+  var timer = null, seq = 0;
+  function setParam() { clearTimeout(timer); timer = null; var mine = ++seq;
+    pack(snapshot()).then(function (v) { if (mine !== seq) return;
+      var u = new URL(location.href); u.searchParams.set("answers", v); history.replaceState(null, "", u); }); }
+  function save() { clearTimeout(timer); timer = setTimeout(setParam, 300);
+    if (!store) return; try { store.setItem(KEY, snapshot()); } catch (e) {} }
+  function load(raw) { try { var s = JSON.parse(raw);
+    META.ids.forEach(function (id) { if (!s[id]) return;
+      inputs(id).forEach(function (x) { x.checked = s[id].c.indexOf(x.value) >= 0; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = s[id].n || ""; });
+    var g = document.querySelector('textarea[data-note="_general"]'); if (g && s._general) g.value = s._general;
+  } catch (e) {} }
+  function refresh() { var done = 0, def = 0;
+    META.ids.forEach(function (id) { var st = state(id);
+      if (st === "done") done++; if (st === "deferred") def++;
+      document.querySelectorAll('[data-nav="' + CSS.escape(id) + '"]').forEach(function (a) {
+        a.classList.toggle("done", st === "done"); a.classList.toggle("deferred", st === "deferred"); });
+      card(id).classList.toggle("done", st === "done"); card(id).classList.toggle("deferred", st === "deferred");
+      var q = card(id).querySelector(".qstate"); q.textContent = st === "open" ? "" : st; });
+    document.getElementById("status").textContent = done + " answered, " + def + " deferred, "
+      + (META.ids.length - done - def) + " open of " + META.ids.length;
+    save(); }
+  function here(id) { document.querySelectorAll("aside.minimap a").forEach(function (a) {
+      a.classList.toggle("current", a.dataset.nav === id); }); }
+  // While scrolling, the current question is the first card whose bottom is still below the sticky bar.
+  var ticking = false;
+  function follow() { ticking = false;
+    var top = cards.filter(function (c) { return c.getBoundingClientRect().bottom > 80; })[0];
+    if (top) here(top.dataset.qid); }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(follow); } },
+    { passive: true });
+  follow();
+  // A radio cannot be unchecked by a click, so remember whether it was checked before the click.
+  var was = null;
+  document.addEventListener("pointerdown", function (e) { var l = e.target.closest && e.target.closest("label.opt");
+    var r = l && l.querySelector("input[type=radio]"); was = r && r.checked ? r : null; });
+  document.addEventListener("click", function (e) {
+    var clear = e.target.closest && e.target.closest("[data-clear]");
+    if (clear) { var id = clear.dataset.clear; inputs(id).forEach(function (x) { x.checked = false; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = ""; refresh(); return; }
+    var l = e.target.closest && e.target.closest("label.opt"), r = l && l.querySelector("input[type=radio]");
+    if (r && was === r) { setTimeout(function () { r.checked = false; refresh(); }, 0); } was = null; });
+  document.addEventListener("change", refresh);
+  document.addEventListener("input", refresh);
+  document.getElementById("copy").addEventListener("click", function () {
+    var t = JSON.stringify(payload(), null, 2), out = document.getElementById("out"), status = document.getElementById("status");
+    out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    function fallback() { out.focus(); out.select(); status.textContent = "Copy failed: select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { status.textContent = "Copied. Paste it to hq."; }, fallback);
+    } else fallback(); });
+
+  // Send (TRIP-254): post {form, answers} to the blog's netlify/functions/three-corners-answers.mjs.
+  function plain() { document.getElementById("status").className = ""; }
+  document.addEventListener("change", plain); document.addEventListener("input", plain);
+  function payload() { return { form: META.form, answers: JSON.parse(json()) }; }
+  function say(msg, cls) { var el = document.getElementById("status"); el.textContent = msg; el.className = cls || ""; }
+  document.getElementById("send").addEventListener("click", function () {
+    var p = payload(), btn = this;
+    if (!p.answers.summary.answered && !p.answers.summary.deferred.length && !p.answers.note) { say("Pick at least one answer first.", "bad"); return; }
+    btn.disabled = true; say("Sending…"); setParam();
+    fetch("/api/three-corners-answers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(p) })
+      .then(function (r) { if (!r.ok) throw new Error("the server said " + r.status); })
+      .then(function () { say("Sent. Thanks! You can change answers and send again; the newest one counts.", "ok"); })
+      .catch(function (e) { say("Send failed (" + e.message + "). Press Copy JSON and paste it to hq instead.", "bad"); })
+      .then(function () { btn.disabled = false; });
+  });
+  // Keyboard. The target is the question you moved to with j/k; otherwise the first unanswered one.
+  // a s d f g h j k l pick that question's nth option (multi: toggle, and stay until an arrow key), ? defers it, n opens its note.
+  // After answering a single-choice question, the target moves on to the next unanswered one.
+  var cur = -1;
+  function firstOpen() { for (var i = 0; i < cards.length; i++) if (state(cards[i].dataset.qid) === "open") return i; return -1; }
+  function target() { return cur >= 0 ? cur : firstOpen(); }
+  function mark(scroll) { var t = target();
+    cards.forEach(function (c, j) { c.classList.toggle("focus", j === t); });
+    if (t >= 0) here(cards[t].dataset.qid);
+    if (scroll && t >= 0) cards[t].scrollIntoView({ block: "center", behavior: "smooth" }); }
+  var last = -1;
+  function pick(input) { var c = input.closest("section[data-qid]"); last = cards.indexOf(c);
+    if (input.type === "checkbox") { input.checked = !input.checked; cur = cards.indexOf(c); refresh(); mark(false); return; }
+    input.checked = true; refresh(); cur = -1; mark(true); }
+  // Cmd/Ctrl+C with nothing selected (and not in a note) copies the answers, the same as the button.
+  document.addEventListener("copy", function (e) {
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "TEXTAREA" || tag === "INPUT" || String(window.getSelection()) !== "") return;
+    var t = JSON.stringify(payload(), null, 2); e.clipboardData.setData("text/plain", t); e.preventDefault();
+    var out = document.getElementById("out"); out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    var open = META.ids.filter(function (id) { return state(id) === "open"; }).length;
+    document.getElementById("status").textContent = "Copied" + (open ? " (" + open + " still open)" : "") + ". Paste it to hq."; });
+  var sheet = document.getElementById("keys");
+  document.getElementById("keys-close").addEventListener("click", function () { sheet.close(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+      if (sheet.open) sheet.close(); else sheet.showModal(); e.preventDefault(); return; }
+    if (sheet.open) return;
+    // Tab / Shift+Tab move the highlight one question, from a note too (leaving it).
+    if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.target.tagName === "TEXTAREA") e.target.blur();
+      var from = target() < 0 ? (e.shiftKey ? cards.length : -1) : target();
+      cur = Math.max(0, Math.min(cards.length - 1, from + (e.shiftKey ? -1 : 1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "Escape" && e.target.tagName === "TEXTAREA") { e.target.blur(); cur = -1; mark(true); return; }
+    if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = target();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { var base = t < 0 ? 0 : t;
+      cur = Math.max(0, Math.min(cards.length - 1, base + (e.key === "ArrowDown" ? 1 : -1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "N" && last >= 0) { var lt = cards[last].querySelector("textarea"); if (lt) { cur = last; mark(true); lt.focus(); e.preventDefault(); } return; }
+    if (t < 0) return;
+    var el = cards[t];
+    if (e.key === "n") { var ta = el.querySelector("textarea"); if (ta) { ta.focus(); e.preventDefault(); } return; }
+    if (e.key === "?") { var d = el.querySelector('input[value="defer"]'); if (d) { pick(d); e.preventDefault(); } return; }
+    var i = "asdfghjkl".indexOf(e.key);
+    if (i >= 0) { var opts = el.querySelectorAll(".opt:not(.defer) input"); if (opts[i]) { pick(opts[i]); e.preventDefault(); } } });
+  // Clicking anywhere in a question makes it the target. A radio click then hands it on (below).
+  document.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest("section[data-qid]");
+    if (c) { cur = cards.indexOf(c); mark(false); } });
+  // Clicking an option hands the target back to "first unanswered".
+  // Any option change (mouse included) also records the question N reopens.
+  document.addEventListener("change", function (e) { if (!e.target.matches || !e.target.matches(".opt input")) return;
+    last = cards.indexOf(e.target.closest("section[data-qid]"));
+    if (e.target.type === "radio") { cur = -1; mark(false); } });
+  var param = new URLSearchParams(location.search).get("answers"), bad = false;
+  Promise.resolve(param).then(function (v) { return v && unpack(v); }).catch(function () { bad = true; return null; }).then(function (fromUrl) {
+    load(fromUrl || (store && store.getItem(KEY)) || "{}"); refresh(); mark(false);
+    if (bad) document.getElementById("status").textContent = "This link's answers could not be read; showing your saved answers."; });
+})();
+</script>
+</body>
+</html>
