@@ -83295,6 +83295,21 @@ __name(createOptionsScreen, "createOptionsScreen");
 var TAGS = ["bug", "too hard", "too easy", "unclear", "ugly", "feels good"];
 var CLIP_MS = 6e4;
 var IMG_SIDE = 640;
+var noteRun = /* @__PURE__ */ __name((note, { replay: replay2, difficulty, peak }) => ({
+  v: 1,
+  at: note.at,
+  class: note.class,
+  easy: difficulty === "easy",
+  difficulty,
+  peak,
+  rooms: [],
+  notes: [note],
+  replay: replay2.id,
+  from: replay2.steps,
+  to: replay2.steps,
+  end: "note"
+}), "noteRun");
+var uploadKey = /* @__PURE__ */ __name((r2) => r2.end === "note" ? `note-${r2.notes[0].id}` : `${r2.replay}-${r2.from}`, "uploadKey");
 var L3 = 10;
 var A2 = 0;
 var B2 = 1;
@@ -85628,6 +85643,7 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "Playtest notes now upload the moment you write them, even in the hub or if you close the game right after.",
     "Each zone now has its own crowd: boars in the Forest; goblins on every ledge in the Mine, where nothing flies; boar packs with their helper and bats overhead in the Castle; bats and bouncers in the Spire. Slingers, which made 13 of the last 29 deaths on Normal, are now rare outside the Mine.",
     "On the skill tree, the arrow keys and d-pad now step only to nearby nodes and stop at the end of a branch, instead of jumping into another class's fog. LB/RB (Q/E) still switch class.",
     "The skill tree's big nodes now show an icon of what they do (Shatter's snowflake, Tempo's note, and all the rest), and stand out more from the small nodes."
@@ -89935,7 +89951,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"601615b"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "241b17762b9b" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"8c0855f"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "241b17762b9b" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -90719,7 +90735,7 @@ function track(before, after) {
   }
   if (after.depth === 0 && !(after.trail instanceof Some) && after.players.head.y >= hub_lookout - 0.2 && after.players.head.x > hub_chimney - 0.2 && after.players.head.x < hub_chimney + 4.7) feat("chimney");
   for (const ev of after.events.toArray()) {
-    if (ev instanceof EnteredRoom && ev.depth === 1) run = { v: 1, at: (/* @__PURE__ */ new Date()).toISOString(), class: class_name(after), easy: difficulty_name(after) === "easy", difficulty: difficulty_name(after), peak: after.peak, hits: 0, damage: 0, rooms: [], notes: waitingNotes.splice(0), replay: replay.id, from: replay.steps - 1 };
+    if (ev instanceof EnteredRoom && ev.depth === 1) run = { v: 1, at: (/* @__PURE__ */ new Date()).toISOString(), class: class_name(after), easy: difficulty_name(after) === "easy", difficulty: difficulty_name(after), peak: after.peak, hits: 0, damage: 0, rooms: [], notes: [], replay: replay.id, from: replay.steps - 1 };
     if (ev instanceof EnteredRoom && ev.depth === 1) {
       runPay = { rooms: 0, bosses: 0, zone: 0 };
       runFeats = [];
@@ -90744,7 +90760,7 @@ function track(before, after) {
     if (ev instanceof Died) endRun("died", before);
     if (ev instanceof RunComplete) endRun("won", after);
   }
-  if (run && after.depth > 0 && room_cleared(after) && !room_cleared(before)) checkpoint(after);
+  if (run && after.depth > 0 && room_cleared(after) && !room_cleared(before)) shareRun(runRecord("ongoing", after));
 }
 __name(track, "track");
 function runRecord(end, w2) {
@@ -90860,11 +90876,11 @@ var setUploads = /* @__PURE__ */ __name((q2) => {
   } catch {
   }
 }, "setUploads");
-var sameRun = /* @__PURE__ */ __name((a2, b2) => a2.replay === b2.replay && a2.from === b2.from, "sameRun");
-function uploadOf(r2) {
+var sameRun = /* @__PURE__ */ __name((a2, b2) => uploadKey(a2) === uploadKey(b2), "sameRun");
+function uploadOf(r2, log2 = replay.log.slice()) {
   const install = installId();
   if (!canShare || !sharing || watch || !install) return null;
-  return { v: 1, install, build: BUILD, run: r2, replay: { ...replay, log: replay.log.slice() } };
+  return { v: 1, install, build: BUILD, run: r2, replay: { ...replay, log: log2 } };
 }
 __name(uploadOf, "uploadOf");
 function shareRun(r2) {
@@ -90881,10 +90897,6 @@ var checkpointDue = /* @__PURE__ */ __name(() => {
   lastCheckpoint = performance.now();
   return true;
 }, "checkpointDue");
-function checkpoint(w2) {
-  if (checkpointDue()) shareRun(runRecord("ongoing", w2));
-}
-__name(checkpoint, "checkpoint");
 var BEACON_BYTES = 6e4;
 function beacon(up3) {
   const body3 = JSON.stringify(up3);
@@ -90935,7 +90947,6 @@ function toggleSharing() {
 __name(toggleSharing, "toggleSharing");
 setTimeout(sendUploads, 3e3);
 var NOTES_URL = "/api/triangle-notes";
-var waitingNotes = [];
 function noteState(w2) {
   const p2 = w2.players.head, wide = view.w / view.ui;
   const seen2 = w2.enemies.toArray().filter((e2) => e2.hp > 0).filter((e2) => {
@@ -90962,7 +90973,8 @@ function saveNote(note, media) {
   if (run) {
     run.notes.push(full);
     shareRun(runRecord("ongoing", world));
-  } else waitingNotes.push(full);
+  }
+  uploadNote(full);
   floatText(world.players.head.x, world.players.head.y + 3.4, "Note saved", "lvl noted", 1800);
   const install = installId();
   if (!canShare || !sharing || !install) return;
@@ -90974,6 +90986,16 @@ function saveNote(note, media) {
   });
 }
 __name(saveNote, "saveNote");
+function uploadNote(n2) {
+  const r2 = noteRun(n2, { replay, difficulty: difficulty_name(world), peak: world.peak }), up3 = uploadOf(r2, []);
+  if (!up3) return;
+  setUploads([...uploads().filter((u2) => !sameRun(u2.run, r2)), up3].slice(-10));
+  fetch(UPLOAD_URL, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(up3) }).then((res) => {
+    if (res.status !== 429 && res.status < 500) setUploads(uploads().filter((u2) => !sameRun(u2.run, r2)));
+  }, () => {
+  });
+}
+__name(uploadNote, "uploadNote");
 function snapshot() {
   renderer.render(scene, camera);
   drawNumbers(performance.now());
