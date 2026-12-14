@@ -80191,6 +80191,45 @@ var padFamily = /* @__PURE__ */ __name((gp2) => {
 var padName = /* @__PURE__ */ __name((b2, gp2) => NAMES[padFamily(gp2)]?.[b2] ?? b2, "padName");
 var buttonOr = /* @__PURE__ */ __name((b2, key4, gp2) => gp2 ? padName(b2, gp2) : key4, "buttonOr");
 
+// treenav.js
+function navReach(byId, edges3) {
+  const lens = edges3.map(([a2, b2]) => {
+    const A3 = byId.get(a2), B3 = byId.get(b2);
+    return Math.hypot(A3.x - B3.x, A3.y - B3.y);
+  }).sort((p2, q2) => p2 - q2);
+  const mid2 = lens.length >> 1;
+  return 1.5 * (lens.length % 2 ? lens[mid2] : (lens[mid2 - 1] + lens[mid2]) / 2);
+}
+__name(navReach, "navReach");
+function nextFocus(fromId, dx, dy, { byId, neighbours, fogged, reach: reach4 }) {
+  const from = byId.get(fromId);
+  if (!from) return null;
+  const along2 = /* @__PURE__ */ __name((n2) => {
+    const vx = n2.x - from.x, vy = n2.y - from.y, len = Math.hypot(vx, vy);
+    return { len, cos: len ? (vx * dx + vy * dy) / len : -1 };
+  }, "along");
+  let best = null, bestScore = -Infinity;
+  for (const id3 of neighbours.get(fromId) ?? []) {
+    const { len, cos: cos2 } = along2(byId.get(id3));
+    const score = cos2 * 2 - len / 40;
+    if (cos2 >= 0.35 && score > bestScore) {
+      bestScore = score;
+      best = id3;
+    }
+  }
+  if (best != null) return best;
+  let nearest2 = reach4;
+  for (const n2 of byId.values()) {
+    const { len, cos: cos2 } = along2(n2);
+    if (cos2 >= 0.7 && len <= nearest2 && !fogged(n2)) {
+      nearest2 = len;
+      best = n2.id;
+    }
+  }
+  return best;
+}
+__name(nextFocus, "nextFocus");
+
 // assetlist.js
 var assetlist_default = [
   ["art/cache/castle-ground.webp", 3686],
@@ -81131,6 +81170,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     neighbours.get(a2).push(b2);
     neighbours.get(b2).push(a2);
   }
+  const cursorReach = navReach(byId, edges3);
   const cells3 = w0.tree.cells.toArray();
   const pairs = w0.tree.exclusive.toArray().map((e2) => [e2[0], e2[1]]);
   const links = edges3.filter(([a2, b2]) => !(byId.get(a2).kind instanceof Keystone || byId.get(b2).kind instanceof Keystone));
@@ -81344,29 +81384,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   __name(defaultFocus, "defaultFocus");
   function moveFocus(dx, dy) {
     hoverId = null;
-    const from = byId.get(focusId);
-    const pick3 = /* @__PURE__ */ __name((ids, cone) => {
-      let best = null, bestScore = -Infinity;
-      for (const id3 of ids) {
-        const n2 = byId.get(id3), vx = n2.x - from.x, vy = n2.y - from.y, len = Math.hypot(vx, vy);
-        if (!len) continue;
-        const cos2 = (vx * dx + vy * dy) / len;
-        if (cos2 < cone) continue;
-        const score = cos2 * 2 - len / 40;
-        if (score > bestScore) {
-          bestScore = score;
-          best = id3;
-        }
-      }
-      return best;
-    }, "pick");
-    const { offer } = derive();
+    const { offer, fogged } = derive();
     if (offer.length) {
       const order = cardOrder(offer), i2 = Math.max(0, order.indexOf(focusId));
       if (dx) focusId = order[Math.min(order.length - 1, Math.max(0, i2 + Math.sign(dx)))];
       return;
     }
-    const next3 = pick3(neighbours.get(focusId), 0.35) ?? pick3(nodes2.map((n2) => n2.id), 0.7);
+    const next3 = nextFocus(focusId, dx, dy, { byId, neighbours, fogged, reach: cursorReach });
     if (next3 != null) focusId = next3;
   }
   __name(moveFocus, "moveFocus");
@@ -85455,6 +85479,7 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "On the skill tree, the arrow keys and d-pad now step only to nearby nodes and stop at the end of a branch, instead of jumping into another class's fog. LB/RB (Q/E) still switch class.",
     "The skill tree's big nodes now show an icon of what they do (Shatter's snowflake, Tempo's note, and all the rest), and stand out more from the small nodes."
   ] },
   { date: "2026-12-13", lines: [
@@ -89757,7 +89782,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"9b116a9"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "92d8939d0ac6" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"405a90e"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "92d8939d0ac6" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
