@@ -48546,6 +48546,216 @@ function ring_progress(t2, owned2, keystone) {
   ];
 }
 __name(ring_progress, "ring_progress");
+function icon(g2) {
+  if (g2 instanceof GrantSkill) {
+    let s2 = g2[0];
+    let $2 = s2.effect;
+    if ($2 instanceof JumpSlash) {
+      return "slash";
+    } else if ($2 instanceof DashStrike) {
+      return "lance";
+    } else if ($2 instanceof Rush) {
+      return "rush";
+    } else if ($2 instanceof Lunge) {
+      return "lunge";
+    } else if ($2 instanceof Shadowstep) {
+      return "moon";
+    } else if ($2 instanceof Shockwave) {
+      return "shockwave";
+    } else if ($2 instanceof Knife) {
+      return "knife";
+    } else if ($2 instanceof Caltrops) {
+      return "rule";
+    } else if ($2 instanceof Acid) {
+      return "flask";
+    } else if ($2 instanceof Puddle) {
+      return "puddle";
+    } else if ($2 instanceof Bolt) {
+      return "bolt";
+    } else if ($2 instanceof Arrow) {
+      return "bow";
+    } else if ($2 instanceof Orb) {
+      return "orb";
+    } else if ($2 instanceof Crescent) {
+      return "wave";
+    } else if ($2 instanceof Heal) {
+      return "cross";
+    } else if ($2 instanceof Bash) {
+      return "shield";
+    } else if ($2 instanceof Hammer) {
+      return "hammer";
+    } else if ($2 instanceof HexDrop) {
+      return "drop";
+    } else if ($2 instanceof BigDrop) {
+      return "drop";
+    } else {
+      return "fireball";
+    }
+  } else if (g2 instanceof GrantMove) {
+    let $2 = g2[0];
+    if ($2 instanceof DoubleJump) {
+      return "airjump";
+    } else if ($2 instanceof Dash2) {
+      return "dash";
+    } else if ($2 instanceof WallJump2) {
+      return "walljump";
+    } else {
+      return "feather";
+    }
+  } else {
+    let r2 = g2[0];
+    if (r2 instanceof Encore2) {
+      return "dive";
+    } else if (r2 instanceof PogoStreak2) {
+      return "pogo";
+    } else if (r2 instanceof KillRefreshesDash) {
+      return "wind";
+    } else if (r2 instanceof Whirl) {
+      return "behind";
+    } else if (r2 instanceof ThirdSwingBig) {
+      return "third";
+    } else if (r2 instanceof Crash) {
+      return "rule";
+    } else if (r2 instanceof Bow) {
+      return "rule";
+    } else if (r2 instanceof Orbit) {
+      return "rule";
+    } else if (r2 instanceof AllRounder) {
+      return "rule";
+    } else if (r2 instanceof Aegis) {
+      return "rule";
+    } else if (r2 instanceof Plunge) {
+      return "rule";
+    } else if (r2 instanceof Steal) {
+      return "rule";
+    } else if (r2 instanceof LandingCancel) {
+      return "rule";
+    } else if (r2 instanceof Vengeance) {
+      return "rule";
+    } else if (r2 instanceof Vault2) {
+      return "rule";
+    } else if (r2 instanceof Bloodlust) {
+      return "rule";
+    } else if (r2 instanceof Quickdraw) {
+      return "rule";
+    } else if (r2 instanceof Ricochet2) {
+      return "rule";
+    } else if (r2 instanceof Arcanist) {
+      return "rule";
+    } else if (r2 instanceof EvilEye) {
+      return "eye";
+    } else if (r2 instanceof Smite) {
+      return "rule";
+    } else if (r2 instanceof Punish) {
+      return "rule";
+    } else if (r2 instanceof Hover2) {
+      return "rule";
+    } else if (r2 instanceof LongDash) {
+      return "rule";
+    } else if (r2 instanceof LongHover) {
+      return "longer";
+    } else if (r2 instanceof Backstab) {
+      return "backstab";
+    } else if (r2 instanceof Transmute) {
+      return "rule";
+    } else if (r2 instanceof Heavy) {
+      return "anvil";
+    } else if (r2 instanceof LastStand) {
+      return "lowhp";
+    } else if (r2 instanceof Juggernaut) {
+      return "wall";
+    } else if (r2 instanceof BloodPrice) {
+      return "blood";
+    } else if (r2 instanceof Retribution) {
+      return "thorns";
+    } else if (r2 instanceof Momentum) {
+      return "gauge";
+    } else if (r2 instanceof CrossUp2) {
+      return "crossup";
+    } else if (r2 instanceof Sharpen2) {
+      return "whetstone";
+    } else if (r2 instanceof Rally) {
+      return "flag";
+    } else if (r2 instanceof Lurk2) {
+      return "hide";
+    } else if (r2 instanceof QuickFeet) {
+      return "boot";
+    } else if (r2 instanceof Leapfrog2) {
+      return "leap";
+    } else if (r2 instanceof Slipstream2) {
+      return "gauge";
+    } else if (r2 instanceof Opener) {
+      return "first";
+    } else if (r2 instanceof AutoAttack) {
+      return "auto";
+    } else if (r2 instanceof SpinUp) {
+      return "spin";
+    } else if (r2 instanceof ChargedBolt) {
+      return "zap";
+    } else if (r2 instanceof GreatSlash) {
+      return "wave";
+    } else if (r2 instanceof WindUp) {
+      return "coil";
+    } else if (r2 instanceof Aerialist) {
+      return "wing";
+    } else if (r2 instanceof Gambler) {
+      return "dice";
+    } else if (r2 instanceof GlassCannon) {
+      return "glass";
+    } else if (r2 instanceof Channeler) {
+      return "twice";
+    } else if (r2 instanceof Focus) {
+      return "plus2";
+    } else if (r2 instanceof Conduit) {
+      return "conduit";
+    } else if (r2 instanceof Grounded) {
+      return "rule";
+    } else if (r2 instanceof Crescendo) {
+      return "crescendo";
+    } else if (r2 instanceof Fasting) {
+      return "fast";
+    } else if (r2 instanceof SunFlare) {
+      return "sun";
+    } else if (r2 instanceof Halo2) {
+      return "halo";
+    } else if (r2 instanceof LongCharge) {
+      return "longer";
+    } else if (r2 instanceof OrbitRun) {
+      return "orbit";
+    } else if (r2 instanceof BlastJump) {
+      return "blastup";
+    } else if (r2 instanceof Downbeat) {
+      return "drum";
+    } else if (r2 instanceof AirShot2) {
+      return "bow";
+    } else if (r2 instanceof CalledShot) {
+      return "target";
+    } else if (r2 instanceof Venom) {
+      return "fangs";
+    } else if (r2 instanceof Parry) {
+      return "parry";
+    } else if (r2 instanceof Phoenix) {
+      return "phoenix";
+    } else if (r2 instanceof HighGround) {
+      return "peak";
+    } else if (r2 instanceof Duel) {
+      return "duel";
+    } else if (r2 instanceof Shatter) {
+      return "snowflake";
+    } else if (r2 instanceof Tempo) {
+      return "note";
+    } else if (r2 instanceof Flask) {
+      return "rule";
+    } else if (r2 instanceof RicochetFlask) {
+      return "bounce";
+    } else if (r2 instanceof AcidPools) {
+      return "puddle";
+    } else {
+      return "burst";
+    }
+  }
+}
+__name(icon, "icon");
 
 // build/dev/javascript/triangle_platformer/game.mjs
 var FILEPATH4 = "src/game.gleam";
@@ -80288,6 +80498,508 @@ function settle(path, url) {
 }
 __name(settle, "settle");
 
+// icons.js
+var TAU = Math.PI * 2;
+var GLYPHS = {
+  // ---- bonus tiles ----
+  damage: /* @__PURE__ */ __name((g2) => {
+    g2.line([-0.8, 0.8], [0.85, -0.85]);
+    g2.line([-0.75, 0.1], [-0.1, 0.75]);
+  }, "damage"),
+  // sword, as on the sheet
+  speed: /* @__PURE__ */ __name((g2) => {
+    g2.ring(0, 0, 0.85);
+    g2.line([0, -0.5], [0, 0], [0.42, 0.22]);
+  }, "speed"),
+  // clock, as on the sheet
+  crit: /* @__PURE__ */ __name((g2) => g2.shape([0, -1], [0.25, -0.25], [1, 0], [0.25, 0.25], [0, 1], [-0.25, 0.25], [-1, 0], [-0.25, -0.25]), "crit"),
+  // a spark
+  reach: /* @__PURE__ */ __name((g2) => {
+    g2.line([-0.95, 0], [0.95, 0]);
+    g2.line([-0.55, -0.4], [-0.95, 0], [-0.55, 0.4]);
+    g2.line([0.55, -0.4], [0.95, 0], [0.55, 0.4]);
+  }, "reach"),
+  knockback: /* @__PURE__ */ __name((g2) => {
+    g2.line([-0.85, -0.75], [-0.85, 0.75]);
+    g2.line([-0.4, 0], [0.9, 0]);
+    g2.line([0.45, -0.45], [0.9, 0], [0.45, 0.45]);
+  }, "knockback"),
+  hp: /* @__PURE__ */ __name((g2) => g2.heart(1), "hp"),
+  iframes: /* @__PURE__ */ __name((g2) => {
+    g2.line([-0.65, -0.9], [0.65, -0.9]);
+    g2.line([-0.65, 0.9], [0.65, 0.9]);
+    g2.line([-0.5, -0.9], [0.5, 0.9]);
+    g2.line([0.5, -0.9], [-0.5, 0.9]);
+    g2.shape([0, 0.25], [0.4, 0.9], [-0.4, 0.9]);
+  }, "iframes"),
+  // hourglass
+  shield: /* @__PURE__ */ __name((g2) => g2.shape([-0.85, -0.85], [0.85, -0.85], [0.75, 0.2], [0, 0.95], [-0.75, 0.2]), "shield"),
+  xp: /* @__PURE__ */ __name((g2) => g2.text("XP", 1.5), "xp"),
+  cooldown: /* @__PURE__ */ __name((g2) => {
+    g2.ring(0, 0, 0.75, -Math.PI * 0.35, Math.PI * 1.35);
+    g2.shape([0.15, -1.1], [0.75, -0.55], [0.05, -0.3]);
+  }, "cooldown"),
+  // turning arrow
+  shockwave: /* @__PURE__ */ __name((g2) => {
+    g2.line([-1, 0.7], [1, 0.7]);
+    g2.ring(0, 0.7, 0.4, Math.PI, TAU);
+    g2.ring(0, 0.7, 0.9, Math.PI * 1.08, Math.PI * 1.92);
+  }, "shockwave"),
+  slash: /* @__PURE__ */ __name((g2) => g2.thick(1.5, () => g2.ring(-0.7, 0.75, 1.55, -Math.PI * 0.47, -Math.PI * 0.03)), "slash"),
+  knife: /* @__PURE__ */ __name((g2) => {
+    g2.shape([-0.3, -0.35], [1, -0.35], [-0.3, 0.3]);
+    g2.thick(1.6, () => g2.line([-0.95, 0], [-0.45, 0]));
+  }, "knife"),
+  // a throwing knife
+  pierce: /* @__PURE__ */ __name((g2) => {
+    g2.ring(0, 0, 0.45);
+    g2.line([-1, 0], [0.95, 0]);
+    g2.line([0.6, -0.35], [0.95, 0], [0.6, 0.35]);
+  }, "pierce"),
+  dash: /* @__PURE__ */ __name((g2) => {
+    g2.line([-1, -0.45], [-0.35, -0.45]);
+    g2.line([-1, 0], [-0.15, 0]);
+    g2.line([-1, 0.45], [-0.35, 0.45]);
+    g2.line([0.15, -0.65], [0.8, 0], [0.15, 0.65]);
+  }, "dash"),
+  slam: /* @__PURE__ */ __name((g2) => {
+    g2.line([0, -1], [0, 0.2]);
+    g2.line([-0.4, -0.2], [0, 0.2], [0.4, -0.2]);
+    g2.line([-1, 0.75], [1, 0.75]);
+    g2.line([-0.6, 0.45], [-0.85, 0.2]);
+    g2.line([0.6, 0.45], [0.85, 0.2]);
+  }, "slam"),
+  // Ram leap: drop and land hard
+  // ---- skills ----
+  lance: /* @__PURE__ */ __name((g2) => {
+    g2.shape([1, 0], [-0.4, -0.3], [-0.4, 0.3]);
+    g2.line([-1, -0.6], [-0.6, -0.6]);
+    g2.line([-1, 0.6], [-0.6, 0.6]);
+    g2.line([-1, 0], [-0.4, 0]);
+  }, "lance"),
+  rush: /* @__PURE__ */ __name((g2) => {
+    g2.line([-0.9, -0.7], [-0.2, 0], [-0.9, 0.7]);
+    g2.line([0.1, -0.7], [0.8, 0], [0.1, 0.7]);
+  }, "rush"),
+  lunge: /* @__PURE__ */ __name((g2) => {
+    g2.thick(1.4, () => g2.line([-0.9, -1], [-0.9, 1]));
+    g2.line([-0.5, 0.5], [0.85, -0.5]);
+    g2.line([0.3, -0.6], [0.85, -0.5], [0.65, 0.05]);
+  }, "lunge"),
+  // off a wall
+  moon: /* @__PURE__ */ __name((g2) => g2.clip(() => g2.arc(0, 0, 0.9, 0, TAU), () => {
+    g2.ctx.beginPath();
+    g2.ctx.rect(...g2.P(-1, -1), 2 * g2.u, 2 * g2.u);
+    g2.ctx.moveTo(...g2.P(1.17, -0.3));
+    g2.arc(0.45, -0.3, 0.72, 0, TAU);
+    g2.ctx.fill("evenodd");
+  }), "moon"),
+  flask: /* @__PURE__ */ __name((g2) => {
+    g2.shape([-0.25, -0.95], [0.25, -0.95], [0.25, -0.35], [0.8, 0.85], [-0.8, 0.85], [-0.25, -0.35]);
+  }, "flask"),
+  puddle: /* @__PURE__ */ __name((g2) => {
+    g2.fill(() => g2.ellipse(0, 0.6, 0.95, 0.3));
+    g2.drop(-0.35, -0.2, 0.4);
+    g2.drop(0.4, -0.55, 0.32);
+  }, "puddle"),
+  bolt: /* @__PURE__ */ __name((g2) => {
+    g2.dot(0, 0, 0.5);
+    g2.line([-1, 0], [-0.7, 0]);
+    g2.line([0.7, 0], [1, 0]);
+    g2.line([0, -1], [0, -0.7]);
+    g2.line([0, 0.7], [0, 1]);
+  }, "bolt"),
+  drop: /* @__PURE__ */ __name((g2) => g2.drop(0, 0.1, 0.95), "drop"),
+  bow: /* @__PURE__ */ __name((g2) => {
+    g2.ring(-0.55, 0, 1.15, -Math.PI * 0.36, Math.PI * 0.36);
+    g2.line([0.3, -0.98], [0.3, 0.98]);
+    g2.line([-0.9, 0], [0.95, 0]);
+    g2.line([0.6, -0.3], [0.95, 0], [0.6, 0.3]);
+  }, "bow"),
+  orb: /* @__PURE__ */ __name((g2) => {
+    g2.dot(0.55, -0.55, 0.32);
+    g2.ring(0, 0, 0.78, Math.PI * 0.05, Math.PI * 1.45);
+    g2.dot(0, 0, 0.16);
+  }, "orb"),
+  wave: /* @__PURE__ */ __name((g2) => {
+    g2.fill(() => {
+      g2.arc(-0.75, 0, 1.3, -Math.PI * 0.33, Math.PI * 0.33);
+      g2.arc(-1.2, 0, 1.15, Math.PI * 0.28, -Math.PI * 0.28, true);
+    });
+    g2.line([0.75, -0.3], [1, -0.3]);
+    g2.line([0.8, 0.3], [1.05, 0.3]);
+  }, "wave"),
+  // Great slash's crescent, thrown
+  cross: /* @__PURE__ */ __name((g2) => {
+    g2.shape([-0.3, -0.9], [0.3, -0.9], [0.3, -0.3], [0.9, -0.3], [0.9, 0.3], [0.3, 0.3], [0.3, 0.9], [-0.3, 0.9], [-0.3, 0.3], [-0.9, 0.3], [-0.9, -0.3], [-0.3, -0.3]);
+  }, "cross"),
+  hammer: /* @__PURE__ */ __name((g2) => {
+    g2.box(-0.9, -0.95, 1.8, 0.75, 0.15);
+    g2.shape([-0.9, -0.95], [0.9, -0.95], [0.9, -0.2], [-0.9, -0.2]);
+    g2.thick(1.5, () => g2.line([0, -0.2], [0, 1]));
+  }, "hammer"),
+  fireball: /* @__PURE__ */ __name((g2) => {
+    g2.dot(0.3, 0.3, 0.6);
+    g2.line([-0.2, -0.3], [-0.85, -0.95]);
+    g2.line([0.25, -0.4], [-0.2, -1]);
+    g2.line([-0.3, 0.15], [-1, -0.4]);
+  }, "fireball"),
+  airjump: /* @__PURE__ */ __name((g2) => {
+    g2.line([-0.75, 0.1], [0, -0.6], [0.75, 0.1]);
+    g2.line([-0.75, 0.85], [0, 0.15], [0.75, 0.85]);
+  }, "airjump"),
+  walljump: /* @__PURE__ */ __name((g2) => {
+    g2.thick(1.4, () => g2.line([-0.9, -1], [-0.9, 1]));
+    g2.line([-0.55, 0.8], [0.1, -0.2], [0.75, 0.4]);
+    g2.line([0.3, 0.45], [0.75, 0.4], [0.7, -0.05]);
+  }, "walljump"),
+  feather: /* @__PURE__ */ __name((g2) => {
+    g2.fill(() => {
+      g2.ctx.moveTo(...g2.P(-0.7, 0.8));
+      g2.ctx.quadraticCurveTo(...g2.P(-0.6, -0.6), ...g2.P(0.8, -0.9));
+      g2.ctx.quadraticCurveTo(...g2.P(0.5, 0.4), ...g2.P(-0.7, 0.8));
+    });
+    g2.line([-0.95, 1], [0.3, -0.35]);
+  }, "feather"),
+  // ---- rules ----
+  dive: /* @__PURE__ */ __name((g2) => {
+    g2.line([-0.7, -0.9], [0, -0.3], [0.7, -0.9]);
+    g2.line([-0.7, -0.25], [0, 0.35], [0.7, -0.25]);
+    g2.line([-1, 0.85], [1, 0.85]);
+  }, "dive"),
+  pogo: /* @__PURE__ */ __name((g2) => {
+    g2.line([-0.35, -0.95], [0, -0.7], [0.35, -0.95]);
+    g2.line([-0.6, -0.45], [0, 0], [0.6, -0.45]);
+    g2.thick(1.3, () => g2.line([-0.9, 0.2], [0, 0.95], [0.9, 0.2]));
+  }, "pogo"),
+  // each hit from above harder
+  behind: /* @__PURE__ */ __name((g2) => {
+    g2.ring(0.35, 0, 1.05, Math.PI * 0.75, Math.PI * 1.25);
+    g2.ring(-0.35, 0, 1.05, -Math.PI * 0.25, Math.PI * 0.25);
+    g2.dot(0, 0, 0.3);
+  }, "behind"),
+  // a swing on both sides
+  third: /* @__PURE__ */ __name((g2) => g2.text("3rd", 1.15), "third"),
+  eye: /* @__PURE__ */ __name((g2) => {
+    g2.fill(() => {
+      g2.ctx.moveTo(...g2.P(-1, 0));
+      g2.ctx.quadraticCurveTo(...g2.P(0, -1), ...g2.P(1, 0));
+      g2.ctx.quadraticCurveTo(...g2.P(0, 1), ...g2.P(-1, 0));
+    }, true);
+    g2.dot(0, 0, 0.32);
+  }, "eye"),
+  longer: /* @__PURE__ */ __name((g2) => {
+    g2.ring(-0.2, 0.15, 0.75);
+    g2.line([-0.2, -0.25], [-0.2, 0.15], [0.15, 0.35]);
+    g2.thick(1.2, () => {
+      g2.line([0.75, -0.95], [0.75, -0.35]);
+      g2.line([0.45, -0.65], [1.05, -0.65]);
+    });
+  }, "longer"),
+  // a clock, plus
+  backstab: /* @__PURE__ */ __name((g2) => {
+    g2.ring(0.55, 0, 0.75, Math.PI * 0.55, Math.PI * 1.45);
+    g2.shape([0.1, 0], [-0.55, -0.22], [-0.55, 0.22]);
+    g2.thick(1.5, () => g2.line([-0.95, 0], [-0.55, 0]));
+  }, "backstab"),
+  // a blade into a back
+  anvil: /* @__PURE__ */ __name((g2) => g2.shape([-1, -0.6], [0.6, -0.6], [1, -0.3], [0.35, -0.2], [0.35, 0.35], [0.7, 0.8], [-0.7, 0.8], [-0.35, 0.35], [-0.35, -0.2], [-1, -0.3]), "anvil"),
+  lowhp: /* @__PURE__ */ __name((g2) => {
+    g2.heart(1, true);
+    g2.clip(() => g2.heartPath(1), () => g2.ctx.fillRect(...g2.P(-1.5, 0.2), 3 * g2.u, 1.5 * g2.u));
+  }, "lowhp"),
+  wall: /* @__PURE__ */ __name((g2) => {
+    g2.line([-1, 0], [0.1, 0]);
+    g2.line([-0.25, -0.35], [0.1, 0], [-0.25, 0.35]);
+    g2.thick(1.5, () => g2.line([0.75, -1], [0.75, 1]));
+    g2.line([0.3, -0.7], [0.45, -0.45]);
+    g2.line([0.3, 0.7], [0.45, 0.45]);
+  }, "wall"),
+  blood: /* @__PURE__ */ __name((g2) => {
+    g2.drop(-0.25, 0.1, 0.9);
+    g2.thick(1.3, () => g2.line([0.55, -0.7], [1, -0.7]));
+  }, "blood"),
+  // a drop, minus
+  thorns: /* @__PURE__ */ __name((g2) => {
+    g2.ring(0, 0, 0.5);
+    for (let i2 = 0; i2 < 8; i2++) {
+      const a2 = i2 * TAU / 8, c2 = Math.cos(a2), s2 = Math.sin(a2);
+      g2.line([c2 * 0.5, s2 * 0.5], [c2 * 1, s2 * 1]);
+    }
+  }, "thorns"),
+  gauge: /* @__PURE__ */ __name((g2) => {
+    g2.ring(0, 0.35, 0.9, Math.PI, TAU);
+    g2.line([0, 0.35], [0.6, -0.25]);
+    g2.dot(0, 0.35, 0.16);
+    g2.line([-0.9, 0.35], [-0.65, 0.35]);
+  }, "gauge"),
+  crossup: /* @__PURE__ */ __name((g2) => {
+    g2.line([-0.9, 0.6], [0.6, -0.6]);
+    g2.line([0.15, -0.65], [0.6, -0.6], [0.55, -0.15]);
+    g2.dot(0, 0.55, 0.3);
+  }, "crossup"),
+  // dash past, then hit
+  whetstone: /* @__PURE__ */ __name((g2) => {
+    g2.line([-0.9, 0.9], [0.55, -0.55]);
+    g2.line([-0.75, 0.2], [-0.2, 0.75]);
+    g2.shape([0.75, -1], [0.85, -0.75], [1.1, -0.65], [0.85, -0.55], [0.75, -0.3], [0.65, -0.55], [0.4, -0.65], [0.65, -0.75]);
+  }, "whetstone"),
+  // a sword, gleaming
+  flag: /* @__PURE__ */ __name((g2) => {
+    g2.thick(1.3, () => g2.line([-0.7, -1], [-0.7, 1]));
+    g2.shape([-0.7, -0.95], [0.95, -0.6], [-0.7, -0.15]);
+  }, "flag"),
+  hide: /* @__PURE__ */ __name((g2) => {
+    g2.ring(0, -0.5, 1.05, Math.PI * 0.2, Math.PI * 0.8);
+    for (const x2 of [-0.55, 0, 0.55]) g2.line([x2, 0.45], [x2 * 1.25, 0.85]);
+  }, "hide"),
+  // a shut eye
+  boot: /* @__PURE__ */ __name((g2) => g2.shape([-0.6, -0.95], [0.1, -0.95], [0.1, 0.2], [0.95, 0.45], [0.95, 0.85], [-0.6, 0.85]), "boot"),
+  leap: /* @__PURE__ */ __name((g2) => {
+    g2.dot(0, 0.6, 0.35);
+    g2.ring(0, 0.6, 0.95, Math.PI * 1.05, Math.PI * 1.85);
+    g2.line([0.4, -0.05], [0.68, -0.05], [0.8, 0.3]);
+  }, "leap"),
+  wind: /* @__PURE__ */ __name((g2) => {
+    g2.line([-1, -0.45], [0.4, -0.45]);
+    g2.ring(0.4, -0.75, 0.3, Math.PI * 0.5, Math.PI * 1.9);
+    g2.line([-1, 0.05], [0.65, 0.05]);
+    g2.line([-1, 0.55], [0.2, 0.55]);
+    g2.ring(0.2, 0.85, 0.3, -Math.PI * 0.5, Math.PI * 0.1, true);
+  }, "wind"),
+  first: /* @__PURE__ */ __name((g2) => g2.text("1st", 1.2), "first"),
+  auto: /* @__PURE__ */ __name((g2) => {
+    for (const x2 of [-0.55, 0.05, 0.65]) g2.line([x2 - 0.3, 0.8], [x2 + 0.3, -0.8]);
+  }, "auto"),
+  // swing, swing, swing
+  spin: /* @__PURE__ */ __name((g2) => g2.spiral(0.95), "spin"),
+  zap: /* @__PURE__ */ __name((g2) => g2.shape([0.3, -1], [-0.6, 0.15], [-0.05, 0.15], [-0.3, 1], [0.6, -0.2], [0.05, -0.2]), "zap"),
+  coil: /* @__PURE__ */ __name((g2) => {
+    g2.line([-0.7, -0.95], [0.7, -0.95]);
+    g2.line([0, -0.95], [-0.6, -0.6], [0.6, -0.25], [-0.6, 0.1], [0.6, 0.45], [0, 0.8]);
+    g2.line([-0.7, 0.8], [0.7, 0.8]);
+  }, "coil"),
+  // a spring, wound
+  wing: /* @__PURE__ */ __name((g2) => g2.shape([-0.9, 0.7], [-0.4, -0.3], [0.95, -0.9], [0.6, -0.4], [0.9, -0.3], [0.45, 0.1], [0.7, 0.25], [0.1, 0.45]), "wing"),
+  dice: /* @__PURE__ */ __name((g2) => {
+    g2.box(-0.85, -0.85, 1.7, 1.7, 0.3);
+    g2.dot(-0.4, -0.4, 0.17);
+    g2.dot(0, 0, 0.17);
+    g2.dot(0.4, 0.4, 0.17);
+  }, "dice"),
+  glass: /* @__PURE__ */ __name((g2) => {
+    g2.shape([-0.7, -0.95], [0.7, -0.95], [0.1, 0.05], [0.1, 0.65], [0.5, 0.95], [-0.5, 0.95], [-0.1, 0.65], [-0.1, 0.05]);
+  }, "glass"),
+  twice: /* @__PURE__ */ __name((g2) => g2.text("\xD72", 1.3), "twice"),
+  plus2: /* @__PURE__ */ __name((g2) => g2.text("+2", 1.35), "plus2"),
+  conduit: /* @__PURE__ */ __name((g2) => {
+    g2.ring(0, 0, 0.9);
+    g2.shape([0.2, -0.75], [-0.45, 0.1], [-0.05, 0.1], [-0.2, 0.75], [0.45, -0.1], [0.05, -0.1]);
+  }, "conduit"),
+  crescendo: /* @__PURE__ */ __name((g2) => g2.thick(1.3, () => {
+    g2.line([0.95, -0.65], [-0.9, 0], [0.95, 0.65]);
+  }), "crescendo"),
+  // music's hairpin: louder
+  fast: /* @__PURE__ */ __name((g2) => {
+    g2.heart(0.9, true);
+    g2.line([-0.95, -0.95], [0.95, 0.95]);
+  }, "fast"),
+  // no healing from hearts
+  sun: /* @__PURE__ */ __name((g2) => {
+    g2.dot(0, 0, 0.45);
+    for (let i2 = 0; i2 < 8; i2++) {
+      const a2 = i2 * TAU / 8, c2 = Math.cos(a2), s2 = Math.sin(a2);
+      g2.line([c2 * 0.68, s2 * 0.68], [c2 * 1, s2 * 1]);
+    }
+  }, "sun"),
+  halo: /* @__PURE__ */ __name((g2) => {
+    g2.fill(() => g2.ellipse(0, -0.55, 0.85, 0.32), true);
+    g2.line([-0.7, 0.9], [0, 0.15], [0.7, 0.9]);
+  }, "halo"),
+  // a ring of light, over a jump
+  orbit: /* @__PURE__ */ __name((g2) => {
+    g2.ring(0.3, 0, 0.6);
+    g2.dot(0.3, -0.6, 0.27);
+    g2.line([-1, -0.35], [-0.5, -0.35]);
+    g2.line([-1.05, 0.05], [-0.4, 0.05]);
+    g2.line([-1, 0.45], [-0.5, 0.45]);
+  }, "orbit"),
+  // an orb, at a run
+  blastup: /* @__PURE__ */ __name((g2) => {
+    g2.line([0, 0.3], [0, -1]);
+    g2.line([-0.4, -0.6], [0, -1], [0.4, -0.6]);
+    g2.shape([-0.9, 0.95], [-0.55, 0.45], [-0.3, 0.75], [0, 0.35], [0.3, 0.75], [0.55, 0.45], [0.9, 0.95]);
+  }, "blastup"),
+  drum: /* @__PURE__ */ __name((g2) => {
+    g2.shape(...Array.from({ length: 10 }, (_2, i2) => {
+      const a2 = -Math.PI / 2 + i2 * Math.PI / 5, r2 = i2 % 2 ? 0.42 : 1;
+      return [Math.cos(a2) * r2, Math.sin(a2) * r2 + 0.08];
+    }));
+  }, "drum"),
+  // a stun's star
+  target: /* @__PURE__ */ __name((g2) => {
+    g2.ring(0, 0, 0.75);
+    g2.dot(0, 0, 0.22);
+    g2.line([0, -1], [0, -0.45]);
+    g2.line([0, 0.45], [0, 1]);
+    g2.line([-1, 0], [-0.45, 0]);
+    g2.line([0.45, 0], [1, 0]);
+  }, "target"),
+  fangs: /* @__PURE__ */ __name((g2) => {
+    g2.line([-1, -0.7], [1, -0.7]);
+    g2.shape([-0.7, -0.7], [-0.1, -0.7], [-0.4, 0.75]);
+    g2.shape([0.1, -0.7], [0.7, -0.7], [0.4, 0.75]);
+  }, "fangs"),
+  parry: /* @__PURE__ */ __name((g2) => {
+    g2.line([-0.9, 0.9], [0.15, -0.15]);
+    g2.line([-0.65, 0.15], [-0.15, 0.65]);
+    g2.fill(() => g2.arc(0.5, -0.65, 0.38, Math.PI * 0.25, Math.PI * 1.25));
+    g2.fill(() => g2.arc(0.72, -0.43, 0.38, Math.PI * 1.25, Math.PI * 2.25));
+  }, "parry"),
+  // a swing breaks a shot in two
+  phoenix: /* @__PURE__ */ __name((g2) => g2.fill(() => {
+    g2.ctx.moveTo(...g2.P(0, 1));
+    g2.ctx.quadraticCurveTo(...g2.P(-1, 0.7), ...g2.P(-0.55, -0.2));
+    g2.ctx.quadraticCurveTo(...g2.P(-0.3, 0.2), ...g2.P(-0.15, 0.15));
+    g2.ctx.quadraticCurveTo(...g2.P(-0.35, -0.6), ...g2.P(0.1, -1));
+    g2.ctx.quadraticCurveTo(...g2.P(0.1, -0.4), ...g2.P(0.45, -0.3));
+    g2.ctx.quadraticCurveTo(...g2.P(1.1, 0.6), ...g2.P(0, 1));
+  }), "phoenix"),
+  // a flame: back from the ashes
+  peak: /* @__PURE__ */ __name((g2) => {
+    g2.shape([-1, 0.9], [-0.15, -0.6], [0.2, -0.1], [0.45, -0.35], [1, 0.9]);
+    g2.line([-0.15, -1.05], [-0.15, -0.8]);
+  }, "peak"),
+  duel: /* @__PURE__ */ __name((g2) => {
+    g2.line([-0.85, 0.85], [0.75, -0.75]);
+    g2.line([0.85, 0.85], [-0.75, -0.75]);
+    g2.line([-0.85, 0.3], [-0.3, 0.85]);
+    g2.line([0.85, 0.3], [0.3, 0.85]);
+  }, "duel"),
+  // crossed swords
+  snowflake: /* @__PURE__ */ __name((g2) => {
+    for (let i2 = 0; i2 < 3; i2++) {
+      const a2 = i2 * Math.PI / 3, c2 = Math.cos(a2), s2 = Math.sin(a2);
+      g2.line([-c2, -s2], [c2, s2]);
+      for (const k2 of [-1, 1]) {
+        const ex = c2 * 0.6 * k2, ey = s2 * 0.6 * k2, b2 = a2 + Math.PI / 2;
+        g2.line([ex + Math.cos(b2) * 0.25, ey + Math.sin(b2) * 0.25], [c2 * 0.85 * k2, s2 * 0.85 * k2], [ex - Math.cos(b2) * 0.25, ey - Math.sin(b2) * 0.25]);
+      }
+    }
+  }, "snowflake"),
+  note: /* @__PURE__ */ __name((g2) => {
+    g2.fill(() => g2.ellipse(-0.35, 0.6, 0.4, 0.3));
+    g2.thick(1.2, () => g2.line([0.03, 0.55], [0.03, -0.95]));
+    g2.line([0.03, -0.95], [0.7, -0.55]);
+  }, "note"),
+  bounce: /* @__PURE__ */ __name((g2) => {
+    g2.line([-1, -0.9], [-0.45, 0.6], [0.1, -0.3], [0.5, 0.6], [0.95, -0.2]);
+    g2.line([-1, 0.9], [1, 0.9]);
+  }, "bounce"),
+  burst: /* @__PURE__ */ __name((g2) => g2.shape(...Array.from({ length: 16 }, (_2, i2) => {
+    const a2 = i2 * Math.PI / 8, r2 = i2 % 2 ? 0.45 : 1;
+    return [Math.cos(a2) * r2, Math.sin(a2) * r2];
+  })), "burst")
+};
+function drawGlyph(ctx2, name4, x2, y2, u2, col) {
+  const draw = GLYPHS[name4];
+  if (!draw) return;
+  const P2 = /* @__PURE__ */ __name((px, py) => [x2 + px * u2, y2 + py * u2], "P");
+  const g2 = {
+    ctx: ctx2,
+    u: u2,
+    P: P2,
+    line: /* @__PURE__ */ __name((...pts) => {
+      ctx2.beginPath();
+      ctx2.moveTo(...P2(...pts[0]));
+      for (const p2 of pts.slice(1)) ctx2.lineTo(...P2(...p2));
+      ctx2.stroke();
+    }, "line"),
+    shape: /* @__PURE__ */ __name((...pts) => {
+      ctx2.beginPath();
+      ctx2.moveTo(...P2(...pts[0]));
+      for (const p2 of pts.slice(1)) ctx2.lineTo(...P2(...p2));
+      ctx2.closePath();
+      ctx2.fill();
+    }, "shape"),
+    ring: /* @__PURE__ */ __name((cx, cy, r2, a0 = 0, a1 = TAU, back3 = false) => {
+      ctx2.beginPath();
+      ctx2.arc(...P2(cx, cy), r2 * u2, a0, a1, back3);
+      ctx2.stroke();
+    }, "ring"),
+    arc: /* @__PURE__ */ __name((cx, cy, r2, a0, a1, back3 = false) => ctx2.arc(...P2(cx, cy), r2 * u2, a0, a1, back3), "arc"),
+    ellipse: /* @__PURE__ */ __name((cx, cy, rx, ry) => ctx2.ellipse(...P2(cx, cy), rx * u2, ry * u2, 0, 0, TAU), "ellipse"),
+    dot: /* @__PURE__ */ __name((cx, cy, r2) => {
+      ctx2.beginPath();
+      ctx2.arc(...P2(cx, cy), r2 * u2, 0, TAU);
+      ctx2.fill();
+    }, "dot"),
+    box: /* @__PURE__ */ __name((bx, by, w2, h2, r2) => {
+      ctx2.beginPath();
+      ctx2.roundRect(...P2(bx, by), w2 * u2, h2 * u2, r2 * u2);
+      ctx2.stroke();
+    }, "box"),
+    // a path built by `path`, filled (or only outlined)
+    fill: /* @__PURE__ */ __name((path, outline = false) => {
+      ctx2.beginPath();
+      path();
+      if (outline) ctx2.stroke();
+      else ctx2.fill();
+    }, "fill"),
+    thick: /* @__PURE__ */ __name((k2, f2) => {
+      const w2 = ctx2.lineWidth;
+      ctx2.lineWidth = w2 * k2;
+      f2();
+      ctx2.lineWidth = w2;
+    }, "thick"),
+    text: /* @__PURE__ */ __name((s2, size3) => {
+      ctx2.font = `800 ${u2 * size3}px "Baloo 2"`;
+      ctx2.textAlign = "center";
+      ctx2.textBaseline = "middle";
+      ctx2.fillText(s2, x2, y2 + u2 * 0.08);
+    }, "text"),
+    heartPath: /* @__PURE__ */ __name((k2) => {
+      ctx2.moveTo(...P2(0, 0.85 * k2));
+      ctx2.bezierCurveTo(...P2(-1.3 * k2, -0.1 * k2), ...P2(-0.6 * k2, -1.15 * k2), ...P2(0, -0.4 * k2));
+      ctx2.bezierCurveTo(...P2(0.6 * k2, -1.15 * k2), ...P2(1.3 * k2, -0.1 * k2), ...P2(0, 0.85 * k2));
+    }, "heartPath"),
+    heart: /* @__PURE__ */ __name((k2, outline = false) => g2.fill(() => g2.heartPath(k2), outline), "heart"),
+    // `inside` drawn only within the path `path` makes
+    clip: /* @__PURE__ */ __name((path, inside4) => {
+      ctx2.save();
+      ctx2.beginPath();
+      path();
+      ctx2.clip();
+      inside4();
+      ctx2.restore();
+    }, "clip"),
+    drop: /* @__PURE__ */ __name((cx, cy, r2) => g2.fill(() => {
+      ctx2.moveTo(...P2(cx, cy - r2));
+      ctx2.quadraticCurveTo(...P2(cx + r2 * 0.75, cy + r2 * 0.05), ...P2(cx + r2 * 0.55, cy + r2 * 0.45));
+      ctx2.arc(...P2(cx, cy + r2 * 0.4), r2 * 0.55 * u2, 0, Math.PI);
+      ctx2.quadraticCurveTo(...P2(cx - r2 * 0.75, cy + r2 * 0.05), ...P2(cx, cy - r2));
+    }), "drop"),
+    spiral: /* @__PURE__ */ __name((r2) => {
+      ctx2.beginPath();
+      for (let i2 = 0; i2 <= 40; i2++) {
+        const t2 = i2 / 40, a2 = t2 * Math.PI * 3.2, rr2 = r2 * (0.15 + 0.85 * t2);
+        const p2 = P2(Math.cos(a2) * rr2, Math.sin(a2) * rr2);
+        i2 ? ctx2.lineTo(...p2) : ctx2.moveTo(...p2);
+      }
+      ctx2.stroke();
+    }, "spiral")
+  };
+  ctx2.save();
+  ctx2.fillStyle = col;
+  ctx2.strokeStyle = col;
+  ctx2.lineWidth = Math.max(1.2, u2 * 0.28);
+  ctx2.lineCap = "round";
+  ctx2.lineJoin = "round";
+  draw(g2);
+  ctx2.restore();
+}
+__name(drawGlyph, "drawGlyph");
+
 // treescreen.js
 var pointWords = /* @__PURE__ */ __name((n2) => `${n2} point${n2 === 1 ? "" : "s"}`, "pointWords");
 var W2 = 1280;
@@ -80352,122 +81064,12 @@ var BONUS = [
   [KnifePierce, "pierce", "rule"],
   // the Knight's Charge (TRIP-155): its bash shoves; Ram leap (TRIP-222) lands hard
   [BashPct, "knockback", "upgrade"],
-  [RamLeap2, "shockwave", "upgrade"]
+  [RamLeap2, "slam", "upgrade"]
 ];
 var bonusOf = /* @__PURE__ */ __name((b2) => BONUS.find(([c2]) => b2 instanceof c2) ?? [null, null, "utility"], "bonusOf");
 var BONUS_R = 12;
-function bonusGlyph(ctx2, g2, x2, y2, u2, col) {
-  const P2 = /* @__PURE__ */ __name((px, py) => [x2 + px * u2, y2 + py * u2], "P");
-  const line3 = /* @__PURE__ */ __name((...pts) => {
-    ctx2.beginPath();
-    ctx2.moveTo(...P2(...pts[0]));
-    for (const p2 of pts.slice(1)) ctx2.lineTo(...P2(...p2));
-    ctx2.stroke();
-  }, "line");
-  const shape3 = /* @__PURE__ */ __name((...pts) => {
-    ctx2.beginPath();
-    ctx2.moveTo(...P2(...pts[0]));
-    for (const p2 of pts.slice(1)) ctx2.lineTo(...P2(...p2));
-    ctx2.closePath();
-    ctx2.fill();
-  }, "shape");
-  const ring = /* @__PURE__ */ __name((cx, cy, r2, a0 = 0, a1 = Math.PI * 2) => {
-    ctx2.beginPath();
-    ctx2.arc(...P2(cx, cy), r2 * u2, a0, a1);
-    ctx2.stroke();
-  }, "ring");
-  ctx2.save();
-  ctx2.fillStyle = col;
-  ctx2.strokeStyle = col;
-  ctx2.lineWidth = Math.max(1.2, u2 * 0.28);
-  ctx2.lineCap = "round";
-  ctx2.lineJoin = "round";
-  switch (g2) {
-    case "damage":
-      line3([-0.8, 0.8], [0.85, -0.85]);
-      line3([-0.75, 0.1], [-0.1, 0.75]);
-      break;
-    // sword, as on the sheet
-    case "speed":
-      ring(0, 0, 0.85);
-      line3([0, -0.5], [0, 0], [0.42, 0.22]);
-      break;
-    // clock, as on the sheet
-    case "crit":
-      shape3([0, -1], [0.25, -0.25], [1, 0], [0.25, 0.25], [0, 1], [-0.25, 0.25], [-1, 0], [-0.25, -0.25]);
-      break;
-    // a spark
-    case "reach":
-      line3([-0.95, 0], [0.95, 0]);
-      line3([-0.55, -0.4], [-0.95, 0], [-0.55, 0.4]);
-      line3([0.55, -0.4], [0.95, 0], [0.55, 0.4]);
-      break;
-    case "knockback":
-      line3([-0.85, -0.75], [-0.85, 0.75]);
-      line3([-0.4, 0], [0.9, 0]);
-      line3([0.45, -0.45], [0.9, 0], [0.45, 0.45]);
-      break;
-    case "hp":
-      ctx2.beginPath();
-      ctx2.moveTo(...P2(0, 0.85));
-      ctx2.bezierCurveTo(...P2(-1.3, -0.1), ...P2(-0.6, -1.15), ...P2(0, -0.4));
-      ctx2.bezierCurveTo(...P2(0.6, -1.15), ...P2(1.3, -0.1), ...P2(0, 0.85));
-      ctx2.fill();
-      break;
-    case "iframes":
-      line3([-0.65, -0.9], [0.65, -0.9]);
-      line3([-0.65, 0.9], [0.65, 0.9]);
-      line3([-0.5, -0.9], [0.5, 0.9]);
-      line3([0.5, -0.9], [-0.5, 0.9]);
-      shape3([0, 0.25], [0.4, 0.9], [-0.4, 0.9]);
-      break;
-    // hourglass
-    case "shield":
-      shape3([-0.85, -0.85], [0.85, -0.85], [0.75, 0.2], [0, 0.95], [-0.75, 0.2]);
-      break;
-    case "xp":
-      ctx2.font = `800 ${u2 * 1.5}px "Baloo 2"`;
-      ctx2.textAlign = "center";
-      ctx2.textBaseline = "middle";
-      ctx2.fillText("XP", x2, y2 + u2 * 0.08);
-      break;
-    case "cooldown":
-      ring(0, 0, 0.75, -Math.PI * 0.35, Math.PI * 1.35);
-      shape3([0.15, -1.1], [0.75, -0.55], [0.05, -0.3]);
-      break;
-    // turning arrow
-    case "shockwave":
-      line3([-1, 0.7], [1, 0.7]);
-      ring(0, 0.7, 0.4, Math.PI, Math.PI * 2);
-      ring(0, 0.7, 0.9, Math.PI * 1.08, Math.PI * 1.92);
-      break;
-    case "slash":
-      ctx2.beginPath();
-      ctx2.arc(...P2(-0.7, 0.75), 1.55 * u2, -Math.PI * 0.47, -Math.PI * 0.03);
-      ctx2.lineWidth *= 1.5;
-      ctx2.stroke();
-      break;
-    case "knife":
-      shape3([-0.3, -0.35], [1, -0.35], [-0.3, 0.3]);
-      ctx2.lineWidth *= 1.6;
-      line3([-0.95, 0], [-0.45, 0]);
-      break;
-    // a throwing knife
-    case "pierce":
-      ring(0, 0, 0.45);
-      line3([-1, 0], [0.95, 0]);
-      line3([0.6, -0.35], [0.95, 0], [0.6, 0.35]);
-      break;
-    case "dash":
-      line3([-1, -0.45], [-0.35, -0.45]);
-      line3([-1, 0], [-0.15, 0]);
-      line3([-1, 0.45], [-0.35, 0.45]);
-      line3([0.15, -0.65], [0.8, 0], [0.15, 0.65]);
-      break;
-  }
-  ctx2.restore();
-}
-__name(bonusGlyph, "bonusGlyph");
+var NOTABLE_R = 14;
+var ICON_AT = { rule: [0, 0.62], move: [0.22, 0.46], skill: [0.06, 0.5] };
 var heroImages = /* @__PURE__ */ new Map();
 function heroImage(name4) {
   const key4 = name4.toLowerCase();
@@ -80562,7 +81164,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     if (k2 === "bonus") return FAMILY[bonusOf(n2.kind.bonus)[2]];
     return n2.kind instanceof Keystone ? INK : KIND[k2];
   }, "colorOf");
-  const radiusOf = /* @__PURE__ */ __name((k2) => k2 === "bonus" && !wholeTree ? BONUS_R : R2[k2] * scaleOf(), "radiusOf");
+  const radiusOf = /* @__PURE__ */ __name((k2) => wholeTree ? R2[k2] * scaleOf() : k2 === "bonus" ? BONUS_R : ICON_AT[k2] ? NOTABLE_R : R2[k2] * scaleOf(), "radiusOf");
+  function nodeGlyph(n2, x2, y2, r2, col) {
+    const k2 = kindOf(n2);
+    if (k2 === "bonus") drawGlyph(ctx2, bonusOf(n2.kind.bonus)[1], x2, y2, r2 * 0.64, col);
+    else if (ICON_AT[k2]) drawGlyph(ctx2, icon(n2.kind.grant), x2, y2 + r2 * ICON_AT[k2][0], r2 * ICON_AT[k2][1], col);
+  }
+  __name(nodeGlyph, "nodeGlyph");
   const say = /* @__PURE__ */ __name((s2, x2, y2, font, color, align = "left") => {
     ctx2.font = font;
     ctx2.fillStyle = color;
@@ -81057,7 +81665,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       }
       const col = k2 === "key" ? d2.unlocked.has(n2.id) ? INK : "#9a8d86" : colorOf(n2);
       const out = d2.locked(n2);
-      ctx2.globalAlpha = out ? 0.4 : has5 || can || k2 === "key" ? 1 : 0.5;
+      ctx2.globalAlpha = out ? 0.4 : has5 || can || k2 === "key" ? 1 : ICON_AT[k2] ? 0.85 : 0.5;
       shapePath(k2, x2, y2, r2);
       ctx2.fillStyle = out ? "#d9d2cb" : has5 ? col : "#fffdf8";
       ctx2.fill();
@@ -81086,7 +81694,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
           ctx2.fillText(note, nx, ny);
         }
       }
-      if (k2 === "bonus" && !wholeTree) bonusGlyph(ctx2, bonusOf(n2.kind.bonus)[1], x2, y2, r2 * 0.64, has5 ? "#fff" : col);
+      if (!wholeTree) nodeGlyph(n2, x2, y2, r2, out ? "#9a8d86" : has5 ? "#fff" : col);
       ctx2.globalAlpha = 1;
       const lv2 = d2.levelOf(n2);
       if (lv2 > 0) {
@@ -81122,7 +81730,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.lineWidth = 3.5;
       ctx2.strokeStyle = TEAL;
       ctx2.stroke();
-      if (k2 === "bonus" && !wholeTree) bonusGlyph(ctx2, bonusOf(n2.kind.bonus)[1], x2, y2, r2 * 0.64, colorOf(n2));
+      if (!wholeTree) nodeGlyph(n2, x2, y2, r2, colorOf(n2));
     }
     for (const c2 of cells3) {
       const [x2, y2] = project(c2.x, c2.y);
@@ -81448,7 +82056,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.lineWidth = 2;
       ctx2.strokeStyle = col;
       ctx2.stroke();
-      if (k3 === "bonus") bonusGlyph(ctx2, bonusOf(n2.kind.bonus)[1], x2, y2, r2 * 0.64, has5 ? "#fff" : col);
+      nodeGlyph(n2, x2, y2, r2, has5 ? "#fff" : col);
     }
     ctx2.globalAlpha = 1;
     const [kx, ky] = P2(K2.x, K2.y);
@@ -81475,7 +82083,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx2.lineWidth = 3.5;
     ctx2.strokeStyle = TEAL;
     ctx2.stroke();
-    if (k2 === "bonus") bonusGlyph(ctx2, bonusOf(f2.kind.bonus)[1], fx, fy, fr2 * 0.64, colorOf(f2));
+    nodeGlyph(f2, fx, fy, fr2, colorOf(f2));
     ctx2.restore();
   }
   __name(drawZoom, "drawZoom");
@@ -84846,6 +85454,9 @@ __name(back2, "back");
 
 // changelog.json
 var changelog_default = [
+  { date: "2026-12-14", lines: [
+    "The skill tree's big nodes now show an icon of what they do (Shatter's snowflake, Tempo's note, and all the rest), and stand out more from the small nodes."
+  ] },
   { date: "2026-12-13", lines: [
     "Witch: down + jump now drops her through a plank like everyone else, so holding down on a plank crouches. Hex drip's poison falls a little in front of her instead of straight down.",
     "Everyone has more health (70 to start) and hearts heal twice as much. Rogues (Thief, Bandit, Trickster, Hunter) get their dash back twice as fast and hit half again as hard during and just after a dash, and their blades hit harder. Warriors hit a quarter harder in the air.",
@@ -86079,7 +86690,7 @@ function nameLabel(text, small, fill = false) {
   return m2;
 }
 __name(nameLabel, "nameLabel");
-function doorBadge(icon, ring) {
+function doorBadge(icon2, ring) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), s2 = 160;
   c2.width = c2.height = s2;
   g2.beginPath();
@@ -86096,7 +86707,7 @@ function doorBadge(icon, ring) {
   g2.textAlign = "center";
   g2.textBaseline = "middle";
   g2.fillStyle = ring;
-  g2.fillText(icon, s2 / 2, s2 / 2 + 6);
+  g2.fillText(icon2, s2 / 2, s2 / 2 + 6);
   const map5 = new Vh(c2);
   map5.colorSpace = Je;
   const m2 = new Bs(new ha(1.1, 1.1), new es({ map: map5, transparent: true }));
@@ -87007,9 +87618,9 @@ function syncRoom() {
         stack.push(card);
         top += card.userData.tall + 0.06;
       }
-      const icon = { locked: "\u{1F512} " }[kind2] ?? "";
+      const icon2 = { locked: "\u{1F512} " }[kind2] ?? "";
       const named = (world.depth > 0 || world.trail instanceof Some) && d2.reward instanceof None ? onward_label(world) : reward_label(d2.reward);
-      const label2 = nameLabel(icon + named + (dial && world.peak > 0 ? ` \xB7 Peak ${world.peak}` : ""), false, { shrine: SHRINE_RED, challenge: CHALLENGE_PURPLE }[kind2] || false);
+      const label2 = nameLabel(icon2 + named + (dial && world.peak > 0 ? ` \xB7 Peak ${world.peak}` : ""), false, { shrine: SHRINE_RED, challenge: CHALLENGE_PURPLE }[kind2] || false);
       label2.position.set(d2.x, top + label2.userData.tall / 2, DOOR_UI_Z);
       doorGroup.add(m2, label2);
       stack.push(label2);
@@ -89092,7 +89703,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "b15d976dcea3" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "92d8939d0ac6" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -89146,7 +89757,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"7be144c"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "b15d976dcea3" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"9b116a9"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "92d8939d0ac6" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -90039,7 +90650,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "b15d976dcea3" : "dev";
+var BUILD = true ? "92d8939d0ac6" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -90565,7 +91176,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "b15d976dcea3" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "92d8939d0ac6" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
