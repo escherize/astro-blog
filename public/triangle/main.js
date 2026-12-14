@@ -83480,6 +83480,36 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
 }
 __name(buildCamp, "buildCamp");
 
+// edges.js
+function openEdges(r2, solids) {
+  const e2 = 0.02, others2 = solids.filter((o2) => o2 !== r2);
+  const inside3 = /* @__PURE__ */ __name((x2, y2) => others2.some((o2) => x2 > o2.x && x2 < o2.x + o2.w && y2 > o2.y && y2 < o2.y + o2.h), "inside");
+  const runs = /* @__PURE__ */ __name((a2, b2, cuts, at3) => {
+    const xs2 = [.../* @__PURE__ */ new Set([a2, b2, ...cuts.filter((c2) => c2 > a2 && c2 < b2)])].sort((p2, q2) => p2 - q2), out = [];
+    for (let i2 = 0; i2 + 1 < xs2.length; i2++) {
+      if (inside3(...at3((xs2[i2] + xs2[i2 + 1]) / 2))) continue;
+      if (out.length && out.at(-1)[1] === xs2[i2]) out.at(-1)[1] = xs2[i2 + 1];
+      else out.push([xs2[i2], xs2[i2 + 1]]);
+    }
+    return out;
+  }, "runs");
+  const xc2 = others2.flatMap((o2) => [o2.x, o2.x + o2.w]), yc2 = others2.flatMap((o2) => [o2.y, o2.y + o2.h]);
+  const top = r2.y + r2.h, right = r2.x + r2.w;
+  return {
+    top: runs(r2.x, right, xc2, (x2) => [x2, top + e2]),
+    bottom: runs(r2.x, right, xc2, (x2) => [x2, r2.y - e2]),
+    left: runs(r2.y, top, yc2, (y2) => [r2.x - e2, y2]),
+    right: runs(r2.y, top, yc2, (y2) => [right + e2, y2]),
+    free: /* @__PURE__ */ __name((x2, y2) => !inside3(x2, y2), "free")
+  };
+}
+__name(openEdges, "openEdges");
+function wallAt(r2, open, [a2, b2]) {
+  const y2 = r2.y + r2.h + 0.02;
+  return [!open.free(a2 - 0.02, y2), !open.free(b2 + 0.02, y2)];
+}
+__name(wallAt, "wallAt");
+
 // delta.js
 var KEY2 = "trip.save";
 var VERSION = 1;
@@ -84659,6 +84689,37 @@ function createFeatBoard({ save: save2, padIn: padIn2 = /* @__PURE__ */ __name((
 }
 __name(createFeatBoard, "createFeatBoard");
 
+// recolour.js
+var hsl = /* @__PURE__ */ __name((r2, gr2, b2) => {
+  const hi2 = Math.max(r2, gr2, b2) / 255, lo2 = Math.min(r2, gr2, b2) / 255, l2 = (hi2 + lo2) / 2, d2 = hi2 - lo2;
+  if (d2 < 1e-3) return [0, 0, l2];
+  const s2 = d2 / (1 - Math.abs(2 * l2 - 1)), [R3, G2, B3] = [r2 / 255, gr2 / 255, b2 / 255];
+  const h2 = hi2 === R3 ? ((G2 - B3) / d2 + 6) % 6 : hi2 === G2 ? (B3 - R3) / d2 + 2 : (R3 - G2) / d2 + 4;
+  return [h2 * 60, s2, l2];
+}, "hsl");
+var rgb = /* @__PURE__ */ __name((h2, s2, l2) => {
+  const c2 = (1 - Math.abs(2 * l2 - 1)) * s2, x2 = c2 * (1 - Math.abs(h2 / 60 % 2 - 1)), m2 = l2 - c2 / 2;
+  const [r2, g2, b2] = h2 < 60 ? [c2, x2, 0] : h2 < 120 ? [x2, c2, 0] : h2 < 180 ? [0, c2, x2] : h2 < 240 ? [0, x2, c2] : h2 < 300 ? [x2, 0, c2] : [c2, 0, x2];
+  return [(r2 + m2) * 255, (g2 + m2) * 255, (b2 + m2) * 255];
+}, "rgb");
+var ramp = /* @__PURE__ */ __name((v3, a2, b2) => Math.min(1, Math.max(0, (v3 - a2) / (b2 - a2))), "ramp");
+var robe = /* @__PURE__ */ __name((glow, cloth) => (r2, gr2, b2) => {
+  if (!(b2 > gr2 && r2 > gr2 - 10)) return null;
+  const hi2 = Math.max(r2, gr2, b2), lo2 = Math.min(r2, gr2, b2), l2 = (r2 + gr2 + b2) / 3;
+  const k2 = ramp(hi2 - lo2, 6, 26) * ramp(l2, 28, 48);
+  if (k2 === 0) return null;
+  const g2 = ramp(hsl(r2, gr2, b2)[0], 282, 292) * ramp(hi2, 180, 210) * ramp(hi2 - lo2, 115, 145);
+  const c2 = cloth(l2), to2 = glow(hi2, lo2), from = [r2, gr2, b2];
+  return from.map((v3, i2) => v3 + (c2[i2] + (to2[i2] - c2[i2]) * g2 - v3) * k2);
+}, "robe");
+var pink = /* @__PURE__ */ __name((r2, gr2, b2) => {
+  const [h2, s2, l2] = hsl(r2, gr2, b2);
+  const k2 = ramp(h2, 2, 16) * (1 - ramp(h2, 45, 60)) * ramp(s2, 0.08, 0.16) * ramp(l2, 0.08, 0.16) * (1 - ramp(l2, 0.72, 0.8));
+  if (k2 === 0) return null;
+  const to2 = rgb(348, Math.min(1, s2 + 0.2), Math.min(0.85, l2 * 0.8 + 0.38));
+  return [r2, gr2, b2].map((v3, i2) => v3 + (to2[i2] - v3) * k2);
+}, "pink");
+
 // landing.js
 var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 var shortDate = /* @__PURE__ */ __name((iso) => {
@@ -84715,6 +84776,8 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-13", lines: [
+    "Hedges and walls keep their dark outline all the way down to the grass.",
+    "The Mender (and the Linker and Gravedigger) no longer flicker and blotch as they animate in the later zones.",
     "Achievements: 19 secret ones to find, listed on the hub's feat board, with a card when you earn one.",
     "The Knight's Executioner is now Parry: swing at an arrow or bolt to break it. New run speed nodes (+5% each, up to +20%) on the Knight, Warrior and Berserker rings and the Fighter highways.",
     "The Knight's Ram leap and shield bash no longer get hit by the enemy they ram into.",
@@ -85124,29 +85187,6 @@ var hash = /* @__PURE__ */ __name((x2) => {
   const s2 = Math.sin(x2 * 127.1) * 43758.5453;
   return s2 - Math.floor(s2);
 }, "hash");
-function openEdges(r2, solids) {
-  const e2 = 0.02, others2 = solids.filter((o2) => o2 !== r2);
-  const inside3 = /* @__PURE__ */ __name((x2, y2) => others2.some((o2) => x2 > o2.x && x2 < o2.x + o2.w && y2 > o2.y && y2 < o2.y + o2.h), "inside");
-  const runs = /* @__PURE__ */ __name((a2, b2, cuts, at3) => {
-    const xs2 = [.../* @__PURE__ */ new Set([a2, b2, ...cuts.filter((c2) => c2 > a2 && c2 < b2)])].sort((p2, q2) => p2 - q2), out = [];
-    for (let i2 = 0; i2 + 1 < xs2.length; i2++) {
-      if (inside3(...at3((xs2[i2] + xs2[i2 + 1]) / 2))) continue;
-      if (out.length && out.at(-1)[1] === xs2[i2]) out.at(-1)[1] = xs2[i2 + 1];
-      else out.push([xs2[i2], xs2[i2 + 1]]);
-    }
-    return out;
-  }, "runs");
-  const xc2 = others2.flatMap((o2) => [o2.x, o2.x + o2.w]), yc2 = others2.flatMap((o2) => [o2.y, o2.y + o2.h]);
-  const top = r2.y + r2.h, right = r2.x + r2.w;
-  return {
-    top: runs(r2.x, right, xc2, (x2) => [x2, top + e2]),
-    bottom: runs(r2.x, right, xc2, (x2) => [x2, r2.y - e2]),
-    left: runs(r2.y, top, yc2, (y2) => [r2.x - e2, y2]),
-    right: runs(r2.y, top, yc2, (y2) => [right + e2, y2]),
-    free: /* @__PURE__ */ __name((x2, y2) => !inside3(x2, y2), "free")
-  };
-}
-__name(openEdges, "openEdges");
 var tileTextures = /* @__PURE__ */ new Map();
 function slabTexture(set2, [top, face, under, mortar]) {
   const key4 = `${set2}-slab`;
@@ -85483,6 +85523,15 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
       g2.arcTo(Rt2, y1, Rt2, y1 - rr2, rr2);
       g2.lineTo(Rt2, y1 - capH - drop2 * 0.6);
     }
+    const [wallL, wallR] = wallAt(r2, open, [a2, b2]);
+    if (wallL) {
+      g2.moveTo(L2, y1);
+      g2.lineTo(L2, foot(L2));
+    }
+    if (wallR) {
+      g2.moveTo(Rt2, y1);
+      g2.lineTo(Rt2, foot(Rt2));
+    }
     g2.stroke();
     if (t2.tufts) for (let x2 = Math.ceil(L2 * 3) / 3; x2 < Rt2 - 0.15; x2 += 1 / 3) {
       if (hash(x2) < 0.6) continue;
@@ -85533,27 +85582,6 @@ function stickerTexture(path) {
   return stickerTextures.get(path);
 }
 __name(stickerTexture, "stickerTexture");
-var purple = /* @__PURE__ */ __name((r2, gr2, b2) => {
-  const hi2 = Math.max(r2, gr2, b2), lo2 = Math.min(r2, gr2, b2);
-  return !(hi2 - lo2 < 18 || !(b2 > gr2 && r2 > gr2 - 10));
-}, "purple");
-var robe = /* @__PURE__ */ __name((glow, cloth) => (r2, gr2, b2) => {
-  if (!purple(r2, gr2, b2)) return null;
-  const hi2 = Math.max(r2, gr2, b2), lo2 = Math.min(r2, gr2, b2), l2 = (r2 + gr2 + b2) / 3;
-  return hi2 > 170 && hi2 - lo2 > 80 ? glow(hi2, lo2) : cloth(l2);
-}, "robe");
-var hsl = /* @__PURE__ */ __name((r2, gr2, b2) => {
-  const hi2 = Math.max(r2, gr2, b2) / 255, lo2 = Math.min(r2, gr2, b2) / 255, l2 = (hi2 + lo2) / 2, d2 = hi2 - lo2;
-  if (d2 < 1e-3) return [0, 0, l2];
-  const s2 = d2 / (1 - Math.abs(2 * l2 - 1)), [R3, G2, B3] = [r2 / 255, gr2 / 255, b2 / 255];
-  const h2 = hi2 === R3 ? ((G2 - B3) / d2 + 6) % 6 : hi2 === G2 ? (B3 - R3) / d2 + 2 : (R3 - G2) / d2 + 4;
-  return [h2 * 60, s2, l2];
-}, "hsl");
-var rgb = /* @__PURE__ */ __name((h2, s2, l2) => {
-  const c2 = (1 - Math.abs(2 * l2 - 1)) * s2, x2 = c2 * (1 - Math.abs(h2 / 60 % 2 - 1)), m2 = l2 - c2 / 2;
-  const [r2, g2, b2] = h2 < 60 ? [c2, x2, 0] : h2 < 120 ? [x2, c2, 0] : h2 < 180 ? [0, c2, x2] : h2 < 240 ? [0, x2, c2] : h2 < 300 ? [x2, 0, c2] : [c2, 0, x2];
-  return [(r2 + m2) * 255, (g2 + m2) * 255, (b2 + m2) * 255];
-}, "rgb");
 var skin2 = /* @__PURE__ */ __name((r2, gr2, b2) => {
   const [h2, s2] = hsl(r2, gr2, b2);
   return s2 > 0.18 && h2 > 70 && h2 < 300;
@@ -85565,11 +85593,7 @@ var RECOLOUR = {
     return rgb(52, Math.min(1, s2 * 0.9 + 0.15), l2 * 0.95 + 0.04);
   }], "poisoner"),
   // the Thornmother's piglets (TRIP-140) are the little boar turned pink
-  piglet: /* @__PURE__ */ __name(() => ["enemies/charger-1", (r2, gr2, b2) => {
-    const [h2, s2, l2] = hsl(r2, gr2, b2);
-    if (s2 < 0.12 || l2 < 0.1 || l2 > 0.75 || h2 < 14 || h2 > 45) return null;
-    return rgb(348, Math.min(1, s2 + 0.2), Math.min(0.85, l2 * 0.8 + 0.38));
-  }], "piglet"),
+  piglet: /* @__PURE__ */ __name(() => ["enemies/charger-1", pink], "piglet"),
   // the Foreman's slingers (TRIP-140) are the slingshot goblin as it is
   slinger: /* @__PURE__ */ __name(() => ["enemies/shooter-1", () => null], "slinger"),
   crawler: /* @__PURE__ */ __name(() => ["enemies/bouncer-1", (r2, gr2, b2) => {
@@ -89072,7 +89096,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"416bc6c"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "ed49d3f2fabb" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"df5d7d1"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "ed49d3f2fabb" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
