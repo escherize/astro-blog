@@ -18185,6 +18185,7 @@ __export(enemy_exports, {
   sow_pattern: () => sow_pattern,
   sow_rest: () => sow_rest,
   sow_runup: () => sow_runup,
+  sow_shift: () => sow_shift,
   sow_stub: () => sow_stub,
   sow_thorn_windup: () => sow_thorn_windup,
   sow_walk: () => sow_walk,
@@ -19631,6 +19632,7 @@ var rocks_windup = 0.8;
 var foreman_near = 1.5;
 var piglet_speed = 3.2;
 var sow_rest = 1.2;
+var sow_walk = 2;
 var sow_winded = 1.5;
 var sow_charge_speed = 13;
 var sow_stub = 0.25;
@@ -19639,7 +19641,7 @@ var sow_cast_recover = 0.6;
 var thorn_room = 2.5;
 var thorn_w = 0.7;
 var thorn_spread = 4.5;
-var sow_walk = 2;
+var sow_shift = 2;
 var sow_call_windup = 0.9;
 var sow_thorn_windup = 0.9;
 var sow_charge_windup = 1;
@@ -22882,6 +22884,26 @@ function piglet(e2, level, px, dt2) {
   }
 }
 __name(piglet, "piglet");
+function move_of(n2) {
+  if (n2 === 1) {
+    return SowMove$Thorns$const;
+  } else if (n2 === 2) {
+    return SowMove$Call$const;
+  } else {
+    return SowMove$Charge$const;
+  }
+}
+__name(move_of, "move_of");
+function sow_last(e2) {
+  let $2 = globalThis.Math.trunc(e2.pattern / 4);
+  if ($2 === 3) {
+    return Option$None$const;
+  } else {
+    let n2 = $2;
+    return new Some(move_of(n2));
+  }
+}
+__name(sow_last, "sow_last");
 function thorn_spots(level, x2, y2, px) {
   let $2 = floor_span(level, x2, y2);
   let a2 = $2[0];
@@ -22898,16 +22920,6 @@ function thorn_spots(level, x2, y2, px) {
   );
 }
 __name(thorn_spots, "thorn_spots");
-function move_of(n2) {
-  if (n2 === 1) {
-    return SowMove$Thorns$const;
-  } else if (n2 === 2) {
-    return SowMove$Call$const;
-  } else {
-    return SowMove$Charge$const;
-  }
-}
-__name(move_of, "move_of");
 function sow_move(e2) {
   return move_of(e2.pattern % 4);
 }
@@ -23194,7 +23206,7 @@ function sow(e2, level, px, dt2) {
               _record.max_hp,
               _record.respawn,
               _record.flash,
-              new Recover(sow_cast_recover),
+              new Recover(sow_shift),
               _record.cooldown,
               _record.pattern,
               _record.awake,
@@ -23448,8 +23460,19 @@ function sow(e2, level, px, dt2) {
     }
   } else if ($1 instanceof Recover) {
     let t2 = $1.t;
-    let $22 = t2 - dt2 <= 0;
+    let away2 = negate(e2.facing);
+    let _block;
+    let $22 = isEqual(sow_last(e2), new Some(SowMove$Thorns$const)) && !edge(
+      away2
+    );
     if ($22) {
+      _block = away2 * sow_walk * 1.5;
+    } else {
+      _block = 0;
+    }
+    let vx = _block;
+    let $3 = t2 - dt2 <= 0;
+    if ($3) {
       return [
         new Enemy(
           e2.id,
@@ -23498,7 +23521,7 @@ function sow(e2, level, px, dt2) {
           e2.kind,
           e2.x,
           e2.y,
-          0,
+          vx,
           e2.vy,
           e2.home_x,
           e2.home_y,
@@ -30827,16 +30850,6 @@ function act(e2, level, px, py, dt2, alert) {
   }
 }
 __name(act, "act");
-function sow_last(e2) {
-  let $2 = globalThis.Math.trunc(e2.pattern / 4);
-  if ($2 === 3) {
-    return Option$None$const;
-  } else {
-    let n2 = $2;
-    return new Some(move_of(n2));
-  }
-}
-__name(sow_last, "sow_last");
 function move_number(m2) {
   if (m2 instanceof Charge) {
     return 0;
@@ -32766,6 +32779,10 @@ function take_hit(e2, damage3, push_x, push_y) {
   } else if ($2 instanceof Boss) {
     return hit$1;
   } else if ($2 instanceof Thornmother) {
+    return hit$1;
+  } else if ($2 instanceof Foreman) {
+    return hit$1;
+  } else if ($2 instanceof BellKeeper) {
     return hit$1;
   } else {
     return new Enemy(
@@ -80068,7 +80085,7 @@ var assetlist_default = [
   ["art/tiles/hedgelands-deco/roots3.webp", 21740],
   ["art/tiles/hedgelands-deco/strawberry.webp", 22908],
   ["art/tiles/hedgelands-fill.webp", 61440],
-  ["art/tiles/spire-cap.webp", 14600],
+  ["art/tiles/spire-cap.webp", 11320],
   ["art/tiles/spire-deco/candles.webp", 9522],
   ["art/tiles/spire-deco/frost.webp", 11294],
   ["art/tiles/spire-deco/hang-ivy.webp", 15378],
@@ -80077,8 +80094,8 @@ var assetlist_default = [
   ["art/tiles/spire-deco/ivy.webp", 12708],
   ["art/tiles/spire-deco/moss.webp", 9038],
   ["art/tiles/spire-deco/stone.webp", 10220],
-  ["art/tiles/spire-fill.webp", 43632],
-  ["art/tiles/summit-cap.webp", 13754],
+  ["art/tiles/spire-fill.webp", 34980],
+  ["art/tiles/summit-cap.webp", 11734],
   ["art/tiles/summit-deco/cairn.webp", 12948],
   ["art/tiles/summit-deco/crystals.webp", 9440],
   ["art/tiles/summit-deco/flag.webp", 9620],
@@ -80089,7 +80106,7 @@ var assetlist_default = [
   ["art/tiles/summit-deco/hang-lichen.webp", 9752],
   ["art/tiles/summit-deco/pebbles.webp", 9392],
   ["art/tiles/summit-deco/rock.webp", 7664],
-  ["art/tiles/summit-fill.webp", 67874],
+  ["art/tiles/summit-fill.webp", 42688],
   ["art/tiles/warren-cap.webp", 47218],
   ["art/tiles/warren-deco/crate.webp", 11476],
   ["art/tiles/warren-deco/crystal.webp", 10566],
@@ -80102,7 +80119,7 @@ var assetlist_default = [
   ["art/tiles/warren-deco/rocks.webp", 7202],
   ["art/tiles/warren-deco/rubble.webp", 8444],
   ["art/tiles/warren-deco/stake.webp", 11168],
-  ["art/tiles/warren-fill.webp", 115910],
+  ["art/tiles/warren-fill.webp", 56392],
   ["art/zones/camp-far.webp", 94186],
   ["art/zones/camp-near.webp", 143326],
   ["art/zones/castle-far.webp", 44364],
@@ -84776,6 +84793,8 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-13", lines: [
+    "Bosses no longer flinch when you hit them, so you can't lock the Foreman in place, and the Thornmother backs out past her thorn walls after she raises them.",
+    "Castle walls no longer show up in a lighter stone than the floor on some screens.",
     "Hedges and walls keep their dark outline all the way down to the grass.",
     "The Mender (and the Linker and Gravedigger) no longer flicker and blotch as they animate in the later zones.",
     "Achievements: 19 secret ones to find, listed on the hub's feat board, with a card when you earn one.",
@@ -85053,11 +85072,11 @@ function driftBackdrop() {
 }
 __name(driftBackdrop, "driftBackdrop");
 var TILES = {
-  // fill, capSpan: tiles per texture repeat; cap: the cap's height; tint: multiplies the block
+  // fill, capSpan: tiles per texture repeat; cap: the cap's height
   // round: an open corner's radius; lip: how far the cap overhangs an end; end: the end piece, `drop`
   // below the cap ('turf' hangs over, 'post' and 'stone' are square); wave: how ragged the cap's foot is;
-  // shade: the open sides' shadow; tufts: grass over the top; wash: a colour laid over the fill at
-  // some opacity, to soften a fill that reads louder than its zone's painting
+  // shade: the open sides' shadow; tufts: grass over the top. A zone's colour is baked into its
+  // fill and cap (design/tiles/cut_tiles.py LOOK), not laid over them here (TRIP-311)
   // deco: painted pieces (design/tiles/cut_deco.sh) on open tops and hanging under open undersides,
   // [name, height in tiles]; about one a tile, picked by the world's x
   // slab: a one-way platform's top, face and underside colours (and a stone's mortar), a seam every `plank` tiles
@@ -85087,8 +85106,6 @@ var TILES = {
     wave: 0,
     shade: "#3a2416",
     plank: 3,
-    wash: ["#a88672", 0.5],
-    // the bricks were louder and brighter than the mine's dusky rock
     slab: ["#c79763", "#8f6340", "#5a3a22"],
     deco: { top: [["crystals", 0.8], ["crystal", 0.9], ["rubble", 0.4], ["rocks", 0.45], ["stake", 0.8], ["glowcaps", 0.6], ["crate", 0.55], ["drygrass", 0.55]], under: [["hang-stalactites", 0.8], ["hang-chain", 0.9], ["hang-moss", 0.7]] }
   },
@@ -85104,10 +85121,8 @@ var TILES = {
     shade: "#4e4038",
     plank: 2,
     slab: ["#d8cbb8", "#a8998a", "#6e6258"],
-    tint: "#d9c6b0",
     deco: { top: [["moss", 0.4], ["stone", 0.45], ["candles", 0.6], ["frost", 0.55], ["ivy", 0.4]], under: [["hang-ivy", 0.9], ["hang-pennant", 0.9], ["hang-moss", 0.7]] }
   },
-  // pale stone on a pale hall: darker so it reads
   // the Spire's (internal name 'summit', as its chunks): frosted granite under a ledge of snow, ice and torn banners
   summit: {
     fill: 4,
@@ -85120,9 +85135,6 @@ var TILES = {
     wave: 0.04,
     shade: "#2f3a4e",
     plank: 2,
-    tint: "#d0d6e0",
-    wash: ["#8a95a8", 0.3],
-    // the granite's white mortar was louder than play
     slab: ["#f2f5f8", "#a9b3c4", "#5d6880", "#e6ecf3"],
     // snow on a dressed ledge of the granite, paler than the walls so it reads as a platform
     deco: { top: [["crystals", 0.6], ["grass", 0.6], ["cairn", 0.7], ["rock", 0.45], ["flag", 0.9], ["pebbles", 0.35]], under: [["hang-icicles", 0.8], ["hang-icicle", 0.9], ["hang-banner", 1], ["hang-lichen", 0.7]] }
@@ -85276,7 +85288,8 @@ function block2(r2, rs2, doors = []) {
       g2.beginPath();
       g2.rect(...clip);
       g2.clip();
-      fillRect(g2, t2, fillPat, ...clip);
+      g2.fillStyle = fillPat;
+      g2.fillRect(...clip);
       paintBlock(g2, n2, t2, open2, px, fillPat, capPat);
       g2.restore();
     }
@@ -85375,26 +85388,6 @@ function frontOfBodies(bodies) {
   }
 }
 __name(frontOfBodies, "frontOfBodies");
-function fillRect(g2, t2, fillPat, x2, y2, w2, h2) {
-  g2.fillStyle = fillPat;
-  g2.fillRect(x2, y2, w2, h2);
-  tintRect(g2, t2, x2, y2, w2, h2);
-  if (t2.wash) {
-    g2.globalAlpha = t2.wash[1];
-    g2.fillStyle = t2.wash[0];
-    g2.fillRect(x2, y2, w2, h2);
-    g2.globalAlpha = 1;
-  }
-}
-__name(fillRect, "fillRect");
-function tintRect(g2, t2, x2, y2, w2, h2) {
-  if (!t2.tint) return;
-  g2.globalCompositeOperation = "multiply";
-  g2.fillStyle = t2.tint;
-  g2.fillRect(x2, y2, w2, h2);
-  g2.globalCompositeOperation = "source-over";
-}
-__name(tintRect, "tintRect");
 function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
   const x0 = r2.x, x1 = r2.x + r2.w, y0 = r2.y, y1 = r2.y + r2.h;
   const has5 = /* @__PURE__ */ __name((runs, a2) => runs.some(([p2, q2]) => a2 >= p2 - 1e-6 && a2 <= q2 + 1e-6), "has");
@@ -85415,7 +85408,8 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
   body3.closePath();
   g2.save();
   g2.clip(body3);
-  fillRect(g2, t2, fillPat, x0, y0, r2.w, r2.h);
+  g2.fillStyle = fillPat;
+  g2.fillRect(x0, y0, r2.w, r2.h);
   const band2 = Math.min(0.35, r2.w / 3, r2.h / 3);
   const shade = /* @__PURE__ */ __name((ax, ay, bx, by, x2, y2, ww, hh2) => {
     const gr2 = g2.createLinearGradient(ax, ay, bx, by);
@@ -85476,12 +85470,6 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
     capPat.setTransform(new DOMMatrix().translate(0, y1).scale(1 / px, -1 / px));
     g2.fillStyle = capPat;
     g2.fill(cap2);
-    if (t2.tint) {
-      g2.save();
-      g2.clip(cap2);
-      tintRect(g2, t2, L2, y0, Rt2 - L2, r2.h);
-      g2.restore();
-    }
     if (t2.end === "post") for (const [on2, ex, sx] of [[endL, L2, -1], [endR, Rt2, 1]]) {
       if (!on2) continue;
       const ix = ex - sx * (reach4 + t2.lip), lo2 = y1 - capH - drop2;
@@ -89041,7 +89029,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "ed49d3f2fabb" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "04b6597d6a32" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -89096,7 +89084,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"df5d7d1"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "ed49d3f2fabb" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"87a9977"} \xB7 built ${true ? "2026-12-13" : "?"} \xB7 sim ${true ? "04b6597d6a32" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -89991,7 +89979,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "ed49d3f2fabb" : "dev";
+var BUILD = true ? "04b6597d6a32" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -90517,7 +90505,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "ed49d3f2fabb" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "04b6597d6a32" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
