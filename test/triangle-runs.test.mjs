@@ -108,3 +108,17 @@ test('the other checks still hold', async () => {
   assert.equal((await post('nope', e)).status, 400);
   assert.equal((await handle(new Request('http://x/', { method: 'GET' }), e)).status, 405);
 });
+
+test('a note uploads on its own, keyed by its id, kept once, counted apart from runs (TRIP-336)', async () => {
+  const note = (id = 'a1b2c3d4e5f6') => { const u = upload({ end: 'note', to: 10 }); u.run.notes = [{ id, tags: [], text: 'funny' }]; u.replay.log = []; return u; };
+  assert.equal(invalid(note()), null);
+  assert.equal(invalid({ ...note(), run: { ...note().run, notes: [] } }), 'note');
+  assert.equal(invalid({ ...note(), run: { ...note().run, notes: [{ id: 'NOT HEX' }] } }), 'note');
+  const e = env();
+  assert.equal((await post(note(), e)).status, 201);
+  assert.equal((await post(note(), e)).status, 200); // a retry from the next load writes nothing
+  assert.equal((await post(upload({ end: 'ongoing' }), e)).status, 201); // a run at the same step is its own key
+  assert.deepEqual(stored(e).map((r) => r[0]), ['b1/2026-11-28/' + 'a'.repeat(32) + '/note-a1b2c3d4e5f6', 'b1/2026-11-28/' + 'a'.repeat(32) + '/abc1-10']);
+  assert.equal(countOf(e), 1);
+  assert.equal(e.counts.m.get(`2026-11-28/${'a'.repeat(32)}/notes`)?.data, 1);
+});

@@ -3,6 +3,7 @@
 //   GET /api/triangle-runs/admin?key=<key>    -> one upload  {install, build, received, run, replay}
 //   GET /api/triangle-runs/admin?note=<key>   -> a playtest note's picture or clip (triangle-notes.mjs),
 //                                                as stored: <build>/<install>/<note id>-img|clip
+//   GET /api/triangle-runs/admin?notes=<prefix> -> {keys}    the note files under a prefix, e.g. <build>/<install>/
 // Both need `Authorization: Bearer $TRIANGLE_RUNS_TOKEN`; with that env var unset, everything is refused.
 // The game repo's tools/fetch-runs.mjs calls this.
 import { getStore } from '@netlify/blobs';
@@ -18,6 +19,12 @@ function authorized(req, token) {
 export async function handle(req, { store, notes, token }) {
   if (req.method !== 'GET') return json(405, { error: 'GET only' });
   if (!authorized(req, token)) return json(401, { error: 'token' });
+  const prefix = new URL(req.url).searchParams.get('notes');
+  if (prefix !== null) {
+    const keys = [];
+    for await (const page of notes.list({ prefix, paginate: true })) keys.push(...page.blobs.map((b) => b.key));
+    return json(200, { keys });
+  }
   const note = new URL(req.url).searchParams.get('note');
   if (note) {
     const v = await notes.getWithMetadata(note, { type: 'arrayBuffer' });

@@ -20,6 +20,7 @@ function fakeStore() {
     async getWithMetadata(k) { return m.has(k) ? { data: m.get(k).data, metadata: m.get(k).metadata } : null; },
     async set(k, data, o = {}) { if (o.onlyIfNew && m.has(k)) return { modified: false }; m.set(k, { data, metadata: o.metadata }); return { modified: true }; },
     async setJSON(k, data) { m.set(k, { data }); return { modified: true }; },
+    async *list({ prefix = '' }) { yield { blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }; },
   };
 }
 const NOW = new Date('2026-12-11T12:00:00Z'), INSTALL = 'a'.repeat(32);
@@ -63,4 +64,11 @@ test('the admin reads a note file back with its type, behind the token', async (
   assert.deepEqual([...new Uint8Array(await res.arrayBuffer())], [1, 2, 3]);
   assert.equal((await get('b1/x/nope-img')).status, 404);
   assert.equal((await get('b1/x/c0ffee123456-img', 'Bearer wrong')).status, 401);
+});
+test('the admin lists the note files under a prefix, behind the token (TRIP-336)', async () => {
+  const notes = fakeStore();
+  for (const k of ['b1/x/c0ffee123456-img', 'b1/x/c0ffee123456-clip', 'b1/y/beef00000000-img']) await notes.set(k, new Uint8Array([1]).buffer);
+  const get = (q, auth = 'Bearer t') => admin.handle(new Request(`http://x/api/triangle-runs/admin?notes=${encodeURIComponent(q)}`, { headers: { authorization: auth } }), { store: fakeStore(), notes, token: 't' });
+  assert.deepEqual((await (await get('b1/x/')).json()).keys, ['b1/x/c0ffee123456-img', 'b1/x/c0ffee123456-clip']);
+  assert.equal((await get('b1/x/', 'Bearer wrong')).status, 401);
 });
