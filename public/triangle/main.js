@@ -84658,6 +84658,7 @@ function setTextSize(t2) {
 }
 __name(setTextSize, "setTextSize");
 setTextSize(1);
+var FOOT_PANE = PANE_AREA;
 var OR_RED = "#d0553f";
 var FAMILY = { offence: "#cf6a26", defence: "#c2477b", utility: "#66788a", upgrade: "#a67c0c", rule: KIND.rule };
 var BONUS = [
@@ -85270,16 +85271,17 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   const inPane = /* @__PURE__ */ __name((x2, y2) => x2 > PANE_AREA.x && x2 < PANE_AREA.x + PANE_AREA.w && y2 > PANE_AREA.y && y2 < PANE_AREA.y + PANE_AREA.h, "inPane");
   const DEADZONE = { w: 0.5, h: 0.36 };
   const CLEAR = 36;
-  function moveCamera(f2, [y0, y1]) {
+  function moveCamera(f2, [y0, y1], caption) {
     const sc2 = baseScale(PANE_AREA) * ZOOM, hx = PANE_AREA.w * DEADZONE.w / 2 / sc2;
     const hy = Math.max(0, Math.min(PANE_AREA.h * DEADZONE.h / 2, (y1 - y0) / 2 - CLEAR)) / sc2;
     const lift2 = (PANE_AREA.y + PANE_AREA.h / 2 - (y0 + y1) / 2) / sc2;
-    if (!cam2) {
-      cam2 = [f2.x, f2.y - lift2];
-      return;
-    }
     const clampTo = /* @__PURE__ */ __name((v3, c2, h2) => v3 < c2 - h2 ? v3 + h2 : v3 > c2 + h2 ? v3 - h2 : c2, "clampTo");
-    cam2 = [clampTo(f2.x, cam2[0], hx), clampTo(f2.y, cam2[1] + lift2, hy) - lift2];
+    cam2 = cam2 ? [clampTo(f2.x, cam2[0], hx), clampTo(f2.y, cam2[1] + lift2, hy) - lift2] : [f2.x, f2.y - lift2];
+    if (caption == null) return;
+    const y2 = /* @__PURE__ */ __name((ty) => PANE_AREA.y + PANE_AREA.h / 2 - (ty - cam2[1]) * sc2, "y"), K2 = byId.get(f2.cell);
+    const high = Math.min(y2(f2.y) - CLEAR, K2?.y > f2.y ? y2(K2.y) - R2.key * 1.6 - 4 : Infinity);
+    const down = Math.min(caption - high, y1 - CLEAR - y2(f2.y));
+    if (down > 0) cam2 = [cam2[0], cam2[1] + down / sc2];
   }
   __name(moveCamera, "moveCamera");
   function drawTree(d2, L2) {
@@ -85525,7 +85527,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     onBadge = !!c2?.badge;
     const top = PANE_AREA.y + 15 + 21 * T2, foot = top + 14 * T2;
     const low = /* @__PURE__ */ __name((h2) => PANE_AREA.y + PANE_AREA.h - h2 - 20, "low");
-    moveCamera(cur, [foot, low(mine.ch)]);
+    const yw = width3(wholeTree ? "Zoom in" : "Whole tree", F2.hint), yx = PANE_AREA.x + PANE_AREA.w - 22 - yw;
+    const points = d2.picking ? 0 : d2.p.points, capW = points > 0 ? mine.cw : Math.min(mine.cw, yx - buttonW("Y") - 2 * T2 - 14 - (PANE_AREA.x + 12));
+    const plan = c2?.plan && !c2.fog && !teaching ? wrap(c2.plan, F2.hint, capW - 46 - 28 * T2) : [];
+    const ly = points > 0 ? foot + 30 * T2 : top, bh2 = (18 + plan.length * 23) * T2;
+    moveCamera(cur, [foot, low(mine.ch)], plan.length ? ly - 22 * T2 + bh2 : null);
     card(PANE_AREA.x, PANE_AREA.y, PANE_AREA.w, PANE_AREA.h, PANE);
     ctx2.save();
     ctx2.beginPath();
@@ -85553,11 +85559,9 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.restore();
     }
     ctx2.restore();
-    const yw = width3(wholeTree ? "Zoom in" : "Whole tree", F2.hint), yx = PANE_AREA.x + PANE_AREA.w - 22 - yw;
     button("Y", yx - buttonW("Y") - 2 * T2, top);
     say(wholeTree ? "Zoom in" : "Whole tree", yx, top, F2.hint, BODY);
     let hx = PANE_AREA.x + 22;
-    const points = d2.picking ? 0 : d2.p.points;
     if (points > 0) {
       const label3 = `${pointWords(points)} to spend`, pw = width3(label3, F2.big) + 32 * T2, ph2 = 38 * T2;
       ctx2.fillStyle = GOLD;
@@ -85574,12 +85578,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const L2 = lens;
     pinned = { at: /* @__PURE__ */ __name((tx, ty) => project(tx, ty, L2), "at"), id: null };
     if (!c2) return;
-    if (c2.plan && !c2.fog && !teaching) {
-      const lines = wrap(c2.plan, F2.hint, PANE_AREA.w - 270 * T2), lx = PANE_AREA.x + 22, ly = points > 0 ? foot + 30 * T2 : top;
-      const bh2 = (18 + lines.length * 23) * T2;
+    if (plan.length) {
+      const lx = PANE_AREA.x + 22;
       ctx2.fillStyle = "rgba(251,246,238,0.92)";
       ctx2.beginPath();
-      ctx2.roundRect(lx - 10, ly - 22 * T2, PANE_AREA.w - 196 * T2, bh2, 10);
+      ctx2.roundRect(lx - 10, ly - 22 * T2, capW, bh2, 10);
       ctx2.fill();
       ctx2.save();
       ctx2.strokeStyle = GOLD;
@@ -85590,7 +85593,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.lineTo(lx + 26, ly - 6 * T2);
       ctx2.stroke();
       ctx2.restore();
-      lines.forEach((l2, i2) => say(l2, lx + (i2 ? 0 : 36), ly + i2 * 23 * T2, F2.hint, BODY));
+      plan.forEach((l2, i2) => say(l2, lx + (i2 ? 0 : 36), ly + i2 * 23 * T2, F2.hint, BODY));
     }
     const cx = PANE_AREA.x + 20, [nx, ny] = project(f2.x, f2.y), nr2 = radiusOf(kindOf(f2)) + 10;
     const covers3 = /* @__PURE__ */ __name((y2, h2) => nx + nr2 > cx && nx - nr2 < cx + c2.cw && ny + nr2 > y2 && ny - nr2 < y2 + h2, "covers");
@@ -85728,7 +85731,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const names = opens2.map((c2) => byId.get(c2).kind.name);
     const fog = clamp3(wrap(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), 2, F2.strong, iw);
     const fogY = y2 + h2 - 44 * T2 - 12 - (fog.length - 1) * 23 * T2;
-    const L2 = r2.lens = { a: { x: ix, y: yy, w: iw, h: fogY - 24 * T2 - yy }, sc: baseScale(PANE_AREA) * FOOT_ZOOM, c: [f2.x, f2.y], dy: 0, whole: false, k: FOOT_K, name: F2.tag, nameY: 18 + 14 * T2 };
+    const L2 = r2.lens = { a: { x: ix, y: yy, w: iw, h: fogY - 24 * T2 - yy }, sc: baseScale(FOOT_PANE) * FOOT_ZOOM, c: [f2.x, f2.y], dy: 0, whole: false, k: FOOT_K, name: FONTS.tag, nameY: 32 };
+    lens = L2;
+    const [, ky] = project(K2.x, K2.y), above2 = ky - radiusOf("key") - 4 - L2.a.y, below = ky + L2.nameY + 8 - (L2.a.y + L2.a.h);
+    L2.dy = Math.min(0, above2) || Math.max(0, below);
     const clear3 = new Set(opens2);
     ctx2.save();
     ctx2.fillStyle = PANE;
@@ -89529,6 +89535,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "At bigger text sizes, the skill tree's plan caption no longer covers your class's statue, and the foothold cards' class names no longer sit on the nodes.",
     "The Hunter's bow shoots at 45 degrees: hold up or down (in the air) with forward. On the tree, hold Alt (or R3) to see a card in full and keep it open, and to see what Fighter, Rogue and Mage points do. The dash hint now says Shift / L.",
     "On the skill tree at bigger text sizes, a class's name no longer covers the node under its statue.",
     "Skill tree: a class's card no longer covers the tree, points to spend sit at the top of the tree, taken nodes have a bold edge, the prompts show your keyboard keys when you play by keyboard, and taking a node makes a chunky sound.",
@@ -93929,7 +93936,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"bd9a933"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "a6cf43f6eebd" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"0b47ff7"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "a6cf43f6eebd" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
