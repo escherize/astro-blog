@@ -623,9 +623,11 @@
     <script>
       // If the game cannot start, or crashes, say why instead of leaving an empty page or a frozen
       // frame (TRIP-344): what happened, Copy details (C or pad X) and Restart (Enter or pad A).
+      // Once it shows, main.js's frame loop stops (`fatal.shown`, TRIP-350).
       function fatal(why) {
         const el = document.getElementById('fatal');
-        if (el.style.display === 'block') return; // (the first error says the most)
+        if (fatal.shown) return; // (the first error says the most)
+        fatal.shown = true;
         const title = window.game ? 'The game crashed' : 'Could not start the game';
         const details = [title, why, navigator.userAgent, location.href].join('\n');
         el.innerHTML = '<b></b><p>Sorry! Restart to play on: your save is kept. Copy the details to send them to us.</p><pre></pre>' +
@@ -638,7 +640,7 @@
         copyBtn.onclick = copy;
         restartBtn.onclick = restart;
         el.style.display = 'block';
-        // its keys and pad buttons beat the game's, which may still be running under it
+        // its keys and pad buttons beat the game's
         addEventListener('keydown', (e) => {
           if (e.code === 'Enter' || e.code === 'NumpadEnter') restart();
           else if (e.code === 'KeyC') copy();

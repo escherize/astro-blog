@@ -90494,7 +90494,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"68bf1b7"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "f7600d506b07" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"0f731fd"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "f7600d506b07" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -91971,20 +91971,16 @@ addEventListener("drop", (e2) => {
   if (url) fetch(url).then((r2) => r2.json()).then((f2) => openRunFile(f2, q2.get("run") == null ? void 0 : Number(q2.get("run")))).catch(() => watchSay("Replay could not load."));
 }
 window.game.watch = () => watch && { step: watch.step, end: watch.end, depth: world.depth, scene: !!watch.scene, notes: watch.notes, speed: watch.speed, paused: watch.paused };
-var shownError = false;
 var frameLoop = false;
 function frame(now) {
   frameLoop = started;
   if (!started) return;
+  if (window.fatal?.shown) return;
   try {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    if (!shownError) {
-      shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "f7600d506b07" : "dev"}]`);
-    }
-    requestAnimationFrame(frame);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "f7600d506b07" : "dev"}]`);
   }
 }
 __name(frame, "frame");
