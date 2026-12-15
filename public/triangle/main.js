@@ -34745,6 +34745,15 @@ var Campfire = class extends CustomType {
     this.used = used;
   }
 };
+var HeartShrine = class extends CustomType {
+  static {
+    __name(this, "HeartShrine");
+  }
+  constructor(used) {
+    super();
+    this.used = used;
+  }
+};
 var AirJump = class extends CustomType {
   static {
     __name(this, "AirJump");
@@ -36151,7 +36160,7 @@ function rest_room() {
       )
     ),
     prepend([28, 0], List$Empty$const),
-    prepend(new Npc(10, 0, new Campfire(false)), List$Empty$const),
+    prepend(new Npc(10, 0, new HeartShrine(false)), List$Empty$const),
     [0, 0],
     0,
     List$Empty$const,
@@ -42778,11 +42787,11 @@ var Tally = class extends CustomType {
   static {
     __name(this, "Tally");
   }
-  constructor(cache, dangerous, shrine) {
+  constructor(cache, dangerous, shrine2) {
     super();
     this.cache = cache;
     this.dangerous = dangerous;
-    this.shrine = shrine;
+    this.shrine = shrine2;
   }
 };
 var tries2 = 400;
@@ -43367,7 +43376,7 @@ function pick2(r2, zone, easy, tally2, seed) {
   let dangerous = !easy && tally2.dangerous < 2 && r2 >= dangerous_from(
     zone
   ) && r2 < rows;
-  let shrine = !easy && tally2.shrine === 0 && zone >= shrine_zone;
+  let shrine2 = !easy && tally2.shrine === 0 && zone >= shrine_zone;
   let _block;
   let $1 = tally2.dangerous;
   if ($1 === 0) {
@@ -43381,7 +43390,7 @@ function pick2(r2, zone, easy, tally2, seed) {
     [Kind$Cache$const, 0.35, cache],
     prepend(
       [Kind$Dangerous$const, d_weight, dangerous],
-      prepend([Kind$RedShrine$const, 0.2, shrine], List$Empty$const)
+      prepend([Kind$RedShrine$const, 0.2, shrine2], List$Empty$const)
     )
   );
   _block$1 = filter(_pipe, (w2) => {
@@ -61511,6 +61520,8 @@ function camp_used(world2) {
         let $3 = n2.role;
         if ($3 instanceof Campfire && !$3.used) {
           return new Npc(n2.x, n2.y, new Campfire(true));
+        } else if ($3 instanceof HeartShrine && !$3.used) {
+          return new Npc(n2.x, n2.y, new HeartShrine(true));
         } else {
           return n2;
         }
@@ -61569,6 +61580,8 @@ function at_camp(world2) {
   if ($3 instanceof Ok) {
     let $1 = $3[0].role;
     if ($1 instanceof Campfire && !$1.used) {
+      return true;
+    } else if ($1 instanceof HeartShrine && !$1.used) {
       return true;
     } else {
       return false;
@@ -62222,8 +62235,8 @@ function talk(world2, up_fresh) {
   let $3 = near_npc(world2);
   let $1 = world2.reading;
   if ($3 instanceof Ok) {
-    if ($1 instanceof Some) {
-      if (up_fresh) {
+    if (up_fresh) {
+      if ($1 instanceof Some) {
         let $22 = $3[0].role;
         if ($22 instanceof Statue) {
           let r2 = $1[0];
@@ -62284,64 +62297,61 @@ function talk(world2, up_fresh) {
             );
           }
         } else if ($22 instanceof Campfire && !$22.used) {
-          let $32 = is_rest(world2.depth);
-          if ($32) {
-            return camp_rest(world2);
-          } else {
-            return new World(
-              world2.players,
-              world2.level,
-              world2.enemies,
-              world2.projectiles,
-              world2.strikes,
-              append(
-                world2.events,
-                prepend(Event$Camped$const, List$Empty$const)
-              ),
-              world2.depth,
-              world2.cleared,
-              world2.doors,
-              world2.exits,
-              world2.spare,
-              world2.seed,
-              world2.tree,
-              world2.unlocked,
-              world2.npcs,
-              world2.time,
-              world2.kills,
-              world2.room_time,
-              world2.safe_x,
-              world2.sealed,
-              world2.plan,
-              world2.difficulty,
-              world2.hard_open,
-              world2.peak,
-              world2.peaks_open,
-              world2.danger,
-              world2.map,
-              world2.lane,
-              world2.run_seed,
-              world2.drops,
-              world2.trail,
-              world2.trails_done,
-              world2.beacon,
-              world2.thorns,
-              world2.climb,
-              world2.ahead,
-              world2.hollow,
-              world2.hideaway,
-              world2.hollow_zone,
-              world2.sealed_zone,
-              world2.waves,
-              world2.wave_in,
-              world2.clock,
-              world2.golds,
-              world2.fell,
-              world2.combo,
-              world2.reading,
-              world2.demo
-            );
-          }
+          return new World(
+            world2.players,
+            world2.level,
+            world2.enemies,
+            world2.projectiles,
+            world2.strikes,
+            append(
+              world2.events,
+              prepend(Event$Camped$const, List$Empty$const)
+            ),
+            world2.depth,
+            world2.cleared,
+            world2.doors,
+            world2.exits,
+            world2.spare,
+            world2.seed,
+            world2.tree,
+            world2.unlocked,
+            world2.npcs,
+            world2.time,
+            world2.kills,
+            world2.room_time,
+            world2.safe_x,
+            world2.sealed,
+            world2.plan,
+            world2.difficulty,
+            world2.hard_open,
+            world2.peak,
+            world2.peaks_open,
+            world2.danger,
+            world2.map,
+            world2.lane,
+            world2.run_seed,
+            world2.drops,
+            world2.trail,
+            world2.trails_done,
+            world2.beacon,
+            world2.thorns,
+            world2.climb,
+            world2.ahead,
+            world2.hollow,
+            world2.hideaway,
+            world2.hollow_zone,
+            world2.sealed_zone,
+            world2.waves,
+            world2.wave_in,
+            world2.clock,
+            world2.golds,
+            world2.fell,
+            world2.combo,
+            world2.reading,
+            world2.demo
+          );
+        } else if ($22 instanceof HeartShrine && !$22.used) {
+          return camp_rest(world2);
         } else {
           return new World(
             world2.players,
@@ -62397,63 +62407,7 @@ function talk(world2, up_fresh) {
       } else {
         let $22 = $3[0].role;
         if ($22 instanceof Statue) {
-          let r2 = $1[0];
           let k2 = $22.keystone;
-          if (r2 === k2) {
-            return world2;
-          } else {
-            return new World(
-              world2.players,
-              world2.level,
-              world2.enemies,
-              world2.projectiles,
-              world2.strikes,
-              world2.events,
-              world2.depth,
-              world2.cleared,
-              world2.doors,
-              world2.exits,
-              world2.spare,
-              world2.seed,
-              world2.tree,
-              world2.unlocked,
-              world2.npcs,
-              world2.time,
-              world2.kills,
-              world2.room_time,
-              world2.safe_x,
-              world2.sealed,
-              world2.plan,
-              world2.difficulty,
-              world2.hard_open,
-              world2.peak,
-              world2.peaks_open,
-              world2.danger,
-              world2.map,
-              world2.lane,
-              world2.run_seed,
-              world2.drops,
-              world2.trail,
-              world2.trails_done,
-              world2.beacon,
-              world2.thorns,
-              world2.climb,
-              world2.ahead,
-              world2.hollow,
-              world2.hideaway,
-              world2.hollow_zone,
-              world2.sealed_zone,
-              world2.waves,
-              world2.wave_in,
-              world2.clock,
-              world2.golds,
-              world2.fell,
-              world2.combo,
-              Option$None$const,
-              world2.demo
-            );
-          }
-        } else {
           return new World(
             world2.players,
             world2.level,
@@ -62501,70 +62455,10 @@ function talk(world2, up_fresh) {
             world2.golds,
             world2.fell,
             world2.combo,
-            Option$None$const,
+            new Some(k2),
             world2.demo
           );
-        }
-      }
-    } else if (up_fresh) {
-      let $22 = $3[0].role;
-      if ($22 instanceof Statue) {
-        let k2 = $22.keystone;
-        return new World(
-          world2.players,
-          world2.level,
-          world2.enemies,
-          world2.projectiles,
-          world2.strikes,
-          world2.events,
-          world2.depth,
-          world2.cleared,
-          world2.doors,
-          world2.exits,
-          world2.spare,
-          world2.seed,
-          world2.tree,
-          world2.unlocked,
-          world2.npcs,
-          world2.time,
-          world2.kills,
-          world2.room_time,
-          world2.safe_x,
-          world2.sealed,
-          world2.plan,
-          world2.difficulty,
-          world2.hard_open,
-          world2.peak,
-          world2.peaks_open,
-          world2.danger,
-          world2.map,
-          world2.lane,
-          world2.run_seed,
-          world2.drops,
-          world2.trail,
-          world2.trails_done,
-          world2.beacon,
-          world2.thorns,
-          world2.climb,
-          world2.ahead,
-          world2.hollow,
-          world2.hideaway,
-          world2.hollow_zone,
-          world2.sealed_zone,
-          world2.waves,
-          world2.wave_in,
-          world2.clock,
-          world2.golds,
-          world2.fell,
-          world2.combo,
-          new Some(k2),
-          world2.demo
-        );
-      } else if ($22 instanceof Campfire && !$22.used) {
-        let $32 = is_rest(world2.depth);
-        if ($32) {
-          return camp_rest(world2);
-        } else {
+        } else if ($22 instanceof Campfire && !$22.used) {
           return new World(
             world2.players,
             world2.level,
@@ -62618,9 +62512,122 @@ function talk(world2, up_fresh) {
             world2.reading,
             world2.demo
           );
+        } else if ($22 instanceof HeartShrine && !$22.used) {
+          return camp_rest(world2);
+        } else {
+          return world2;
+        }
+      }
+    } else if ($1 instanceof Some) {
+      let $22 = $3[0].role;
+      if ($22 instanceof Statue) {
+        let r2 = $1[0];
+        let k2 = $22.keystone;
+        if (r2 === k2) {
+          return world2;
+        } else {
+          return new World(
+            world2.players,
+            world2.level,
+            world2.enemies,
+            world2.projectiles,
+            world2.strikes,
+            world2.events,
+            world2.depth,
+            world2.cleared,
+            world2.doors,
+            world2.exits,
+            world2.spare,
+            world2.seed,
+            world2.tree,
+            world2.unlocked,
+            world2.npcs,
+            world2.time,
+            world2.kills,
+            world2.room_time,
+            world2.safe_x,
+            world2.sealed,
+            world2.plan,
+            world2.difficulty,
+            world2.hard_open,
+            world2.peak,
+            world2.peaks_open,
+            world2.danger,
+            world2.map,
+            world2.lane,
+            world2.run_seed,
+            world2.drops,
+            world2.trail,
+            world2.trails_done,
+            world2.beacon,
+            world2.thorns,
+            world2.climb,
+            world2.ahead,
+            world2.hollow,
+            world2.hideaway,
+            world2.hollow_zone,
+            world2.sealed_zone,
+            world2.waves,
+            world2.wave_in,
+            world2.clock,
+            world2.golds,
+            world2.fell,
+            world2.combo,
+            Option$None$const,
+            world2.demo
+          );
         }
       } else {
-        return world2;
+        return new World(
+          world2.players,
+          world2.level,
+          world2.enemies,
+          world2.projectiles,
+          world2.strikes,
+          world2.events,
+          world2.depth,
+          world2.cleared,
+          world2.doors,
+          world2.exits,
+          world2.spare,
+          world2.seed,
+          world2.tree,
+          world2.unlocked,
+          world2.npcs,
+          world2.time,
+          world2.kills,
+          world2.room_time,
+          world2.safe_x,
+          world2.sealed,
+          world2.plan,
+          world2.difficulty,
+          world2.hard_open,
+          world2.peak,
+          world2.peaks_open,
+          world2.danger,
+          world2.map,
+          world2.lane,
+          world2.run_seed,
+          world2.drops,
+          world2.trail,
+          world2.trails_done,
+          world2.beacon,
+          world2.thorns,
+          world2.climb,
+          world2.ahead,
+          world2.hollow,
+          world2.hideaway,
+          world2.hollow_zone,
+          world2.sealed_zone,
+          world2.waves,
+          world2.wave_in,
+          world2.clock,
+          world2.golds,
+          world2.fell,
+          world2.combo,
+          Option$None$const,
+          world2.demo
+        );
       }
     } else {
       return world2;
@@ -63338,10 +63345,10 @@ function nth_room(i2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 320651,
-        end: 320701,
-        pattern_start: 320662,
-        pattern_end: 320669
+        start: 320698,
+        end: 320748,
+        pattern_start: 320709,
+        pattern_end: 320716
       }
     );
   } else {
@@ -65646,7 +65653,7 @@ function cache_waits(world2) {
 }
 __name(cache_waits, "cache_waits");
 function camp_waits(world2) {
-  return !is_rest(world2.depth) && any(
+  return any(
     world2.npcs,
     (n2) => {
       return isEqual(n2.role, new Campfire(false));
@@ -82018,10 +82025,10 @@ function npc_lines(world2, n2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 312154,
-          end: 312205,
-          pattern_start: 312165,
-          pattern_end: 312173
+          start: 312201,
+          end: 312252,
+          pattern_start: 312212,
+          pattern_end: 312220
         }
       );
     }
@@ -82038,10 +82045,10 @@ function npc_lines(world2, n2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 312270,
-          end: 312332,
-          pattern_start: 312281,
-          pattern_end: 312299
+          start: 312317,
+          end: 312379,
+          pattern_start: 312328,
+          pattern_end: 312346
         }
       );
     } else {
@@ -82056,10 +82063,10 @@ function npc_lines(world2, n2) {
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 312270,
-            end: 312332,
-            pattern_start: 312281,
-            pattern_end: 312299
+            start: 312317,
+            end: 312379,
+            pattern_start: 312328,
+            pattern_end: 312346
           }
         );
       } else {
@@ -82098,23 +82105,11 @@ function npc_lines(world2, n2) {
         )
       );
     }
-  } else if ($3.used) {
-    return prepend(
-      "Camp fire",
-      prepend("The fire burns low. On you go.", List$Empty$const)
-    );
-  } else {
-    let $1 = is_rest(world2.depth);
-    if ($1) {
+  } else if ($3 instanceof Campfire) {
+    if ($3.used) {
       return prepend(
         "Camp fire",
-        prepend(
-          "{up}: rest, once.",
-          prepend(
-            "Rest: heal " + to_string(rest_pct(world2)) + "% of max HP.",
-            List$Empty$const
-          )
-        )
+        prepend("The fire burns low. On you go.", List$Empty$const)
       );
     } else {
       return prepend(
@@ -82131,6 +82126,19 @@ function npc_lines(world2, n2) {
         )
       );
     }
+  } else if ($3.used) {
+    return prepend(
+      "Heart shrine",
+      prepend("Its heart is spent. On you go.", List$Empty$const)
+    );
+  } else {
+    return prepend(
+      "Heart shrine",
+      prepend(
+        "{up}: heal " + to_string(rest_pct(world2)) + "% of max HP, once.",
+        List$Empty$const
+      )
+    );
   }
 }
 __name(npc_lines, "npc_lines");
@@ -87043,6 +87051,156 @@ function campFire({ THREE, group: group2, texture, x: x2, y: y2 }) {
   return { tick: tick3 };
 }
 __name(campFire, "campFire");
+function heartPath(g2, x2, y2, r2) {
+  g2.beginPath();
+  g2.moveTo(x2, y2 + r2 * 0.95);
+  g2.bezierCurveTo(x2 - r2 * 1.5, y2 - r2 * 0.1, x2 - r2 * 0.8, y2 - r2 * 1.25, x2, y2 - r2 * 0.45);
+  g2.bezierCurveTo(x2 + r2 * 0.8, y2 - r2 * 1.25, x2 + r2 * 1.5, y2 - r2 * 0.1, x2, y2 + r2 * 0.95);
+  g2.closePath();
+}
+__name(heartPath, "heartPath");
+var SHRINE = { w: 300, h: 500, tall: 2.5, heart: [150, 238, 46] };
+function washed(g2, draw, fill, tones, seed) {
+  let n2 = seed;
+  const rand = /* @__PURE__ */ __name(() => (n2 = n2 * 16807 % 2147483647) / 2147483647, "rand");
+  g2.save();
+  g2.beginPath();
+  draw();
+  g2.fillStyle = fill;
+  g2.fill();
+  g2.clip();
+  for (let i2 = 0; i2 < 26; i2++) {
+    const x2 = rand() * SHRINE.w, y2 = rand() * SHRINE.h, r2 = 18 + rand() * 46, r0 = g2.createRadialGradient(x2, y2, 0, x2, y2, r2);
+    r0.addColorStop(0, tones[i2 % tones.length]);
+    r0.addColorStop(1, "rgba(0,0,0,0)");
+    g2.fillStyle = r0;
+    g2.fillRect(x2 - r2, y2 - r2, 2 * r2, 2 * r2);
+  }
+  g2.fillStyle = "rgba(70,58,50,0.18)";
+  for (let i2 = 0; i2 < 40; i2++) {
+    g2.beginPath();
+    g2.arc(rand() * SHRINE.w, rand() * SHRINE.h, 1 + rand() * 1.6, 0, Math.PI * 2);
+    g2.fill();
+  }
+  g2.beginPath();
+  draw();
+  g2.lineWidth = 22;
+  g2.strokeStyle = "rgba(80,66,56,0.16)";
+  g2.stroke();
+  g2.restore();
+  g2.beginPath();
+  draw();
+  g2.lineWidth = 6;
+  g2.strokeStyle = INK2;
+  g2.stroke();
+}
+__name(washed, "washed");
+var STONE_TONES = ["rgba(255,250,240,0.35)", "rgba(120,108,98,0.16)", "rgba(196,182,160,0.3)", "rgba(150,160,150,0.14)"];
+var stoneMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, SHRINE.w, SHRINE.h, (g2) => {
+  const box3 = /* @__PURE__ */ __name((x0, y0, x1, y1, r2 = 8) => () => g2.roundRect(x0, y0, x1 - x0, y1 - y0, r2), "box");
+  washed(g2, box3(8, 444, 292, 494), "#9e978d", STONE_TONES, 7);
+  washed(g2, box3(28, 400, 272, 450), "#b0a99e", STONE_TONES, 11);
+  washed(g2, () => {
+    g2.moveTo(48, 404);
+    g2.lineTo(62, 124);
+    g2.lineTo(238, 124);
+    g2.lineTo(252, 404);
+    g2.closePath();
+  }, "#bdb6ab", STONE_TONES, 13);
+  g2.beginPath();
+  g2.moveTo(196, 404);
+  g2.lineTo(200, 126);
+  g2.lineTo(236, 126);
+  g2.lineTo(250, 402);
+  g2.closePath();
+  g2.fillStyle = "rgba(80,66,56,0.16)";
+  g2.fill();
+  washed(g2, box3(40, 94, 260, 130, 6), "#aaa398", STONE_TONES, 17);
+  washed(g2, () => {
+    g2.moveTo(30, 100);
+    g2.lineTo(150, 30);
+    g2.lineTo(270, 100);
+    g2.closePath();
+  }, "#9e978d", STONE_TONES, 19);
+  washed(g2, () => g2.arc(150, 26, 15, 0, Math.PI * 2), "#b0a99e", STONE_TONES, 29);
+  washed(g2, box3(86, 162, 214, 334, 18), "#9d968b", STONE_TONES, 23);
+  g2.strokeStyle = "rgba(255,250,240,0.55)";
+  g2.lineWidth = 4;
+  g2.beginPath();
+  g2.moveTo(98, 337);
+  g2.lineTo(202, 337);
+  g2.stroke();
+  const [hx, hy, hr2] = SHRINE.heart;
+  g2.lineWidth = 4;
+  heartPath(g2, hx, hy, hr2);
+  g2.fillStyle = "#7f786e";
+  g2.fill();
+  g2.strokeStyle = INK2;
+  g2.stroke();
+  g2.lineWidth = 2.5;
+  for (const [x2, y2, rx, ry] of [[40, 446, 22, 7], [250, 446, 16, 6], [70, 402, 12, 5], [232, 98, 14, 5]]) {
+    g2.beginPath();
+    g2.ellipse(x2, y2, rx, ry, 0, 0, Math.PI * 2);
+    g2.fillStyle = "#93a96e";
+    g2.fill();
+    g2.strokeStyle = "#5f7a45";
+    g2.stroke();
+  }
+}), "stoneMap");
+var heartMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 128, 128, (g2) => {
+  g2.strokeStyle = INK2;
+  g2.lineWidth = 7;
+  heartPath(g2, 64, 68, 44);
+  g2.fillStyle = "#f0609a";
+  g2.fill();
+  g2.stroke();
+  g2.save();
+  heartPath(g2, 64, 68, 44);
+  g2.clip();
+  const r2 = g2.createLinearGradient(0, 40, 0, 112);
+  r2.addColorStop(0, "rgba(255,170,205,0)");
+  r2.addColorStop(1, "rgba(190,40,100,0.45)");
+  g2.fillStyle = r2;
+  g2.fillRect(0, 0, 128, 128);
+  g2.restore();
+  g2.beginPath();
+  g2.ellipse(44, 48, 12, 7, -0.6, 0, Math.PI * 2);
+  g2.fillStyle = "#ffd3e4";
+  g2.fill();
+}), "heartMap");
+var pinkGlowMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 128, 128, (g2) => {
+  const r2 = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r2.addColorStop(0, "rgba(255,120,170,0.65)");
+  r2.addColorStop(0.5, "rgba(255,120,170,0.22)");
+  r2.addColorStop(1, "rgba(255,120,170,0)");
+  g2.fillStyle = r2;
+  g2.fillRect(0, 0, 128, 128);
+}), "pinkGlowMap");
+function heartShrine({ THREE, group: group2, x: x2, y: y2 }) {
+  const add4 = /* @__PURE__ */ __name((m2) => {
+    group2.add(m2);
+    return m2;
+  }, "add");
+  y2 -= 0.2;
+  const k2 = SHRINE.tall / SHRINE.h, [hx, hy, hr2] = SHRINE.heart;
+  add4(plane2(THREE, stoneMap(THREE), SHRINE.w * k2, SHRINE.tall, x2, y2, Z2.front));
+  const at3 = [x2 + (hx - SHRINE.w / 2) * k2, y2 + (SHRINE.h - hy) * k2], size3 = hr2 * 3.3 * k2;
+  const glow = add4(plane2(THREE, pinkGlowMap(THREE), 2.6, 2.6, at3[0], at3[1] - 1.3, Z2.front + 0.01));
+  const heart = add4(plane2(THREE, heartMap(THREE), size3, size3, at3[0], at3[1] - size3 / 2, Z2.front + 0.02));
+  let drained = 0;
+  function tick3(now, dt2, spent = false) {
+    drained = spent ? dt2 > 0 ? Math.min(1, drained + dt2 / 0.6) : 1 : 0;
+    const beat = 1 + Math.max(0, Math.sin(now / 1e3 * 3)) ** 4 * 0.12, u2 = drained;
+    heart.visible = u2 < 1;
+    heart.scale.setScalar(beat * (1 - u2 * 0.7));
+    heart.position.y = at3[1] + u2 * 0.8;
+    heart.material.opacity = 1 - u2;
+    glow.material.opacity = (1 - u2) * (0.75 + (beat - 1) * 2);
+  }
+  __name(tick3, "tick");
+  return { tick: tick3, tall: SHRINE.tall };
+}
+__name(heartShrine, "heartShrine");
 function summitFlag(THREE, h2) {
   const m2 = plane2(THREE, flagMap(THREE), h2 * 0.75, h2, 0, 0, 0);
   m2.geometry.translate(h2 * 0.75 * (0.5 - 14 / 96), 0, 0);
@@ -88614,6 +88772,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "At the rest stop you now heal at a heart shrine: press up at the stone with the pink heart. The heart fades once you've used it. The campfire is just for looks there.",
     "The Warden has a hall of his own and a new fight: a tell for every move, a charge, a ball sweep and a chain leap onto the planks, an iron plate with openings, and a second phase at half health. Touching any boss outside an attack is now a light bump.",
     "Hits feel bigger as they climb: a white flash and chips on a hit, red on a crit, a freeze and a camera nudge on a kill, a longer freeze and a heavier blow on a boss kill or parry, a light screen shake, pad rumble, and a small push back on every melee hit. Screen shake and Rumble switches in Options."
   ] },
@@ -89737,9 +89896,15 @@ function tint(cell) {
 }
 __name(tint, "tint");
 function campfire(n2) {
-  return { fire: campFire({ THREE: three_module_min_exports, group: roomGroup, texture: stickerTexture, x: n2.x, y: n2.y }), n: n2, lift: 0, name: "Camp fire" };
+  return { prop: campFire({ THREE: three_module_min_exports, group: roomGroup, texture: stickerTexture, x: n2.x, y: n2.y }), n: n2, lift: 0, name: "Camp fire" };
 }
 __name(campfire, "campfire");
+function shrine(n2) {
+  return { prop: heartShrine({ THREE: three_module_min_exports, group: roomGroup, x: n2.x, y: n2.y }), n: n2, lift: 0, name: "Heart shrine" };
+}
+__name(shrine, "shrine");
+var REST_FIRE_X = 7.4;
+var restFire = null;
 function redShrine(x2, y2) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), W3 = 280, H3 = 260;
   c2.width = W3;
@@ -90687,6 +90852,7 @@ function syncRoom() {
     const cells3 = world.tree.cells.toArray();
     npcMeshes = world.npcs.toArray().map((n2) => {
       if (n2.role instanceof Campfire) return campfire(n2);
+      if (n2.role instanceof HeartShrine) return shrine(n2);
       const statue = n2.role instanceof Statue, cell = statue ? cells3[n2.role.keystone] : null;
       const name4 = statue ? cell.name : "Mentor", lift2 = statue ? PEDESTAL_H : 0;
       const hero = sticker(statue ? `statues/${name4.toLowerCase()}` : "heroes/mentor");
@@ -90718,6 +90884,7 @@ function syncRoom() {
       buildFlags(npcMeshes.filter((m2) => m2.statue));
       buildHill(rs2);
     } else stall = null;
+    restFire = is_rest(world.depth) && !(world.trail instanceof Some) ? campFire({ THREE: three_module_min_exports, group: roomGroup, texture: stickerTexture, x: REST_FIRE_X, y: 0 }) : null;
     basecamp = hub2 ? buildCamp({ THREE: three_module_min_exports, group: roomGroup, texture: stickerTexture, at: campSpots(), still: /* @__PURE__ */ __name(() => calm, "still"), zones: delta.get().reached + 1, tents: ownedTents }) : null;
     builtDoors = null;
     preloadFor(world);
@@ -92916,7 +93083,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "5b7e09b673b6" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "7e0a9d85b20e" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -92972,7 +93139,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"8bdf531"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "5b7e09b673b6" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"7884f71"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "7e0a9d85b20e" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -93654,8 +93821,8 @@ function drawHp(p2, dt2) {
   setFill(hpFill, p2.hp / bar);
   setFill(hpGhost, ghostHp / bar);
   setFill(hpGrey, (p2.hp + rally_grey(p2)) / bar);
-  const shrine = `${Math.round((1 - max4 / bar) * 1e3) / 10}%`;
-  if (hpShrine.style.width !== shrine) hpShrine.style.width = shrine;
+  const shrine2 = `${Math.round((1 - max4 / bar) * 1e3) / 10}%`;
+  if (hpShrine.style.width !== shrine2) hpShrine.style.width = shrine2;
   setText(hpText, `${p2.hp} / ${max4}`);
   hpEl.classList.toggle("low", p2.hp / max4 < 0.3);
   hpEl.classList.toggle("healed", (healFlash -= dt2) > 0);
@@ -93965,7 +94132,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "5b7e09b673b6" : "dev";
+var BUILD = true ? "7e0a9d85b20e" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -94510,7 +94677,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "5b7e09b673b6" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "7e0a9d85b20e" : "dev"}]`);
   }
 }
 __name(frame, "frame");
@@ -95077,9 +95244,9 @@ function frameBody(now) {
   const unlockedNow = new Set(world.unlocked.toArray());
   const mine = world.players.head.class instanceof Some ? world.players.head.class[0] : -1;
   npcMeshes.forEach((s2, i2) => {
-    if (s2.fire) {
-      s2.fire.tick(calm ? 0 : now, calm ? 0 : frameDt, world.npcs.toArray()[i2]?.role.used);
-      npcLabels[i2].y = s2.n.y + 2.7;
+    if (s2.prop) {
+      s2.prop.tick(calm ? 0 : now, calm ? 0 : frameDt, world.npcs.toArray()[i2]?.role.used);
+      npcLabels[i2].y = s2.n.y + (s2.prop.tall ?? 2.4) + 0.3;
       return;
     }
     const [wide, tall] = stickerSize(s2.hero.material.map.image, HERO_H), feet = s2.n.y + s2.lift;
@@ -95104,6 +95271,7 @@ function frameBody(now) {
     l2.mesh.position.set(l2.x, l2.y + l2.mesh.userData.tall / 2, LABEL_Z);
   }
   basecamp?.tick(now, frameDt, p2);
+  restFire?.tick(calm ? 0 : now, calm ? 0 : frameDt);
   speech.style.display = near.isOk() && !camp.isOpen() && !pickLine?.isConnected ? "block" : "none";
   const upNow = my > 0.5, upFresh = upNow && !upWas;
   upWas = upNow;
