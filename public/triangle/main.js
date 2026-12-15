@@ -46216,9 +46216,9 @@ function foothold_rings(t2, r2, clear3) {
       );
       let $1 = get(t2.rings, c2.id);
       if ($3 && $1 instanceof Ok) {
-        let ring = $1[0];
+        let ring2 = $1[0];
         let $22 = filter(
-          ring,
+          ring2,
           (id3) => {
             let $32 = get(t2.nodes, id3);
             if ($32 instanceof Ok && $32[0].kind instanceof Small) {
@@ -46302,8 +46302,8 @@ function footholds_past(t2, opened, clear3, seed) {
         let rings2 = foothold_rings(t2, r2, clear3);
         let fresh3 = filter(
           rings2,
-          (ring) => {
-            return !contains(used, ring);
+          (ring2) => {
+            return !contains(used, ring2);
           }
         );
         let _block;
@@ -46317,9 +46317,9 @@ function footholds_past(t2, opened, clear3, seed) {
           return [picks2, used, seed$2];
         } else {
           let s2 = next(seed$2);
-          let ring = nth2(pool$1, remainderInt(s2, length(pool$1)));
+          let ring2 = nth2(pool$1, remainderInt(s2, length(pool$1)));
           let spots3 = filter(
-            ring,
+            ring2,
             (id3) => {
               return !contains(picks2, id3);
             }
@@ -46333,7 +46333,7 @@ function footholds_past(t2, opened, clear3, seed) {
                 nth2(spots3, remainderInt(s22, length(spots3))),
                 picks2
               ),
-              prepend(ring, used),
+              prepend(ring2, used),
               s22
             ];
           }
@@ -47531,9 +47531,9 @@ function build2() {
   let rings$1 = from_list(rings2);
   let nearest2 = /* @__PURE__ */ __name((acc3, cell, tx, ty) => {
     let $1 = get(rings$1, cell.id);
-    let ring;
+    let ring2;
     if ($1 instanceof Ok) {
-      ring = $1[0];
+      ring2 = $1[0];
     } else {
       throw makeError(
         "let_assert",
@@ -47552,7 +47552,7 @@ function build2() {
       );
     }
     let _block;
-    let _pipe = ring;
+    let _pipe = ring2;
     let _pipe$1 = map3(
       _pipe,
       (_capture) => {
@@ -48000,9 +48000,9 @@ function build2() {
       let dx = $1[0];
       let dy = $1[1];
       let $22 = get(rings$1, c2.id);
-      let ring;
+      let ring2;
       if ($22 instanceof Ok) {
-        ring = $22[0];
+        ring2 = $22[0];
       } else {
         throw makeError(
           "let_assert",
@@ -48020,7 +48020,7 @@ function build2() {
           }
         );
       }
-      let outline = map3(ring, (id3) => {
+      let outline = map3(ring2, (id3) => {
         return find3(acc3, id3);
       });
       let ways2 = flat_map(
@@ -48744,12 +48744,12 @@ function ring_progress(t2, owned2, keystone) {
   let _pipe = get(t2.rings, keystone);
   let _pipe$1 = from_result(_pipe);
   _block = unwrap(_pipe$1, List$Empty$const);
-  let ring = _block;
+  let ring2 = _block;
   return [
-    count(ring, (_capture) => {
+    count(ring2, (_capture) => {
       return contains(owned2, _capture);
     }),
-    length(ring)
+    length(ring2)
   ];
 }
 __name(ring_progress, "ring_progress");
@@ -80683,16 +80683,16 @@ var assetlist_default = [
   ["art/audio/stinger/die.webm", 50901],
   ["art/audio/stinger/level.webm", 18651],
   ["art/audio/stinger/win.webm", 92731],
-  ["art/cache/castle-ground.webp", 3686],
-  ["art/cache/castle-hang.webp", 6894],
+  ["art/cache/castle-ground.webp", 4576],
+  ["art/cache/castle-hang.webp", 7672],
   ["art/cache/chain.webp", 1556],
-  ["art/cache/forest-ground.webp", 4540],
-  ["art/cache/forest-hang.webp", 7158],
+  ["art/cache/forest-ground.webp", 5074],
+  ["art/cache/forest-hang.webp", 7980],
   ["art/cache/gem.webp", 5808],
-  ["art/cache/mine-ground.webp", 2936],
-  ["art/cache/mine-hang.webp", 6562],
-  ["art/cache/spire-ground.webp", 3352],
-  ["art/cache/spire-hang.webp", 5382],
+  ["art/cache/mine-ground.webp", 3520],
+  ["art/cache/mine-hang.webp", 7152],
+  ["art/cache/spire-ground.webp", 4078],
+  ["art/cache/spire-hang.webp", 5998],
   ["art/camp/bench.webp", 8052],
   ["art/camp/board.webp", 7330],
   ["art/camp/firepit.webp", 9194],
@@ -81060,6 +81060,10 @@ var GLYPHS2 = {
     g2.line([0.6, 0.45], [0.85, 0.2]);
   }, "slam"),
   // Ram leap: drop and land hard
+  // ---- the tree's corners (TRIP-347): a stat node's axis, and the sheet triangle's corners ----
+  fighter: /* @__PURE__ */ __name((g2) => g2.text("F", 1.7), "fighter"),
+  rogue: /* @__PURE__ */ __name((g2) => g2.text("R", 1.7), "rogue"),
+  mage: /* @__PURE__ */ __name((g2) => g2.text("M", 1.7), "mage"),
   // ---- skills ----
   lance: /* @__PURE__ */ __name((g2) => {
     g2.shape([1, 0], [-0.4, -0.3], [-0.4, 0.3]);
@@ -81560,6 +81564,7 @@ var BONUS = [
 var bonusOf = /* @__PURE__ */ __name((b2) => BONUS.find(([c2]) => b2 instanceof c2) ?? [null, null, "utility"], "bonusOf");
 var BONUS_R = 12;
 var NOTABLE_R = 14;
+var STAT_R = 11;
 var ICON_AT = { rule: [0, 0.62], move: [0.22, 0.46], skill: [0.06, 0.5] };
 var heroImages = /* @__PURE__ */ new Map();
 function heroImage(name4) {
@@ -81651,16 +81656,18 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return n2.kind.grant instanceof GrantSkill ? "skill" : n2.kind.grant instanceof GrantMove ? "move" : "rule";
   }, "kindOf");
   const AX = /* @__PURE__ */ __name((a2) => a2 instanceof Fighter ? RED : a2 instanceof Rogue ? GREEN : BLUE, "AX");
+  const AXIS_GLYPH = /* @__PURE__ */ __name((a2) => a2 instanceof Fighter ? "fighter" : a2 instanceof Rogue ? "rogue" : "mage", "AXIS_GLYPH");
   const colorOf = /* @__PURE__ */ __name((n2) => {
     const k2 = kindOf(n2);
     if (k2 === "stat") return AX(n2.kind.bonus[0]);
     if (k2 === "bonus") return FAMILY[bonusOf(n2.kind.bonus)[2]];
     return n2.kind instanceof Keystone ? INK : KIND[k2];
   }, "colorOf");
-  const radiusOf = /* @__PURE__ */ __name((k2) => wholeTree ? R2[k2] * scaleOf() : k2 === "bonus" ? BONUS_R : ICON_AT[k2] ? NOTABLE_R : R2[k2] * scaleOf(), "radiusOf");
+  const radiusOf = /* @__PURE__ */ __name((k2) => wholeTree ? R2[k2] * scaleOf() : k2 === "bonus" ? BONUS_R : k2 === "stat" ? STAT_R : ICON_AT[k2] ? NOTABLE_R : R2[k2] * scaleOf(), "radiusOf");
   function nodeGlyph(n2, x2, y2, r2, col) {
     const k2 = kindOf(n2);
     if (k2 === "bonus") drawGlyph(ctx2, bonusOf(n2.kind.bonus)[1], x2, y2, r2 * 0.64, col);
+    else if (k2 === "stat" && r2 >= STAT_R) drawGlyph(ctx2, AXIS_GLYPH(n2.kind.bonus[0]), x2, y2, r2 * 0.64, col);
     else if (ICON_AT[k2]) drawGlyph(ctx2, icon(n2.kind.grant), x2, y2 + r2 * ICON_AT[k2][0], r2 * ICON_AT[k2][1], col);
   }
   __name(nodeGlyph, "nodeGlyph");
@@ -82776,18 +82783,16 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx2.strokeStyle = INK;
     ctx2.lineWidth = 2;
     ctx2.stroke();
-    const corner3 = /* @__PURE__ */ __name((pt2, col) => {
+    const corners = [[top, RED, "fighter"], [bl2, GREEN, "rogue"], [br2, BLUE, "mage"]];
+    for (const [pt2, col] of corners) {
       ctx2.fillStyle = col;
       ctx2.beginPath();
-      ctx2.arc(pt2[0], pt2[1], 7, 0, Math.PI * 2);
+      ctx2.arc(pt2[0], pt2[1], 11, 0, Math.PI * 2);
       ctx2.fill();
       ctx2.strokeStyle = INK;
       ctx2.lineWidth = 1.5;
       ctx2.stroke();
-    }, "corner");
-    corner3(top, RED);
-    corner3(bl2, GREEN);
-    corner3(br2, BLUE);
+    }
     const tot = st2.fighter + st2.rogue + st2.mage;
     if (tot > 0) {
       const dot = [0, 1].map((i2) => (top[i2] * st2.fighter + bl2[i2] * st2.rogue + br2[i2] * st2.mage) / tot);
@@ -82801,6 +82806,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.arc(dot[0], dot[1], 11, 0, Math.PI * 2);
       ctx2.stroke();
     }
+    for (const [pt2, , glyph2] of corners) drawGlyph(ctx2, glyph2, pt2[0], pt2[1], 8.5, "#fff");
     const axes = [["Fighter", st2.fighter, RED, new Fighter()], ["Rogue", st2.rogue, GREEN, new Rogue()], ["Mage", st2.mage, BLUE, new Mage()]];
     const wt2 = weights2(p2);
     axes.forEach(([n2, v3, c2, ax], i2) => {
@@ -84264,8 +84270,8 @@ __name(createHudTips, "createHudTips");
 
 // cacheart.js
 var ZONES = ["forest", "mine", "castle", "spire"];
-var GROUND = { forest: { w: 0.852, h: 0.859, sink: 0.039 }, mine: { w: 1.008, h: 0.859, sink: 0.039 }, castle: { w: 1.078, h: 0.82, sink: 0.039 }, spire: { w: 0.836, h: 0.859, sink: 0.039 } };
-var HANG = { forest: { w: 1.18, h: 1.258, top: 0.039, mid: 0.74, join: 0.529 }, mine: { w: 1.023, h: 1.188, top: 0.039, mid: 0.719, join: 0.512 }, castle: { w: 1.289, h: 1.297, top: 0.039, mid: 0.758, join: 0.647 }, spire: { w: 0.844, h: 1.336, top: 0.039, mid: 0.763, join: 0.424 } };
+var GROUND = { forest: { w: 0.977, h: 0.984, sink: 0.102 }, mine: { w: 1.133, h: 0.984, sink: 0.102 }, castle: { w: 1.203, h: 0.945, sink: 0.102 }, spire: { w: 0.961, h: 0.984, sink: 0.102 } };
+var HANG = { forest: { w: 1.305, h: 1.383, top: 0.102, mid: 0.803, join: 0.592 }, mine: { w: 1.148, h: 1.312, top: 0.102, mid: 0.781, join: 0.574 }, castle: { w: 1.414, h: 1.422, top: 0.102, mid: 0.821, join: 0.709 }, spire: { w: 0.969, h: 1.461, top: 0.102, mid: 0.825, join: 0.487 } };
 var CHAIN = { w: 0.25, period: 0.406 };
 var GEM = { w: 1.31, h: 1.17 };
 var DIP = 0.03;
@@ -86080,6 +86086,88 @@ var pink = /* @__PURE__ */ __name((r2, gr2, b2) => {
   return [r2, gr2, b2].map((v3, i2) => v3 + (to2[i2] - v3) * k2);
 }, "pink");
 
+// cues.js
+var DANGER = "#ff5b2e";
+function dangerRim(g2, pts, every = 12, depth = 9) {
+  const n2 = pts.length, seg = [], len = [0];
+  let area = 0;
+  for (let i2 = 0; i2 < n2; i2++) {
+    const [ax, ay] = pts[i2], [bx, by] = pts[(i2 + 1) % n2];
+    seg.push(Math.hypot(bx - ax, by - ay));
+    len.push(len[i2] + seg[i2]);
+    area += ax * by - bx * ay;
+  }
+  const L2 = len[n2], teeth = Math.max(6, Math.round(L2 / every)), out = area > 0 ? 1 : -1;
+  const at3 = /* @__PURE__ */ __name((t2) => {
+    t2 = (t2 % L2 + L2) % L2;
+    let i2 = 0;
+    while (i2 < n2 - 1 && len[i2 + 1] < t2) i2++;
+    const u2 = seg[i2] ? (t2 - len[i2]) / seg[i2] : 0, [ax, ay] = pts[i2], [bx, by] = pts[(i2 + 1) % n2];
+    return [ax + (bx - ax) * u2, ay + (by - ay) * u2];
+  }, "at");
+  g2.beginPath();
+  for (let k2 = 0; k2 < teeth; k2++) {
+    const t2 = k2 * L2 / teeth, half = L2 / teeth / 2, a2 = at3(t2 - half), c2 = at3(t2), b2 = at3(t2 + half);
+    const tx = b2[0] - a2[0], ty = b2[1] - a2[1], l2 = Math.hypot(tx, ty) || 1;
+    if (k2 === 0) g2.moveTo(...a2);
+    g2.lineTo(c2[0] + out * ty * depth / l2, c2[1] - out * tx * depth / l2);
+    g2.lineTo(...b2);
+  }
+  g2.closePath();
+  g2.fillStyle = DANGER;
+  g2.fill();
+}
+__name(dangerRim, "dangerRim");
+var ring = /* @__PURE__ */ __name((x2, y2, r2, n2 = 48) => Array.from({ length: n2 }, (_2, i2) => [x2 + r2 * Math.cos(i2 / n2 * Math.PI * 2), y2 + r2 * Math.sin(i2 / n2 * Math.PI * 2)]), "ring");
+var ball = /* @__PURE__ */ __name((g2, x2, y2, r2, fill) => {
+  g2.beginPath();
+  g2.arc(x2, y2, r2, 0, Math.PI * 2);
+  g2.fillStyle = fill;
+  g2.fill();
+}, "ball");
+var THEIR_SHOTS = {
+  // a slung stone
+  stone: /* @__PURE__ */ __name((g2) => {
+    dangerRim(g2, ring(48, 48, 36));
+    ball(g2, 48, 48, 30, "#b98d62");
+    g2.stroke();
+    ball(g2, 38, 38, 9, "#e3c39c");
+  }, "stone"),
+  // a hexer's curse: a violet ball with a pale ring in it
+  hex: /* @__PURE__ */ __name((g2) => {
+    dangerRim(g2, ring(48, 48, 38));
+    ball(g2, 48, 48, 32, "#8e44d8");
+    g2.stroke();
+    g2.lineWidth = 5;
+    g2.strokeStyle = "#e6ccff";
+    g2.beginPath();
+    g2.arc(48, 48, 16, 0.4, Math.PI * 1.7);
+    g2.stroke();
+  }, "hex"),
+  // a poisoner's dart (TRIP-123): a poison-green needle with a drop for a head, pointing right
+  // (it is turned to the way it flies)
+  dart: /* @__PURE__ */ __name((g2) => {
+    dangerRim(g2, [[6, 48], [54, 37], [67, 31], [86, 42], [89, 48], [86, 54], [67, 65], [54, 59]], 10, 6);
+    g2.beginPath();
+    g2.moveTo(12, 48);
+    g2.lineTo(56, 42);
+    g2.lineTo(56, 54);
+    g2.closePath();
+    g2.fillStyle = "#4f8f3a";
+    g2.fill();
+    g2.stroke();
+    g2.beginPath();
+    g2.moveTo(82, 48);
+    g2.quadraticCurveTo(68, 30, 54, 48);
+    g2.quadraticCurveTo(68, 66, 82, 48);
+    g2.closePath();
+    g2.fillStyle = "#7ed957";
+    g2.fill();
+    g2.stroke();
+  }, "dart")
+};
+var shotArt = /* @__PURE__ */ __name((s2) => s2.poison ? "dart" : s2.hex ? "hex" : "stone", "shotArt");
+
 // landing.js
 var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 var shortDate = /* @__PURE__ */ __name((iso) => {
@@ -86175,6 +86263,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "Danger reads without colour now: hazards and enemy shots have a toothed edge (yours stay smooth), elites have a framed health bar, and the skill tree marks Fighter, Rogue and Mage with F, R and M.",
     "Options has tabs (LB / RB, or Q / E), separate Music and Effects volume, a window setting and a choice of button icons, and the game pauses when its window loses focus or the controller disconnects. The start screen is a menu: New run, Options, Credits, and Continue after you quit to it.",
     "Music! Basecamp has a calm track, each zone has its own, bosses have a fight track, and hits, hurts, kills, landings, jumps, dashes and doors have new sounds.",
     "A crash now shows a friendly screen with Copy details and Restart, by keyboard or pad. A desktop app for Steam is on the way.",
@@ -87421,7 +87510,7 @@ function nameLabel(text, small, fill = false) {
   return m2;
 }
 __name(nameLabel, "nameLabel");
-function doorBadge(icon2, ring) {
+function doorBadge(icon2, ring2) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), s2 = 160;
   c2.width = c2.height = s2;
   g2.beginPath();
@@ -87431,13 +87520,13 @@ function doorBadge(icon2, ring) {
   g2.strokeStyle = "#3b2b25";
   g2.lineWidth = 10;
   g2.stroke();
-  g2.strokeStyle = ring;
+  g2.strokeStyle = ring2;
   g2.lineWidth = 6;
   g2.stroke();
   g2.font = "96px Nunito";
   g2.textAlign = "center";
   g2.textBaseline = "middle";
-  g2.fillStyle = ring;
+  g2.fillStyle = ring2;
   g2.fillText(icon2, s2 / 2, s2 / 2 + 6);
   const map5 = new Vh(c2);
   map5.colorSpace = Je;
@@ -88432,7 +88521,8 @@ __name(toScreen, "toScreen");
 function dropEnemyMesh(id3) {
   const m2 = enemyMeshes.get(id3);
   if (m2) {
-    roomGroup.remove(m2.body, m2.bar, m2.alert);
+    roomGroup.remove(m2.body, m2.bar, m2.frame, m2.alert);
+    m2.frame.geometry.dispose();
     for (const o2 of [m2.body, m2.bar, m2.alert]) {
       o2.geometry.dispose();
       o2.material.dispose();
@@ -88450,8 +88540,9 @@ function enemyMesh(e2) {
   alert.visible = false;
   const barW = w2 * (1 + 0.4 * (is_boss(e2.kind) ? 0 : e2.tier - 1));
   const bar = box2(barW, 0.12, 6732650);
-  roomGroup.add(body3, bar, alert);
-  return { body: body3, bar, alert, w: w2, barW, h: h2, art: enemyArt(e2) };
+  const frame2 = new Bs(new ks(barW + 0.1, 0.22, 1), edgeMat);
+  roomGroup.add(body3, bar, frame2, alert);
+  return { body: body3, bar, frame: frame2, alert, w: w2, barW, h: h2, art: enemyArt(e2) };
 }
 __name(enemyMesh, "enemyMesh");
 var enemyMood = /* @__PURE__ */ new Map();
@@ -88873,42 +88964,8 @@ function paintCard(g2, suit) {
 }
 __name(paintCard, "paintCard");
 var ART = {
-  // an enemy's shot: a slung stone
-  stone: drawn((g2) => {
-    blob(g2, 48, 48, 30, "#b98d62");
-    g2.stroke();
-    blob(g2, 38, 38, 9, "#e3c39c");
-  }),
-  // a hexer's curse: a violet ball with a pale ring in it
-  hex: drawn((g2) => {
-    blob(g2, 48, 48, 34, "#8e44d8");
-    g2.stroke();
-    g2.lineWidth = 5;
-    g2.strokeStyle = "#e6ccff";
-    g2.beginPath();
-    g2.arc(48, 48, 17, 0.4, Math.PI * 1.7);
-    g2.stroke();
-  }),
-  // a poisoner's dart (TRIP-123): a poison-green needle with a drop for a head, pointing right
-  // (it is turned to the way it flies)
-  dart: drawn((g2) => {
-    g2.beginPath();
-    g2.moveTo(6, 48);
-    g2.lineTo(58, 40);
-    g2.lineTo(58, 56);
-    g2.closePath();
-    g2.fillStyle = "#4f8f3a";
-    g2.fill();
-    g2.stroke();
-    g2.beginPath();
-    g2.moveTo(90, 48);
-    g2.quadraticCurveTo(70, 26, 56, 48);
-    g2.quadraticCurveTo(70, 70, 90, 48);
-    g2.closePath();
-    g2.fillStyle = "#7ed957";
-    g2.fill();
-    g2.stroke();
-  }),
+  // the enemies' shots (stone, hex, dart) in their sawtooth danger edge (cues.js, TRIP-347)
+  ...Object.fromEntries(Object.entries(THEIR_SHOTS).map(([name4, paint]) => [name4, drawn(paint)])),
   // a boar's tusks mid-charge: a hard white glint (blades glance off it)
   // the boar's iron plate (TRIP-209): a riveted steel shield, lit along its top edge
   plate: drawn((g2) => {
@@ -89342,16 +89399,16 @@ var ART = {
       shape2(g2, [[bx - 7, 74], [tx, ty], [bx + 7, 74]], i2 % 2 ? "#fff8d6" : "#ffe88f");
     }
     g2.restore();
-    const ring = /* @__PURE__ */ __name((w2, c2) => {
+    const ring2 = /* @__PURE__ */ __name((w2, c2) => {
       g2.lineWidth = w2;
       g2.strokeStyle = c2;
       g2.beginPath();
       g2.ellipse(48, 76, 40, 11, 0, 0, Math.PI * 2);
       g2.stroke();
     }, "ring");
-    ring(13, "#3b2b25");
-    ring(8, "#f2c14e");
-    ring(3, "#fffbe6");
+    ring2(13, "#3b2b25");
+    ring2(8, "#f2c14e");
+    ring2(3, "#fffbe6");
   }),
   // the Trickster's razor cards (TRIP-55): a playing card standing upright, one per suit, fanned
   // along the slash. Pips only, no letters: a letter is mush at this size
@@ -90494,7 +90551,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"0f731fd"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "f7600d506b07" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"7b7d6e3"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "f7600d506b07" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -92262,9 +92319,10 @@ function frameBody(now) {
       enemyMeshes.set(e2.id, enemyMesh(e2));
     }
     here.add(e2.id);
-    const { body: body3, bar, alert, barW, w: w2, h: h2 } = enemyMeshes.get(e2.id);
+    const { body: body3, bar, frame: frame2, alert, barW, w: w2, h: h2 } = enemyMeshes.get(e2.id);
     const gone = e2.hp <= 0, lying = gone && corpse(e2);
     bar.visible = !gone && !isGong(e2);
+    frame2.visible = bar.visible && is_elite(e2);
     body3.visible = (!gone || dying(e2) || lying) && !isGong(e2);
     const old = same ? was.enemies.get(e2.id) : null;
     const ex = old ? between2(old.x, e2.x, part) : e2.x, ey = old ? between2(old.y, e2.y, part) : e2.y;
@@ -92359,6 +92417,7 @@ function frameBody(now) {
     const frac = e2.hp / e2.max_hp;
     bar.scale.x = Math.max(frac, 1e-3);
     bar.position.set(ex - barW * (1 - frac) / 2, ey + h2 + 0.3, 0);
+    frame2.position.set(ex, ey + h2 + 0.3, -0.05);
   }
   for (const id3 of [...enemyMeshes.keys()]) if (!here.has(id3)) dropEnemyMesh(id3);
   frontOfBodies(bodies);
@@ -92367,8 +92426,8 @@ function frameBody(now) {
   const flying2 = Object.fromEntries(Object.keys(ART).map((k2) => [k2, []]));
   for (const s2 of world.projectiles.toArray()) {
     const at3 = { x: s2.x - s2.vx * back3, y: s2.y - s2.vy * back3 };
-    if (s2.poison) flying2.dart.push({ ...at3, w: shot_size * 2.4, h: shot_size * 2.4, turn: Math.atan2(s2.vy, s2.vx) });
-    else (s2.hex ? flying2.hex : flying2.stone).push({ ...at3, w: shot_size * (s2.hex ? 1.9 : 1.5), h: shot_size * (s2.hex ? 1.9 : 1.5), turn: now / 90 });
+    const art = shotArt(s2), k2 = shot_size * { dart: 2.4, hex: 1.9, stone: 1.5 }[art];
+    flying2[art].push({ ...at3, w: k2, h: k2, turn: art === "dart" ? Math.atan2(s2.vy, s2.vx) : now / 90 });
   }
   const smites = smiting(p2);
   for (const s2 of world.strikes.toArray()) {
