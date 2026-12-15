@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Corners: privacy</title>
+<meta name="description" content="What Three Corners sends to its developer, why, and how to turn it off.">
+<style>
+:root { --bg:#fbf6ee; --surface:#fff; --ink:#3b2b25; --strong:#2b1d18; --body:#5b4a43; --muted:#8a766d; --line:#e9dccb; --accent:#4a4fc4;
+  --sans: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1512; --surface:#251d19; --ink:#e9dccb; --strong:#fbf6ee; --body:#d8cabf; --muted:#a8968b; --line:#3d312b; --accent:#a9acff; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--body); font:17px/1.6 var(--sans); padding:32px 16px 80px; }
+main { max-width:44rem; margin:0 auto; }
+.eyebrow { font-size:14px; color:var(--muted); margin:0; }
+h1 { color:var(--strong); font:800 2rem/1.2 var(--sans); margin:4px 0 12px; }
+h2 { color:var(--strong); font:800 1.2rem/1.3 var(--sans); margin:28px 0 8px; }
+p, ul { margin:0 0 12px; }
+ul { padding-left:22px; }
+li { margin-bottom:4px; }
+b { color:var(--strong); }
+a { color:var(--accent); }
+.card { background:var(--surface); border:3px solid var(--ink); border-radius:14px; padding:16px 20px; margin:16px 0; }
+table { border-collapse:collapse; width:100%; margin:0 0 12px; display:block; overflow-x:auto; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
+th { color:var(--strong); }
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Three Corners · updated 14 December 2026</p>
+<h1>Privacy</h1>
+<div class="card">
+<p><b>In short:</b> while you play, Three Corners sends each run to its developer so the game can be balanced. A run is your moves, your build and how far you got. It carries a random id made on your device, and nothing that names you. You can turn it off on the first screen, with O, or in Options.</p>
+</div>
+
+<h2>What is sent</h2>
+<table>
+<thead><tr><th>What</th><th>What it holds</th><th>When</th></tr></thead>
+<tbody>
+<tr><td>A run</td><td>Your class, the points you spent on the tree, the rooms you went through, the time, your level and health, how the run ended, the difficulty.</td><td>As you play (after each room) and when the run ends</td></tr>
+<tr><td>Its replay</td><td>The run's random seed and the keys or buttons you pressed, so the developer can watch the run play back.</td><td>With the run</td></tr>
+<tr><td>A playtest note (only if you take one, with F or L3)</td><td>The text and tags you write, a picture of the part of the screen you boxed, and up to 30 seconds of your voice if you hold the record button.</td><td>When you save the note</td></tr>
+<tr><td>With each of these</td><td>An install id: 32 random characters made the first time, kept on your device. And the game's build id.</td><td></td></tr>
+</tbody>
+</table>
+
+<h2>What is not sent or kept</h2>
+<ul>
+<li>No name, email, account, or anything you typed outside a playtest note.</li>
+<li>No IP address is stored. The host (Netlify) sees it to deliver the upload and to stop floods (more than 10 uploads a minute from one address). The game's server code never reads or keeps it.</li>
+<li>No cookies, ads, analytics or third-party trackers.</li>
+</ul>
+
+<h2>Why</h2>
+<p>To balance and fix the game: to see which rooms are too hard, which builds are too strong, and where players get stuck, and to play back a run that went wrong. Runs are never sold, shared or used for anything else.</p>
+
+<h2>Where it is kept, and for how long</h2>
+<p>In Netlify Blobs storage, on Netlify's servers in the United States. Only the developer can read it. Runs are kept while the game is being developed and balanced, through Early Access.</p>
+
+<h2>Turning it off</h2>
+<ul>
+<li>The first time the game starts, it asks: <b>Share runs</b> or <b>Don't share</b>.</li>
+<li>Any time later: press <b>O</b>, or open <b>Options</b> and switch <b>Run uploads</b> off.</li>
+<li>Turning it off also deletes any runs still waiting on your device to be sent.</li>
+</ul>
+
+<h2>On your device</h2>
+<p>Your progress, settings and the install id are saved on your device (the browser's local storage, or the desktop app's). They leave it only as described above. Clearing the game's data deletes them.</p>
+
+<h2>Questions</h2>
+<p>Three Corners is made by one developer, escherize. To ask about your data or have your runs deleted, write on the game's Steam community page once it is live.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Corners: when to launch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#f4f6f9; --surface:#fff; --surface-2:#eef1f6; --ink:#17202c; --muted:#5a6575; --line:#dbe0e8;
+  --accent:#2553c9; --accent-soft:#e6edfc; --good:#1b7f3b; --good-soft:#e4f4e8; --warn:#9a5b00; --warn-soft:#fdf1dc;
+  --sans: system-ui,-apple-system,"Segoe UI",sans-serif; --mono: ui-monospace,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1319; --surface:#161c25; --surface-2:#1c2330; --ink:#e4e9f0;
+  --muted:#98a3b3; --line:#2a3240; --accent:#8aa8ff; --accent-soft:#1f2b47; --good:#7fd69a; --good-soft:#1a3324;
+  --warn:#f0b35a; --warn-soft:#3a2c14; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { background:var(--bg); color:var(--ink); font:15px/1.6 var(--sans); margin:0; padding:28px 16px 120px; }
+.wrap { max-width:880px; margin:0 auto; display:grid; gap:14px; }
+.eyebrow { font:12px var(--mono); color:var(--muted); }
+h1 { font:600 28px/1.2 var(--sans); margin:4px 0 6px; }
+h3 { font:600 16px/1.35 var(--sans); margin:0; flex:1; }
+p { margin:0 0 8px; max-width:76ch; }
+ul { margin:0 0 8px; padding-left:20px; max-width:76ch; }
+code { font:.86em var(--mono); background:var(--surface-2); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+a { color:var(--accent); overflow-wrap:anywhere; }
+table { border-collapse:collapse; margin:4px 0 10px; font-size:14px; }
+th, td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+th { background:var(--surface-2); }
+.intro p { color:var(--muted); }
+nav.jump { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:6px; padding:8px 0; background:var(--bg); }
+nav.jump a { font:12px var(--mono); text-decoration:none; color:var(--muted); border:1px solid var(--line);
+  border-radius:999px; padding:2px 9px; background:var(--surface); }
+nav.jump a.done { color:var(--good); border-color:var(--good); background:var(--good-soft); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); background:var(--warn-soft); }
+/* Mini map: the questions down the side, on screens wide enough to hold it beside the cards. */
+aside.minimap { display:none; }
+@media (min-width: 1360px) {
+  aside.minimap { display:block; position:fixed; top:24px; bottom:90px; width:230px; overflow-y:auto;
+    left:max(12px, calc(50% - 440px - 254px)); font-size:12.5px; line-height:1.35; }
+  aside.minimap a { display:flex; gap:7px; align-items:baseline; padding:4px 8px; margin-bottom:2px; border-radius:6px;
+    color:var(--muted); text-decoration:none; border-left:3px solid transparent; }
+  aside.minimap a:hover { background:var(--surface-2); color:var(--ink); }
+  aside.minimap .n { font:11px var(--mono); min-width:18px; }
+  aside.minimap .t { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  aside.minimap .b { color:var(--warn); }
+  aside.minimap a.done { color:var(--good); background:var(--good-soft); }
+  aside.minimap a.deferred { color:var(--warn); background:var(--warn-soft); }
+  aside.minimap a.current { border-left-color:var(--accent); color:var(--ink); }
+}
+.card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; scroll-margin-top:48px; }
+.card.focus { outline:2px solid var(--accent); outline-offset:2px; }
+.card.done { background:var(--good-soft); border-color:var(--good); }
+.card.deferred { background:var(--warn-soft); border-color:var(--warn); }
+.head { display:flex; gap:10px; align-items:baseline; margin-bottom:8px; }
+.num { font:500 13px var(--mono); color:var(--accent); }
+.pill { font:11px var(--mono); color:var(--warn); border:1px solid var(--warn); border-radius:999px; padding:0 7px; }
+.why { margin:8px 0; padding:8px 10px; border-left:3px solid var(--line); }
+.why .lbl { display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+.why p:first-of-type { margin-top:0; } .why p:last-child { margin-bottom:0; }
+figure.diagram { margin:10px 0; padding:10px; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:auto; text-align:center; }
+figure.diagram svg { max-width:100%; height:auto; }
+details { margin:4px 0 8px; } summary { cursor:pointer; color:var(--muted); font-size:13px; }
+details .body { border-left:3px solid var(--line); padding-left:10px; margin-top:6px; }
+.opts { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.opt { display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:start; padding:8px 10px;
+  border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+.opt:hover { border-color:var(--accent); }
+.opt:has(input:checked) { border-color:var(--accent); background:var(--accent-soft); }
+.opt.defer { border-style:dashed; color:var(--muted); }
+.opt input { margin-top:4px; }
+kbd { font:500 12px var(--mono); color:var(--accent); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; margin-right:6px; }
+.sub { display:block; color:var(--muted); font-size:13px; margin-top:2px; }
+.loc { font:11px var(--mono); color:var(--muted); border:1px solid currentColor; border-radius:4px; padding:0 5px; margin-left:8px; }
+.tag { font:11px var(--mono); color:var(--good); background:var(--good-soft); border-radius:4px; padding:1px 6px; margin-left:8px; }
+textarea { width:100%; margin-top:8px; font:14px/1.5 var(--sans); padding:8px 10px; border:1px solid var(--line);
+  border-radius:8px; background:var(--surface); color:var(--ink); resize:vertical; }
+.row { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
+.qstate { font:12px var(--mono); color:var(--muted); }
+button { font:500 14px var(--sans); border-radius:8px; padding:8px 14px; cursor:pointer; border:1px solid var(--accent);
+  background:var(--accent); color:#fff; }
+button.ghost { background:transparent; color:var(--muted); border-color:var(--line); padding:4px 10px; font-size:13px; }
+.bar { position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--line); padding:10px 16px; }
+.bar .in { max-width:880px; margin:0 auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+#status { flex:1; font-size:13px; color:var(--muted); }
+#out { font:12px/1.4 var(--mono); min-height:160px; }
+dialog#keys { border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); max-width:560px; padding:18px 20px; }
+dialog#keys::backdrop { background:rgba(0,0,0,.35); }
+dialog#keys td:first-child { white-space:nowrap; }
+.keys { font:12px var(--mono); color:var(--muted); }
+
+/* Three Corners paper (TRIP-254): the GMTK page's palette and type; touch first (Steam Deck). */
+:root { --bg:#fbf6ee; --surface:#fff; --surface-2:#f4ece2; --ink:#3b2b25; --muted:#8a766d; --line:#e6d9ca;
+  --accent:#3b2b25; --accent-soft:#f4ece2; --good:#2f7d4f; --good-soft:#e6f3ea; --warn:#8a5a00; --warn-soft:#fff4d6;
+  --yellow:#ffc93c; --sans: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1d1613; --surface:#2a201c; --surface-2:#3a2d27; --ink:#f4ece2;
+  --muted:#b09f94; --line:#46382f; --accent:#f4ece2; --accent-soft:#3a2d27; --good:#8fd8a8; --good-soft:#1f3326;
+  --warn:#ffc93c; --warn-soft:#3a2f14; color-scheme:dark; } }
+body { font:16px/1.55 var(--sans); padding-bottom:130px; }
+.wrap { max-width:920px; }
+h1, h3 { font-family:"Baloo 2", Nunito, system-ui, sans-serif; color:var(--ink); }
+h1 { font-weight:800; font-size:clamp(30px,4.6vw,42px); line-height:1.1; }
+h3 { font-weight:800; font-size:21px; line-height:1.2; }
+.eyebrow { font:800 14px/1.3 var(--sans); letter-spacing:.02em; }
+.intro p { color:var(--ink); }
+.card { border:3px solid var(--ink); border-radius:14px; padding:20px 22px; }
+.card.done { background:var(--surface); border-color:var(--good); box-shadow:0 0 0 2px var(--good) inset; }
+.card.deferred { background:var(--surface); border-color:var(--warn); box-shadow:0 0 0 2px var(--warn) inset; }
+.card.focus { outline:3px solid #6ec6ff; outline-offset:3px; }
+.num { display:inline-grid; place-items:center; width:34px; height:34px; flex:none; border-radius:50%; background:var(--yellow);
+  color:#3b2b25; border:2.5px solid var(--ink); font:800 17px/1 "Baloo 2", Nunito, sans-serif; align-self:center; }
+.head { align-items:center; }
+.why { border-left-color:var(--yellow); border-left-width:4px; }
+.why .lbl { font-weight:800; }
+figure.diagram { border:2px solid var(--line); border-radius:12px; }
+code { background:var(--surface-2); color:var(--ink); }
+th { background:var(--surface-2); font-weight:800; }
+.opt { min-height:52px; padding:12px 14px; border:2px solid var(--line); border-radius:12px; -webkit-tap-highlight-color:transparent; }
+.opt:hover { border-color:var(--ink); }
+.opt:has(input:checked) { border-color:var(--ink); background:var(--surface-2); box-shadow:0 0 0 1px var(--ink) inset; }
+.opt input { width:20px; height:20px; margin-top:2px; accent-color:var(--ink); }
+.opt > span { font-weight:700; color:var(--ink); }
+.opt .sub { font-weight:400; }
+.tag { font:800 11.5px/1 var(--sans); background:var(--yellow); color:#3b2b25; border:1.5px solid #3b2b25; border-radius:999px; padding:3px 7px; }
+.loc { font:700 11.5px/1 var(--sans); border-radius:999px; padding:3px 7px; }
+kbd { color:var(--muted); font-size:11px; }
+textarea { min-height:48px; font:16px/1.45 var(--sans); border:2px solid var(--line); border-radius:12px; background:var(--bg); }
+textarea:focus { outline:none; border-color:var(--ink); }
+nav.jump a { font:800 13px/1 var(--sans); padding:8px 13px; border:2px solid var(--ink); color:var(--ink); min-height:34px; }
+nav.jump a.done { color:var(--good); border-color:var(--good); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); }
+button { font:800 17px/1 var(--sans); min-height:48px; padding:10px 20px; border-radius:12px; border:3px solid var(--ink);
+  background:var(--surface); color:var(--ink); -webkit-tap-highlight-color:transparent; }
+button:disabled { opacity:.55; cursor:default; }
+button:focus-visible { outline:3px solid #6ec6ff; outline-offset:2px; }
+button#send { background:var(--yellow); color:#3b2b25; border-color:#3b2b25; }
+button.ghost { min-height:36px; font-size:14px; border-width:2px; }
+.bar { border-top:3px solid var(--ink); padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); }
+.bar .in { max-width:920px; }
+#status { font-size:15px; }
+#status.ok { color:var(--good); font-weight:800; }
+#status.bad { color:#d2483c; font-weight:800; }
+figure.diagram svg { max-width:min(100%, 640px); }
+figure.diagram svg { max-width:100%; }
+.body table, details table { display:block; overflow-x:auto; max-width:100%; } .wrap > * { min-width:0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="intro"><div class="eyebrow">Three Corners · 2026-12-14 · follows the release-plan form</div><h1>Three Corners: when to launch</h1><p>On the release-plan form you chose Next Fest in June, then Early Access, and wrote: "Accelerate the timeline tho. We should consider launching around any similar games." This form proposes dates. I checked Steam's 2027 calendar and the similar games due in the first half of 2027 (sources and dates in the appendix).</p>
+<p><b>Headline:</b> Next Fest cannot move earlier. Valve cancelled the February 2027 Next Fest on Nov 30, so June 14-21 is the first one. A game that launches before it can never enter one. What can move earlier is everything that earns wishlists, and the launch: the store page in late January, the Steam demo in early March, and Early Access on July 15, the first week after the Summer Sale.</p>
+<p>The privacy notice, credits, bundled fonts, AI-disclosure draft and store-page draft are built in the same PR (TRIP-345); the last question checks one fact the disclosure needs.</p><p class="keys">Keyboard: press <kbd>⌘</kbd><kbd>K</kbd> (<kbd>Ctrl</kbd><kbd>K</kbd>) for the cheatsheet.</p></header>
+<nav class="jump"><a href="#q-calendar" data-nav="calendar">1</a><a href="#q-rivals" data-nav="rivals">2</a><a href="#q-demo" data-nav="demo">3</a><a href="#q-browser" data-nav="browser">4</a><a href="#q-chart" data-nav="chart">5</a><a href="#appendix">A</a></nav>
+<aside class="minimap" aria-label="Questions"><a href="#q-calendar" data-nav="calendar"><span class="n">1</span><span class="t">Which calendar?</span><span class=b>●</span></a><a href="#q-rivals" data-nav="rivals"><span class="n">2</span><span class="t">How do we time the launch around similar games?</span></a><a href="#q-demo" data-nav="demo"><span class="n">3</span><span class="t">What is the free demo?</span><span class=b>●</span></a><a href="#q-browser" data-nav="browser"><span class="n">4</span><span class="t">What happens to the free browser build?</span></a><a href="#q-chart" data-nav="chart"><span class="n">5</span><span class="t">Was the class chart made with an AI image model?</span></a><a href="#appendix"><span class="n">A</span><span class="t">Appendix: the calendar and sources</span></a></aside>
+<section class="card" id="q-calendar" data-qid="calendar" data-type="single" data-title="Which calendar?" data-rec="fast_fest"><div class="head"><span class="num">1</span><h3>Which calendar?</h3><span class="pill">blocks work</span></div><div class="why"><span class="lbl">Zoom out</span><p>This sets the dates every other release task works back from: the Steam fee and store page, the demo cut, the Next Fest registration, and the launch build. Already decided: Next Fest in June, then Early Access at $6.99.</p></div><div class="body"><p>Fixed dates from Valve (checked Dec 14):</p>
+<ul><li>Next Fest: <b>June 14-21</b>. Register by <b>Apr 25</b>. Demo and store page in for the press preview by May 10; everything by May 24. A game gets one Next Fest, and only before it launches.</li>
+<li>Sales: Spring Sale Mar 18-25, Summer Sale Jun 24 - Jul 8. Indie advice (GameDiscoverCo) is not to launch during a big sale.</li>
+<li>A coming-soon page must be public for at least 2 weeks before launch. A store page review takes at least 7 business days, and Valve says reviews are running slow now.</li>
+<li>Demos earn more at a fest when they were already out for weeks or months (Zukowski, and the TRIP-341 research: about 2.5x the wishlists).</li></ul>
+<p>The plan on the release-plan form had the store page by February and the demo before the fest. Each option below changes how early those come and when the paid launch is.</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" font-family="system-ui,sans-serif" font-size="12"><rect width="860" height="250" fill="#fff"/><line x1="40" y1="30" x2="40" y2="240" stroke="#e3e6ec"/><text x="44" y="22" fill="#5a6575" font-weight="600">Jan</text><line x1="157" y1="30" x2="157" y2="240" stroke="#e3e6ec"/><text x="161" y="22" fill="#5a6575" font-weight="600">Feb</text><line x1="263" y1="30" x2="263" y2="240" stroke="#e3e6ec"/><text x="267" y="22" fill="#5a6575" font-weight="600">Mar</text><line x1="380" y1="30" x2="380" y2="240" stroke="#e3e6ec"/><text x="384" y="22" fill="#5a6575" font-weight="600">Apr</text><line x1="493" y1="30" x2="493" y2="240" stroke="#e3e6ec"/><text x="497" y="22" fill="#5a6575" font-weight="600">May</text><line x1="610" y1="30" x2="610" y2="240" stroke="#e3e6ec"/><text x="614" y="22" fill="#5a6575" font-weight="600">Jun</text><line x1="723" y1="30" x2="723" y2="240" stroke="#e3e6ec"/><text x="727" y="22" fill="#5a6575" font-weight="600">Jul</text><line x1="840" y1="30" x2="840" y2="240" stroke="#e3e6ec"/><text x="40" y="52" fill="#5a6575">Steam</text><rect x="327" y="60" width="30" height="18" rx="4" fill="#c9d1de"/><text x="327" y="92" fill="#17202c">Spring Sale</text><rect x="606" y="60" width="15" height="18" rx="4" fill="#c9d1de"/><text x="621" y="56" text-anchor="end" fill="#17202c">Mountaineering Fest</text><rect x="659" y="90" width="30" height="18" rx="4" fill="#f0b35a"/><text x="659" y="122" fill="#17202c">Next Fest</text><rect x="697" y="60" width="57" height="18" rx="4" fill="#c9d1de"/><text x="697" y="92" fill="#17202c">Summer Sale</text><circle cx="470" cy="127" r="7" fill="#9a5b00"/><text x="480" y="131" fill="#17202c" font-weight="600">register by Apr 25</text><text x="40" y="172" fill="#5a6575">Plan</text><circle cx="142" cy="189" r="7" fill="#2553c9"/><text x="152" y="193" fill="#17202c" font-weight="600">store page</text><circle cx="274" cy="214" r="7" fill="#2553c9"/><text x="284" y="218" fill="#17202c" font-weight="600">demo</text><circle cx="776" cy="189" r="7" fill="#1b7f3b"/><text x="786" y="193" fill="#17202c" font-weight="600"></text><text x="656" y="230" fill="#1b7f3b" font-weight="600">Early Access Jul 15</text></svg></figure><div class="why"><span class="lbl">Why the recommendation</span><p>The recommended calendar keeps Next Fest and moves every step that earns wishlists earlier. Wishlists only count once the page is public, so a page in late January gives about 20 weeks of wishlists before the fest instead of 16. A demo in early March has three months to collect players before the fest. July 15 is the first Thursday after the Summer Sale ends: launching inside the sale, or in the two days between the fest and the sale, puts the launch against every discount on Steam.</p>
+<p>Launching in April instead is faster money, but it gives up Next Fest for good, and the store page would have only about ten weeks of wishlists. What would change my mind: if the page has fewer than about 1,000 wishlists by the end of April, Next Fest earns little (median 322 in a fest for games under 1,000), and April-to-May Early Access with no fest becomes the better bet.</p></div><details><summary>Evidence and details</summary><div class="body"><p>Work each date needs: store page = $100 fee, capsules, 5 screenshots, trailer, descriptions, AI disclosure (drafts in design/release). Demo = a cut of the game (next question) and the Electron build. Launch = the store build with the title menu, saves and options (TRIP-343), audio (TRIP-342), Steam Deck check.</p></div></details><div class="opts"><label class="opt"><input type="radio" name="q-calendar" value="fast_fest" data-label="Store page late January, free demo early March, Next Fest June, Early Access Thu July 15" data-key="a"><span><kbd>a</kbd> Store page late January, free demo early March, Next Fest June, Early Access Thu July 15<span class="tag">recommended</span><span class=sub><b>Then:</b> You pay the $100 Steam fee and approve the capsule in January. The Electron build and demo cut have to be ready by early March, so desktop build work comes before audio polish. Register for Next Fest in April.</span></span></label><label class="opt"><input type="radio" name="q-calendar" value="fest_launch_june" data-label="Same, but launch Early Access Tue June 22, the day after the fest" data-key="s"><span><kbd>s</kbd> Same, but launch Early Access Tue June 22, the day after the fest<span class=sub><b>Then:</b> Three weeks sooner. The launch lands two days before the Summer Sale starts, so it competes with every discount and has two days of 'new' before the sale buries it. Fest wishlists convert while they are fresh.</span></span></label><label class="opt"><input type="radio" name="q-calendar" value="spring_ea" data-label="Skip Next Fest: store page late January, Early Access Thu April 8" data-key="d"><span><kbd>d</kbd> Skip Next Fest: store page late January, Early Access Thu April 8<span class=sub><b>Then:</b> Money and reviews three months sooner. The game can never enter Next Fest. The launch has only about ten weeks of wishlists behind it, so week-one sales are small. Updates in Early Access then carry the marketing.</span></span></label><label class="opt"><input type="radio" name="q-calendar" value="oct_fest" data-label="Slower: October Next Fest (date not set yet), launch in November" data-key="f"><span><kbd>f</kbd> Slower: October Next Fest (date not set yet), launch in November<span class=sub><b>Then:</b> Four more months for content and polish, against your note to accelerate. Only worth it if the June fest is missed (registration Apr 25).</span></span></label><label class="opt defer"><input type="radio" name="q-calendar" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="calendar" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="calendar">Clear</button></div></section><section class="card" id="q-rivals" data-qid="rivals" data-type="single" data-title="How do we time the launch around similar games?" data-rec="dodge_same_week"><div class="head"><span class="num">2</span><h3>How do we time the launch around similar games?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>You asked to consider launching around similar games. Steam has no roguelite or platformer fest in the first half of 2027, so the only 'similar games' lever is the launch week itself.</p></div><div class="body"><p>Similar games due in early 2027: Gunny Ascend (roguelite platformer, Feb 11), Kidbash: Super Legend (roguelike action platformer, "early 2027"), Wilderings: The Lost Spring (action roguelite, spring), Tenjutsu (Devolver, by Dead Cells' former director, 2027, no date). None is dated near July yet.</p>
+<p>What the data says:</p>
+<ul><li>GameDiscoverCo: launching the same week as a big game did not change conversion. Interest before launch decides it. The exception: press and streamers too busy to cover you.</li>
+<li>Zukowski: the number of launches that week matters, not their size. A big genre launch is a press hook ("if you liked X").</li>
+<li>Kitfox and Silksong-era reporting: avoid the same week as a heavily marketed game in your exact subgenre. Players moved only within the same narrow subgenre.</li></ul></div><div class="why"><span class="lbl">Why the recommendation</span><p>Pick dates by Steam's calendar, and move the launch by a week only if a big roguelite platformer (Tenjutsu is the likely one) dates itself into our week. Riding a big launch helps a game that already has an audience; ours will have a few thousand wishlists at most, and a same-subgenre giant takes exactly the players we want that week. Using similar games in the store page and trailer copy costs nothing and gets the 'if you liked X' traffic without the clash. What would change my mind: a small, similar game launching near us is fine and may even help through Steam's 'More like this'.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-rivals" value="dodge_same_week" data-label="Steam&#x27;s calendar first; dodge only the week of a big roguelite platformer" data-key="a"><span><kbd>a</kbd> Steam&#x27;s calendar first; dodge only the week of a big roguelite platformer<span class="tag">recommended</span><span class=sub><b>Then:</b> I watch release dates monthly (Tenjutsu, Kidbash, Wilderings) and flag a clash. The store copy names the genre neighbours for 'More like this' traffic.</span></span></label><label class="opt"><input type="radio" name="q-rivals" value="ride" data-label="Launch the same week as a big roguelite platformer on purpose" data-key="s"><span><kbd>s</kbd> Launch the same week as a big roguelite platformer on purpose<span class=sub><b>Then:</b> Our date waits on theirs, which is not set. Press angle 'a small one to play after X'. Risks losing the week to them.</span></span></label><label class="opt"><input type="radio" name="q-rivals" value="ignore" data-label="Ignore other games entirely" data-key="d"><span><kbd>d</kbd> Ignore other games entirely<span class=sub><b>Then:</b> Simplest. GameDiscoverCo's data backs it for most clashes; the same-subgenre case is the risk.</span></span></label><label class="opt defer"><input type="radio" name="q-rivals" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="rivals" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="rivals">Clear</button></div></section><section class="card" id="q-demo" data-qid="demo" data-type="single" data-title="What is the free demo?" data-rec="zone1"><div class="head"><span class="num">3</span><h3>What is the free demo?</h3><span class="pill">blocks work</span></div><div class="why"><span class="lbl">Zoom out</span><p>The demo goes out in early March on the recommended calendar, on Steam (needs the store page) and itch. It also stands in for Next Fest. Its size decides how much of the run players try before buying.</p></div><div class="body"><p>A run is four zones of about 11 rooms each, a boss at the top of each, about 35 minutes. Classes unlock as you play; 15 in all.</p>
+<p>Demos that end on a high and leave players wanting the next thing convert best. Too much demo and players feel done; too little and they never reach the part that hooks (here: a build that snowballs).</p></div><div class="why"><span class="lbl">Why the recommendation</span><p>Zone 1 with its boss, then a 'the mountain goes on' screen. A build only starts to snowball after about ten rooms, and the Forest boss is a clear high to end on. Zone 2 as well gives away almost half the run. A time limit feels cheap in a roguelite, where the fun is the run's shape. What would change my mind: playtest notes saying zone 1 alone does not show what the tree can do.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-demo" value="zone1" data-label="Zone 1 (Forest) and its boss, a few classes, then a wishlist screen" data-key="a"><span><kbd>a</kbd> Zone 1 (Forest) and its boss, a few classes, then a wishlist screen<span class="tag">recommended</span><span class=sub><b>Then:</b> A build flag cuts the run after the first boss. A worker adds the end screen with a wishlist link. Classes unlocked: about 4.</span></span></label><label class="opt"><input type="radio" name="q-demo" value="zone12" data-label="Zones 1 and 2 and both bosses" data-key="s"><span><kbd>s</kbd> Zones 1 and 2 and both bosses<span class=sub><b>Then:</b> More to show at Next Fest; about half the run is free.</span></span></label><label class="opt"><input type="radio" name="q-demo" value="timed" data-label="The whole game, 30 minutes of play" data-key="d"><span><kbd>d</kbd> The whole game, 30 minutes of play<span class=sub><b>Then:</b> Everything on show; the clock ends runs mid-climb, which feels bad in a roguelite.</span></span></label><label class="opt defer"><input type="radio" name="q-demo" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="demo" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="demo">Clear</button></div></section><section class="card" id="q-browser" data-qid="browser" data-type="single" data-title="What happens to the free browser build?" data-rec="demo_public"><div class="head"><span class="num">4</span><h3>What happens to the free browser build?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>Today the whole game is free in the browser at escherize.netlify.app/triangle, and it feeds the run uploads you balance from. Once there is a $6.99 version, a free full version undercuts it.</p></div><div class="body"><p>The browser build is how playtesters reach the game, and their runs and notes drive balance. Steam does not forbid a free web version, but players who find it will not pay. It also keeps the 'free' label: players and press may see the Steam page as charging for a web game.</p></div><div class="why"><span class="lbl">Why the recommendation</span><p>Keep it as the playtest build, unlisted, until the Steam page goes public in January; then cut the public link down to the demo and give playtesters a separate link. That keeps balance data flowing without a free full game next to the paid one. What would change my mind: if most runs come from people who would never buy, keeping it full costs nothing.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-browser" value="demo_public" data-label="From the store page&#x27;s launch: the public link becomes the demo; playtesters get a private link" data-key="a"><span><kbd>a</kbd> From the store page&#x27;s launch: the public link becomes the demo; playtesters get a private link<span class="tag">recommended</span><span class=sub><b>Then:</b> A build flag for demo vs full; deploy.sh pushes two builds. Playtester link shared by you.</span></span></label><label class="opt"><input type="radio" name="q-browser" value="keep_full" data-label="Keep the full browser game free" data-key="s"><span><kbd>s</kbd> Keep the full browser game free<span class=sub><b>Then:</b> No work. Some players will not buy on Steam.</span></span></label><label class="opt"><input type="radio" name="q-browser" value="take_down" data-label="Take it down when the store page goes live" data-key="d"><span><kbd>d</kbd> Take it down when the store page goes live<span class=sub><b>Then:</b> Run uploads drop to the Steam demo's players. Simplest for the store.</span></span></label><label class="opt defer"><input type="radio" name="q-browser" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="browser" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="browser">Clear</button></div></section><section class="card" id="q-chart" data-qid="chart" data-type="single" data-title="Was the class chart made with an AI image model?" data-rec="ai"><div class="head"><span class="num">5</span><h3>Was the class chart made with an AI image model?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>The Steam AI disclosure draft (design/release/ai-disclosure.md) calls the heroes 'the developer's own character designs'. The heroes in the game are cut from your class chart (design/triangle_characters.png). If an AI made the chart, the disclosure has to say so.</p></div><div class="body"><p>The rest of the art (enemies, statues, backdrops, tiles, animation) is already disclosed as AI (Nano Banana, Wan 2.2). This only changes one sentence.</p></div><div class="why"><span class="lbl">Why the recommendation</span><p>No recommendation is possible: only you know. I marked 'AI' as the default because the disclosure is safest when it over-states AI use rather than under-states it.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-chart" value="ai" data-label="Made with an AI image model" data-key="a"><span><kbd>a</kbd> Made with an AI image model<span class="tag">recommended</span><span class=sub><b>Then:</b> The Art paragraph says the heroes come from an AI-made class chart.</span></span></label><label class="opt"><input type="radio" name="q-chart" value="human" data-label="Drawn by a person (me or someone I paid)" data-key="s"><span><kbd>s</kbd> Drawn by a person (me or someone I paid)<span class=sub><b>Then:</b> The paragraph stays as drafted; if someone else drew it, they go in the credits.</span></span></label><label class="opt defer"><input type="radio" name="q-chart" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="chart" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="chart">Clear</button></div></section>
+<section class="card" id="appendix"><div class="head"><span class="num">A</span><h3>Appendix: the calendar and sources</h3></div><ul>
+<li><b>Valve, 2027:</b> Next Fest June 14-21 (register Apr 25; press preview items May 10; all items May 24; press preview Jun 3). The February 2027 Next Fest was cancelled on Nov 30, 2026 (review backlog, rework of the fest). The next after June is October 2027, not dated. <a href="https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/june_2027">partner.steamgames.com/doc/marketing/upcoming_events/nextfest/june_2027</a>, .../nextfest/feb_2027</li>
+<li><b>Sales:</b> Winter Dec 17 - Jan 4, Spring Mar 18-25, Summer Jun 24 - Jul 8. No Lunar New Year sale on the 2027 calendar. <a href="https://partner.steamgames.com/doc/marketing/upcoming_events">partner.steamgames.com/doc/marketing/upcoming_events</a></li>
+<li><b>Themed fests, first half of 2027:</b> none for roguelikes or platformers. The nearest fit is Mountaineering Fest, May 31 - Jun 3 (a stretch: our run climbs a mountain). Opt-in closes about 6 weeks before a fest; eligibility is by tags. I will check the opt-in in April if the tags fit.</li>
+<li><b>Store rules:</b> coming-soon page public at least 2 weeks before launch; submit it at least 7 business days early. Demo review: submit 5 weeks before the fest if it goes live before the press preview. <a href="https://partner.steamgames.com/doc/store/coming_soon">partner.steamgames.com/doc/store/coming_soon</a></li>
+<li><b>Similar games:</b> Gunny Ascend Feb 11 2027 (gematsu.com); Kidbash: Super Legend early 2027; Wilderings: The Lost Spring spring 2027; Tenjutsu 2027; Slay the Spire 2 1.0 expected 2027 or later. Recent: Mewgenics (Feb 2026), Sephiria 1.0 (Jul 2026), Moonlighter 2 1.0 (Sep 2026).</li>
+<li><b>Timing advice:</b> <a href="https://newsletter.gamediscover.co/p/can-another-big-game-release-crush">newsletter.gamediscover.co/p/can-another-big-game-release-crush</a>; <a href="https://howtomarketagame.com/2025/09/03/how-much-should-we-freak-out-about-silksong">howtomarketagame.com/2025/09/03/how-much-should-we-freak-out-about-silksong</a>; Kitfox Games, "How to pick launch dates".</li>
+<li><b>Showcases (2026 pattern):</b> Wholesome Direct and Future Games Show in early June, PC Gaming Show June 7. Submission windows to be checked in February.</li>
+<li><b>Built in TRIP-345 alongside this form:</b> first-launch run-upload notice with opt-out, privacy page (escherize.netlify.app/three-corners/privacy.html), credits on the start screen, bundled fonts, drafts in design/release (ai-disclosure.md, CREDITS.md, store-page.md).</li>
+</ul></section>
+<section class="card"><div class="head"><span class="num">+</span><h3>Anything else?</h3></div>
+<textarea data-note="_general" rows="3" placeholder="Optional."></textarea></section>
+<section class="card" id="outcard" hidden><div class="head"><h3>Your answers</h3></div>
+<p>If copying failed, select this text and copy it.</p><textarea id="out" readonly></textarea></section>
+</div>
+<div class="bar"><div class="in"><span id="status"></span>
+<button type="button" id="copy">Copy answers</button><button type="button" id="send">Send answers</button></div></div>
+<dialog id="keys"><h3>Keyboard</h3><table>
+<tr><td><kbd>a</kbd> <kbd>s</kbd> <kbd>d</kbd> <kbd>f</kbd> <kbd>g</kbd> <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Pick the 1st-9th option of the highlighted question. Single choice moves on to the next unanswered question; multi choice toggles and stays.</td></tr>
+<tr><td><kbd>?</kbd></td><td>Defer the highlighted question</td></tr>
+<tr><td><kbd>n</kbd></td><td>Open the highlighted question's note</td></tr>
+<tr><td><kbd>N</kbd></td><td>Open the note of the question you just answered</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Leave a note (the highlight returns to the first unanswered question)</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous question, from a note too</td></tr>
+<tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Next / previous question</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>K</kbd></td><td>Open or close this sheet</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>C</kbd></td><td>Copy the answers as JSON (when no text is selected and you are not in a note)</td></tr>
+</table><p class="keys">The highlighted question is the first unanswered one, until you move.</p>
+<div class="row"><span></span><button type="button" class="ghost" id="keys-close">Close</button></div></dialog>
+<script id="meta" type="application/json">{"form": "launch-timing-2026-12-14", "spec": "3b6fa78d9f", "ids": ["calendar", "rivals", "demo", "browser", "chart"]}</script>
+<script>
+(function () {
+  var META = JSON.parse(document.getElementById("meta").textContent);
+  var KEY = "decision-form:" + META.form + ":" + META.spec, store = null;
+  try { store = window.localStorage; store.getItem("x"); } catch (e) { store = null; }
+  var cards = Array.prototype.slice.call(document.querySelectorAll("section[data-qid]"));
+  function inputs(id) { return document.querySelectorAll('input[name="q-' + CSS.escape(id) + '"]'); }
+  function checked(id) { return Array.prototype.filter.call(inputs(id), function (x) { return x.checked; }); }
+  function note(id) { var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]');
+    return t ? t.value.replace(/^(\s*\n)+/, "").replace(/\s+$/, "") : ""; }
+  function card(id) { return document.getElementById("q-" + id); }
+  function state(id) { var c = checked(id), n = note(id);
+    if (c.some(function (x) { return x.value === "defer"; })) return "deferred";
+    return (c.length || n) ? "done" : "open"; }
+  function answer(id) {
+    var el = card(id), c = checked(id), n = note(id), rec = el.dataset.rec ? el.dataset.rec.split(",") : [];
+    var a = { title: el.dataset.title };
+    if (el.dataset.type === "multi") {
+      a.keys = c.map(function (x) { return x.dataset.key; });
+      a.choices = c.map(function (x) { return x.value; });
+      a.labels = c.map(function (x) { return x.dataset.label; });
+    } else if (el.dataset.type === "single") {
+      if (c.length) a.key = c[0].dataset.key;
+      a.choice = c.length ? c[0].value : (n ? "other" : null);
+      if (c.length) a.label = c[0].dataset.label;
+    }
+    if (rec.length) { a.recommended = el.dataset.type === "multi" ? rec : rec[0];
+      a.followed_recommendation = el.dataset.type === "multi"
+        ? JSON.stringify((a.choices || []).slice().sort()) === JSON.stringify(rec.slice().sort())
+        : a.choice === rec[0]; }
+    if (n) a.note = n;
+    return a; }
+  function json() { var answers = {}; META.ids.forEach(function (id) { answers[id] = answer(id); });
+    var out = { form: META.form, spec: META.spec, answered_at: new Date().toISOString(), answers: answers };
+    var g = note("_general"); if (g) out.note = g;
+    out.summary = { answered: META.ids.filter(function (id) { return state(id) === "done"; }).length,
+      deferred: META.ids.filter(function (id) { return state(id) === "deferred"; }),
+      unanswered: META.ids.filter(function (id) { return state(id) === "open"; }) };
+    return JSON.stringify(out, null, 2); }
+  // What the copy button gives: one line per question, `*` where the pick is not the recommendation, unanswered ones left out;
+  // a note's further lines follow indented by two spaces.
+  function compact() {
+    var lines = ["form " + META.form + " spec " + META.spec];
+    META.ids.forEach(function (id) { var a = answer(id), pick;
+      if (a.choices) pick = a.choices.length ? a.choices.join(",") : (a.note ? "other" : "-");
+      else if (a.choice === undefined) pick = a.note ? "text" : "-";
+      else pick = a.choice == null ? "-" : a.choice;
+      var off = a.recommended !== undefined && pick !== "-" && pick !== "defer" && pick !== "other" && !a.followed_recommendation;
+      if (pick === "-") return;
+      lines.push(id + ": " + pick + (off ? " *" : "") + (a.note ? " - " + a.note.replace(/\n/g, "\n  ") : "")); });
+    var g = note("_general"); if (g) lines.push("note: " + g.replace(/\n/g, "\n  "));
+    return lines.join("\n"); }
+  function snapshot() { var s = {};
+    META.ids.forEach(function (id) { s[id] = { c: checked(id).map(function (x) { return x.value; }), n: note(id) }; });
+    s._general = note("_general"); return JSON.stringify(s); }
+  // ?answers= mirrors the page, so the URL can be shared as a partly filled form.
+  // It is deflated and base64url-encoded: URL-escaped JSON is ~3x longer.
+  function pack(s) { return new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("deflate-raw")))
+    .arrayBuffer().then(function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }); }
+  function unpack(v) { var b = atob(v.replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
+  // Debounced: Safari throws once replaceState runs ~100 times in 10s, which typing a note would hit.
+  // seq keeps a slow, older pack from overwriting a newer one.
+  var timer = null, seq = 0;
+  function setParam() { clearTimeout(timer); timer = null; var mine = ++seq;
+    pack(snapshot()).then(function (v) { if (mine !== seq) return;
+      var u = new URL(location.href); u.searchParams.set("answers", v); history.replaceState(null, "", u); }); }
+  function save() { clearTimeout(timer); timer = setTimeout(setParam, 300);
+    if (!store) return; try { store.setItem(KEY, snapshot()); } catch (e) {} }
+  function load(raw) { try { var s = JSON.parse(raw);
+    META.ids.forEach(function (id) { if (!s[id]) return;
+      inputs(id).forEach(function (x) { x.checked = s[id].c.indexOf(x.value) >= 0; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = s[id].n || ""; });
+    var g = document.querySelector('textarea[data-note="_general"]'); if (g && s._general) g.value = s._general;
+  } catch (e) {} }
+  function refresh() { var done = 0, def = 0;
+    META.ids.forEach(function (id) { var st = state(id);
+      if (st === "done") done++; if (st === "deferred") def++;
+      document.querySelectorAll('[data-nav="' + CSS.escape(id) + '"]').forEach(function (a) {
+        a.classList.toggle("done", st === "done"); a.classList.toggle("deferred", st === "deferred"); });
+      card(id).classList.toggle("done", st === "done"); card(id).classList.toggle("deferred", st === "deferred");
+      var q = card(id).querySelector(".qstate"); q.textContent = st === "open" ? "" : st; });
+    document.getElementById("status").textContent = done + " answered, " + def + " deferred, "
+      + (META.ids.length - done - def) + " open of " + META.ids.length;
+    save(); }
+  function here(id) { document.querySelectorAll("aside.minimap a").forEach(function (a) {
+      a.classList.toggle("current", a.dataset.nav === id); }); }
+  // While scrolling, the current question is the first card whose bottom is still below the sticky bar.
+  var ticking = false;
+  function follow() { ticking = false;
+    var top = cards.filter(function (c) { return c.getBoundingClientRect().bottom > 80; })[0];
+    if (top) here(top.dataset.qid); }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(follow); } },
+    { passive: true });
+  follow();
+  // A radio cannot be unchecked by a click, so remember whether it was checked before the click.
+  var was = null;
+  document.addEventListener("pointerdown", function (e) { var l = e.target.closest && e.target.closest("label.opt");
+    var r = l && l.querySelector("input[type=radio]"); was = r && r.checked ? r : null; });
+  document.addEventListener("click", function (e) {
+    var clear = e.target.closest && e.target.closest("[data-clear]");
+    if (clear) { var id = clear.dataset.clear; inputs(id).forEach(function (x) { x.checked = false; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = ""; refresh(); return; }
+    var l = e.target.closest && e.target.closest("label.opt"), r = l && l.querySelector("input[type=radio]");
+    if (r && was === r) { setTimeout(function () { r.checked = false; refresh(); }, 0); } was = null; });
+  document.addEventListener("change", refresh);
+  document.addEventListener("input", refresh);
+  document.getElementById("copy").addEventListener("click", function () {
+    var t = compact(), out = document.getElementById("out"), status = document.getElementById("status");
+    out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    function fallback() { out.focus(); out.select(); status.textContent = "Copy failed: select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { status.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else fallback(); });
+
+  // Send (TRIP-254): post {form, answers} to the blog's netlify/functions/three-corners-answers.mjs.
+  function plain() { document.getElementById("status").className = ""; }
+  document.addEventListener("change", plain); document.addEventListener("input", plain);
+  function payload() { return { form: META.form, answers: JSON.parse(json()) }; }
+  function say(msg, cls) { var el = document.getElementById("status"); el.textContent = msg; el.className = cls || ""; }
+  document.getElementById("send").addEventListener("click", function () {
+    var p = payload(), btn = this;
+    if (!p.answers.summary.answered && !p.answers.summary.deferred.length && !p.answers.note) { say("Pick at least one answer first.", "bad"); return; }
+    btn.disabled = true; say("Sending…"); setParam();
+    fetch("/api/three-corners-answers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(p) })
+      .then(function (r) { if (!r.ok) throw new Error("the server said " + r.status); })
+      .then(function () { say("Sent. Thanks! You can change answers and send again; the newest one counts.", "ok"); })
+      .catch(function (e) { say("Send failed (" + e.message + "). Press Copy answers and paste it to hq instead.", "bad"); })
+      .then(function () { btn.disabled = false; });
+  });
+  // Keyboard. The target is the question you moved to with j/k; otherwise the first unanswered one.
+  // a s d f g h j k l pick that question's nth option (multi: toggle, and stay until an arrow key), ? defers it, n opens its note.
+  // After answering a single-choice question, the target moves on to the next unanswered one.
+  var cur = -1;
+  function firstOpen() { for (var i = 0; i < cards.length; i++) if (state(cards[i].dataset.qid) === "open") return i; return -1; }
+  function target() { return cur >= 0 ? cur : firstOpen(); }
+  function mark(scroll) { var t = target();
+    cards.forEach(function (c, j) { c.classList.toggle("focus", j === t); });
+    if (t >= 0) here(cards[t].dataset.qid);
+    if (scroll && t >= 0) cards[t].scrollIntoView({ block: "center", behavior: "smooth" }); }
+  var last = -1;
+  function pick(input) { var c = input.closest("section[data-qid]"); last = cards.indexOf(c);
+    if (input.type === "checkbox") { input.checked = !input.checked; cur = cards.indexOf(c); refresh(); mark(false); return; }
+    input.checked = true; refresh(); cur = -1; mark(true); }
+  // Cmd/Ctrl+C with nothing selected (and not in a note) copies the answers, the same as the button.
+  document.addEventListener("copy", function (e) {
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "TEXTAREA" || tag === "INPUT" || String(window.getSelection()) !== "") return;
+    var t = compact(); e.clipboardData.setData("text/plain", t); e.preventDefault();
+    var out = document.getElementById("out"); out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    var open = META.ids.filter(function (id) { return state(id) === "open"; }).length;
+    document.getElementById("status").textContent = "Copied" + (open ? " (" + open + " still open)" : "") + ". Paste it into the chat."; });
+  var sheet = document.getElementById("keys");
+  document.getElementById("keys-close").addEventListener("click", function () { sheet.close(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+      if (sheet.open) sheet.close(); else sheet.showModal(); e.preventDefault(); return; }
+    if (sheet.open) return;
+    // Tab / Shift+Tab move the highlight one question, from a note too (leaving it).
+    if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.target.tagName === "TEXTAREA") e.target.blur();
+      var from = target() < 0 ? (e.shiftKey ? cards.length : -1) : target();
+      cur = Math.max(0, Math.min(cards.length - 1, from + (e.shiftKey ? -1 : 1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "Escape" && e.target.tagName === "TEXTAREA") { e.target.blur(); cur = -1; mark(true); return; }
+    if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = target();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { var base = t < 0 ? 0 : t;
+      cur = Math.max(0, Math.min(cards.length - 1, base + (e.key === "ArrowDown" ? 1 : -1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "N" && last >= 0) { var lt = cards[last].querySelector("textarea"); if (lt) { cur = last; mark(true); lt.focus(); e.preventDefault(); } return; }
+    if (t < 0) return;
+    var el = cards[t];
+    if (e.key === "n") { var ta = el.querySelector("textarea"); if (ta) { ta.focus(); e.preventDefault(); } return; }
+    if (e.key === "?") { var d = el.querySelector('input[value="defer"]'); if (d) { pick(d); e.preventDefault(); } return; }
+    var i = "asdfghjkl".indexOf(e.key);
+    if (i >= 0) { var opts = el.querySelectorAll(".opt:not(.defer) input"); if (opts[i]) { pick(opts[i]); e.preventDefault(); } } });
+  // Clicking anywhere in a question makes it the target. A radio click then hands it on (below).
+  document.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest("section[data-qid]");
+    if (c) { cur = cards.indexOf(c); mark(false); } });
+  // Clicking an option hands the target back to "first unanswered".
+  // Any option change (mouse included) also records the question N reopens.
+  document.addEventListener("change", function (e) { if (!e.target.matches || !e.target.matches(".opt input")) return;
+    last = cards.indexOf(e.target.closest("section[data-qid]"));
+    if (e.target.type === "radio") { cur = -1; mark(false); } });
+  var param = new URLSearchParams(location.search).get("answers"), bad = false;
+  Promise.resolve(param).then(function (v) { return v && unpack(v); }).catch(function () { bad = true; return null; }).then(function (fromUrl) {
+    load(fromUrl || (store && store.getItem(KEY)) || "{}"); refresh(); mark(false);
+    if (bad) document.getElementById("status").textContent = "This link's answers could not be read; showing your saved answers."; });
+})();
+</script>
+</body>
+</html>
