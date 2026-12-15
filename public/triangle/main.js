@@ -17433,6 +17433,10 @@ function contains_string(haystack, needle) {
   return haystack.indexOf(needle) >= 0;
 }
 __name(contains_string, "contains_string");
+function starts_with(haystack, needle) {
+  return haystack.startsWith(needle);
+}
+__name(starts_with, "starts_with");
 function split_once(haystack, needle) {
   const index2 = haystack.indexOf(needle);
   if (index2 >= 0) {
@@ -51509,7 +51513,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks2, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp3, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, materials, offer, route, banked, recoil3) {
+  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks2, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack2, stats, lvl, xp3, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, materials, offer, route, banked, goal_due, recoil3) {
     super();
     this.x = x2;
     this.y = y2;
@@ -51578,7 +51582,7 @@ var Player = class extends CustomType {
     this.crash_wait = crash_wait;
     this.swings = swings;
     this.risen = risen;
-    this.attack = attack;
+    this.attack = attack2;
     this.stats = stats;
     this.lvl = lvl;
     this.xp = xp3;
@@ -51610,6 +51614,7 @@ var Player = class extends CustomType {
     this.offer = offer;
     this.route = route;
     this.banked = banked;
+    this.goal_due = goal_due;
     this.recoil = recoil3;
   }
 };
@@ -52522,15 +52527,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2235,
+      2241,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 71097,
-        end: 71131,
-        pattern_start: 71108,
-        pattern_end: 71115
+        start: 71438,
+        end: 71472,
+        pattern_start: 71449,
+        pattern_end: 71456
       }
     );
   } else {
@@ -52652,6 +52657,7 @@ function spare(world2, ids) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       ),
       others(world2)
@@ -52819,6 +52825,7 @@ function crash_ready(world2) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         ),
         others(world2)
@@ -53456,6 +53463,7 @@ function vaulted(world2, targets2) {
             p2.offer,
             p2.route,
             p2.banked,
+            p2.goal_due,
             p2.recoil
           ),
           others(world2)
@@ -53806,15 +53814,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        4094,
+        4100,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 130900,
-          end: 130956,
-          pattern_start: 130911,
-          pattern_end: 130916
+          start: 131241,
+          end: 131297,
+          pattern_start: 131252,
+          pattern_end: 131257
         }
       );
     }
@@ -53925,6 +53933,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p2.offer,
     p2.route,
     p2.banked,
+    p2.goal_due,
     p2.recoil
   );
   let enemies = map3(
@@ -54059,6 +54068,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$1.offer,
       p$1.route,
       p$1.banked,
+      p$1.goal_due,
       p$1.recoil
     );
   } else {
@@ -54174,6 +54184,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$2.offer,
       p$2.route,
       p$2.banked,
+      p$2.goal_due,
       p$2.recoil
     );
   } else {
@@ -54287,6 +54298,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
           p$3.offer,
           p$3.route,
           p$3.banked,
+          p$3.goal_due,
           p$3.recoil
         ),
         prepend(new Said("Block ready"), List$Empty$const)
@@ -54393,6 +54405,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
           p$3.offer,
           p$3.route,
           p$3.banked,
+          p$3.goal_due,
           p$3.recoil
         ),
         List$Empty$const
@@ -54500,6 +54513,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         p$3.offer,
         p$3.route,
         p$3.banked,
+        p$3.goal_due,
         p$3.recoil
       ),
       List$Empty$const
@@ -54622,6 +54636,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p$4.offer,
     p$4.route,
     p$4.banked,
+    p$4.goal_due,
     p$4.recoil
   );
   let _block$4;
@@ -54737,6 +54752,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$5.offer,
       p$5.route,
       p$5.banked,
+      p$5.goal_due,
       p$5.recoil
     );
   } else {
@@ -54864,6 +54880,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p$6.offer,
     p$6.route,
     p$6.banked,
+    p$6.goal_due,
     p$6.recoil
   );
   let _block$6;
@@ -55364,6 +55381,7 @@ function leapfrog(world2, before, dt2) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         ),
         others(world2)
@@ -55549,6 +55567,7 @@ function crouch_buff(world2) {
       p2.offer,
       p2.route,
       p2.banked,
+      p2.goal_due,
       p2.recoil
     );
     let said = flatten(
@@ -55767,6 +55786,7 @@ function cross_up(world2, before, dt2) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         ),
         others(world2)
@@ -55857,15 +55877,15 @@ function arena_at(run_seed, depth) {
       "let_assert",
       FILEPATH4,
       "game",
-      1377,
+      1382,
       "arena_at",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 46363,
-        end: 46406,
-        pattern_start: 46374,
-        pattern_end: 46386
+        start: 46681,
+        end: 46724,
+        pattern_start: 46692,
+        pattern_end: 46704
       }
     );
   } else {
@@ -57726,6 +57746,7 @@ function load_room(world2, t2, depth, breather, extra_foes) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         );
       }
@@ -57970,6 +57991,7 @@ function new_world(seed) {
     List$Empty$const,
     List$Empty$const,
     0,
+    false,
     0
   );
   let world2 = new World(
@@ -58420,6 +58442,7 @@ function with_route(world2, route) {
           _record.offer,
           route,
           banked,
+          _record.goal_due,
           _record.recoil
         );
       })(),
@@ -58475,6 +58498,167 @@ function with_route(world2, route) {
   );
 }
 __name(with_route, "with_route");
+function with_goal_due(world2, due) {
+  return new World(
+    prepend(
+      (() => {
+        let _record = player(world2);
+        return new Player(
+          _record.x,
+          _record.y,
+          _record.vx,
+          _record.vy,
+          _record.grounded,
+          _record.on_platform,
+          _record.wall,
+          _record.facing,
+          _record.coyote,
+          _record.jump_buffer,
+          _record.air_jumps,
+          _record.dash_time,
+          _record.carry,
+          _record.dashes,
+          _record.aloft,
+          _record.can_cut,
+          _record.up_held,
+          _record.attack_held,
+          _record.attack_spent,
+          _record.charge,
+          _record.fling,
+          _record.attack_buffer,
+          _record.down_held,
+          _record.jumped,
+          _record.dashed,
+          _record.air_jumped,
+          _record.wall_jumped,
+          _record.float_grace_left,
+          _record.vaults,
+          _record.vaulting,
+          _record.struck,
+          _record.landed,
+          _record.plunged,
+          _record.encore,
+          _record.pogos,
+          _record.slam,
+          _record.conduit,
+          _record.quick,
+          _record.rebound,
+          _record.wall_coyote,
+          _record.wall_side,
+          _record.touchdown,
+          _record.poise,
+          _record.run,
+          _record.run_left,
+          _record.marks,
+          _record.crossed,
+          _record.ram,
+          _record.bashed,
+          _record.crouch,
+          _record.primed,
+          _record.sharp,
+          _record.crescendo,
+          _record.grey,
+          _record.rally,
+          _record.weapon,
+          _record.loadout,
+          _record.trained,
+          _record.class,
+          _record.allocated,
+          _record.mods,
+          _record.tree_stats,
+          _record.shield,
+          _record.block_charge,
+          _record.crash_wait,
+          _record.swings,
+          _record.risen,
+          _record.attack,
+          _record.stats,
+          _record.lvl,
+          _record.xp,
+          _record.points,
+          _record.hp,
+          _record.invuln,
+          _record.hurt,
+          _record.scalded,
+          _record.hexed,
+          _record.venom,
+          _record.doses,
+          _record.rush,
+          _record.hits,
+          _record.lunge,
+          _record.stall,
+          _record.blessed,
+          _record.lit,
+          _record.shadow,
+          _record.ambush,
+          _record.hover,
+          _record.floating,
+          _record.floated,
+          _record.down_from_ground,
+          _record.orbs_away,
+          _record.curses,
+          _record.opened,
+          _record.footholds,
+          _record.materials,
+          _record.offer,
+          _record.route,
+          _record.banked,
+          due,
+          _record.recoil
+        );
+      })(),
+      others(world2)
+    ),
+    world2.level,
+    world2.enemies,
+    world2.projectiles,
+    world2.strikes,
+    world2.events,
+    world2.depth,
+    world2.cleared,
+    world2.doors,
+    world2.exits,
+    world2.spare,
+    world2.seed,
+    world2.tree,
+    world2.unlocked,
+    world2.npcs,
+    world2.time,
+    world2.kills,
+    world2.room_time,
+    world2.safe_x,
+    world2.sealed,
+    world2.plan,
+    world2.difficulty,
+    world2.hard_open,
+    world2.peak,
+    world2.peaks_open,
+    world2.danger,
+    world2.map,
+    world2.lane,
+    world2.run_seed,
+    world2.drops,
+    world2.trail,
+    world2.trails_done,
+    world2.beacon,
+    world2.thorns,
+    world2.climb,
+    world2.ahead,
+    world2.hollow,
+    world2.hideaway,
+    world2.hollow_zone,
+    world2.sealed_zone,
+    world2.waves,
+    world2.wave_in,
+    world2.clock,
+    world2.golds,
+    world2.fell,
+    world2.combo,
+    world2.reading,
+    world2.demo
+  );
+}
+__name(with_goal_due, "with_goal_due");
 function full_of_skills(world2, id3) {
   let p2 = player(world2);
   let $3 = get(world2.tree.nodes, id3);
@@ -58615,7 +58799,7 @@ function keep_route(world2) {
   if ($3 instanceof Empty) {
     return world2;
   } else if ($1) {
-    return with_route(world2, List$Empty$const);
+    return with_goal_due(with_route(world2, List$Empty$const), true);
   } else {
     return with_route(world2, left);
   }
@@ -58731,6 +58915,7 @@ function raise2(p2, axis, n2) {
     p2.offer,
     p2.route,
     p2.banked,
+    p2.goal_due,
     p2.recoil
   );
   return new Player(
@@ -58833,6 +59018,7 @@ function raise2(p2, axis, n2) {
     q2.offer,
     q2.route,
     q2.banked,
+    q2.goal_due,
     q2.recoil
   );
 }
@@ -58940,6 +59126,7 @@ function apply_node(p2, kind2) {
       p2.offer,
       p2.route,
       p2.banked,
+      p2.goal_due,
       p2.recoil
     );
   }, "with$");
@@ -59064,6 +59251,7 @@ function apply_node(p2, kind2) {
         q2.offer,
         q2.route,
         q2.banked,
+        q2.goal_due,
         q2.recoil
       );
     } else if ($3 instanceof MaxHp) {
@@ -59194,6 +59382,7 @@ function apply_node(p2, kind2) {
         q2.offer,
         q2.route,
         q2.banked,
+        q2.goal_due,
         q2.recoil
       );
     } else if ($3 instanceof DamagePct) {
@@ -59575,6 +59764,7 @@ function apply_node(p2, kind2) {
         p$1.offer,
         p$1.route,
         p$1.banked,
+        p$1.goal_due,
         p$1.recoil
       );
     } else if ($3 instanceof ExtraKnife) {
@@ -59861,6 +60051,7 @@ function apply_node(p2, kind2) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     }
@@ -59968,6 +60159,7 @@ function apply_node(p2, kind2) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     } else if ($3 instanceof GrantMove) {
@@ -60216,6 +60408,7 @@ function apply_node(p2, kind2) {
           p$1.offer,
           p$1.route,
           p$1.banked,
+          p$1.goal_due,
           p$1.recoil
         );
       } else if (rule2 instanceof Retribution) {
@@ -60319,6 +60512,7 @@ function apply_node(p2, kind2) {
           p$1.offer,
           p$1.route,
           p$1.banked,
+          p$1.goal_due,
           p$1.recoil
         );
       } else if (rule2 instanceof Aerialist) {
@@ -60445,6 +60639,7 @@ function apply_node(p2, kind2) {
           p$1.offer,
           p$1.route,
           p$1.banked,
+          p$1.goal_due,
           p$1.recoil
         );
       } else if (rule2 instanceof GlassCannon) {
@@ -60548,6 +60743,7 @@ function apply_node(p2, kind2) {
           p$1.offer,
           p$1.route,
           p$1.banked,
+          p$1.goal_due,
           p$1.recoil
         );
       } else if (rule2 instanceof Focus) {
@@ -60651,6 +60847,7 @@ function apply_node(p2, kind2) {
           p$1.offer,
           p$1.route,
           p$1.banked,
+          p$1.goal_due,
           p$1.recoil
         );
       } else if (rule2 instanceof Phoenix) {
@@ -60754,6 +60951,7 @@ function apply_node(p2, kind2) {
           p$1.offer,
           p$1.route,
           p$1.banked,
+          p$1.goal_due,
           p$1.recoil
         );
       } else {
@@ -60920,6 +61118,7 @@ function transmute(world2, id3, otherwise) {
             p2.offer,
             p2.route,
             p2.banked,
+            p2.goal_due,
             p2.recoil
           ),
           others(world2)
@@ -61142,6 +61341,7 @@ function level_up(world2, id3, otherwise) {
               p2.offer,
               p2.route,
               p2.banked,
+              p2.goal_due,
               p2.recoil
             ),
             others(world2)
@@ -61324,6 +61524,7 @@ function level_up(world2, id3, otherwise) {
               p2.offer,
               p2.route,
               p2.banked,
+              p2.goal_due,
               p2.recoil
             ),
             others(world2)
@@ -61507,6 +61708,7 @@ function take_node(world2, id3) {
               p2.offer,
               p2.route,
               p2.banked,
+              p2.goal_due,
               p2.recoil
             );
             let p$2 = apply_node(p$1, node3.kind);
@@ -61597,7 +61799,7 @@ function spend_route(loop$world, loop$budget) {
           loop$world = keep_route(after);
           loop$budget = budget - price;
         } else {
-          return with_route(world2, List$Empty$const);
+          return with_goal_due(with_route(world2, List$Empty$const), true);
         }
       } else {
         return new World(
@@ -61702,6 +61904,7 @@ function spend_route(loop$world, loop$budget) {
               p2.offer,
               p2.route,
               budget,
+              p2.goal_due,
               p2.recoil
             ),
             others(world2)
@@ -62279,6 +62482,7 @@ function camp_rest(world2) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         ),
         others(world2)
@@ -62718,6 +62922,7 @@ function choose_class(world2, keystone) {
           List$Empty$const,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         ),
         others(world2)
@@ -63363,6 +63568,7 @@ function apply_reward(p2, r2) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     } else if ($3 instanceof RedShrine) {
@@ -63466,6 +63672,7 @@ function apply_reward(p2, r2) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     } else {
@@ -63884,15 +64091,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9704,
+      9752,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 321727,
-        end: 321777,
-        pattern_start: 321738,
-        pattern_end: 321745
+        start: 323482,
+        end: 323532,
+        pattern_start: 323493,
+        pattern_end: 323500
       }
     );
   } else {
@@ -64195,6 +64402,7 @@ function enter_room(p2, reward, depth) {
     p2.offer,
     p2.route,
     p2.banked,
+    p2.goal_due,
     p2.recoil
   );
   return new Player(
@@ -64297,6 +64505,7 @@ function enter_room(p2, reward, depth) {
     p$1.offer,
     p$1.route,
     p$1.banked,
+    p$1.goal_due,
     p$1.recoil
   );
 }
@@ -64595,6 +64804,7 @@ function enter_trail(world2, moves, d2) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         );
       }
@@ -66382,6 +66592,7 @@ function check_clear(world2) {
               p2.offer,
               p2.route,
               p2.banked,
+              p2.goal_due,
               p2.recoil
             ),
             prepend(new Healed(p2.x, p2.y + height2, fed), events2)
@@ -66505,6 +66716,7 @@ function check_clear(world2) {
             p$1.offer,
             p$1.route,
             p$1.banked,
+            p$1.goal_due,
             p$1.recoil
           );
         } else {
@@ -66680,6 +66892,7 @@ function check_clear(world2) {
             ),
             p2.route,
             p2.banked,
+            p2.goal_due,
             p2.recoil
           );
         }
@@ -67177,6 +67390,7 @@ function go_in(world2, h2) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         );
       }
@@ -67375,6 +67589,7 @@ function come_back(world2, a2) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         );
       }
@@ -67563,6 +67778,7 @@ function away(world2, a2, up_fresh, move_x) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         ),
         new Away(Option$None$const, a2.door, a2.left),
@@ -67875,15 +68091,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9249,
+      9297,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 306412,
-        end: 306463,
-        pattern_start: 306423,
-        pattern_end: 306433
+        start: 308167,
+        end: 308218,
+        pattern_start: 308178,
+        pattern_end: 308188
       }
     );
   }
@@ -67928,15 +68144,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9291,
+        9339,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 307662,
-          end: 307793,
-          pattern_start: 307673,
-          pattern_end: 307686
+          start: 309417,
+          end: 309548,
+          pattern_start: 309428,
+          pattern_end: 309441
         }
       );
     }
@@ -67949,15 +68165,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9295,
+        9343,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 307800,
-          end: 307850,
-          pattern_start: 307811,
-          pattern_end: 307827
+          start: 309555,
+          end: 309605,
+          pattern_start: 309566,
+          pattern_end: 309582
         }
       );
     }
@@ -68066,6 +68282,7 @@ function climb(world2) {
         p3.offer,
         p3.route,
         p3.banked,
+        p3.goal_due,
         p3.recoil
       );
     }, "hurt$1");
@@ -68189,6 +68406,7 @@ function climb(world2) {
             p2.offer,
             p2.route,
             p2.banked,
+            p2.goal_due,
             p2.recoil
           )
         ),
@@ -68314,6 +68532,7 @@ function climb(world2) {
             p2.offer,
             p2.route,
             p2.banked,
+            p2.goal_due,
             p2.recoil
           )
         ),
@@ -68458,6 +68677,7 @@ function climb(world2) {
             p$1.offer,
             p$1.route,
             p$1.banked,
+            p$1.goal_due,
             p$1.recoil
           ),
           new Ascent(
@@ -68840,6 +69060,7 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
       let _block$1;
@@ -68970,6 +69191,7 @@ function gain_xp(loop$p, loop$xp, loop$events) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         ),
         reverse2(events)
@@ -69079,6 +69301,7 @@ function forge(p2, events) {
     p2.offer,
     p2.route,
     p2.banked,
+    p2.goal_due,
     p2.recoil
   );
   let named = /* @__PURE__ */ __name((p3) => {
@@ -69355,6 +69578,7 @@ function loot(world2, dt2) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         );
         let _block$2;
@@ -69478,6 +69702,7 @@ function loot(world2, dt2) {
                     _record.offer,
                     _record.route,
                     _record.banked,
+                    _record.goal_due,
                     _record.recoil
                   );
                 })(),
@@ -69861,6 +70086,7 @@ function sicken(world2, dt2) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
       return new World(
@@ -70059,6 +70285,7 @@ function blocked_by_shield(world2, k2) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         ),
         others(world2)
@@ -70260,6 +70487,7 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.offer,
                 p2.route,
                 p2.banked,
+                p2.goal_due,
                 p2.recoil
               ),
               others(world2)
@@ -70427,6 +70655,7 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.offer,
                 p2.route,
                 p2.banked,
+                p2.goal_due,
                 p2.recoil
               ),
               others(world2)
@@ -70642,6 +70871,7 @@ function hurt(world2, damage3, from_x, by, how) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         );
         let _block$3;
@@ -70747,6 +70977,7 @@ function hurt(world2, damage3, from_x, by, how) {
             p$1.offer,
             p$1.route,
             p$1.banked,
+            p$1.goal_due,
             p$1.recoil
           );
         } else {
@@ -70857,6 +71088,7 @@ function hurt(world2, damage3, from_x, by, how) {
             p$2.offer,
             p$2.route,
             p$2.banked,
+            p$2.goal_due,
             p$2.recoil
           );
         }
@@ -71002,15 +71234,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5782,
+            5788,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 188315,
-              end: 188339,
-              pattern_start: 188326,
-              pattern_end: 188331
+              start: 188656,
+              end: 188680,
+              pattern_start: 188667,
+              pattern_end: 188672
             }
           );
         }
@@ -71030,15 +71262,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5787,
+            5793,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 188516,
-              end: 188540,
-              pattern_start: 188527,
-              pattern_end: 188532
+              start: 188857,
+              end: 188881,
+              pattern_start: 188868,
+              pattern_end: 188873
             }
           );
         }
@@ -71214,6 +71446,7 @@ function take_damage(world2) {
                   _record.offer,
                   _record.route,
                   _record.banked,
+                  _record.goal_due,
                   _record.recoil
                 );
               })(),
@@ -71377,6 +71610,7 @@ function take_damage(world2) {
                 p$1.offer,
                 p$1.route,
                 p$1.banked,
+                p$1.goal_due,
                 p$1.recoil
               ),
               others(w2)
@@ -71959,6 +72193,7 @@ function scald(world2, s2, box3, blasts) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         );
       } else {
@@ -72062,6 +72297,7 @@ function scald(world2, s2, box3, blasts) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         );
       }
@@ -72606,6 +72842,7 @@ function strikes_act(world2, me3, dt2) {
               q2.offer,
               q2.route,
               q2.banked,
+              q2.goal_due,
               q2.recoil
             ),
             others(w$4)
@@ -73384,6 +73621,7 @@ function strike(world2, a2, box3) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     } else {
@@ -73499,6 +73737,7 @@ function strike(world2, a2, box3) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     }
@@ -73606,6 +73845,7 @@ function strike(world2, a2, box3) {
         p$1.offer,
         p$1.route,
         p$1.banked,
+        p$1.goal_due,
         p$1.recoil
       );
     } else if (p$1.grounded && a2.hit instanceof Empty && !dive$1) {
@@ -73709,6 +73949,7 @@ function strike(world2, a2, box3) {
         p$1.offer,
         p$1.route,
         p$1.banked,
+        p$1.goal_due,
         0 - p$1.facing * recoil
       );
     } else {
@@ -73934,6 +74175,7 @@ function strike(world2, a2, box3) {
       p$2.offer,
       p$2.route,
       p$2.banked,
+      p$2.goal_due,
       p$2.recoil
     );
     let k2 = p$3.weapon.push * (() => {
@@ -74755,6 +74997,7 @@ function combat(world2, me3) {
             p2.offer,
             p2.route,
             p2.banked,
+            p2.goal_due,
             p2.recoil
           ),
           others(world$1)
@@ -75946,6 +76189,7 @@ function orbit(world2, me3) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         ),
         others(world2)
@@ -76198,7 +76442,7 @@ function aim_at_nearest(world2) {
 __name(aim_at_nearest, "aim_at_nearest");
 function fire_skills(world2, before, me3, dt2) {
   let p2 = player(world2);
-  let hard_landing = !before.grounded && p2.grounded && (() => {
+  let hard_landing2 = !before.grounded && p2.grounded && (() => {
     let $9 = p2.slam;
     if ($9 instanceof NoSlam) {
       return before.vy < -15;
@@ -76209,7 +76453,7 @@ function fire_skills(world2, before, me3, dt2) {
     }
   })();
   let _block;
-  let $1 = hard_landing && crash_can_ready(p2);
+  let $1 = hard_landing2 && crash_can_ready(p2);
   if ($1) {
     _block = [
       new Player(
@@ -76312,6 +76556,7 @@ function fire_skills(world2, before, me3, dt2) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       ),
       prepend(new Said("Block ready"), List$Empty$const)
@@ -76373,7 +76618,7 @@ function fire_skills(world2, before, me3, dt2) {
         let n2 = $52.count;
         _block$22 = [length(p$1.hits) >= n2, w2];
       } else if ($52 instanceof OnHardLanding) {
-        _block$22 = [hard_landing, w2];
+        _block$22 = [hard_landing2, w2];
       } else if ($52 instanceof Every) {
         if (conduit) {
           _block$22 = [p$1.struck && p$1.conduit >= 3, w2];
@@ -76725,6 +76970,7 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.offer,
         p$1.route,
         p$1.banked,
+        p$1.goal_due,
         p$1.recoil
       ),
       others(world2)
@@ -77084,6 +77330,7 @@ function halo(world2) {
             q2.offer,
             q2.route,
             q2.banked,
+            q2.goal_due,
             q2.recoil
           ),
           others(world$2)
@@ -77295,6 +77542,7 @@ function swing(p2, input, charged2) {
     p2.offer,
     p2.route,
     p2.banked,
+    p2.goal_due,
     p2.recoil
   );
 }
@@ -77416,6 +77664,7 @@ function hold_charge(p2, input, dt2) {
     p2.offer,
     p2.route,
     p2.banked,
+    p2.goal_due,
     p2.recoil
   );
   let _block$1;
@@ -77529,6 +77778,7 @@ function hold_charge(p2, input, dt2) {
         p$1.offer,
         p$1.route,
         p$1.banked,
+        p$1.goal_due,
         p$1.recoil
       );
     } else if ($22 instanceof Idle2) {
@@ -77634,6 +77884,7 @@ function hold_charge(p2, input, dt2) {
           p$1.offer,
           p$1.route,
           p$1.banked,
+          p$1.goal_due,
           p$1.recoil
         );
       } else {
@@ -77742,6 +77993,7 @@ function hold_charge(p2, input, dt2) {
           p$1.offer,
           p$1.route,
           p$1.banked,
+          p$1.goal_due,
           p$1.recoil
         );
       } else {
@@ -77847,6 +78099,7 @@ function hold_charge(p2, input, dt2) {
           p$1.offer,
           p$1.route,
           p$1.banked,
+          p$1.goal_due,
           p$1.recoil
         );
         let full = t$1 >= charge_full(p$2, rule2);
@@ -77961,6 +78214,7 @@ function hold_charge(p2, input, dt2) {
               p$2.offer,
               p$2.route,
               p$2.banked,
+              p$2.goal_due,
               p$2.recoil
             );
           } else {
@@ -78073,6 +78327,7 @@ function hold_charge(p2, input, dt2) {
         p$1.offer,
         p$1.route,
         p$1.banked,
+        p$1.goal_due,
         p$1.recoil
       );
     }
@@ -78177,6 +78432,7 @@ function hold_charge(p2, input, dt2) {
       p$1.offer,
       p$1.route,
       p$1.banked,
+      p$1.goal_due,
       p$1.recoil
     );
   }
@@ -78295,6 +78551,7 @@ function vault(p2, before) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     } else if ($1) {
@@ -78398,6 +78655,7 @@ function vault(p2, before) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     } else {
@@ -78510,6 +78768,7 @@ function vault(p2, before) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         );
       } else {
@@ -78672,6 +78931,7 @@ function slide_back(p2, level, dt2) {
       p2.offer,
       p2.route,
       p2.banked,
+      p2.goal_due,
       0
     );
   } else {
@@ -78775,6 +79035,7 @@ function slide_back(p2, level, dt2) {
       p2.offer,
       p2.route,
       p2.banked,
+      p2.goal_due,
       p2.recoil - d2
     );
   }
@@ -78967,6 +79228,7 @@ function move(p2, level, dt2) {
     p2.offer,
     p2.route,
     p2.banked,
+    p2.goal_due,
     p2.recoil
   );
 }
@@ -79118,6 +79380,7 @@ function dive(p2, input) {
     p2.offer,
     p2.route,
     p2.banked,
+    p2.goal_due,
     p2.recoil
   );
 }
@@ -79256,6 +79519,7 @@ function dash2(p2, input) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         );
       } else {
@@ -79370,6 +79634,7 @@ function float_start(p2, input) {
     p2.offer,
     p2.route,
     p2.banked,
+    p2.goal_due,
     p2.recoil
   );
   let grace = p2.float_grace_left > 0 && input.jump_held;
@@ -79480,6 +79745,7 @@ function float_start(p2, input) {
           start2.offer,
           start2.route,
           start2.banked,
+          start2.goal_due,
           start2.recoil
         )
       );
@@ -79613,6 +79879,7 @@ function jump2(p2, input) {
       p2.offer,
       p2.route,
       p2.banked,
+      p2.goal_due,
       p2.recoil
     );
   } else if (wants) {
@@ -79717,6 +79984,7 @@ function jump2(p2, input) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     } else if (on_wall) {
@@ -79820,6 +80088,7 @@ function jump2(p2, input) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     } else {
@@ -79936,6 +80205,7 @@ function jump2(p2, input) {
           p2.offer,
           p2.route,
           p2.banked,
+          p2.goal_due,
           p2.recoil
         );
       } else {
@@ -80056,6 +80326,7 @@ function jump2(p2, input) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     } else {
@@ -80237,6 +80508,7 @@ function vertical(p2, input, dt2) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     }
@@ -80401,6 +80673,7 @@ function horizontal(p2, input, dt2) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     }
@@ -80513,6 +80786,7 @@ function air_shot(p2) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
     } else {
@@ -80809,6 +81083,7 @@ function tick2(p2, input, dt2) {
     p2.offer,
     p2.route,
     p2.banked,
+    p2.goal_due,
     p2.recoil
   );
 }
@@ -80942,6 +81217,7 @@ function move_player(p2, input, level, dt2) {
         p$1.offer,
         p$1.route,
         p$1.banked,
+        p$1.goal_due,
         p$1.recoil
       ),
       input$1
@@ -81054,6 +81330,7 @@ function move_player(p2, input, level, dt2) {
     p$3.offer,
     p$3.route,
     p$3.banked,
+    p$3.goal_due,
     p$3.recoil
   );
 }
@@ -81656,6 +81933,7 @@ function take_foothold(world2, id3) {
       List$Empty$const,
       p2.route,
       p2.banked,
+      p2.goal_due,
       p2.recoil
     );
     let q$1 = apply_node(q2, node3.kind);
@@ -81970,6 +82248,7 @@ function shrine_hp(p2) {
       p2.offer,
       p2.route,
       p2.banked,
+      p2.goal_due,
       p2.recoil
     )
   ) - max_hp3(p2);
@@ -82084,6 +82363,7 @@ function climb_again(world2, door) {
         p2.offer,
         p2.route,
         p2.banked,
+        p2.goal_due,
         p2.recoil
       );
       return use_door(
@@ -82326,12 +82606,15 @@ function set_plan(world2, id3) {
     return with_route(world2, List$Empty$const);
   } else if ($3[1] === 1) {
     let path = $3[0];
+    let _block;
     let $1 = isEqual(first(path), first(player(world2).route));
     if ($1) {
-      return with_route(world2, path);
+      _block = with_route(world2, path);
     } else {
-      return with_route(with_route(world2, List$Empty$const), path);
+      _block = with_route(with_route(world2, List$Empty$const), path);
     }
+    let _pipe = _block;
+    return with_goal_due(_pipe, false);
   } else {
     return world2;
   }
@@ -82371,6 +82654,43 @@ function plan_path(world2, id3) {
   return ways(world2, id3)[0];
 }
 __name(plan_path, "plan_path");
+function spend_reminder(world2) {
+  let p2 = player(world2);
+  return p2.points > 0 && p2.route instanceof Empty && !p2.goal_due;
+}
+__name(spend_reminder, "spend_reminder");
+function foes_down(world2) {
+  return world2.waves instanceof Empty && !any(
+    world2.enemies,
+    (e2) => {
+      return !(e2.kind instanceof Dummy) && (alive(e2) || will_split(
+        e2
+      ));
+    }
+  );
+}
+__name(foes_down, "foes_down");
+function calm_spot(world2) {
+  let camp2 = any(
+    world2.npcs,
+    (n2) => {
+      let $3 = n2.role;
+      if ($3 instanceof Campfire) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+  );
+  return world2.hideaway instanceof None && foes_down(world2) && (is_rest(
+    world2.depth
+  ) || camp2 || at_beacon(world2));
+}
+__name(calm_spot, "calm_spot");
+function asks_goal(world2) {
+  return player(world2).goal_due && calm_spot(world2);
+}
+__name(asks_goal, "asks_goal");
 function build_points(world2) {
   let p2 = player(world2);
   let $3 = p2.class;
@@ -82589,15 +82909,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9450,
+        9498,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 313230,
-          end: 313281,
-          pattern_start: 313241,
-          pattern_end: 313249
+          start: 314985,
+          end: 315036,
+          pattern_start: 314996,
+          pattern_end: 315004
         }
       );
     }
@@ -82609,15 +82929,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9452,
+        9500,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 313346,
-          end: 313408,
-          pattern_start: 313357,
-          pattern_end: 313375
+          start: 315101,
+          end: 315163,
+          pattern_start: 315112,
+          pattern_end: 315130
         }
       );
     } else {
@@ -82627,15 +82947,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9452,
+          9500,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 313346,
-            end: 313408,
-            pattern_start: 313357,
-            pattern_end: 313375
+            start: 315101,
+            end: 315163,
+            pattern_start: 315112,
+            pattern_end: 315130
           }
         );
       } else {
@@ -82948,17 +83268,6 @@ function dig_sealed(world2, bash, seed) {
   }
 }
 __name(dig_sealed, "dig_sealed");
-function foes_down(world2) {
-  return world2.waves instanceof Empty && !any(
-    world2.enemies,
-    (e2) => {
-      return !(e2.kind instanceof Dummy) && (alive(e2) || will_split(
-        e2
-      ));
-    }
-  );
-}
-__name(foes_down, "foes_down");
 function room_cleared(world2) {
   let $3 = world2.hideaway;
   if ($3 instanceof Some) {
@@ -83033,42 +83342,126 @@ var Change = class extends CustomType {
     this.fade_in = fade_in;
   }
 };
-function track(depth, cleared, hidden) {
+function ambience(depth, hidden) {
   let $3 = depth === 0;
-  let $1 = is_boss2(depth) && !cleared;
   if (hidden) {
     return "hidden";
   } else if ($3) {
     return "basecamp";
-  } else if ($1) {
-    return "boss";
   } else {
-    let $22 = zone_at(depth);
-    if ($22 === 0) {
+    let $1 = zone_at(depth);
+    if ($1 === 0) {
       return "forest";
-    } else if ($22 === 1) {
+    } else if ($1 === 1) {
       return "mine";
-    } else if ($22 === 2) {
+    } else if ($1 === 2) {
       return "castle";
     } else {
       return "spire";
     }
   }
 }
+__name(ambience, "ambience");
+function track(depth, cleared, hidden) {
+  let $3 = is_boss2(depth) && !cleared && !hidden;
+  if ($3) {
+    let $1 = zone_at(depth);
+    if ($1 === 0) {
+      return "boss-thornmother";
+    } else if ($1 === 1) {
+      return "boss-foreman";
+    } else if ($1 === 2) {
+      return "boss-warden";
+    } else {
+      return "boss-bellkeeper";
+    }
+  } else {
+    return ambience(depth, hidden);
+  }
+}
 __name(track, "track");
 function change(from, to2) {
   let $3 = from === to2;
+  let $1 = starts_with(from, "boss");
+  let $22 = starts_with(to2, "boss");
   if ($3) {
     return new Change(0, 0, 0);
-  } else if (to2 === "boss") {
+  } else if ($22) {
     return new Change(1, 0, 1);
-  } else if (from === "boss") {
+  } else if ($1) {
     return new Change(2.5, 8, 7);
   } else {
     return new Change(3, 0, 3);
   }
 }
 __name(change, "change");
+
+// build/dev/javascript/triangle_platformer/sfx.mjs
+var hard_landing = 15;
+var stride = 2;
+function jump3(p2) {
+  let $3 = p2.wall_jumped;
+  let $1 = p2.air_jumped;
+  if ($3) {
+    return "jump.wall";
+  } else if ($1) {
+    return "jump.air";
+  } else {
+    return "jump";
+  }
+}
+__name(jump3, "jump");
+function landing(vy) {
+  let $3 = vy < 0 - hard_landing;
+  let $1 = vy < -6;
+  if ($3) {
+    return "land.hard";
+  } else if ($1) {
+    return "land";
+  } else {
+    return "";
+  }
+}
+__name(landing, "landing");
+function footfall(before, after) {
+  let mark = /* @__PURE__ */ __name((x2) => {
+    return floor(divideFloat(x2, stride));
+  }, "mark");
+  return before.grounded && after.grounded && after.dash_time <= 0 && mark(
+    before.x
+  ) !== mark(after.x);
+}
+__name(footfall, "footfall");
+function attack(w2) {
+  let $3 = w2.name;
+  let $1 = w2.shot;
+  if ($3 === "lute") {
+    return "";
+  } else if ($3 === "twin axes") {
+    return "swing.axes";
+  } else if ($3 === "lance") {
+    return "swing.thrust";
+  } else if ($3 === "razor cards") {
+    return "shoot.cards";
+  } else if ($1 instanceof Some) {
+    let $22 = $1[0];
+    if ($22 instanceof Bolt) {
+      return "shoot.wand";
+    } else if ($22 instanceof Arrow) {
+      return "shoot.bow";
+    } else {
+      return "shoot.cards";
+    }
+  } else {
+    let $22 = family(w2);
+    if ($22 === "heavy") {
+      return "swing.heavy";
+    } else {
+      return "swing.light";
+    }
+  }
+}
+__name(attack, "attack");
 
 // build/dev/javascript/triangle_platformer/discover.mjs
 var FlaskBlastJump = class extends CustomType {
@@ -83411,26 +83804,87 @@ __name(nextFocus, "nextFocus");
 
 // assetlist.js
 var assetlist_default = [
-  ["art/audio/music/basecamp.webm", 1092228],
-  ["art/audio/music/boss.webm", 1062719],
-  ["art/audio/music/castle.webm", 1035523],
-  ["art/audio/music/forest.webm", 1065850],
-  ["art/audio/music/hidden.webm", 1288841],
-  ["art/audio/music/mine.webm", 1210493],
-  ["art/audio/music/spire.webm", 1129751],
-  ["art/audio/sfx/crit.webm", 4726],
-  ["art/audio/sfx/dash.webm", 3397],
-  ["art/audio/sfx/door.webm", 7220],
-  ["art/audio/sfx/hit.webm", 2702],
-  ["art/audio/sfx/hurt.webm", 2689],
-  ["art/audio/sfx/jump.webm", 1947],
-  ["art/audio/sfx/kill.webm", 4899],
-  ["art/audio/sfx/land.webm", 2113],
-  ["art/audio/sfx/pickup.webm", 3838],
-  ["art/audio/stinger/beaten.webm", 40657],
-  ["art/audio/stinger/die.webm", 50901],
-  ["art/audio/stinger/level.webm", 18651],
-  ["art/audio/stinger/win.webm", 92731],
+  ["art/audio/amb/basecamp.webm", 102685],
+  ["art/audio/amb/castle.webm", 108217],
+  ["art/audio/amb/forest.webm", 97522],
+  ["art/audio/amb/hidden.webm", 109111],
+  ["art/audio/amb/mine.webm", 103483],
+  ["art/audio/amb/spire.webm", 100539],
+  ["art/audio/music/basecamp.webm", 1300631],
+  ["art/audio/music/boss-bellkeeper.webm", 715698],
+  ["art/audio/music/boss-foreman.webm", 703169],
+  ["art/audio/music/boss-thornmother.webm", 698814],
+  ["art/audio/music/boss-warden.webm", 667003],
+  ["art/audio/music/castle.webm", 1273381],
+  ["art/audio/music/forest.webm", 1334293],
+  ["art/audio/music/hidden.webm", 1339960],
+  ["art/audio/music/mine.webm", 1341001],
+  ["art/audio/music/spire.webm", 1271141],
+  ["art/audio/sfx/foe-tell.grit-1.webm", 3010],
+  ["art/audio/sfx/foe-tell.grit-2.webm", 2964],
+  ["art/audio/sfx/foe-tell.grit-3.webm", 3418],
+  ["art/audio/sfx/get-learn.grit-1.webm", 3963],
+  ["art/audio/sfx/get-pop.grit-1.webm", 1762],
+  ["art/audio/sfx/get-record.grit-1.webm", 4e3],
+  ["art/audio/sfx/get-record.grit-2.webm", 4609],
+  ["art/audio/sfx/get-record.grit-3.webm", 4364],
+  ["art/audio/sfx/get-shard.grit-1.webm", 2189],
+  ["art/audio/sfx/get-token.grit-3.webm", 2107],
+  ["art/audio/sfx/get-train.storybook-3.webm", 7799],
+  ["art/audio/sfx/hit-blade.storybook-3.webm", 2761],
+  ["art/audio/sfx/hit-block.grit-2.webm", 3924],
+  ["art/audio/sfx/hit-bosskill.storybook-3.webm", 11751],
+  ["art/audio/sfx/hit-crit.grit-2.webm", 2832],
+  ["art/audio/sfx/hit-crit.grit-3.webm", 2886],
+  ["art/audio/sfx/hit-guard.grit-1.webm", 2497],
+  ["art/audio/sfx/hit-guard.grit-3.webm", 2021],
+  ["art/audio/sfx/hit-heavy.grit-1.webm", 3180],
+  ["art/audio/sfx/hit-kill.grit-1.webm", 4147],
+  ["art/audio/sfx/hit-kill.grit-2.webm", 3490],
+  ["art/audio/sfx/hit-magic.grit-2.webm", 3247],
+  ["art/audio/sfx/hit-parry.grit-1.webm", 2635],
+  ["art/audio/sfx/hit-parry.grit-2.webm", 2069],
+  ["art/audio/sfx/hit-parry.grit-3.webm", 2061],
+  ["art/audio/sfx/hit-pierce.grit-1.webm", 1286],
+  ["art/audio/sfx/move-airjump.grit-1.webm", 1484],
+  ["art/audio/sfx/move-dash.storybook-2.webm", 2304],
+  ["art/audio/sfx/move-hardland.storybook-3.webm", 2126],
+  ["art/audio/sfx/move-jump.storybook-3.webm", 1947],
+  ["art/audio/sfx/move-land.arcade-2.webm", 1796],
+  ["art/audio/sfx/move-step.storybook-3.webm", 2649],
+  ["art/audio/sfx/move-walljump.arcade-1.webm", 1422],
+  ["art/audio/sfx/move-walljump.grit-1.webm", 1419],
+  ["art/audio/sfx/shoot-bow.arcade-1.webm", 2303],
+  ["art/audio/sfx/shoot-cards.grit-2.webm", 891],
+  ["art/audio/sfx/shoot-wand.grit-3.webm", 2445],
+  ["art/audio/sfx/skill-bigdrip.grit-2.webm", 4356],
+  ["art/audio/sfx/skill-bigdrip.grit-3.webm", 4416],
+  ["art/audio/sfx/skill-cast.storybook-3.webm", 3360],
+  ["art/audio/sfx/skill-charged.arcade-2.webm", 4390],
+  ["art/audio/sfx/skill-charged.arcade-3.webm", 3616],
+  ["art/audio/sfx/skill-drip.grit-2.webm", 3773],
+  ["art/audio/sfx/skill-firebolt.grit-1.webm", 4185],
+  ["art/audio/sfx/skill-firebolt.grit-3.webm", 4138],
+  ["art/audio/sfx/skill-shockwave.grit-1.webm", 4498],
+  ["art/audio/sfx/skill-shockwave.grit-3.webm", 4733],
+  ["art/audio/sfx/swing-axes.grit-3.webm", 3174],
+  ["art/audio/sfx/swing-heavy.grit-2.webm", 3182],
+  ["art/audio/sfx/swing-light.arcade-1.webm", 1664],
+  ["art/audio/sfx/swing-thrust.grit-2.webm", 2065],
+  ["art/audio/sfx/world-clear.grit-2.webm", 4504],
+  ["art/audio/sfx/world-door.grit-2.webm", 3265],
+  ["art/audio/sfx/world-gong.grit-1.webm", 8816],
+  ["art/audio/sfx/world-gong.grit-2.webm", 10478],
+  ["art/audio/sfx/world-wave.storybook-3.webm", 5151],
+  ["art/audio/sfx/you-heal.arcade-2.webm", 2423],
+  ["art/audio/sfx/you-heal.arcade-3.webm", 2664],
+  ["art/audio/sfx/you-hurt.grit-1.webm", 1748],
+  ["art/audio/sfx/you-hurt.grit-2.webm", 2160],
+  ["art/audio/sfx/you-hurt.grit-3.webm", 1586],
+  ["art/audio/stinger/beaten.hearth-2.webm", 54822],
+  ["art/audio/stinger/die.hearth-2.webm", 52045],
+  ["art/audio/stinger/level.hearth-2.webm", 47288],
+  ["art/audio/stinger/win.hearth-1.webm", 51604],
   ["art/bossicons/bellkeeper.webp", 12836],
   ["art/bossicons/boss.webp", 9004],
   ["art/bossicons/foreman.webp", 12774],
@@ -84249,9 +84703,11 @@ var sfx = null;
 var synth = null;
 var tunes = null;
 var duck = null;
+var beds = null;
 var muted = false;
 var volume = 10;
 var musicVolume = 10;
+var ambVolume = 10;
 var sfxVolume = 10;
 try {
   muted = localStorage.getItem("trip.mute") === "1";
@@ -84269,17 +84725,72 @@ try {
   sfxVolume = clampMix(Number(localStorage.getItem("trip.sfx") ?? 10));
 } catch {
 }
+try {
+  ambVolume = clampMix(Number(localStorage.getItem("trip.amb") ?? 10));
+} catch {
+}
 var last2 = {};
 var streak = {};
 var gain = 1;
 var pitch = 1;
-var HIT = ["sfx/hit"];
-var SAMPLES = { "hit.blade": HIT, "hit.heavy": HIT, "hit.arrow": HIT, "hit.magic": HIT, last: ["sfx/kill"], crit: "sfx/crit", hurt: "sfx/hurt", kill: "sfx/kill", land: "sfx/land", dash: "sfx/dash", jump: "sfx/jump", door: "sfx/door", pick: "sfx/pickup", learn: [["sfx/land", "sfx/crit"]], level: "stinger/level", beaten: "stinger/beaten", win: "stinger/win", die: "stinger/die" };
+var SAMPLES = {
+  jump: "sfx/move-jump",
+  "jump.air": "sfx/move-airjump",
+  "jump.wall": "sfx/move-walljump",
+  land: "sfx/move-land",
+  "land.hard": "sfx/move-hardland",
+  step: "sfx/move-step",
+  dash: "sfx/move-dash",
+  "swing.light": "sfx/swing-light",
+  "swing.axes": "sfx/swing-axes",
+  "swing.heavy": "sfx/swing-heavy",
+  "swing.thrust": "sfx/swing-thrust",
+  "shoot.bow": "sfx/shoot-bow",
+  "shoot.cards": "sfx/shoot-cards",
+  "shoot.wand": "sfx/shoot-wand",
+  "hit.blade": "sfx/hit-blade",
+  "hit.heavy": "sfx/hit-heavy",
+  "hit.arrow": "sfx/hit-pierce",
+  "hit.magic": "sfx/hit-magic",
+  crit: "sfx/hit-crit",
+  clank: "sfx/hit-guard",
+  kill: "sfx/hit-kill",
+  last: "sfx/hit-bosskill",
+  parry: "sfx/hit-parry",
+  block: "sfx/hit-block",
+  hurt: "sfx/you-hurt",
+  heal: "sfx/you-heal",
+  pick: "sfx/get-shard",
+  pop: "sfx/get-pop",
+  token: "sfx/get-token",
+  learn: "sfx/get-learn",
+  train: "sfx/get-train",
+  platinum: "sfx/get-record",
+  door: "sfx/world-door",
+  clear: "sfx/world-clear",
+  wave: "sfx/world-wave",
+  gong: "sfx/world-gong",
+  warn: "sfx/foe-tell",
+  boom: "sfx/skill-firebolt",
+  "wave.shock": "sfx/skill-shockwave",
+  drip: "sfx/skill-drip",
+  bigdrip: "sfx/skill-bigdrip",
+  charged: "sfx/skill-charged",
+  cast: "sfx/skill-cast",
+  level: "stinger/level",
+  beaten: "stinger/beaten",
+  win: "stinger/win",
+  die: "stinger/die"
+};
+var TAKES = Object.fromEntries(Object.entries(SAMPLES).map(([name4, row]) => [name4, ASSETS.map(([p2]) => p2).filter((p2) => p2.startsWith(`art/audio/${row}.`))]));
+var lastTake = {};
+var STEADY = /* @__PURE__ */ new Set(["step"]);
 var SAMPLE_GAIN = 0.5;
 var MUSIC_GAIN = 0.35;
+var AMB_GAIN = MUSIC_GAIN / 3;
 var DUCKED = 0.25;
 var buffers = {};
-var audio = /* @__PURE__ */ __name((file) => want(`art/audio/${file}.webm`).then((u2) => fetch(u2)).then((r2) => r2.arrayBuffer()).then((b2) => ctx.decodeAudioData(b2)).catch(() => null), "audio");
+var audio = /* @__PURE__ */ __name((path) => want(path).then((u2) => fetch(u2)).then((r2) => r2.arrayBuffer()).then((b2) => ctx.decodeAudioData(b2)).catch(() => null), "audio");
 function wake() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -84290,15 +84801,17 @@ function wake() {
     synth = ctx.createGain();
     tunes = ctx.createGain();
     duck = ctx.createGain();
+    beds = ctx.createGain();
     synth.gain.value = 0.2;
     synth.connect(sfx);
     duck.connect(tunes).connect(master);
+    beds.connect(master);
     sfx.connect(master).connect(ctx.destination);
     setGain();
-    for (const file of new Set(Object.values(SAMPLES).flat(2))) audio(file).then((b2) => {
+    for (const file of Object.values(TAKES).flat()) audio(file).then((b2) => {
       if (b2) buffers[file] = b2;
     });
-    if (tune) startTune({ fade_out: 2, wait: 0, fade_in: 2 });
+    for (const ch2 of [song, bed]) if (ch2.tune) startTune(ch2, { fade_out: 2, wait: 0, fade_in: 2 });
   }
   if (ctx.state === "suspended") ctx.resume();
 }
@@ -84315,6 +84828,7 @@ function setGain() {
   master.gain.value = muted ? 0 : volume / 10;
   sfx.gain.value = sfxVolume / 10;
   tunes.gain.value = MUSIC_GAIN * musicVolume / 10;
+  beds.gain.value = AMB_GAIN * ambVolume / 10;
 }
 __name(setGain, "setGain");
 function clampVolume(v3) {
@@ -84325,6 +84839,7 @@ var clampMix = /* @__PURE__ */ __name((v3) => Number.isFinite(v3) ? Math.max(0, 
 var isMuted = /* @__PURE__ */ __name(() => muted, "isMuted");
 var getVolume = /* @__PURE__ */ __name(() => volume, "getVolume");
 var getMusicVolume = /* @__PURE__ */ __name(() => musicVolume, "getMusicVolume");
+var getAmbVolume = /* @__PURE__ */ __name(() => ambVolume, "getAmbVolume");
 var getSfxVolume = /* @__PURE__ */ __name(() => sfxVolume, "getSfxVolume");
 function toggleMute() {
   muted = !muted;
@@ -84355,6 +84870,15 @@ function setMusicVolume(v3) {
   setGain();
 }
 __name(setMusicVolume, "setMusicVolume");
+function setAmbVolume(v3) {
+  ambVolume = clampMix(v3);
+  try {
+    localStorage.setItem("trip.amb", String(ambVolume));
+  } catch {
+  }
+  setGain();
+}
+__name(setAmbVolume, "setAmbVolume");
 function setSfxVolume(v3) {
   sfxVolume = clampMix(v3);
   try {
@@ -84364,29 +84888,30 @@ function setSfxVolume(v3) {
   setGain();
 }
 __name(setSfxVolume, "setSfxVolume");
-var tune = "";
-var playing = null;
-var loops = /* @__PURE__ */ new Map();
-function music(name4, change2) {
-  if (name4 === tune) return;
-  tune = name4;
-  if (ctx) startTune(change2);
+var song = { dir: "music", out: /* @__PURE__ */ __name(() => duck, "out"), tune: "", playing: null, loops: /* @__PURE__ */ new Map() };
+var bed = { dir: "amb", out: /* @__PURE__ */ __name(() => beds, "out"), tune: "", playing: null, loops: /* @__PURE__ */ new Map() };
+var music = /* @__PURE__ */ __name((name4, change2) => ask(song, name4, change2), "music");
+var ambience2 = /* @__PURE__ */ __name((name4, change2) => ask(bed, name4, change2), "ambience");
+function ask(ch2, name4, change2) {
+  if (name4 === ch2.tune) return;
+  ch2.tune = name4;
+  if (ctx) startTune(ch2, change2);
 }
-__name(music, "music");
-async function startTune({ fade_out, wait, fade_in }) {
-  const name4 = tune;
-  if (playing?.name === name4) return;
-  if (name4 && !loops.has(name4)) loops.set(name4, audio(`music/${name4}`));
-  const buf = name4 ? await loops.get(name4) : null;
-  if (name4 !== tune) return;
+__name(ask, "ask");
+async function startTune(ch2, { fade_out, wait, fade_in }) {
+  const name4 = ch2.tune;
+  if (ch2.playing?.name === name4) return;
+  if (name4 && !ch2.loops.has(name4)) ch2.loops.set(name4, audio(`art/audio/${ch2.dir}/${name4}.webm`));
+  const buf = name4 ? await ch2.loops.get(name4) : null;
+  if (name4 !== ch2.tune) return;
   const t2 = ctx.currentTime, out = t2 + Math.max(fade_out, 0.05), from = t2 + wait;
-  if (playing) {
-    const g2 = playing.g.gain;
+  if (ch2.playing) {
+    const g2 = ch2.playing.g.gain;
     g2.cancelScheduledValues(t2);
     g2.setValueAtTime(g2.value, t2);
     g2.linearRampToValueAtTime(0, out);
-    playing.src.stop(out + 0.05);
-    playing = null;
+    ch2.playing.src.stop(out + 0.05);
+    ch2.playing = null;
   }
   if (buf) {
     const src = ctx.createBufferSource(), g2 = ctx.createGain();
@@ -84395,11 +84920,11 @@ async function startTune({ fade_out, wait, fade_in }) {
     g2.gain.setValueAtTime(0, t2);
     g2.gain.setValueAtTime(0, from);
     g2.gain.linearRampToValueAtTime(1, from + Math.max(fade_in, 0.05));
-    src.connect(g2).connect(duck);
+    src.connect(g2).connect(ch2.out());
     src.start(from);
-    playing = { name: name4, src, g: g2 };
+    ch2.playing = { name: name4, src, g: g2 };
   }
-  for (const k2 of loops.keys()) if (k2 !== name4) loops.delete(k2);
+  for (const k2 of ch2.loops.keys()) if (k2 !== name4) ch2.loops.delete(k2);
 }
 __name(startTune, "startTune");
 function tone(type, from, to2, len, vol = 1, delay = 0) {
@@ -84550,7 +85075,6 @@ var SOUNDS = {
     SOUNDS.land();
     SOUNDS.crit();
   }, "learn"),
-  // (its samples' layers, until they load)
   // a corner trained at a Camp's fire (TRIP-359): a whoosh up, a three-note chime and a ding over it
   train: /* @__PURE__ */ __name(() => {
     noise(700, 3200, 0.22, 0.35);
@@ -84559,6 +85083,11 @@ var SOUNDS = {
   }, "train")
 };
 var played = {};
+function rotate(n2, last4) {
+  const i2 = Math.floor(Math.random() * (n2 > 1 && last4 != null ? n2 - 1 : n2));
+  return n2 > 1 && last4 != null && i2 >= last4 ? i2 + 1 : i2;
+}
+__name(rotate, "rotate");
 function repeat3(n2, jitter = 0) {
   const k2 = Math.min(n2, 4);
   return { gain: 0.7 ** k2, pitch: 0.89 ** k2 * (1 + 0.03 * jitter) };
@@ -84569,22 +85098,19 @@ function play(name4) {
   if (!ctx || ctx.state !== "running") return;
   const now = ctx.currentTime, since = now - (last2[name4] ?? -1);
   if (since < 0.045) return;
-  streak[name4] = since < 0.5 ? (streak[name4] ?? 0) + 1 : 0;
+  streak[name4] = since < 0.5 && !STEADY.has(name4) ? (streak[name4] ?? 0) + 1 : 0;
   ({ gain, pitch } = repeat3(streak[name4], Math.random() * 2 - 1));
   last2[name4] = now;
-  const takes = [SAMPLES[name4] ?? []].flat(), layers2 = [takes[Math.floor(Math.random() * takes.length)] ?? []].flat();
-  if (!layers2.length || !layers2.every((f2) => buffers[f2])) return (SOUNDS[name4] ?? SOUNDS[name4.split(".")[0]])();
-  let stinger = false, buf;
-  for (const file of layers2) {
-    const src = ctx.createBufferSource(), g2 = ctx.createGain(), sting = file.startsWith("stinger/");
-    src.buffer = buf = buffers[file];
-    src.playbackRate.value = sting ? 1 : pitch;
-    g2.gain.value = sting ? 1 : SAMPLE_GAIN * gain;
-    src.connect(g2).connect(sting ? tunes : sfx);
-    src.start(now);
-    stinger ||= sting;
-  }
-  if (stinger) {
+  const files = TAKES[name4] ?? [], i2 = rotate(files.length, lastTake[name4]), buf = buffers[files[i2]];
+  if (!buf) return (SOUNDS[name4] ?? SOUNDS[name4.split(".")[0]])?.();
+  lastTake[name4] = i2;
+  const src = ctx.createBufferSource(), g2 = ctx.createGain(), sting = files[i2].includes("/stinger/");
+  src.buffer = buf;
+  src.playbackRate.value = sting ? 1 : pitch;
+  g2.gain.value = sting ? 1 : SAMPLE_GAIN * gain;
+  src.connect(g2).connect(sting ? tunes : sfx);
+  src.start(now);
+  if (sting) {
     const d2 = duck.gain;
     d2.cancelScheduledValues(now);
     d2.setValueAtTime(d2.value, now);
@@ -84794,10 +85320,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return n2.kind instanceof Keystone ? INK : KIND[k2];
   }, "colorOf");
   const radiusOf = /* @__PURE__ */ __name((k2) => lens.whole ? R2[k2] : (k2 === "bonus" ? BONUS_R : ICON_AT[k2] ? NOTABLE_R : R2[k2] * 1.6) * lens.k, "radiusOf");
-  function nodeGlyph(n2, x2, y2, r2, col) {
+  function nodeGlyph(n2, x2, y2, r2, col, g2 = ctx2) {
     const k2 = kindOf(n2);
-    if (k2 === "bonus") drawGlyph(ctx2, bonusOf(n2.kind.bonus)[1], x2, y2, r2 * 0.64, col);
-    else if (ICON_AT[k2]) drawGlyph(ctx2, icon(n2.kind.grant), x2, y2 + r2 * ICON_AT[k2][0], r2 * ICON_AT[k2][1], col);
+    if (k2 === "bonus") drawGlyph(g2, bonusOf(n2.kind.bonus)[1], x2, y2, r2 * 0.64, col);
+    else if (ICON_AT[k2]) drawGlyph(g2, icon(n2.kind.grant), x2, y2 + r2 * ICON_AT[k2][0], r2 * ICON_AT[k2][1], col);
   }
   __name(nodeGlyph, "nodeGlyph");
   const say = /* @__PURE__ */ __name((s2, x2, y2, font, color, align = "left") => {
@@ -84832,29 +85358,46 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return s2 + "\u2026";
   }
   __name(fit, "fit");
-  function shapePath(kind2, x2, y2, r2) {
-    ctx2.beginPath();
+  function shapePath(kind2, x2, y2, r2, g2 = ctx2) {
+    g2.beginPath();
     if (kind2 === "skill") {
       for (let i2 = 0; i2 < 10; i2++) {
         const a2 = -Math.PI / 2 + i2 * Math.PI / 5, rr2 = i2 % 2 ? r2 * 0.5 : r2 * 1.15;
-        ctx2.lineTo(x2 + rr2 * Math.cos(a2), y2 + rr2 * Math.sin(a2));
+        g2.lineTo(x2 + rr2 * Math.cos(a2), y2 + rr2 * Math.sin(a2));
       }
-      ctx2.closePath();
+      g2.closePath();
     } else if (kind2 === "move") {
-      ctx2.moveTo(x2, y2 - r2 * 1.1);
-      ctx2.lineTo(x2 + r2, y2 + r2 * 0.8);
-      ctx2.lineTo(x2 - r2, y2 + r2 * 0.8);
-      ctx2.closePath();
+      g2.moveTo(x2, y2 - r2 * 1.1);
+      g2.lineTo(x2 + r2, y2 + r2 * 0.8);
+      g2.lineTo(x2 - r2, y2 + r2 * 0.8);
+      g2.closePath();
     } else if (kind2 === "rule") {
-      ctx2.moveTo(x2, y2 - r2 * 1.15);
-      ctx2.lineTo(x2 + r2 * 1.15, y2);
-      ctx2.lineTo(x2, y2 + r2 * 1.15);
-      ctx2.lineTo(x2 - r2 * 1.15, y2);
-      ctx2.closePath();
-    } else if (kind2 === "bonus") ctx2.roundRect(x2 - r2 * 0.85, y2 - r2 * 0.85, r2 * 1.7, r2 * 1.7, r2 * 0.35);
-    else ctx2.arc(x2, y2, r2, 0, Math.PI * 2);
+      g2.moveTo(x2, y2 - r2 * 1.15);
+      g2.lineTo(x2 + r2 * 1.15, y2);
+      g2.lineTo(x2, y2 + r2 * 1.15);
+      g2.lineTo(x2 - r2 * 1.15, y2);
+      g2.closePath();
+    } else if (kind2 === "bonus") g2.roundRect(x2 - r2 * 0.85, y2 - r2 * 0.85, r2 * 1.7, r2 * 1.7, r2 * 0.35);
+    else g2.arc(x2, y2, r2, 0, Math.PI * 2);
   }
   __name(shapePath, "shapePath");
+  function nodeIcon(id3, size3) {
+    const n2 = byId.get(id3), k2 = kindOf(n2), c2 = document.createElement("canvas"), dpr = devicePixelRatio;
+    c2.width = c2.height = Math.round(size3 * dpr);
+    Object.assign(c2.style, { width: `${size3}px`, height: `${size3}px` });
+    const g2 = c2.getContext("2d"), r2 = size3 * (k2 === "stat" ? 0.3 : 0.36), m2 = size3 / 2;
+    g2.scale(dpr, dpr);
+    shapePath(k2, m2, m2, r2, g2);
+    g2.fillStyle = colorOf(n2);
+    g2.fill();
+    g2.lineWidth = 3;
+    g2.lineJoin = "round";
+    g2.strokeStyle = INK;
+    g2.stroke();
+    nodeGlyph(n2, m2, m2, r2, "#fff", g2);
+    return c2;
+  }
+  __name(nodeIcon, "nodeIcon");
   function chip(s2, x2, y2, col) {
     const cw = width3(s2, F2.chip) + 20 * T2;
     ctx2.fillStyle = col;
@@ -85041,6 +85584,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       play("learn");
       burn = { cells: new Set(opens2), x: n2.x, y: n2.y, t0: performance.now() };
       teaching = `${opens2.length ? opens2.map((c2) => byId.get(c2).kind.name).join(", ") + " out of the fog" : "Taken"} \xB7 +${pointWords(gift)}`;
+      if (asking2) asking2 = true;
       wholeTree = false;
       focusId = n2.id;
       cam2 = null;
@@ -85087,6 +85631,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   function toggle() {
     open = !open;
     teaching = false;
+    asking2 = false;
     pointing = false;
     confirm = null;
     numbers2 = false;
@@ -85117,6 +85662,14 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     else chooseFoothold();
   }
   __name(beacon2, "beacon");
+  const ASK = "Plan done: pick your next goal";
+  let asking2 = false;
+  function ask3() {
+    if (!open) toggle();
+    asking2 = derive().choosing ? "foothold" : true;
+    graceUntil = performance.now() + 400;
+  }
+  __name(ask3, "ask");
   let teaching = false, graceUntil = 0;
   function teach(line3) {
     if (!open) toggle();
@@ -85528,10 +86081,12 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const top = PANE_AREA.y + 15 + 21 * T2, foot = top + 14 * T2;
     const low = /* @__PURE__ */ __name((h2) => PANE_AREA.y + PANE_AREA.h - h2 - 20, "low");
     const yw = width3(wholeTree ? "Zoom in" : "Whole tree", F2.hint), yx = PANE_AREA.x + PANE_AREA.w - 22 - yw;
-    const points = d2.picking ? 0 : d2.p.points, capW = points > 0 ? mine.cw : Math.min(mine.cw, yx - buttonW("Y") - 2 * T2 - 14 - (PANE_AREA.x + 12));
-    const plan = c2?.plan && !c2.fog && !teaching ? wrap(c2.plan, F2.hint, capW - 46 - 28 * T2) : [];
-    const ly = points > 0 ? foot + 30 * T2 : top, bh2 = (18 + plan.length * 23) * T2;
-    moveCamera(cur, [foot, low(mine.ch)], plan.length ? ly - 22 * T2 + bh2 : null);
+    const goal = asking2 === true, points = d2.picking ? 0 : d2.p.points, under = points > 0 || goal;
+    const capW = under ? mine.cw : Math.min(mine.cw, yx - buttonW("Y") - 2 * T2 - 14 - (PANE_AREA.x + 12));
+    const plan = c2?.plan && !c2.fog && (!teaching || goal) ? wrap(c2.plan, F2.hint, capW - 46 - 28 * T2) : [];
+    const askH = goal ? (plan.length ? 32 : 16) * T2 : 0;
+    const ly = under ? foot + 30 * T2 : top, bh2 = (18 + plan.length * 23) * T2 + askH;
+    moveCamera(cur, [foot, low(mine.ch)], plan.length || goal ? ly - 22 * T2 + bh2 : null);
     card(PANE_AREA.x, PANE_AREA.y, PANE_AREA.w, PANE_AREA.h, PANE);
     ctx2.save();
     ctx2.beginPath();
@@ -85578,22 +86133,25 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const L2 = lens;
     pinned = { at: /* @__PURE__ */ __name((tx, ty) => project(tx, ty, L2), "at"), id: null };
     if (!c2) return;
-    if (plan.length) {
-      const lx = PANE_AREA.x + 22;
+    if (plan.length || goal) {
+      const lx = PANE_AREA.x + 22, py = ly + askH;
       ctx2.fillStyle = "rgba(251,246,238,0.92)";
       ctx2.beginPath();
       ctx2.roundRect(lx - 10, ly - 22 * T2, capW, bh2, 10);
       ctx2.fill();
-      ctx2.save();
-      ctx2.strokeStyle = GOLD;
-      ctx2.lineWidth = 3;
-      ctx2.setLineDash([8, 7]);
-      ctx2.beginPath();
-      ctx2.moveTo(lx, ly - 6 * T2);
-      ctx2.lineTo(lx + 26, ly - 6 * T2);
-      ctx2.stroke();
-      ctx2.restore();
-      plan.forEach((l2, i2) => say(l2, lx + (i2 ? 0 : 36), ly + i2 * 23 * T2, F2.hint, BODY));
+      if (goal) say(fit(ASK, F2.label, capW - 24), lx, ly + 2 * T2, F2.label, STRONG);
+      if (plan.length) {
+        ctx2.save();
+        ctx2.strokeStyle = GOLD;
+        ctx2.lineWidth = 3;
+        ctx2.setLineDash([8, 7]);
+        ctx2.beginPath();
+        ctx2.moveTo(lx, py - 6 * T2);
+        ctx2.lineTo(lx + 26, py - 6 * T2);
+        ctx2.stroke();
+        ctx2.restore();
+      }
+      plan.forEach((l2, i2) => say(l2, lx + (i2 ? 0 : 36), py + i2 * 23 * T2, F2.hint, BODY));
     }
     const cx = PANE_AREA.x + 20, [nx, ny] = project(f2.x, f2.y), nr2 = radiusOf(kindOf(f2)) + 10;
     const covers3 = /* @__PURE__ */ __name((y2, h2) => nx + nr2 > cx && nx - nr2 < cx + c2.cw && ny + nr2 > y2 && ny - nr2 < y2 + h2, "covers");
@@ -86149,6 +86707,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx2.setTransform(dpr * s2, 0, 0, dpr * s2, dpr * view2.ox, dpr * view2.oy);
     if (focusId == null || !byId.has(focusId)) focusId = defaultFocus();
     const d2 = derive();
+    if (asking2 && !d2.p.goal_due) asking2 = false;
     noteLayers(d2);
     if (d2.choosing) drawFootholds(d2);
     else {
@@ -86166,7 +86725,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   }, "point");
   const nodeName = /* @__PURE__ */ __name((id3) => byId.has(id3) ? label_brief(byId.get(id3)) : `node ${id3}`, "nodeName");
   const cards = /* @__PURE__ */ __name(() => cardRects.map(({ id: id3, x: x2, y: y2, w: w2, h: h2, lens: L2 }) => ({ id: id3, box: { x: x2, y: y2, w: w2, h: h2 }, window: L2.a, at: /* @__PURE__ */ __name((tx, ty) => project(tx, ty, L2), "at") })), "cards");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, key: key5, pad, draw, point: point2, nodeName, focus: /* @__PURE__ */ __name(() => focusId, "focus"), hover: /* @__PURE__ */ __name(() => hoverId, "hover"), camera: /* @__PURE__ */ __name(() => cam2, "camera"), cards, card: /* @__PURE__ */ __name(() => pinned, "card") };
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, ask: ask3, key: key5, pad, draw, point: point2, nodeName, nodeIcon, focus: /* @__PURE__ */ __name(() => focusId, "focus"), hover: /* @__PURE__ */ __name(() => hoverId, "hover"), camera: /* @__PURE__ */ __name(() => cam2, "camera"), cards, card: /* @__PURE__ */ __name(() => pinned, "card"), asking: /* @__PURE__ */ __name(() => asking2 === true, "asking") };
 }
 __name(createTreeScreen, "createTreeScreen");
 
@@ -86369,15 +86928,15 @@ var TABS = [
   { id: "display", name: "Display" },
   { id: "playtest", name: "Playtest" }
 ];
-var tabsFor = /* @__PURE__ */ __name(({ playtest: playtest2, playing: playing2 }) => TABS.filter((t2) => (t2.id !== "playtest" || playtest2) && (t2.id !== "game" || playing2)), "tabsFor");
+var tabsFor = /* @__PURE__ */ __name(({ playtest: playtest2, playing }) => TABS.filter((t2) => (t2.id !== "playtest" || playtest2) && (t2.id !== "game" || playing)), "tabsFor");
 function createOptionsScreen({ rows: extra, version = "", guide }) {
   const el2 = document.createElement("div");
   el2.id = "options";
   el2.setAttribute("role", "dialog");
   el2.setAttribute("aria-label", "Options");
   document.body.appendChild(el2);
-  let open = false, playing2 = true, tab = "game", guiding = false, row = 0, col = 0, waiting = null, note = "", padPrev = {}, held2 = null, lastMove = 0;
-  const tabs = /* @__PURE__ */ __name(() => tabsFor({ playtest, playing: playing2 }), "tabs");
+  let open = false, playing = true, tab = "game", guiding = false, row = 0, col = 0, waiting = null, note = "", padPrev = {}, held2 = null, lastMove = 0;
+  const tabs = /* @__PURE__ */ __name(() => tabsFor({ playtest, playing }), "tabs");
   const rows2 = /* @__PURE__ */ __name(() => [
     ...tab === "game" ? [{ kind: "close", name: "Resume game" }, { kind: "guide", name: "HUD guide" }] : [],
     ...tab === "controls" ? ACTIONS.map((a2) => ({ kind: "bind", ...a2 })) : [],
@@ -86386,7 +86945,7 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
   ], "rows");
   function show(inPlay = true) {
     open = true;
-    playing2 = inPlay;
+    playing = inPlay;
     tab = tabs()[0].id;
     row = 0;
     col = 0;
@@ -86413,7 +86972,7 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
   }
   __name(toTab, "toTab");
   function showGuide(on2 = true) {
-    if (playing2) {
+    if (playing) {
       guiding = on2;
       render();
     }
@@ -86602,7 +87161,7 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
     });
     html += "</div>";
     html += `<p class="note" aria-live="polite">${note || "&nbsp;"}</p>`;
-    const keyHelp = ["Arrows: move", "Enter: change", tab === "controls" && "Backspace: clear", `Esc: ${playing2 ? "resume" : "back"}`].filter(Boolean).join(" \xB7 ");
+    const keyHelp = ["Arrows: move", "Enter: change", tab === "controls" && "Backspace: clear", `Esc: ${playing ? "resume" : "back"}`].filter(Boolean).join(" \xB7 ");
     html += `<p class="keys">${padNow ? `${cap2(buttonName(0, padNow), "face a")} change ${cap2(buttonName(1, padNow), "face b")} back \xB7 ` : ""}${keyHelp}</p>` + (version && tab === "game" ? `<p class="version">${version}</p>` : "") + "</div>";
     el2.innerHTML = html;
     el2.querySelector(".cell.on")?.scrollIntoView({ block: "nearest" });
@@ -88088,7 +88647,7 @@ function outline(part) {
     if (!solid3(i2 - 1, j2)) add4([x0, y1], [x0, y0]);
   }
   const dir = /* @__PURE__ */ __name(([a2, b2]) => [Math.sign(b2[0] - a2[0]), Math.sign(b2[1] - a2[1])], "dir");
-  const loops2 = [];
+  const loops = [];
   for (const list of from.values()) while (list.length) {
     let e2 = list.pop();
     const loop = [e2[0]];
@@ -88105,9 +88664,9 @@ function outline(part) {
     }
     const [fx2, fy] = dir([loop[0], loop[1] ?? e2[1]]), [lx, ly] = dir(e2);
     if (fx2 === lx && fy === ly) loop.shift();
-    loops2.push(loop);
+    loops.push(loop);
   }
-  return loops2;
+  return loops;
 }
 __name(outline, "outline");
 var PLANK = 0.24;
@@ -89424,7 +89983,7 @@ function juiceAt(j2, now) {
   return j2 && now >= j2.born && now < j2.end ? (now - j2.born) / TRAIN.ms : null;
 }
 __name(juiceAt, "juiceAt");
-var skips = /* @__PURE__ */ __name(({ jump: jump3, dash: dash3, attack, mx }) => !!(jump3 || dash3 || attack || mx), "skips");
+var skips = /* @__PURE__ */ __name(({ jump: jump4, dash: dash3, attack: attack2, mx }) => !!(jump4 || dash3 || attack2 || mx), "skips");
 var skipJuice = /* @__PURE__ */ __name((j2, now) => j2 && now < j2.end ? { ...j2, end: Math.max(j2.born, now) } : j2, "skipJuice");
 function burst3(u2, calm2) {
   const out = calm2 ? 1 : 1 - (1 - u2) ** 3, fade = Math.min(1, 2 - 2 * u2);
@@ -89452,7 +90011,7 @@ var $2 = /* @__PURE__ */ __name((id3) => document.getElementById(id3), "$");
 var STEP = 80;
 var askShare = /* @__PURE__ */ __name((stored, canShare2) => canShare2 && stored == null, "askShare");
 var asking = /* @__PURE__ */ __name(() => $2("start")?.classList.contains("ask") ?? false, "asking");
-function ask(answer) {
+function ask2(answer) {
   $2("start").classList.add("ask");
   for (const [id3, on2] of [["share-on", true], ["share-off", false]]) $2(id3).onclick = () => {
     $2("start").classList.remove("ask");
@@ -89461,7 +90020,7 @@ function ask(answer) {
   };
   $2("share-on").focus({ focusVisible: true });
 }
-__name(ask, "ask");
+__name(ask2, "ask");
 function init(log2, pick4) {
   for (const d2 of $2("start-info").querySelectorAll("details")) d2.addEventListener("toggle", () => {
     if (d2.open) d2.scrollIntoView({ block: "nearest" });
@@ -89535,6 +90094,8 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "With a plan set on the skill tree, level-ups spend along it quietly: no reminder, and the node flies into your plan. When the plan is done, the next Camp, rest stop or beacon asks for your next goal.",
+    "New sounds everywhere: every effect starts the instant you act, each weapon has its own swing, wall jumps, double jumps, hard landings and footsteps have their own, the music is medieval (Hearth) with two tracks a place and a theme for each boss, and each place has a quiet ambience under it (its own slider in Options).",
     "At bigger text sizes, the skill tree's plan caption no longer covers your class's statue, and the foothold cards' class names no longer sit on the nodes.",
     "The Hunter's bow shoots at 45 degrees: hold up or down (in the air) with forward. On the tree, hold Alt (or R3) to see a card in full and keep it open, and to see what Fighter, Rogue and Mage points do. The dash hint now says Shift / L.",
     "On the skill tree at bigger text sizes, a class's name no longer covers the node under its statue.",
@@ -90563,7 +91124,7 @@ function spriteFrame(p2, s2, dt2) {
 }
 __name(spriteFrame, "spriteFrame");
 var landed = 0;
-var stride = 0;
+var stride2 = 0;
 var recoil2 = 0;
 var wasGrounded = true;
 var fallSpeed = 0;
@@ -90575,7 +91136,7 @@ function stickerPose(p2, dt2, framed, ducks) {
   landed = Math.max(0, landed - dt2 / 0.16);
   recoil2 = p2.hurt > 0 ? 1 : Math.max(0, recoil2 - dt2 / 0.2);
   const running3 = p2.grounded && Math.abs(p2.vx) > 0.5, way = Math.sign(p2.vx);
-  stride += Math.abs(p2.vx) * dt2 * 1.7;
+  stride2 += Math.abs(p2.vx) * dt2 * 1.7;
   let sx = 1, sy = 1, tilt = 0, dx = 0, dy = 0;
   if (p2.crouch > 0 && !ducks) {
     sy -= 0.28;
@@ -90592,7 +91153,7 @@ function stickerPose(p2, dt2, framed, ducks) {
   }
   if (running3) {
     tilt -= 0.07 * way;
-    dy += Math.abs(Math.sin(stride)) * 0.07;
+    dy += Math.abs(Math.sin(stride2)) * 0.07;
   }
   if (!p2.grounded) {
     const k2 = Math.min(1, Math.abs(p2.vy) / 20) * 0.12;
@@ -91438,9 +91999,9 @@ function briefCard(zone) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d");
   const big = '800 40px "Baloo 2", system-ui, sans-serif', name4 = '800 30px "Baloo 2", system-ui, sans-serif', tip = '700 26px "Baloo 2", system-ui, sans-serif';
   const pad = 14, row = 100, face = 92, left = 22 + face + 16;
-  const title = `Ahead: the ${ZONES3[zone].name}`, ask2 = zone_ask(zone), head = ask2 ? 96 : 58;
+  const title = `Ahead: the ${ZONES3[zone].name}`, ask3 = zone_ask(zone), head = ask3 ? 96 : 58;
   g2.font = tip;
-  const wt2 = Math.max(g2.measureText(ask2).width + 44 - left, ...rows2.map((r2) => g2.measureText(r2.tip).width));
+  const wt2 = Math.max(g2.measureText(ask3).width + 44 - left, ...rows2.map((r2) => g2.measureText(r2.tip).width));
   g2.font = big;
   const w2 = Math.ceil(Math.max(g2.measureText(title).width + 44, left + wt2 + 24)), h2 = pad * 2 + head + rows2.length * row;
   c2.width = w2;
@@ -91459,7 +92020,7 @@ function briefCard(zone) {
   g2.fillText(title, w2 / 2, pad + 31);
   g2.font = tip;
   g2.fillStyle = "#5b4a43";
-  g2.fillText(ask2, w2 / 2, pad + 72);
+  g2.fillText(ask3, w2 / 2, pad + 72);
   g2.textAlign = "left";
   rows2.forEach((r2, i2) => {
     const y2 = pad + head + i2 * row;
@@ -93561,20 +94122,20 @@ function readInput() {
   }
   const mx = key4("ArrowRight", "KeyD") - key4("ArrowLeft", "KeyA") || btn(15) - btn(14) || dead(pad?.axes[0] ?? 0);
   const my = key4(...boundKeys("up")) - key4("ArrowDown", "KeyS") || btn(boundPad("up")) - btn(13) || -dead(pad?.axes[1] ?? 0);
-  const jump3 = key4(...boundKeys("jump")) || btn(boundPad("jump"));
+  const jump4 = key4(...boundKeys("jump")) || btn(boundPad("jump"));
   const dash3 = key4(...boundKeys("dash")) || btn(boundPad("dash"));
-  const attack = key4(...boundKeys("attack")) || btn(boundPad("attack"));
+  const attack2 = key4(...boundKeys("attack")) || btn(boundPad("attack"));
   const start2 = btn(9);
   if (start2 && !prevStart) {
     if (options.isOpen()) options.start();
     else if (!treeScreen.isOpen()) options.open();
   }
   prevStart = start2;
-  pendJump ||= jump3 && !prevJump;
+  pendJump ||= jump4 && !prevJump;
   pendDash ||= dash3 && !prevDash;
-  pendAttack ||= attack && !prevAttack;
-  [prevJump, prevDash, prevAttack] = [jump3, dash3, attack];
-  return { mx, my, jump: jump3, attack };
+  pendAttack ||= attack2 && !prevAttack;
+  [prevJump, prevDash, prevAttack] = [jump4, dash3, attack2];
+  return { mx, my, jump: jump4, attack: attack2 };
 }
 __name(readInput, "readInput");
 var ARRIVE_MS = 2600;
@@ -93879,7 +94440,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "a6cf43f6eebd" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "0ca76b6d2fb8" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -93936,7 +94497,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"0b47ff7"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "a6cf43f6eebd" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"58a0afa"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "0ca76b6d2fb8" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -93962,8 +94523,9 @@ var options = createOptionsScreen({ version: VERSION2, guide: hudTips.guide, row
     { name: "Master", key: "N", level: /* @__PURE__ */ __name(() => isMuted() ? 0 : getVolume(), "level"), value: /* @__PURE__ */ __name(() => isMuted() ? "Muted" : `${getVolume() * 10}%`, "value"), flip: /* @__PURE__ */ __name(() => {
       toggleMute();
     }, "flip"), step: /* @__PURE__ */ __name((d2) => stepVolume(d2), "step") },
-    // (sound.js keeps them, in tenths: trip.music and trip.sfx, TRIP-342)
+    // (sound.js keeps them, in tenths: trip.music, trip.amb and trip.sfx, TRIP-342, TRIP-399)
     { name: "Music", level: getMusicVolume, value: /* @__PURE__ */ __name(() => `${getMusicVolume() * 10}%`, "value"), step: /* @__PURE__ */ __name((d2) => setMusicVolume(getMusicVolume() + d2), "step") },
+    { name: "Ambience", level: getAmbVolume, value: /* @__PURE__ */ __name(() => `${getAmbVolume() * 10}%`, "value"), step: /* @__PURE__ */ __name((d2) => setAmbVolume(getAmbVolume() + d2), "step") },
     { name: "Effects", level: getSfxVolume, value: /* @__PURE__ */ __name(() => `${getSfxVolume() * 10}%`, "value"), step: /* @__PURE__ */ __name((d2) => setSfxVolume(getSfxVolume() + d2), "step") }
   ],
   display: [
@@ -94004,7 +94566,7 @@ function teachTree() {
   if (watch) return;
   const p2 = world.players.head;
   if (world.depth === 0) taughtTree = false;
-  else if (!taughtTree && prevPoints === 0 && p2.points > 0 && pointsFrom) {
+  else if (!taughtTree && prevPoints === 0 && spend_reminder(world) && pointsFrom) {
     taughtTree = true;
     treeScreen.teach(pointsFrom !== "level" ? pointsFrom : "Level up");
   }
@@ -94012,6 +94574,16 @@ function teachTree() {
   pointsFrom = null;
 }
 __name(teachTree, "teachTree");
+var goalAsked = false;
+function askGoal() {
+  const asking2 = asks_goal(world);
+  if (!asking2) goalAsked = false;
+  else if (!goalAsked && !watch && !death && !camp.isOpen()) {
+    goalAsked = true;
+    treeScreen.ask();
+  }
+}
+__name(askGoal, "askGoal");
 var DASH_HINT_KEY = "trip.dashHint";
 var ATTACK_HINT_KEY = "trip.attackHint";
 var dashHintEl = document.getElementById("dashhint");
@@ -94127,7 +94699,7 @@ var xpText = document.getElementById("xp-text");
 function drawXp(p2) {
   const need = xp_needed(p2.lvl);
   setFill(xpFill, p2.xp / need);
-  xpEl.classList.toggle("owed", p2.points > 0);
+  xpEl.classList.toggle("owed", spend_reminder(world));
   setText(xpText, `Lv ${p2.lvl}   ${p2.xp} / ${need} XP` + (p2.points ? `   \xB7   ${p2.points} tree point${p2.points > 1 ? "s" : ""} (${treeKey()})` : ""));
 }
 __name(drawXp, "drawXp");
@@ -94929,7 +95501,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "a6cf43f6eebd" : "dev";
+var BUILD = true ? "0ca76b6d2fb8" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -95126,10 +95698,11 @@ window.game.fx = fx.seen;
 function hear(a2, b2) {
   const p2 = b2.players.head, q2 = a2.players.head;
   if (b2.depth !== a2.depth) return;
-  if (p2.jumped) play("jump");
+  if (p2.jumped) play(jump3(p2));
   if (p2.dashed) play("dash");
-  if (p2.grounded && !q2.grounded && q2.vy < -6) play("land");
-  if (p2.attack instanceof Some && q2.attack instanceof None) play(p2.weapon.shot instanceof Some ? "shoot" : "swing");
+  if (p2.grounded && !q2.grounded && landing(q2.vy)) play(landing(q2.vy));
+  if (footfall(q2, p2)) play("step");
+  if (p2.attack instanceof Some && q2.attack instanceof None && attack(p2.weapon)) play(attack(p2.weapon));
   const tally2 = /* @__PURE__ */ __name((w2) => {
     const n2 = {};
     for (const s2 of w2.strikes.toArray()) {
@@ -95143,18 +95716,22 @@ function hear(a2, b2) {
   if ((is2.Orb || 0) < (was2.Orb || 0)) play("block");
   for (const kind2 of Object.keys(is2)) {
     if (is2[kind2] <= (was2[kind2] || 0) || kind2 === "Orb") continue;
-    play(kind2 === "Firebolt!" ? "boom" : kind2 === "Shockwave" || kind2 === "Hammer" ? "wave" : kind2 === "JumpSlash" || kind2 === "DashStrike" ? "swing" : kind2 === "Arrow" ? "shoot" : kind2 === "HexDrop" ? "drip" : kind2 === "BigDrop" ? "bigdrip" : "cast");
+    play(kind2 === "Firebolt!" ? "boom" : kind2 === "Shockwave" || kind2 === "Hammer" ? "wave.shock" : kind2 === "JumpSlash" || kind2 === "DashStrike" ? "swing.light" : kind2 === "Arrow" ? "shoot.bow" : kind2 === "HexDrop" ? "drip" : kind2 === "BigDrop" ? "bigdrip" : "cast");
   }
   if (b2.enemies.toArray().some((e2) => telegraphing(e2)) && !a2.enemies.toArray().some((e2) => telegraphing(e2))) play("warn");
   if (b2.kills > a2.kills) play("kill");
   if (room_cleared(b2) && !room_cleared(a2) && b2.depth > 0 && b2.depth < last_depth(b2)) play(is_boss2(b2.depth) ? "beaten" : "clear");
 }
 __name(hear, "hear");
-var tune2 = "";
+var tune = "";
+var bed2 = "";
 function score() {
   const t2 = death ? "" : track(world.depth, world.cleared, world.hideaway instanceof Some);
-  if (t2 !== tune2) music(t2, change(tune2, t2));
-  tune2 = t2;
+  const a2 = death ? "" : ambience(world.depth, world.hideaway instanceof Some);
+  if (t2 !== tune) music(t2, change(tune, t2));
+  if (a2 !== bed2) ambience2(a2, change(bed2, a2));
+  tune = t2;
+  bed2 = a2;
 }
 __name(score, "score");
 var was = { level: null, x: 0, y: 0, enemies: /* @__PURE__ */ new Map() };
@@ -95395,14 +95972,33 @@ function watchNotes(a2, b2) {
   if (p2.class instanceof Some && !(q2.class instanceof Some && q2.class[0] === p2.class[0])) watchNote(`Became ${class_name(b2)}`);
 }
 __name(watchNotes, "watchNotes");
+var FLY = { ms: 700, size: 34, gap: 160 };
 function planNote(a2, b2) {
   const was2 = a2.players.head.route.toArray(), now = b2.players.head.route.toArray(), owned2 = b2.players.head.allocated.toArray();
   const took = was2.filter((id3) => owned2.includes(id3));
   if (!took.length) return;
   const p2 = b2.players.head, last4 = took.at(-1);
-  floatText(p2.x, p2.y + 2.6, now.length ? `Plan: took ${treeScreen.nodeName(last4)}` : `Plan complete: ${treeScreen.nodeName(last4)}`, "plan", 1800);
+  if (b2.events.toArray().some((ev) => ev instanceof LevelUp)) floatText(p2.x, p2.y + 2.6, now.length ? `Plan: took ${treeScreen.nodeName(last4)}` : `Plan complete: ${treeScreen.nodeName(last4)}`, "plan", 1800);
+  took.forEach((id3, i2) => setTimeout(() => flyIcon(id3), i2 * FLY.gap));
 }
 __name(planNote, "planNote");
+function flyIcon(id3) {
+  const p2 = world.players.head, [sx, sy] = toScreen(p2.x, p2.y + height2 / 2);
+  const pill = pointsEl.querySelector(".plan") ?? pointsEl, r2 = pill.getBoundingClientRect();
+  const tx = (r2.left + r2.width / 2) / view.ui, ty = (r2.top + r2.height / 2 - view.y) / view.ui;
+  const at3 = /* @__PURE__ */ __name((x2, y2, k2) => `translate(${x2}px, ${y2}px) translate(-50%, -50%) scale(${k2})`, "at");
+  const el2 = treeScreen.nodeIcon(id3, FLY.size);
+  el2.className = "planfly";
+  ui2.appendChild(el2);
+  const frames2 = calm ? [{ transform: at3(tx, ty, 0.8), opacity: 0 }, { transform: at3(tx, ty, 0.8), opacity: 1, offset: 0.3 }, { transform: at3(tx, ty, 0.8), opacity: 0 }] : [{ transform: at3(sx, sy, 0.6) }, { transform: at3(sx, sy - 30, 1.25), offset: 0.2 }, { transform: at3(tx, ty, 0.55) }];
+  el2.animate(frames2, { duration: FLY.ms, easing: calm ? "linear" : "ease-in" }).onfinish = () => {
+    el2.remove();
+    play("learn");
+    if (!calm) pill.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 240, easing: "ease-out" });
+  };
+}
+__name(flyIcon, "flyIcon");
+window.game.view.flights = () => ui2.querySelectorAll(".planfly").length;
 function campPick(v3) {
   const a2 = world;
   world = v3 < 0 ? camp_rest(world) : camp_train(world, [new Fighter(), new Rogue(), new Mage()][v3]);
@@ -95479,7 +96075,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "a6cf43f6eebd" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "0ca76b6d2fb8" : "dev"}]`);
   }
 }
 __name(frame, "frame");
@@ -95504,7 +96100,7 @@ function frameBody(now) {
   acc = Math.min(acc + (now - last3) / 1e3 * (now < fx.stopUntil() ? 0 : 1) * (death ? death.idle ? 0 : DEATH.slow : slowLeft > 0 ? LEVEL_UP.slow : 1) * speedUp, 0.1 * speedUp);
   last3 = now;
   slowLeft = Math.max(0, slowLeft - frameDt);
-  const { mx, my, jump: jump3, attack } = watch ? { mx: 0, my: 0, jump: false, attack: false } : readInput();
+  const { mx, my, jump: jump4, attack: attack2 } = watch ? { mx: 0, my: 0, jump: false, attack: false } : readInput();
   if (pendJump || pendDash) slowLeft = 0;
   if (training && skips({ jump: pendJump, dash: pendDash, attack: pendAttack, mx })) skipTraining(now);
   const gp2 = [...navigator.getGamepads()].find(Boolean);
@@ -95540,7 +96136,7 @@ function frameBody(now) {
       watch.step++;
       watchNotes(prior, world);
     } else {
-      const input = [Math.round(mx * 100) / 100, Math.round(my * 100) / 100, jump3, pendJump, pendDash, pendAttack || attack];
+      const input = [Math.round(mx * 100) / 100, Math.round(my * 100) / 100, jump4, pendJump, pendDash, pendAttack || attack2];
       recordInput(input);
       world = step2(world, new Input(...input), DT);
       replay.steps++;
@@ -95601,7 +96197,6 @@ function frameBody(now) {
       }
       if (ev instanceof Rewarded && PAYING.has(ev.label)) pointsFrom ??= ev.label;
       if (ev instanceof LevelUp) floatText(world.players.head.x, world.players.head.y + 3, `LEVEL ${ev.level}`, "lvl levelup", LEVEL_UP.banner);
-      if (ev instanceof LevelUp) planNote(prior, world);
       if (ev instanceof Hurt) {
         const y2 = death ? ev.y + 0.6 : ev.y, el2 = floatText(ev.x, y2, `-${ev.damage}`, death ? "hurt fatal" : "hurt");
         if (death) death.number = { el: el2, x: ev.x, y: y2 };
@@ -95646,9 +96241,11 @@ function frameBody(now) {
       if (ev instanceof Swept) swept = { at: now, kills: ev.kills };
       if (ev instanceof Camped && !watch) camp.open();
     }
+    planNote(prior, world);
   }
   score();
   teachTree();
+  askGoal();
   const touching = at_beacon(world);
   if (touching && !beaconTouched && !treeScreen.isOpen() && !death) treeScreen.beacon();
   beaconTouched = touching;
@@ -96123,7 +96720,7 @@ function frameBody(now) {
     if (cleared && !is_rest(world.depth)) where += " \xB7 cleared";
     setText(whereEl, where);
     if (whereEl.className !== (boss2 ? "boss" : cleared ? "cleared" : "")) whereEl.className = boss2 ? "boss" : cleared ? "cleared" : "";
-    let pts = p2.points ? `<span class="pill gold${p2.points > 1 ? " urgent" : ""}">Press ${treeKey()} to spend ${p2.points} point${p2.points > 1 ? "s" : ""}</span>` : "";
+    let pts = spend_reminder(world) ? `<span class="pill gold${p2.points > 1 ? " urgent" : ""}">Press ${treeKey()} to spend ${p2.points} point${p2.points > 1 ? "s" : ""}</span>` : "";
     const route = p2.route.toArray();
     if (route.length) pts += `<span class="pill plan">Next: ${treeScreen.nodeName(route.at(-1))} \xB7 ${plan_points(world)} pt${plan_points(world) === 1 ? "" : "s"}</span>`;
     setHtml(pointsEl, pts);
@@ -96287,7 +96884,7 @@ function ready() {
     stored = localStorage.getItem("trip.share");
   } catch {
   }
-  if (askShare(stored, canShare)) ask((on2) => {
+  if (askShare(stored, canShare)) ask2((on2) => {
     setSharing(on2);
     startKeys(usingPad);
   });

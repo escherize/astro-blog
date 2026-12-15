@@ -313,6 +313,8 @@
       @keyframes levelfade { 0%, 70% { opacity: 1; } to { opacity: 0; } }
       /* what a plan on the tree took at a level-up (TRIP-110): under the banner, it holds, then fades */
       .float.plan { color: #ffe08a; animation: levelfade 1.8s linear forwards; }
+      /* ...and its icon, flying from you into the plan's pill (TRIP-398); over the HUD, under the cards */
+      .planfly { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 4; filter: drop-shadow(0 2px 0 rgba(59, 43, 37, 0.35)); }
       /* a counted feat moving (TRIP-258): its count under a stamp, held, then faded */
       .float.moved { color: #9be564; animation: levelfade 1.8s linear forwards; }
       /* a tree combo found for the first time (TRIP-258): in the tree's rule purple, held to be read */
