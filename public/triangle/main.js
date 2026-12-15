@@ -84225,1513 +84225,6 @@ function drawGlyph(ctx2, name4, x2, y2, u2, col) {
 }
 __name(drawGlyph, "drawGlyph");
 
-// treescreen.js
-var pointWords = /* @__PURE__ */ __name((n2) => `${n2} point${n2 === 1 ? "" : "s"}`, "pointWords");
-var W2 = 1280;
-var H2 = 800;
-var INK = "#3b2b25";
-var STRONG = "#2b1d18";
-var BODY = "#5b4a43";
-var SECTION = "#8a766d";
-var PAGE = "#fbf6ee";
-var PANE = "#f4ece2";
-var RED = "#d94c43";
-var GREEN = "#4f9e3f";
-var BLUE = "#5a5fd6";
-var GOLD = "#e0a21b";
-var TEAL = "#1f9fb5";
-var KIND = { bonus: "#8a8f99", skill: GOLD, move: TEAL, rule: "#9b59c9" };
-var KIND_NAME = { stat: "Stat", bonus: "Bonus", skill: "Skill", move: "Move", rule: "Rule", key: "Class" };
-var R2 = { key: 13, skill: 7.5, move: 7.5, rule: 7.5, bonus: 4.6, stat: 4.6 };
-var FONTS = {
-  chip: "800 16px Nunito",
-  body: "600 17px Nunito",
-  strong: "800 17px Nunito",
-  section: "800 16px Nunito",
-  number: '800 26px "Baloo 2"',
-  small: "700 16px Nunito",
-  label: '800 21px "Baloo 2"',
-  button: "800 16px Nunito",
-  hint: "600 17px Nunito",
-  badge: '800 18px "Baloo 2"',
-  tab: '800 17px "Baloo 2"',
-  kit: "600 17px Nunito",
-  sub: "600 16px Nunito",
-  name: '800 32px "Baloo 2"',
-  level: '700 19px "Baloo 2"',
-  big: '800 24px "Baloo 2"',
-  effect: '800 22px "Baloo 2"',
-  tag: '800 16px "Baloo 2"',
-  wee: '800 11px "Baloo 2"',
-  card: '800 23px "Baloo 2"'
-  // the node card's title
-};
-var BTN = { A: GREEN, B: RED, X: BLUE, Y: GOLD };
-var padNow = null;
-var ZOOM = 2.5;
-var FOOT_ZOOM = 1.6;
-var FOOT_K = 0.8;
-var WHOLE_CARD_H = 92;
-var CARD_W = 600;
-var CARD_TEXT = 470;
-var T2 = 0;
-var F2;
-var SHEET_W;
-var PANE_AREA;
-var WHOLE_AREA;
-function setTextSize(t2) {
-  if (t2 === T2) return;
-  T2 = t2;
-  F2 = Object.fromEntries(Object.entries(FONTS).map(([k2, f2]) => [k2, f2.replace(/\d+px/, (n2) => `${Math.round(parseInt(n2) * t2)}px`)]));
-  SHEET_W = Math.round(436 + (t2 - 1) * 262);
-  PANE_AREA = { x: 32 + SHEET_W, y: 16, w: W2 - 48 - SHEET_W, h: 720 - 64 * (t2 - 1) };
-  WHOLE_AREA = { ...PANE_AREA, h: PANE_AREA.h - WHOLE_CARD_H * t2 - 20 };
-}
-__name(setTextSize, "setTextSize");
-setTextSize(1);
-var OR_RED = "#d0553f";
-var FAMILY = { offence: "#cf6a26", defence: "#c2477b", utility: "#66788a", upgrade: "#a67c0c", rule: KIND.rule };
-var BONUS = [
-  // [class, glyph, family]
-  [DamagePct, "damage", "offence"],
-  [AttackSpeedPct, "speed", "offence"],
-  [CritPct, "crit", "offence"],
-  [ReachPct, "reach", "offence"],
-  [KnockbackPct, "knockback", "offence"],
-  [MaxHp, "hp", "defence"],
-  [Iframes, "iframes", "defence"],
-  [Shield, "shield", "defence"],
-  [XpPct, "xp", "utility"],
-  [CooldownPct, "cooldown", "utility"],
-  [RunPct, "dash", "utility"],
-  [ShockwavePct, "shockwave", "upgrade"],
-  [Quake, "shockwave", "upgrade"],
-  [SlashPct, "slash", "upgrade"],
-  [ExtraKnife, "knife", "upgrade"],
-  [KnifePierce, "pierce", "rule"],
-  // the Knight's Charge (TRIP-155): its bash shoves; Run cut (TRIP-335) readies it sooner
-  [BashPct, "knockback", "upgrade"],
-  [RunCut, "speed", "upgrade"]
-];
-var bonusOf = /* @__PURE__ */ __name((b2) => BONUS.find(([c2]) => b2 instanceof c2) ?? [null, null, "utility"], "bonusOf");
-var BONUS_R = 12;
-var NOTABLE_R = 14;
-var ICON_AT = { rule: [0, 0.62], move: [0.22, 0.46], skill: [0.06, 0.5] };
-var heroImages = /* @__PURE__ */ new Map();
-function heroImage(name4) {
-  const key5 = name4.toLowerCase();
-  if (!heroImages.has(key5)) {
-    const img = new Image();
-    want(`art/heroes/${key5}.webp`).then((u2) => img.src = u2);
-    heroImages.set(key5, img);
-  }
-  return heroImages.get(key5);
-}
-__name(heroImage, "heroImage");
-var ATLASES = new Set(ASSETS.map(([path]) => path));
-var heroSheets = /* @__PURE__ */ new Map();
-function heroSheet(name4) {
-  const key5 = name4.toLowerCase(), path = `art/sprites/${key5}`;
-  if (!ATLASES.has(`${path}.json`)) return null;
-  if (!heroSheets.has(key5)) {
-    const sheet = { table: null, img: new Image() };
-    want(`${path}.json`).then((u2) => fetch(u2)).then((r2) => r2.ok ? r2.json() : null).then((t2) => sheet.table = t2).catch(() => {
-    });
-    want(`${path}.webp`).then((u2) => sheet.img.src = u2);
-    heroSheets.set(key5, sheet);
-  }
-  return heroSheets.get(key5);
-}
-__name(heroSheet, "heroSheet");
-var ALL_LAYERS = { has: /* @__PURE__ */ __name(() => true, "has"), note: /* @__PURE__ */ __name(() => [], "note") };
-var NEW_LAYER = { plan: "New: plans \xB7 A on a far node plans the way there", fog: "New: fog \xB7 build next to a class to clear it" };
-function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __name(() => ["KeyT", "Tab"], "treeKeys"), treeButtons = /* @__PURE__ */ __name(() => [8], "treeButtons"), watching = /* @__PURE__ */ __name(() => false, "watching"), layers: layers2 = ALL_LAYERS, combos: combos2 = /* @__PURE__ */ __name(() => [], "combos") }) {
-  const shown = /* @__PURE__ */ __name((layer) => watching() || layers2.has(layer), "shown");
-  const cv = document.createElement("canvas");
-  cv.id = "tree";
-  document.body.appendChild(cv);
-  const ctx2 = cv.getContext("2d");
-  let open = false, focusId = null, wholeTree = false, tab = 0, kitIndex = 0;
-  let numbers2 = false, onBadge = false;
-  const foundCombos = /* @__PURE__ */ __name(() => {
-    const ids = combos2();
-    return combos().toArray().filter((c2) => ids.includes(combo_id(c2))).map(combo_name);
-  }, "foundCombos");
-  let cam2 = null;
-  let hoverId = null;
-  let view2 = { s: 1, ox: 0, oy: 0 };
-  let lastMove = 0, held2 = null, padPrev = {};
-  let confirm = null;
-  const w0 = getWorld();
-  let nodes2 = nodes(w0.tree).toArray(), nodesOf = w0.tree;
-  const byId = new Map(nodes2.map((n2) => [n2.id, n2]));
-  function syncNodes(t2) {
-    if (t2 === nodesOf) return;
-    nodesOf = t2;
-    nodes2 = nodes(t2).toArray();
-    for (const n2 of nodes2) byId.set(n2.id, n2);
-  }
-  __name(syncNodes, "syncNodes");
-  const edges3 = w0.tree.edges.toArray().map((e2) => [e2[0], e2[1]]);
-  const neighbours = new Map(nodes2.map((n2) => [n2.id, []]));
-  for (const [a2, b2] of edges3) {
-    neighbours.get(a2).push(b2);
-    neighbours.get(b2).push(a2);
-  }
-  const cursorReach = navReach(byId, edges3);
-  const cells3 = w0.tree.cells.toArray();
-  const pairs = w0.tree.exclusive.toArray().map((e2) => [e2[0], e2[1]]);
-  const links = edges3.filter(([a2, b2]) => !(byId.get(a2).kind instanceof Keystone || byId.get(b2).kind instanceof Keystone));
-  const spokes = edges3.filter(([a2, b2]) => byId.get(a2).kind instanceof Keystone !== byId.get(b2).kind instanceof Keystone).map(([a2, b2]) => byId.get(a2).kind instanceof Keystone ? [a2, b2] : [b2, a2]);
-  const onPath = /* @__PURE__ */ __name((n2) => n2.cell < 0, "onPath");
-  const bends = links.map(([a2, b2]) => {
-    const A3 = byId.get(a2), B3 = byId.get(b2);
-    if (!onPath(A3) && !onPath(B3)) return null;
-    const tan = /* @__PURE__ */ __name((P2, Q2) => {
-      const ns2 = neighbours.get(P2.id);
-      if (!onPath(P2) || ns2.length !== 2) return [Q2.x - P2.x, Q2.y - P2.y];
-      const O2 = byId.get(ns2[0] === Q2.id ? ns2[1] : ns2[0]);
-      return [(Q2.x - O2.x) / 2, (Q2.y - O2.y) / 2];
-    }, "tan");
-    const ta2 = tan(A3, B3), tb = tan(B3, A3);
-    return [A3.x + ta2[0] / 3, A3.y + ta2[1] / 3, B3.x + tb[0] / 3, B3.y + tb[1] / 3];
-  });
-  const regionOf = new Map(nodes2.map((n2) => [n2.id, region_of(w0.tree, n2.id)]));
-  const cellOf = new Map(nodes2.map((n2) => [n2.id, cell_of(w0.tree, n2.id)]));
-  let burn = null;
-  const xs2 = nodes2.map((n2) => n2.x), ys2 = nodes2.map((n2) => n2.y);
-  const bounds = { x0: Math.min(...xs2), x1: Math.max(...xs2), y0: Math.min(...ys2), y1: Math.max(...ys2) };
-  const kindOf = /* @__PURE__ */ __name((n2) => {
-    if (n2.kind instanceof Keystone) return "key";
-    if (n2.kind instanceof Small) return n2.kind.bonus instanceof Stat ? "stat" : "bonus";
-    return n2.kind.grant instanceof GrantSkill ? "skill" : n2.kind.grant instanceof GrantMove ? "move" : "rule";
-  }, "kindOf");
-  const AX = /* @__PURE__ */ __name((a2) => a2 instanceof Fighter ? RED : a2 instanceof Rogue ? GREEN : BLUE, "AX");
-  const colorOf = /* @__PURE__ */ __name((n2) => {
-    const k2 = kindOf(n2);
-    if (k2 === "stat") return AX(n2.kind.bonus[0]);
-    if (k2 === "bonus") return FAMILY[bonusOf(n2.kind.bonus)[2]];
-    return n2.kind instanceof Keystone ? INK : KIND[k2];
-  }, "colorOf");
-  const radiusOf = /* @__PURE__ */ __name((k2) => lens.whole ? R2[k2] : (k2 === "bonus" ? BONUS_R : ICON_AT[k2] ? NOTABLE_R : R2[k2] * 1.6) * lens.k, "radiusOf");
-  function nodeGlyph(n2, x2, y2, r2, col) {
-    const k2 = kindOf(n2);
-    if (k2 === "bonus") drawGlyph(ctx2, bonusOf(n2.kind.bonus)[1], x2, y2, r2 * 0.64, col);
-    else if (ICON_AT[k2]) drawGlyph(ctx2, icon(n2.kind.grant), x2, y2 + r2 * ICON_AT[k2][0], r2 * ICON_AT[k2][1], col);
-  }
-  __name(nodeGlyph, "nodeGlyph");
-  const say = /* @__PURE__ */ __name((s2, x2, y2, font, color, align = "left") => {
-    ctx2.font = font;
-    ctx2.fillStyle = color;
-    ctx2.textAlign = align;
-    ctx2.fillText(s2, x2, y2);
-  }, "say");
-  const width3 = /* @__PURE__ */ __name((s2, font) => {
-    ctx2.font = font;
-    return ctx2.measureText(s2).width;
-  }, "width");
-  function wrap(s2, font, max4) {
-    ctx2.font = font;
-    const out = [""];
-    for (const word of s2.split(" ")) {
-      const next3 = out[out.length - 1] ? out[out.length - 1] + " " + word : word;
-      if (ctx2.measureText(next3).width <= max4 || !out[out.length - 1]) out[out.length - 1] = next3;
-      else out.push(word);
-    }
-    return out;
-  }
-  __name(wrap, "wrap");
-  function clamp3(lines, n2, font, max4) {
-    if (lines.length <= n2) return lines;
-    return [...lines.slice(0, n2 - 1), fit(lines.slice(n2 - 1).join(" "), font, max4)];
-  }
-  __name(clamp3, "clamp");
-  function fit(s2, font, max4) {
-    if (width3(s2, font) <= max4) return s2;
-    while (s2.length > 1 && width3(s2 + "\u2026", font) > max4) s2 = s2.slice(0, -1);
-    return s2 + "\u2026";
-  }
-  __name(fit, "fit");
-  function shapePath(kind2, x2, y2, r2) {
-    ctx2.beginPath();
-    if (kind2 === "skill") {
-      for (let i2 = 0; i2 < 10; i2++) {
-        const a2 = -Math.PI / 2 + i2 * Math.PI / 5, rr2 = i2 % 2 ? r2 * 0.5 : r2 * 1.15;
-        ctx2.lineTo(x2 + rr2 * Math.cos(a2), y2 + rr2 * Math.sin(a2));
-      }
-      ctx2.closePath();
-    } else if (kind2 === "move") {
-      ctx2.moveTo(x2, y2 - r2 * 1.1);
-      ctx2.lineTo(x2 + r2, y2 + r2 * 0.8);
-      ctx2.lineTo(x2 - r2, y2 + r2 * 0.8);
-      ctx2.closePath();
-    } else if (kind2 === "rule") {
-      ctx2.moveTo(x2, y2 - r2 * 1.15);
-      ctx2.lineTo(x2 + r2 * 1.15, y2);
-      ctx2.lineTo(x2, y2 + r2 * 1.15);
-      ctx2.lineTo(x2 - r2 * 1.15, y2);
-      ctx2.closePath();
-    } else if (kind2 === "bonus") ctx2.roundRect(x2 - r2 * 0.85, y2 - r2 * 0.85, r2 * 1.7, r2 * 1.7, r2 * 0.35);
-    else ctx2.arc(x2, y2, r2, 0, Math.PI * 2);
-  }
-  __name(shapePath, "shapePath");
-  function chip(s2, x2, y2, col) {
-    const cw = width3(s2, F2.chip) + 20 * T2;
-    ctx2.fillStyle = col;
-    ctx2.beginPath();
-    ctx2.roundRect(x2, y2 - 17 * T2, cw, 27 * T2, 13.5 * T2);
-    ctx2.fill();
-    say(s2, x2 + cw / 2, y2 + 2 * T2, F2.chip, "#fff", "center");
-    return cw;
-  }
-  __name(chip, "chip");
-  const buttonW = /* @__PURE__ */ __name((b2) => BTN[b2] ? 30 * T2 : width3(padName(b2, padNow), F2.button) + 20 * T2, "buttonW");
-  function button(b2, x2, y2) {
-    const label3 = padName(b2, padNow);
-    if (BTN[b2]) {
-      ctx2.fillStyle = BTN[b2];
-      ctx2.beginPath();
-      ctx2.arc(x2 + 13 * T2, y2 - 6 * T2, 13 * T2, 0, Math.PI * 2);
-      ctx2.fill();
-      ctx2.strokeStyle = INK;
-      ctx2.lineWidth = 2;
-      ctx2.stroke();
-      say(label3, x2 + 13 * T2, y2, F2.button, "#fff", "center");
-      return 30 * T2;
-    }
-    const w2 = width3(label3, F2.button) + 16 * T2;
-    ctx2.fillStyle = "#fff";
-    ctx2.strokeStyle = INK;
-    ctx2.lineWidth = 2;
-    ctx2.beginPath();
-    ctx2.roundRect(x2, y2 - 19 * T2, w2, 26 * T2, 8 * T2);
-    ctx2.fill();
-    ctx2.stroke();
-    say(label3, x2 + w2 / 2, y2, F2.button, INK, "center");
-    return w2 + 4 * T2;
-  }
-  __name(button, "button");
-  const xPressed = /* @__PURE__ */ __name(() => {
-    if (onBadge) numbers2 = !numbers2;
-    else if (sheetTabs()[tab] === "Kit" || !paged()) kitIndex++;
-    else tab = sheetTabs().indexOf("Kit");
-  }, "xPressed");
-  function keystoneBadge(f2) {
-    const rule2 = f2.kind instanceof Keystone ? keystone_rule(f2.kind.name)[0] : void 0;
-    const b2 = rule2 && badge(rule2);
-    if (!b2?.isOk()) return null;
-    const full = grant_name(new GrantRule(rule2));
-    return { ...b2[0], name: full.split(": ")[0], full };
-  }
-  __name(keystoneBadge, "keystoneBadge");
-  function badgeLayout(b2, w2) {
-    const BADGE_ICON = 64, tx = BADGE_ICON + 16;
-    const line3 = clamp3(wrap(b2.line, F2.strong, w2 - tx), 2, F2.strong, w2 - tx), top = (58 + (line3.length - 1) * 23) * T2;
-    const words = [b2.gain, b2.cost].map((t2) => wrap(t2, F2.chip, w2 - tx - 24 * T2));
-    const cw = words.map((ls2) => Math.max(...ls2.map((l2) => width3(l2, F2.chip))) + 24 * T2), ch2 = words.map((ls2) => (28 + (ls2.length - 1) * 21) * T2);
-    const wrapped = tx + cw[0] + 8 + cw[1] > w2;
-    const chips2 = [[0, top], wrapped ? [0, top + ch2[0] + 6 * T2] : [cw[0] + 8, top]].map(([dx, dy], i2) => ({ x: tx + dx, y: dy, w: cw[i2], h: ch2[i2], lines: words[i2] }));
-    return { icon: BADGE_ICON, tx, line: line3, chips: chips2, h: Math.max(...chips2.map((c2) => c2.y + c2.h)) + 14 };
-  }
-  __name(badgeLayout, "badgeLayout");
-  function drawBadge(b2, x2, y2, w2) {
-    const L2 = badgeLayout(b2, w2);
-    ctx2.fillStyle = INK;
-    ctx2.beginPath();
-    ctx2.roundRect(x2, y2, L2.icon, L2.icon, 12);
-    ctx2.fill();
-    drawGlyph(ctx2, b2.icon, x2 + L2.icon / 2, y2 + L2.icon / 2, L2.icon * 0.32, GOLD);
-    say(b2.name, x2 + L2.tx, y2 + 20 * T2, F2.big, STRONG);
-    say("Keystone", x2 + L2.tx + width3(b2.name, F2.big) + 10, y2 + 19 * T2, F2.small, SECTION);
-    L2.line.forEach((l2, i2) => say(l2, x2 + L2.tx, y2 + (45 + i2 * 23) * T2, F2.strong, BODY));
-    [["#e2f2dc", "#1d5b2a"], ["#fbe3df", "#9b2c22"]].forEach(([bg, fg], i2) => {
-      const c2 = L2.chips[i2];
-      ctx2.fillStyle = bg;
-      ctx2.beginPath();
-      ctx2.roundRect(x2 + c2.x, y2 + c2.y, c2.w, c2.h, 14 * T2);
-      ctx2.fill();
-      c2.lines.forEach((l2, j2) => say(l2, x2 + c2.x + 12 * T2, y2 + c2.y + (20 + j2 * 21) * T2, F2.chip, fg));
-    });
-  }
-  __name(drawBadge, "drawBadge");
-  function card(x2, y2, w2, h2, fill = "#fff") {
-    ctx2.fillStyle = fill;
-    ctx2.strokeStyle = INK;
-    ctx2.lineWidth = 3;
-    ctx2.beginPath();
-    ctx2.roundRect(x2, y2, w2, h2, 14);
-    ctx2.fill();
-    ctx2.stroke();
-  }
-  __name(card, "card");
-  function glyph(g2, x2, y2, col) {
-    ctx2.fillStyle = col;
-    ctx2.strokeStyle = col;
-    ctx2.lineWidth = 2.5;
-    ctx2.beginPath();
-    if (g2 === "heart") {
-      ctx2.moveTo(x2, y2 + 7);
-      ctx2.bezierCurveTo(x2 - 12, y2 - 2, x2 - 6, y2 - 11, x2, y2 - 4);
-      ctx2.bezierCurveTo(x2 + 6, y2 - 11, x2 + 12, y2 - 2, x2, y2 + 7);
-      ctx2.fill();
-    } else if (g2 === "shield") {
-      ctx2.moveTo(x2 - 8, y2 - 8);
-      ctx2.lineTo(x2 + 8, y2 - 8);
-      ctx2.lineTo(x2 + 7, y2 + 2);
-      ctx2.lineTo(x2, y2 + 9);
-      ctx2.lineTo(x2 - 7, y2 + 2);
-      ctx2.closePath();
-      ctx2.fill();
-    } else if (g2 === "sword") {
-      ctx2.moveTo(x2 - 7, y2 + 7);
-      ctx2.lineTo(x2 + 7, y2 - 7);
-      ctx2.stroke();
-      ctx2.beginPath();
-      ctx2.moveTo(x2 - 7, y2 - 1);
-      ctx2.lineTo(x2 - 1, y2 + 7);
-      ctx2.stroke();
-    } else {
-      ctx2.arc(x2, y2, 8, 0, Math.PI * 2);
-      ctx2.stroke();
-      ctx2.beginPath();
-      ctx2.moveTo(x2, y2);
-      ctx2.lineTo(x2, y2 - 5);
-      ctx2.moveTo(x2, y2);
-      ctx2.lineTo(x2 + 4, y2 + 2);
-      ctx2.stroke();
-    }
-  }
-  __name(glyph, "glyph");
-  const pct2 = /* @__PURE__ */ __name((v3) => `${v3 > 0 ? "+" : ""}${Math.round(v3)}%`, "pct");
-  function mix2(f2, r2, m2) {
-    const t2 = f2 + r2 + m2 || 1, c2 = /* @__PURE__ */ __name((a2, b2, d2) => Math.round((a2 * f2 + b2 * r2 + d2 * m2) / t2), "c");
-    return `rgb(${c2(217, 79, 90)},${c2(76, 158, 95)},${c2(67, 63, 214)})`;
-  }
-  __name(mix2, "mix");
-  function derive() {
-    const w2 = getWorld(), p2 = w2.players.head;
-    syncNodes(w2.tree);
-    const picking = p2.class instanceof None;
-    const owned2 = new Set(p2.allocated.toArray());
-    const unlocked = new Set(w2.unlocked.toArray());
-    const levelOf = /* @__PURE__ */ __name((n2) => node_level(w2, n2.id), "levelOf");
-    const locked2 = /* @__PURE__ */ __name((n2) => !picking && locked(w2.tree, p2.allocated, n2.id), "locked");
-    const canLevel = /* @__PURE__ */ __name((n2) => !picking && p2.points >= cost(w2, n2.id) && can_level(w2, n2.id), "canLevel");
-    const offer = picking ? [] : p2.offer.toArray(), choosing = offer.length > 0;
-    const offered = /* @__PURE__ */ __name((n2) => offer.includes(n2.id), "offered");
-    const fogCache = /* @__PURE__ */ new Map();
-    const fogged = /* @__PURE__ */ __name((n2) => {
-      if (!fogCache.has(n2.id)) fogCache.set(n2.id, !picking && !is_open(w2, n2.id));
-      return fogCache.get(n2.id);
-    }, "fogged");
-    const available = /* @__PURE__ */ __name((n2) => picking ? n2.kind instanceof Keystone && unlocked.has(n2.id) && w2.depth === 0 : choosing ? offered(n2) : p2.points >= cost(w2, n2.id) && (can_take(w2, n2.id) || can_level(w2, n2.id)), "available");
-    const route = p2.route.toArray(), target = route.length ? route.at(-1) : null;
-    const alchemy = !picking && (class_name(w2) === "Alchemist" || pairs.some(([a2, b2]) => owned2.has(a2) || owned2.has(b2)));
-    return { w: w2, p: p2, picking, owned: owned2, unlocked, available, levelOf, canLevel, locked: locked2, offer, choosing, offered, fogged, route, target, alchemy };
-  }
-  __name(derive, "derive");
-  function defaultFocus() {
-    const { p: p2 } = derive();
-    return p2.class[0] ?? 12;
-  }
-  __name(defaultFocus, "defaultFocus");
-  function moveFocus(dx, dy) {
-    hoverId = null;
-    const { offer, fogged } = derive();
-    if (offer.length) {
-      const order = cardOrder(offer), i2 = Math.max(0, order.indexOf(focusId));
-      if (dx) focusId = order[Math.min(order.length - 1, Math.max(0, i2 + Math.sign(dx)))];
-      return;
-    }
-    const next3 = nextFocus(focusId, dx, dy, { byId, neighbours, fogged, reach: cursorReach });
-    if (next3 != null) focusId = next3;
-  }
-  __name(moveFocus, "moveFocus");
-  function take3() {
-    if (performance.now() < graceUntil || watching()) return;
-    const d2 = derive(), { w: w2, picking, choosing, offered } = d2;
-    const n2 = byId.get(focusId);
-    if (choosing) {
-      if (!offered(n2)) return;
-      const gift = foothold_points(w2.players.head), opens2 = footholdOpens(w2, n2.id);
-      const after2 = take_foothold(w2, n2.id);
-      setWorld(after2, ["f", n2.id]);
-      burn = { cells: new Set(opens2), x: n2.x, y: n2.y, t0: performance.now() };
-      teaching = fit(`${opens2.length ? opens2.map((c2) => byId.get(c2).kind.name).join(", ") + " out of the fog" : "Taken"} \xB7 +${pointWords(gift)}`, F2.label, PANE_AREA.w - 220 * T2);
-      wholeTree = false;
-      focusId = n2.id;
-      cam2 = null;
-      return;
-    }
-    if (!picking && !d2.available(n2)) {
-      if (!shown("plan") && d2.target !== n2.id) return;
-      const id3 = d2.target === n2.id ? -1 : n2.id;
-      if (id3 >= 0 && plan_ways(w2, id3) !== 1) return;
-      const spend = id3 >= 0 ? plan_spend(w2, id3).toArray() : [];
-      if (spend.length) {
-        confirm = { id: id3, spend, points: d2.p.points };
-        return;
-      }
-      setWorld(set_plan(w2, id3), ["p", id3]);
-      return;
-    }
-    const after = picking ? choose_class(w2, n2.id) : allocate(w2, n2.id);
-    setWorld(after, [picking ? "c" : "n", n2.id]);
-  }
-  __name(take3, "take");
-  function answer(yes) {
-    const c2 = confirm;
-    confirm = null;
-    if (!yes || !c2) return;
-    const planned = set_plan(getWorld(), c2.id);
-    setWorld(planned, ["p", c2.id]);
-    const after = spend_plan(planned);
-    setWorld(after, ["s", c2.id]);
-  }
-  __name(answer, "answer");
-  function jumpClass(step5) {
-    hoverId = null;
-    const order = cells3.map((c2) => c2.id);
-    const cur = byId.get(focusId);
-    const here = cur.kind instanceof Keystone ? cur.id : cur.cell >= 0 ? cur.cell : order[0];
-    const i2 = order.indexOf(here);
-    focusId = order[(i2 + step5 + order.length) % order.length];
-  }
-  __name(jumpClass, "jumpClass");
-  let focusFor, ownedBefore = 0;
-  function toggle() {
-    open = !open;
-    teaching = false;
-    confirm = null;
-    numbers2 = false;
-    if (open) {
-      const { p: p2 } = derive(), cls = p2.class[0], owned2 = p2.allocated.toArray().length;
-      if (cls !== focusFor || owned2 < ownedBefore) {
-        focusFor = cls;
-        focusId = null;
-      }
-      ownedBefore = owned2;
-      if (focusId == null || !byId.has(focusId)) focusId = defaultFocus();
-      cam2 = null;
-      chooseFoothold();
-    }
-  }
-  __name(toggle, "toggle");
-  function chooseFoothold() {
-    const { offer } = derive();
-    if (!offer.length) return false;
-    if (!offer.includes(focusId)) focusId = cardOrder(offer)[0];
-    teaching = false;
-    graceUntil = performance.now() + 400;
-    return true;
-  }
-  __name(chooseFoothold, "chooseFoothold");
-  function beacon2() {
-    if (!open) toggle();
-    else chooseFoothold();
-  }
-  __name(beacon2, "beacon");
-  let teaching = false, graceUntil = 0;
-  function teach(line3) {
-    if (!open) toggle();
-    const { w: w2, p: p2, owned: owned2 } = derive();
-    const home3 = byId.get(p2.class[0] ?? focusId) ?? byId.get(focusId);
-    const fresh3 = nodes2.filter((n2) => !(n2.kind instanceof Keystone) && !owned2.has(n2.id) && can_take(w2, n2.id));
-    const pool2 = fresh3.length ? fresh3 : nodes2.filter((n2) => !(n2.kind instanceof Keystone) && can_level(w2, n2.id));
-    const near = /* @__PURE__ */ __name((n2) => Math.hypot(n2.x - home3.x, n2.y - home3.y), "near");
-    const best = pool2.sort((a2, b2) => near(a2) - near(b2))[0];
-    if (best) focusId = best.id;
-    cam2 = null;
-    teaching = line3;
-    graceUntil = performance.now() + 400;
-  }
-  __name(teach, "teach");
-  function key5(e2) {
-    if (!open) return false;
-    const c2 = e2.code;
-    if (confirm) {
-      e2.preventDefault();
-      if (e2.repeat) return true;
-      if (c2 === "Enter" || c2 === "Space" || c2 === "KeyJ") answer(true);
-      else if (c2 === "Escape" || c2 === "Backspace" || c2 === "KeyK" || treeKeys().includes(c2)) answer(false);
-      return true;
-    }
-    if (c2 === "Escape" || treeKeys().includes(c2)) {
-      e2.preventDefault();
-      toggle();
-      return true;
-    }
-    const dirs = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1] };
-    if (dirs[c2]) moveFocus(...dirs[c2]);
-    else if (c2 === "Enter" || c2 === "Space" || c2 === "KeyJ") {
-      if (!e2.repeat) take3();
-    } else if (c2 === "KeyQ") jumpClass(-1);
-    else if (c2 === "KeyE") jumpClass(1);
-    else if (c2 === "KeyZ") tab = (tab + sheetTabs().length - 1) % sheetTabs().length;
-    else if (c2 === "KeyC") tab = (tab + 1) % sheetTabs().length;
-    else if (c2 === "KeyX") xPressed();
-    else if (c2 === "KeyY") wholeTree = !wholeTree;
-    else return true;
-    e2.preventDefault();
-    return true;
-  }
-  __name(key5, "key");
-  function pad(gp2, now) {
-    const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
-    const edge = /* @__PURE__ */ __name((i2) => {
-      const on2 = pressed(i2), was2 = padPrev[i2];
-      padPrev[i2] = on2;
-      return on2 && !was2;
-    }, "edge");
-    if (!gp2) return open;
-    padNow = gp2;
-    const tb = treeButtons();
-    if (tb.map(edge).some(Boolean)) toggle();
-    else if (!open) {
-      for (const i2 of [0, 1, 2, 3, 4, 5, 6, 7]) padPrev[i2] = pressed(i2);
-      return false;
-    }
-    if (!open) return false;
-    const use = /* @__PURE__ */ __name((i2) => !tb.includes(i2) && edge(i2), "use");
-    if (confirm) {
-      if (use(0)) answer(true);
-      else if (use(1)) answer(false);
-      return true;
-    }
-    if (use(0)) take3();
-    if (use(1)) toggle();
-    if (use(2)) xPressed();
-    if (use(3)) wholeTree = !wholeTree;
-    if (use(4)) jumpClass(-1);
-    if (use(5)) jumpClass(1);
-    if (use(6)) tab = (tab + sheetTabs().length - 1) % sheetTabs().length;
-    if (use(7)) tab = (tab + 1) % sheetTabs().length;
-    let dx = gp2.axes[0] ?? 0, dy = -(gp2.axes[1] ?? 0);
-    if (pressed(14)) dx = -1;
-    if (pressed(15)) dx = 1;
-    if (pressed(12)) dy = 1;
-    if (pressed(13)) dy = -1;
-    const mag = Math.hypot(dx, dy);
-    if (mag > 0.5) {
-      const dirKey = `${Math.round(dx * 2)},${Math.round(dy * 2)}`;
-      const wait = held2 === dirKey ? 130 : 0;
-      if (held2 !== dirKey || now - lastMove > wait) {
-        moveFocus(dx / mag, dy / mag);
-        lastMove = now + (held2 === dirKey ? 0 : 160);
-        held2 = dirKey;
-      }
-    } else held2 = null;
-    return true;
-  }
-  __name(pad, "pad");
-  const toDesign = /* @__PURE__ */ __name((e2) => [(e2.clientX - view2.ox) / view2.s, (e2.clientY - view2.oy) / view2.s], "toDesign");
-  let mouseNode = null;
-  cv.addEventListener("mousemove", (e2) => {
-    if (watching() || confirm) return;
-    const [mx, my] = toDesign(e2);
-    mouseNode = null;
-    if (derive().choosing) {
-      const hit = cardRects.find((c2) => mx > c2.x && mx < c2.x + c2.w && my > c2.y && my < c2.y + c2.h);
-      if (hit) focusId = mouseNode = hit.id;
-      return;
-    }
-    lens = paneLens();
-    for (const n2 of nodes2) {
-      const [x2, y2] = project(n2.x, n2.y);
-      if (Math.hypot(mx - x2, my - y2) < radiusOf(kindOf(n2)) + 6 && inPane(mx, my)) {
-        mouseNode = n2.id;
-        break;
-      }
-    }
-    if (mouseNode != null && derive().choosing && !derive().offered(byId.get(mouseNode))) mouseNode = null;
-    hoverId = mouseNode;
-  });
-  cv.addEventListener("mouseleave", () => {
-    mouseNode = hoverId = null;
-  });
-  cv.addEventListener("click", () => {
-    if (confirm) answer(mouseNode === confirm.id);
-    else if (mouseNode == null) return;
-    else if (mouseNode === focusId) take3();
-    else {
-      focusId = mouseNode;
-      hoverId = null;
-    }
-  });
-  let lens;
-  function baseScale(a2 = PANE_AREA) {
-    return Math.min(a2.w / (bounds.x1 - bounds.x0), a2.h / (bounds.y1 - bounds.y0));
-  }
-  __name(baseScale, "baseScale");
-  function paneLens() {
-    const a2 = wholeTree ? WHOLE_AREA : PANE_AREA;
-    return wholeTree ? { a: a2, sc: baseScale(a2) * 0.92, c: [(bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2], dy: 0, whole: true, k: 1, name: F2.tag, nameY: 11 + 16 * T2 } : { a: a2, sc: baseScale(a2) * ZOOM, c: cam2, dy: 40, whole: false, k: 1, name: F2.label, nameY: 25 + 21 * T2 };
-  }
-  __name(paneLens, "paneLens");
-  const project = /* @__PURE__ */ __name((x2, y2, L2 = lens) => [L2.a.x + L2.a.w / 2 + (x2 - L2.c[0]) * L2.sc, L2.a.y + L2.a.h / 2 - (y2 - L2.c[1]) * L2.sc - L2.dy], "project");
-  const inPane = /* @__PURE__ */ __name((x2, y2) => x2 > PANE_AREA.x && x2 < PANE_AREA.x + PANE_AREA.w && y2 > PANE_AREA.y && y2 < PANE_AREA.y + PANE_AREA.h, "inPane");
-  const DEADZONE = { w: 0.5, h: 0.36 };
-  function moveCamera(f2) {
-    if (!cam2) {
-      cam2 = [f2.x, f2.y];
-      return;
-    }
-    const sc2 = baseScale(PANE_AREA) * ZOOM, hx = PANE_AREA.w * DEADZONE.w / 2 / sc2, hy = PANE_AREA.h * DEADZONE.h / 2 / sc2;
-    const clampTo = /* @__PURE__ */ __name((v3, c2, h2) => v3 < c2 - h2 ? v3 + h2 : v3 > c2 + h2 ? v3 - h2 : c2, "clampTo");
-    cam2 = [clampTo(f2.x, cam2[0], hx), clampTo(f2.y, cam2[1], hy)];
-  }
-  __name(moveCamera, "moveCamera");
-  function drawTree(d2, L2) {
-    lens = L2;
-    links.forEach(([a2, b2], i2) => {
-      const on2 = d2.owned.has(a2) && d2.owned.has(b2);
-      if (d2.fogged(byId.get(a2)) || d2.fogged(byId.get(b2))) ctx2.globalAlpha = 0.25;
-      const [ax, ay] = project(byId.get(a2).x, byId.get(a2).y), [bx, by] = project(byId.get(b2).x, byId.get(b2).y);
-      ctx2.strokeStyle = on2 ? INK : "rgba(60,40,35,0.32)";
-      ctx2.lineWidth = on2 ? L2.whole ? 2.5 : 4 : L2.whole ? 1 : 1.6;
-      ctx2.beginPath();
-      ctx2.moveTo(ax, ay);
-      const c2 = bends[i2];
-      if (c2) ctx2.bezierCurveTo(...project(c2[0], c2[1]), ...project(c2[2], c2[3]), bx, by);
-      else ctx2.lineTo(bx, by);
-      ctx2.stroke();
-      ctx2.globalAlpha = 1;
-    });
-    ctx2.save();
-    ctx2.setLineDash(L2.whole ? [1, 3] : [2, 5]);
-    ctx2.lineCap = "round";
-    for (const [k2, id3] of spokes) {
-      const K2 = byId.get(k2), n2 = byId.get(id3), [kx, ky] = project(K2.x, K2.y), [nx, ny] = project(n2.x, n2.y);
-      const len = Math.hypot(nx - kx, ny - ky) || 1, ux = (nx - kx) / len, uy = (ny - ky) / len;
-      const from = radiusOf("key") + 3, to2 = radiusOf(kindOf(n2)) + 3;
-      if (len <= from + to2) continue;
-      const can = d2.available(n2) && !d2.owned.has(id3);
-      ctx2.globalAlpha = d2.fogged(K2) ? 0.35 : 1;
-      ctx2.strokeStyle = can ? "rgba(31,159,181,0.75)" : "rgba(60,40,35,0.28)";
-      ctx2.lineWidth = L2.whole ? 1 : can ? 2.2 : 1.6;
-      ctx2.beginPath();
-      ctx2.moveTo(kx + ux * from, ky + uy * from);
-      ctx2.lineTo(nx - ux * to2, ny - uy * to2);
-      ctx2.stroke();
-    }
-    ctx2.restore();
-    const f0 = byId.get(focusId);
-    const preview2 = shown("plan") && !d2.picking && !d2.choosing && f0.id !== d2.target && !d2.available(f0) ? plan_path(d2.w, f0.id).toArray() : [];
-    drawWay(d2, preview2, true);
-    drawWay(d2, d2.route, false);
-    for (const [a2, b2] of d2.alchemy ? pairs : []) {
-      const [ax, ay] = project(byId.get(a2).x, byId.get(a2).y), [bx, by] = project(byId.get(b2).x, byId.get(b2).y);
-      const done3 = d2.owned.has(a2) || d2.owned.has(b2);
-      ctx2.save();
-      ctx2.globalAlpha = done3 ? 0.45 : 1;
-      ctx2.strokeStyle = OR_RED;
-      ctx2.lineWidth = L2.whole ? 1.5 : 3;
-      ctx2.setLineDash(L2.whole ? [3, 3] : [7, 6]);
-      ctx2.beginPath();
-      ctx2.moveTo(ax, ay);
-      ctx2.lineTo(bx, by);
-      ctx2.stroke();
-      ctx2.setLineDash([]);
-      const mx = (ax + bx) / 2, my = (ay + by) / 2, w2 = (L2.whole ? 20 : 36) * T2, h2 = (L2.whole ? 13 : 21) * T2;
-      ctx2.beginPath();
-      ctx2.roundRect(mx - w2 / 2, my - h2 / 2, w2, h2, h2 / 2);
-      ctx2.fillStyle = OR_RED;
-      ctx2.fill();
-      say("OR", mx, my + h2 * 0.3, L2.whole ? F2.wee : F2.tag, "#fff", "center");
-      ctx2.restore();
-    }
-    for (const n2 of nodes2) {
-      const [x2, y2] = project(n2.x, n2.y);
-      if (x2 < L2.a.x - 30 || x2 > L2.a.x + L2.a.w + 30 || y2 < L2.a.y - 30 || y2 > L2.a.y + L2.a.h + 30) continue;
-      const k2 = kindOf(n2), r2 = radiusOf(k2), has5 = d2.owned.has(n2.id), can = d2.available(n2);
-      if (d2.fogged(n2) && !d2.offered(n2)) {
-        ctx2.globalAlpha = k2 === "key" ? 0.35 : 0.2;
-        shapePath(k2 === "key" ? "key" : "stat", x2, y2, k2 === "key" ? r2 : r2 * 0.8);
-        ctx2.fillStyle = "#b9ada4";
-        ctx2.fill();
-        ctx2.globalAlpha = 1;
-        continue;
-      }
-      const col = k2 === "key" ? d2.unlocked.has(n2.id) ? INK : "#9a8d86" : colorOf(n2);
-      const out = d2.locked(n2);
-      ctx2.globalAlpha = out ? 0.4 : has5 || can || k2 === "key" ? 1 : ICON_AT[k2] ? 0.85 : 0.5;
-      shapePath(k2, x2, y2, r2);
-      ctx2.fillStyle = out ? "#d9d2cb" : has5 ? col : "#fffdf8";
-      ctx2.fill();
-      ctx2.lineWidth = can ? 3.5 : k2 === "key" ? 3 : 2;
-      ctx2.strokeStyle = out ? "#9a8d86" : can ? TEAL : col;
-      ctx2.stroke();
-      if (out) {
-        ctx2.globalAlpha = 0.8;
-        ctx2.strokeStyle = INK;
-        ctx2.lineWidth = L2.whole ? 1.5 : 2.5;
-        ctx2.beginPath();
-        ctx2.moveTo(x2 - r2 * 0.7, y2 - r2 * 0.7);
-        ctx2.lineTo(x2 + r2 * 0.7, y2 + r2 * 0.7);
-        ctx2.stroke();
-        if (!L2.whole) {
-          const chose = byId.get(twin(d2.w.tree, n2.id)[0]), [kx, ky] = project(byId.get(n2.cell).x, byId.get(n2.cell).y);
-          const len = Math.hypot(x2 - kx, y2 - ky) || 1, ux = (x2 - kx) / len, uy = (y2 - ky) / len;
-          ctx2.font = F2.small;
-          ctx2.textAlign = ux > 0.3 ? "left" : ux < -0.3 ? "right" : "center";
-          ctx2.lineJoin = "round";
-          ctx2.strokeStyle = PANE;
-          ctx2.lineWidth = 4;
-          const note = `locked by ${label_brief(chose)}`, nx = x2 + ux * (r2 + 8), ny = y2 + uy * (r2 + 8) + (4 + (uy > 0.3 ? 8 : 0)) * T2;
-          ctx2.strokeText(note, nx, ny);
-          ctx2.fillStyle = SECTION;
-          ctx2.fillText(note, nx, ny);
-        }
-      }
-      if (!L2.whole) nodeGlyph(n2, x2, y2, r2, out ? "#9a8d86" : has5 ? "#fff" : col);
-      ctx2.globalAlpha = 1;
-      const lv = d2.levelOf(n2);
-      if (lv > 0) {
-        const bx = x2 + r2 * 0.95, by = y2 - r2 * 0.85, br2 = (L2.whole ? 7 : 11) * T2;
-        ctx2.beginPath();
-        ctx2.arc(bx, by, br2, 0, Math.PI * 2);
-        ctx2.fillStyle = INK;
-        ctx2.fill();
-        say(String(lv), bx, by + br2 * 0.42, L2.whole ? F2.wee : F2.tag, "#fff", "center");
-      }
-    }
-    for (const id3 of d2.route) {
-      const n2 = byId.get(id3), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
-      ctx2.strokeStyle = GOLD;
-      ctx2.lineWidth = id3 === d2.target ? 4 : 2.5;
-      shapePath(k2, x2, y2, r2 + (id3 === d2.target ? 6 : 4));
-      ctx2.stroke();
-    }
-    drawFog(d2);
-    for (const c2 of cells3) {
-      const [x2, y2] = project(c2.x, c2.y);
-      ctx2.globalAlpha = d2.fogged(byId.get(c2.id)) ? 0.45 : 1;
-      ctx2.font = L2.name;
-      ctx2.textAlign = "center";
-      ctx2.lineJoin = "round";
-      ctx2.strokeStyle = PANE;
-      ctx2.lineWidth = 5;
-      const ly = y2 + L2.nameY;
-      ctx2.strokeText(c2.name, x2, ly);
-      ctx2.fillStyle = d2.unlocked.has(c2.id) ? STRONG : "#8a7a73";
-      ctx2.fillText(c2.name, x2, ly);
-      ctx2.globalAlpha = 1;
-    }
-    for (const id3 of d2.offer) {
-      const n2 = byId.get(id3), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
-      const pulse2 = (Math.sin(performance.now() / 180) + 1) / 2;
-      ctx2.beginPath();
-      ctx2.arc(x2, y2, r2 + 7 + pulse2 * 6, 0, Math.PI * 2);
-      ctx2.strokeStyle = GOLD;
-      ctx2.lineWidth = 3;
-      ctx2.globalAlpha = 1 - pulse2 * 0.6;
-      ctx2.stroke();
-      ctx2.globalAlpha = 1;
-      shapePath(k2, x2, y2, r2);
-      ctx2.fillStyle = "#fffdf8";
-      ctx2.fill();
-      ctx2.lineWidth = 3.5;
-      ctx2.strokeStyle = TEAL;
-      ctx2.stroke();
-      if (!L2.whole) nodeGlyph(n2, x2, y2, r2, colorOf(n2));
-    }
-  }
-  __name(drawTree, "drawTree");
-  function drawPane(d2) {
-    moveCamera(byId.get(focusId));
-    const hovering = hoverId != null && hoverId !== focusId && byId.has(hoverId);
-    const f2 = byId.get(hovering ? hoverId : focusId);
-    card(PANE_AREA.x, PANE_AREA.y, PANE_AREA.w, PANE_AREA.h, PANE);
-    ctx2.save();
-    ctx2.beginPath();
-    ctx2.roundRect(PANE_AREA.x + 2, PANE_AREA.y + 2, PANE_AREA.w - 4, PANE_AREA.h - 4, 12);
-    ctx2.clip();
-    drawTree(d2, paneLens());
-    const cur = byId.get(focusId), [fx2, fy] = project(cur.x, cur.y), fr2 = radiusOf(kindOf(cur)) + 8;
-    ctx2.strokeStyle = INK;
-    ctx2.lineWidth = 4;
-    shapePath(kindOf(cur), fx2, fy, fr2);
-    ctx2.stroke();
-    ctx2.strokeStyle = GOLD;
-    ctx2.lineWidth = 2.5;
-    shapePath(kindOf(cur), fx2, fy, fr2 + 4);
-    ctx2.stroke();
-    if (hovering) {
-      const [hx, hy] = project(f2.x, f2.y);
-      ctx2.save();
-      ctx2.strokeStyle = INK;
-      ctx2.globalAlpha = 0.55;
-      ctx2.lineWidth = 2;
-      ctx2.setLineDash([4, 4]);
-      shapePath(kindOf(f2), hx, hy, radiusOf(kindOf(f2)) + 8);
-      ctx2.stroke();
-      ctx2.restore();
-    }
-    ctx2.restore();
-    const top = PANE_AREA.y + 15 + 21 * T2;
-    if (teaching) say(teaching, PANE_AREA.x + 22, top, F2.label, STRONG);
-    button("Y", PANE_AREA.x + PANE_AREA.w - 158 * T2, top);
-    say(wholeTree ? "Zoom in" : "Whole tree", PANE_AREA.x + PANE_AREA.w - 122 * T2, top, F2.hint, BODY);
-    const lines = cardLines(d2, f2);
-    let title = lines[0];
-    const fog = d2.fogged(f2) && !d2.offered(f2);
-    onBadge = !wholeTree && !fog && !!keystoneBadge(f2);
-    const kb = onBadge && !numbers2 ? keystoneBadge(f2) : null;
-    let body3 = lines.slice(1).filter((l2) => l2 !== "Class" && l2 !== kb?.full);
-    const cw = Math.min(CARD_W * T2, PANE_AREA.w - 40), textW = cw - (CARD_W - CARD_TEXT) * T2;
-    const bh2 = kb ? badgeLayout(kb, cw - 36).h : 0;
-    const lineCap = Math.min(14, Math.floor((PANE_AREA.h - (72 + 80) * T2 - bh2) / (23 * T2)));
-    if (kindOf(f2) === "rule" && title.includes(": ")) {
-      const [name4, ...rest] = title.split(": ");
-      title = name4;
-      body3 = [...wrap(rest.join(": "), F2.body, textW), ...body3];
-    }
-    body3 = clamp3(body3.flatMap((l2) => wrap(l2, F2.body, kb ? cw - 44 : textW)), lineCap, F2.body, kb ? cw - 44 : textW);
-    let status, go2 = false, plan = null;
-    const points = /* @__PURE__ */ __name((n2) => `${n2} point${n2 === 1 ? "" : "s"}`, "points"), pressA = /* @__PURE__ */ __name(() => padNow ? `Press ${padName("A", padNow)}` : "Press Enter", "pressA");
-    const lv = d2.levelOf(f2);
-    const price = d2.picking ? 1 : cost(d2.w, f2.id), priced = price > 1 ? ` \xB7 ${price} points` : "";
-    if (lv > 0) {
-      status = d2.canLevel(f2) ? `Level up to ${lv + 1}${priced}` : can_level(d2.w, f2.id) && price > 1 ? `Level ${lv} \xB7 next ${price} points` : `Level ${lv}`;
-      go2 = d2.canLevel(f2);
-    } else if (d2.owned.has(f2.id)) status = "Owned";
-    else if (d2.locked(f2)) status = `Locked \xB7 chose ${label_brief(byId.get(twin(d2.w.tree, f2.id)[0]))}`;
-    else if (f2.kind instanceof Keystone && !d2.picking && can_take(d2.w, f2.id)) {
-      if (d2.available(f2)) {
-        status = `Transmute \xB7 ${price} points`;
-        go2 = true;
-      } else status = `Need ${price} points`;
-    } else if (f2.kind instanceof Keystone) {
-      const [have, of2] = ring_progress(d2.w.tree, d2.p.allocated, f2.id);
-      status = parked(f2.kind.name) ? "Coming soon" : d2.picking ? d2.unlocked.has(f2.id) ? (go2 = true, `Choose ${f2.kind.name}`) : "Locked" : shown("rings") ? `Ring ${have}/${of2}${d2.unlocked.has(f2.id) ? " \xB7 unlocked" : ""}` : f2.id === d2.p.class[0] ? "Your class" : "";
-    } else if (d2.picking) status = "Pick a class first";
-    else if (d2.available(f2)) {
-      status = `Take${priced}`;
-      go2 = true;
-    } else if (!shown("plan")) {
-      const dist = distance(d2.w.tree, d2.p.allocated, f2.id);
-      status = dist > 0 ? `${dist} points away` : "Unreachable";
-    } else if (f2.id === d2.target) {
-      const n2 = plan_points(d2.w);
-      status = "Cancel plan";
-      go2 = true;
-      plan = `Planned: ${points(n2)} more to reach it. Each point you earn buys the next node on the gold path.`;
-    } else if (plan_ways(d2.w, f2.id) === 1) {
-      const way = plan_path(d2.w, f2.id).toArray(), n2 = plan_points(set_plan(d2.w, f2.id)), buys = plan_spend(d2.w, f2.id).toArray().length, nodes3 = way.length;
-      const cut = d2.route.includes(f2.id), more = !cut && d2.route.length > 0 && way[0] === d2.route[0];
-      status = `${cut ? "Cut plan" : "Plan"} \xB7 ${points(n2)}`;
-      go2 = true;
-      plan = buys === 0 ? `${pressA()} to ${cut ? "end the gold path here" : more ? "extend the gold path from its end" : "plan the gold path"} (${points(n2)}). Each point you earn buys its next node.` : buys >= nodes3 ? `${pressA()} to buy all ${nodes3} node${nodes3 > 1 ? "s" : ""} on the gold path now.` : `${pressA()} to buy the first ${buys} node${buys > 1 ? "s" : ""} on the gold path now. Each point you earn after buys the next one.`;
-    } else if (plan_ways(d2.w, f2.id) === 2) {
-      status = "Two equal paths";
-      plan = "Two paths here are equally short. Plan a node partway along one first.";
-    } else {
-      const dist = distance(d2.w.tree, d2.p.allocated, f2.id);
-      status = dist > 0 ? `${dist} points away` : "Unreachable";
-    }
-    if (fog) {
-      const clear3 = clear_cells(d2.w).toArray(), t2 = d2.w.tree;
-      const near = cell_neighbours(t2, cell_of(t2, f2.id)).toArray().some((c2) => clear3.includes(c2));
-      const boss2 = shown("regions") ? `Beat a zone boss and take a foothold on ${byId.get(cellOf.get(f2.id))?.kind.name ?? "this"}'s ring or next to it` : "Beat a zone boss to reveal this";
-      title = "In the fog";
-      body3 = shown("fog") ? [near ? "Take a node in a neighboring clear class to reveal this" : boss2] : [];
-      status = "Closed";
-      go2 = false;
-    }
-    if (hovering && !fog) {
-      plan = null;
-      go2 = false;
-    }
-    if (plan && !fog && !teaching) {
-      const lines2 = wrap(plan, F2.hint, PANE_AREA.w - 270 * T2), lx = PANE_AREA.x + 22, ly = top;
-      const bh3 = (18 + lines2.length * 23) * T2;
-      ctx2.fillStyle = "rgba(251,246,238,0.92)";
-      ctx2.beginPath();
-      ctx2.roundRect(lx - 10, ly - 22 * T2, PANE_AREA.w - 196 * T2, bh3, 10);
-      ctx2.fill();
-      ctx2.save();
-      ctx2.strokeStyle = GOLD;
-      ctx2.lineWidth = 3;
-      ctx2.setLineDash([8, 7]);
-      ctx2.beginPath();
-      ctx2.moveTo(lx, ly - 6 * T2);
-      ctx2.lineTo(lx + 26, ly - 6 * T2);
-      ctx2.stroke();
-      ctx2.restore();
-      lines2.forEach((l2, i2) => say(l2, lx + (i2 ? 0 : 36), ly + i2 * 23 * T2, F2.hint, BODY));
-    }
-    if (wholeTree && !d2.offered(f2) && !fog) body3 = [];
-    const ch2 = wholeTree ? WHOLE_CARD_H * T2 : (72 + body3.length * 23) * T2 + bh2, cx = PANE_AREA.x + 20, cy = PANE_AREA.y + PANE_AREA.h - ch2 - 20;
-    card(cx, cy, cw, ch2);
-    if (kb) drawBadge(kb, cx + 18, cy + 54 * T2, cw - 36);
-    const sx = go2 ? Math.min(cx + cw - 160 * T2, cx + cw - 18 - width3(status, F2.strong) - 36 * T2) : cx + cw - 18 - width3(status, F2.strong);
-    say(fit(title, F2.card, Math.min(cw - 180 * T2, sx - cx - 30)), cx + 18, cy + 36 * T2, F2.card, STRONG);
-    const kw = kb ? -8 : chip(KIND_NAME[kindOf(f2)], cx + 18, cy + 66 * T2, colorOf(f2));
-    body3.forEach((l2, i2) => say(fit(l2, F2.body, cw - kw - 50), cx + 26 + kw, cy + 67 * T2 + bh2 + i2 * 23 * T2, F2.body, BODY));
-    if (go2) {
-      button("A", sx, cy + 38 * T2);
-      say(status, sx + 36 * T2, cy + 38 * T2, F2.strong, "#1d5b2a");
-    } else say(status, cx + cw - 18, cy + 38 * T2, F2.strong, SECTION, "right");
-  }
-  __name(drawPane, "drawPane");
-  const edgeAt = new Map(links.map(([a2, b2], i2) => [`${a2}-${b2}`, i2]));
-  function drawWay(d2, way, dashed) {
-    if (!way.length) return;
-    const start2 = neighbours.get(way[0]).find((id3) => d2.owned.has(id3));
-    const ids = start2 == null ? way : [start2, ...way];
-    ctx2.save();
-    ctx2.strokeStyle = GOLD;
-    ctx2.globalAlpha = dashed ? 0.85 : 1;
-    ctx2.lineCap = "round";
-    ctx2.lineWidth = dashed ? lens.whole ? 2 : 3 : lens.whole ? 3 : 5;
-    if (dashed) ctx2.setLineDash(lens.whole ? [4, 4] : [8, 7]);
-    for (let i2 = 1; i2 < ids.length; i2++) {
-      const a2 = ids[i2 - 1], b2 = ids[i2], fwd = edgeAt.get(`${a2}-${b2}`), back3 = edgeAt.get(`${b2}-${a2}`);
-      const c2 = bends[fwd ?? back3];
-      const A3 = byId.get(a2), B3 = byId.get(b2);
-      ctx2.beginPath();
-      ctx2.moveTo(...project(A3.x, A3.y));
-      if (c2) ctx2.bezierCurveTo(...fwd != null ? [...project(c2[0], c2[1]), ...project(c2[2], c2[3])] : [...project(c2[2], c2[3]), ...project(c2[0], c2[1])], ...project(B3.x, B3.y));
-      else ctx2.lineTo(...project(B3.x, B3.y));
-      ctx2.stroke();
-    }
-    ctx2.restore();
-  }
-  __name(drawWay, "drawWay");
-  function drawFog(d2) {
-    const now = performance.now(), t2 = burn ? (now - burn.t0) / 1e3 : 1;
-    if (burn && t2 >= 1) burn = null;
-    const sc2 = Math.abs(project(1, 0)[0] - project(0, 0)[0]);
-    ctx2.save();
-    ctx2.filter = `blur(${Math.max(4, sc2 * 2.5)}px)`;
-    ctx2.fillStyle = "rgba(214,205,197,0.82)";
-    ctx2.beginPath();
-    for (const n2 of nodes2) {
-      const burning = burn && burn.cells.has(cellOf.get(n2.id));
-      if (!burning && (!d2.fogged(n2) || d2.offered(n2))) continue;
-      if (burning && Math.hypot(n2.x - burn.x, n2.y - burn.y) < t2 * 90) continue;
-      const [x2, y2] = project(n2.x, n2.y), r2 = sc2 * 6;
-      ctx2.moveTo(x2 + r2, y2);
-      ctx2.arc(x2, y2, r2, 0, Math.PI * 2);
-    }
-    ctx2.fill();
-    ctx2.restore();
-  }
-  __name(drawFog, "drawFog");
-  const cardOrder = /* @__PURE__ */ __name((offer) => [...offer].sort((a2, b2) => byId.get(a2).x - byId.get(b2).x), "cardOrder");
-  let cardRects = [];
-  const opensCache = /* @__PURE__ */ new Map();
-  function footholdOpens(w2, id3) {
-    const key6 = `${id3}:${w2.players.head.allocated.toArray().length}:${w2.players.head.footholds.toArray().length}`;
-    if (!opensCache.has(key6)) {
-      const before = new Set(clear_cells(w2).toArray());
-      opensCache.set(key6, clear_cells(take_foothold(w2, id3)).toArray().filter((c2) => !before.has(c2)));
-    }
-    return opensCache.get(key6);
-  }
-  __name(footholdOpens, "footholdOpens");
-  const CARD = { x: 16, gap: 18 };
-  function drawFootholds(d2) {
-    const order = cardOrder(d2.offer), n2 = order.length;
-    const cw = (W2 - 2 * CARD.x - (n2 - 1) * CARD.gap) / n2;
-    say("Pick a foothold", CARD.x + 4, 14 + 32 * T2, F2.name, STRONG);
-    const gift = `Whichever you pick: the node is yours free, +${pointWords(foothold_points(d2.p))}. Its class and the classes next to it come out of the fog.`;
-    const lines = clamp3(wrap(gift, F2.hint, W2 - 40), T2 > 1 ? 2 : 1, F2.hint, W2 - 40);
-    lines.forEach((l2, i2) => say(l2, CARD.x + 4, 14 + 62 * T2 + i2 * 23 * T2, F2.hint, BODY));
-    const top = 34 + 62 * T2 + (lines.length - 1) * 23 * T2;
-    cardRects = order.map((id3, i2) => ({ id: id3, x: CARD.x + i2 * (cw + CARD.gap), y: top, w: cw, h: PANE_AREA.y + PANE_AREA.h + 10 - top }));
-    const ring2 = /* @__PURE__ */ __name((id3) => `${byId.get(byId.get(id3).cell).kind.name}'s ring`, "ring"), region2 = /* @__PURE__ */ __name((id3) => region_name(regionOf.get(id3)), "region");
-    const beside2 = order.every((id3) => width3(ring2(id3), F2.big) + 12 + width3(region2(id3), F2.chip) + 20 * T2 <= cw - 32);
-    for (const r2 of cardRects) drawFootholdCard(d2, r2, r2.id === focusId, beside2);
-  }
-  __name(drawFootholds, "drawFootholds");
-  function drawFootholdCard(d2, r2, on2, beside2) {
-    const f2 = byId.get(r2.id), K2 = byId.get(f2.cell), cls = K2.kind.name, opens2 = footholdOpens(d2.w, f2.id);
-    const { x: x2, y: y2, w: w2, h: h2 } = r2, ix = x2 + 16, iw = w2 - 32;
-    card(x2, y2, w2, h2, on2 ? "#fffaf0" : "#fff");
-    if (on2) {
-      ctx2.strokeStyle = GOLD;
-      ctx2.lineWidth = 5;
-      ctx2.beginPath();
-      ctx2.roundRect(x2 - 5, y2 - 5, w2 + 10, h2 + 10, 18);
-      ctx2.stroke();
-    }
-    say(`${cls}'s ring`, ix, y2 + 34 * T2, F2.big, STRONG);
-    const region2 = region_name(regionOf.get(f2.id)), rw = width3(region2, F2.chip) + 20 * T2;
-    chip(region2, beside2 ? x2 + w2 - 16 - rw : ix, y2 + (beside2 ? 30 : 64) * T2, SECTION);
-    let yy = y2 + (beside2 ? 48 : 78) * T2;
-    const lines = cardLines(d2, f2);
-    yy += 14;
-    const effect = wrap(lines[0], F2.effect, iw - 24), more = clamp3(lines.slice(1).flatMap((l2) => wrap(l2, F2.small, iw - 24)), 2, F2.small, iw - 24);
-    const bh2 = (32 + effect.length * 24 + more.length * 21) * T2;
-    ctx2.fillStyle = "#fdf0cf";
-    ctx2.strokeStyle = GOLD;
-    ctx2.lineWidth = 2.5;
-    ctx2.beginPath();
-    ctx2.roundRect(ix, yy, iw, bh2, 10);
-    ctx2.fill();
-    ctx2.stroke();
-    say("THIS NODE", ix + 12, yy + 20 * T2, F2.section, "#8a5a00");
-    effect.forEach((l2, i2) => say(l2, ix + 12, yy + (44 + i2 * 24) * T2, F2.effect, STRONG));
-    more.forEach((l2, i2) => say(l2, ix + 12, yy + (42 + effect.length * 24 + i2 * 21) * T2, F2.small, BODY));
-    yy += bh2 + 12;
-    const names = opens2.map((c2) => byId.get(c2).kind.name);
-    const fog = clamp3(wrap(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), 2, F2.strong, iw);
-    const fogY = y2 + h2 - 44 * T2 - 12 - (fog.length - 1) * 23 * T2;
-    const L2 = r2.lens = { a: { x: ix, y: yy, w: iw, h: fogY - 24 * T2 - yy }, sc: baseScale(PANE_AREA) * FOOT_ZOOM, c: [f2.x, f2.y], dy: 0, whole: false, k: FOOT_K, name: F2.tag, nameY: 18 + 14 * T2 };
-    const clear3 = new Set(opens2);
-    ctx2.save();
-    ctx2.fillStyle = PANE;
-    ctx2.beginPath();
-    ctx2.roundRect(L2.a.x, L2.a.y, L2.a.w, L2.a.h, 10);
-    ctx2.fill();
-    ctx2.clip();
-    const only = /* @__PURE__ */ __name((n2) => n2.id === f2.id, "only");
-    drawTree({ ...d2, offer: [f2.id], offered: only, available: only, fogged: /* @__PURE__ */ __name((n2) => d2.fogged(n2) && !clear3.has(cellOf.get(n2.id)), "fogged") }, L2);
-    ctx2.restore();
-    ctx2.strokeStyle = "rgba(59,43,37,0.3)";
-    ctx2.lineWidth = 1.5;
-    ctx2.beginPath();
-    ctx2.roundRect(L2.a.x, L2.a.y, L2.a.w, L2.a.h, 10);
-    ctx2.stroke();
-    fog.forEach((l2, i2) => say(l2, ix, fogY + i2 * 23 * T2, F2.strong, "#16707f"));
-    if (on2) {
-      const by = y2 + h2 - 18 * T2;
-      button("A", ix, by);
-      say("Pick this foothold", ix + 32 * T2, by, F2.strong, "#1d5b2a");
-    }
-  }
-  __name(drawFootholdCard, "drawFootholdCard");
-  function kitTiles(p2) {
-    const tiles = [];
-    for (const s2 of p2.loadout.toArray()) {
-      const when3 = when2(s2.trigger), what = name(s2.effect), lv = skill_level(p2, s2.effect);
-      tiles.push({ k: "skill", name: what[0].toUpperCase() + what.slice(1), sub: lv > 1 ? `level ${lv}` : when3, detail: `${lv > 1 ? `Level ${lv}. ` : ""}${describe(s2)}` });
-    }
-    const m2 = p2.mods;
-    if (m2.air_jumps > 0) tiles.push({ k: "move", name: "Air jump", sub: `\xD7${m2.air_jumps}`, detail: `Jump ${m2.air_jumps === 1 ? "once" : `${m2.air_jumps} times`} in the air.` });
-    if (m2.dashes > 0) tiles.push({ k: "move", name: "Dash", sub: `\xD7${m2.dashes}`, detail: `${m2.dashes} dash charge${m2.dashes > 1 ? "s" : ""}. They refill when you land.` });
-    if (m2.wall_jump) tiles.push({ k: "move", name: "Wall-jump", sub: "move", detail: "Jump off walls." });
-    if (m2.slow_fall) tiles.push({ k: "move", name: "Slow fall", sub: "move", detail: "Hold jump while falling to drift down." });
-    const all3 = m2.rules.toArray(), rules = all3.filter((r2, i2) => all3.findIndex((q2) => q2.constructor === r2.constructor) === i2);
-    const ks2 = keystone_rule(class_name(getWorld()))[0];
-    rules.forEach((r2) => {
-      const text2 = grant_name(new GrantRule(r2)), lv = rule_level(p2, r2);
-      const named = text2.includes(": ");
-      tiles.push({ k: "rule", name: named ? text2.split(": ")[0] : text2.split(" ").slice(0, 2).join(" "), sub: ks2 && r2.constructor === ks2.constructor ? "keystone" : lv > 1 ? `level ${lv}` : "rule", detail: named ? text2.split(": ").slice(1).join(": ") : text2 });
-    });
-    return tiles;
-  }
-  __name(kitTiles, "kitTiles");
-  function cardLines(d2, f2) {
-    const lines = details(d2.w.tree, f2).toArray();
-    const warn = d2.picking ? "" : clash(d2.p, f2);
-    if (warn) return [...lines, warn];
-    if (d2.picking || !(f2.kind instanceof Small && f2.kind.bonus instanceof Stat)) return lines;
-    return [...lines, band_note(weights2(d2.p), f2.kind.bonus[0])];
-  }
-  __name(cardLines, "cardLines");
-  const sheetHead = /* @__PURE__ */ __name(() => Math.max(156, 32 + 122 * T2), "sheetHead");
-  const SECTION_H = { build: /* @__PURE__ */ __name(() => 34 + 146 * T2, "build"), vitals: /* @__PURE__ */ __name(() => 10 + 74 * T2, "vitals"), kit: /* @__PURE__ */ __name(() => 28 + 154 * T2, "kit"), stats: /* @__PURE__ */ __name(() => 123 * T2, "stats") };
-  const paged = /* @__PURE__ */ __name(() => sheetHead() + Object.values(SECTION_H).reduce((s2, h2) => s2 + h2(), 0) > 16 + PANE_AREA.h, "paged");
-  const sheetTabs = /* @__PURE__ */ __name(() => [...paged() ? ["Build", "Kit"] : [], "Offense", "Defense", "Movement", ...foundCombos().length ? ["Combos"] : []], "sheetTabs");
-  function drawSheet(d2) {
-    const { p: p2, w: w2 } = d2, x2 = 16, sw = SHEET_W;
-    card(x2, 16, sw, PANE_AREA.h);
-    const st2 = p2.stats;
-    const name4 = d2.picking ? "Choose a class" : class_name(w2);
-    ctx2.fillStyle = d2.picking ? "#c9bdb3" : mix2(st2.fighter, st2.rogue, st2.mage);
-    ctx2.strokeStyle = INK;
-    ctx2.lineWidth = 3;
-    ctx2.beginPath();
-    ctx2.roundRect(x2 + 16, 32, 104, 124, 14);
-    ctx2.fill();
-    ctx2.stroke();
-    const sheet = d2.picking ? null : heroSheet(name4), img = d2.picking ? null : heroImage(name4);
-    const t2 = sheet?.table;
-    if (t2 && sheet.img.complete && sheet.img.naturalWidth) {
-      const f2 = t2.idle[Math.floor(performance.now() / 1e3 / t2.breath) % t2.idle.length];
-      const [cw, ch2] = t2.cell, s2 = 104 / t2.px;
-      const sx = f2 % t2.cols * cw, sy = Math.floor(f2 / t2.cols) * ch2;
-      ctx2.save();
-      ctx2.beginPath();
-      ctx2.roundRect(x2 + 17.5, 33.5, 101, 121, 12.5);
-      ctx2.clip();
-      ctx2.drawImage(sheet.img, sx, sy, cw, ch2, x2 + 68 - cw * s2 / 2, 150 - (ch2 - t2.feet) * s2, cw * s2, ch2 * s2);
-      ctx2.restore();
-    } else if (img && img.complete && img.naturalWidth) {
-      const s2 = Math.min(94 / img.naturalWidth, 114 / img.naturalHeight), iw = img.naturalWidth * s2, ih2 = img.naturalHeight * s2;
-      ctx2.drawImage(img, x2 + 68 - iw / 2, 94 - ih2 / 2, iw, ih2);
-    } else say(d2.picking ? "?" : name4[0], x2 + 68, 116, '800 60px "Baloo 2"', "#fff", "center");
-    say(fit(name4, F2.name, sw - 156), x2 + 136, 32 + 32 * T2, F2.name, STRONG);
-    say(`Level ${p2.lvl}`, x2 + 138, 32 + 60 * T2, F2.level, "#6b5a52");
-    const need = xp_needed(p2.lvl), bx = x2 + 138, by = 32 + 70 * T2, bw = 160;
-    ctx2.fillStyle = "#efe5d8";
-    ctx2.beginPath();
-    ctx2.roundRect(bx, by, bw, 10, 5);
-    ctx2.fill();
-    ctx2.fillStyle = "#4fb3d9";
-    ctx2.beginPath();
-    ctx2.roundRect(bx, by, Math.max(4, bw * p2.xp / need), 10, 5);
-    ctx2.fill();
-    ctx2.strokeStyle = INK;
-    ctx2.lineWidth = 1.5;
-    ctx2.beginPath();
-    ctx2.roundRect(bx, by, bw, 10, 5);
-    ctx2.stroke();
-    say(`${p2.xp} / ${need} XP`, bx + bw + 8, by + 10, F2.small, SECTION);
-    if (p2.points > 0) {
-      const label3 = `${p2.points} point${p2.points > 1 ? "s" : ""} to spend`, pw = width3(label3, F2.badge) + 28 * T2;
-      ctx2.fillStyle = GOLD;
-      ctx2.beginPath();
-      ctx2.roundRect(x2 + 138, 32 + 90 * T2, pw, 32 * T2, 16 * T2);
-      ctx2.fill();
-      ctx2.strokeStyle = INK;
-      ctx2.lineWidth = 2;
-      ctx2.stroke();
-      say(label3, x2 + 138 + 14 * T2, 32 + 112 * T2, F2.badge, STRONG);
-    } else say(d2.picking ? "Choose a statue in the hub" : d2.target != null ? fit(`Next point: ${label_brief(byId.get(d2.route[0]))}`, F2.hint, sw - 156) : "Level up for a point", x2 + 138, 32 + 113 * T2, F2.hint, SECTION);
-    const [dlo, dhi] = damage_range(p2);
-    const axes = [["Fighter", st2.fighter, RED, new Fighter()], ["Rogue", st2.rogue, GREEN, new Rogue()], ["Mage", st2.mage, BLUE, new Mage()]];
-    const tot = st2.fighter + st2.rogue + st2.mage;
-    function build3(y0) {
-      const tx = x2 + 30, ty = y0 + 40, ts2 = 104, th2 = ts2 * Math.sqrt(3) / 2;
-      const top = [tx + ts2 / 2, ty], bl2 = [tx, ty + th2], br2 = [tx + ts2, ty + th2];
-      ctx2.beginPath();
-      ctx2.moveTo(...top);
-      ctx2.lineTo(...br2);
-      ctx2.lineTo(...bl2);
-      ctx2.closePath();
-      ctx2.fillStyle = "#f7efe6";
-      ctx2.fill();
-      ctx2.strokeStyle = INK;
-      ctx2.lineWidth = 2;
-      ctx2.stroke();
-      const corner3 = /* @__PURE__ */ __name((pt2, col) => {
-        ctx2.fillStyle = col;
-        ctx2.beginPath();
-        ctx2.arc(pt2[0], pt2[1], 7, 0, Math.PI * 2);
-        ctx2.fill();
-        ctx2.strokeStyle = INK;
-        ctx2.lineWidth = 1.5;
-        ctx2.stroke();
-      }, "corner");
-      corner3(top, RED);
-      corner3(bl2, GREEN);
-      corner3(br2, BLUE);
-      if (tot > 0) {
-        const dot = [0, 1].map((i2) => (top[i2] * st2.fighter + bl2[i2] * st2.rogue + br2[i2] * st2.mage) / tot);
-        ctx2.fillStyle = INK;
-        ctx2.beginPath();
-        ctx2.arc(dot[0], dot[1], 7, 0, Math.PI * 2);
-        ctx2.fill();
-        ctx2.strokeStyle = GOLD;
-        ctx2.lineWidth = 2.5;
-        ctx2.beginPath();
-        ctx2.arc(dot[0], dot[1], 11, 0, Math.PI * 2);
-        ctx2.stroke();
-      }
-      const wt2 = weights2(p2), leanY = y0 + 34 + 16 * T2;
-      axes.forEach(([n2, v3, c2, ax], i2) => {
-        const yy = leanY + 22 * T2 + i2 * 38 * T2;
-        ctx2.fillStyle = c2;
-        ctx2.beginPath();
-        ctx2.arc(x2 + 170, yy - 5 * T2, 6, 0, Math.PI * 2);
-        ctx2.fill();
-        say(n2, x2 + 184, yy, F2.body, BODY);
-        say(String(v3), x2 + 184 + 70 * T2, yy, F2.strong, STRONG);
-        if (d2.picking) return;
-        const b2 = band(wt2, ax), every = step_every(wt2, ax), left = to_next_step(step_stats(p2), wt2, ax);
-        const tag = `${band_name(b2)} \xB7 every ${every}`, gx = x2 + 184 + 98 * T2;
-        ctx2.font = F2.small;
-        const tw = ctx2.measureText(tag).width + 14 * T2;
-        ctx2.fillStyle = b2 instanceof Home ? "#9be564" : b2 instanceof Shared ? "#ffe08a" : "#ffb3b3";
-        ctx2.beginPath();
-        ctx2.roundRect(gx, yy - 16 * T2, tw, 22 * T2, 11 * T2);
-        ctx2.fill();
-        say(tag, gx + 7 * T2, yy, F2.small, STRONG);
-        for (let k2 = 0; k2 < every; k2++) {
-          ctx2.fillStyle = k2 < every - left ? GOLD : "#fff";
-          ctx2.strokeStyle = INK;
-          ctx2.lineWidth = 1.5;
-          ctx2.beginPath();
-          ctx2.roundRect(x2 + 184 + k2 * 11, yy + 13.5 * T2 - 4.5, 9, 9, 2);
-          ctx2.fill();
-          ctx2.stroke();
-        }
-        const nx = x2 + 184 + every * 11 + 6;
-        say(fit(`${step_name(ax)} in ${left}`, F2.small, x2 + sw - 16 - nx), nx, yy + 19 * T2, F2.small, SECTION);
-      });
-      const ranked = [...axes].sort((a2, b2) => b2[1] - a2[1]);
-      const lean = tot === 0 ? "No stats yet" : ranked[0][1] === ranked[2][1] ? "Even split" : ranked[1][1] > 0 && ranked[1][1] < ranked[0][1] ? `Mostly ${ranked[0][0]} \xB7 some ${ranked[1][0]}` : ranked[1][1] === ranked[0][1] ? `${ranked[0][0]} / ${ranked[1][0]} split` : `All ${ranked[0][0]}`;
-      say(lean, x2 + 162, leanY, F2.section, SECTION);
-    }
-    __name(build3, "build");
-    function vitals(vy) {
-      const vitals2 = [
-        ["heart", `${p2.hp}`, `of ${max_hp3(p2)} HP`, RED],
-        ["shield", `${p2.shield}`, "Blocks", TEAL],
-        ["sword", `${damage2(p2)}`, width3(`Damage ${dlo}\u2013${dhi}`, F2.small) <= 80 * T2 ? `Damage ${dlo}\u2013${dhi}` : `${dlo}\u2013${dhi} hit`, INK],
-        ["clock", `${speed2(p2).toFixed(2)}\xD7`, "Speed", INK]
-      ];
-      const vw = 94 + (sw - 436) / 4;
-      vitals2.forEach(([g2, v3, label3, col], i2) => {
-        const vx = x2 + 16 + i2 * (vw + 8);
-        ctx2.fillStyle = "#faf5ee";
-        ctx2.strokeStyle = "rgba(59,43,37,0.25)";
-        ctx2.lineWidth = 1.5;
-        ctx2.beginPath();
-        ctx2.roundRect(vx, vy, vw, 74 * T2, 12);
-        ctx2.fill();
-        ctx2.stroke();
-        glyph(g2, vx + 18, vy + 25 * T2, col);
-        say(v3, vx + 32, vy + 34 * T2, F2.number, STRONG);
-        say(fit(label3, F2.small, vw - 14), vx + 10, vy + 62 * T2, F2.small, SECTION);
-      });
-    }
-    __name(vitals, "vitals");
-    function kit(y0, named = true) {
-      const tiles = kitTiles(p2), ly = y0 + 16 * T2;
-      if (named) say("Kit", x2 + 18, ly, F2.section, SECTION);
-      const KIT_N = 3, KW = (sw - 46) / 3, KH = 72 * T2;
-      if (tiles.length > KIT_N && !onBadge) say(`${tiles.length} total \xB7 ${padNow ? padName("X", padNow) : "X"} to browse`, x2 + sw - 18, ly, F2.small, SECTION, "right");
-      if (!tiles.length) say("Choose a class to get your kit.", x2 + 18, ly + 44 * T2, F2.body, SECTION);
-      const ki2 = tiles.length ? kitIndex % tiles.length : 0;
-      const start2 = Math.max(0, Math.min(ki2 - 1, tiles.length - KIT_N));
-      tiles.slice(start2, start2 + KIT_N).forEach((t3, j2) => {
-        const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 10, on2 = i2 === ki2;
-        ctx2.fillStyle = "#fff";
-        ctx2.strokeStyle = on2 ? INK : "rgba(59,43,37,0.35)";
-        ctx2.lineWidth = on2 ? 3 : 1.5;
-        ctx2.beginPath();
-        ctx2.roundRect(kx, ky, KW, KH, 12);
-        ctx2.fill();
-        ctx2.stroke();
-        shapePath(t3.k, kx + KW / 2, ky + 20 * T2, 10 * T2);
-        ctx2.fillStyle = KIND[t3.k];
-        ctx2.fill();
-        say(fit(t3.name, F2.strong, KW - 8), kx + KW / 2, ky + 48 * T2, F2.strong, STRONG, "center");
-        say(fit(t3.sub, F2.sub, KW - 8), kx + KW / 2, ky + 65 * T2, F2.sub, SECTION, "center");
-      });
-      if (tiles.length) clamp3(wrap(tiles[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 10 + KH + (24 + i2 * 21) * T2, F2.kit, BODY));
-    }
-    __name(kit, "kit");
-    const m2 = p2.mods, found2 = foundCombos(), tabs = sheetTabs();
-    if (tab >= tabs.length) tab = 0;
-    const rech = recharge(st2) / (1 - m2.cooldown_pct / 100);
-    const rows2 = {
-      Offense: [
-        ["Damage", `${damage2(p2)} (${dlo}\u2013${dhi})`, true],
-        ["Attack speed", `${speed2(p2).toFixed(2)}\xD7`, speed2(p2) > 1.001],
-        ["Crit chance", `${crit_chance(p2)}%`, crit_chance(p2) > base_crit],
-        ["Reach", pct2((reach3(p2) - 1) * 100), reach3(p2) > 1.001],
-        ["Targets", `${targets(p2.weapon)}`, targets(p2.weapon) > 1],
-        ["Recharge", `${rech.toFixed(2)}\xD7`, rech > 1.001],
-        ["Knockback", pct2(m2.knockback_pct), m2.knockback_pct > 0],
-        ["XP gain", pct2(m2.xp_pct), m2.xp_pct > 0]
-      ],
-      Defense: [
-        ["Max HP", `${max_hp3(p2)}`, true],
-        ["Bonus HP", `+${m2.bonus_hp}`, m2.bonus_hp > 0],
-        ["Blocks", `${blocks2(p2)}`, blocks2(p2) > 0],
-        ["Hit immunity", `+${m2.iframes.toFixed(1)}s`, m2.iframes > 0],
-        ["Level-up heal", "10%", true],
-        ["Dash immunity", "on", true]
-      ],
-      Movement: [
-        ["Air jumps", `${m2.air_jumps}`, m2.air_jumps > 0],
-        ["Dash charges", `${m2.dashes}`, m2.dashes > 0],
-        ["Wall-jump", m2.wall_jump ? "yes" : "no", m2.wall_jump],
-        ["Fast fall", can_fast_fall(p2) ? "yes" : "no", can_fast_fall(p2)],
-        ["Skills", `${p2.loadout.toArray().length}`, p2.loadout.toArray().length > 0],
-        ["Rules", `${m2.rules.toArray().length}`, m2.rules.toArray().length > 0]
-      ],
-      // a combo is its two nodes, one to a cell (TRIP-258)
-      Combos: found2.map((name5) => [name5, "", true])
-    };
-    function tabRow(y0) {
-      const ty2 = y0 + 18 * T2;
-      let tabX = x2 + 16;
-      tabX += button("LT", tabX, ty2 + 2 * T2) + 2;
-      const pill = /* @__PURE__ */ __name((t3, on2) => {
-        const tw = width3(t3, F2.tab) + 24 * T2;
-        ctx2.fillStyle = on2 ? INK : "#f1e9df";
-        ctx2.beginPath();
-        ctx2.roundRect(tabX, ty2 - 18 * T2, tw, 30 * T2, 15 * T2);
-        ctx2.fill();
-        say(t3, tabX + tw / 2, ty2 + 4 * T2, F2.tab, on2 ? "#fff" : BODY, "center");
-        tabX += tw + 6;
-      }, "pill");
-      const all3 = tabs.reduce((s2, t3) => s2 + width3(t3, F2.tab) + 24 * T2 + 6, 0), rt2 = buttonW("RT");
-      if (tabX + all3 + rt2 <= x2 + sw - 16) tabs.forEach((t3, i2) => pill(t3, i2 === tab));
-      else {
-        pill(tabs[tab], true);
-        say(`${tab + 1} of ${tabs.length}`, tabX + 4, ty2 + 4 * T2, F2.small, SECTION);
-        tabX = x2 + sw - 16 - rt2;
-      }
-      button("RT", tabX + 2, ty2 + 2 * T2);
-      return ty2;
-    }
-    __name(tabRow, "tabRow");
-    function stats(ty2, list, bottom2) {
-      const col = (sw - 24) / 2;
-      list.forEach(([label3, v3, raised], i2) => {
-        const cx = x2 + 18 + i2 % 2 * col, cy = ty2 + 30 * T2 + Math.floor(i2 / 2) * 23 * T2;
-        if (cy > bottom2) return;
-        ctx2.globalAlpha = raised ? 1 : 0.45;
-        say(fit(label3, F2.body, col - 6 - (v3 ? 20 + width3(v3, F2.strong) : 0)), cx, cy, F2.body, BODY);
-        say(v3, cx + col - 20, cy, F2.strong, STRONG, "right");
-        ctx2.globalAlpha = 1;
-      });
-    }
-    __name(stats, "stats");
-    const bottom = 16 + PANE_AREA.h - 8, head = sheetHead();
-    if (!paged()) {
-      const H3 = /* @__PURE__ */ __name((k2) => SECTION_H[k2](), "H");
-      build3(head);
-      vitals(head + H3("build"));
-      kit(head + H3("build") + H3("vitals"));
-      stats(tabRow(head + H3("build") + H3("vitals") + H3("kit")), rows2[tabs[tab]], bottom);
-    } else {
-      vitals(head + 14);
-      const ty2 = tabRow(head + 14 + SECTION_H.vitals() + 8), page = tabs[tab];
-      if (page === "Build") build3(ty2 - 10);
-      else if (page === "Kit") kit(ty2 + 12 * T2 + 4, false);
-      else stats(ty2, rows2[page], bottom);
-    }
-  }
-  __name(drawSheet, "drawSheet");
-  function drawConfirm(d2) {
-    const c2 = confirm, spent = c2.spend.reduce((s2, id3) => s2 + cost(d2.w, id3), 0);
-    const names = c2.spend.map((id3) => label_brief(byId.get(id3)));
-    const left = c2.points - spent;
-    const lines = [...names.map((n2, i2) => `${i2 + 1}. ${n2}`), ...left > 0 ? [`${left} point${left > 1 ? "s" : ""} saved for next node`] : []];
-    const cw = Math.min(500 * T2, PANE_AREA.w - 40), ch2 = (138 + lines.length * 25) * T2, cx = PANE_AREA.x + (PANE_AREA.w - cw) / 2, cy = PANE_AREA.y + (PANE_AREA.h - ch2) / 2;
-    ctx2.save();
-    ctx2.fillStyle = "rgba(43,29,24,0.35)";
-    ctx2.fillRect(0, 0, W2, H2);
-    ctx2.restore();
-    card(cx, cy, cw, ch2);
-    say(fit(`Spend ${spent} point${spent > 1 ? "s" : ""} on this path?`, F2.big, cw - 44), cx + 22, cy + 40 * T2, F2.big, STRONG);
-    say(`Planning ${fit(label_brief(byId.get(c2.id)), F2.body, cw - 180 * T2)} takes:`, cx + 22, cy + 70 * T2, F2.body, SECTION);
-    lines.forEach((l2, i2) => say(fit(l2, F2.strong, cw - 60), cx + 34, cy + (100 + i2 * 25) * T2, F2.strong, i2 < names.length ? INK : SECTION));
-    const by = cy + ch2 - 24 * T2;
-    let bx = cx + 22;
-    bx += button("A", bx, by);
-    say("Spend", bx + 4, by, F2.strong, "#1d5b2a");
-    bx += 4 + width3("Spend", F2.strong) + 24 * T2;
-    bx += button("B", bx, by);
-    say("Cancel", bx + 4, by, F2.strong, BODY);
-  }
-  __name(drawConfirm, "drawConfirm");
-  function drawPrompts(d2) {
-    let px = 24;
-    const rows2 = d2.choosing ? [[["A"], "Pick this foothold"], [["L"], "Left / right: other cards"], [["B"], "Close (pick later at the beacon)"]] : [[["A"], shown("plan") ? "Take \xB7 Plan" : "Take"], [["B"], "Close"], [["LB", "RB"], "Next class"], [["LT", "RT"], "Stats"], [["X"], onBadge ? numbers2 ? "Summary" : "Full numbers" : "Kit"], [["L"], "Move"]];
-    const keys4 = d2.choosing ? "Keys: \u2190 \u2192 \xB7 Enter \xB7 Esc" : "Keys: arrows \xB7 Enter \xB7 Esc \xB7 Q/E \xB7 Z/C \xB7 X \xB7 Y";
-    const used = rows2.reduce((s2, [bs2, label3]) => s2 + bs2.reduce((t2, b2) => t2 + buttonW(b2), 0) + 6 + width3(label3, F2.hint) + 24 * T2, px);
-    const below = PANE_AREA.y + PANE_AREA.h, oneRow = used + width3(keys4, F2.small) <= W2 - 24;
-    const y2 = oneRow ? (below + H2) / 2 + 8 * T2 : below + 24 * T2;
-    for (const [bs2, label3] of rows2) {
-      for (const b2 of bs2) px += button(b2, px, y2);
-      say(label3, px + 6, y2, F2.hint, BODY);
-      px += 6 + width3(label3, F2.hint) + 24 * T2;
-    }
-    say(keys4, W2 - 24, oneRow ? y2 : y2 + 30 * T2, F2.small, SECTION, "right");
-  }
-  __name(drawPrompts, "drawPrompts");
-  function noteLayers(d2) {
-    if (watching() || d2.picking) return;
-    const fogNext = [...d2.owned].some((id3) => (neighbours.get(id3) ?? []).some((n2) => d2.fogged(byId.get(n2))));
-    const fresh3 = layers2.note({ spent: build_points(d2.w), fogNext, bossBeaten: d2.p.footholds.toArray().length > 0 || d2.offer.length > 0 });
-    const line3 = fresh3.map((l2) => NEW_LAYER[l2]).find(Boolean);
-    if (line3 && !d2.choosing) teaching = line3;
-  }
-  __name(noteLayers, "noteLayers");
-  function draw() {
-    cv.style.display = open ? "block" : "none";
-    if (!open) return;
-    setTextSize(text / 100);
-    const dpr = devicePixelRatio, cw = innerWidth, ch2 = innerHeight;
-    if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch2 * dpr)) {
-      cv.width = Math.round(cw * dpr);
-      cv.height = Math.round(ch2 * dpr);
-    }
-    const s2 = Math.min(cw / W2, ch2 / H2);
-    view2 = { s: s2, ox: (cw - W2 * s2) / 2, oy: (ch2 - H2 * s2) / 2 };
-    ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx2.fillStyle = PAGE;
-    ctx2.fillRect(0, 0, cw, ch2);
-    ctx2.setTransform(dpr * s2, 0, 0, dpr * s2, dpr * view2.ox, dpr * view2.oy);
-    if (focusId == null || !byId.has(focusId)) focusId = defaultFocus();
-    const d2 = derive();
-    noteLayers(d2);
-    if (d2.choosing) drawFootholds(d2);
-    else {
-      drawPane(d2);
-      drawSheet(d2);
-    }
-    drawPrompts(d2);
-    if (confirm) drawConfirm(d2);
-    cv.style.cursor = mouseNode != null && d2.available(byId.get(mouseNode)) ? "pointer" : "default";
-  }
-  __name(draw, "draw");
-  const point2 = /* @__PURE__ */ __name((id3) => {
-    if (byId.has(id3)) focusId = id3;
-  }, "point");
-  const nodeName = /* @__PURE__ */ __name((id3) => byId.has(id3) ? label_brief(byId.get(id3)) : `node ${id3}`, "nodeName");
-  const cards = /* @__PURE__ */ __name(() => cardRects.map(({ id: id3, x: x2, y: y2, w: w2, h: h2, lens: L2 }) => ({ id: id3, box: { x: x2, y: y2, w: w2, h: h2 }, window: L2.a, at: /* @__PURE__ */ __name((tx, ty) => project(tx, ty, L2), "at") })), "cards");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, key: key5, pad, draw, point: point2, nodeName, focus: /* @__PURE__ */ __name(() => focusId, "focus"), hover: /* @__PURE__ */ __name(() => hoverId, "hover"), camera: /* @__PURE__ */ __name(() => cam2, "camera"), cards };
-}
-__name(createTreeScreen, "createTreeScreen");
-
-// disclosure.js
-var LAYERS = ["plan", "fog", "regions", "rings"];
-var KEY = "trip.disclosure";
-function reached(facts) {
-  const on2 = [];
-  if (facts.spent >= 3) on2.push("plan");
-  if (facts.fogNext) on2.push("fog");
-  if (facts.bossBeaten) on2.push("regions");
-  if (facts.runsEnded >= 1) on2.push("rings");
-  return on2;
-}
-__name(reached, "reached");
-function initial(saved, { playedBefore = false, unlockAll = false } = {}) {
-  if (unlockAll) return [...LAYERS];
-  if (saved == null) return playedBefore ? [...LAYERS] : [];
-  try {
-    return JSON.parse(saved).filter((l2) => LAYERS.includes(l2));
-  } catch {
-    return [];
-  }
-}
-__name(initial, "initial");
-function createDisclosure(storage, opts = {}) {
-  let saved = null;
-  try {
-    saved = storage.getItem(KEY);
-  } catch {
-  }
-  const on2 = new Set(initial(saved, opts));
-  const save2 = /* @__PURE__ */ __name(() => {
-    if (!opts.unlockAll) try {
-      storage.setItem(KEY, JSON.stringify([...on2]));
-    } catch {
-    }
-  }, "save");
-  if (saved == null) save2();
-  return {
-    has: /* @__PURE__ */ __name((layer) => on2.has(layer), "has"),
-    note(facts) {
-      const fresh3 = reached(facts).filter((l2) => !on2.has(l2));
-      fresh3.forEach((l2) => on2.add(l2));
-      if (fresh3.length) save2();
-      return fresh3;
-    }
-  };
-}
-__name(createDisclosure, "createDisclosure");
-
 // sound.js
 var ctx = null;
 var master = null;
@@ -85764,7 +84257,7 @@ var streak = {};
 var gain = 1;
 var pitch = 1;
 var HIT = ["sfx/hit"];
-var SAMPLES = { "hit.blade": HIT, "hit.heavy": HIT, "hit.arrow": HIT, "hit.magic": HIT, last: ["sfx/kill"], crit: "sfx/crit", hurt: "sfx/hurt", kill: "sfx/kill", land: "sfx/land", dash: "sfx/dash", jump: "sfx/jump", door: "sfx/door", pick: "sfx/pickup", level: "stinger/level", beaten: "stinger/beaten", win: "stinger/win", die: "stinger/die" };
+var SAMPLES = { "hit.blade": HIT, "hit.heavy": HIT, "hit.arrow": HIT, "hit.magic": HIT, last: ["sfx/kill"], crit: "sfx/crit", hurt: "sfx/hurt", kill: "sfx/kill", land: "sfx/land", dash: "sfx/dash", jump: "sfx/jump", door: "sfx/door", pick: "sfx/pickup", learn: [["sfx/land", "sfx/crit"]], level: "stinger/level", beaten: "stinger/beaten", win: "stinger/win", die: "stinger/die" };
 var SAMPLE_GAIN = 0.5;
 var MUSIC_GAIN = 0.35;
 var DUCKED = 0.25;
@@ -85785,7 +84278,7 @@ function wake() {
     duck.connect(tunes).connect(master);
     sfx.connect(master).connect(ctx.destination);
     setGain();
-    for (const file of new Set(Object.values(SAMPLES).flat())) audio(file).then((b2) => {
+    for (const file of new Set(Object.values(SAMPLES).flat(2))) audio(file).then((b2) => {
       if (b2) buffers[file] = b2;
     });
     if (tune) startTune({ fade_out: 2, wait: 0, fade_in: 2 });
@@ -86036,6 +84529,11 @@ var SOUNDS = {
     tone("triangle", 440, 660, 0.1, 0.4);
     tone("triangle", 660, 880, 0.14, 0.35, 0.07);
   }, "pick"),
+  learn: /* @__PURE__ */ __name(() => {
+    SOUNDS.land();
+    SOUNDS.crit();
+  }, "learn"),
+  // (its samples' layers, until they load)
   // a corner trained at a Camp's fire (TRIP-359): a whoosh up, a three-note chime and a ding over it
   train: /* @__PURE__ */ __name(() => {
     noise(700, 3200, 0.22, 0.35);
@@ -86057,14 +84555,18 @@ function play(name4) {
   streak[name4] = since < 0.5 ? (streak[name4] ?? 0) + 1 : 0;
   ({ gain, pitch } = repeat3(streak[name4], Math.random() * 2 - 1));
   last2[name4] = now;
-  const takes = [SAMPLES[name4] ?? []].flat(), file = takes[Math.floor(Math.random() * takes.length)], buf = buffers[file];
-  if (!buf) return (SOUNDS[name4] ?? SOUNDS[name4.split(".")[0]])();
-  const src = ctx.createBufferSource(), g2 = ctx.createGain(), stinger = file.startsWith("stinger/");
-  src.buffer = buf;
-  src.playbackRate.value = stinger ? 1 : pitch;
-  g2.gain.value = stinger ? 1 : SAMPLE_GAIN * gain;
-  src.connect(g2).connect(stinger ? tunes : sfx);
-  src.start(now);
+  const takes = [SAMPLES[name4] ?? []].flat(), layers2 = [takes[Math.floor(Math.random() * takes.length)] ?? []].flat();
+  if (!layers2.length || !layers2.every((f2) => buffers[f2])) return (SOUNDS[name4] ?? SOUNDS[name4.split(".")[0]])();
+  let stinger = false, buf;
+  for (const file of layers2) {
+    const src = ctx.createBufferSource(), g2 = ctx.createGain(), sting = file.startsWith("stinger/");
+    src.buffer = buf = buffers[file];
+    src.playbackRate.value = sting ? 1 : pitch;
+    g2.gain.value = sting ? 1 : SAMPLE_GAIN * gain;
+    src.connect(g2).connect(sting ? tunes : sfx);
+    src.start(now);
+    stinger ||= sting;
+  }
   if (stinger) {
     const d2 = duck.gain;
     d2.cancelScheduledValues(now);
@@ -86075,6 +84577,1579 @@ function play(name4) {
   }
 }
 __name(play, "play");
+
+// treescreen.js
+var pointWords = /* @__PURE__ */ __name((n2) => `${n2} point${n2 === 1 ? "" : "s"}`, "pointWords");
+var W2 = 1280;
+var H2 = 800;
+var INK = "#3b2b25";
+var STRONG = "#2b1d18";
+var BODY = "#5b4a43";
+var SECTION = "#8a766d";
+var PAGE = "#fbf6ee";
+var PANE = "#f4ece2";
+var RED = "#d94c43";
+var GREEN = "#4f9e3f";
+var BLUE = "#5a5fd6";
+var GOLD = "#e0a21b";
+var TEAL = "#1f9fb5";
+var KIND = { bonus: "#8a8f99", skill: GOLD, move: TEAL, rule: "#9b59c9" };
+var KIND_NAME = { stat: "Stat", bonus: "Bonus", skill: "Skill", move: "Move", rule: "Rule", key: "Class" };
+var R2 = { key: 13, skill: 7.5, move: 7.5, rule: 7.5, bonus: 4.6, stat: 4.6 };
+var FONTS = {
+  chip: "800 16px Nunito",
+  body: "600 17px Nunito",
+  strong: "800 17px Nunito",
+  section: "800 16px Nunito",
+  number: '800 26px "Baloo 2"',
+  small: "700 16px Nunito",
+  label: '800 21px "Baloo 2"',
+  button: "800 16px Nunito",
+  hint: "600 17px Nunito",
+  badge: '800 18px "Baloo 2"',
+  tab: '800 17px "Baloo 2"',
+  kit: "600 17px Nunito",
+  sub: "600 16px Nunito",
+  name: '800 32px "Baloo 2"',
+  level: '700 19px "Baloo 2"',
+  big: '800 24px "Baloo 2"',
+  effect: '800 22px "Baloo 2"',
+  tag: '800 16px "Baloo 2"',
+  wee: '800 11px "Baloo 2"',
+  card: '800 23px "Baloo 2"'
+  // the node card's title
+};
+var BTN = { A: GREEN, B: RED, X: BLUE, Y: GOLD };
+var ZOOM = 2.5;
+var FOOT_ZOOM = 1.6;
+var FOOT_K = 0.8;
+var WHOLE_CARD_H = 92;
+var CARD_W = 600;
+var CARD_TEXT = 470;
+var T2 = 0;
+var F2;
+var SHEET_W;
+var PANE_AREA;
+var WHOLE_AREA;
+function setTextSize(t2) {
+  if (t2 === T2) return;
+  T2 = t2;
+  F2 = Object.fromEntries(Object.entries(FONTS).map(([k2, f2]) => [k2, f2.replace(/\d+px/, (n2) => `${Math.round(parseInt(n2) * t2)}px`)]));
+  SHEET_W = Math.round(436 + (t2 - 1) * 262);
+  PANE_AREA = { x: 32 + SHEET_W, y: 16, w: W2 - 48 - SHEET_W, h: 720 - 64 * (t2 - 1) };
+  WHOLE_AREA = { ...PANE_AREA, h: PANE_AREA.h - WHOLE_CARD_H * t2 - 20 };
+}
+__name(setTextSize, "setTextSize");
+setTextSize(1);
+var OR_RED = "#d0553f";
+var FAMILY = { offence: "#cf6a26", defence: "#c2477b", utility: "#66788a", upgrade: "#a67c0c", rule: KIND.rule };
+var BONUS = [
+  // [class, glyph, family]
+  [DamagePct, "damage", "offence"],
+  [AttackSpeedPct, "speed", "offence"],
+  [CritPct, "crit", "offence"],
+  [ReachPct, "reach", "offence"],
+  [KnockbackPct, "knockback", "offence"],
+  [MaxHp, "hp", "defence"],
+  [Iframes, "iframes", "defence"],
+  [Shield, "shield", "defence"],
+  [XpPct, "xp", "utility"],
+  [CooldownPct, "cooldown", "utility"],
+  [RunPct, "dash", "utility"],
+  [ShockwavePct, "shockwave", "upgrade"],
+  [Quake, "shockwave", "upgrade"],
+  [SlashPct, "slash", "upgrade"],
+  [ExtraKnife, "knife", "upgrade"],
+  [KnifePierce, "pierce", "rule"],
+  // the Knight's Charge (TRIP-155): its bash shoves; Run cut (TRIP-335) readies it sooner
+  [BashPct, "knockback", "upgrade"],
+  [RunCut, "speed", "upgrade"]
+];
+var bonusOf = /* @__PURE__ */ __name((b2) => BONUS.find(([c2]) => b2 instanceof c2) ?? [null, null, "utility"], "bonusOf");
+var BONUS_R = 12;
+var NOTABLE_R = 14;
+var ICON_AT = { rule: [0, 0.62], move: [0.22, 0.46], skill: [0.06, 0.5] };
+var heroImages = /* @__PURE__ */ new Map();
+function heroImage(name4) {
+  const key5 = name4.toLowerCase();
+  if (!heroImages.has(key5)) {
+    const img = new Image();
+    want(`art/heroes/${key5}.webp`).then((u2) => img.src = u2);
+    heroImages.set(key5, img);
+  }
+  return heroImages.get(key5);
+}
+__name(heroImage, "heroImage");
+var ATLASES = new Set(ASSETS.map(([path]) => path));
+var heroSheets = /* @__PURE__ */ new Map();
+function heroSheet(name4) {
+  const key5 = name4.toLowerCase(), path = `art/sprites/${key5}`;
+  if (!ATLASES.has(`${path}.json`)) return null;
+  if (!heroSheets.has(key5)) {
+    const sheet = { table: null, img: new Image() };
+    want(`${path}.json`).then((u2) => fetch(u2)).then((r2) => r2.ok ? r2.json() : null).then((t2) => sheet.table = t2).catch(() => {
+    });
+    want(`${path}.webp`).then((u2) => sheet.img.src = u2);
+    heroSheets.set(key5, sheet);
+  }
+  return heroSheets.get(key5);
+}
+__name(heroSheet, "heroSheet");
+var ALL_LAYERS = { has: /* @__PURE__ */ __name(() => true, "has"), note: /* @__PURE__ */ __name(() => [], "note") };
+var NEW_LAYER = { plan: /* @__PURE__ */ __name((take3) => `New: plans \xB7 ${take3} on a far node plans the way there`, "plan"), fog: /* @__PURE__ */ __name(() => "New: fog \xB7 build next to a class to clear it", "fog") };
+function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __name(() => ["KeyT", "Tab"], "treeKeys"), treeButtons = /* @__PURE__ */ __name(() => [8], "treeButtons"), watching = /* @__PURE__ */ __name(() => false, "watching"), layers: layers2 = ALL_LAYERS, combos: combos2 = /* @__PURE__ */ __name(() => [], "combos"), padIn: padIn2 = /* @__PURE__ */ __name(() => null, "padIn") }) {
+  const shown = /* @__PURE__ */ __name((layer) => watching() || layers2.has(layer), "shown");
+  const cv = document.createElement("canvas");
+  cv.id = "tree";
+  document.body.appendChild(cv);
+  const ctx2 = cv.getContext("2d");
+  let open = false, focusId = null, wholeTree = false, tab = 0, kitIndex = 0;
+  let numbers2 = false, onBadge = false;
+  const foundCombos = /* @__PURE__ */ __name(() => {
+    const ids = combos2();
+    return combos().toArray().filter((c2) => ids.includes(combo_id(c2))).map(combo_name);
+  }, "foundCombos");
+  let cam2 = null;
+  let hoverId = null;
+  let pointing = false;
+  let view2 = { s: 1, ox: 0, oy: 0 };
+  let lastMove = 0, held2 = null, padPrev = {};
+  let confirm = null;
+  const w0 = getWorld();
+  let nodes2 = nodes(w0.tree).toArray(), nodesOf = w0.tree;
+  const byId = new Map(nodes2.map((n2) => [n2.id, n2]));
+  function syncNodes(t2) {
+    if (t2 === nodesOf) return;
+    nodesOf = t2;
+    nodes2 = nodes(t2).toArray();
+    for (const n2 of nodes2) byId.set(n2.id, n2);
+  }
+  __name(syncNodes, "syncNodes");
+  const edges3 = w0.tree.edges.toArray().map((e2) => [e2[0], e2[1]]);
+  const neighbours = new Map(nodes2.map((n2) => [n2.id, []]));
+  for (const [a2, b2] of edges3) {
+    neighbours.get(a2).push(b2);
+    neighbours.get(b2).push(a2);
+  }
+  const cursorReach = navReach(byId, edges3);
+  const cells3 = w0.tree.cells.toArray();
+  const pairs = w0.tree.exclusive.toArray().map((e2) => [e2[0], e2[1]]);
+  const links = edges3.filter(([a2, b2]) => !(byId.get(a2).kind instanceof Keystone || byId.get(b2).kind instanceof Keystone));
+  const spokes = edges3.filter(([a2, b2]) => byId.get(a2).kind instanceof Keystone !== byId.get(b2).kind instanceof Keystone).map(([a2, b2]) => byId.get(a2).kind instanceof Keystone ? [a2, b2] : [b2, a2]);
+  const onPath = /* @__PURE__ */ __name((n2) => n2.cell < 0, "onPath");
+  const bends = links.map(([a2, b2]) => {
+    const A3 = byId.get(a2), B3 = byId.get(b2);
+    if (!onPath(A3) && !onPath(B3)) return null;
+    const tan = /* @__PURE__ */ __name((P2, Q2) => {
+      const ns2 = neighbours.get(P2.id);
+      if (!onPath(P2) || ns2.length !== 2) return [Q2.x - P2.x, Q2.y - P2.y];
+      const O2 = byId.get(ns2[0] === Q2.id ? ns2[1] : ns2[0]);
+      return [(Q2.x - O2.x) / 2, (Q2.y - O2.y) / 2];
+    }, "tan");
+    const ta2 = tan(A3, B3), tb = tan(B3, A3);
+    return [A3.x + ta2[0] / 3, A3.y + ta2[1] / 3, B3.x + tb[0] / 3, B3.y + tb[1] / 3];
+  });
+  const regionOf = new Map(nodes2.map((n2) => [n2.id, region_of(w0.tree, n2.id)]));
+  const cellOf = new Map(nodes2.map((n2) => [n2.id, cell_of(w0.tree, n2.id)]));
+  let burn = null;
+  const xs2 = nodes2.map((n2) => n2.x), ys2 = nodes2.map((n2) => n2.y);
+  const bounds = { x0: Math.min(...xs2), x1: Math.max(...xs2), y0: Math.min(...ys2), y1: Math.max(...ys2) };
+  const kindOf = /* @__PURE__ */ __name((n2) => {
+    if (n2.kind instanceof Keystone) return "key";
+    if (n2.kind instanceof Small) return n2.kind.bonus instanceof Stat ? "stat" : "bonus";
+    return n2.kind.grant instanceof GrantSkill ? "skill" : n2.kind.grant instanceof GrantMove ? "move" : "rule";
+  }, "kindOf");
+  const AX = /* @__PURE__ */ __name((a2) => a2 instanceof Fighter ? RED : a2 instanceof Rogue ? GREEN : BLUE, "AX");
+  const colorOf = /* @__PURE__ */ __name((n2) => {
+    const k2 = kindOf(n2);
+    if (k2 === "stat") return AX(n2.kind.bonus[0]);
+    if (k2 === "bonus") return FAMILY[bonusOf(n2.kind.bonus)[2]];
+    return n2.kind instanceof Keystone ? INK : KIND[k2];
+  }, "colorOf");
+  const radiusOf = /* @__PURE__ */ __name((k2) => lens.whole ? R2[k2] : (k2 === "bonus" ? BONUS_R : ICON_AT[k2] ? NOTABLE_R : R2[k2] * 1.6) * lens.k, "radiusOf");
+  function nodeGlyph(n2, x2, y2, r2, col) {
+    const k2 = kindOf(n2);
+    if (k2 === "bonus") drawGlyph(ctx2, bonusOf(n2.kind.bonus)[1], x2, y2, r2 * 0.64, col);
+    else if (ICON_AT[k2]) drawGlyph(ctx2, icon(n2.kind.grant), x2, y2 + r2 * ICON_AT[k2][0], r2 * ICON_AT[k2][1], col);
+  }
+  __name(nodeGlyph, "nodeGlyph");
+  const say = /* @__PURE__ */ __name((s2, x2, y2, font, color, align = "left") => {
+    ctx2.font = font;
+    ctx2.fillStyle = color;
+    ctx2.textAlign = align;
+    ctx2.fillText(s2, x2, y2);
+  }, "say");
+  const width3 = /* @__PURE__ */ __name((s2, font) => {
+    ctx2.font = font;
+    return ctx2.measureText(s2).width;
+  }, "width");
+  function wrap(s2, font, max4) {
+    ctx2.font = font;
+    const out = [""];
+    for (const word of s2.split(" ")) {
+      const next3 = out[out.length - 1] ? out[out.length - 1] + " " + word : word;
+      if (ctx2.measureText(next3).width <= max4 || !out[out.length - 1]) out[out.length - 1] = next3;
+      else out.push(word);
+    }
+    return out;
+  }
+  __name(wrap, "wrap");
+  function clamp3(lines, n2, font, max4) {
+    if (lines.length <= n2) return lines;
+    return [...lines.slice(0, n2 - 1), fit(lines.slice(n2 - 1).join(" "), font, max4)];
+  }
+  __name(clamp3, "clamp");
+  function fit(s2, font, max4) {
+    if (width3(s2, font) <= max4) return s2;
+    while (s2.length > 1 && width3(s2 + "\u2026", font) > max4) s2 = s2.slice(0, -1);
+    return s2 + "\u2026";
+  }
+  __name(fit, "fit");
+  function shapePath(kind2, x2, y2, r2) {
+    ctx2.beginPath();
+    if (kind2 === "skill") {
+      for (let i2 = 0; i2 < 10; i2++) {
+        const a2 = -Math.PI / 2 + i2 * Math.PI / 5, rr2 = i2 % 2 ? r2 * 0.5 : r2 * 1.15;
+        ctx2.lineTo(x2 + rr2 * Math.cos(a2), y2 + rr2 * Math.sin(a2));
+      }
+      ctx2.closePath();
+    } else if (kind2 === "move") {
+      ctx2.moveTo(x2, y2 - r2 * 1.1);
+      ctx2.lineTo(x2 + r2, y2 + r2 * 0.8);
+      ctx2.lineTo(x2 - r2, y2 + r2 * 0.8);
+      ctx2.closePath();
+    } else if (kind2 === "rule") {
+      ctx2.moveTo(x2, y2 - r2 * 1.15);
+      ctx2.lineTo(x2 + r2 * 1.15, y2);
+      ctx2.lineTo(x2, y2 + r2 * 1.15);
+      ctx2.lineTo(x2 - r2 * 1.15, y2);
+      ctx2.closePath();
+    } else if (kind2 === "bonus") ctx2.roundRect(x2 - r2 * 0.85, y2 - r2 * 0.85, r2 * 1.7, r2 * 1.7, r2 * 0.35);
+    else ctx2.arc(x2, y2, r2, 0, Math.PI * 2);
+  }
+  __name(shapePath, "shapePath");
+  function chip(s2, x2, y2, col) {
+    const cw = width3(s2, F2.chip) + 20 * T2;
+    ctx2.fillStyle = col;
+    ctx2.beginPath();
+    ctx2.roundRect(x2, y2 - 17 * T2, cw, 27 * T2, 13.5 * T2);
+    ctx2.fill();
+    say(s2, x2 + cw / 2, y2 + 2 * T2, F2.chip, "#fff", "center");
+    return cw;
+  }
+  __name(chip, "chip");
+  const ctl = /* @__PURE__ */ __name((b2, key6) => padIn2() ? b2 : key6, "ctl");
+  const takeName = /* @__PURE__ */ __name(() => padIn2() ? padName("A", padIn2()) : "Enter", "takeName");
+  const buttonW = /* @__PURE__ */ __name((b2) => padIn2() && BTN[b2] ? 30 * T2 : width3(padIn2() ? padName(b2, padIn2()) : b2, F2.button) + 20 * T2, "buttonW");
+  function button(b2, x2, y2) {
+    const gp2 = padIn2(), label3 = gp2 ? padName(b2, gp2) : b2;
+    if (gp2 && BTN[b2]) {
+      ctx2.fillStyle = BTN[b2];
+      ctx2.beginPath();
+      ctx2.arc(x2 + 13 * T2, y2 - 6 * T2, 13 * T2, 0, Math.PI * 2);
+      ctx2.fill();
+      ctx2.strokeStyle = INK;
+      ctx2.lineWidth = 2;
+      ctx2.stroke();
+      say(label3, x2 + 13 * T2, y2, F2.button, "#fff", "center");
+      return 30 * T2;
+    }
+    const w2 = width3(label3, F2.button) + 16 * T2;
+    ctx2.fillStyle = "#fff";
+    ctx2.strokeStyle = INK;
+    ctx2.lineWidth = 2;
+    ctx2.beginPath();
+    ctx2.roundRect(x2, y2 - 19 * T2, w2, 26 * T2, 8 * T2);
+    ctx2.fill();
+    ctx2.stroke();
+    say(label3, x2 + w2 / 2, y2, F2.button, INK, "center");
+    return w2 + 4 * T2;
+  }
+  __name(button, "button");
+  const xPressed = /* @__PURE__ */ __name(() => {
+    if (onBadge) numbers2 = !numbers2;
+    else if (sheetTabs()[tab] === "Kit" || !paged()) kitIndex++;
+    else tab = sheetTabs().indexOf("Kit");
+  }, "xPressed");
+  function keystoneBadge(f2) {
+    const rule2 = f2.kind instanceof Keystone ? keystone_rule(f2.kind.name)[0] : void 0;
+    const b2 = rule2 && badge(rule2);
+    if (!b2?.isOk()) return null;
+    const full = grant_name(new GrantRule(rule2));
+    return { ...b2[0], name: full.split(": ")[0], full };
+  }
+  __name(keystoneBadge, "keystoneBadge");
+  function badgeLayout(b2, w2) {
+    const BADGE_ICON = 64, tx = BADGE_ICON + 16;
+    const line3 = clamp3(wrap(b2.line, F2.strong, w2 - tx), 2, F2.strong, w2 - tx), top = (58 + (line3.length - 1) * 23) * T2;
+    const words = [b2.gain, b2.cost].map((t2) => wrap(t2, F2.chip, w2 - tx - 24 * T2));
+    const cw = words.map((ls2) => Math.max(...ls2.map((l2) => width3(l2, F2.chip))) + 24 * T2), ch2 = words.map((ls2) => (28 + (ls2.length - 1) * 21) * T2);
+    const wrapped = tx + cw[0] + 8 + cw[1] > w2;
+    const chips2 = [[0, top], wrapped ? [0, top + ch2[0] + 6 * T2] : [cw[0] + 8, top]].map(([dx, dy], i2) => ({ x: tx + dx, y: dy, w: cw[i2], h: ch2[i2], lines: words[i2] }));
+    return { icon: BADGE_ICON, tx, line: line3, chips: chips2, h: Math.max(...chips2.map((c2) => c2.y + c2.h)) + 14 };
+  }
+  __name(badgeLayout, "badgeLayout");
+  function drawBadge(b2, x2, y2, w2) {
+    const L2 = badgeLayout(b2, w2);
+    ctx2.fillStyle = INK;
+    ctx2.beginPath();
+    ctx2.roundRect(x2, y2, L2.icon, L2.icon, 12);
+    ctx2.fill();
+    drawGlyph(ctx2, b2.icon, x2 + L2.icon / 2, y2 + L2.icon / 2, L2.icon * 0.32, GOLD);
+    say(b2.name, x2 + L2.tx, y2 + 20 * T2, F2.big, STRONG);
+    say("Keystone", x2 + L2.tx + width3(b2.name, F2.big) + 10, y2 + 19 * T2, F2.small, SECTION);
+    L2.line.forEach((l2, i2) => say(l2, x2 + L2.tx, y2 + (45 + i2 * 23) * T2, F2.strong, BODY));
+    [["#e2f2dc", "#1d5b2a"], ["#fbe3df", "#9b2c22"]].forEach(([bg, fg], i2) => {
+      const c2 = L2.chips[i2];
+      ctx2.fillStyle = bg;
+      ctx2.beginPath();
+      ctx2.roundRect(x2 + c2.x, y2 + c2.y, c2.w, c2.h, 14 * T2);
+      ctx2.fill();
+      c2.lines.forEach((l2, j2) => say(l2, x2 + c2.x + 12 * T2, y2 + c2.y + (20 + j2 * 21) * T2, F2.chip, fg));
+    });
+  }
+  __name(drawBadge, "drawBadge");
+  function card(x2, y2, w2, h2, fill = "#fff") {
+    ctx2.fillStyle = fill;
+    ctx2.strokeStyle = INK;
+    ctx2.lineWidth = 3;
+    ctx2.beginPath();
+    ctx2.roundRect(x2, y2, w2, h2, 14);
+    ctx2.fill();
+    ctx2.stroke();
+  }
+  __name(card, "card");
+  function glyph(g2, x2, y2, col) {
+    ctx2.fillStyle = col;
+    ctx2.strokeStyle = col;
+    ctx2.lineWidth = 2.5;
+    ctx2.beginPath();
+    if (g2 === "heart") {
+      ctx2.moveTo(x2, y2 + 7);
+      ctx2.bezierCurveTo(x2 - 12, y2 - 2, x2 - 6, y2 - 11, x2, y2 - 4);
+      ctx2.bezierCurveTo(x2 + 6, y2 - 11, x2 + 12, y2 - 2, x2, y2 + 7);
+      ctx2.fill();
+    } else if (g2 === "shield") {
+      ctx2.moveTo(x2 - 8, y2 - 8);
+      ctx2.lineTo(x2 + 8, y2 - 8);
+      ctx2.lineTo(x2 + 7, y2 + 2);
+      ctx2.lineTo(x2, y2 + 9);
+      ctx2.lineTo(x2 - 7, y2 + 2);
+      ctx2.closePath();
+      ctx2.fill();
+    } else if (g2 === "sword") {
+      ctx2.moveTo(x2 - 7, y2 + 7);
+      ctx2.lineTo(x2 + 7, y2 - 7);
+      ctx2.stroke();
+      ctx2.beginPath();
+      ctx2.moveTo(x2 - 7, y2 - 1);
+      ctx2.lineTo(x2 - 1, y2 + 7);
+      ctx2.stroke();
+    } else {
+      ctx2.arc(x2, y2, 8, 0, Math.PI * 2);
+      ctx2.stroke();
+      ctx2.beginPath();
+      ctx2.moveTo(x2, y2);
+      ctx2.lineTo(x2, y2 - 5);
+      ctx2.moveTo(x2, y2);
+      ctx2.lineTo(x2 + 4, y2 + 2);
+      ctx2.stroke();
+    }
+  }
+  __name(glyph, "glyph");
+  const pct2 = /* @__PURE__ */ __name((v3) => `${v3 > 0 ? "+" : ""}${Math.round(v3)}%`, "pct");
+  function mix2(f2, r2, m2) {
+    const t2 = f2 + r2 + m2 || 1, c2 = /* @__PURE__ */ __name((a2, b2, d2) => Math.round((a2 * f2 + b2 * r2 + d2 * m2) / t2), "c");
+    return `rgb(${c2(217, 79, 90)},${c2(76, 158, 95)},${c2(67, 63, 214)})`;
+  }
+  __name(mix2, "mix");
+  function derive() {
+    const w2 = getWorld(), p2 = w2.players.head;
+    syncNodes(w2.tree);
+    const picking = p2.class instanceof None;
+    const owned2 = new Set(p2.allocated.toArray());
+    const unlocked = new Set(w2.unlocked.toArray());
+    const levelOf = /* @__PURE__ */ __name((n2) => node_level(w2, n2.id), "levelOf");
+    const locked2 = /* @__PURE__ */ __name((n2) => !picking && locked(w2.tree, p2.allocated, n2.id), "locked");
+    const canLevel = /* @__PURE__ */ __name((n2) => !picking && p2.points >= cost(w2, n2.id) && can_level(w2, n2.id), "canLevel");
+    const offer = picking ? [] : p2.offer.toArray(), choosing = offer.length > 0;
+    const offered = /* @__PURE__ */ __name((n2) => offer.includes(n2.id), "offered");
+    const fogCache = /* @__PURE__ */ new Map();
+    const fogged = /* @__PURE__ */ __name((n2) => {
+      if (!fogCache.has(n2.id)) fogCache.set(n2.id, !picking && !is_open(w2, n2.id));
+      return fogCache.get(n2.id);
+    }, "fogged");
+    const available = /* @__PURE__ */ __name((n2) => picking ? n2.kind instanceof Keystone && unlocked.has(n2.id) && w2.depth === 0 : choosing ? offered(n2) : p2.points >= cost(w2, n2.id) && (can_take(w2, n2.id) || can_level(w2, n2.id)), "available");
+    const route = p2.route.toArray(), target = route.length ? route.at(-1) : null;
+    const alchemy = !picking && (class_name(w2) === "Alchemist" || pairs.some(([a2, b2]) => owned2.has(a2) || owned2.has(b2)));
+    return { w: w2, p: p2, picking, owned: owned2, unlocked, available, levelOf, canLevel, locked: locked2, offer, choosing, offered, fogged, route, target, alchemy };
+  }
+  __name(derive, "derive");
+  function defaultFocus() {
+    const { p: p2 } = derive();
+    return p2.class[0] ?? 12;
+  }
+  __name(defaultFocus, "defaultFocus");
+  function moveFocus(dx, dy) {
+    hoverId = null;
+    const { offer, fogged } = derive();
+    if (offer.length) {
+      const order = cardOrder(offer), i2 = Math.max(0, order.indexOf(focusId));
+      if (dx) focusId = order[Math.min(order.length - 1, Math.max(0, i2 + Math.sign(dx)))];
+      return;
+    }
+    const next3 = nextFocus(focusId, dx, dy, { byId, neighbours, fogged, reach: cursorReach });
+    if (next3 != null) focusId = next3;
+  }
+  __name(moveFocus, "moveFocus");
+  function take3() {
+    if (performance.now() < graceUntil || watching()) return;
+    const d2 = derive(), { w: w2, picking, choosing, offered } = d2;
+    const n2 = byId.get(focusId);
+    if (choosing) {
+      if (!offered(n2)) return;
+      const gift = foothold_points(w2.players.head), opens2 = footholdOpens(w2, n2.id);
+      const after2 = take_foothold(w2, n2.id);
+      setWorld(after2, ["f", n2.id]);
+      play("learn");
+      burn = { cells: new Set(opens2), x: n2.x, y: n2.y, t0: performance.now() };
+      teaching = `${opens2.length ? opens2.map((c2) => byId.get(c2).kind.name).join(", ") + " out of the fog" : "Taken"} \xB7 +${pointWords(gift)}`;
+      wholeTree = false;
+      focusId = n2.id;
+      cam2 = null;
+      return;
+    }
+    if (!picking && !d2.available(n2)) {
+      if (!shown("plan") && d2.target !== n2.id) return;
+      const id3 = d2.target === n2.id ? -1 : n2.id;
+      if (id3 >= 0 && plan_ways(w2, id3) !== 1) return;
+      const spend = id3 >= 0 ? plan_spend(w2, id3).toArray() : [];
+      if (spend.length) {
+        confirm = { id: id3, spend, points: d2.p.points };
+        return;
+      }
+      setWorld(set_plan(w2, id3), ["p", id3]);
+      return;
+    }
+    const after = picking ? choose_class(w2, n2.id) : allocate(w2, n2.id);
+    setWorld(after, [picking ? "c" : "n", n2.id]);
+    if (!picking) play("learn");
+  }
+  __name(take3, "take");
+  function answer(yes) {
+    const c2 = confirm;
+    confirm = null;
+    if (!yes || !c2) return;
+    const planned = set_plan(getWorld(), c2.id);
+    setWorld(planned, ["p", c2.id]);
+    const after = spend_plan(planned);
+    setWorld(after, ["s", c2.id]);
+    play("learn");
+  }
+  __name(answer, "answer");
+  function jumpClass(step5) {
+    hoverId = null;
+    const order = cells3.map((c2) => c2.id);
+    const cur = byId.get(focusId);
+    const here = cur.kind instanceof Keystone ? cur.id : cur.cell >= 0 ? cur.cell : order[0];
+    const i2 = order.indexOf(here);
+    focusId = order[(i2 + step5 + order.length) % order.length];
+  }
+  __name(jumpClass, "jumpClass");
+  let focusFor, ownedBefore = 0;
+  function toggle() {
+    open = !open;
+    teaching = false;
+    pointing = false;
+    confirm = null;
+    numbers2 = false;
+    if (open) {
+      const { p: p2 } = derive(), cls = p2.class[0], owned2 = p2.allocated.toArray().length;
+      if (cls !== focusFor || owned2 < ownedBefore) {
+        focusFor = cls;
+        focusId = null;
+      }
+      ownedBefore = owned2;
+      if (focusId == null || !byId.has(focusId)) focusId = defaultFocus();
+      cam2 = null;
+      chooseFoothold();
+    }
+  }
+  __name(toggle, "toggle");
+  function chooseFoothold() {
+    const { offer } = derive();
+    if (!offer.length) return false;
+    if (!offer.includes(focusId)) focusId = cardOrder(offer)[0];
+    teaching = false;
+    graceUntil = performance.now() + 400;
+    return true;
+  }
+  __name(chooseFoothold, "chooseFoothold");
+  function beacon2() {
+    if (!open) toggle();
+    else chooseFoothold();
+  }
+  __name(beacon2, "beacon");
+  let teaching = false, graceUntil = 0;
+  function teach(line3) {
+    if (!open) toggle();
+    const { w: w2, p: p2, owned: owned2 } = derive();
+    const home3 = byId.get(p2.class[0] ?? focusId) ?? byId.get(focusId);
+    const fresh3 = nodes2.filter((n2) => !(n2.kind instanceof Keystone) && !owned2.has(n2.id) && can_take(w2, n2.id));
+    const pool2 = fresh3.length ? fresh3 : nodes2.filter((n2) => !(n2.kind instanceof Keystone) && can_level(w2, n2.id));
+    const near = /* @__PURE__ */ __name((n2) => Math.hypot(n2.x - home3.x, n2.y - home3.y), "near");
+    const best = pool2.sort((a2, b2) => near(a2) - near(b2))[0];
+    if (best) focusId = best.id;
+    cam2 = null;
+    teaching = line3;
+    graceUntil = performance.now() + 400;
+  }
+  __name(teach, "teach");
+  function key5(e2) {
+    if (!open) return false;
+    const c2 = e2.code;
+    pointing = false;
+    if (confirm) {
+      e2.preventDefault();
+      if (e2.repeat) return true;
+      if (c2 === "Enter" || c2 === "Space" || c2 === "KeyJ") answer(true);
+      else if (c2 === "Escape" || c2 === "Backspace" || c2 === "KeyK" || treeKeys().includes(c2)) answer(false);
+      return true;
+    }
+    if (c2 === "Escape" || treeKeys().includes(c2)) {
+      e2.preventDefault();
+      toggle();
+      return true;
+    }
+    const dirs = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1] };
+    if (dirs[c2]) moveFocus(...dirs[c2]);
+    else if (c2 === "Enter" || c2 === "Space" || c2 === "KeyJ") {
+      if (!e2.repeat) take3();
+    } else if (c2 === "KeyQ") jumpClass(-1);
+    else if (c2 === "KeyE") jumpClass(1);
+    else if (c2 === "KeyZ") tab = (tab + sheetTabs().length - 1) % sheetTabs().length;
+    else if (c2 === "KeyC") tab = (tab + 1) % sheetTabs().length;
+    else if (c2 === "KeyX") xPressed();
+    else if (c2 === "KeyY") wholeTree = !wholeTree;
+    else return true;
+    e2.preventDefault();
+    return true;
+  }
+  __name(key5, "key");
+  function pad(gp2, now) {
+    const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
+    const edge = /* @__PURE__ */ __name((i2) => {
+      const on2 = pressed(i2), was2 = padPrev[i2];
+      padPrev[i2] = on2;
+      return on2 && !was2;
+    }, "edge");
+    if (!gp2) return open;
+    if (open && (gp2.buttons.some((b2) => b2.pressed) || Math.hypot(gp2.axes[0] ?? 0, gp2.axes[1] ?? 0) > 0.5)) pointing = false;
+    const tb = treeButtons();
+    if (tb.map(edge).some(Boolean)) toggle();
+    else if (!open) {
+      for (const i2 of [0, 1, 2, 3, 4, 5, 6, 7]) padPrev[i2] = pressed(i2);
+      return false;
+    }
+    if (!open) return false;
+    const use = /* @__PURE__ */ __name((i2) => !tb.includes(i2) && edge(i2), "use");
+    if (confirm) {
+      if (use(0)) answer(true);
+      else if (use(1)) answer(false);
+      return true;
+    }
+    if (use(0)) take3();
+    if (use(1)) toggle();
+    if (use(2)) xPressed();
+    if (use(3)) wholeTree = !wholeTree;
+    if (use(4)) jumpClass(-1);
+    if (use(5)) jumpClass(1);
+    if (use(6)) tab = (tab + sheetTabs().length - 1) % sheetTabs().length;
+    if (use(7)) tab = (tab + 1) % sheetTabs().length;
+    let dx = gp2.axes[0] ?? 0, dy = -(gp2.axes[1] ?? 0);
+    if (pressed(14)) dx = -1;
+    if (pressed(15)) dx = 1;
+    if (pressed(12)) dy = 1;
+    if (pressed(13)) dy = -1;
+    const mag = Math.hypot(dx, dy);
+    if (mag > 0.5) {
+      const dirKey = `${Math.round(dx * 2)},${Math.round(dy * 2)}`;
+      const wait = held2 === dirKey ? 130 : 0;
+      if (held2 !== dirKey || now - lastMove > wait) {
+        moveFocus(dx / mag, dy / mag);
+        lastMove = now + (held2 === dirKey ? 0 : 160);
+        held2 = dirKey;
+      }
+    } else held2 = null;
+    return true;
+  }
+  __name(pad, "pad");
+  const toDesign = /* @__PURE__ */ __name((e2) => [(e2.clientX - view2.ox) / view2.s, (e2.clientY - view2.oy) / view2.s], "toDesign");
+  let mouseNode = null;
+  cv.addEventListener("mousemove", (e2) => {
+    if (watching() || confirm) return;
+    const [mx, my] = toDesign(e2);
+    mouseNode = null;
+    if (derive().choosing) {
+      const hit = cardRects.find((c2) => mx > c2.x && mx < c2.x + c2.w && my > c2.y && my < c2.y + c2.h);
+      if (hit) focusId = mouseNode = hit.id;
+      return;
+    }
+    lens = paneLens();
+    pointing = inPane(mx, my);
+    for (const n2 of nodes2) {
+      const [x2, y2] = project(n2.x, n2.y);
+      if (Math.hypot(mx - x2, my - y2) < radiusOf(kindOf(n2)) + 6 && pointing) {
+        mouseNode = n2.id;
+        break;
+      }
+    }
+    if (mouseNode != null && derive().choosing && !derive().offered(byId.get(mouseNode))) mouseNode = null;
+    hoverId = mouseNode;
+  });
+  cv.addEventListener("mouseleave", () => {
+    mouseNode = hoverId = null;
+    pointing = false;
+  });
+  cv.addEventListener("click", () => {
+    if (confirm) answer(mouseNode === confirm.id);
+    else if (mouseNode == null) return;
+    else if (mouseNode === focusId) take3();
+    else {
+      focusId = mouseNode;
+      hoverId = null;
+    }
+  });
+  let lens;
+  function baseScale(a2 = PANE_AREA) {
+    return Math.min(a2.w / (bounds.x1 - bounds.x0), a2.h / (bounds.y1 - bounds.y0));
+  }
+  __name(baseScale, "baseScale");
+  function paneLens() {
+    const a2 = wholeTree ? WHOLE_AREA : PANE_AREA;
+    return wholeTree ? { a: a2, sc: baseScale(a2) * 0.92, c: [(bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2], dy: 0, whole: true, k: 1, name: F2.tag, nameY: 11 + 16 * T2 } : { a: a2, sc: baseScale(a2) * ZOOM, c: cam2, dy: 0, whole: false, k: 1, name: F2.label, nameY: 25 + 21 * T2 };
+  }
+  __name(paneLens, "paneLens");
+  const project = /* @__PURE__ */ __name((x2, y2, L2 = lens) => [L2.a.x + L2.a.w / 2 + (x2 - L2.c[0]) * L2.sc, L2.a.y + L2.a.h / 2 - (y2 - L2.c[1]) * L2.sc - L2.dy], "project");
+  const inPane = /* @__PURE__ */ __name((x2, y2) => x2 > PANE_AREA.x && x2 < PANE_AREA.x + PANE_AREA.w && y2 > PANE_AREA.y && y2 < PANE_AREA.y + PANE_AREA.h, "inPane");
+  const DEADZONE = { w: 0.5, h: 0.36 };
+  const CLEAR = 36;
+  function moveCamera(f2, [y0, y1]) {
+    const sc2 = baseScale(PANE_AREA) * ZOOM, hx = PANE_AREA.w * DEADZONE.w / 2 / sc2;
+    const hy = Math.max(0, Math.min(PANE_AREA.h * DEADZONE.h / 2, (y1 - y0) / 2 - CLEAR)) / sc2;
+    const lift2 = (PANE_AREA.y + PANE_AREA.h / 2 - (y0 + y1) / 2) / sc2;
+    if (!cam2) {
+      cam2 = [f2.x, f2.y - lift2];
+      return;
+    }
+    const clampTo = /* @__PURE__ */ __name((v3, c2, h2) => v3 < c2 - h2 ? v3 + h2 : v3 > c2 + h2 ? v3 - h2 : c2, "clampTo");
+    cam2 = [clampTo(f2.x, cam2[0], hx), clampTo(f2.y, cam2[1] + lift2, hy) - lift2];
+  }
+  __name(moveCamera, "moveCamera");
+  function drawTree(d2, L2) {
+    lens = L2;
+    links.forEach(([a2, b2], i2) => {
+      const on2 = d2.owned.has(a2) && d2.owned.has(b2);
+      if (d2.fogged(byId.get(a2)) || d2.fogged(byId.get(b2))) ctx2.globalAlpha = 0.25;
+      const [ax, ay] = project(byId.get(a2).x, byId.get(a2).y), [bx, by] = project(byId.get(b2).x, byId.get(b2).y);
+      ctx2.strokeStyle = on2 ? INK : "rgba(60,40,35,0.32)";
+      ctx2.lineWidth = on2 ? L2.whole ? 2.5 : 4 : L2.whole ? 1 : 1.6;
+      ctx2.beginPath();
+      ctx2.moveTo(ax, ay);
+      const c2 = bends[i2];
+      if (c2) ctx2.bezierCurveTo(...project(c2[0], c2[1]), ...project(c2[2], c2[3]), bx, by);
+      else ctx2.lineTo(bx, by);
+      ctx2.stroke();
+      ctx2.globalAlpha = 1;
+    });
+    ctx2.save();
+    ctx2.setLineDash(L2.whole ? [1, 3] : [2, 5]);
+    ctx2.lineCap = "round";
+    for (const [k2, id3] of spokes) {
+      const K2 = byId.get(k2), n2 = byId.get(id3), [kx, ky] = project(K2.x, K2.y), [nx, ny] = project(n2.x, n2.y);
+      const len = Math.hypot(nx - kx, ny - ky) || 1, ux = (nx - kx) / len, uy = (ny - ky) / len;
+      const from = radiusOf("key") + 3, to2 = radiusOf(kindOf(n2)) + 3;
+      if (len <= from + to2) continue;
+      const can = d2.available(n2) && !d2.owned.has(id3);
+      ctx2.globalAlpha = d2.fogged(K2) ? 0.35 : 1;
+      ctx2.strokeStyle = can ? "rgba(31,159,181,0.75)" : "rgba(60,40,35,0.28)";
+      ctx2.lineWidth = L2.whole ? 1 : can ? 2.2 : 1.6;
+      ctx2.beginPath();
+      ctx2.moveTo(kx + ux * from, ky + uy * from);
+      ctx2.lineTo(nx - ux * to2, ny - uy * to2);
+      ctx2.stroke();
+    }
+    ctx2.restore();
+    const f0 = byId.get(focusId);
+    const preview2 = shown("plan") && !d2.picking && !d2.choosing && f0.id !== d2.target && !d2.available(f0) ? plan_path(d2.w, f0.id).toArray() : [];
+    drawWay(d2, preview2, true);
+    drawWay(d2, d2.route, false);
+    for (const [a2, b2] of d2.alchemy ? pairs : []) {
+      const [ax, ay] = project(byId.get(a2).x, byId.get(a2).y), [bx, by] = project(byId.get(b2).x, byId.get(b2).y);
+      const done3 = d2.owned.has(a2) || d2.owned.has(b2);
+      ctx2.save();
+      ctx2.globalAlpha = done3 ? 0.45 : 1;
+      ctx2.strokeStyle = OR_RED;
+      ctx2.lineWidth = L2.whole ? 1.5 : 3;
+      ctx2.setLineDash(L2.whole ? [3, 3] : [7, 6]);
+      ctx2.beginPath();
+      ctx2.moveTo(ax, ay);
+      ctx2.lineTo(bx, by);
+      ctx2.stroke();
+      ctx2.setLineDash([]);
+      const mx = (ax + bx) / 2, my = (ay + by) / 2, w2 = (L2.whole ? 20 : 36) * T2, h2 = (L2.whole ? 13 : 21) * T2;
+      ctx2.beginPath();
+      ctx2.roundRect(mx - w2 / 2, my - h2 / 2, w2, h2, h2 / 2);
+      ctx2.fillStyle = OR_RED;
+      ctx2.fill();
+      say("OR", mx, my + h2 * 0.3, L2.whole ? F2.wee : F2.tag, "#fff", "center");
+      ctx2.restore();
+    }
+    for (const n2 of nodes2) {
+      const [x2, y2] = project(n2.x, n2.y);
+      if (x2 < L2.a.x - 30 || x2 > L2.a.x + L2.a.w + 30 || y2 < L2.a.y - 30 || y2 > L2.a.y + L2.a.h + 30) continue;
+      const k2 = kindOf(n2), r2 = radiusOf(k2), has5 = d2.owned.has(n2.id), can = d2.available(n2);
+      if (d2.fogged(n2) && !d2.offered(n2)) {
+        ctx2.globalAlpha = k2 === "key" ? 0.35 : 0.2;
+        shapePath(k2 === "key" ? "key" : "stat", x2, y2, k2 === "key" ? r2 : r2 * 0.8);
+        ctx2.fillStyle = "#b9ada4";
+        ctx2.fill();
+        ctx2.globalAlpha = 1;
+        continue;
+      }
+      const col = k2 === "key" ? d2.unlocked.has(n2.id) ? INK : "#9a8d86" : colorOf(n2);
+      const out = d2.locked(n2);
+      ctx2.globalAlpha = out ? 0.4 : has5 || can || k2 === "key" ? 1 : ICON_AT[k2] ? 0.85 : 0.5;
+      const taken = has5 && !can && k2 !== "key";
+      shapePath(k2, x2, y2, r2);
+      ctx2.fillStyle = out ? "#d9d2cb" : has5 ? col : "#fffdf8";
+      ctx2.fill();
+      ctx2.lineWidth = can ? 3.5 : taken ? L2.whole ? 1.5 : k2 === "stat" ? 2.5 : 3.5 : k2 === "key" ? 3 : 2;
+      ctx2.strokeStyle = out ? "#9a8d86" : can ? TEAL : taken ? INK : col;
+      ctx2.stroke();
+      if (out) {
+        ctx2.globalAlpha = 0.8;
+        ctx2.strokeStyle = INK;
+        ctx2.lineWidth = L2.whole ? 1.5 : 2.5;
+        ctx2.beginPath();
+        ctx2.moveTo(x2 - r2 * 0.7, y2 - r2 * 0.7);
+        ctx2.lineTo(x2 + r2 * 0.7, y2 + r2 * 0.7);
+        ctx2.stroke();
+        if (!L2.whole) {
+          const chose = byId.get(twin(d2.w.tree, n2.id)[0]), [kx, ky] = project(byId.get(n2.cell).x, byId.get(n2.cell).y);
+          const len = Math.hypot(x2 - kx, y2 - ky) || 1, ux = (x2 - kx) / len, uy = (y2 - ky) / len;
+          ctx2.font = F2.small;
+          ctx2.textAlign = ux > 0.3 ? "left" : ux < -0.3 ? "right" : "center";
+          ctx2.lineJoin = "round";
+          ctx2.strokeStyle = PANE;
+          ctx2.lineWidth = 4;
+          const note = `locked by ${label_brief(chose)}`, nx = x2 + ux * (r2 + 8), ny = y2 + uy * (r2 + 8) + (4 + (uy > 0.3 ? 8 : 0)) * T2;
+          ctx2.strokeText(note, nx, ny);
+          ctx2.fillStyle = SECTION;
+          ctx2.fillText(note, nx, ny);
+        }
+      }
+      if (!L2.whole) nodeGlyph(n2, x2, y2, r2, out ? "#9a8d86" : has5 ? "#fff" : col);
+      ctx2.globalAlpha = 1;
+      const lv = d2.levelOf(n2);
+      if (lv > 0) {
+        const bx = x2 + r2 * 0.95, by = y2 - r2 * 0.85, br2 = (L2.whole ? 7 : 11) * T2;
+        ctx2.beginPath();
+        ctx2.arc(bx, by, br2, 0, Math.PI * 2);
+        ctx2.fillStyle = INK;
+        ctx2.fill();
+        say(String(lv), bx, by + br2 * 0.42, L2.whole ? F2.wee : F2.tag, "#fff", "center");
+      }
+    }
+    for (const id3 of d2.route) {
+      const n2 = byId.get(id3), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
+      ctx2.strokeStyle = GOLD;
+      ctx2.lineWidth = id3 === d2.target ? 4 : 2.5;
+      shapePath(k2, x2, y2, r2 + (id3 === d2.target ? 6 : 4));
+      ctx2.stroke();
+    }
+    drawFog(d2);
+    for (const c2 of cells3) {
+      const [x2, y2] = project(c2.x, c2.y);
+      ctx2.globalAlpha = d2.fogged(byId.get(c2.id)) ? 0.45 : 1;
+      ctx2.font = L2.name;
+      ctx2.textAlign = "center";
+      ctx2.lineJoin = "round";
+      ctx2.strokeStyle = PANE;
+      ctx2.lineWidth = 5;
+      const ly = y2 + L2.nameY;
+      ctx2.strokeText(c2.name, x2, ly);
+      ctx2.fillStyle = d2.unlocked.has(c2.id) ? STRONG : "#8a7a73";
+      ctx2.fillText(c2.name, x2, ly);
+      ctx2.globalAlpha = 1;
+    }
+    for (const id3 of d2.offer) {
+      const n2 = byId.get(id3), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
+      const pulse2 = (Math.sin(performance.now() / 180) + 1) / 2;
+      ctx2.beginPath();
+      ctx2.arc(x2, y2, r2 + 7 + pulse2 * 6, 0, Math.PI * 2);
+      ctx2.strokeStyle = GOLD;
+      ctx2.lineWidth = 3;
+      ctx2.globalAlpha = 1 - pulse2 * 0.6;
+      ctx2.stroke();
+      ctx2.globalAlpha = 1;
+      shapePath(k2, x2, y2, r2);
+      ctx2.fillStyle = "#fffdf8";
+      ctx2.fill();
+      ctx2.lineWidth = 3.5;
+      ctx2.strokeStyle = TEAL;
+      ctx2.stroke();
+      if (!L2.whole) nodeGlyph(n2, x2, y2, r2, colorOf(n2));
+    }
+  }
+  __name(drawTree, "drawTree");
+  function nodeCard(d2, f2, hovering) {
+    const lines = cardLines(d2, f2);
+    let title = lines[0];
+    const fog = d2.fogged(f2) && !d2.offered(f2);
+    const badge2 = !wholeTree && !fog && !!keystoneBadge(f2);
+    const kb = badge2 && !numbers2 ? keystoneBadge(f2) : null;
+    let body3 = kb ? [] : lines.slice(1).filter((l2) => l2 !== "Class");
+    const cw = Math.min(CARD_W * T2, PANE_AREA.w - 40), textW = cw - (CARD_W - CARD_TEXT) * T2;
+    const bh2 = kb ? badgeLayout(kb, cw - 36).h : 0;
+    const lineCap = Math.min(14, Math.floor((PANE_AREA.h - (72 + 80) * T2 - bh2) / (23 * T2)));
+    if (kindOf(f2) === "rule" && title.includes(": ")) {
+      const [name4, ...rest] = title.split(": ");
+      title = name4;
+      body3 = [...wrap(rest.join(": "), F2.body, textW), ...body3];
+    }
+    body3 = clamp3(body3.flatMap((l2) => wrap(l2, F2.body, textW)), lineCap, F2.body, textW);
+    let status, go2 = false, plan = null;
+    const points = /* @__PURE__ */ __name((n2) => `${n2} point${n2 === 1 ? "" : "s"}`, "points"), pressA = /* @__PURE__ */ __name(() => `Press ${takeName()}`, "pressA");
+    const lv = d2.levelOf(f2);
+    const price = d2.picking ? 1 : cost(d2.w, f2.id), priced = price > 1 ? ` \xB7 ${price} points` : "";
+    if (lv > 0) {
+      status = d2.canLevel(f2) ? `Level up to ${lv + 1}${priced}` : can_level(d2.w, f2.id) && price > 1 ? `Level ${lv} \xB7 next ${price} points` : `Level ${lv}`;
+      go2 = d2.canLevel(f2);
+    } else if (d2.owned.has(f2.id)) status = "Owned";
+    else if (d2.locked(f2)) status = `Locked \xB7 chose ${label_brief(byId.get(twin(d2.w.tree, f2.id)[0]))}`;
+    else if (f2.kind instanceof Keystone && !d2.picking && can_take(d2.w, f2.id)) {
+      if (d2.available(f2)) {
+        status = `Transmute \xB7 ${price} points`;
+        go2 = true;
+      } else status = `Need ${price} points`;
+    } else if (f2.kind instanceof Keystone) {
+      const [have, of2] = ring_progress(d2.w.tree, d2.p.allocated, f2.id);
+      status = parked(f2.kind.name) ? "Coming soon" : d2.picking ? d2.unlocked.has(f2.id) ? (go2 = true, `Choose ${f2.kind.name}`) : "Locked" : shown("rings") ? `Ring ${have}/${of2}${d2.unlocked.has(f2.id) ? " \xB7 unlocked" : ""}` : f2.id === d2.p.class[0] ? "Your class" : "";
+    } else if (d2.picking) status = "Pick a class first";
+    else if (d2.available(f2)) {
+      status = `Take${priced}`;
+      go2 = true;
+    } else if (!shown("plan")) {
+      const dist = distance(d2.w.tree, d2.p.allocated, f2.id);
+      status = dist > 0 ? `${dist} points away` : "Unreachable";
+    } else if (f2.id === d2.target) {
+      const n2 = plan_points(d2.w);
+      status = "Cancel plan";
+      go2 = true;
+      plan = `Planned: ${points(n2)} more to reach it. Each point you earn buys the next node on the gold path.`;
+    } else if (plan_ways(d2.w, f2.id) === 1) {
+      const way = plan_path(d2.w, f2.id).toArray(), n2 = plan_points(set_plan(d2.w, f2.id)), buys = plan_spend(d2.w, f2.id).toArray().length, nodes3 = way.length;
+      const cut = d2.route.includes(f2.id), more = !cut && d2.route.length > 0 && way[0] === d2.route[0];
+      status = `${cut ? "Cut plan" : "Plan"} \xB7 ${points(n2)}`;
+      go2 = true;
+      plan = buys === 0 ? `${pressA()} to ${cut ? "end the gold path here" : more ? "extend the gold path from its end" : "plan the gold path"} (${points(n2)}). Each point you earn buys its next node.` : buys >= nodes3 ? `${pressA()} to buy all ${nodes3} node${nodes3 > 1 ? "s" : ""} on the gold path now.` : `${pressA()} to buy the first ${buys} node${buys > 1 ? "s" : ""} on the gold path now. Each point you earn after buys the next one.`;
+    } else if (plan_ways(d2.w, f2.id) === 2) {
+      status = "Two equal paths";
+      plan = "Two paths here are equally short. Plan a node partway along one first.";
+    } else {
+      const dist = distance(d2.w.tree, d2.p.allocated, f2.id);
+      status = dist > 0 ? `${dist} points away` : "Unreachable";
+    }
+    if (fog) {
+      const clear3 = clear_cells(d2.w).toArray(), t2 = d2.w.tree;
+      const near = cell_neighbours(t2, cell_of(t2, f2.id)).toArray().some((c2) => clear3.includes(c2));
+      const boss2 = shown("regions") ? `Beat a zone boss and take a foothold on ${byId.get(cellOf.get(f2.id))?.kind.name ?? "this"}'s ring or next to it` : "Beat a zone boss to reveal this";
+      title = "In the fog";
+      body3 = shown("fog") ? [near ? "Take a node in a neighboring clear class to reveal this" : boss2] : [];
+      status = "Closed";
+      go2 = false;
+    }
+    if (hovering && !fog) {
+      plan = null;
+      go2 = false;
+    }
+    if (wholeTree && !d2.offered(f2) && !fog) body3 = [];
+    const ch2 = wholeTree ? WHOLE_CARD_H * T2 : (72 + Math.max(body3.length, kb ? 0 : 1) * 23) * T2 + bh2;
+    return { title, body: body3, kb, bh: bh2, badge: badge2, fog, status, go: go2, plan, cw, ch: ch2 };
+  }
+  __name(nodeCard, "nodeCard");
+  let pinned = null;
+  function drawPane(d2) {
+    const id3 = pointing ? mouseNode : hoverId != null && byId.has(hoverId) ? hoverId : focusId;
+    const f2 = id3 == null ? null : byId.get(id3), hovering = f2 != null && f2.id !== focusId;
+    const cur = byId.get(focusId), mine = nodeCard(d2, cur, false);
+    let c2 = f2 && (hovering ? nodeCard(d2, f2, true) : mine);
+    onBadge = !!c2?.badge;
+    const top = PANE_AREA.y + 15 + 21 * T2, foot = top + 14 * T2;
+    const low = /* @__PURE__ */ __name((h2) => PANE_AREA.y + PANE_AREA.h - h2 - 20, "low");
+    moveCamera(cur, [foot, low(mine.ch)]);
+    card(PANE_AREA.x, PANE_AREA.y, PANE_AREA.w, PANE_AREA.h, PANE);
+    ctx2.save();
+    ctx2.beginPath();
+    ctx2.roundRect(PANE_AREA.x + 2, PANE_AREA.y + 2, PANE_AREA.w - 4, PANE_AREA.h - 4, 12);
+    ctx2.clip();
+    drawTree(d2, paneLens());
+    const [fx2, fy] = project(cur.x, cur.y), fr2 = radiusOf(kindOf(cur)) + 8;
+    ctx2.strokeStyle = INK;
+    ctx2.lineWidth = 4;
+    shapePath(kindOf(cur), fx2, fy, fr2);
+    ctx2.stroke();
+    ctx2.strokeStyle = GOLD;
+    ctx2.lineWidth = 2.5;
+    shapePath(kindOf(cur), fx2, fy, fr2 + 4);
+    ctx2.stroke();
+    if (hovering) {
+      const [hx2, hy] = project(f2.x, f2.y);
+      ctx2.save();
+      ctx2.strokeStyle = INK;
+      ctx2.globalAlpha = 0.55;
+      ctx2.lineWidth = 2;
+      ctx2.setLineDash([4, 4]);
+      shapePath(kindOf(f2), hx2, hy, radiusOf(kindOf(f2)) + 8);
+      ctx2.stroke();
+      ctx2.restore();
+    }
+    ctx2.restore();
+    const yw = width3(wholeTree ? "Zoom in" : "Whole tree", F2.hint), yx = PANE_AREA.x + PANE_AREA.w - 22 - yw;
+    button("Y", yx - buttonW("Y") - 2 * T2, top);
+    say(wholeTree ? "Zoom in" : "Whole tree", yx, top, F2.hint, BODY);
+    let hx = PANE_AREA.x + 22;
+    const points = d2.picking ? 0 : d2.p.points;
+    if (points > 0) {
+      const label3 = `${pointWords(points)} to spend`, pw = width3(label3, F2.big) + 32 * T2, ph2 = 38 * T2;
+      ctx2.fillStyle = GOLD;
+      ctx2.strokeStyle = INK;
+      ctx2.lineWidth = 2.5;
+      ctx2.beginPath();
+      ctx2.roundRect(PANE_AREA.x + 14, top - 27 * T2, pw, ph2, ph2 / 2);
+      ctx2.fill();
+      ctx2.stroke();
+      say(label3, PANE_AREA.x + 14 + 16 * T2, top + 2 * T2, F2.big, STRONG);
+      hx += pw + 6;
+    }
+    if (teaching) say(fit(teaching, F2.label, yx - buttonW("Y") - 24 * T2 - hx), hx, top, F2.label, STRONG);
+    const L2 = lens;
+    pinned = { at: /* @__PURE__ */ __name((tx, ty) => project(tx, ty, L2), "at"), id: null };
+    if (!c2) return;
+    if (c2.plan && !c2.fog && !teaching) {
+      const lines = wrap(c2.plan, F2.hint, PANE_AREA.w - 270 * T2), lx = PANE_AREA.x + 22, ly = points > 0 ? foot + 30 * T2 : top;
+      const bh2 = (18 + lines.length * 23) * T2;
+      ctx2.fillStyle = "rgba(251,246,238,0.92)";
+      ctx2.beginPath();
+      ctx2.roundRect(lx - 10, ly - 22 * T2, PANE_AREA.w - 196 * T2, bh2, 10);
+      ctx2.fill();
+      ctx2.save();
+      ctx2.strokeStyle = GOLD;
+      ctx2.lineWidth = 3;
+      ctx2.setLineDash([8, 7]);
+      ctx2.beginPath();
+      ctx2.moveTo(lx, ly - 6 * T2);
+      ctx2.lineTo(lx + 26, ly - 6 * T2);
+      ctx2.stroke();
+      ctx2.restore();
+      lines.forEach((l2, i2) => say(l2, lx + (i2 ? 0 : 36), ly + i2 * 23 * T2, F2.hint, BODY));
+    }
+    const cx = PANE_AREA.x + 20, [nx, ny] = project(f2.x, f2.y), nr2 = radiusOf(kindOf(f2)) + 10;
+    const covers3 = /* @__PURE__ */ __name((y2, h2) => nx + nr2 > cx && nx - nr2 < cx + c2.cw && ny + nr2 > y2 && ny - nr2 < y2 + h2, "covers");
+    const dock = /* @__PURE__ */ __name((h2) => !covers3(low(h2), h2) ? low(h2) : !covers3(foot + 8, h2) ? foot + 8 : null, "dock");
+    let cy = dock(c2.ch);
+    if (cy == null) {
+      c2 = { ...c2, body: [], kb: null, bh: 0, ch: WHOLE_CARD_H * T2 };
+      cy = dock(c2.ch) ?? low(c2.ch);
+      onBadge = false;
+    }
+    const { cw, ch: ch2, kb, body: body3, status, go: go2 } = c2;
+    card(cx, cy, cw, ch2);
+    if (kb) drawBadge(kb, cx + 18, cy + 54 * T2, cw - 36);
+    const take4 = ctl("A", "Enter"), tw = buttonW(take4) + 6 * T2;
+    const sx = go2 ? Math.min(cx + cw - 160 * T2, cx + cw - 18 - width3(status, F2.strong) - tw) : cx + cw - 18 - width3(status, F2.strong);
+    say(fit(c2.title, F2.card, Math.min(cw - 180 * T2, sx - cx - 30)), cx + 18, cy + 36 * T2, F2.card, STRONG);
+    const kw = kb ? -8 : chip(KIND_NAME[kindOf(f2)], cx + 18, cy + 66 * T2, colorOf(f2));
+    body3.forEach((l2, i2) => say(fit(l2, F2.body, cw - kw - 50), cx + 26 + kw, cy + 67 * T2 + i2 * 23 * T2, F2.body, BODY));
+    if (go2) {
+      button(take4, sx, cy + 38 * T2);
+      say(status, sx + tw, cy + 38 * T2, F2.strong, "#1d5b2a");
+    } else say(status, cx + cw - 18, cy + 38 * T2, F2.strong, SECTION, "right");
+    pinned = {
+      ...pinned,
+      id: f2.id,
+      box: { x: cx, y: cy, w: cw, h: ch2 },
+      chip: kb ? null : { x: cx + 18, y: cy + 49 * T2, w: kw, h: 27 * T2 },
+      last: body3.length ? cy + 67 * T2 + (body3.length - 1) * 23 * T2 : null,
+      node: { x: nx, y: ny, r: nr2 - 10 }
+    };
+  }
+  __name(drawPane, "drawPane");
+  const edgeAt = new Map(links.map(([a2, b2], i2) => [`${a2}-${b2}`, i2]));
+  function drawWay(d2, way, dashed) {
+    if (!way.length) return;
+    const start2 = neighbours.get(way[0]).find((id3) => d2.owned.has(id3));
+    const ids = start2 == null ? way : [start2, ...way];
+    ctx2.save();
+    ctx2.strokeStyle = GOLD;
+    ctx2.globalAlpha = dashed ? 0.85 : 1;
+    ctx2.lineCap = "round";
+    ctx2.lineWidth = dashed ? lens.whole ? 2 : 3 : lens.whole ? 3 : 5;
+    if (dashed) ctx2.setLineDash(lens.whole ? [4, 4] : [8, 7]);
+    for (let i2 = 1; i2 < ids.length; i2++) {
+      const a2 = ids[i2 - 1], b2 = ids[i2], fwd = edgeAt.get(`${a2}-${b2}`), back3 = edgeAt.get(`${b2}-${a2}`);
+      const c2 = bends[fwd ?? back3];
+      const A3 = byId.get(a2), B3 = byId.get(b2);
+      ctx2.beginPath();
+      ctx2.moveTo(...project(A3.x, A3.y));
+      if (c2) ctx2.bezierCurveTo(...fwd != null ? [...project(c2[0], c2[1]), ...project(c2[2], c2[3])] : [...project(c2[2], c2[3]), ...project(c2[0], c2[1])], ...project(B3.x, B3.y));
+      else ctx2.lineTo(...project(B3.x, B3.y));
+      ctx2.stroke();
+    }
+    ctx2.restore();
+  }
+  __name(drawWay, "drawWay");
+  function drawFog(d2) {
+    const now = performance.now(), t2 = burn ? (now - burn.t0) / 1e3 : 1;
+    if (burn && t2 >= 1) burn = null;
+    const sc2 = Math.abs(project(1, 0)[0] - project(0, 0)[0]);
+    ctx2.save();
+    ctx2.filter = `blur(${Math.max(4, sc2 * 2.5)}px)`;
+    ctx2.fillStyle = "rgba(214,205,197,0.82)";
+    ctx2.beginPath();
+    for (const n2 of nodes2) {
+      const burning = burn && burn.cells.has(cellOf.get(n2.id));
+      if (!burning && (!d2.fogged(n2) || d2.offered(n2))) continue;
+      if (burning && Math.hypot(n2.x - burn.x, n2.y - burn.y) < t2 * 90) continue;
+      const [x2, y2] = project(n2.x, n2.y), r2 = sc2 * 6;
+      ctx2.moveTo(x2 + r2, y2);
+      ctx2.arc(x2, y2, r2, 0, Math.PI * 2);
+    }
+    ctx2.fill();
+    ctx2.restore();
+  }
+  __name(drawFog, "drawFog");
+  const cardOrder = /* @__PURE__ */ __name((offer) => [...offer].sort((a2, b2) => byId.get(a2).x - byId.get(b2).x), "cardOrder");
+  let cardRects = [];
+  const opensCache = /* @__PURE__ */ new Map();
+  function footholdOpens(w2, id3) {
+    const key6 = `${id3}:${w2.players.head.allocated.toArray().length}:${w2.players.head.footholds.toArray().length}`;
+    if (!opensCache.has(key6)) {
+      const before = new Set(clear_cells(w2).toArray());
+      opensCache.set(key6, clear_cells(take_foothold(w2, id3)).toArray().filter((c2) => !before.has(c2)));
+    }
+    return opensCache.get(key6);
+  }
+  __name(footholdOpens, "footholdOpens");
+  const CARD = { x: 16, gap: 18 };
+  function drawFootholds(d2) {
+    const order = cardOrder(d2.offer), n2 = order.length;
+    const cw = (W2 - 2 * CARD.x - (n2 - 1) * CARD.gap) / n2;
+    say("Pick a foothold", CARD.x + 4, 14 + 32 * T2, F2.name, STRONG);
+    const gift = `Whichever you pick: the node is yours free, +${pointWords(foothold_points(d2.p))}. Its class and the classes next to it come out of the fog.`;
+    const lines = clamp3(wrap(gift, F2.hint, W2 - 40), T2 > 1 ? 2 : 1, F2.hint, W2 - 40);
+    lines.forEach((l2, i2) => say(l2, CARD.x + 4, 14 + 62 * T2 + i2 * 23 * T2, F2.hint, BODY));
+    const top = 34 + 62 * T2 + (lines.length - 1) * 23 * T2;
+    cardRects = order.map((id3, i2) => ({ id: id3, x: CARD.x + i2 * (cw + CARD.gap), y: top, w: cw, h: PANE_AREA.y + PANE_AREA.h + 10 - top }));
+    const ring2 = /* @__PURE__ */ __name((id3) => `${byId.get(byId.get(id3).cell).kind.name}'s ring`, "ring"), region2 = /* @__PURE__ */ __name((id3) => region_name(regionOf.get(id3)), "region");
+    const beside2 = order.every((id3) => width3(ring2(id3), F2.big) + 12 + width3(region2(id3), F2.chip) + 20 * T2 <= cw - 32);
+    for (const r2 of cardRects) drawFootholdCard(d2, r2, r2.id === focusId, beside2);
+  }
+  __name(drawFootholds, "drawFootholds");
+  function drawFootholdCard(d2, r2, on2, beside2) {
+    const f2 = byId.get(r2.id), K2 = byId.get(f2.cell), cls = K2.kind.name, opens2 = footholdOpens(d2.w, f2.id);
+    const { x: x2, y: y2, w: w2, h: h2 } = r2, ix = x2 + 16, iw = w2 - 32;
+    card(x2, y2, w2, h2, on2 ? "#fffaf0" : "#fff");
+    if (on2) {
+      ctx2.strokeStyle = GOLD;
+      ctx2.lineWidth = 5;
+      ctx2.beginPath();
+      ctx2.roundRect(x2 - 5, y2 - 5, w2 + 10, h2 + 10, 18);
+      ctx2.stroke();
+    }
+    say(`${cls}'s ring`, ix, y2 + 34 * T2, F2.big, STRONG);
+    const region2 = region_name(regionOf.get(f2.id)), rw = width3(region2, F2.chip) + 20 * T2;
+    chip(region2, beside2 ? x2 + w2 - 16 - rw : ix, y2 + (beside2 ? 30 : 64) * T2, SECTION);
+    let yy = y2 + (beside2 ? 48 : 78) * T2;
+    const lines = cardLines(d2, f2);
+    yy += 14;
+    const effect = wrap(lines[0], F2.effect, iw - 24), more = clamp3(lines.slice(1).flatMap((l2) => wrap(l2, F2.small, iw - 24)), 2, F2.small, iw - 24);
+    const bh2 = (32 + effect.length * 24 + more.length * 21) * T2;
+    ctx2.fillStyle = "#fdf0cf";
+    ctx2.strokeStyle = GOLD;
+    ctx2.lineWidth = 2.5;
+    ctx2.beginPath();
+    ctx2.roundRect(ix, yy, iw, bh2, 10);
+    ctx2.fill();
+    ctx2.stroke();
+    say("THIS NODE", ix + 12, yy + 20 * T2, F2.section, "#8a5a00");
+    effect.forEach((l2, i2) => say(l2, ix + 12, yy + (44 + i2 * 24) * T2, F2.effect, STRONG));
+    more.forEach((l2, i2) => say(l2, ix + 12, yy + (42 + effect.length * 24 + i2 * 21) * T2, F2.small, BODY));
+    yy += bh2 + 12;
+    const names = opens2.map((c2) => byId.get(c2).kind.name);
+    const fog = clamp3(wrap(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), 2, F2.strong, iw);
+    const fogY = y2 + h2 - 44 * T2 - 12 - (fog.length - 1) * 23 * T2;
+    const L2 = r2.lens = { a: { x: ix, y: yy, w: iw, h: fogY - 24 * T2 - yy }, sc: baseScale(PANE_AREA) * FOOT_ZOOM, c: [f2.x, f2.y], dy: 0, whole: false, k: FOOT_K, name: F2.tag, nameY: 18 + 14 * T2 };
+    const clear3 = new Set(opens2);
+    ctx2.save();
+    ctx2.fillStyle = PANE;
+    ctx2.beginPath();
+    ctx2.roundRect(L2.a.x, L2.a.y, L2.a.w, L2.a.h, 10);
+    ctx2.fill();
+    ctx2.clip();
+    const only = /* @__PURE__ */ __name((n2) => n2.id === f2.id, "only");
+    drawTree({ ...d2, offer: [f2.id], offered: only, available: only, fogged: /* @__PURE__ */ __name((n2) => d2.fogged(n2) && !clear3.has(cellOf.get(n2.id)), "fogged") }, L2);
+    ctx2.restore();
+    ctx2.strokeStyle = "rgba(59,43,37,0.3)";
+    ctx2.lineWidth = 1.5;
+    ctx2.beginPath();
+    ctx2.roundRect(L2.a.x, L2.a.y, L2.a.w, L2.a.h, 10);
+    ctx2.stroke();
+    fog.forEach((l2, i2) => say(l2, ix, fogY + i2 * 23 * T2, F2.strong, "#16707f"));
+    if (on2) {
+      const by = y2 + h2 - 18 * T2, bw = button(ctl("A", "Enter"), ix, by);
+      say("Pick this foothold", ix + bw + 2 * T2, by, F2.strong, "#1d5b2a");
+    }
+  }
+  __name(drawFootholdCard, "drawFootholdCard");
+  function kitTiles(p2) {
+    const tiles = [];
+    for (const s2 of p2.loadout.toArray()) {
+      const when3 = when2(s2.trigger), what = name(s2.effect), lv = skill_level(p2, s2.effect);
+      tiles.push({ k: "skill", name: what[0].toUpperCase() + what.slice(1), sub: lv > 1 ? `level ${lv}` : when3, detail: `${lv > 1 ? `Level ${lv}. ` : ""}${describe(s2)}` });
+    }
+    const m2 = p2.mods;
+    if (m2.air_jumps > 0) tiles.push({ k: "move", name: "Air jump", sub: `\xD7${m2.air_jumps}`, detail: `Jump ${m2.air_jumps === 1 ? "once" : `${m2.air_jumps} times`} in the air.` });
+    if (m2.dashes > 0) tiles.push({ k: "move", name: "Dash", sub: `\xD7${m2.dashes}`, detail: `${m2.dashes} dash charge${m2.dashes > 1 ? "s" : ""}. They refill when you land.` });
+    if (m2.wall_jump) tiles.push({ k: "move", name: "Wall-jump", sub: "move", detail: "Jump off walls." });
+    if (m2.slow_fall) tiles.push({ k: "move", name: "Slow fall", sub: "move", detail: "Hold jump while falling to drift down." });
+    const all3 = m2.rules.toArray(), rules = all3.filter((r2, i2) => all3.findIndex((q2) => q2.constructor === r2.constructor) === i2);
+    const ks2 = keystone_rule(class_name(getWorld()))[0];
+    rules.forEach((r2) => {
+      const text2 = grant_name(new GrantRule(r2)), lv = rule_level(p2, r2);
+      const named = text2.includes(": ");
+      tiles.push({ k: "rule", name: named ? text2.split(": ")[0] : text2.split(" ").slice(0, 2).join(" "), sub: ks2 && r2.constructor === ks2.constructor ? "keystone" : lv > 1 ? `level ${lv}` : "rule", detail: named ? text2.split(": ").slice(1).join(": ") : text2 });
+    });
+    return tiles;
+  }
+  __name(kitTiles, "kitTiles");
+  function cardLines(d2, f2) {
+    const lines = details(d2.w.tree, f2).toArray();
+    const warn = d2.picking ? "" : clash(d2.p, f2);
+    if (warn) return [...lines, warn];
+    if (d2.picking || !(f2.kind instanceof Small && f2.kind.bonus instanceof Stat)) return lines;
+    return [...lines, band_note(weights2(d2.p), f2.kind.bonus[0])];
+  }
+  __name(cardLines, "cardLines");
+  const sheetHead = /* @__PURE__ */ __name(() => Math.max(156, 32 + 122 * T2), "sheetHead");
+  const SECTION_H = { build: /* @__PURE__ */ __name(() => 34 + 146 * T2, "build"), vitals: /* @__PURE__ */ __name(() => 10 + 74 * T2, "vitals"), kit: /* @__PURE__ */ __name(() => 28 + 154 * T2, "kit"), stats: /* @__PURE__ */ __name(() => 123 * T2, "stats") };
+  const paged = /* @__PURE__ */ __name(() => sheetHead() + Object.values(SECTION_H).reduce((s2, h2) => s2 + h2(), 0) > 16 + PANE_AREA.h, "paged");
+  const sheetTabs = /* @__PURE__ */ __name(() => [...paged() ? ["Build", "Kit"] : [], "Offense", "Defense", "Movement", ...foundCombos().length ? ["Combos"] : []], "sheetTabs");
+  function drawSheet(d2) {
+    const { p: p2, w: w2 } = d2, x2 = 16, sw = SHEET_W;
+    card(x2, 16, sw, PANE_AREA.h);
+    const st2 = p2.stats;
+    const name4 = d2.picking ? "Choose a class" : class_name(w2);
+    ctx2.fillStyle = d2.picking ? "#c9bdb3" : mix2(st2.fighter, st2.rogue, st2.mage);
+    ctx2.strokeStyle = INK;
+    ctx2.lineWidth = 3;
+    ctx2.beginPath();
+    ctx2.roundRect(x2 + 16, 32, 104, 124, 14);
+    ctx2.fill();
+    ctx2.stroke();
+    const sheet = d2.picking ? null : heroSheet(name4), img = d2.picking ? null : heroImage(name4);
+    const t2 = sheet?.table;
+    if (t2 && sheet.img.complete && sheet.img.naturalWidth) {
+      const f2 = t2.idle[Math.floor(performance.now() / 1e3 / t2.breath) % t2.idle.length];
+      const [cw, ch2] = t2.cell, s2 = 104 / t2.px;
+      const sx = f2 % t2.cols * cw, sy = Math.floor(f2 / t2.cols) * ch2;
+      ctx2.save();
+      ctx2.beginPath();
+      ctx2.roundRect(x2 + 17.5, 33.5, 101, 121, 12.5);
+      ctx2.clip();
+      ctx2.drawImage(sheet.img, sx, sy, cw, ch2, x2 + 68 - cw * s2 / 2, 150 - (ch2 - t2.feet) * s2, cw * s2, ch2 * s2);
+      ctx2.restore();
+    } else if (img && img.complete && img.naturalWidth) {
+      const s2 = Math.min(94 / img.naturalWidth, 114 / img.naturalHeight), iw = img.naturalWidth * s2, ih2 = img.naturalHeight * s2;
+      ctx2.drawImage(img, x2 + 68 - iw / 2, 94 - ih2 / 2, iw, ih2);
+    } else say(d2.picking ? "?" : name4[0], x2 + 68, 116, '800 60px "Baloo 2"', "#fff", "center");
+    say(fit(name4, F2.name, sw - 156), x2 + 136, 32 + 32 * T2, F2.name, STRONG);
+    say(`Level ${p2.lvl}`, x2 + 138, 32 + 60 * T2, F2.level, "#6b5a52");
+    const need = xp_needed(p2.lvl), bx = x2 + 138, by = 32 + 70 * T2, bw = 160;
+    ctx2.fillStyle = "#efe5d8";
+    ctx2.beginPath();
+    ctx2.roundRect(bx, by, bw, 10, 5);
+    ctx2.fill();
+    ctx2.fillStyle = "#4fb3d9";
+    ctx2.beginPath();
+    ctx2.roundRect(bx, by, Math.max(4, bw * p2.xp / need), 10, 5);
+    ctx2.fill();
+    ctx2.strokeStyle = INK;
+    ctx2.lineWidth = 1.5;
+    ctx2.beginPath();
+    ctx2.roundRect(bx, by, bw, 10, 5);
+    ctx2.stroke();
+    say(`${p2.xp} / ${need} XP`, bx + bw + 8, by + 10, F2.small, SECTION);
+    if (!p2.points) say(d2.picking ? "Choose a statue in the hub" : d2.target != null ? fit(`Next point: ${label_brief(byId.get(d2.route[0]))}`, F2.hint, sw - 156) : "Level up for a point", x2 + 138, 32 + 113 * T2, F2.hint, SECTION);
+    const [dlo, dhi] = damage_range(p2);
+    const axes = [["Fighter", st2.fighter, RED, new Fighter()], ["Rogue", st2.rogue, GREEN, new Rogue()], ["Mage", st2.mage, BLUE, new Mage()]];
+    const tot = st2.fighter + st2.rogue + st2.mage;
+    function build3(y0) {
+      const tx = x2 + 30, ty = y0 + 40, ts2 = 104, th2 = ts2 * Math.sqrt(3) / 2;
+      const top = [tx + ts2 / 2, ty], bl2 = [tx, ty + th2], br2 = [tx + ts2, ty + th2];
+      ctx2.beginPath();
+      ctx2.moveTo(...top);
+      ctx2.lineTo(...br2);
+      ctx2.lineTo(...bl2);
+      ctx2.closePath();
+      ctx2.fillStyle = "#f7efe6";
+      ctx2.fill();
+      ctx2.strokeStyle = INK;
+      ctx2.lineWidth = 2;
+      ctx2.stroke();
+      const corner3 = /* @__PURE__ */ __name((pt2, col) => {
+        ctx2.fillStyle = col;
+        ctx2.beginPath();
+        ctx2.arc(pt2[0], pt2[1], 7, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.strokeStyle = INK;
+        ctx2.lineWidth = 1.5;
+        ctx2.stroke();
+      }, "corner");
+      corner3(top, RED);
+      corner3(bl2, GREEN);
+      corner3(br2, BLUE);
+      if (tot > 0) {
+        const dot = [0, 1].map((i2) => (top[i2] * st2.fighter + bl2[i2] * st2.rogue + br2[i2] * st2.mage) / tot);
+        ctx2.fillStyle = INK;
+        ctx2.beginPath();
+        ctx2.arc(dot[0], dot[1], 7, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.strokeStyle = GOLD;
+        ctx2.lineWidth = 2.5;
+        ctx2.beginPath();
+        ctx2.arc(dot[0], dot[1], 11, 0, Math.PI * 2);
+        ctx2.stroke();
+      }
+      const wt2 = weights2(p2), leanY = y0 + 34 + 16 * T2;
+      axes.forEach(([n2, v3, c2, ax], i2) => {
+        const yy = leanY + 22 * T2 + i2 * 38 * T2;
+        ctx2.fillStyle = c2;
+        ctx2.beginPath();
+        ctx2.arc(x2 + 170, yy - 5 * T2, 6, 0, Math.PI * 2);
+        ctx2.fill();
+        say(n2, x2 + 184, yy, F2.body, BODY);
+        say(String(v3), x2 + 184 + 70 * T2, yy, F2.strong, STRONG);
+        if (d2.picking) return;
+        const b2 = band(wt2, ax), every = step_every(wt2, ax), left = to_next_step(step_stats(p2), wt2, ax);
+        const tag = `${band_name(b2)} \xB7 every ${every}`, gx = x2 + 184 + 98 * T2;
+        ctx2.font = F2.small;
+        const tw = ctx2.measureText(tag).width + 14 * T2;
+        ctx2.fillStyle = b2 instanceof Home ? "#9be564" : b2 instanceof Shared ? "#ffe08a" : "#ffb3b3";
+        ctx2.beginPath();
+        ctx2.roundRect(gx, yy - 16 * T2, tw, 22 * T2, 11 * T2);
+        ctx2.fill();
+        say(tag, gx + 7 * T2, yy, F2.small, STRONG);
+        for (let k2 = 0; k2 < every; k2++) {
+          ctx2.fillStyle = k2 < every - left ? GOLD : "#fff";
+          ctx2.strokeStyle = INK;
+          ctx2.lineWidth = 1.5;
+          ctx2.beginPath();
+          ctx2.roundRect(x2 + 184 + k2 * 11, yy + 13.5 * T2 - 4.5, 9, 9, 2);
+          ctx2.fill();
+          ctx2.stroke();
+        }
+        const nx = x2 + 184 + every * 11 + 6;
+        say(fit(`${step_name(ax)} in ${left}`, F2.small, x2 + sw - 16 - nx), nx, yy + 19 * T2, F2.small, SECTION);
+      });
+      const ranked = [...axes].sort((a2, b2) => b2[1] - a2[1]);
+      const lean = tot === 0 ? "No stats yet" : ranked[0][1] === ranked[2][1] ? "Even split" : ranked[1][1] > 0 && ranked[1][1] < ranked[0][1] ? `Mostly ${ranked[0][0]} \xB7 some ${ranked[1][0]}` : ranked[1][1] === ranked[0][1] ? `${ranked[0][0]} / ${ranked[1][0]} split` : `All ${ranked[0][0]}`;
+      say(lean, x2 + 162, leanY, F2.section, SECTION);
+    }
+    __name(build3, "build");
+    function vitals(vy) {
+      const vitals2 = [
+        ["heart", `${p2.hp}`, `of ${max_hp3(p2)} HP`, RED],
+        ["shield", `${p2.shield}`, "Blocks", TEAL],
+        ["sword", `${damage2(p2)}`, width3(`Damage ${dlo}\u2013${dhi}`, F2.small) <= 80 * T2 ? `Damage ${dlo}\u2013${dhi}` : `${dlo}\u2013${dhi} hit`, INK],
+        ["clock", `${speed2(p2).toFixed(2)}\xD7`, "Speed", INK]
+      ];
+      const vw = 94 + (sw - 436) / 4;
+      vitals2.forEach(([g2, v3, label3, col], i2) => {
+        const vx = x2 + 16 + i2 * (vw + 8);
+        ctx2.fillStyle = "#faf5ee";
+        ctx2.strokeStyle = "rgba(59,43,37,0.25)";
+        ctx2.lineWidth = 1.5;
+        ctx2.beginPath();
+        ctx2.roundRect(vx, vy, vw, 74 * T2, 12);
+        ctx2.fill();
+        ctx2.stroke();
+        glyph(g2, vx + 18, vy + 25 * T2, col);
+        say(v3, vx + 32, vy + 34 * T2, F2.number, STRONG);
+        say(fit(label3, F2.small, vw - 14), vx + 10, vy + 62 * T2, F2.small, SECTION);
+      });
+    }
+    __name(vitals, "vitals");
+    function kit(y0, named = true) {
+      const tiles = kitTiles(p2), ly = y0 + 16 * T2;
+      if (named) say("Kit", x2 + 18, ly, F2.section, SECTION);
+      const KIT_N = 3, KW = (sw - 46) / 3, KH = 72 * T2;
+      if (tiles.length > KIT_N && !onBadge) say(`${tiles.length} total \xB7 ${padIn2() ? padName("X", padIn2()) : "X"} to browse`, x2 + sw - 18, ly, F2.small, SECTION, "right");
+      if (!tiles.length) say("Choose a class to get your kit.", x2 + 18, ly + 44 * T2, F2.body, SECTION);
+      const ki2 = tiles.length ? kitIndex % tiles.length : 0;
+      const start2 = Math.max(0, Math.min(ki2 - 1, tiles.length - KIT_N));
+      tiles.slice(start2, start2 + KIT_N).forEach((t3, j2) => {
+        const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 10, on2 = i2 === ki2;
+        ctx2.fillStyle = "#fff";
+        ctx2.strokeStyle = on2 ? INK : "rgba(59,43,37,0.35)";
+        ctx2.lineWidth = on2 ? 3 : 1.5;
+        ctx2.beginPath();
+        ctx2.roundRect(kx, ky, KW, KH, 12);
+        ctx2.fill();
+        ctx2.stroke();
+        shapePath(t3.k, kx + KW / 2, ky + 20 * T2, 10 * T2);
+        ctx2.fillStyle = KIND[t3.k];
+        ctx2.fill();
+        say(fit(t3.name, F2.strong, KW - 8), kx + KW / 2, ky + 48 * T2, F2.strong, STRONG, "center");
+        say(fit(t3.sub, F2.sub, KW - 8), kx + KW / 2, ky + 65 * T2, F2.sub, SECTION, "center");
+      });
+      if (tiles.length) clamp3(wrap(tiles[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 10 + KH + (24 + i2 * 21) * T2, F2.kit, BODY));
+    }
+    __name(kit, "kit");
+    const m2 = p2.mods, found2 = foundCombos(), tabs = sheetTabs();
+    if (tab >= tabs.length) tab = 0;
+    const rech = recharge(st2) / (1 - m2.cooldown_pct / 100);
+    const rows2 = {
+      Offense: [
+        ["Damage", `${damage2(p2)} (${dlo}\u2013${dhi})`, true],
+        ["Attack speed", `${speed2(p2).toFixed(2)}\xD7`, speed2(p2) > 1.001],
+        ["Crit chance", `${crit_chance(p2)}%`, crit_chance(p2) > base_crit],
+        ["Reach", pct2((reach3(p2) - 1) * 100), reach3(p2) > 1.001],
+        ["Targets", `${targets(p2.weapon)}`, targets(p2.weapon) > 1],
+        ["Recharge", `${rech.toFixed(2)}\xD7`, rech > 1.001],
+        ["Knockback", pct2(m2.knockback_pct), m2.knockback_pct > 0],
+        ["XP gain", pct2(m2.xp_pct), m2.xp_pct > 0]
+      ],
+      Defense: [
+        ["Max HP", `${max_hp3(p2)}`, true],
+        ["Bonus HP", `+${m2.bonus_hp}`, m2.bonus_hp > 0],
+        ["Blocks", `${blocks2(p2)}`, blocks2(p2) > 0],
+        ["Hit immunity", `+${m2.iframes.toFixed(1)}s`, m2.iframes > 0],
+        ["Level-up heal", "10%", true],
+        ["Dash immunity", "on", true]
+      ],
+      Movement: [
+        ["Air jumps", `${m2.air_jumps}`, m2.air_jumps > 0],
+        ["Dash charges", `${m2.dashes}`, m2.dashes > 0],
+        ["Wall-jump", m2.wall_jump ? "yes" : "no", m2.wall_jump],
+        ["Fast fall", can_fast_fall(p2) ? "yes" : "no", can_fast_fall(p2)],
+        ["Skills", `${p2.loadout.toArray().length}`, p2.loadout.toArray().length > 0],
+        ["Rules", `${m2.rules.toArray().length}`, m2.rules.toArray().length > 0]
+      ],
+      // a combo is its two nodes, one to a cell (TRIP-258)
+      Combos: found2.map((name5) => [name5, "", true])
+    };
+    function tabRow(y0) {
+      const ty2 = y0 + 18 * T2;
+      let tabX = x2 + 16;
+      tabX += button(ctl("LT", "Z"), tabX, ty2 + 2 * T2) + 2;
+      const pill = /* @__PURE__ */ __name((t3, on2) => {
+        const tw = width3(t3, F2.tab) + 24 * T2;
+        ctx2.fillStyle = on2 ? INK : "#f1e9df";
+        ctx2.beginPath();
+        ctx2.roundRect(tabX, ty2 - 18 * T2, tw, 30 * T2, 15 * T2);
+        ctx2.fill();
+        say(t3, tabX + tw / 2, ty2 + 4 * T2, F2.tab, on2 ? "#fff" : BODY, "center");
+        tabX += tw + 6;
+      }, "pill");
+      const all3 = tabs.reduce((s2, t3) => s2 + width3(t3, F2.tab) + 24 * T2 + 6, 0), rt2 = buttonW(ctl("RT", "C"));
+      if (tabX + all3 + rt2 <= x2 + sw - 16) tabs.forEach((t3, i2) => pill(t3, i2 === tab));
+      else {
+        pill(tabs[tab], true);
+        say(`${tab + 1} of ${tabs.length}`, tabX + 4, ty2 + 4 * T2, F2.small, SECTION);
+        tabX = x2 + sw - 16 - rt2;
+      }
+      button(ctl("RT", "C"), tabX + 2, ty2 + 2 * T2);
+      return ty2;
+    }
+    __name(tabRow, "tabRow");
+    function stats(ty2, list, bottom2) {
+      const col = (sw - 24) / 2;
+      list.forEach(([label3, v3, raised], i2) => {
+        const cx = x2 + 18 + i2 % 2 * col, cy = ty2 + 30 * T2 + Math.floor(i2 / 2) * 23 * T2;
+        if (cy > bottom2) return;
+        ctx2.globalAlpha = raised ? 1 : 0.45;
+        say(fit(label3, F2.body, col - 6 - (v3 ? 20 + width3(v3, F2.strong) : 0)), cx, cy, F2.body, BODY);
+        say(v3, cx + col - 20, cy, F2.strong, STRONG, "right");
+        ctx2.globalAlpha = 1;
+      });
+    }
+    __name(stats, "stats");
+    const bottom = 16 + PANE_AREA.h - 8, head = sheetHead();
+    if (!paged()) {
+      const H3 = /* @__PURE__ */ __name((k2) => SECTION_H[k2](), "H");
+      build3(head);
+      vitals(head + H3("build"));
+      kit(head + H3("build") + H3("vitals"));
+      stats(tabRow(head + H3("build") + H3("vitals") + H3("kit")), rows2[tabs[tab]], bottom);
+    } else {
+      vitals(head + 14);
+      const ty2 = tabRow(head + 14 + SECTION_H.vitals() + 8), page = tabs[tab];
+      if (page === "Build") build3(ty2 - 10);
+      else if (page === "Kit") kit(ty2 + 12 * T2 + 4, false);
+      else stats(ty2, rows2[page], bottom);
+    }
+  }
+  __name(drawSheet, "drawSheet");
+  function drawConfirm(d2) {
+    const c2 = confirm, spent = c2.spend.reduce((s2, id3) => s2 + cost(d2.w, id3), 0);
+    const names = c2.spend.map((id3) => label_brief(byId.get(id3)));
+    const left = c2.points - spent;
+    const lines = [...names.map((n2, i2) => `${i2 + 1}. ${n2}`), ...left > 0 ? [`${left} point${left > 1 ? "s" : ""} saved for next node`] : []];
+    const cw = Math.min(500 * T2, PANE_AREA.w - 40), ch2 = (138 + lines.length * 25) * T2, cx = PANE_AREA.x + (PANE_AREA.w - cw) / 2, cy = PANE_AREA.y + (PANE_AREA.h - ch2) / 2;
+    ctx2.save();
+    ctx2.fillStyle = "rgba(43,29,24,0.35)";
+    ctx2.fillRect(0, 0, W2, H2);
+    ctx2.restore();
+    card(cx, cy, cw, ch2);
+    say(fit(`Spend ${spent} point${spent > 1 ? "s" : ""} on this path?`, F2.big, cw - 44), cx + 22, cy + 40 * T2, F2.big, STRONG);
+    say(`Planning ${fit(label_brief(byId.get(c2.id)), F2.body, cw - 180 * T2)} takes:`, cx + 22, cy + 70 * T2, F2.body, SECTION);
+    lines.forEach((l2, i2) => say(fit(l2, F2.strong, cw - 60), cx + 34, cy + (100 + i2 * 25) * T2, F2.strong, i2 < names.length ? INK : SECTION));
+    const by = cy + ch2 - 24 * T2;
+    let bx = cx + 22;
+    bx += button(ctl("A", "Enter"), bx, by);
+    say("Spend", bx + 4, by, F2.strong, "#1d5b2a");
+    bx += 4 + width3("Spend", F2.strong) + 24 * T2;
+    bx += button(ctl("B", "Esc"), bx, by);
+    say("Cancel", bx + 4, by, F2.strong, BODY);
+  }
+  __name(drawConfirm, "drawConfirm");
+  function drawPrompts(d2) {
+    const take4 = ctl("A", "Enter"), close = ctl("B", "Esc");
+    const rows2 = d2.choosing ? [[[take4], "Pick this foothold"], [ctl(["L"], ["A", "D"]), "Left / right: other cards"], [[close], "Close (pick later at the beacon)"]] : [
+      [[take4], shown("plan") ? "Take \xB7 Plan" : "Take"],
+      [[close], "Close"],
+      [ctl(["LB", "RB"], ["Q", "E"]), "Next class"],
+      [ctl(["LT", "RT"], ["Z", "C"]), "Stats"],
+      [["X"], onBadge ? numbers2 ? "Summary" : "Full numbers" : "Kit"],
+      [ctl(["L"], ["WASD"]), "Move"]
+    ];
+    const wide = /* @__PURE__ */ __name(([bs2, label3]) => bs2.reduce((t2, b2) => t2 + buttonW(b2), 0) + 6 + width3(label3, F2.hint) + 24 * T2, "wide");
+    const lines = [[]];
+    let used = 24;
+    for (const r2 of rows2) {
+      if (used + wide(r2) - 24 * T2 > W2 - 24 && lines.at(-1).length) {
+        lines.push([]);
+        used = 24;
+      }
+      lines.at(-1).push(r2);
+      used += wide(r2);
+    }
+    const below = PANE_AREA.y + PANE_AREA.h, y0 = lines.length === 1 ? (below + H2) / 2 + 8 * T2 : below + 24 * T2;
+    lines.forEach((line3, i2) => {
+      let px = 24;
+      const y2 = y0 + i2 * 30 * T2;
+      for (const [bs2, label3] of line3) {
+        for (const b2 of bs2) px += button(b2, px, y2);
+        say(label3, px + 6, y2, F2.hint, BODY);
+        px += 6 + width3(label3, F2.hint) + 24 * T2;
+      }
+    });
+  }
+  __name(drawPrompts, "drawPrompts");
+  function noteLayers(d2) {
+    if (watching() || d2.picking) return;
+    const fogNext = [...d2.owned].some((id3) => (neighbours.get(id3) ?? []).some((n2) => d2.fogged(byId.get(n2))));
+    const fresh3 = layers2.note({ spent: build_points(d2.w), fogNext, bossBeaten: d2.p.footholds.toArray().length > 0 || d2.offer.length > 0 });
+    const line3 = fresh3.map((l2) => NEW_LAYER[l2]?.(takeName())).find(Boolean);
+    if (line3 && !d2.choosing) teaching = line3;
+  }
+  __name(noteLayers, "noteLayers");
+  function draw() {
+    cv.style.display = open ? "block" : "none";
+    if (!open) return;
+    setTextSize(text / 100);
+    const dpr = devicePixelRatio, cw = innerWidth, ch2 = innerHeight;
+    if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch2 * dpr)) {
+      cv.width = Math.round(cw * dpr);
+      cv.height = Math.round(ch2 * dpr);
+    }
+    const s2 = Math.min(cw / W2, ch2 / H2);
+    view2 = { s: s2, ox: (cw - W2 * s2) / 2, oy: (ch2 - H2 * s2) / 2 };
+    ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx2.fillStyle = PAGE;
+    ctx2.fillRect(0, 0, cw, ch2);
+    ctx2.setTransform(dpr * s2, 0, 0, dpr * s2, dpr * view2.ox, dpr * view2.oy);
+    if (focusId == null || !byId.has(focusId)) focusId = defaultFocus();
+    const d2 = derive();
+    noteLayers(d2);
+    if (d2.choosing) drawFootholds(d2);
+    else {
+      drawPane(d2);
+      drawSheet(d2);
+    }
+    drawPrompts(d2);
+    if (confirm) drawConfirm(d2);
+    cv.style.cursor = mouseNode != null && d2.available(byId.get(mouseNode)) ? "pointer" : "default";
+  }
+  __name(draw, "draw");
+  const point2 = /* @__PURE__ */ __name((id3) => {
+    if (byId.has(id3)) focusId = id3;
+  }, "point");
+  const nodeName = /* @__PURE__ */ __name((id3) => byId.has(id3) ? label_brief(byId.get(id3)) : `node ${id3}`, "nodeName");
+  const cards = /* @__PURE__ */ __name(() => cardRects.map(({ id: id3, x: x2, y: y2, w: w2, h: h2, lens: L2 }) => ({ id: id3, box: { x: x2, y: y2, w: w2, h: h2 }, window: L2.a, at: /* @__PURE__ */ __name((tx, ty) => project(tx, ty, L2), "at") })), "cards");
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, key: key5, pad, draw, point: point2, nodeName, focus: /* @__PURE__ */ __name(() => focusId, "focus"), hover: /* @__PURE__ */ __name(() => hoverId, "hover"), camera: /* @__PURE__ */ __name(() => cam2, "camera"), cards, card: /* @__PURE__ */ __name(() => pinned, "card") };
+}
+__name(createTreeScreen, "createTreeScreen");
+
+// disclosure.js
+var LAYERS = ["plan", "fog", "regions", "rings"];
+var KEY = "trip.disclosure";
+function reached(facts) {
+  const on2 = [];
+  if (facts.spent >= 3) on2.push("plan");
+  if (facts.fogNext) on2.push("fog");
+  if (facts.bossBeaten) on2.push("regions");
+  if (facts.runsEnded >= 1) on2.push("rings");
+  return on2;
+}
+__name(reached, "reached");
+function initial(saved, { playedBefore = false, unlockAll = false } = {}) {
+  if (unlockAll) return [...LAYERS];
+  if (saved == null) return playedBefore ? [...LAYERS] : [];
+  try {
+    return JSON.parse(saved).filter((l2) => LAYERS.includes(l2));
+  } catch {
+    return [];
+  }
+}
+__name(initial, "initial");
+function createDisclosure(storage, opts = {}) {
+  let saved = null;
+  try {
+    saved = storage.getItem(KEY);
+  } catch {
+  }
+  const on2 = new Set(initial(saved, opts));
+  const save2 = /* @__PURE__ */ __name(() => {
+    if (!opts.unlockAll) try {
+      storage.setItem(KEY, JSON.stringify([...on2]));
+    } catch {
+    }
+  }, "save");
+  if (saved == null) save2();
+  return {
+    has: /* @__PURE__ */ __name((layer) => on2.has(layer), "has"),
+    note(facts) {
+      const fresh3 = reached(facts).filter((l2) => !on2.has(l2));
+      fresh3.forEach((l2) => on2.add(l2));
+      if (fresh3.length) save2();
+      return fresh3;
+    }
+  };
+}
+__name(createDisclosure, "createDisclosure");
 
 // build.js
 var playtest = true ? true : true;
@@ -86188,7 +86263,7 @@ function bindKey(id3, s2, code) {
 }
 __name(bindKey, "bindKey");
 function bindPad(id3, n2) {
-  if (FIXED_PAD[n2]) return [false, `${buttonName(n2, padNow2)} ${FIXED_PAD[n2]}. Choose another.`];
+  if (FIXED_PAD[n2]) return [false, `${buttonName(n2, padNow)} ${FIXED_PAD[n2]}. Choose another.`];
   const old = binds.pad[id3];
   if (old.length === 1 && old[0] === n2) return [true, ""];
   let note = "";
@@ -86196,7 +86271,7 @@ function bindPad(id3, n2) {
     if (other === id3 || !binds.pad[other].includes(n2)) continue;
     binds.pad[other] = binds.pad[other].filter((b2) => b2 !== n2);
     if (!binds.pad[other].length) binds.pad[other] = old;
-    note = `${buttonName(n2, padNow2)} moved here. ${name4} now uses ${padHint(other, padNow2, 4)}.`;
+    note = `${buttonName(n2, padNow)} moved here. ${name4} now uses ${padHint(other, padNow, 4)}.`;
   }
   binds.pad[id3] = [n2];
   save();
@@ -86219,7 +86294,7 @@ function reset() {
   }
 }
 __name(reset, "reset");
-var padNow2 = null;
+var padNow = null;
 var TABS = [
   { id: "game", name: "Game" },
   { id: "controls", name: "Controls" },
@@ -86345,7 +86420,7 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
       padPrev[i2] = on2;
       return on2 && !was2;
     }, "edge");
-    if (gp2) padNow2 = gp2;
+    if (gp2) padNow = gp2;
     if (!gp2 || !open) {
       if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
       return open;
@@ -86417,9 +86492,9 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
     else activate2(false);
   });
   const cap2 = /* @__PURE__ */ __name((text2, cls = "") => `<span class="cap ${cls}">${text2}</span>`, "cap");
-  const padCap = /* @__PURE__ */ __name((n2) => cap2(buttonName(n2, padNow2), ["a", "b", "x", "y"][n2] ? `face ${["a", "b", "x", "y"][n2]}` : ""), "padCap");
+  const padCap = /* @__PURE__ */ __name((n2) => cap2(buttonName(n2, padNow), ["a", "b", "x", "y"][n2] ? `face ${["a", "b", "x", "y"][n2]}` : ""), "padCap");
   const hot = /* @__PURE__ */ __name((r2) => {
-    const k2 = r2.kind === "guide" ? padNow2 ? buttonName(3, padNow2) : "H" : typeof r2.key === "function" ? r2.key() : r2.key;
+    const k2 = r2.kind === "guide" ? padNow ? buttonName(3, padNow) : "H" : typeof r2.key === "function" ? r2.key() : r2.key;
     return k2 ? `<span class="hot">${k2}</span>` : "";
   }, "hot");
   function setting(r2) {
@@ -86434,14 +86509,14 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
     if (guiding) guide.show();
     else guide.hide();
     if (guiding) {
-      el2.innerHTML = `<p class="guidebar">HUD guide \xB7 ${padNow2 ? `${cap2(buttonName(1, padNow2), "face b")} or ` : ""}Esc: back</p>`;
+      el2.innerHTML = `<p class="guidebar">HUD guide \xB7 ${padNow ? `${cap2(buttonName(1, padNow), "face b")} or ` : ""}Esc: back</p>`;
       return;
     }
     if (!open) return;
     const rs2 = rows2();
     const on2 = /* @__PURE__ */ __name((r2, c2) => r2 === row && (rs2[r2].kind !== "bind" || c2 === col) ? " on" : "", "on");
     const wait = /* @__PURE__ */ __name((r2, c2) => waiting && r2 === row && waiting.slot === c2 ? " wait" : "", "wait");
-    const tabCaps = padNow2 ? [cap2(buttonName(4, padNow2)), cap2(buttonName(5, padNow2))] : [cap2("Q"), cap2("E")];
+    const tabCaps = padNow ? [cap2(buttonName(4, padNow)), cap2(buttonName(5, padNow))] : [cap2("Q"), cap2("E")];
     let html = `<h2>Options<span class="tabs">${tabCaps[0]}${tabs().map((t2) => `<span class="tab${t2.id === tab ? " on" : ""}" data-tab="${t2.id}">${t2.name}</span>`).join("")}${tabCaps[1]}</span></h2><div class="body"><div class="grid">`;
     if (tab === "controls") html += '<span class="head"></span><span class="head">Key</span><span class="head">Alt key</span><span class="head">Gamepad</span>';
     rs2.forEach((r2, i2) => {
@@ -86461,7 +86536,7 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
     html += "</div>";
     html += `<p class="note" aria-live="polite">${note || "&nbsp;"}</p>`;
     const keyHelp = ["Arrows: move", "Enter: change", tab === "controls" && "Backspace: clear", `Esc: ${playing2 ? "resume" : "back"}`].filter(Boolean).join(" \xB7 ");
-    html += `<p class="keys">${padNow2 ? `${cap2(buttonName(0, padNow2), "face a")} change ${cap2(buttonName(1, padNow2), "face b")} back \xB7 ` : ""}${keyHelp}</p>` + (version && tab === "game" ? `<p class="version">${version}</p>` : "") + "</div>";
+    html += `<p class="keys">${padNow ? `${cap2(buttonName(0, padNow), "face a")} change ${cap2(buttonName(1, padNow), "face b")} back \xB7 ` : ""}${keyHelp}</p>` + (version && tab === "game" ? `<p class="version">${version}</p>` : "") + "</div>";
     el2.innerHTML = html;
     el2.querySelector(".cell.on")?.scrollIntoView({ block: "nearest" });
   }
@@ -89393,6 +89468,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Skill tree: a class's card no longer covers the tree, points to spend sit at the top of the tree, taken nodes have a bold edge, the prompts show your keyboard keys when you play by keyboard, and taking a node makes a chunky sound.",
     "Playtest links can name their tester (?tester=sam), so every note and run says who sent it.",
     "In a Cache, a slip at 1 HP now says the Cache can't kill you, in place of a damage number that took nothing. You can also air-jump while holding down.",
     "The Forest, Mine and Spire bosses now fight in two phases: at half health each roars and adds a new move (the Thornmother's stampede, the Foreman's runaway cart, the Bell-Keeper's twin toll). The Bell-Keeper no longer hides behind the health cards or repeats a move. The Forest and Mine bosses have more health, for fights of about a minute.",
@@ -93785,11 +93861,12 @@ var treeScreen = createTreeScreen({
   }, "setWorld"),
   treeKeys: /* @__PURE__ */ __name(() => boundKeys("tree"), "treeKeys"),
   treeButtons: /* @__PURE__ */ __name(() => boundPad("tree"), "treeButtons"),
-  watching: /* @__PURE__ */ __name(() => !!watch, "watching")
+  watching: /* @__PURE__ */ __name(() => !!watch, "watching"),
+  padIn
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"b9c69ad"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "7167a8d3360c" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"fb4e02a"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "7167a8d3360c" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -93859,7 +93936,7 @@ function teachTree() {
   if (world.depth === 0) taughtTree = false;
   else if (!taughtTree && prevPoints === 0 && p2.points > 0 && pointsFrom) {
     taughtTree = true;
-    treeScreen.teach(pointsFrom !== "level" ? `${pointsFrom} \xB7 ${p2.points} points to spend` : "Level up \xB7 1 point to spend");
+    treeScreen.teach(pointsFrom !== "level" ? pointsFrom : "Level up");
   }
   prevPoints = p2.points;
   pointsFrom = null;
@@ -95059,12 +95136,12 @@ addEventListener("pointerdown", () => {
 var padWas = true;
 function deathFrame(now, gp2) {
   const r2 = (now - death.at) / 1e3;
-  const padNow3 = !!gp2 && (gp2.buttons.some((b2) => b2.pressed) || dead(gp2.axes[0] ?? 0) !== 0 || dead(gp2.axes[1] ?? 0) !== 0);
-  if (padNow3 && !padWas && deathSkippable(now) || r2 >= DEATH.slowFor + DEATH.idleFor) {
+  const padNow2 = !!gp2 && (gp2.buttons.some((b2) => b2.pressed) || dead(gp2.axes[0] ?? 0) !== 0 || dead(gp2.axes[1] ?? 0) !== 0);
+  if (padNow2 && !padWas && deathSkippable(now) || r2 >= DEATH.slowFor + DEATH.idleFor) {
     padWas = true;
     return endDeath();
   }
-  padWas = padNow3;
+  padWas = padNow2;
   if (r2 >= DEATH.slowFor && !death.idle) {
     death.idle = true;
     world = world.withFields({ projectiles: toList([]) });
