@@ -44847,7 +44847,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
       aim
     );
   } else if (effect instanceof Arrow) {
-    let level = absolute_value2(aim[1]) <= absolute_value2(aim[0]);
+    let level = absolute_value2(aim[1]) < absolute_value2(aim[0]);
     let _block;
     if (level) {
       _block = [0.7, 0.15];
@@ -51143,7 +51143,7 @@ var Attack = class extends CustomType {
   static {
     __name(this, "Attack");
   }
-  constructor(dir, time, hit, stab2, windup2, called, bash, charged2) {
+  constructor(dir, time, hit, stab2, windup2, called, bash, charged2, angled) {
     super();
     this.dir = dir;
     this.time = time;
@@ -51153,6 +51153,7 @@ var Attack = class extends CustomType {
     this.called = called;
     this.bash = bash;
     this.charged = charged2;
+    this.angled = angled;
   }
 };
 var Idle2 = class extends CustomType {
@@ -52521,15 +52522,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2232,
+      2235,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 70972,
-        end: 71006,
-        pattern_start: 70983,
-        pattern_end: 70990
+        start: 71097,
+        end: 71131,
+        pattern_start: 71108,
+        pattern_end: 71115
       }
     );
   } else {
@@ -53805,15 +53806,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        4092,
+        4094,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 130575,
-          end: 130631,
-          pattern_start: 130586,
-          pattern_end: 130591
+          start: 130900,
+          end: 130956,
+          pattern_start: 130911,
+          pattern_end: 130916
         }
       );
     }
@@ -55856,15 +55857,15 @@ function arena_at(run_seed, depth) {
       "let_assert",
       FILEPATH4,
       "game",
-      1374,
+      1377,
       "arena_at",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 46238,
-        end: 46281,
-        pattern_start: 46249,
-        pattern_end: 46261
+        start: 46363,
+        end: 46406,
+        pattern_start: 46374,
+        pattern_end: 46386
       }
     );
   } else {
@@ -63883,15 +63884,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9702,
+      9704,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 321402,
-        end: 321452,
-        pattern_start: 321413,
-        pattern_end: 321420
+        start: 321727,
+        end: 321777,
+        pattern_start: 321738,
+        pattern_end: 321745
       }
     );
   } else {
@@ -67874,15 +67875,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9247,
+      9249,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 306087,
-        end: 306138,
-        pattern_start: 306098,
-        pattern_end: 306108
+        start: 306412,
+        end: 306463,
+        pattern_start: 306423,
+        pattern_end: 306433
       }
     );
   }
@@ -67927,15 +67928,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9289,
+        9291,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 307337,
-          end: 307468,
-          pattern_start: 307348,
-          pattern_end: 307361
+          start: 307662,
+          end: 307793,
+          pattern_start: 307673,
+          pattern_end: 307686
         }
       );
     }
@@ -67948,15 +67949,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9293,
+        9295,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 307475,
-          end: 307525,
-          pattern_start: 307486,
-          pattern_end: 307502
+          start: 307800,
+          end: 307850,
+          pattern_start: 307811,
+          pattern_end: 307827
         }
       );
     }
@@ -71001,15 +71002,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5780,
+            5782,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 187990,
-              end: 188014,
-              pattern_start: 188001,
-              pattern_end: 188006
+              start: 188315,
+              end: 188339,
+              pattern_start: 188326,
+              pattern_end: 188331
             }
           );
         }
@@ -71029,15 +71030,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5785,
+            5787,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 188191,
-              end: 188215,
-              pattern_start: 188202,
-              pattern_end: 188207
+              start: 188516,
+              end: 188540,
+              pattern_start: 188527,
+              pattern_end: 188532
             }
           );
         }
@@ -73463,7 +73464,8 @@ function strike(world2, a2, box3) {
             a2.windup,
             a2.called,
             a2.bash,
-            a2.charged
+            a2.charged,
+            a2.angled
           )
         ),
         p2.stats,
@@ -74273,20 +74275,28 @@ function boost(p2) {
   );
 }
 __name(boost, "boost");
-function loose(world2, dir, effect, me3, charged2) {
+function loose(world2, a2, effect, me3) {
   let p2 = player(world2);
   let _block;
-  if (dir instanceof Forward) {
+  let $3 = a2.dir;
+  let $1 = a2.angled;
+  if ($3 instanceof Forward) {
     _block = [p2.facing, 0];
-  } else if (dir instanceof Up2) {
-    _block = [0, 1];
+  } else if ($3 instanceof Up2) {
+    if ($1) {
+      _block = normalize(p2.facing, 1);
+    } else {
+      _block = [0, 1];
+    }
+  } else if ($1) {
+    _block = normalize(p2.facing, -1);
   } else {
     _block = [0, -1];
   }
   let aim = _block;
   let _block$1;
-  let $3 = has3(p2, Rule$Whirl$const) && dir instanceof Forward;
-  if ($3) {
+  let $22 = has3(p2, Rule$Whirl$const) && a2.dir instanceof Forward;
+  if ($22) {
     _block$1 = prepend(
       [aim, p2.facing],
       prepend([[0 - aim[0], aim[1]], 0 - p2.facing], List$Empty$const)
@@ -74303,15 +74313,15 @@ function loose(world2, dir, effect, me3, charged2) {
         p2.x,
         p2.y,
         stat_damage(p2) * p2.weapon.power * (() => {
-          let $12 = has3(p2, Rule$Arcanist$const);
-          if ($12) {
+          let $33 = has3(p2, Rule$Arcanist$const);
+          if ($33) {
             return 0.5;
           } else {
             return 1;
           }
         })() * (() => {
-          let $12 = has3(p2, Rule$Venom$const);
-          if ($12) {
+          let $33 = has3(p2, Rule$Venom$const);
+          if ($33) {
             return venom_keep;
           } else {
             return 1;
@@ -74341,8 +74351,8 @@ function loose(world2, dir, effect, me3, charged2) {
       let _pipe$2 = map3(
         _pipe$1,
         (s2) => {
-          let $12 = s2.effect;
-          if ($12 instanceof Acid) {
+          let $33 = s2.effect;
+          if ($33 instanceof Acid) {
             return new Strike(
               s2.effect,
               s2.x,
@@ -74398,7 +74408,8 @@ function loose(world2, dir, effect, me3, charged2) {
       return flat_map(
         _pipe$4,
         (s2) => {
-          if (charged2) {
+          let $33 = a2.charged;
+          if ($33) {
             return charged_bolt(world2, p2, s2);
           } else {
             return prepend(s2, List$Empty$const);
@@ -74408,8 +74419,8 @@ function loose(world2, dir, effect, me3, charged2) {
     }
   );
   let _block$2;
-  let $1 = has3(p2, Rule$Slipstream$const) && slip_step(p2) === 3;
-  if ($1) {
+  let $32 = has3(p2, Rule$Slipstream$const) && slip_step(p2) === 3;
+  if ($32) {
     _block$2 = prepend(new Said(slipstream_said), List$Empty$const);
   } else {
     _block$2 = List$Empty$const;
@@ -74800,7 +74811,7 @@ function combat(world2, me3) {
       let effect = $4[0];
       let $5 = a2.time === 0;
       if ($5) {
-        return loose(world$1, a2.dir, effect, me3, a2.charged);
+        return loose(world$1, a2, effect, me3);
       } else {
         return world$1;
       }
@@ -74820,7 +74831,8 @@ function combat(world2, me3) {
             a2.windup,
             a2.called,
             a2.bash,
-            a2.charged
+            a2.charged,
+            a2.angled
           );
         } else {
           _block$1 = a2;
@@ -77245,7 +77257,11 @@ function swing(p2, input, charged2) {
         windup(p2),
         has3(p2, Rule$CalledShot$const) && p2.poise >= called_wait,
         bash_grade(p2),
-        charged2
+        charged2,
+        !(dir instanceof Forward) && absolute_value2(input.move_x) > 0.5 && isEqual(
+          shot(p2),
+          new Some(Effect$Arrow$const)
+        )
       )
     ),
     p2.stats,
@@ -80740,7 +80756,8 @@ function tick2(p2, input, dt2) {
           a2.windup,
           a2.called,
           a2.bash,
-          a2.charged
+          a2.charged,
+          a2.angled
         );
       }
     ),
@@ -82572,15 +82589,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9448,
+        9450,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 312905,
-          end: 312956,
-          pattern_start: 312916,
-          pattern_end: 312924
+          start: 313230,
+          end: 313281,
+          pattern_start: 313241,
+          pattern_end: 313249
         }
       );
     }
@@ -82592,15 +82609,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9450,
+        9452,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 313021,
-          end: 313083,
-          pattern_start: 313032,
-          pattern_end: 313050
+          start: 313346,
+          end: 313408,
+          pattern_start: 313357,
+          pattern_end: 313375
         }
       );
     } else {
@@ -82610,15 +82627,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9450,
+          9452,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 313021,
-            end: 313083,
-            pattern_start: 313032,
-            pattern_end: 313050
+            start: 313346,
+            end: 313408,
+            pattern_start: 313357,
+            pattern_end: 313375
           }
         );
       } else {
@@ -84712,6 +84729,15 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   let cam2 = null;
   let hoverId = null;
   let pointing = false;
+  let altHeld = false, padHeld = false, cardId = null, axisRows = [], axisHover = null;
+  const more = /* @__PURE__ */ __name(() => altHeld || padHeld, "more");
+  const ALT = ["AltLeft", "AltRight"];
+  globalThis.addEventListener?.("keyup", (e2) => {
+    if (ALT.includes(e2.code)) altHeld = false;
+  });
+  globalThis.addEventListener?.("blur", () => {
+    altHeld = false;
+  });
   let view2 = { s: 1, ox: 0, oy: 0 };
   let lastMove = 0, held2 = null, padPrev = {};
   let confirm = null;
@@ -85108,6 +85134,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   function key5(e2) {
     if (!open) return false;
     const c2 = e2.code;
+    if (ALT.includes(c2)) {
+      e2.preventDefault();
+      altHeld = true;
+      return true;
+    }
     pointing = false;
     if (confirm) {
       e2.preventDefault();
@@ -85143,6 +85174,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       padPrev[i2] = on2;
       return on2 && !was2;
     }, "edge");
+    padHeld = false;
     if (!gp2) return open;
     if (open && (gp2.buttons.some((b2) => b2.pressed) || Math.hypot(gp2.axes[0] ?? 0, gp2.axes[1] ?? 0) > 0.5)) pointing = false;
     const tb = treeButtons();
@@ -85153,6 +85185,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     }
     if (!open) return false;
     const use = /* @__PURE__ */ __name((i2) => !tb.includes(i2) && edge(i2), "use");
+    padHeld = pressed(11) && !tb.includes(11);
     if (confirm) {
       if (use(0)) answer(true);
       else if (use(1)) answer(false);
@@ -85190,6 +85223,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     if (watching() || confirm) return;
     const [mx, my] = toDesign(e2);
     mouseNode = null;
+    axisHover = axisRows.find((r2) => mx > r2.x && mx < r2.x + r2.w && my > r2.y && my < r2.y + r2.h)?.name ?? null;
     if (derive().choosing) {
       const hit = cardRects.find((c2) => mx > c2.x && mx < c2.x + c2.w && my > c2.y && my < c2.y + c2.h);
       if (hit) focusId = mouseNode = hit.id;
@@ -85208,7 +85242,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     hoverId = mouseNode;
   });
   cv.addEventListener("mouseleave", () => {
-    mouseNode = hoverId = null;
+    mouseNode = hoverId = axisHover = null;
     pointing = false;
   });
   cv.addEventListener("click", () => {
@@ -85227,7 +85261,9 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   __name(baseScale, "baseScale");
   function paneLens() {
     const a2 = wholeTree ? WHOLE_AREA : PANE_AREA;
-    return wholeTree ? { a: a2, sc: baseScale(a2) * 0.92, c: [(bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2], dy: 0, whole: true, k: 1, name: F2.tag, nameY: 11 + 16 * T2 } : { a: a2, sc: baseScale(a2) * ZOOM, c: cam2, dy: 0, whole: false, k: 1, name: F2.label, nameY: 25 + 21 * T2 };
+    if (wholeTree) return { a: a2, sc: baseScale(a2) * 0.92, c: [(bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2], dy: 0, whole: true, k: 1, name: F2.tag, nameY: 11 + 16 * T2 };
+    const sc2 = baseScale(a2) * ZOOM;
+    return { a: a2, sc: sc2, c: cam2, dy: 0, whole: false, k: 1, name: FONTS.label.replace(/\d+px/, `${Math.min(21 * T2, 2.1 * sc2)}px`), nameY: Math.min(25 + 21 * T2, 4.6 * sc2) };
   }
   __name(paneLens, "paneLens");
   const project = /* @__PURE__ */ __name((x2, y2, L2 = lens) => [L2.a.x + L2.a.w / 2 + (x2 - L2.c[0]) * L2.sc, L2.a.y + L2.a.h / 2 - (y2 - L2.c[1]) * L2.sc - L2.dy], "project");
@@ -85406,9 +85442,9 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   function nodeCard(d2, f2, hovering) {
     const lines = cardLines(d2, f2);
     let title = lines[0];
-    const fog = d2.fogged(f2) && !d2.offered(f2);
-    const badge2 = !wholeTree && !fog && !!keystoneBadge(f2);
-    const kb = badge2 && !numbers2 ? keystoneBadge(f2) : null;
+    const fog = d2.fogged(f2) && !d2.offered(f2), short = wholeCard();
+    const badge2 = !short && !fog && !!keystoneBadge(f2);
+    const kb = badge2 && !numbers2 && !more() ? keystoneBadge(f2) : null;
     let body3 = kb ? [] : lines.slice(1).filter((l2) => l2 !== "Class");
     const cw = Math.min(CARD_W * T2, PANE_AREA.w - 40), textW = cw - (CARD_W - CARD_TEXT) * T2;
     const bh2 = kb ? badgeLayout(kb, cw - 36).h : 0;
@@ -85450,10 +85486,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       plan = `Planned: ${points(n2)} more to reach it. Each point you earn buys the next node on the gold path.`;
     } else if (plan_ways(d2.w, f2.id) === 1) {
       const way = plan_path(d2.w, f2.id).toArray(), n2 = plan_points(set_plan(d2.w, f2.id)), buys = plan_spend(d2.w, f2.id).toArray().length, nodes3 = way.length;
-      const cut = d2.route.includes(f2.id), more = !cut && d2.route.length > 0 && way[0] === d2.route[0];
+      const cut = d2.route.includes(f2.id), more2 = !cut && d2.route.length > 0 && way[0] === d2.route[0];
       status = `${cut ? "Cut plan" : "Plan"} \xB7 ${points(n2)}`;
       go2 = true;
-      plan = buys === 0 ? `${pressA()} to ${cut ? "end the gold path here" : more ? "extend the gold path from its end" : "plan the gold path"} (${points(n2)}). Each point you earn buys its next node.` : buys >= nodes3 ? `${pressA()} to buy all ${nodes3} node${nodes3 > 1 ? "s" : ""} on the gold path now.` : `${pressA()} to buy the first ${buys} node${buys > 1 ? "s" : ""} on the gold path now. Each point you earn after buys the next one.`;
+      plan = buys === 0 ? `${pressA()} to ${cut ? "end the gold path here" : more2 ? "extend the gold path from its end" : "plan the gold path"} (${points(n2)}). Each point you earn buys its next node.` : buys >= nodes3 ? `${pressA()} to buy all ${nodes3} node${nodes3 > 1 ? "s" : ""} on the gold path now.` : `${pressA()} to buy the first ${buys} node${buys > 1 ? "s" : ""} on the gold path now. Each point you earn after buys the next one.`;
     } else if (plan_ways(d2.w, f2.id) === 2) {
       status = "Two equal paths";
       plan = "Two paths here are equally short. Plan a node partway along one first.";
@@ -85474,14 +85510,15 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       plan = null;
       go2 = false;
     }
-    if (wholeTree && !d2.offered(f2) && !fog) body3 = [];
-    const ch2 = wholeTree ? WHOLE_CARD_H * T2 : (72 + Math.max(body3.length, kb ? 0 : 1) * 23) * T2 + bh2;
+    if (short && !d2.offered(f2) && !fog) body3 = [];
+    const ch2 = short ? WHOLE_CARD_H * T2 : (72 + Math.max(body3.length, kb ? 0 : 1) * 23) * T2 + bh2;
     return { title, body: body3, kb, bh: bh2, badge: badge2, fog, status, go: go2, plan, cw, ch: ch2 };
   }
   __name(nodeCard, "nodeCard");
+  const wholeCard = /* @__PURE__ */ __name(() => wholeTree && !more(), "wholeCard");
   let pinned = null;
   function drawPane(d2) {
-    const id3 = pointing ? mouseNode : hoverId != null && byId.has(hoverId) ? hoverId : focusId;
+    const id3 = cardId = pointing ? mouseNode ?? (more() ? cardId : null) : hoverId != null && byId.has(hoverId) ? hoverId : focusId;
     const f2 = id3 == null ? null : byId.get(id3), hovering = f2 != null && f2.id !== focusId;
     const cur = byId.get(focusId), mine = nodeCard(d2, cur, false);
     let c2 = f2 && (hovering ? nodeCard(d2, f2, true) : mine);
@@ -85559,6 +85596,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const covers3 = /* @__PURE__ */ __name((y2, h2) => nx + nr2 > cx && nx - nr2 < cx + c2.cw && ny + nr2 > y2 && ny - nr2 < y2 + h2, "covers");
     const dock = /* @__PURE__ */ __name((h2) => !covers3(low(h2), h2) ? low(h2) : !covers3(foot + 8, h2) ? foot + 8 : null, "dock");
     let cy = dock(c2.ch);
+    if (cy == null && more()) cy = low(c2.ch);
     if (cy == null) {
       c2 = { ...c2, body: [], kb: null, bh: 0, ch: WHOLE_CARD_H * T2 };
       cy = dock(c2.ch) ?? low(c2.ch);
@@ -85674,8 +85712,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     let yy = y2 + (beside2 ? 48 : 78) * T2;
     const lines = cardLines(d2, f2);
     yy += 14;
-    const effect = wrap(lines[0], F2.effect, iw - 24), more = clamp3(lines.slice(1).flatMap((l2) => wrap(l2, F2.small, iw - 24)), 2, F2.small, iw - 24);
-    const bh2 = (32 + effect.length * 24 + more.length * 21) * T2;
+    const effect = wrap(lines[0], F2.effect, iw - 24), more2 = clamp3(lines.slice(1).flatMap((l2) => wrap(l2, F2.small, iw - 24)), 2, F2.small, iw - 24);
+    const bh2 = (32 + effect.length * 24 + more2.length * 21) * T2;
     ctx2.fillStyle = "#fdf0cf";
     ctx2.strokeStyle = GOLD;
     ctx2.lineWidth = 2.5;
@@ -85685,7 +85723,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx2.stroke();
     say("THIS NODE", ix + 12, yy + 20 * T2, F2.section, "#8a5a00");
     effect.forEach((l2, i2) => say(l2, ix + 12, yy + (44 + i2 * 24) * T2, F2.effect, STRONG));
-    more.forEach((l2, i2) => say(l2, ix + 12, yy + (42 + effect.length * 24 + i2 * 21) * T2, F2.small, BODY));
+    more2.forEach((l2, i2) => say(l2, ix + 12, yy + (42 + effect.length * 24 + i2 * 21) * T2, F2.small, BODY));
     yy += bh2 + 12;
     const names = opens2.map((c2) => byId.get(c2).kind.name);
     const fog = clamp3(wrap(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), 2, F2.strong, iw);
@@ -85749,6 +85787,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   function drawSheet(d2) {
     const { p: p2, w: w2 } = d2, x2 = 16, sw = SHEET_W;
     card(x2, 16, sw, PANE_AREA.h);
+    axisRows = [];
     const st2 = p2.stats;
     const name4 = d2.picking ? "Choose a class" : class_name(w2);
     ctx2.fillStyle = d2.picking ? "#c9bdb3" : mix2(st2.fighter, st2.rogue, st2.mage);
@@ -85841,6 +85880,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         ctx2.fill();
         say(n2, x2 + 184, yy, F2.body, BODY);
         say(String(v3), x2 + 184 + 70 * T2, yy, F2.strong, STRONG);
+        axisRows.push({ name: n2, ax, col: c2, x: x2 + 160, y: yy - 22 * T2, w: sw - 160, h: 38 * T2 });
         if (d2.picking) return;
         const b2 = band(wt2, ax), every = step_every(wt2, ax), left = to_next_step(step_stats(p2), wt2, ax);
         const tag = `${band_name(b2)} \xB7 every ${every}`, gx = x2 + 184 + 98 * T2;
@@ -86002,6 +86042,25 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     }
   }
   __name(drawSheet, "drawSheet");
+  function drawAxisTips(d2) {
+    const rows2 = axisRows.filter((r2) => more() || r2.name === axisHover);
+    if (!rows2.length) return;
+    const tw = Math.min(400 * T2, PANE_AREA.w - 40), wt2 = weights2(d2.p);
+    const said = rows2.map((r2) => wrap(`${explain(r2.ax)}${d2.picking ? "" : ` ${band_note(wt2, r2.ax)}`}`, F2.body, tw - 36));
+    const th2 = said.reduce((h2, l2) => h2 + (30 + l2.length * 23) * T2, 16 * T2), tx = PANE_AREA.x + 12, ty = rows2[0].y - 8;
+    card(tx, ty, tw, th2);
+    let y2 = ty + 32 * T2;
+    rows2.forEach((r2, i2) => {
+      ctx2.fillStyle = r2.col;
+      ctx2.beginPath();
+      ctx2.arc(tx + 24, y2 - 6 * T2, 6, 0, Math.PI * 2);
+      ctx2.fill();
+      say(r2.name, tx + 38, y2, F2.strong, STRONG);
+      said[i2].forEach((l2, j2) => say(l2, tx + 18, y2 + (j2 + 1) * 23 * T2, F2.body, BODY));
+      y2 += (30 + said[i2].length * 23) * T2;
+    });
+  }
+  __name(drawAxisTips, "drawAxisTips");
   function drawConfirm(d2) {
     const c2 = confirm, spent = c2.spend.reduce((s2, id3) => s2 + cost(d2.w, id3), 0);
     const names = c2.spend.map((id3) => label_brief(byId.get(id3)));
@@ -86033,7 +86092,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       [ctl(["LB", "RB"], ["Q", "E"]), "Next class"],
       [ctl(["LT", "RT"], ["Z", "C"]), "Stats"],
       [["X"], onBadge ? numbers2 ? "Summary" : "Full numbers" : "Kit"],
-      [ctl(["L"], ["WASD"]), "Move"]
+      [ctl(["L"], ["WASD"]), "Move"],
+      [[ctl("R3", "Alt")], "Hold: details"]
     ];
     const wide = /* @__PURE__ */ __name(([bs2, label3]) => bs2.reduce((t2, b2) => t2 + buttonW(b2), 0) + 6 + width3(label3, F2.hint) + 24 * T2, "wide");
     const lines = [[]];
@@ -86088,6 +86148,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     else {
       drawPane(d2);
       drawSheet(d2);
+      drawAxisTips(d2);
     }
     drawPrompts(d2);
     if (confirm) drawConfirm(d2);
@@ -86242,7 +86303,7 @@ var keyName = /* @__PURE__ */ __name((c2) => {
   return named[c2] ?? c2;
 }, "keyName");
 var buttonName = /* @__PURE__ */ __name((n2, gp2) => padName(PAD_NAMES[n2] ?? `Button ${n2}`, gp2), "buttonName");
-var keyHint = /* @__PURE__ */ __name((id3) => keyName(boundKeys(id3)[0]), "keyHint");
+var keyHint = /* @__PURE__ */ __name((id3, most = 1) => boundKeys(id3).slice(0, most).map(keyName).join(" / "), "keyHint");
 var padHint = /* @__PURE__ */ __name((id3, gp2, most = 2) => boundPad(id3).slice(0, most).map((n2) => buttonName(n2, gp2)).join(" / "), "padHint");
 function bindKey(id3, s2, code) {
   if (FIXED_KEYS[code]) return [false, `${keyName(code)} ${FIXED_KEYS[code]}. Choose another key.`];
@@ -89468,6 +89529,8 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "The Hunter's bow shoots at 45 degrees: hold up or down (in the air) with forward. On the tree, hold Alt (or R3) to see a card in full and keep it open, and to see what Fighter, Rogue and Mage points do. The dash hint now says Shift / L.",
+    "On the skill tree at bigger text sizes, a class's name no longer covers the node under its statue.",
     "Skill tree: a class's card no longer covers the tree, points to spend sit at the top of the tree, taken nodes have a bold edge, the prompts show your keyboard keys when you play by keyboard, and taking a node makes a chunky sound.",
     "Playtest links can name their tester (?tester=sam), so every note and run says who sent it.",
     "In a Cache, a slip at 1 HP now says the Cache can't kill you, in place of a damage number that took nothing. You can also air-jump while holding down.",
@@ -93809,7 +93872,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "7167a8d3360c" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "a6cf43f6eebd" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -93866,7 +93929,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"fb4e02a"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "7167a8d3360c" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"bd9a933"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "a6cf43f6eebd" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -93949,7 +94012,7 @@ var dashHintSeen = false;
 var dashHintLeft = 0;
 var swung = 0;
 var swingsWas = 0;
-var controlHint = /* @__PURE__ */ __name((id3) => usingPad ? padHint(id3, lastPad, 1) : keyHint(id3), "controlHint");
+var controlHint = /* @__PURE__ */ __name((id3, keys4 = 1) => usingPad ? padHint(id3, lastPad, 1) : keyHint(id3, keys4), "controlHint");
 try {
   dashHintSeen = localStorage.getItem(DASH_HINT_KEY) === "1";
   swung = +localStorage.getItem(ATTACK_HINT_KEY) || 0;
@@ -93983,14 +94046,14 @@ function dashHint(p2, px, py, dt2) {
   const on2 = dashHintLeft > 0 && !treeScreen.isOpen() && !(world.reading instanceof Some);
   if (dashHintEl.style.display !== (on2 ? "block" : "none")) dashHintEl.style.display = on2 ? "block" : "none";
   if (!on2) return;
-  setText(dashHintEl, `${controlHint("dash")}: dash`);
+  setText(dashHintEl, `${controlHint("dash", 2)}: dash`);
   placeOver(dashHintEl, ...toScreen(px, py + height2 + 1.4));
 }
 __name(dashHint, "dashHint");
 var HINT = {
   keys: /* @__PURE__ */ __name(() => {
     const k2 = keyHint, upW = boundKeys("up").includes("KeyW");
-    return `Move ${upW ? "WASD" : `A D S + ${k2("up")}`} \xB7 Jump ${k2("jump")} \xB7 Attack ${k2("attack")} \xB7 Dash ${k2("dash")} \xB7 Use ${k2("up")} \xB7 Tree ${k2("tree")} \xB7 Options Esc${playtest ? " \xB7 Save run log P" : ""}`;
+    return `Move ${upW ? "WASD" : `A D S + ${k2("up")}`} \xB7 Jump ${k2("jump")} \xB7 Attack ${k2("attack")} \xB7 Dash ${k2("dash", 2)} \xB7 Use ${k2("up")} \xB7 Tree ${k2("tree")} \xB7 Options Esc${playtest ? " \xB7 Save run log P" : ""}`;
   }, "keys"),
   pad: /* @__PURE__ */ __name(() => {
     const n2 = /* @__PURE__ */ __name((id3) => padHint(id3, lastPad), "n");
@@ -94859,7 +94922,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "7167a8d3360c" : "dev";
+var BUILD = true ? "a6cf43f6eebd" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -95409,7 +95472,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "7167a8d3360c" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "a6cf43f6eebd" : "dev"}]`);
   }
 }
 __name(frame, "frame");
