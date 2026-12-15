@@ -52109,6 +52109,7 @@ var cache_best = 1;
 var cache_thirds = 6;
 var hazard_grace = 0.75;
 var fall_depth = 1.5;
+var cache_spares = "1 HP \xB7 the Cache can't kill you";
 var cache_chip = 5;
 var points_per_level = 1;
 var level_up_heal = 10;
@@ -53804,15 +53805,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        4091,
+        4092,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 130503,
-          end: 130559,
-          pattern_start: 130514,
-          pattern_end: 130519
+          start: 130575,
+          end: 130631,
+          pattern_start: 130586,
+          pattern_end: 130591
         }
       );
     }
@@ -63882,15 +63883,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9689,
+      9702,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 320869,
-        end: 320919,
-        pattern_start: 320880,
-        pattern_end: 320887
+        start: 321402,
+        end: 321452,
+        pattern_start: 321413,
+        pattern_end: 321420
       }
     );
   } else {
@@ -67873,15 +67874,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9241,
+      9247,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 305773,
-        end: 305824,
-        pattern_start: 305784,
-        pattern_end: 305794
+        start: 306087,
+        end: 306138,
+        pattern_start: 306098,
+        pattern_end: 306108
       }
     );
   }
@@ -67926,15 +67927,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9283,
+        9289,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 307023,
-          end: 307154,
-          pattern_start: 307034,
-          pattern_end: 307047
+          start: 307337,
+          end: 307468,
+          pattern_start: 307348,
+          pattern_end: 307361
         }
       );
     }
@@ -67947,15 +67948,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9287,
+        9293,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 307161,
-          end: 307211,
-          pattern_start: 307172,
-          pattern_end: 307188
+          start: 307475,
+          end: 307525,
+          pattern_start: 307486,
+          pattern_end: 307502
         }
       );
     }
@@ -68067,6 +68068,15 @@ function climb(world2) {
         p3.recoil
       );
     }, "hurt$1");
+    let ouch = /* @__PURE__ */ __name((x2, y2) => {
+      let $42 = min(chip, p2.hp - 1);
+      if ($42 === 0) {
+        return new Said(cache_spares);
+      } else {
+        let lost = $42;
+        return new Hurt(x2, y2, lost);
+      }
+    }, "ouch");
     let touched = find(
       a$1.hazards,
       (h2) => {
@@ -68189,7 +68199,7 @@ function climb(world2) {
           a$1.hits + 1,
           a$1.section
         ),
-        prepend(new Hurt(lx, ly + height2, chip), List$Empty$const)
+        prepend(ouch(lx, ly + height2), List$Empty$const)
       ];
     } else if (touched instanceof Ok) {
       let h2 = touched[0];
@@ -68314,7 +68324,7 @@ function climb(world2) {
           a$1.hits + 1,
           a$1.section
         ),
-        prepend(new Hurt(p2.x, p2.y + height2, chip), List$Empty$const)
+        prepend(ouch(p2.x, p2.y + height2), List$Empty$const)
       ];
     } else {
       _block$1 = [p2, a$1, List$Empty$const];
@@ -70991,15 +71001,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5779,
+            5780,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 187918,
-              end: 187942,
-              pattern_start: 187929,
-              pattern_end: 187934
+              start: 187990,
+              end: 188014,
+              pattern_start: 188001,
+              pattern_end: 188006
             }
           );
         }
@@ -71019,15 +71029,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5784,
+            5785,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 188119,
-              end: 188143,
-              pattern_start: 188130,
-              pattern_end: 188135
+              start: 188191,
+              end: 188215,
+              pattern_start: 188202,
+              pattern_end: 188207
             }
           );
         }
@@ -79798,7 +79808,7 @@ function jump2(p2, input) {
       );
     } else {
       let $22 = float_start(p2, input);
-      let $32 = input.jump_pressed && p2.air_jumps > 0 && input.move_y >= -0.5;
+      let $32 = input.jump_pressed && p2.air_jumps > 0 && !p2.floating;
       if ($22 instanceof Some) {
         let q2 = $22[0];
         return q2;
@@ -79918,7 +79928,7 @@ function jump2(p2, input) {
     }
   } else {
     let $22 = float_start(p2, input);
-    let $32 = input.jump_pressed && p2.air_jumps > 0 && input.move_y >= -0.5;
+    let $32 = input.jump_pressed && p2.air_jumps > 0 && !p2.floating;
     if ($22 instanceof Some) {
       let q2 = $22[0];
       return q2;
@@ -82562,15 +82572,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9435,
+        9448,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 312372,
-          end: 312423,
-          pattern_start: 312383,
-          pattern_end: 312391
+          start: 312905,
+          end: 312956,
+          pattern_start: 312916,
+          pattern_end: 312924
         }
       );
     }
@@ -82582,15 +82592,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9437,
+        9450,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 312488,
-          end: 312550,
-          pattern_start: 312499,
-          pattern_end: 312517
+          start: 313021,
+          end: 313083,
+          pattern_start: 313032,
+          pattern_end: 313050
         }
       );
     } else {
@@ -82600,15 +82610,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9437,
+          9450,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 312488,
-            end: 312550,
-            pattern_start: 312499,
-            pattern_end: 312517
+            start: 313021,
+            end: 313083,
+            pattern_start: 313032,
+            pattern_end: 313050
           }
         );
       } else {
@@ -89376,6 +89386,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "In a Cache, a slip at 1 HP now says the Cache can't kill you, in place of a damage number that took nothing. You can also air-jump while holding down.",
     "The Forest, Mine and Spire bosses now fight in two phases: at half health each roars and adds a new move (the Thornmother's stampede, the Foreman's runaway cart, the Bell-Keeper's twin toll). The Bell-Keeper no longer hides behind the health cards or repeats a move. The Forest and Mine bosses have more health, for fights of about a minute.",
     "The Cavalier's dash attack now shows speed lines and a glint on the lance's point, not a crescent over the knight.",
     "Ground that touches is now drawn as one piece: no more glued-together boxes. Mine ledges join up, and drop-through planks are thinner with no outline.",
@@ -90883,7 +90894,7 @@ function syncCache(now) {
   if (!a2) return;
   if (a2.hits > cacheHits) {
     cacheHits = a2.hits;
-    floatText(world.players.head.x, world.players.head.y + 2.6, "\u2212\u2153 point", "hurt");
+    floatText(world.players.head.x, world.players.head.y + 3.3, "\u2212\u2153 point", "hurt");
   }
   const prize = a2.prize instanceof Some ? a2.prize[0] : null;
   if (prize && !cachePrize) cacheGroup.add(cachePrize = cacheGem({ THREE: three_module_min_exports, texture: stickerTexture }));
@@ -93714,7 +93725,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "aaa5660aa2f1" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "7167a8d3360c" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -93770,7 +93781,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"6475aae"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "aaa5660aa2f1" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"a4e1911"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "7167a8d3360c" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -94763,7 +94774,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "aaa5660aa2f1" : "dev";
+var BUILD = true ? "7167a8d3360c" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -95308,7 +95319,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "aaa5660aa2f1" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "7167a8d3360c" : "dev"}]`);
   }
 }
 __name(frame, "frame");
