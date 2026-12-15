@@ -82516,7 +82516,6 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   __name(drawFootholds, "drawFootholds");
   function drawFootholdCard(d2, r2, on2, beside2) {
     const f2 = byId.get(r2.id), K2 = byId.get(f2.cell), cls = K2.kind.name, opens2 = footholdOpens(d2.w, f2.id);
-    const willOpen = new Set(opens2);
     const { x: x2, y: y2, w: w2, h: h2 } = r2, ix = x2 + 16, iw = w2 - 32;
     card(x2, y2, w2, h2, on2 ? "#fffaf0" : "#fff");
     if (on2) {
@@ -82530,12 +82529,6 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const region2 = region_name(regionOf.get(f2.id)), rw = width3(region2, F2.chip) + 20 * T2;
     chip(region2, beside2 ? x2 + w2 - 16 - rw : ix, y2 + (beside2 ? 30 : 64) * T2, SECTION);
     let yy = y2 + (beside2 ? 48 : 78) * T2;
-    const pictures = T2 === 1;
-    if (pictures) {
-      const zb = { x: ix, y: yy, w: iw, h: 132 };
-      drawZoom(d2, f2, K2, zb, willOpen);
-      yy += zb.h;
-    }
     const lines = cardLines(d2, f2);
     yy += 14;
     const effect = wrap(lines[0], F2.effect, iw - 24), more = clamp3(lines.slice(1).flatMap((l2) => wrap(l2, F2.small, iw - 24)), 2, F2.small, iw - 24);
@@ -82550,10 +82543,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     say("THIS NODE", ix + 12, yy + 20 * T2, F2.section, "#8a5a00");
     effect.forEach((l2, i2) => say(l2, ix + 12, yy + (44 + i2 * 24) * T2, F2.effect, STRONG));
     more.forEach((l2, i2) => say(l2, ix + 12, yy + (42 + effect.length * 24 + i2 * 21) * T2, F2.small, BODY));
-    yy += bh2 + 22;
+    yy += bh2 + 22 * T2;
     const names = opens2.map((c2) => byId.get(c2).kind.name);
     const fog = clamp3(wrap(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), 2, F2.strong, iw);
-    const mapH = pictures ? 152 : 0, mapY = y2 + h2 - mapH - 44 * T2, fogY = mapY - 12 - (fog.length - 1) * 23 * T2, room4 = fogY - 32 * T2;
+    const fogY = y2 + h2 - 44 * T2 - 12 - (fog.length - 1) * 23 * T2, room4 = fogY - 32 * T2;
     if (yy + 24 * T2 <= room4) {
       say(`On ${cls}'s ring`, ix, yy, F2.section, SECTION);
       yy += 24 * T2;
@@ -82568,15 +82561,14 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.fill();
       say(fit(name4, F2.strong, iw - 24), ix + 20 * T2, yy, F2.strong, STRONG);
       yy += 20 * T2;
-      for (const l2 of wrap(what, F2.small, iw - 20 * T2).slice(0, 2)) {
-        if (yy > room4 + 14 * T2) break;
+      const fits2 = Math.min(3, Math.floor((room4 + 14 * T2 - yy) / (19 * T2)) + 1);
+      if (fits2 > 0) for (const l2 of clamp3(wrap(what, F2.small, iw - 20 * T2), fits2, F2.small, iw - 20 * T2)) {
         say(l2, ix + 20 * T2, yy, F2.small, BODY);
         yy += 19 * T2;
       }
       yy += 6 * T2;
     }
     fog.forEach((l2, i2) => say(l2, ix, fogY + i2 * 23 * T2, F2.strong, "#16707f"));
-    if (pictures) drawMinimap(d2, f2, { x: ix, y: mapY, w: iw, h: mapH }, willOpen);
     if (on2) {
       const by = y2 + h2 - 18 * T2;
       button("A", ix, by);
@@ -82584,146 +82576,6 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     }
   }
   __name(drawFootholdCard, "drawFootholdCard");
-  const clearNow = /* @__PURE__ */ __name((d2, n2) => !d2.fogged(n2), "clearNow");
-  function drawZoom(d2, f2, K2, b2, willOpen) {
-    const rr2 = Math.hypot(f2.x - K2.x, f2.y - K2.y) || 10;
-    const c2 = [(f2.x + K2.x) / 2, (f2.y + K2.y) / 2], sc2 = Math.min(b2.h, b2.w) / 2 / (rr2 * 1.55);
-    const P2 = /* @__PURE__ */ __name((px, py) => [b2.x + b2.w / 2 + (px - c2[0]) * sc2, b2.y + b2.h / 2 - (py - c2[1]) * sc2], "P");
-    const lit = /* @__PURE__ */ __name((n2) => clearNow(d2, n2) || willOpen.has(cellOf.get(n2.id)), "lit");
-    ctx2.save();
-    ctx2.fillStyle = PANE;
-    ctx2.strokeStyle = "rgba(59,43,37,0.3)";
-    ctx2.lineWidth = 1.5;
-    ctx2.beginPath();
-    ctx2.roundRect(b2.x, b2.y, b2.w, b2.h, 10);
-    ctx2.fill();
-    ctx2.stroke();
-    ctx2.clip();
-    links.forEach(([a2, e2], i2) => {
-      const A3 = byId.get(a2), B3 = byId.get(e2);
-      ctx2.globalAlpha = lit(A3) && lit(B3) ? 1 : 0.25;
-      ctx2.strokeStyle = d2.owned.has(a2) && d2.owned.has(e2) ? INK : "rgba(60,40,35,0.35)";
-      ctx2.lineWidth = 1.6;
-      ctx2.beginPath();
-      ctx2.moveTo(...P2(A3.x, A3.y));
-      const q2 = bends[i2];
-      if (q2) ctx2.bezierCurveTo(...P2(q2[0], q2[1]), ...P2(q2[2], q2[3]), ...P2(B3.x, B3.y));
-      else ctx2.lineTo(...P2(B3.x, B3.y));
-      ctx2.stroke();
-    });
-    for (const n2 of nodes2) {
-      const [x2, y2] = P2(n2.x, n2.y);
-      if (x2 < b2.x - 20 || x2 > b2.x + b2.w + 20 || y2 < b2.y - 20 || y2 > b2.y + b2.h + 20) continue;
-      const k3 = kindOf(n2), r2 = k3 === "bonus" ? 9 : k3 === "key" ? 12 : R2[k3] * 1.3, has5 = d2.owned.has(n2.id);
-      ctx2.globalAlpha = lit(n2) ? 1 : 0.25;
-      const col = k3 === "key" ? INK : colorOf(n2);
-      shapePath(k3, x2, y2, r2);
-      ctx2.fillStyle = has5 ? col : "#fffdf8";
-      ctx2.fill();
-      ctx2.lineWidth = 2;
-      ctx2.strokeStyle = col;
-      ctx2.stroke();
-      nodeGlyph(n2, x2, y2, r2, has5 ? "#fff" : col);
-    }
-    ctx2.globalAlpha = 1;
-    const [kx, ky] = P2(K2.x, K2.y);
-    ctx2.font = '800 17px "Baloo 2"';
-    ctx2.textAlign = "center";
-    ctx2.lineJoin = "round";
-    ctx2.strokeStyle = PANE;
-    ctx2.lineWidth = 4;
-    ctx2.strokeText(K2.kind.name, kx, ky + 28);
-    ctx2.fillStyle = STRONG;
-    ctx2.fillText(K2.kind.name, kx, ky + 28);
-    const [fx, fy] = P2(f2.x, f2.y), k2 = kindOf(f2), fr2 = k2 === "bonus" ? 14 : 11;
-    const pulse2 = (Math.sin(performance.now() / 180) + 1) / 2;
-    ctx2.beginPath();
-    ctx2.arc(fx, fy, fr2 + 8 + pulse2 * 5, 0, Math.PI * 2);
-    ctx2.strokeStyle = GOLD;
-    ctx2.lineWidth = 3;
-    ctx2.globalAlpha = 1 - pulse2 * 0.5;
-    ctx2.stroke();
-    ctx2.globalAlpha = 1;
-    shapePath(k2, fx, fy, fr2);
-    ctx2.fillStyle = "#fffdf8";
-    ctx2.fill();
-    ctx2.lineWidth = 3.5;
-    ctx2.strokeStyle = TEAL;
-    ctx2.stroke();
-    nodeGlyph(f2, fx, fy, fr2, colorOf(f2));
-    ctx2.restore();
-  }
-  __name(drawZoom, "drawZoom");
-  function drawMinimap(d2, f2, b2, willOpen) {
-    const sc2 = Math.min((b2.w - 16) / (bounds.x1 - bounds.x0), (b2.h - 16) / (bounds.y1 - bounds.y0));
-    const c2 = [(bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2];
-    const P2 = /* @__PURE__ */ __name((px, py) => [b2.x + b2.w / 2 + (px - c2[0]) * sc2, b2.y + b2.h / 2 - (py - c2[1]) * sc2], "P");
-    ctx2.save();
-    ctx2.fillStyle = PANE;
-    ctx2.strokeStyle = "rgba(59,43,37,0.3)";
-    ctx2.lineWidth = 1.5;
-    ctx2.beginPath();
-    ctx2.roundRect(b2.x, b2.y, b2.w, b2.h, 10);
-    ctx2.fill();
-    ctx2.stroke();
-    ctx2.clip();
-    for (const [a2, e2] of links) {
-      const [ax, ay] = P2(byId.get(a2).x, byId.get(a2).y), [bx, by] = P2(byId.get(e2).x, byId.get(e2).y);
-      ctx2.strokeStyle = d2.owned.has(a2) && d2.owned.has(e2) ? INK : "rgba(60,40,35,0.18)";
-      ctx2.lineWidth = d2.owned.has(a2) && d2.owned.has(e2) ? 1.5 : 0.8;
-      ctx2.beginPath();
-      ctx2.moveTo(ax, ay);
-      ctx2.lineTo(bx, by);
-      ctx2.stroke();
-    }
-    for (const n2 of nodes2) {
-      const [x2, y2] = P2(n2.x, n2.y), now = clearNow(d2, n2), soon = !now && willOpen.has(cellOf.get(n2.id));
-      ctx2.fillStyle = d2.owned.has(n2.id) ? INK : soon ? TEAL : now ? colorOf(n2) : "#cfc5bc";
-      ctx2.globalAlpha = now || soon ? 1 : 0.7;
-      ctx2.beginPath();
-      ctx2.arc(x2, y2, n2.kind instanceof Keystone ? 3 : 1.6, 0, Math.PI * 2);
-      ctx2.fill();
-    }
-    ctx2.globalAlpha = 1;
-    const [fx, fy] = P2(f2.x, f2.y), pulse2 = (Math.sin(performance.now() / 180) + 1) / 2;
-    ctx2.strokeStyle = "rgba(224,162,27,0.7)";
-    ctx2.lineWidth = 1.5;
-    ctx2.setLineDash([4, 4]);
-    ctx2.beginPath();
-    ctx2.moveTo(b2.x, fy);
-    ctx2.lineTo(b2.x + b2.w, fy);
-    ctx2.moveTo(fx, b2.y);
-    ctx2.lineTo(fx, b2.y + b2.h);
-    ctx2.stroke();
-    ctx2.setLineDash([]);
-    ctx2.beginPath();
-    ctx2.arc(fx, fy, 6 + pulse2 * 3, 0, Math.PI * 2);
-    ctx2.strokeStyle = GOLD;
-    ctx2.lineWidth = 3;
-    ctx2.stroke();
-    ctx2.beginPath();
-    ctx2.arc(fx, fy, 3, 0, Math.PI * 2);
-    ctx2.fillStyle = STRONG;
-    ctx2.fill();
-    const home3 = byId.get(d2.p.class[0]);
-    if (home3) {
-      const [hx, hy] = P2(home3.x, home3.y);
-      say("You", hx, hy - 7, "800 16px Nunito", INK, "center");
-    }
-    ctx2.restore();
-    say("Whole tree", b2.x + 8, b2.y + 18, F2.small, SECTION);
-    ctx2.fillStyle = TEAL;
-    ctx2.beginPath();
-    ctx2.arc(b2.x + b2.w - 128, b2.y + 12, 5, 0, Math.PI * 2);
-    ctx2.fill();
-    say("opens", b2.x + b2.w - 119, b2.y + 18, F2.small, SECTION);
-    ctx2.fillStyle = GOLD;
-    ctx2.beginPath();
-    ctx2.arc(b2.x + b2.w - 62, b2.y + 12, 5, 0, Math.PI * 2);
-    ctx2.fill();
-    say("here", b2.x + b2.w - 53, b2.y + 18, F2.small, SECTION);
-  }
-  __name(drawMinimap, "drawMinimap");
   function kitTiles(p2) {
     const tiles = [];
     for (const s2 of p2.loadout.toArray()) {
@@ -86354,6 +86206,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "The foothold cards drop their little maps: each card is words only, with more room to read the ring's skills.",
     "The HUD spreads across the top: your health on the left, the room and its clock in the middle, nothing overlapping at any text size. The tree's corners are plain dots again.",
     "Hidden rooms have their own music now, and landing from a jump makes a softer, shorter sound.",
     "Options > Display has a Text size setting (100, 125 or 150%) that scales the HUD, menus, title and skill tree. Credits now open from the title menu.",
@@ -90646,7 +90499,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"5888e2e"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "7156063a9bd6" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"c3d17d2"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "7156063a9bd6" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
