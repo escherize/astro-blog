@@ -45100,6 +45100,7 @@ var regions = /* @__PURE__ */ prepend(
 );
 var node_r = 1.2;
 var run_node = /* @__PURE__ */ new RunPct(5);
+var icon_gap = 0.2;
 var spacing = 3;
 var spur_room = 3;
 var loop_width = 2.5;
@@ -47135,7 +47136,21 @@ function find3(acc2, id3) {
   return n2;
 }
 __name(find3, "find");
-function clear_of_names(nodes2, n2) {
+function footprint(k2) {
+  if (k2 instanceof Keystone) {
+    return 0;
+  } else if (k2 instanceof Small) {
+    if (k2.bonus instanceof Stat) {
+      return 0.9;
+    } else {
+      return 1.2;
+    }
+  } else {
+    return 1.55;
+  }
+}
+__name(footprint, "footprint");
+function make_room(nodes2, n2) {
   let statues = filter(
     nodes2,
     (k2) => {
@@ -47159,15 +47174,18 @@ function clear_of_names(nodes2, n2) {
     return !named(x2, y2) && all(
       nodes2,
       (m2) => {
-        return m2.id === n2.id || dist2(m2.x, m2.y, x2, y2) >= 4;
+        let room4 = footprint(m2.kind) + footprint(n2.kind) + icon_gap;
+        return m2.id === n2.id || dist2(m2.x, m2.y, x2, y2) >= room4 * room4;
       }
     );
   }, "free");
   let $3 = n2.kind;
-  let $1 = named(n2.x, n2.y);
+  let $1 = free(n2.x, n2.y);
   if ($3 instanceof Keystone) {
     return nodes2;
   } else if ($1) {
+    return nodes2;
+  } else {
     let spots3 = flat_map(
       upto2(1, 40),
       (i2) => {
@@ -47194,15 +47212,15 @@ function clear_of_names(nodes2, n2) {
         "let_assert",
         FILEPATH3,
         "tree",
-        2107,
-        "clear_of_names",
+        2130,
+        "make_room",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 75554,
-          end: 75624,
-          pattern_start: 75565,
-          pattern_end: 75576
+          start: 76332,
+          end: 76402,
+          pattern_start: 76343,
+          pattern_end: 76354
         }
       );
     }
@@ -47217,11 +47235,9 @@ function clear_of_names(nodes2, n2) {
         }
       }
     );
-  } else {
-    return nodes2;
   }
 }
-__name(clear_of_names, "clear_of_names");
+__name(make_room, "make_room");
 function inside2(outline, x2, y2) {
   let first3;
   let rest;
@@ -47230,15 +47246,15 @@ function inside2(outline, x2, y2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      2149,
+      2172,
       "inside",
       "Pattern match failed, no pattern matched the value.",
       {
         value: outline,
-        start: 76813,
-        end: 76849,
-        pattern_start: 76824,
-        pattern_end: 76839
+        start: 77591,
+        end: 77627,
+        pattern_start: 77602,
+        pattern_end: 77617
       }
     );
   } else {
@@ -48186,7 +48202,7 @@ function build2() {
       }
     }
   );
-  let nodes$1 = fold2(acc$4.nodes, acc$4.nodes, clear_of_names);
+  let nodes$1 = fold2(acc$4.nodes, acc$4.nodes, make_room);
   return new Tree(
     cs2,
     from_list(map3(nodes$1, (n2) => {
@@ -81667,6 +81683,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   const cells3 = w0.tree.cells.toArray();
   const pairs = w0.tree.exclusive.toArray().map((e2) => [e2[0], e2[1]]);
   const links = edges3.filter(([a2, b2]) => !(byId.get(a2).kind instanceof Keystone || byId.get(b2).kind instanceof Keystone));
+  const spokes = edges3.filter(([a2, b2]) => byId.get(a2).kind instanceof Keystone !== byId.get(b2).kind instanceof Keystone).map(([a2, b2]) => byId.get(a2).kind instanceof Keystone ? [a2, b2] : [b2, a2]);
   const onPath = /* @__PURE__ */ __name((n2) => n2.cell < 0, "onPath");
   const bends = links.map(([a2, b2]) => {
     const A3 = byId.get(a2), B3 = byId.get(b2);
@@ -82188,6 +82205,24 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.stroke();
       ctx2.globalAlpha = 1;
     });
+    ctx2.save();
+    ctx2.setLineDash(wholeTree ? [1, 3] : [2, 5]);
+    ctx2.lineCap = "round";
+    for (const [k2, id3] of spokes) {
+      const K2 = byId.get(k2), n2 = byId.get(id3), [kx, ky] = project(K2.x, K2.y), [nx, ny] = project(n2.x, n2.y);
+      const len = Math.hypot(nx - kx, ny - ky) || 1, ux = (nx - kx) / len, uy = (ny - ky) / len;
+      const from = radiusOf("key") + 3, to2 = radiusOf(kindOf(n2)) + 3;
+      if (len <= from + to2) continue;
+      const can = d2.available(n2) && !d2.owned.has(id3);
+      ctx2.globalAlpha = d2.fogged(K2) ? 0.35 : 1;
+      ctx2.strokeStyle = can ? "rgba(31,159,181,0.75)" : "rgba(60,40,35,0.28)";
+      ctx2.lineWidth = wholeTree ? 1 : can ? 2.2 : 1.6;
+      ctx2.beginPath();
+      ctx2.moveTo(kx + ux * from, ky + uy * from);
+      ctx2.lineTo(nx - ux * to2, ny - uy * to2);
+      ctx2.stroke();
+    }
+    ctx2.restore();
     const f0 = byId.get(focusId);
     const preview2 = shown("plan") && !d2.picking && !d2.choosing && f0.id !== d2.target && !d2.available(f0) ? plan_path(d2.w, f0.id).toArray() : [];
     drawWay(d2, preview2, true);
@@ -86220,6 +86255,8 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "The Knight's and Paladin's shockwave and the mound before the Thornmother's thorn wall look like themselves again; they had been drawn as the wrong pictures.",
+    "Skill tree: faint dotted links now run from each class circle to the nodes you can buy from it, teal when you can buy one now, and no two nodes' icons overlap any more.",
     "The Thornmother's snout and tusks can be hit now, and after a boss the music fades out under the victory tune, rests a moment, then eases back in.",
     "The ground and walls lose their stark black outlines: each edge is a darker shade of its own stone or earth.",
     "The foothold cards drop their little maps: each card is words only, with more room to read the ring's skills.",
@@ -88718,7 +88755,7 @@ function thornMarks(marks2, now) {
     const k2 = up3 ? Math.min(1, t2.ttl / 0.6) : 0.25 + 0.3 * grow3;
     const shake = up3 || calm ? 0 : Math.sin(now / 30 + t2.x) * 0.04;
     const tall = thorn_h * 1.15 * k2, wide = thorn_w * 1.6;
-    if (!up3) marks2.push({ art: "rift", x: t2.x, y: t2.y + 0.16, w: thorn_w * 2.4, h: 0.4, z: 0.57 });
+    if (!up3) marks2.push({ art: "thornrise", x: t2.x, y: t2.y + 0.16, w: thorn_w * 2.4, h: 0.4, z: 0.57 });
     marks2.push({ art: "bramble", x: t2.x + shake, y: t2.y + tall / 2 - 0.05, w: wide, h: tall, z: 0.58 });
     if (!up3 && !calm && Math.random() < 0.15) puffs.push({ x: t2.x, y: t2.y, side: Math.random() < 0.5 ? -1 : 1, reach: 0.4, size: 0.45, live: 0.35, born: now });
   }
@@ -89274,40 +89311,20 @@ var ART = {
     g2.stroke();
     blob(g2, 32, 32, 8, "#ffcdd2");
   }),
-  // a shockwave: two crests of dust and force curling away from the middle along the ground, with
-  // chips thrown up between them. Drawn square and stretched wide, so shapes here are narrow
+  // a piece of the Bell-Keeper's toll (TRIP-140): a gold arc. A key's place in ART is its layer
+  // (`stickers`' band), so it stays where it was first
   wave: drawn((g2) => {
-    const crest = /* @__PURE__ */ __name((side2) => {
-      const at3 = /* @__PURE__ */ __name((x2, y2) => [48 + side2 * x2, y2], "at");
-      g2.beginPath();
-      g2.moveTo(...at3(6, 92));
-      g2.quadraticCurveTo(...at3(32, 90), ...at3(44, 22));
-      g2.quadraticCurveTo(...at3(41, 62), ...at3(33, 92));
-      g2.closePath();
-      g2.fillStyle = "#fff1b8";
-      g2.fill();
-      g2.stroke();
-      g2.beginPath();
-      g2.moveTo(...at3(18, 88));
-      g2.quadraticCurveTo(...at3(33, 82), ...at3(40, 48));
-      g2.save();
-      g2.lineWidth = 3;
-      g2.strokeStyle = "#e0b85a";
-      g2.stroke();
-      g2.restore();
-    }, "crest");
-    crest(1);
-    crest(-1);
-    for (const [x2, y2, r2] of [[40, 66, 4], [56, 60, 3], [48, 44, 3.5], [28, 40, 2.5], [68, 38, 2.5]]) {
-      blob(g2, x2, y2, r2, "#c9a06a");
-      g2.save();
-      g2.lineWidth = 2;
-      g2.stroke();
-      g2.restore();
-    }
+    g2.beginPath();
+    g2.ellipse(48, 70, 44, 26, 0, Math.PI, 0);
+    g2.lineWidth = 10;
+    g2.strokeStyle = "#ffe9a8";
+    g2.stroke();
+    g2.lineWidth = 4;
+    g2.strokeStyle = "#d9a441";
+    g2.stroke();
   }),
   // Smite (TRIP-33): a ring of light lying on the ground, with beams fanning up out of it. Not dust:
-  // it must not read as the Knight's shockwave. Drawn square and stretched wide like the wave
+  // it must not read as the Knight's shockwave. Drawn square and stretched wide like the shockwave
   smite: drawn((g2) => {
     g2.save();
     g2.globalAlpha = 0.85;
@@ -89418,28 +89435,36 @@ var ART = {
     blob(g2, 70, 20, 6, "#c0304a");
     blob(g2, 28, 56, 5, "#c0304a");
   }),
-  // where a thorn wall is coming up (TRIP-140): the soil heaved up in a mound, cracked, ink-edged
+  // An Arena's next wave (TRIP-279): where each of it will land, a red-orange glow in an ink ring
+  // with a "!": it reads as "something comes here" before anything does. Here for its layer, as `wave`
   rift: drawn((g2) => {
+    const glow = g2.createRadialGradient(48, 48, 6, 48, 48, 46);
+    glow.addColorStop(0, "rgba(255,214,150,1)");
+    glow.addColorStop(0.6, "rgba(240,84,52,0.95)");
+    glow.addColorStop(0.8, "rgba(216,67,63,0.5)");
+    glow.addColorStop(1, "rgba(216,67,63,0)");
+    g2.fillStyle = glow;
+    g2.fillRect(0, 0, 96, 96);
     g2.beginPath();
-    g2.moveTo(4, 92);
-    g2.quadraticCurveTo(48, 20, 92, 92);
-    g2.closePath();
-    g2.fillStyle = "#8a5a34";
+    g2.arc(48, 48, 34, 0, Math.PI * 2);
+    g2.fillStyle = "#e8553a";
     g2.fill();
     g2.stroke();
-    g2.lineWidth = 4;
+    g2.lineWidth = 3;
+    g2.strokeStyle = "#fffaf0";
+    g2.setLineDash([9, 7]);
     g2.beginPath();
-    g2.moveTo(48, 50);
-    g2.lineTo(40, 66);
-    g2.lineTo(52, 74);
-    g2.lineTo(44, 90);
+    g2.arc(48, 48, 27, 0, Math.PI * 2);
     g2.stroke();
-    g2.beginPath();
-    g2.moveTo(30, 70);
-    g2.lineTo(22, 84);
-    g2.moveTo(66, 66);
-    g2.lineTo(74, 82);
-    g2.stroke();
+    g2.setLineDash([]);
+    g2.font = '900 44px "Baloo 2", system-ui, sans-serif';
+    g2.textAlign = "center";
+    g2.textBaseline = "middle";
+    g2.lineWidth = 6;
+    g2.strokeStyle = "#3b2b25";
+    g2.strokeText("!", 48, 51);
+    g2.fillStyle = "#fffaf0";
+    g2.fillText("!", 48, 51);
   }),
   // the Thornmother's tells over her head: her charge (an arrow the way she will go) and her squeal
   // (a piglet's snout); her roar shows a sprig of bramble
@@ -89457,7 +89482,7 @@ var ART = {
   }),
   // the Foreman's (TRIP-140): a rock from the roof and the shadow it throws; a stick of dynamite with its fuse; the faint red reach of
   // its blast on the floor and the blast; his whistle
-  // the Bell-Keeper's (TRIP-140): his shield, his bell, a piece of his toll's wave, his ring
+  // the Bell-Keeper's (TRIP-140): his shield, his bell, his ring (a piece of his toll is `wave`)
   shield: drawn((g2) => {
     g2.beginPath();
     g2.ellipse(48, 48, 44, 44, 0, 0, Math.PI * 2);
@@ -89471,16 +89496,6 @@ var ART = {
     shape2(g2, [[30, 20], [66, 20], [72, 56], [84, 72], [12, 72], [24, 56]], "#d9a441");
     blob(g2, 48, 80, 8, "#8a5a1c");
     blob(g2, 48, 14, 7, "#8a5a1c");
-  }),
-  wave: drawn((g2) => {
-    g2.beginPath();
-    g2.ellipse(48, 70, 44, 26, 0, Math.PI, 0);
-    g2.lineWidth = 10;
-    g2.strokeStyle = "#ffe9a8";
-    g2.stroke();
-    g2.lineWidth = 4;
-    g2.strokeStyle = "#d9a441";
-    g2.stroke();
   }),
   peal: drawn((g2) => {
     for (const [r2, a2] of [[44, 0.9], [32, 0.6], [20, 0.4]]) {
@@ -89566,37 +89581,6 @@ var ART = {
     glow.addColorStop(1, "rgba(95,211,110,0)");
     g2.fillStyle = glow;
     g2.fillRect(0, 0, 96, 96);
-  }),
-  // An Arena's next wave (TRIP-279): where each of it will land, a red-orange glow in an ink ring
-  // with a "!": it reads as "something comes here" before anything does
-  rift: drawn((g2) => {
-    const glow = g2.createRadialGradient(48, 48, 6, 48, 48, 46);
-    glow.addColorStop(0, "rgba(255,214,150,1)");
-    glow.addColorStop(0.6, "rgba(240,84,52,0.95)");
-    glow.addColorStop(0.8, "rgba(216,67,63,0.5)");
-    glow.addColorStop(1, "rgba(216,67,63,0)");
-    g2.fillStyle = glow;
-    g2.fillRect(0, 0, 96, 96);
-    g2.beginPath();
-    g2.arc(48, 48, 34, 0, Math.PI * 2);
-    g2.fillStyle = "#e8553a";
-    g2.fill();
-    g2.stroke();
-    g2.lineWidth = 3;
-    g2.strokeStyle = "#fffaf0";
-    g2.setLineDash([9, 7]);
-    g2.beginPath();
-    g2.arc(48, 48, 27, 0, Math.PI * 2);
-    g2.stroke();
-    g2.setLineDash([]);
-    g2.font = '900 44px "Baloo 2", system-ui, sans-serif';
-    g2.textAlign = "center";
-    g2.textBaseline = "middle";
-    g2.lineWidth = 6;
-    g2.strokeStyle = "#3b2b25";
-    g2.strokeText("!", 48, 51);
-    g2.fillStyle = "#fffaf0";
-    g2.fillText("!", 48, 51);
   }),
   // Sun flare (TRIP-154): a heal's flash, sunlight gold, out to the reach it hits
   flare: drawn((g2) => {
@@ -89722,6 +89706,63 @@ var ART = {
     g2.stroke();
     blob(g2, 62, 48, 10, "#c9ffb0");
     blob(g2, 70, 40, 5, "#ffffff");
+  }),
+  // (the two below last, TRIP-353: a key's place here is its layer, so a new key in the middle
+  // would move every one after it)
+  // a shockwave (the Knight's, the Paladin's hammer): two crests of dust and force curling away from the
+  // middle along the ground, with chips thrown up between them. Drawn square and stretched wide, so shapes here are narrow
+  shockwave: drawn((g2) => {
+    const crest = /* @__PURE__ */ __name((side2) => {
+      const at3 = /* @__PURE__ */ __name((x2, y2) => [48 + side2 * x2, y2], "at");
+      g2.beginPath();
+      g2.moveTo(...at3(6, 92));
+      g2.quadraticCurveTo(...at3(32, 90), ...at3(44, 22));
+      g2.quadraticCurveTo(...at3(41, 62), ...at3(33, 92));
+      g2.closePath();
+      g2.fillStyle = "#fff1b8";
+      g2.fill();
+      g2.stroke();
+      g2.beginPath();
+      g2.moveTo(...at3(18, 88));
+      g2.quadraticCurveTo(...at3(33, 82), ...at3(40, 48));
+      g2.save();
+      g2.lineWidth = 3;
+      g2.strokeStyle = "#e0b85a";
+      g2.stroke();
+      g2.restore();
+    }, "crest");
+    crest(1);
+    crest(-1);
+    for (const [x2, y2, r2] of [[40, 66, 4], [56, 60, 3], [48, 44, 3.5], [28, 40, 2.5], [68, 38, 2.5]]) {
+      blob(g2, x2, y2, r2, "#c9a06a");
+      g2.save();
+      g2.lineWidth = 2;
+      g2.stroke();
+      g2.restore();
+    }
+  }),
+  // where a thorn wall is coming up (TRIP-140): the soil heaved up in a mound, cracked, ink-edged
+  thornrise: drawn((g2) => {
+    g2.beginPath();
+    g2.moveTo(4, 92);
+    g2.quadraticCurveTo(48, 20, 92, 92);
+    g2.closePath();
+    g2.fillStyle = "#8a5a34";
+    g2.fill();
+    g2.stroke();
+    g2.lineWidth = 4;
+    g2.beginPath();
+    g2.moveTo(48, 50);
+    g2.lineTo(40, 66);
+    g2.lineTo(52, 74);
+    g2.lineTo(44, 90);
+    g2.stroke();
+    g2.beginPath();
+    g2.moveTo(30, 70);
+    g2.lineTo(22, 84);
+    g2.moveTo(66, 66);
+    g2.lineTo(74, 82);
+    g2.stroke();
   })
 };
 function stickers(texture, band2) {
@@ -89787,7 +89828,7 @@ function strikeArt(s2) {
   if (name4 === "Acid") return s2.pierce ? ["splash", 1, 1] : ["bottle", 2.6, 2.6];
   if (name4 === "Puddle") return ["puddle", 1.1, 1];
   if (name4 === "Arrow") return ["arrow", 1.5, 4];
-  return [name4 === "Shockwave" || name4 === "Hammer" ? "wave" : "sweep", 1, 1];
+  return [name4 === "Shockwave" || name4 === "Hammer" ? "shockwave" : "sweep", 1, 1];
 }
 __name(strikeArt, "strikeArt");
 var smiting = /* @__PURE__ */ __name((p2) => p2.mods.rules.toArray().some((r2) => r2.constructor.name === "Smite") && !p2.loadout.toArray().some((s2) => s2.effect.constructor.name === "Shockwave"), "smiting");
@@ -90416,7 +90457,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "0fc33c326788" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "bfbf44d24382" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -90470,7 +90511,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"e1cf7c3"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "0fc33c326788" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"f54d420"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "bfbf44d24382" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -91422,7 +91463,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "0fc33c326788" : "dev";
+var BUILD = true ? "bfbf44d24382" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -91967,7 +92008,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "0fc33c326788" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "bfbf44d24382" : "dev"}]`);
   }
 }
 __name(frame, "frame");
@@ -92386,13 +92427,13 @@ function frameBody(now) {
       } else flying2.puddle.push({ x: x2, y: r2.y + 0.12, w: long2, h: thick, z: 0.6 });
       continue;
     }
-    if (art === "wave" && (smites || s2.effect.constructor.name === "Hammer")) {
+    if (art === "shockwave" && (smites || s2.effect.constructor.name === "Hammer")) {
       halos.set(`${s2.x.toFixed(2)},${s2.y.toFixed(2)}`, { x: x2, ground: r2.y, w: r2.w, age: HALO_LIVE - s2.ttl, seen: now });
       continue;
     }
-    if (art === "wave") {
+    if (art === "shockwave") {
       const k2 = calm ? 1 : 0.4 + 0.6 * Math.min(1, Math.max(0, 1 - s2.ttl / 0.15));
-      flying2.wave.push({ x: x2, y: r2.y + 0.7, w: r2.w * k2, h: 1.4 });
+      flying2.shockwave.push({ x: x2, y: r2.y + 0.7, w: r2.w * k2, h: 1.4 });
       continue;
     }
     flying2[art].push(moving ? { x: x2, y: y2, w: long * kw, h: short * kh2, turn: Math.atan2(s2.vy, s2.vx) } : { x: x2, y: y2, w: r2.w * kw, h: r2.h * kh2, flip: art === "sweep" && (Math.abs(x2 - px) > 0.05 ? x2 < px : p2.facing < 0) });
