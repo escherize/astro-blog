@@ -84217,6 +84217,7 @@ var quit = /* @__PURE__ */ __name(() => {
 }, "quit");
 var canFullscreen = /* @__PURE__ */ __name(() => typeof shell()?.setFullscreen === "function" || !!globalThis.document?.fullscreenEnabled, "canFullscreen");
 var isFullscreen = /* @__PURE__ */ __name(() => typeof shell()?.isFullscreen === "function" ? !!shell().isFullscreen() : !!globalThis.document?.fullscreenElement, "isFullscreen");
+var windowLabel = /* @__PURE__ */ __name(() => !canFullscreen() ? "Not available" : isFullscreen() ? "Full screen" : "Windowed", "windowLabel");
 async function setFullscreen(on2) {
   if (typeof shell()?.setFullscreen === "function") return shell().setFullscreen(on2);
   if (on2 === isFullscreen()) return;
@@ -90643,7 +90644,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"9163112"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "f7600d506b07" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"d0f7d39"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "f7600d506b07" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -90673,7 +90674,7 @@ var options = createOptionsScreen({ version: VERSION2, guide: hudTips.guide, row
     { name: "Effects", level: getSfxVolume, value: /* @__PURE__ */ __name(() => `${getSfxVolume() * 10}%`, "value"), step: /* @__PURE__ */ __name((d2) => setSfxVolume(getSfxVolume() + d2), "step") }
   ],
   display: [
-    { name: "Window", value: /* @__PURE__ */ __name(() => !canFullscreen() ? "Not available" : isFullscreen() ? "Full screen" : "Windowed", "value"), flip: toggleFullscreen, step: toggleFullscreen },
+    { name: "Window", value: windowLabel, flip: toggleFullscreen, step: toggleFullscreen },
     { name: "Reduce motion", value: /* @__PURE__ */ __name(() => onOff(calm), "value"), flip: /* @__PURE__ */ __name(() => toggleCalm(), "flip") },
     { name: "Reduce flashes", value: /* @__PURE__ */ __name(() => onOff(dim), "value"), flip: /* @__PURE__ */ __name(() => toggleDim(), "flip") },
     // (the HUD's scale changes with it: resize; the options card, title and tree read it as they draw)
