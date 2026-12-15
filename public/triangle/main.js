@@ -36802,13 +36802,13 @@ function furnish(t2, seed) {
   );
   let left = 12;
   let want2 = min(furnish_most, truncate((right - left) / 5));
-  let ground = filter(
+  let ground2 = filter(
     t2.level,
     (r2) => {
       return r2.y + r2.h === t2.entry[1] && r2.x <= t2.entry[0] && r2.x + r2.w >= t2.entry[0];
     }
   );
-  let standable = climbable(t2.level, ground, ground);
+  let standable = climbable(t2.level, ground2, ground2);
   let $3 = fold2(
     repeat(void 0, shelf_tries),
     [t2.level, standable, seed],
@@ -48823,10 +48823,10 @@ function make_room(nodes2, n2) {
   }
 }
 __name(make_room, "make_room");
-function inside2(outline, x2, y2) {
+function inside2(outline2, x2, y2) {
   let first3;
   let rest;
-  if (outline instanceof Empty) {
+  if (outline2 instanceof Empty) {
     throw makeError(
       "let_assert",
       FILEPATH3,
@@ -48835,7 +48835,7 @@ function inside2(outline, x2, y2) {
       "inside",
       "Pattern match failed, no pattern matched the value.",
       {
-        value: outline,
+        value: outline2,
         start: 77591,
         end: 77627,
         pattern_start: 77602,
@@ -48843,11 +48843,11 @@ function inside2(outline, x2, y2) {
       }
     );
   } else {
-    first3 = outline.head;
-    rest = outline.tail;
+    first3 = outline2.head;
+    rest = outline2.tail;
   }
   let _pipe = zip(
-    outline,
+    outline2,
     append(rest, prepend(first3, List$Empty$const))
   );
   let _pipe$1 = count(
@@ -49621,7 +49621,7 @@ function build2() {
           }
         );
       }
-      let outline = map3(ring2, (id3) => {
+      let outline2 = map3(ring2, (id3) => {
         return find3(acc3, id3);
       });
       let ways2 = flat_map(
@@ -49641,7 +49641,7 @@ function build2() {
         ways2,
         (w2) => {
           return !inside2(
-            outline,
+            outline2,
             spot.x + w2[0] * 2 * spacing,
             spot.y + w2[1] * 2 * spacing
           ) && !covers(
@@ -51408,9 +51408,9 @@ var Mix = class extends CustomType {
   static {
     __name(this, "Mix");
   }
-  constructor(ground, perch, air3, roamers) {
+  constructor(ground2, perch, air3, roamers) {
     super();
-    this.ground = ground;
+    this.ground = ground2;
     this.perch = perch;
     this.air = air3;
     this.roamers = roamers;
@@ -56544,18 +56544,18 @@ function cast(spawns, seed, depth) {
       let x2 = s2[0];
       let y2 = s2[1];
       let kind2 = s2[2];
-      let ground = dealt[0];
+      let ground2 = dealt[0];
       let perch = dealt[1];
       let air3 = dealt[2];
       let _block$1;
       if (kind2 instanceof Charger) {
-        _block$1 = [mix2.ground, ground, [ground + 1, perch, air3]];
+        _block$1 = [mix2.ground, ground2, [ground2 + 1, perch, air3]];
       } else if (kind2 instanceof Shooter) {
-        _block$1 = [mix2.perch, perch, [ground, perch + 1, air3]];
+        _block$1 = [mix2.perch, perch, [ground2, perch + 1, air3]];
       } else if (kind2 instanceof Bouncer) {
-        _block$1 = [mix2.air, air3, [ground, perch, air3 + 1]];
+        _block$1 = [mix2.air, air3, [ground2, perch, air3 + 1]];
       } else if (kind2 instanceof Hexer) {
-        _block$1 = [mix2.perch, perch, [ground, perch + 1, air3]];
+        _block$1 = [mix2.perch, perch, [ground2, perch + 1, air3]];
       } else {
         _block$1 = [List$Empty$const, 0, dealt];
       }
@@ -83592,10 +83592,10 @@ function drawGlyph(ctx2, name4, x2, y2, u2, col) {
       ctx2.stroke();
     }, "box"),
     // a path built by `path`, filled (or only outlined)
-    fill: /* @__PURE__ */ __name((path, outline = false) => {
+    fill: /* @__PURE__ */ __name((path, outline2 = false) => {
       ctx2.beginPath();
       path();
-      if (outline) ctx2.stroke();
+      if (outline2) ctx2.stroke();
       else ctx2.fill();
     }, "fill"),
     thick: /* @__PURE__ */ __name((k2, f2) => {
@@ -83615,7 +83615,7 @@ function drawGlyph(ctx2, name4, x2, y2, u2, col) {
       ctx2.bezierCurveTo(...P2(-1.3 * k2, -0.1 * k2), ...P2(-0.6 * k2, -1.15 * k2), ...P2(0, -0.4 * k2));
       ctx2.bezierCurveTo(...P2(0.6 * k2, -1.15 * k2), ...P2(1.3 * k2, -0.1 * k2), ...P2(0, 0.85 * k2));
     }, "heartPath"),
-    heart: /* @__PURE__ */ __name((k2, outline = false) => g2.fill(() => g2.heartPath(k2), outline), "heart"),
+    heart: /* @__PURE__ */ __name((k2, outline2 = false) => g2.fill(() => g2.heartPath(k2), outline2), "heart"),
     // `inside` drawn only within the path `path` makes
     clip: /* @__PURE__ */ __name((path, inside4) => {
       ctx2.save();
@@ -83696,6 +83696,8 @@ var FONTS = {
 var BTN = { A: GREEN, B: RED, X: BLUE, Y: GOLD };
 var padNow = null;
 var ZOOM = 2.5;
+var FOOT_ZOOM = 1.6;
+var FOOT_K = 0.8;
 var WHOLE_CARD_H = 92;
 var CARD_W = 600;
 var CARD_TEXT = 470;
@@ -83838,7 +83840,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     if (k2 === "bonus") return FAMILY[bonusOf(n2.kind.bonus)[2]];
     return n2.kind instanceof Keystone ? INK : KIND[k2];
   }, "colorOf");
-  const radiusOf = /* @__PURE__ */ __name((k2) => wholeTree ? R2[k2] * scaleOf() : k2 === "bonus" ? BONUS_R : ICON_AT[k2] ? NOTABLE_R : R2[k2] * scaleOf(), "radiusOf");
+  const radiusOf = /* @__PURE__ */ __name((k2) => lens.whole ? R2[k2] : (k2 === "bonus" ? BONUS_R : ICON_AT[k2] ? NOTABLE_R : R2[k2] * 1.6) * lens.k, "radiusOf");
   function nodeGlyph(n2, x2, y2, r2, col) {
     const k2 = kindOf(n2);
     if (k2 === "bonus") drawGlyph(ctx2, bonusOf(n2.kind.bonus)[1], x2, y2, r2 * 0.64, col);
@@ -84260,6 +84262,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       if (hit) focusId = mouseNode = hit.id;
       return;
     }
+    lens = paneLens();
     for (const n2 of nodes2) {
       const [x2, y2] = project(n2.x, n2.y);
       if (Math.hypot(mx - x2, my - y2) < radiusOf(kindOf(n2)) + 6 && inPane(mx, my)) {
@@ -84282,18 +84285,17 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       hoverId = null;
     }
   });
-  const scaleOf = /* @__PURE__ */ __name(() => wholeTree ? 1 : 1.6, "scaleOf");
+  let lens;
   function baseScale(a2 = PANE_AREA) {
     return Math.min(a2.w / (bounds.x1 - bounds.x0), a2.h / (bounds.y1 - bounds.y0));
   }
   __name(baseScale, "baseScale");
-  function project(x2, y2) {
+  function paneLens() {
     const a2 = wholeTree ? WHOLE_AREA : PANE_AREA;
-    const zoom = wholeTree ? 0.92 : ZOOM, sc2 = baseScale(a2) * zoom;
-    const c2 = wholeTree ? [(bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2] : cam2;
-    return [a2.x + a2.w / 2 + (x2 - c2[0]) * sc2, a2.y + a2.h / 2 - (y2 - c2[1]) * sc2 - (wholeTree ? 0 : 40)];
+    return wholeTree ? { a: a2, sc: baseScale(a2) * 0.92, c: [(bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2], dy: 0, whole: true, k: 1, name: F2.tag, nameY: 11 + 16 * T2 } : { a: a2, sc: baseScale(a2) * ZOOM, c: cam2, dy: 40, whole: false, k: 1, name: F2.label, nameY: 25 + 21 * T2 };
   }
-  __name(project, "project");
+  __name(paneLens, "paneLens");
+  const project = /* @__PURE__ */ __name((x2, y2, L2 = lens) => [L2.a.x + L2.a.w / 2 + (x2 - L2.c[0]) * L2.sc, L2.a.y + L2.a.h / 2 - (y2 - L2.c[1]) * L2.sc - L2.dy], "project");
   const inPane = /* @__PURE__ */ __name((x2, y2) => x2 > PANE_AREA.x && x2 < PANE_AREA.x + PANE_AREA.w && y2 > PANE_AREA.y && y2 < PANE_AREA.y + PANE_AREA.h, "inPane");
   const DEADZONE = { w: 0.5, h: 0.36 };
   function moveCamera(f2) {
@@ -84306,21 +84308,14 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     cam2 = [clampTo(f2.x, cam2[0], hx), clampTo(f2.y, cam2[1], hy)];
   }
   __name(moveCamera, "moveCamera");
-  function drawPane(d2) {
-    moveCamera(byId.get(focusId));
-    const hovering = hoverId != null && hoverId !== focusId && byId.has(hoverId);
-    const f2 = byId.get(hovering ? hoverId : focusId);
-    card(PANE_AREA.x, PANE_AREA.y, PANE_AREA.w, PANE_AREA.h, PANE);
-    ctx2.save();
-    ctx2.beginPath();
-    ctx2.roundRect(PANE_AREA.x + 2, PANE_AREA.y + 2, PANE_AREA.w - 4, PANE_AREA.h - 4, 12);
-    ctx2.clip();
+  function drawTree(d2, L2) {
+    lens = L2;
     links.forEach(([a2, b2], i2) => {
       const on2 = d2.owned.has(a2) && d2.owned.has(b2);
       if (d2.fogged(byId.get(a2)) || d2.fogged(byId.get(b2))) ctx2.globalAlpha = 0.25;
       const [ax, ay] = project(byId.get(a2).x, byId.get(a2).y), [bx, by] = project(byId.get(b2).x, byId.get(b2).y);
       ctx2.strokeStyle = on2 ? INK : "rgba(60,40,35,0.32)";
-      ctx2.lineWidth = on2 ? wholeTree ? 2.5 : 4 : wholeTree ? 1 : 1.6;
+      ctx2.lineWidth = on2 ? L2.whole ? 2.5 : 4 : L2.whole ? 1 : 1.6;
       ctx2.beginPath();
       ctx2.moveTo(ax, ay);
       const c2 = bends[i2];
@@ -84330,7 +84325,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.globalAlpha = 1;
     });
     ctx2.save();
-    ctx2.setLineDash(wholeTree ? [1, 3] : [2, 5]);
+    ctx2.setLineDash(L2.whole ? [1, 3] : [2, 5]);
     ctx2.lineCap = "round";
     for (const [k2, id3] of spokes) {
       const K2 = byId.get(k2), n2 = byId.get(id3), [kx, ky] = project(K2.x, K2.y), [nx, ny] = project(n2.x, n2.y);
@@ -84340,7 +84335,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const can = d2.available(n2) && !d2.owned.has(id3);
       ctx2.globalAlpha = d2.fogged(K2) ? 0.35 : 1;
       ctx2.strokeStyle = can ? "rgba(31,159,181,0.75)" : "rgba(60,40,35,0.28)";
-      ctx2.lineWidth = wholeTree ? 1 : can ? 2.2 : 1.6;
+      ctx2.lineWidth = L2.whole ? 1 : can ? 2.2 : 1.6;
       ctx2.beginPath();
       ctx2.moveTo(kx + ux * from, ky + uy * from);
       ctx2.lineTo(nx - ux * to2, ny - uy * to2);
@@ -84357,24 +84352,24 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.save();
       ctx2.globalAlpha = done3 ? 0.45 : 1;
       ctx2.strokeStyle = OR_RED;
-      ctx2.lineWidth = wholeTree ? 1.5 : 3;
-      ctx2.setLineDash(wholeTree ? [3, 3] : [7, 6]);
+      ctx2.lineWidth = L2.whole ? 1.5 : 3;
+      ctx2.setLineDash(L2.whole ? [3, 3] : [7, 6]);
       ctx2.beginPath();
       ctx2.moveTo(ax, ay);
       ctx2.lineTo(bx, by);
       ctx2.stroke();
       ctx2.setLineDash([]);
-      const mx = (ax + bx) / 2, my = (ay + by) / 2, w2 = (wholeTree ? 20 : 36) * T2, h2 = (wholeTree ? 13 : 21) * T2;
+      const mx = (ax + bx) / 2, my = (ay + by) / 2, w2 = (L2.whole ? 20 : 36) * T2, h2 = (L2.whole ? 13 : 21) * T2;
       ctx2.beginPath();
       ctx2.roundRect(mx - w2 / 2, my - h2 / 2, w2, h2, h2 / 2);
       ctx2.fillStyle = OR_RED;
       ctx2.fill();
-      say("OR", mx, my + h2 * 0.3, wholeTree ? F2.wee : F2.tag, "#fff", "center");
+      say("OR", mx, my + h2 * 0.3, L2.whole ? F2.wee : F2.tag, "#fff", "center");
       ctx2.restore();
     }
     for (const n2 of nodes2) {
       const [x2, y2] = project(n2.x, n2.y);
-      if (x2 < PANE_AREA.x - 30 || x2 > PANE_AREA.x + PANE_AREA.w + 30 || y2 < PANE_AREA.y - 30 || y2 > PANE_AREA.y + PANE_AREA.h + 30) continue;
+      if (x2 < L2.a.x - 30 || x2 > L2.a.x + L2.a.w + 30 || y2 < L2.a.y - 30 || y2 > L2.a.y + L2.a.h + 30) continue;
       const k2 = kindOf(n2), r2 = radiusOf(k2), has5 = d2.owned.has(n2.id), can = d2.available(n2);
       if (d2.fogged(n2) && !d2.offered(n2)) {
         ctx2.globalAlpha = k2 === "key" ? 0.35 : 0.2;
@@ -84396,12 +84391,12 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       if (out) {
         ctx2.globalAlpha = 0.8;
         ctx2.strokeStyle = INK;
-        ctx2.lineWidth = wholeTree ? 1.5 : 2.5;
+        ctx2.lineWidth = L2.whole ? 1.5 : 2.5;
         ctx2.beginPath();
         ctx2.moveTo(x2 - r2 * 0.7, y2 - r2 * 0.7);
         ctx2.lineTo(x2 + r2 * 0.7, y2 + r2 * 0.7);
         ctx2.stroke();
-        if (!wholeTree) {
+        if (!L2.whole) {
           const chose = byId.get(twin(d2.w.tree, n2.id)[0]), [kx, ky] = project(byId.get(n2.cell).x, byId.get(n2.cell).y);
           const len = Math.hypot(x2 - kx, y2 - ky) || 1, ux = (x2 - kx) / len, uy = (y2 - ky) / len;
           ctx2.font = F2.small;
@@ -84415,16 +84410,16 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
           ctx2.fillText(note, nx, ny);
         }
       }
-      if (!wholeTree) nodeGlyph(n2, x2, y2, r2, out ? "#9a8d86" : has5 ? "#fff" : col);
+      if (!L2.whole) nodeGlyph(n2, x2, y2, r2, out ? "#9a8d86" : has5 ? "#fff" : col);
       ctx2.globalAlpha = 1;
-      const lv2 = d2.levelOf(n2);
-      if (lv2 > 0) {
-        const bx = x2 + r2 * 0.95, by = y2 - r2 * 0.85, br2 = (wholeTree ? 7 : 11) * T2;
+      const lv = d2.levelOf(n2);
+      if (lv > 0) {
+        const bx = x2 + r2 * 0.95, by = y2 - r2 * 0.85, br2 = (L2.whole ? 7 : 11) * T2;
         ctx2.beginPath();
         ctx2.arc(bx, by, br2, 0, Math.PI * 2);
         ctx2.fillStyle = INK;
         ctx2.fill();
-        say(String(lv2), bx, by + br2 * 0.42, wholeTree ? F2.wee : F2.tag, "#fff", "center");
+        say(String(lv), bx, by + br2 * 0.42, L2.whole ? F2.wee : F2.tag, "#fff", "center");
       }
     }
     for (const id3 of d2.route) {
@@ -84435,6 +84430,20 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.stroke();
     }
     drawFog(d2);
+    for (const c2 of cells3) {
+      const [x2, y2] = project(c2.x, c2.y);
+      ctx2.globalAlpha = d2.fogged(byId.get(c2.id)) ? 0.45 : 1;
+      ctx2.font = L2.name;
+      ctx2.textAlign = "center";
+      ctx2.lineJoin = "round";
+      ctx2.strokeStyle = PANE;
+      ctx2.lineWidth = 5;
+      const ly = y2 + L2.nameY;
+      ctx2.strokeText(c2.name, x2, ly);
+      ctx2.fillStyle = d2.unlocked.has(c2.id) ? STRONG : "#8a7a73";
+      ctx2.fillText(c2.name, x2, ly);
+      ctx2.globalAlpha = 1;
+    }
     for (const id3 of d2.offer) {
       const n2 = byId.get(id3), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
       const pulse2 = (Math.sin(performance.now() / 180) + 1) / 2;
@@ -84451,22 +84460,20 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.lineWidth = 3.5;
       ctx2.strokeStyle = TEAL;
       ctx2.stroke();
-      if (!wholeTree) nodeGlyph(n2, x2, y2, r2, colorOf(n2));
+      if (!L2.whole) nodeGlyph(n2, x2, y2, r2, colorOf(n2));
     }
-    for (const c2 of cells3) {
-      const [x2, y2] = project(c2.x, c2.y);
-      ctx2.globalAlpha = d2.fogged(byId.get(c2.id)) ? 0.45 : 1;
-      ctx2.font = wholeTree ? F2.tag : F2.label;
-      ctx2.textAlign = "center";
-      ctx2.lineJoin = "round";
-      ctx2.strokeStyle = PANE;
-      ctx2.lineWidth = 5;
-      const ly = y2 + (wholeTree ? 11 + 16 * T2 : 25 + 21 * T2);
-      ctx2.strokeText(c2.name, x2, ly);
-      ctx2.fillStyle = d2.unlocked.has(c2.id) ? STRONG : "#8a7a73";
-      ctx2.fillText(c2.name, x2, ly);
-      ctx2.globalAlpha = 1;
-    }
+  }
+  __name(drawTree, "drawTree");
+  function drawPane(d2) {
+    moveCamera(byId.get(focusId));
+    const hovering = hoverId != null && hoverId !== focusId && byId.has(hoverId);
+    const f2 = byId.get(hovering ? hoverId : focusId);
+    card(PANE_AREA.x, PANE_AREA.y, PANE_AREA.w, PANE_AREA.h, PANE);
+    ctx2.save();
+    ctx2.beginPath();
+    ctx2.roundRect(PANE_AREA.x + 2, PANE_AREA.y + 2, PANE_AREA.w - 4, PANE_AREA.h - 4, 12);
+    ctx2.clip();
+    drawTree(d2, paneLens());
     const cur = byId.get(focusId), [fx2, fy] = project(cur.x, cur.y), fr2 = radiusOf(kindOf(cur)) + 8;
     ctx2.strokeStyle = INK;
     ctx2.lineWidth = 4;
@@ -84557,15 +84564,6 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       body3 = shown("fog") ? [near ? "Take a node in a neighboring clear class to reveal this" : boss2] : [];
       status = "Closed";
       go2 = false;
-    } else if (d2.offered(f2)) {
-      const near = nearNotables(f2).map(notableName).join(", ");
-      title = `Foothold: ${region_name(regionOf.get(f2.id))}, ${byId.get(f2.cell)?.kind.name ?? ""}'s ring`;
-      body3 = [near ? `Near ${near}` : "Free node on this ring"];
-      status = `Open \xB7 +${pointWords(foothold_points(d2.p))}`;
-      go2 = true;
-    } else if (d2.choosing) {
-      status = "Choose a foothold first";
-      go2 = false;
     }
     if (hovering && !fog) {
       plan = null;
@@ -84612,8 +84610,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx2.strokeStyle = GOLD;
     ctx2.globalAlpha = dashed ? 0.85 : 1;
     ctx2.lineCap = "round";
-    ctx2.lineWidth = dashed ? wholeTree ? 2 : 3 : wholeTree ? 3 : 5;
-    if (dashed) ctx2.setLineDash(wholeTree ? [4, 4] : [8, 7]);
+    ctx2.lineWidth = dashed ? lens.whole ? 2 : 3 : lens.whole ? 3 : 5;
+    if (dashed) ctx2.setLineDash(lens.whole ? [4, 4] : [8, 7]);
     for (let i2 = 1; i2 < ids.length; i2++) {
       const a2 = ids[i2 - 1], b2 = ids[i2], fwd = edgeAt.get(`${a2}-${b2}`), back3 = edgeAt.get(`${b2}-${a2}`);
       const c2 = bends[fwd ?? back3];
@@ -84627,18 +84625,6 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx2.restore();
   }
   __name(drawWay, "drawWay");
-  const notableName = /* @__PURE__ */ __name((n2) => {
-    const g2 = n2.kind.grant;
-    if (g2 instanceof GrantSkill) {
-      const s2 = g2[0].effect.constructor.name.replace(/(.)([A-Z])/g, "$1 $2").toLowerCase();
-      return s2[0].toUpperCase() + s2.slice(1);
-    }
-    return grant_name(g2).split(": ")[0];
-  }, "notableName");
-  function nearNotables(f2) {
-    return nodes2.filter((n2) => n2.kind instanceof Notable && n2.id !== f2.id).sort((a2, b2) => Math.hypot(a2.x - f2.x, a2.y - f2.y) - Math.hypot(b2.x - f2.x, b2.y - f2.y)).slice(0, 2);
-  }
-  __name(nearNotables, "nearNotables");
   function drawFog(d2) {
     const now = performance.now(), t2 = burn ? (now - burn.t0) / 1e3 : 1;
     if (burn && t2 >= 1) burn = null;
@@ -84715,31 +84701,26 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     say("THIS NODE", ix + 12, yy + 20 * T2, F2.section, "#8a5a00");
     effect.forEach((l2, i2) => say(l2, ix + 12, yy + (44 + i2 * 24) * T2, F2.effect, STRONG));
     more.forEach((l2, i2) => say(l2, ix + 12, yy + (42 + effect.length * 24 + i2 * 21) * T2, F2.small, BODY));
-    yy += bh2 + 22 * T2;
+    yy += bh2 + 12;
     const names = opens2.map((c2) => byId.get(c2).kind.name);
     const fog = clamp3(wrap(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), 2, F2.strong, iw);
-    const fogY = y2 + h2 - 44 * T2 - 12 - (fog.length - 1) * 23 * T2, room4 = fogY - 32 * T2;
-    if (yy + 24 * T2 <= room4) {
-      say(`On ${cls}'s ring`, ix, yy, F2.section, SECTION);
-      yy += 24 * T2;
-    }
-    const notables = nodes2.filter((n2) => n2.cell === K2.id && n2.kind instanceof Notable);
-    for (const nb of notables) {
-      if (yy > room4) break;
-      const k2 = kindOf(nb), text2 = grant_name(nb.kind.grant), named = text2.includes(": ");
-      const name4 = named ? text2.split(": ")[0] : notableName(nb), what = named ? text2.split(": ").slice(1).join(": ") : text2;
-      shapePath(k2, ix + 7, yy - 5 * T2, 6 * T2);
-      ctx2.fillStyle = KIND[k2];
-      ctx2.fill();
-      say(fit(name4, F2.strong, iw - 24), ix + 20 * T2, yy, F2.strong, STRONG);
-      yy += 20 * T2;
-      const fits2 = Math.min(3, Math.floor((room4 + 14 * T2 - yy) / (19 * T2)) + 1);
-      if (fits2 > 0) for (const l2 of clamp3(wrap(what, F2.small, iw - 20 * T2), fits2, F2.small, iw - 20 * T2)) {
-        say(l2, ix + 20 * T2, yy, F2.small, BODY);
-        yy += 19 * T2;
-      }
-      yy += 6 * T2;
-    }
+    const fogY = y2 + h2 - 44 * T2 - 12 - (fog.length - 1) * 23 * T2;
+    const L2 = r2.lens = { a: { x: ix, y: yy, w: iw, h: fogY - 24 * T2 - yy }, sc: baseScale(PANE_AREA) * FOOT_ZOOM, c: [f2.x, f2.y], dy: 0, whole: false, k: FOOT_K, name: F2.tag, nameY: 18 + 14 * T2 };
+    const clear3 = new Set(opens2);
+    ctx2.save();
+    ctx2.fillStyle = PANE;
+    ctx2.beginPath();
+    ctx2.roundRect(L2.a.x, L2.a.y, L2.a.w, L2.a.h, 10);
+    ctx2.fill();
+    ctx2.clip();
+    const only = /* @__PURE__ */ __name((n2) => n2.id === f2.id, "only");
+    drawTree({ ...d2, offer: [f2.id], offered: only, available: only, fogged: /* @__PURE__ */ __name((n2) => d2.fogged(n2) && !clear3.has(cellOf.get(n2.id)), "fogged") }, L2);
+    ctx2.restore();
+    ctx2.strokeStyle = "rgba(59,43,37,0.3)";
+    ctx2.lineWidth = 1.5;
+    ctx2.beginPath();
+    ctx2.roundRect(L2.a.x, L2.a.y, L2.a.w, L2.a.h, 10);
+    ctx2.stroke();
     fog.forEach((l2, i2) => say(l2, ix, fogY + i2 * 23 * T2, F2.strong, "#16707f"));
     if (on2) {
       const by = y2 + h2 - 18 * T2;
@@ -85125,7 +85106,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     if (byId.has(id3)) focusId = id3;
   }, "point");
   const nodeName = /* @__PURE__ */ __name((id3) => byId.has(id3) ? label_brief(byId.get(id3)) : `node ${id3}`, "nodeName");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, key: key5, pad, draw, point: point2, nodeName, focus: /* @__PURE__ */ __name(() => focusId, "focus"), hover: /* @__PURE__ */ __name(() => hoverId, "hover"), camera: /* @__PURE__ */ __name(() => cam2, "camera") };
+  const cards = /* @__PURE__ */ __name(() => cardRects.map(({ id: id3, x: x2, y: y2, w: w2, h: h2, lens: L2 }) => ({ id: id3, box: { x: x2, y: y2, w: w2, h: h2 }, window: L2.a, at: /* @__PURE__ */ __name((tx, ty) => project(tx, ty, L2), "at") })), "cards");
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, key: key5, pad, draw, point: point2, nodeName, focus: /* @__PURE__ */ __name(() => focusId, "focus"), hover: /* @__PURE__ */ __name(() => hoverId, "hover"), camera: /* @__PURE__ */ __name(() => cam2, "camera"), cards };
 }
 __name(createTreeScreen, "createTreeScreen");
 
@@ -85921,6 +85903,7 @@ __name(createOptionsScreen, "createOptionsScreen");
 // notes.js
 var TAGS = ["bug", "too hard", "too easy", "unclear", "ugly", "feels good"];
 var CLIP_MS = 6e4;
+var NOTE_CHARS = 2e4;
 var IMG_SIDE = 640;
 var noteRun = /* @__PURE__ */ __name((note, { replay: replay2, difficulty, peak }) => ({
   v: 1,
@@ -85951,8 +85934,12 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
   el2.innerHTML = '<div class="box"></div><div class="aim"></div><div class="card sticker"></div>';
   document.body.appendChild(el2);
   const boxEl = el2.querySelector(".box"), aimEl = el2.querySelector(".aim"), card = el2.querySelector(".card");
-  card.innerHTML = '<p class="step"></p><div class="tags"></div><input name="text" type="text" maxlength="200" autocomplete="off" placeholder="Type a note (optional) \xB7 Enter saves"><div class="foot"></div>';
+  card.innerHTML = `<p class="step"></p><div class="tags"></div><textarea name="text" rows="1" maxlength="${NOTE_CHARS}" autocomplete="off" placeholder="Type a note (optional) \xB7 Enter saves \xB7 Shift+Enter adds a line"></textarea><div class="foot"></div>`;
   const [stepEl, tagsEl, input, footEl] = card.children;
+  input.addEventListener("input", () => {
+    input.style.height = "auto";
+    input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`;
+  });
   let open = false, byPad = false, pad = null, prev = [], drain = false;
   let shot2 = null, box3 = null, anchor = null, aim = [0, 0], stage = "box", focus = 0, tags = /* @__PURE__ */ new Set();
   let mic = null, rec = null, recAt = 0, clip = null, clipMs = 0, micNote = "", lastMove = 0;
@@ -86113,7 +86100,7 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
         startRec();
       }
     } else if (e2.code === "Escape") close(false);
-    else if (e2.code === "Enter" && (typing || !e2.target?.closest?.("button")) || e2.code === "KeyF" && !typing && !e2.repeat) {
+    else if (e2.code === "Enter" && !(typing && e2.shiftKey) && (typing || !e2.target?.closest?.("button")) || e2.code === "KeyF" && !typing && !e2.repeat) {
       e2.preventDefault();
       close(true);
     }
@@ -86229,6 +86216,7 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
     input.hidden = byPad;
     if (fresh3) {
       input.value = "";
+      input.style.height = "";
       if (!byPad) input.focus();
     }
     if (recording) requestAnimationFrame(() => rec && render());
@@ -87349,6 +87337,59 @@ function wallAt(r2, open, [a2, b2]) {
   return [!open.free(a2 - 0.02, y2), !open.free(b2 + 0.02, y2)];
 }
 __name(wallAt, "wallAt");
+function shapes(solids) {
+  const e2 = 0.02, meet = /* @__PURE__ */ __name((a2, b2) => a2.x <= b2.x + b2.w + e2 && b2.x <= a2.x + a2.w + e2 && a2.y <= b2.y + b2.h + e2 && b2.y <= a2.y + a2.h + e2, "meet");
+  const group2 = solids.map((_2, i2) => i2), root = /* @__PURE__ */ __name((i2) => group2[i2] === i2 ? i2 : group2[i2] = root(group2[i2]), "root");
+  solids.forEach((a2, i2) => solids.forEach((b2, j2) => {
+    if (j2 > i2 && meet(a2, b2)) group2[root(j2)] = root(i2);
+  }));
+  const out = /* @__PURE__ */ new Map();
+  solids.forEach((r2, i2) => out.set(root(i2), [...out.get(root(i2)) ?? [], r2]));
+  return [...out.values()];
+}
+__name(shapes, "shapes");
+function outline(part) {
+  const cuts = /* @__PURE__ */ __name((f2) => [...new Set(part.flatMap(f2))].sort((a2, b2) => a2 - b2), "cuts");
+  const xs2 = cuts((r2) => [r2.x, r2.x + r2.w]), ys2 = cuts((r2) => [r2.y, r2.y + r2.h]);
+  const solid3 = /* @__PURE__ */ __name((i2, j2) => {
+    if (i2 < 0 || j2 < 0 || i2 >= xs2.length - 1 || j2 >= ys2.length - 1) return false;
+    const x2 = (xs2[i2] + xs2[i2 + 1]) / 2, y2 = (ys2[j2] + ys2[j2 + 1]) / 2;
+    return part.some((r2) => x2 > r2.x && x2 < r2.x + r2.w && y2 > r2.y && y2 < r2.y + r2.h);
+  }, "solid");
+  const from = /* @__PURE__ */ new Map(), add4 = /* @__PURE__ */ __name((a2, b2) => from.set(`${a2}`, [...from.get(`${a2}`) ?? [], [a2, b2]]), "add");
+  for (let i2 = 0; i2 < xs2.length - 1; i2++) for (let j2 = 0; j2 < ys2.length - 1; j2++) {
+    if (!solid3(i2, j2)) continue;
+    const [x0, x1, y0, y1] = [xs2[i2], xs2[i2 + 1], ys2[j2], ys2[j2 + 1]];
+    if (!solid3(i2, j2 - 1)) add4([x0, y0], [x1, y0]);
+    if (!solid3(i2 + 1, j2)) add4([x1, y0], [x1, y1]);
+    if (!solid3(i2, j2 + 1)) add4([x1, y1], [x0, y1]);
+    if (!solid3(i2 - 1, j2)) add4([x0, y1], [x0, y0]);
+  }
+  const dir = /* @__PURE__ */ __name(([a2, b2]) => [Math.sign(b2[0] - a2[0]), Math.sign(b2[1] - a2[1])], "dir");
+  const loops2 = [];
+  for (const list of from.values()) while (list.length) {
+    let e2 = list.pop();
+    const loop = [e2[0]];
+    for (; ; ) {
+      const next3 = from.get(`${e2[1]}`);
+      if (!next3?.length) break;
+      const [dx, dy] = dir(e2), k2 = Math.max(0, next3.findIndex((n3) => {
+        const [nx2, ny2] = dir(n3);
+        return dx * ny2 - dy * nx2 > 0;
+      }));
+      const n2 = next3.splice(k2, 1)[0], [nx, ny] = dir(n2);
+      if (nx !== dx || ny !== dy) loop.push(e2[1]);
+      e2 = n2;
+    }
+    const [fx2, fy] = dir([loop[0], loop[1] ?? e2[1]]), [lx, ly] = dir(e2);
+    if (fx2 === lx && fy === ly) loop.shift();
+    loops2.push(loop);
+  }
+  return loops2;
+}
+__name(outline, "outline");
+var PLANK = 0.24;
+var plankDrawn = /* @__PURE__ */ __name((r2) => ({ x: r2.x, y: r2.y + r2.h - Math.min(r2.h, PLANK), w: r2.w, h: Math.min(r2.h, PLANK) }), "plankDrawn");
 
 // delta.js
 var KEY2 = "trip.save";
@@ -88772,6 +88813,10 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "The Cavalier's dash attack now shows speed lines and a glint on the lance's point, not a crescent over the knight.",
+    "Ground that touches is now drawn as one piece: no more glued-together boxes. Mine ledges join up, and drop-through planks are thinner with no outline.",
+    "Picking a foothold shows the tree around each one, zoomed in on it, instead of a list of its ring's skills.",
+    "Playtest notes can be as long as you like: the box grows as you type, and Shift+Enter starts a new line.",
     "At the rest stop you now heal at a heart shrine: press up at the stone with the pink heart. The heart fades once you've used it. The campfire is just for looks there.",
     "The Warden has a hall of his own and a new fight: a tell for every move, a charge, a ball sweep and a chain leap onto the planks, an iron plate with openings, and a second phase at half health. Touching any boss outside an attack is now a light bump.",
     "Hits feel bigger as they climb: a white flash and chips on a hit, red on a crit, a freeze and a camera nudge on a kill, a longer freeze and a heavier blow on a boss kill or parry, a light screen shake, pad rumble, and a small push back on every melee hit. Screen shake and Rumble switches in Options."
@@ -89095,10 +89140,9 @@ function driftBackdrop() {
 __name(driftBackdrop, "driftBackdrop");
 var TILES = {
   // fill, capSpan: tiles per texture repeat; cap: the cap's height
-  // round: an open corner's radius; lip: how far the cap overhangs an end; post: an end is an iron-shod
-  // post reaching this far below the cap; wave: how ragged the cap's foot is; shade: the open sides'
-  // shadow, and the cap's edge; tufts: grass over the top. A zone's colour is baked into its
-  // fill and cap (design/tiles/cut_tiles.py LOOK), not laid over them here (TRIP-311)
+  // round: an open corner's radius; lip: how far the cap overhangs an end; wave: how ragged the cap's
+  // foot is; shade: the outline's shadow, and the cap's edge; tufts: grass over the top. A zone's
+  // colour is baked into its fill and cap (design/tiles/cut_tiles.py LOOK), not laid over them here (TRIP-311)
   // deco: painted pieces (design/tiles/cut_deco.sh) on open tops and hanging under open undersides,
   // [name, height in tiles]; about one a tile, picked by the world's x
   // slab: a one-way platform's top, face and underside colours (and a stone's mortar), a seam every `plank` tiles
@@ -89121,7 +89165,6 @@ var TILES = {
     capSpan: 4,
     round: 0.12,
     lip: 0.06,
-    post: 0.35,
     wave: 0,
     shade: "#3a2416",
     plank: 3,
@@ -89254,8 +89297,6 @@ function slabTexture(set2, [top, face, under, mortar]) {
   return tileTextures.get(key5);
 }
 __name(slabTexture, "slabTexture");
-var slabEdges = /* @__PURE__ */ new Map();
-var slabEdge = /* @__PURE__ */ __name((set2, color) => slabEdges.get(set2) ?? slabEdges.set(set2, new es({ color })).get(set2), "slabEdge");
 function tiled(x2, y2, w2, h2, map5, sx, sy, color = 16777215) {
   const g2 = new ha(w2, h2), uv = g2.attributes.uv;
   for (let i2 = 0; i2 < uv.count; i2++) uv.setXY(i2, (x2 + uv.getX(i2) * w2) / sx, sy ? (y2 + uv.getY(i2) * h2) / sy : uv.getY(i2));
@@ -89264,54 +89305,44 @@ function tiled(x2, y2, w2, h2, map5, sx, sy, color = 16777215) {
   return m2;
 }
 __name(tiled, "tiled");
-function block2(r2, rs2, doors = []) {
+function block2(r2) {
   const set2 = pal.tiles ?? pal.art, t2 = TILES[set2];
-  if (!t2 || r2.one_way) {
-    const g2 = new jl(), edge = new Bs(new ha(r2.w + 0.14, r2.h + 0.14), t2 ? slabEdge(set2, t2.slab[2]) : edgeMat);
-    edge.position.set(r2.x + r2.w / 2, r2.y + r2.h / 2, -0.02);
-    g2.add(edge);
-    if (t2) return g2.add(tiled(r2.x, r2.y, r2.w, r2.h, slabTexture(set2, t2.slab), t2.plank, 0));
-    const m3 = new Bs(new ha(r2.w, r2.h), new es({ color: r2.one_way ? pal.oneway : pal.solid }));
-    m3.position.set(r2.x + r2.w / 2, r2.y + r2.h / 2, 0);
-    return g2.add(m3);
+  if (t2) {
+    const p2 = plankDrawn(r2);
+    return tiled(p2.x, p2.y, p2.w, p2.h, slabTexture(set2, t2.slab), t2.plank, 0);
   }
-  const M2 = 0.4, w2 = r2.w + 2 * M2, h2 = r2.h + 2 * M2;
+  const g2 = new jl(), edge = new Bs(new ha(r2.w + 0.14, r2.h + 0.14), edgeMat);
+  edge.position.set(r2.x + r2.w / 2, r2.y + r2.h / 2, -0.02);
+  const m2 = new Bs(new ha(r2.w, r2.h), new es({ color: r2.one_way ? pal.oneway : pal.solid }));
+  m2.position.set(r2.x + r2.w / 2, r2.y + r2.h / 2, 0);
+  return g2.add(edge, m2);
+}
+__name(block2, "block");
+function ground(part, rs2, doors = []) {
+  const set2 = pal.tiles ?? pal.art, t2 = TILES[set2];
+  const M2 = 0.4;
+  const x0 = Math.min(...part.map((r2) => r2.x)) - M2, y0 = Math.max(...part.map((r2) => r2.y + r2.h)) + M2;
+  const w2 = Math.max(...part.map((r2) => r2.x + r2.w)) + M2 - x0, h2 = y0 - Math.min(...part.map((r2) => r2.y)) + M2;
   const px = Math.min(64, Math.floor(4096 / Math.max(w2, h2)));
   const c2 = Object.assign(document.createElement("canvas"), { width: Math.ceil(w2 * px), height: Math.ceil(h2 * px) });
   const map5 = blockTexture(c2);
   const m2 = new Bs(new ha(c2.width / px, c2.height / px), blockMaterial(map5));
-  m2.position.set(r2.x - M2 + c2.width / px / 2, r2.y + r2.h + M2 - c2.height / px / 2, 0);
+  m2.position.set(x0 + c2.width / px / 2, y0 - c2.height / px / 2, 0);
   m2.userData.ownsMap = true;
-  const solids = rs2.filter((o2) => !o2.one_way), open = openEdges(r2, solids), group2 = new jl().add(m2);
-  const JOIN = 0.2, SNUG = 2 / px, x0 = r2.x - M2, y0 = r2.y + r2.h + M2;
-  const snap = /* @__PURE__ */ __name((v3, o2, round4) => o2 + round4((v3 - o2) * px) / px, "snap");
-  const joins = solids.flatMap((n2) => {
-    const x2 = snap(Math.max(r2.x - JOIN, n2.x - SNUG), x0, Math.floor), y2 = snap(Math.max(r2.y - JOIN, n2.y - SNUG), y0, Math.floor);
-    const w3 = snap(Math.min(r2.x + r2.w + JOIN, n2.x + n2.w + SNUG), x0, Math.ceil) - x2, h3 = snap(Math.min(r2.y + r2.h + JOIN, n2.y + n2.h + SNUG), y0, Math.ceil) - y2;
-    return n2 !== r2 && w3 > 0 && h3 > 0 ? [{ n: n2, open: openEdges(n2, solids), clip: [x2, y2, w3, h3] }] : [];
-  });
+  const solids = rs2.filter((o2) => !o2.one_way), opens2 = part.map((r2) => openEdges(r2, solids)), group2 = new jl().add(m2);
   if (t2.deco) {
     const bottom = Math.min(...rs2.map((o2) => o2.y)), top = Math.max(...rs2.map((o2) => o2.y + o2.h));
-    decorate(group2, r2, { top: r2.y + r2.h + 1.8 < top ? open.top : [], bottom: r2.y > bottom ? open.bottom : [] }, set2, t2.deco, doors);
+    part.forEach((r2, i2) => decorate(group2, r2, { top: r2.y + r2.h + 1.8 < top ? opens2[i2].top : [], bottom: r2.y > bottom ? opens2[i2].bottom : [] }, set2, t2.deco, doors));
   }
   const paint = /* @__PURE__ */ __name(([fill2, cap3]) => {
     const g2 = c2.getContext("2d");
     g2.setTransform(px, 0, 0, -px, -x0 * px, y0 * px);
     const fillPat = worldPattern(g2, fill2, t2.fill, t2.fill, px, false), capPat = worldPattern(g2, cap3, t2.capSpan, t2.cap, px, true);
-    for (const { n: n2, open: open2, clip } of joins) {
-      g2.save();
-      g2.beginPath();
-      g2.rect(...clip);
-      g2.clip();
-      g2.beginPath();
-      g2.rect(n2.x, n2.y, n2.w, n2.h);
-      g2.rect(r2.x, r2.y, r2.w, r2.h);
-      g2.fillStyle = fillPat;
-      g2.fill();
-      paintBlock(g2, n2, t2, open2, px, fillPat, capPat);
-      g2.restore();
-    }
-    paintBlock(g2, r2, t2, open, px, fillPat, capPat);
+    const body3 = outlinePath(part, t2);
+    g2.fillStyle = fillPat;
+    g2.fill(body3);
+    shadeOutline(g2, t2, body3, px, [x0 - 1, y0 - h2 - 1, w2 + 2, h2 + 2]);
+    part.forEach((r2, i2) => paintCap(g2, r2, t2, opens2[i2], px, capPat, body3));
     map5.needsUpdate = true;
   }, "paint");
   const fill = tilesIn.get(`${set2}-fill`), cap2 = tilesIn.get(`${set2}-cap`);
@@ -89323,7 +89354,7 @@ function block2(r2, rs2, doors = []) {
   }
   return group2;
 }
-__name(block2, "block");
+__name(ground, "ground");
 function blockTexture(c2) {
   const t2 = new Vh(c2);
   t2.premultiplyAlpha = true;
@@ -89407,47 +89438,58 @@ function frontOfBodies(bodies) {
   }
 }
 __name(frontOfBodies, "frontOfBodies");
-function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
-  const x0 = r2.x, x1 = r2.x + r2.w, y0 = r2.y, y1 = r2.y + r2.h;
-  const has5 = /* @__PURE__ */ __name((runs, a2) => runs.some(([p2, q2]) => a2 >= p2 - 1e-6 && a2 <= q2 + 1e-6), "has");
-  const R3 = Math.min(t2.round, r2.w / 2, r2.h / 2);
-  const corner3 = /* @__PURE__ */ __name((cx, cy, sx, sy, xs2, ys2, rad) => has5(xs2, cx) && has5(ys2, cy) && open.free(cx + sx * 0.02, cy + sy * 0.02) ? rad : 0, "corner");
-  const rTL = corner3(x0, y1, -1, 1, open.top, open.left, R3), rTR = corner3(x1, y1, 1, 1, open.top, open.right, R3);
-  const rBL = corner3(x0, y0, -1, -1, open.bottom, open.left, R3 / 2), rBR = corner3(x1, y0, 1, -1, open.bottom, open.right, R3 / 2);
-  const body3 = new Path2D();
-  body3.moveTo(x0 + rBL, y0);
-  body3.lineTo(x1 - rBR, y0);
-  body3.arcTo(x1, y0, x1, y0 + rBR, rBR);
-  body3.lineTo(x1, y1 - rTR);
-  body3.arcTo(x1, y1, x1 - rTR, y1, rTR);
-  body3.lineTo(x0 + rTL, y1);
-  body3.arcTo(x0, y1, x0, y1 - rTL, rTL);
-  body3.lineTo(x0, y0 + rBL);
-  body3.arcTo(x0, y0, x0 + rBL, y0, rBL);
-  body3.closePath();
+function outlinePath(part, t2) {
+  const path = new Path2D();
+  for (const loop of outline(part)) {
+    const n2 = loop.length, mid2 = /* @__PURE__ */ __name((p2, q2) => [(p2[0] + q2[0]) / 2, (p2[1] + q2[1]) / 2], "mid");
+    path.moveTo(...mid2(loop[n2 - 1], loop[0]));
+    loop.forEach((v3, k2) => {
+      const p2 = loop[(k2 + n2 - 1) % n2], q2 = loop[(k2 + 1) % n2];
+      const top = p2[0] > v3[0] || v3[0] > q2[0];
+      const outside = (v3[0] - p2[0]) * (q2[1] - v3[1]) - (v3[1] - p2[1]) * (q2[0] - v3[0]) > 0;
+      const want2 = outside ? top ? t2.round : t2.round / 2 : top ? 0 : t2.round / 2;
+      const r2 = Math.min(want2, Math.hypot(v3[0] - p2[0], v3[1] - p2[1]) / 2, Math.hypot(q2[0] - v3[0], q2[1] - v3[1]) / 2);
+      path.arcTo(v3[0], v3[1], ...mid2(v3, q2), r2);
+    });
+    path.closePath();
+  }
+  return path;
+}
+__name(outlinePath, "outlinePath");
+var SHADE_W = 0.35;
+var covers2 = /* @__PURE__ */ __name((runs, a2) => runs.some(([p2, q2]) => a2 >= p2 - 1e-6 && a2 <= q2 + 1e-6), "covers");
+function shade(g2, t2, ax, ay, bx, by, x2, y2, w2, h2) {
+  const gr2 = g2.createLinearGradient(ax, ay, bx, by);
+  gr2.addColorStop(0, t2.shade + "b3");
+  gr2.addColorStop(0.15, t2.shade + "73");
+  gr2.addColorStop(1, t2.shade + "00");
+  g2.fillStyle = gr2;
+  g2.fillRect(x2, y2, w2, h2);
+}
+__name(shade, "shade");
+function shadeOutline(g2, t2, path, px, box3) {
+  const out = new Path2D();
+  out.rect(...box3);
+  out.addPath(path);
   g2.save();
-  g2.clip(body3);
-  g2.fillStyle = fillPat;
-  g2.fillRect(x0, y0, r2.w, r2.h);
-  const band2 = Math.min(0.35, r2.w / 3, r2.h / 3);
-  const shade = /* @__PURE__ */ __name((ax, ay, bx, by, x2, y2, ww, hh2) => {
-    const gr2 = g2.createLinearGradient(ax, ay, bx, by);
-    gr2.addColorStop(0, t2.shade + "b3");
-    gr2.addColorStop(0.15, t2.shade + "73");
-    gr2.addColorStop(1, t2.shade + "00");
-    g2.fillStyle = gr2;
-    g2.fillRect(x2, y2, ww, hh2);
-  }, "shade");
-  for (const [a2, b2] of open.left) shade(x0, 0, x0 + band2, 0, x0, a2, band2, b2 - a2);
-  for (const [a2, b2] of open.right) shade(x1, 0, x1 - band2, 0, x1 - band2, a2, band2, b2 - a2);
-  for (const [a2, b2] of open.bottom) shade(0, y0, 0, y0 + band2, a2, y0, b2 - a2, band2);
+  g2.clip(path);
+  g2.fillStyle = t2.shade;
+  for (const [blur, a2] of [[SHADE_W, "ff"], [0.06, "66"]]) {
+    g2.shadowColor = t2.shade + a2;
+    g2.shadowBlur = blur * px;
+    g2.fill(out, "evenodd");
+  }
   g2.restore();
+}
+__name(shadeOutline, "shadeOutline");
+function paintCap(g2, r2, t2, open, px, capPat, body3) {
+  const x0 = r2.x, x1 = r2.x + r2.w, y0 = r2.y, y1 = r2.y + r2.h, d2 = SHADE_W;
   g2.strokeStyle = t2.shade;
   g2.lineCap = "round";
   g2.lineJoin = "round";
   const capH = Math.min(t2.cap, r2.h * 0.7);
   for (const [a2, b2] of open.top) {
-    const endL = a2 === x0 && has5(open.left, y1), endR = b2 === x1 && has5(open.right, y1);
+    const endL = a2 === x0 && covers2(open.left, y1), endR = b2 === x1 && covers2(open.right, y1);
     const L2 = endL ? a2 - t2.lip : a2, Rt2 = endR ? b2 + t2.lip : b2;
     const rl2 = endL ? Math.min(t2.round, capH / 2) : 0, rr2 = endR ? Math.min(t2.round, capH / 2) : 0;
     const foot = /* @__PURE__ */ __name((x2) => y1 - capH + t2.wave * wobble(x2), "foot");
@@ -89464,26 +89506,6 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
     capPat.setTransform(new DOMMatrix().translate(0, y1).scale(1 / px, -1 / px));
     g2.fillStyle = capPat;
     g2.fill(cap2);
-    if (t2.post) for (const [on2, ex, sx] of [[endL, L2, -1], [endR, Rt2, 1]]) {
-      if (!on2) continue;
-      const wide = 0.3 + t2.lip, drop2 = Math.max(0, Math.min(t2.post, r2.h - capH)), ix = ex - sx * wide, lo2 = y1 - capH - drop2;
-      g2.save();
-      g2.globalCompositeOperation = "multiply";
-      g2.fillStyle = "#9a7a62";
-      g2.fillRect(Math.min(ex, ix), lo2, wide, capH + drop2);
-      g2.restore();
-      g2.lineWidth = 0.06;
-      g2.beginPath();
-      g2.moveTo(ix, lo2);
-      g2.lineTo(ix, y1);
-      g2.stroke();
-      g2.fillStyle = t2.shade;
-      for (const fy of [0.3, 0.75]) {
-        g2.beginPath();
-        g2.arc((ex + ix) / 2, lo2 + (capH + drop2) * fy, 0.04, 0, 7);
-        g2.fill();
-      }
-    }
     g2.save();
     g2.clip(cap2);
     g2.beginPath();
@@ -89496,8 +89518,8 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
     const [wallL, wallR] = wallAt(r2, open, [a2, b2]);
     g2.save();
     g2.clip(body3);
-    if (wallL) shade(L2, 0, L2 - band2, 0, L2 - band2, foot(L2), band2, y1 - foot(L2));
-    if (wallR) shade(Rt2, 0, Rt2 + band2, 0, Rt2, foot(Rt2), band2, y1 - foot(Rt2));
+    if (wallL) shade(g2, t2, L2, 0, L2 - d2, 0, L2 - d2, foot(L2), d2, y1 - foot(L2));
+    if (wallR) shade(g2, t2, Rt2, 0, Rt2 + d2, 0, Rt2, foot(Rt2), d2, y1 - foot(Rt2));
     g2.restore();
     if (t2.tufts) for (let x2 = Math.ceil(L2 * 3) / 3; x2 < Rt2 - 0.15; x2 += 1 / 3) {
       if (hash(x2) < 0.6) continue;
@@ -89515,7 +89537,7 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
     }
   }
 }
-__name(paintBlock, "paintBlock");
+__name(paintCap, "paintCap");
 var edgeMat = new es({ color: 3877669 });
 var HERO_H = 1.8;
 var PEDESTAL_H = 0.42;
@@ -90839,11 +90861,13 @@ function syncRoom() {
     frontDeco = [];
     fx.newRoom();
     const hub2 = world.depth === 0 && !(world.trail instanceof Some);
-    const ground = drawn2.reduce((a2, r2) => r2.y + r2.h < a2.y + a2.h ? r2 : a2);
-    for (const r2 of drawn2) if (!hub2 || r2 === ground) roomGroup.add(block2(r2, drawn2, doors));
+    const floorRect = drawn2.reduce((a2, r2) => r2.y + r2.h < a2.y + a2.h ? r2 : a2);
+    const painted = TILES[pal.tiles ?? pal.art], solids = drawn2.filter((r2) => painted && !r2.one_way);
+    for (const r2 of drawn2) if (!hub2 && !solids.includes(r2)) roomGroup.add(block2(r2));
+    for (const part of hub2 ? [[floorRect]] : shapes(solids)) roomGroup.add(ground(part, drawn2, doors));
     cam.focus = null;
     roomBox = { x0: Math.min(...rs2.map((r2) => r2.x)), x1: Math.max(...rs2.map((r2) => r2.x + r2.w)), y0: Math.min(...rs2.map((r2) => r2.y)), y1: Math.max(...rs2.map((r2) => r2.y + r2.h)) };
-    if (hub2) roomBox = { ...roomBox, x0: ground.x, x1: ground.x + ground.w, y0: roomBox.y0 + HUB_LIFT };
+    if (hub2) roomBox = { ...roomBox, x0: floorRect.x, x1: floorRect.x + floorRect.w, y0: roomBox.y0 + HUB_LIFT };
     backdrop = pal.art ? zoneBackdrop(pal, roomBox) : null;
     if (backdrop) roomGroup.add(backdrop.group);
     if (map_room_here(world) === kind_name(new RedShrine())) roomGroup.add(redShrine(4.5, 0));
@@ -91281,13 +91305,13 @@ function wardenMarks(e2, ex, ey, w2, h2, barW, px, marks2, now) {
   }
   if (mode === "Windup" && move3 === "BallSweep") marks2.push({ ...over, art: "iron", w: 0.8, h: 0.8 });
   if (mode === "Windup" && move3 === "ChainLeap") marks2.push({ ...over, art: "charge", w: 0.9, h: 0.9, turn: Math.PI / 2 });
-  const b2 = ball(e2), shade = slam_shadow(e2, world.level, px);
+  const b2 = ball(e2), shade2 = slam_shadow(e2, world.level, px);
   if (b2 instanceof Some) {
     const hx = ex + f2 * w2 * 0.3, hy = ey + h2 * 0.35, [bx, by] = b2[0], n2 = Math.max(4, Math.round(Math.hypot(bx - hx, by - hy) * 3));
     for (let i2 = 1; i2 < n2; i2++) marks2.push({ art: "chain", x: hx + (bx - hx) * i2 / n2, y: hy + (by - hy) * i2 / n2, w: 0.26, h: 0.2, turn: Math.atan2(by - hy, bx - hx), z: 0.6 });
     marks2.push({ art: "iron", x: bx, y: by, w: ball_size * 1.15, h: ball_size * 1.15, turn: calm ? 0 : -f2 * now / 60, z: 0.61 });
   }
-  if (shade instanceof Some) marks2.push({ art: "shadow", x: shade[0][0], y: shade[0][1] + 0.06, w: w2 * 1.2, h: 0.35, alpha: 0.75, z: 0.57 });
+  if (shade2 instanceof Some) marks2.push({ art: "shadow", x: shade2[0][0], y: shade2[0][1] + 0.06, w: w2 * 1.2, h: 0.35, alpha: 0.75, z: 0.57 });
   if (mode === "Roar" && !calm) {
     const u2 = now / 400 % 1;
     marks2.push({ art: "peal", x: ex, y: ey + h2 * 0.7, w: w2 * (1.2 + 1.6 * u2), h: w2 * (1.2 + 1.6 * u2), alpha: 1 - u2, z: 0.62 });
@@ -91530,7 +91554,7 @@ var ART = {
   // a boar's tusks mid-charge: a hard white glint (blades glance off it)
   // the boar's iron plate (TRIP-209): a riveted steel shield, lit along its top edge
   plate: drawn((g2) => {
-    const outline = /* @__PURE__ */ __name(() => {
+    const outline2 = /* @__PURE__ */ __name(() => {
       g2.beginPath();
       g2.moveTo(14, 14);
       g2.lineTo(82, 14);
@@ -91539,18 +91563,18 @@ var ART = {
       g2.quadraticCurveTo(20, 78, 16, 50);
       g2.closePath();
     }, "outline");
-    outline();
+    outline2();
     g2.fillStyle = "#8f9ba7";
     g2.fill();
     g2.save();
-    outline();
+    outline2();
     g2.clip();
     g2.fillStyle = "#ccd5de";
     g2.fillRect(0, 0, 96, 34);
     g2.fillStyle = "#76828e";
     g2.fillRect(44, 34, 8, 60);
     g2.restore();
-    outline();
+    outline2();
     g2.stroke();
     for (const [x2, y2] of [[26, 24], [70, 24], [30, 52], [66, 52]]) blob(g2, x2, y2, 5, "#4f5a65");
   }),
@@ -91615,7 +91639,7 @@ var ART = {
     g2.fillStyle = "#ffe08a";
     g2.fill();
   }),
-  // a slash or a dash strike: a crescent, bulging right
+  // a slash: a crescent, bulging right
   sweep: drawn((g2) => {
     g2.beginPath();
     g2.moveTo(14, 6);
@@ -92389,7 +92413,21 @@ var ART = {
   ...Object.fromEntries(CORNERS.flatMap((c2, i2) => [[`trainRing${i2}`, drawn((g2) => trainRing(g2, c2.color), 256)], [`trainDot${i2}`, drawn((g2) => {
     blob(g2, 48, 48, 40, c2.color);
     g2.stroke();
-  })]]))
+  })]])),
+  // a speed line behind a dash strike (TRIP-380): ink, pointing right, round at its front and fading out behind
+  dashline: drawn((g2) => {
+    const e2 = g2.createLinearGradient(0, 0, 96, 0);
+    e2.addColorStop(0, "rgba(59,43,37,0)");
+    e2.addColorStop(1, "rgba(59,43,37,0.8)");
+    g2.beginPath();
+    g2.moveTo(0, 44);
+    g2.lineTo(82, 8);
+    g2.arc(82, 48, 40, -Math.PI / 2, Math.PI / 2);
+    g2.lineTo(0, 52);
+    g2.closePath();
+    g2.fillStyle = e2;
+    g2.fill();
+  })
 };
 function stickers(texture, band2) {
   const meshes = [];
@@ -93139,7 +93177,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"7884f71"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "7e0a9d85b20e" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"e149675"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "7e0a9d85b20e" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -95081,10 +95119,16 @@ function frameBody(now) {
     flying2[art].push({ ...at3, w: k2, h: k2, turn: art === "dart" ? Math.atan2(s2.vy, s2.vx) : now / 90 });
   }
   const smites = smiting(p2);
+  const lances = [];
   for (const s2 of world.strikes.toArray()) {
     if (s2.wait > 0) continue;
     const o2 = s2.owner === 0 ? null : world.players.toArray()[s2.owner];
-    const r2 = o2 ? strike_box(s2, o2.x, o2.y) : strike_box(s2, px, py), [art, kw, kh2] = strikeArt(s2);
+    const r2 = o2 ? strike_box(s2, o2.x, o2.y) : strike_box(s2, px, py);
+    if (s2.effect.constructor.name === "DashStrike") {
+      lances.push({ q: o2 ?? p2, r: r2 });
+      continue;
+    }
+    const [art, kw, kh2] = strikeArt(s2);
     const x2 = r2.x + r2.w / 2 - (s2.follow ? 0 : s2.vx * back3), y2 = r2.y + r2.h / 2 - (s2.follow ? 0 : s2.vy * back3);
     const moving = s2.vx !== 0 || s2.vy !== 0;
     const long = Math.max(r2.w, r2.h), short = Math.min(r2.w, r2.h);
@@ -95117,6 +95161,14 @@ function frameBody(now) {
       continue;
     }
     flying2[art].push(moving ? { x: x2, y: y2, w: long * kw, h: short * kh2, turn: Math.atan2(s2.vy, s2.vx) } : { x: x2, y: y2, w: r2.w * kw, h: r2.h * kh2, flip: art === "sweep" && (Math.abs(x2 - px) > 0.05 ? x2 < px : p2.facing < 0) });
+  }
+  for (const { q: q2, r: r2 } of lances) {
+    const cx = r2.x + r2.w / 2, feet = r2.y, sp2 = Math.hypot(q2.vx, q2.vy) || 1, ux = q2.vx / sp2, uy = q2.vy / sp2;
+    for (const [side2, len, back4] of [[-0.4, 1, 0.45], [0, 1.5, 0.6], [0.4, 0.9, 0.4]]) {
+      const d2 = back4 + len / 2;
+      flying2.dashline.push({ x: cx - ux * d2 - uy * side2, y: feet + 0.7 - uy * d2 + ux * side2, w: len, h: 0.11, turn: Math.atan2(uy, ux), z: 0.55 });
+    }
+    flying2.glint.push({ x: cx + q2.facing, y: feet + 0.86, w: 0.55, h: 0.55, turn: calm ? 0 : now / 120, z: 1.5 });
   }
   for (const [key5, h2] of halos) {
     const age = h2.age + (now - h2.seen) / 1e3;
