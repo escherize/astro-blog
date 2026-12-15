@@ -3,10 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <title>Three Corners</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
     <style>
+      /* Every font ships with the game (TRIP-345: no font comes from the web or the system), licences
+         beside them in fonts/. Each family is its own file plus three fills for the characters it lacks:
+         Baloo 2's arrows and thirds, Noto Sans Symbols 2's shapes, Twemoji Mozilla's emoji. The ranges
+         are what each file holds; tools/release.test.mjs checks every character the game writes is in one.
+         A family's faces all take the same weights, or the browser picks one face and skips the rest. */
+      @font-face { font-family: "Baloo 2"; src: url(fonts/baloo2.woff2) format("woff2"); font-weight: 400 800; font-display: swap;
+        unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201D, U+2022, U+2026, U+2039-203A, U+2153, U+2190-2193, U+2212, U+25B3, U+25C6; }
+      @font-face { font-family: "Nunito"; src: url(fonts/nunito.woff2) format("woff2"); font-weight: 200 1000; font-display: swap;
+        unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201D, U+2022, U+2026, U+2039-203A, U+2212; }
+      @font-face { font-family: "Nunito"; src: url(fonts/baloo2.woff2) format("woff2"); font-weight: 200 1000; unicode-range: U+2153, U+2190-2193; }
+      @font-face { font-family: "Baloo 2"; src: url(fonts/symbols.woff2) format("woff2"); font-weight: 400 800; unicode-range: U+25A1, U+25CB, U+25CF, U+2605-2606, U+2713, U+2715; }
+      @font-face { font-family: "Nunito"; src: url(fonts/symbols.woff2) format("woff2"); font-weight: 200 1000; unicode-range: U+25A1, U+25B3, U+25C6, U+25CB, U+25CF, U+2605-2606, U+2713, U+2715; }
+      @font-face { font-family: "Baloo 2"; src: url(fonts/emoji.woff2) format("woff2"); font-weight: 400 800; unicode-range: U+23F1, U+2620, U+2694, U+26E9, U+FE0F, U+1F3DF, U+1F451, U+1F48E, U+1F512, U+1F525; }
+      @font-face { font-family: "Nunito"; src: url(fonts/emoji.woff2) format("woff2"); font-weight: 200 1000; unicode-range: U+23F1, U+2620, U+2694, U+26E9, U+FE0F, U+1F3DF, U+1F451, U+1F48E, U+1F512, U+1F525; }
       /* Sticker style (PRODUCT.md): white cards, chunky ink outlines, Baloo 2 titles, Nunito body */
       :root {
         --ink: #3b2b25; --strong: #2b1d18; --body: #5b4a43; --section: #8a766d; --page: #fbf6ee;
@@ -72,12 +83,33 @@
       #start-news ul { margin: 0; padding: 0; list-style: none; }
       #start-news li + li { margin-top: 4px; }
       #start-failed { max-width: min(34rem, 86vw); margin: 0; color: var(--red); font-size: 1rem; overflow-wrap: anywhere; }
+      /* the first launch's run-upload notice (TRIP-345, landing.js): it stands in for the start button,
+         the controls line and the folds until the player picks */
+      #start-share { display: none; width: min(36rem, 90vw); box-sizing: border-box; padding: 16px 22px; text-align: left; cursor: auto; }
+      #start-share h2 { margin: 0 0 6px; font: var(--title); color: var(--strong); }
+      #start-share p { margin: 0 0 8px; }
+      #start-share b { color: var(--strong); font-weight: 800; }
+      #start-share a { color: var(--blue); font-weight: 800; }
+      #start-share .pick { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 14px 0 10px; }
+      #start-share button { font: 800 1.15rem/1.2 "Baloo 2", system-ui, sans-serif; color: var(--strong); background: #fff; cursor: pointer; outline: none;
+        border: 3px solid var(--ink); border-radius: 999px; padding: 8px 22px; box-shadow: 0 4px 0 var(--ink); }
+      #start-share button:focus-visible, #start-share button:hover { background: var(--gold); }
+      #start-share .later { margin: 0; font-size: 0.95rem; color: var(--section); text-align: center; }
+      #start.ready.ask #start-share { display: block; }
+      #start.ask #start-go, #start.ask #start-keys, #start.ask #start-info { display: none; }
       :root.calm #start-go { animation: none; } :root.calm #start-fill { transition: none; } /* (#start still fades out) */
       /* a held frame (TRIP-184): the game waits for a picture rather than draw it blank */
       #hold { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); padding: 6px 16px; z-index: 5;
         font: 800 1rem/1.2 "Baloo 2", system-ui, sans-serif; color: var(--strong); }
       #fatal b { font-size: 1.15rem; color: var(--ink); }
       #fatal p { margin: 0.5rem 0 0; overflow-wrap: anywhere; }
+      #fatal:has(button) { box-shadow: 0 0 0 100vmax rgba(11, 11, 11, 0.55); } /* (a crash dims the frozen game behind it) */
+      #fatal pre { max-height: 8rem; overflow: auto; margin: 0.5rem 0 0; padding: 0.4rem 0.6rem; background: var(--page); border-radius: 8px;
+        font: 600 0.8rem/1.3 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+      #fatal .row { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 0.9rem; }
+      #fatal button { padding: 6px 16px; font: 800 1.05rem/1.2 "Baloo 2", system-ui, sans-serif; color: var(--strong); background: #fff;
+        border: 3px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+      #fatal button.go { background: var(--gold); }
 
       /* XP: a long bar across the top edge */
       #xp { position: fixed; top: 0; left: 0; right: 0; height: 22px; background: #efe5d8; border-bottom: 3px solid var(--ink); }
@@ -530,6 +562,13 @@
       <p id="start-text">Loading the game</p>
       <p id="start-go" tabindex="0">Press any key or button, or tap, to start</p>
       <p id="start-keys"></p>
+      <div id="start-share" class="sticker" role="dialog" aria-labelledby="share-title">
+        <h2 id="share-title">Before you play: run uploads</h2>
+        <p>To balance the game, each run you play is sent to its developer: your moves, your build, the rooms and how far you got. A playtest note you take (F) is sent too, with its picture and voice clip.</p>
+        <p>Each upload carries a random id made in this browser. <b>Nothing else about you is kept:</b> no name, no email, no IP address. <a href="https://escherize.netlify.app/three-corners/privacy.html" target="_blank" rel="noopener">What is sent, and why</a></p>
+        <div class="pick"><button id="share-on">Share runs</button><button id="share-off">Don't share</button></div>
+        <p class="later">Change it any time: O, or Options.</p>
+      </div>
       <div id="start-info">
         <details name="start-info">
           <summary>For playtesters</summary>
@@ -543,6 +582,18 @@
           <summary>What's new<span id="start-date"></span></summary>
           <div class="fold sticker"><div id="start-news" tabindex="0" aria-label="What's new, newest first"></div></div>
         </details>
+        <!-- the credits (TRIP-345): design/release/CREDITS.md is the full list, with licences -->
+        <details name="start-info">
+          <summary>Credits</summary>
+          <div class="fold sticker">
+            <p><b>Game, design and code</b> by escherize, with AI coding agents (Claude, by Anthropic). Written in Gleam and JavaScript.</p>
+            <p><b>Art</b>: the heroes come from the developer's class chart. Enemies, statues, backdrops, tiles and animation were made with AI models (Google's Nano Banana, Wan 2.2 video) and cut and edited by hand.</p>
+            <p><b>Sound</b> is made in the browser as it plays.</p>
+            <p><b>Fonts</b>: Baloo 2 by Ek Type, Nunito by Vernon Adams, Cyreal and Jacques Le Bailly, and Noto Sans Symbols 2 by Google, all under the SIL Open Font License. Emoji from Twemoji by Twitter (CC BY 4.0), in Mozilla's Twemoji font.</p>
+            <p><b>Code</b>: three.js (MIT) and the Gleam standard library (Apache 2.0).</p>
+            <p><b>Playtesters</b>: everyone who sent runs and notes. Thank you.</p>
+          </div>
+        </details>
       </div>
       <p id="start-failed" role="alert" hidden></p>
     </div>
@@ -550,13 +601,39 @@
     <div id="watch" class="sticker"></div>
     <div id="watchpick" class="sticker"></div>
     <script>
-      // If the game cannot start, or crashes, say why instead of leaving an empty page.
+      // If the game cannot start, or crashes, say why instead of leaving an empty page or a frozen
+      // frame (TRIP-344): what happened, Copy details (C or pad X) and Restart (Enter or pad A).
       function fatal(why) {
         const el = document.getElementById('fatal');
-        el.innerHTML = '<b></b><p></p><p>Share this error with the person who sent you the game.</p>';
-        el.children[0].textContent = window.game ? 'The game crashed' : 'Could not start the game';
-        el.children[1].textContent = why;
+        if (el.style.display === 'block') return; // (the first error says the most)
+        const title = window.game ? 'The game crashed' : 'Could not start the game';
+        const details = [title, why, navigator.userAgent, location.href].join('\n');
+        el.innerHTML = '<b></b><p>Sorry! Restart to play on: your save is kept. Copy the details to send them to us.</p><pre></pre>' +
+          '<div class="row"><button type="button">Copy details · C / X</button><button type="button" class="go">Restart · Enter / A</button></div>';
+        el.children[0].textContent = title;
+        el.querySelector('pre').textContent = why;
+        const [copyBtn, restartBtn] = el.querySelectorAll('button');
+        const copy = () => navigator.clipboard.writeText(details).then(() => { copyBtn.textContent = 'Copied'; }, () => { copyBtn.textContent = 'Copy failed'; });
+        const restart = () => location.reload();
+        copyBtn.onclick = copy;
+        restartBtn.onclick = restart;
         el.style.display = 'block';
+        // its keys and pad buttons beat the game's, which may still be running under it
+        addEventListener('keydown', (e) => {
+          if (e.code === 'Enter' || e.code === 'NumpadEnter') restart();
+          else if (e.code === 'KeyC') copy();
+          else return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }, true);
+        let held = true; // (a button down as it crashed waits to be let go)
+        setInterval(() => {
+          const pad = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(Boolean);
+          const a = !!pad?.buttons[0]?.pressed, x = !!pad?.buttons[2]?.pressed;
+          if (!held && a) restart();
+          if (!held && x) copy();
+          held = a || x;
+        }, 50);
       }
       addEventListener('error', (e) => {
         // resource errors have no message; only a script failing matters (a blocked font does not)

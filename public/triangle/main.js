@@ -5,6 +5,50 @@ var __export = (target, all3) => {
     __defProp(target, name4, { get: all3[name4], enumerable: true });
 };
 
+// savefile.js
+var PREFIX = "trip.";
+function keys(storage) {
+  const out = {};
+  for (let i2 = 0; i2 < storage.length; i2++) {
+    const k2 = storage.key(i2);
+    if (k2.startsWith(PREFIX)) out[k2] = storage.getItem(k2);
+  }
+  return out;
+}
+__name(keys, "keys");
+var saveText = /* @__PURE__ */ __name((storage, at3 = Date.now()) => JSON.stringify({ at: at3, keys: keys(storage) }), "saveText");
+function load(storage, text) {
+  let file = null;
+  try {
+    file = JSON.parse(text).keys;
+  } catch {
+  }
+  if (!file || typeof file !== "object") return false;
+  for (const k2 of Object.keys(keys(storage))) storage.removeItem(k2);
+  for (const [k2, v3] of Object.entries(file)) if (k2.startsWith(PREFIX)) storage.setItem(k2, String(v3));
+  return true;
+}
+__name(load, "load");
+function keepInFile(storage, bridge, Store, wait = 500) {
+  if (!load(storage, bridge.save)) bridge.writeSave(saveText(storage));
+  let due = 0;
+  const flush = /* @__PURE__ */ __name(() => {
+    clearTimeout(due);
+    due = 0;
+    bridge.writeSave(saveText(storage));
+  }, "flush");
+  for (const m2 of ["setItem", "removeItem", "clear"]) {
+    const f2 = Store.prototype[m2];
+    Store.prototype[m2] = function(...a2) {
+      f2.apply(this, a2);
+      if (this === storage && (m2 === "clear" || String(a2[0]).startsWith(PREFIX)) && !due) due = setTimeout(flush, wait);
+    };
+  }
+  return flush;
+}
+__name(keepInFile, "keepInFile");
+if (globalThis.tripDesktop) addEventListener("pagehide", keepInFile(localStorage, globalThis.tripDesktop, Storage));
+
 // vendor/three.module.min.js
 var three_module_min_exports = {};
 __export(three_module_min_exports, {
@@ -15290,9 +15334,9 @@ function isEqual(x2, y2) {
       } catch {
       }
     }
-    let [keys3, get3] = getters(a2);
-    const ka2 = keys3(a2);
-    const kb = keys3(b2);
+    let [keys4, get3] = getters(a2);
+    const ka2 = keys4(a2);
+    const kb = keys4(b2);
     if (ka2.length !== kb.length) return false;
     for (let k2 of ka2) {
       values3.push(get3(a2, k2), get3(b2, k2));
@@ -15456,9 +15500,9 @@ function hashObject(o2) {
       h2 = h2 + hashMerge(getHash(v3), getHash(k2)) | 0;
     });
   } else {
-    const keys3 = Object.keys(o2);
-    for (let i2 = 0; i2 < keys3.length; i2++) {
-      const k2 = keys3[i2];
+    const keys4 = Object.keys(o2);
+    for (let i2 = 0; i2 < keys4.length; i2++) {
+      const k2 = keys4[i2];
       const v3 = o2[k2];
       h2 = h2 + hashMerge(getHash(v3), hashString(k2)) | 0;
     }
@@ -15914,7 +15958,7 @@ function from_list(list) {
   return from_list_loop(toTransient(make()), list);
 }
 __name(from_list, "from_list");
-function keys(dict) {
+function keys2(dict) {
   return fold(
     dict,
     List$Empty$const,
@@ -15923,7 +15967,7 @@ function keys(dict) {
     }
   );
 }
-__name(keys, "keys");
+__name(keys2, "keys");
 function values2(dict) {
   return fold(
     dict,
@@ -17673,7 +17717,7 @@ function contains2(set2, member) {
 }
 __name(contains2, "contains");
 function to_list(set2) {
-  return keys(set2.dict);
+  return keys2(set2.dict);
 }
 __name(to_list, "to_list");
 function from_list2(members) {
@@ -19713,8 +19757,8 @@ function poison_bite(e2) {
   } else {
     _block = globalThis.Math.trunc(e2.max_hp * 2 / 100);
   }
-  let share = _block;
-  let share$1 = identity(max(1, max(share, e2.ail.venom)));
+  let share2 = _block;
+  let share$1 = identity(max(1, max(share2, e2.ail.venom)));
   let k2 = 1 + 0.5 * identity(max(0, e2.ail.stacks - 1));
   return max(1, round(share$1 * k2));
 }
@@ -38392,7 +38436,7 @@ function greedy(loop$views, loop$seen, loop$acc) {
     let views = loop$views;
     let seen2 = loop$seen;
     let acc2 = loop$acc;
-    let score = /* @__PURE__ */ __name((v3) => {
+    let score2 = /* @__PURE__ */ __name((v3) => {
       return count(v3[1], (k2) => {
         return !contains2(seen2, k2);
       }) * 4 + length(
@@ -38411,7 +38455,7 @@ function greedy(loop$views, loop$seen, loop$acc) {
     }
     let open = _block;
     let $1 = map3(open, (v3) => {
-      return [v3, score(v3)];
+      return [v3, score2(v3)];
     });
     if ($1 instanceof Empty) {
       return reverse2(acc2);
@@ -39486,7 +39530,7 @@ function check(zone, cols, rows2, chunks) {
               [
                 "ledge",
                 () => {
-                  let _pipe = keys(walls2.seen);
+                  let _pipe = keys2(walls2.seen);
                   return all(
                     _pipe,
                     (n2) => {
@@ -46314,7 +46358,7 @@ __name(ring_size, "ring_size");
 function facing_among(x2, y2, cx, cy, allowed) {
   let dx = x2 - cx;
   let dy = y2 - cy;
-  let score = /* @__PURE__ */ __name((a2) => {
+  let score2 = /* @__PURE__ */ __name((a2) => {
     if (a2 instanceof Fighter) {
       return dy;
     } else if (a2 instanceof Rogue) {
@@ -46326,7 +46370,7 @@ function facing_among(x2, y2, cx, cy, allowed) {
   let $2 = reduce(
     allowed,
     (a2, b2) => {
-      let $1 = score(b2) > score(a2);
+      let $1 = score2(b2) > score2(a2);
       if ($1) {
         return b2;
       } else {
@@ -55480,10 +55524,10 @@ function load_room(world2, t2, depth, breather, extra_foes) {
   );
 }
 __name(load_room, "load_room");
-function load(world2, t2, depth) {
+function load2(world2, t2, depth) {
   return load_room(world2, t2, depth, false, 0);
 }
-__name(load, "load");
+__name(load2, "load");
 function hub_doors(world2) {
   let _block;
   let $2 = world2.hard_open;
@@ -55706,7 +55750,7 @@ function new_world(seed) {
     no_combo,
     Option$None$const
   );
-  return hub_doors(load(world2, hub(), 0));
+  return hub_doors(load2(world2, hub(), 0));
 }
 __name(new_world, "new_world");
 function open_hard(world2) {
@@ -61594,7 +61638,7 @@ function room_template(world2) {
 __name(room_template, "room_template");
 function load_cache(world2, depth) {
   let c2 = cache_room(world2.seed);
-  let w2 = load(world2, c2.template, depth);
+  let w2 = load2(world2, c2.template, depth);
   return new World(
     w2.players,
     w2.level,
@@ -61647,7 +61691,7 @@ function load_cache(world2, depth) {
 }
 __name(load_cache, "load_cache");
 function load_camp(world2, depth) {
-  let w2 = load(world2, camp_room(), depth);
+  let w2 = load2(world2, camp_room(), depth);
   return new World(
     w2.players,
     w2.level,
@@ -62890,9 +62934,9 @@ function use_door(world2, up_fresh) {
           let $15 = is_rest(depth);
           let $16 = d$1.reward;
           if ($14) {
-            _block$9 = load(world$3, boss_room_in(zone_at(depth)), depth);
+            _block$9 = load2(world$3, boss_room_in(zone_at(depth)), depth);
           } else if ($15) {
-            _block$9 = load(world$3, rest_room(), depth);
+            _block$9 = load2(world$3, rest_room(), depth);
           } else if ($16 instanceof Some) {
             let $172 = $16[0];
             if ($172 instanceof Enter) {
@@ -67307,11 +67351,11 @@ function steal(world2) {
 }
 __name(steal, "steal");
 function hero_poison_bite(p2) {
-  let share = identity(
+  let share2 = identity(
     max(1, globalThis.Math.trunc(max_hp3(p2) * 2 / 100))
   );
   let k2 = 1 + 0.5 * identity(max(0, p2.doses - 1));
-  return max(1, round(share * k2));
+  return max(1, round(share2 * k2));
 }
 __name(hero_poison_bite, "hero_poison_bite");
 function sicken(world2, dt2) {
@@ -80070,6 +80114,40 @@ function hollow_face(h2) {
 }
 __name(hollow_face, "hollow_face");
 
+// build/dev/javascript/triangle_platformer/music.mjs
+function track(depth, cleared) {
+  let $2 = depth === 0;
+  let $1 = is_boss2(depth) && !cleared;
+  if ($2) {
+    return "basecamp";
+  } else if ($1) {
+    return "boss";
+  } else {
+    let $22 = zone_at(depth);
+    if ($22 === 0) {
+      return "forest";
+    } else if ($22 === 1) {
+      return "mine";
+    } else if ($22 === 2) {
+      return "castle";
+    } else {
+      return "spire";
+    }
+  }
+}
+__name(track, "track");
+function fade(from, to2) {
+  let $2 = from === to2;
+  if ($2) {
+    return 0;
+  } else if (to2 === "boss") {
+    return 1;
+  } else {
+    return 3;
+  }
+}
+__name(fade, "fade");
+
 // build/dev/javascript/triangle_platformer/discover.mjs
 var FlaskBlastJump = class extends CustomType {
   static {
@@ -80329,9 +80407,9 @@ function nextFocus(fromId, dx, dy, { byId, neighbours, fogged, reach: reach4 }) 
   let best = null, bestScore = -Infinity;
   for (const id3 of neighbours.get(fromId) ?? []) {
     const { len, cos: cos2 } = along2(byId.get(id3));
-    const score = cos2 * 2 - len / 40;
-    if (cos2 >= 0.35 && score > bestScore) {
-      bestScore = score;
+    const score2 = cos2 * 2 - len / 40;
+    if (cos2 >= 0.35 && score2 > bestScore) {
+      bestScore = score2;
       best = id3;
     }
   }
@@ -80350,6 +80428,25 @@ __name(nextFocus, "nextFocus");
 
 // assetlist.js
 var assetlist_default = [
+  ["art/audio/music/basecamp.webm", 1092228],
+  ["art/audio/music/boss.webm", 1062719],
+  ["art/audio/music/castle.webm", 1035523],
+  ["art/audio/music/forest.webm", 1065850],
+  ["art/audio/music/mine.webm", 1210493],
+  ["art/audio/music/spire.webm", 1129751],
+  ["art/audio/sfx/crit.webm", 4726],
+  ["art/audio/sfx/dash.webm", 3397],
+  ["art/audio/sfx/door.webm", 7220],
+  ["art/audio/sfx/hit.webm", 2702],
+  ["art/audio/sfx/hurt.webm", 2689],
+  ["art/audio/sfx/jump.webm", 1947],
+  ["art/audio/sfx/kill.webm", 4899],
+  ["art/audio/sfx/land.webm", 2432],
+  ["art/audio/sfx/pickup.webm", 3838],
+  ["art/audio/stinger/beaten.webm", 40657],
+  ["art/audio/stinger/die.webm", 50901],
+  ["art/audio/stinger/level.webm", 18651],
+  ["art/audio/stinger/win.webm", 92731],
   ["art/cache/castle-ground.webp", 3686],
   ["art/cache/castle-hang.webp", 6894],
   ["art/cache/chain.webp", 1556],
@@ -82728,8 +82825,14 @@ __name(createDisclosure, "createDisclosure");
 // sound.js
 var ctx = null;
 var master = null;
+var sfx = null;
+var synth = null;
+var tunes = null;
+var duck = null;
 var muted = false;
 var volume = 10;
+var musicVolume = 10;
+var sfxVolume = 10;
 try {
   muted = localStorage.getItem("trip.mute") === "1";
 } catch {
@@ -82738,18 +82841,43 @@ try {
   volume = clampVolume(Number(localStorage.getItem("trip.volume") ?? 10));
 } catch {
 }
+try {
+  musicVolume = clampMix(Number(localStorage.getItem("trip.music") ?? 10));
+} catch {
+}
+try {
+  sfxVolume = clampMix(Number(localStorage.getItem("trip.sfx") ?? 10));
+} catch {
+}
 var last2 = {};
 var streak = {};
 var gain = 1;
 var pitch = 1;
+var SAMPLES = { hit: "sfx/hit", crit: "sfx/crit", hurt: "sfx/hurt", kill: "sfx/kill", land: "sfx/land", dash: "sfx/dash", jump: "sfx/jump", door: "sfx/door", pick: "sfx/pickup", level: "stinger/level", beaten: "stinger/beaten", win: "stinger/win", die: "stinger/die" };
+var SAMPLE_GAIN = 0.5;
+var MUSIC_GAIN = 0.35;
+var DUCKED = 0.25;
+var buffers = {};
+var audio = /* @__PURE__ */ __name((file) => want(`art/audio/${file}.webm`).then((u2) => fetch(u2)).then((r2) => r2.arrayBuffer()).then((b2) => ctx.decodeAudioData(b2)).catch(() => null), "audio");
 function wake() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
     master = ctx.createGain();
+    sfx = ctx.createGain();
+    synth = ctx.createGain();
+    tunes = ctx.createGain();
+    duck = ctx.createGain();
+    synth.gain.value = 0.2;
+    synth.connect(sfx);
+    duck.connect(tunes).connect(master);
+    sfx.connect(master).connect(ctx.destination);
     setGain();
-    master.connect(ctx.destination);
+    for (const file of new Set(Object.values(SAMPLES))) audio(file).then((b2) => {
+      if (b2) buffers[file] = b2;
+    });
+    if (tune) startTune(2);
   }
   if (ctx.state === "suspended") ctx.resume();
 }
@@ -82762,13 +82890,17 @@ function hush(on2) {
 }
 __name(hush, "hush");
 function setGain() {
-  if (master) master.gain.value = muted ? 0 : 0.2 * volume / 10;
+  if (!master) return;
+  master.gain.value = muted ? 0 : volume / 10;
+  sfx.gain.value = sfxVolume / 10;
+  tunes.gain.value = MUSIC_GAIN * musicVolume / 10;
 }
 __name(setGain, "setGain");
 function clampVolume(v3) {
   return Number.isFinite(v3) ? Math.max(1, Math.min(10, Math.round(v3))) : 10;
 }
 __name(clampVolume, "clampVolume");
+var clampMix = /* @__PURE__ */ __name((v3) => Number.isFinite(v3) ? Math.max(0, Math.min(10, Math.round(v3))) : 10, "clampMix");
 var isMuted = /* @__PURE__ */ __name(() => muted, "isMuted");
 var getVolume = /* @__PURE__ */ __name(() => volume, "getVolume");
 function toggleMute() {
@@ -82791,6 +82923,43 @@ function stepVolume(d2) {
   else setGain();
 }
 __name(stepVolume, "stepVolume");
+var tune = "";
+var playing = null;
+var loops = /* @__PURE__ */ new Map();
+function music(name4, secs = 0) {
+  if (name4 === tune) return;
+  tune = name4;
+  if (ctx) startTune(secs);
+}
+__name(music, "music");
+async function startTune(secs) {
+  const name4 = tune;
+  if (playing?.name === name4) return;
+  if (name4 && !loops.has(name4)) loops.set(name4, audio(`music/${name4}`));
+  const buf = name4 ? await loops.get(name4) : null;
+  if (name4 !== tune) return;
+  const t2 = ctx.currentTime, end = t2 + Math.max(secs, 0.05);
+  if (playing) {
+    const g2 = playing.g.gain;
+    g2.cancelScheduledValues(t2);
+    g2.setValueAtTime(g2.value, t2);
+    g2.linearRampToValueAtTime(0, end);
+    playing.src.stop(end + 0.05);
+    playing = null;
+  }
+  if (buf) {
+    const src = ctx.createBufferSource(), g2 = ctx.createGain();
+    src.buffer = buf;
+    src.loop = true;
+    g2.gain.setValueAtTime(0, t2);
+    g2.gain.linearRampToValueAtTime(1, end);
+    src.connect(g2).connect(duck);
+    src.start(t2);
+    playing = { name: name4, src, g: g2 };
+  }
+  for (const k2 of loops.keys()) if (k2 !== name4) loops.delete(k2);
+}
+__name(startTune, "startTune");
 function tone(type, from, to2, len, vol = 1, delay = 0) {
   const t2 = ctx.currentTime + delay, o2 = ctx.createOscillator(), g2 = ctx.createGain();
   o2.type = type;
@@ -82798,7 +82967,7 @@ function tone(type, from, to2, len, vol = 1, delay = 0) {
   o2.frequency.exponentialRampToValueAtTime(Math.max(20, to2 * pitch), t2 + len);
   g2.gain.setValueAtTime(vol * gain, t2);
   g2.gain.exponentialRampToValueAtTime(1e-3, t2 + len);
-  o2.connect(g2).connect(master);
+  o2.connect(g2).connect(synth);
   o2.start(t2);
   o2.stop(t2 + len + 0.02);
 }
@@ -82818,7 +82987,7 @@ function noise(from, to2, len, vol = 1, delay = 0) {
   f2.frequency.exponentialRampToValueAtTime(Math.max(40, to2 * pitch), t2 + len);
   g2.gain.setValueAtTime(vol * gain, t2);
   g2.gain.exponentialRampToValueAtTime(1e-3, t2 + len);
-  src.connect(f2).connect(g2).connect(master);
+  src.connect(f2).connect(g2).connect(synth);
   src.start(t2, Math.random() * 0.5, len + 0.05);
 }
 __name(noise, "noise");
@@ -82843,6 +83012,10 @@ var SOUNDS = {
     tone("square", 520, 130, 0.14, 0.5);
     tone("triangle", 1040, 780, 0.1, 0.3, 0.02);
   }, "crit"),
+  kill: /* @__PURE__ */ __name(() => {
+    noise(900, 120, 0.14, 1);
+    tone("square", 150, 60, 0.12, 0.5);
+  }, "kill"),
   hurt: /* @__PURE__ */ __name(() => {
     tone("sawtooth", 300, 80, 0.22, 0.55);
     noise(500, 120, 0.18, 0.6);
@@ -82893,6 +83066,7 @@ var SOUNDS = {
     tone("sine", 495, 495, 0.3, 0.3, 0.05);
   }, "door"),
   clear: /* @__PURE__ */ __name(() => [523, 659, 784].forEach((f2, i2) => tone("sine", f2, f2, 0.3, 0.3, i2 * 0.09)), "clear"),
+  beaten: /* @__PURE__ */ __name(() => [523, 659, 784, 1047].forEach((f2, i2) => tone("sine", f2, f2, 0.3, 0.35, i2 * 0.1)), "beaten"),
   die: /* @__PURE__ */ __name(() => [392, 330, 262, 196].forEach((f2, i2) => tone("sawtooth", f2, f2 * 0.94, 0.22, 0.4, i2 * 0.13)), "die"),
   win: /* @__PURE__ */ __name(() => [523, 659, 784, 1047, 784, 1047].forEach((f2, i2) => tone("triangle", f2, f2, 0.22, 0.4, i2 * 0.11)), "win"),
   warn: /* @__PURE__ */ __name(() => tone("square", 880, 880, 0.06, 0.25), "warn"),
@@ -82941,7 +83115,22 @@ function play(name4) {
   streak[name4] = since < 0.5 ? (streak[name4] ?? 0) + 1 : 0;
   ({ gain, pitch } = repeat3(streak[name4], Math.random() * 2 - 1));
   last2[name4] = now;
-  SOUNDS[name4]();
+  const file = SAMPLES[name4], buf = buffers[file];
+  if (!buf) return SOUNDS[name4]();
+  const src = ctx.createBufferSource(), g2 = ctx.createGain(), stinger = file.startsWith("stinger/");
+  src.buffer = buf;
+  src.playbackRate.value = stinger ? 1 : pitch;
+  g2.gain.value = stinger ? 1 : SAMPLE_GAIN * gain;
+  src.connect(g2).connect(stinger ? tunes : sfx);
+  src.start(now);
+  if (stinger) {
+    const d2 = duck.gain;
+    d2.cancelScheduledValues(now);
+    d2.setValueAtTime(d2.value, now);
+    d2.linearRampToValueAtTime(DUCKED, now + 0.1);
+    d2.setValueAtTime(DUCKED, now + buf.duration);
+    d2.linearRampToValueAtTime(1, now + buf.duration + 1.5);
+  }
 }
 __name(play, "play");
 
@@ -82975,7 +83164,7 @@ var FIXED_PAD = { 9: "opens Options", 10: "opens a playtest note", 13: "moves do
 var PAD_NAMES = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Select", "Start", "L3", "R3", "D-pad \u2191", "D-pad \u2193", "D-pad \u2190", "D-pad \u2192", "Home"];
 var STORE = "trip.controls";
 var copy = /* @__PURE__ */ __name((b2) => ({ keys: Object.fromEntries(Object.entries(b2.keys).map(([k2, v3]) => [k2, [...v3]])), pad: Object.fromEntries(Object.entries(b2.pad).map(([k2, v3]) => [k2, [...v3]])) }), "copy");
-function load2() {
+function load3() {
   const b2 = copy(DEFAULTS);
   try {
     const s2 = JSON.parse(localStorage.getItem(STORE) || "null");
@@ -82988,8 +83177,8 @@ function load2() {
   }
   return b2;
 }
-__name(load2, "load");
-var binds = load2();
+__name(load3, "load");
+var binds = load3();
 var save = /* @__PURE__ */ __name(() => {
   try {
     localStorage.setItem(STORE, JSON.stringify(binds));
@@ -82997,7 +83186,7 @@ var save = /* @__PURE__ */ __name(() => {
   }
 }, "save");
 addEventListener("storage", (e2) => {
-  if (e2.key === STORE || e2.key === null) binds = load2();
+  if (e2.key === STORE || e2.key === null) binds = load3();
 });
 var boundKeys = /* @__PURE__ */ __name((id3) => binds.keys[id3].filter(Boolean), "boundKeys");
 var boundPad = /* @__PURE__ */ __name((id3) => binds.pad[id3], "boundPad");
@@ -85618,6 +85807,20 @@ var shortDate = /* @__PURE__ */ __name((iso) => {
   return `${MONTHS[m2 - 1]} ${d2}`;
 }, "shortDate");
 var info = /* @__PURE__ */ __name(() => document.getElementById("start-info"), "info");
+var share = /* @__PURE__ */ __name(() => document.getElementById("start-share"), "share");
+var askShare = /* @__PURE__ */ __name((stored, canShare2) => canShare2 && stored == null, "askShare");
+var asking = /* @__PURE__ */ __name(() => document.getElementById("start")?.classList.contains("ask") ?? false, "asking");
+function ask(answer) {
+  const start2 = document.getElementById("start");
+  start2.classList.add("ask");
+  for (const [id3, on2] of [["share-on", true], ["share-off", false]]) document.getElementById(id3).onclick = () => {
+    start2.classList.remove("ask");
+    answer(on2);
+    document.getElementById("start-go").focus();
+  };
+  document.getElementById("share-on").focus({ focusVisible: true });
+}
+__name(ask, "ask");
 var STEP = 80;
 function init(log2) {
   for (const d2 of info().querySelectorAll("details")) d2.addEventListener("toggle", () => {
@@ -85634,8 +85837,8 @@ function init(log2) {
   if (log2.length) document.getElementById("start-date").textContent = shortDate(log2[0].date);
 }
 __name(init, "init");
-var inside3 = /* @__PURE__ */ __name((el2) => info().contains(el2), "inside");
-var stops = /* @__PURE__ */ __name(() => [document.getElementById("start-go"), ...info().querySelectorAll("summary, [tabindex]")].filter((el2) => el2.offsetParent), "stops");
+var inside3 = /* @__PURE__ */ __name((el2) => info().contains(el2) || share().contains(el2), "inside");
+var stops = /* @__PURE__ */ __name(() => [...share().querySelectorAll("button"), document.getElementById("start-go"), ...info().querySelectorAll("summary, [tabindex]")].filter((el2) => el2.checkVisibility()), "stops");
 function move2(dir) {
   const at3 = document.activeElement, all3 = stops();
   if (at3?.id === "start-news") {
@@ -85650,7 +85853,7 @@ function move2(dir) {
 __name(move2, "move");
 function toggle() {
   const at3 = document.activeElement;
-  if (at3?.tagName !== "SUMMARY" || !inside3(at3)) return false;
+  if (!["SUMMARY", "BUTTON"].includes(at3?.tagName) || !inside3(at3)) return false;
   at3.click();
   return true;
 }
@@ -85667,6 +85870,9 @@ __name(back2, "back");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "Music! Basecamp has a calm track, each zone has its own, bosses have a fight track, and hits, hurts, kills, landings, jumps, dashes and doors have new sounds.",
+    "A crash now shows a friendly screen with Copy details and Restart, by keyboard or pad. A desktop app for Steam is on the way.",
+    "First launch now asks whether to share your runs, with a link to what is sent; the start screen has Credits; every font now ships with the game.",
     "New players see which button attacks: a small prompt over your hero near enemies, until you've attacked three times. Press ? for a card of all the controls.",
     "The basecamp's tents stand in the grass now instead of floating above it.",
     "The Warrior's keystone is now Ram: swing down in the air and your landing slams. Vengeance is gone. The Knight's spur readies Charge faster (0.4 s run). Each class card on the tree shows its keystone as a badge; press X for the full numbers.",
@@ -86921,7 +87127,7 @@ function doorBadge(icon2, ring) {
   g2.strokeStyle = ring;
   g2.lineWidth = 6;
   g2.stroke();
-  g2.font = "96px system-ui, sans-serif";
+  g2.font = "96px Nunito";
   g2.textAlign = "center";
   g2.textBaseline = "middle";
   g2.fillStyle = ring;
@@ -86953,7 +87159,7 @@ function aheadStrip(rows2) {
   const boss2 = rows2.at(-1)?.[0] === "Boss", shown = boss2 ? rows2.slice(0, -1) : rows2;
   const text = shown.map((r2) => r2.map((k2) => ROOM_STICKER[k2][0]).join("")).join(" \u203A ") + (boss2 && shown.length ? " \u203A" : "");
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), h2 = 64;
-  const head = '700 34px "Baloo 2", system-ui, sans-serif', font = "44px system-ui, sans-serif";
+  const head = '700 34px "Baloo 2", system-ui, sans-serif', font = "44px Nunito";
   g2.font = head;
   const wh2 = g2.measureText("Then").width;
   g2.font = font;
@@ -87555,11 +87761,11 @@ function animateChest(c2, now) {
   c2.glow.material.opacity = Math.max(0.18, 0.9 - t2 * 0.8);
   c2.glow.scale.setScalar(1 + (calm ? 0 : 0.8 * chestEase(t2 / 0.4)));
   for (const ray of c2.rays) {
-    const a2 = ray.userData.a + t2 * 0.6, len = 0.6 + 2.2 * chestEase(t2 / 0.45), fade = calm ? Math.max(0, 1 - t2) * 0.5 : Math.max(0, 1 - t2 / 0.9);
+    const a2 = ray.userData.a + t2 * 0.6, len = 0.6 + 2.2 * chestEase(t2 / 0.45), fade2 = calm ? Math.max(0, 1 - t2) * 0.5 : Math.max(0, 1 - t2 / 0.9);
     ray.scale.y = len;
     ray.rotation.z = a2 - Math.PI / 2;
     ray.position.set(c2.x + Math.cos(a2) * (0.5 + len / 2), c2.y + CHEST_H * 0.62 + Math.sin(a2) * (0.5 + len / 2), -0.38);
-    ray.material.opacity = fade;
+    ray.material.opacity = fade2;
   }
 }
 __name(animateChest, "animateChest");
@@ -87594,9 +87800,9 @@ function briefCard(zone) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d");
   const big = '800 40px "Baloo 2", system-ui, sans-serif', name4 = '800 30px "Baloo 2", system-ui, sans-serif', tip = '700 26px "Baloo 2", system-ui, sans-serif';
   const pad = 14, row = 100, face = 92, left = 22 + face + 16;
-  const title = `Ahead: the ${ZONES3[zone].name}`, ask = zone_ask(zone), head = ask ? 96 : 58;
+  const title = `Ahead: the ${ZONES3[zone].name}`, ask2 = zone_ask(zone), head = ask2 ? 96 : 58;
   g2.font = tip;
-  const wt2 = Math.max(g2.measureText(ask).width + 44 - left, ...rows2.map((r2) => g2.measureText(r2.tip).width));
+  const wt2 = Math.max(g2.measureText(ask2).width + 44 - left, ...rows2.map((r2) => g2.measureText(r2.tip).width));
   g2.font = big;
   const w2 = Math.ceil(Math.max(g2.measureText(title).width + 44, left + wt2 + 24)), h2 = pad * 2 + head + rows2.length * row;
   c2.width = w2;
@@ -87615,7 +87821,7 @@ function briefCard(zone) {
   g2.fillText(title, w2 / 2, pad + 31);
   g2.font = tip;
   g2.fillStyle = "#5b4a43";
-  g2.fillText(ask, w2 / 2, pad + 72);
+  g2.fillText(ask2, w2 / 2, pad + 72);
   g2.textAlign = "left";
   rows2.forEach((r2, i2) => {
     const y2 = pad + head + i2 * row;
@@ -88104,18 +88310,18 @@ __name(showCell, "showCell");
 var SQUASH = 0.35;
 function deathPose(e2) {
   const u2 = Math.min(1, e2.dead / dying_time);
-  const fade = u2 < SQUASH ? 1 : 1 - (u2 - SQUASH) / (1 - SQUASH);
-  if (calm) return { sx: 1, sy: 1, tilt: 0, dx: 0, dy: 0, u: u2, fade };
+  const fade2 = u2 < SQUASH ? 1 : 1 - (u2 - SQUASH) / (1 - SQUASH);
+  if (calm) return { sx: 1, sy: 1, tilt: 0, dx: 0, dy: 0, u: u2, fade: fade2 };
   const q2 = Math.min(1, u2 / SQUASH), b2 = Math.max(0, (u2 - SQUASH) / (1 - SQUASH));
-  return { sx: 1 + 0.35 * q2 + 0.45 * b2, sy: 1 - 0.4 * q2 + 0.15 * b2, tilt: 0, dx: 0, dy: 0, u: u2, fade };
+  return { sx: 1 + 0.35 * q2 + 0.45 * b2, sy: 1 - 0.4 * q2 + 0.15 * b2, tilt: 0, dx: 0, dy: 0, u: u2, fade: fade2 };
 }
 __name(deathPose, "deathPose");
 var SINK = 0.1;
 var BODY_Z = 0.2;
 var livingOrder = /* @__PURE__ */ __name((id3) => (id3 % 97 + 97) % 97 * 5e-5, "livingOrder");
 function bodyPose(e2) {
-  const fade = calm ? 0.9 : Math.min(0.9, (e2.dead - dying_time) / 0.25 * 0.9);
-  return { sx: 0.6, sy: 0.95, tilt: (e2.facing > 0 ? 1 : -1) * (Math.PI / 2), dx: 0, dy: 0, u: 1, fade };
+  const fade2 = calm ? 0.9 : Math.min(0.9, (e2.dead - dying_time) / 0.25 * 0.9);
+  return { sx: 0.6, sy: 0.95, tilt: (e2.facing > 0 ? 1 : -1) * (Math.PI / 2), dx: 0, dy: 0, u: 1, fade: fade2 };
 }
 __name(bodyPose, "bodyPose");
 var sowDust = /* @__PURE__ */ new Map();
@@ -88900,7 +89106,7 @@ var ART = {
     g2.fillStyle = "#4fb83a";
     g2.fill();
     g2.stroke();
-    g2.font = "bold 46px sans-serif";
+    g2.font = "800 46px Nunito";
     g2.textAlign = "center";
     g2.textBaseline = "middle";
     g2.lineWidth = 5;
@@ -89146,11 +89352,11 @@ var ART = {
   // Evil eye (Witch's spur, TRIP-283): the cone her float looks down, violet fading with depth
   // between two violet edges; the eye itself is its own mark (`eye`), so it stays sharp
   evilEye: drawn((g2) => {
-    const fade = g2.createLinearGradient(0, 0, 0, 96);
-    fade.addColorStop(0, "rgba(160,80,235,0.4)");
-    fade.addColorStop(0.55, "rgba(142,68,216,0.2)");
-    fade.addColorStop(1, "rgba(142,68,216,0)");
-    g2.fillStyle = fade;
+    const fade2 = g2.createLinearGradient(0, 0, 0, 96);
+    fade2.addColorStop(0, "rgba(160,80,235,0.4)");
+    fade2.addColorStop(0.55, "rgba(142,68,216,0.2)");
+    fade2.addColorStop(1, "rgba(142,68,216,0)");
+    g2.fillStyle = fade2;
     g2.beginPath();
     g2.moveTo(48, 0);
     g2.lineTo(96, 96);
@@ -89534,7 +89740,7 @@ function holdMeter(p2, px, py) {
   holdring.style.top = `${sy - 52}px`;
 }
 __name(holdMeter, "holdMeter");
-var keys2 = /* @__PURE__ */ new Set();
+var keys3 = /* @__PURE__ */ new Set();
 var prevJump = false;
 var prevDash = false;
 var prevAttack = false;
@@ -89553,6 +89759,7 @@ addEventListener("keydown", (e2) => {
       e2.preventDefault();
       return move2(e2.key === "ArrowUp" ? -1 : 1);
     }
+    if (asking() && (e2.key === "ArrowLeft" || e2.key === "ArrowRight")) return move2(e2.key === "ArrowLeft" ? -1 : 1);
     if ((e2.key === "Enter" || e2.key === " ") && inside3(document.activeElement)) return;
     e2.preventDefault();
     start();
@@ -89585,7 +89792,7 @@ addEventListener("keydown", (e2) => {
     if (!(e2.code === "Enter" && climbAgain())) summary.style.display = "none";
     return;
   }
-  keys2.add(e2.code);
+  keys3.add(e2.code);
   if (ACTION_IDS.some((id3) => boundKeys(id3).includes(e2.code))) e2.preventDefault();
   if (!e2.repeat) {
     pendJump ||= boundKeys("jump").includes(e2.code);
@@ -89600,9 +89807,9 @@ addEventListener("keydown", (e2) => {
   if (e2.code.startsWith("Arrow")) e2.preventDefault();
 });
 var ACTION_IDS = ["jump", "attack", "dash", "up", "tree"];
-addEventListener("keyup", (e2) => keys2.delete(e2.code));
-addEventListener("blur", () => keys2.clear());
-var key3 = /* @__PURE__ */ __name((...codes) => codes.some((c2) => keys2.has(c2)), "key");
+addEventListener("keyup", (e2) => keys3.delete(e2.code));
+addEventListener("blur", () => keys3.clear());
+var key3 = /* @__PURE__ */ __name((...codes) => codes.some((c2) => keys3.has(c2)), "key");
 var dead = /* @__PURE__ */ __name((v3) => Math.abs(v3) < 0.25 ? 0 : v3, "dead");
 function readInput() {
   const pad = [...navigator.getGamepads()].find(Boolean);
@@ -89773,15 +89980,15 @@ function easeOut(u2) {
   return 3 * (1 - t2) * t2 * t2 + t2 * t2 * t2;
 }
 __name(easeOut, "easeOut");
-function keyed(keys3, p2) {
-  for (let i2 = 1; i2 < keys3.length; i2++) {
-    const [o1, v1] = keys3[i2];
+function keyed(keys4, p2) {
+  for (let i2 = 1; i2 < keys4.length; i2++) {
+    const [o1, v1] = keys4[i2];
     if (p2 <= o1) {
-      const [o0, v0] = keys3[i2 - 1];
+      const [o0, v0] = keys4[i2 - 1];
       return v0 + (v1 - v0) * (p2 - o0) / (o1 - o0 || 1);
     }
   }
-  return keys3[keys3.length - 1][1];
+  return keys4[keys4.length - 1][1];
 }
 __name(keyed, "keyed");
 function numMesh(i2) {
@@ -89850,7 +90057,7 @@ function damageText(x2, y2, text, cls) {
   }
   const drift2 = (lane2 === 0 ? 0.5 : Math.sign(lane2)) * (crit2 ? 26 : 34);
   numbers.push({ x: sx, y: sy, w: w2, drift: drift2, at: now });
-  const keys3 = [
+  const keys4 = [
     [0, 0, 0, 0.3, 1],
     [0.12, drift2 * 0.15, -14, crit2 ? 1.6 : 1.3, 1],
     ...crit2 ? [[0.18, drift2 * 0.2 - 4, -18, 1.1, 1], [0.24, drift2 * 0.25 + 4, -20, 1.05, 1]] : [],
@@ -89858,17 +90065,17 @@ function damageText(x2, y2, text, cls) {
     [0.7, drift2 * 0.8, -40, 1, 1],
     [1, drift2, -44, 0.9, 0]
   ];
-  const track2 = /* @__PURE__ */ __name((i2) => keys3.map((f2) => [f2[0], f2[i2]]), "track");
+  const track3 = /* @__PURE__ */ __name((i2) => keys4.map((f2) => [f2[0], f2[i2]]), "track");
   flying.push({
     x: sx,
     y: sy,
     at: now,
     pic: numPic(String(text), cls),
     burst: crit2 && !calm ? burstPic(cls.includes("catalyst")) : null,
-    dx: track2(1),
-    dy: track2(2),
-    k: track2(3),
-    alpha: track2(4)
+    dx: track3(1),
+    dy: track3(2),
+    k: track3(3),
+    alpha: track3(4)
   });
   if (flying.length > NUM_MAX) flying.shift();
 }
@@ -89932,7 +90139,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "56f04f28bef8" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "e3b087f58681" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -89986,7 +90193,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"331bc9b"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "56f04f28bef8" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"a1736e8"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "e3b087f58681" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => options.say("The browser said no: press F11, or use its View menu."));
@@ -90528,7 +90735,7 @@ function climbAgain() {
   replay.log.push(["r", replay.steps, tallyAgain]);
   tallyAgain = -1;
   summary.style.display = "none";
-  track(before, world);
+  track2(before, world);
   play("door");
   const gold = gilded(world);
   arrive(room_label(world), gold ? "Gilded: gold enemies drop extra shards" : arrival_note(world), false, gold);
@@ -90764,7 +90971,7 @@ function saveRun(r2) {
   shareRun(r2);
 }
 __name(saveRun, "saveRun");
-function track(before, after) {
+function track2(before, after) {
   if (runPay && after.depth > 0 && after.depth === before.depth && room_cleared(after) && !room_cleared(before) && !is_rest(after.depth)) {
     runPay[is_boss2(after.depth) ? "bosses" : "rooms"]++;
     if (is_boss2(after.depth)) feat(`boss:${zone_at(after.depth)}`);
@@ -90815,7 +91022,7 @@ function track(before, after) {
   }
   if (run && after.depth > 0 && room_cleared(after) && !room_cleared(before)) shareRun(runRecord("ongoing", after));
 }
-__name(track, "track");
+__name(track2, "track");
 function runRecord(end, w2) {
   const p2 = w2.players.head, count2 = /* @__PURE__ */ __name((xs2) => xs2.reduce((m2, x2) => ({ ...m2, [x2]: (m2[x2] ?? 0) + 1 }), {}), "count");
   return {
@@ -90897,7 +91104,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "56f04f28bef8" : "dev";
+var BUILD = true ? "e3b087f58681" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -90988,13 +91195,17 @@ async function sendUploads() {
   uploading = false;
 }
 __name(sendUploads, "sendUploads");
-function toggleSharing() {
-  sharing = !sharing;
+function setSharing(on2) {
+  sharing = on2;
   try {
     localStorage.setItem("trip.share", sharing ? "on" : "off");
   } catch {
   }
   if (!sharing) setUploads([]);
+}
+__name(setSharing, "setSharing");
+function toggleSharing() {
+  setSharing(!sharing);
   floatText(world.players.head.x, world.players.head.y + 3.4, !canShare ? "Run uploads not available" : sharing ? "Run uploads on" : "Run uploads off", "npc");
 }
 __name(toggleSharing, "toggleSharing");
@@ -91072,7 +91283,7 @@ var notes = createNoteTool({
   freeze: /* @__PURE__ */ __name((on2) => {
     hush(on2);
     document.documentElement.classList.toggle("frozen", on2);
-    keys2.clear();
+    keys3.clear();
   }, "freeze")
 });
 window.game.notes = notes;
@@ -91107,9 +91318,17 @@ function hear(a2, b2) {
     play(kind2 === "Firebolt!" ? "boom" : kind2 === "Shockwave" || kind2 === "Hammer" ? "wave" : kind2 === "JumpSlash" || kind2 === "DashStrike" ? "swing" : kind2 === "Arrow" ? "shoot" : kind2 === "HexDrop" ? "drip" : kind2 === "BigDrop" ? "bigdrip" : "cast");
   }
   if (b2.enemies.toArray().some((e2) => telegraphing(e2)) && !a2.enemies.toArray().some((e2) => telegraphing(e2))) play("warn");
-  if (room_cleared(b2) && !room_cleared(a2) && b2.depth > 0) play("clear");
+  if (b2.kills > a2.kills) play("kill");
+  if (room_cleared(b2) && !room_cleared(a2) && b2.depth > 0 && b2.depth < final_depth) play(is_boss2(b2.depth) ? "beaten" : "clear");
 }
 __name(hear, "hear");
+var tune2 = "";
+function score() {
+  const t2 = death ? "" : track(world.depth, world.cleared);
+  if (t2 !== tune2) music(t2, fade(tune2, t2));
+  tune2 = t2;
+}
+__name(score, "score");
 var was = { level: null, x: 0, y: 0, enemies: /* @__PURE__ */ new Map() };
 function remember() {
   const p2 = world.players.head;
@@ -91429,7 +91648,7 @@ function frame(now) {
     console.error(err);
     if (!shownError) {
       shownError = true;
-      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "56f04f28bef8" : "dev"}]`);
+      window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "e3b087f58681" : "dev"}]`);
     }
     requestAnimationFrame(frame);
   }
@@ -91495,7 +91714,7 @@ function frameBody(now) {
       recordInput(input);
       world = step(world, new Input(...input), DT);
       replay.steps++;
-      track(prior, world);
+      track2(prior, world);
     }
     hear(prior, world);
     lastKill(prior, world);
@@ -91595,6 +91814,7 @@ function frameBody(now) {
       if (ev instanceof Camped && !watch) camp.open();
     }
   }
+  score();
   teachTree();
   const touching = at_beacon(world);
   if (touching && !beaconTouched && !treeScreen.isOpen() && !death) treeScreen.beacon();
@@ -91864,11 +92084,11 @@ function frameBody(now) {
       halos.delete(key4);
       continue;
     }
-    const grow3 = calm ? 1 : 0.4 + 0.6 * Math.min(1, age / HALO_LIVE), fade = 1 - Math.max(0, age - HALO_LIVE) / HALO_FADE, w2 = h2.w * grow3;
-    flying2.smite.push({ x: h2.x, y: h2.ground + 0.85, w: w2, h: 1.9, alpha: fade, z: 0.6 });
+    const grow3 = calm ? 1 : 0.4 + 0.6 * Math.min(1, age / HALO_LIVE), fade2 = 1 - Math.max(0, age - HALO_LIVE) / HALO_FADE, w2 = h2.w * grow3;
+    flying2.smite.push({ x: h2.x, y: h2.ground + 0.85, w: w2, h: 1.9, alpha: fade2, z: 0.6 });
     for (let i2 = 0; i2 < 5; i2++) {
       const k2 = 0.3 + 0.12 * (i2 % 2);
-      flying2.glint.push({ x: h2.x + (i2 - 2) * w2 * 0.17, y: h2.ground + 0.5 + i2 % 2 * 0.45 + (calm ? 0 : age * 2.2), w: k2, h: k2, turn: calm ? 0 : age * 3 + i2, alpha: fade, z: 1.5 });
+      flying2.glint.push({ x: h2.x + (i2 - 2) * w2 * 0.17, y: h2.ground + 0.5 + i2 % 2 * 0.45 + (calm ? 0 : age * 2.2), w: k2, h: k2, turn: calm ? 0 : age * 3 + i2, alpha: fade2, z: 1.5 });
     }
   }
   const behind2 = 0.5 - Object.keys(ART).indexOf("arrow") * 0.02, IN_WALL_Z = -0.015 - Object.keys(ART).indexOf("arrow") * 0.02;
@@ -92060,9 +92280,9 @@ var startText = document.getElementById("start-text");
 init(changelog_default);
 var nextFrame = /* @__PURE__ */ __name(() => new Promise((ok) => requestAnimationFrame(ok)), "nextFrame");
 var mb = /* @__PURE__ */ __name((n2) => (n2 / 1048576).toFixed(1), "mb");
-function showLoad(share, text) {
-  startBar.style.width = `${Math.round(share * 1e3) / 10}%`;
-  startEl.querySelector(".bar").setAttribute("aria-valuenow", Math.round(share * 100));
+function showLoad(share2, text) {
+  startBar.style.width = `${Math.round(share2 * 1e3) / 10}%`;
+  startEl.querySelector(".bar").setAttribute("aria-valuenow", Math.round(share2 * 100));
   startText.textContent = text;
 }
 __name(showLoad, "showLoad");
@@ -92164,9 +92384,10 @@ async function prepare() {
 }
 __name(prepare, "prepare");
 var FONTS = ['800 16px "Baloo 2"', '700 16px "Baloo 2"', "600 16px Nunito", "700 16px Nunito", "800 16px Nunito"];
+var FILLS = "\u2153\u2190\u25A1\u2694\uFE0F";
 async function loadFonts() {
   if (!document.fonts) return [];
-  const all3 = Promise.all(FONTS.map((f2) => document.fonts.load(f2))).catch(() => {
+  const all3 = Promise.all([...FONTS.map((f2) => document.fonts.load(f2)), document.fonts.load("16px Nunito", FILLS)]).catch(() => {
   });
   await Promise.race([all3, new Promise((ok) => setTimeout(ok, 5e3))]);
   const have = /* @__PURE__ */ __name((family) => [...document.fonts].some((f2) => f2.family.replace(/"/g, "") === family && f2.status === "loaded"), "have");
@@ -92195,7 +92416,16 @@ function ready() {
     ].filter(Boolean).join(" ");
     el2.hidden = false;
   }
-  document.getElementById("start-go").focus();
+  let stored = null;
+  try {
+    stored = localStorage.getItem("trip.share");
+  } catch {
+  }
+  if (askShare(stored, canShare)) ask((on2) => {
+    setSharing(on2);
+    startKeys(usingPad);
+  });
+  else document.getElementById("start-go").focus();
   const was2 = [], NEXT = 180;
   const pad = /* @__PURE__ */ __name((now) => {
     if (loading.state !== "ready") return;
@@ -92203,8 +92433,9 @@ function ready() {
       if (!gp2) continue;
       lastPad ??= gp2;
       startKeys(true);
-      const on2 = gp2.buttons.map((b2) => b2.pressed), y2 = gp2.axes[1] ?? 0;
-      const dir = on2[12] || y2 < -0.5 ? -1 : on2[13] || y2 > 0.5 ? 1 : 0, w2 = was2[gp2.index] ??= { on: [], dir: 0, at: 0, steps: 0 };
+      const on2 = gp2.buttons.map((b2) => b2.pressed), x2 = gp2.axes[0] ?? 0, y2 = gp2.axes[1] ?? 0;
+      const side2 = asking() ? on2[14] || x2 < -0.5 ? -1 : on2[15] || x2 > 0.5 ? 1 : 0 : 0;
+      const dir = on2[12] || y2 < -0.5 ? -1 : on2[13] || y2 > 0.5 ? 1 : side2, w2 = was2[gp2.index] ??= { on: [], dir: 0, at: 0, steps: 0 };
       if (dir && (dir !== w2.dir || now - w2.at > NEXT * (w2.steps > 1 ? 1 : 2))) {
         move2(dir);
         w2.steps = dir === w2.dir ? w2.steps + 1 : 1;
@@ -92215,7 +92446,7 @@ function ready() {
       w2.on = on2;
       if (up3 < 0) continue;
       lastPad = gp2;
-      if (up3 === 0 && toggle() || up3 === 1 && back2()) continue;
+      if (up3 === 0 && toggle() || up3 === 1 && back2() || asking()) continue;
       usingPad = true;
       return start();
     }
@@ -92226,7 +92457,7 @@ function ready() {
 }
 __name(ready, "ready");
 function start() {
-  if (loading.state !== "ready") return;
+  if (loading.state !== "ready" || asking()) return;
   loading.state = "playing";
   wake();
   startEl.classList.add("gone");
