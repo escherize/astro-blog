@@ -17,10 +17,10 @@ function keys(storage) {
 }
 __name(keys, "keys");
 var saveText = /* @__PURE__ */ __name((storage, at3 = Date.now()) => JSON.stringify({ at: at3, keys: keys(storage) }), "saveText");
-function load(storage, text) {
+function load(storage, text2) {
   let file = null;
   try {
-    file = JSON.parse(text).keys;
+    file = JSON.parse(text2).keys;
   } catch {
   }
   if (!file || typeof file !== "object") return false;
@@ -2487,8 +2487,8 @@ var sr = class _sr {
     return this.multiplyMatrices(t2, this);
   }
   multiplyMatrices(t2, e2) {
-    const n2 = t2.elements, i2 = e2.elements, r2 = this.elements, s2 = n2[0], a2 = n2[4], o2 = n2[8], l2 = n2[12], c2 = n2[1], h2 = n2[5], u2 = n2[9], d2 = n2[13], p2 = n2[2], m2 = n2[6], f2 = n2[10], g2 = n2[14], v3 = n2[3], _2 = n2[7], x2 = n2[11], y2 = n2[15], M2 = i2[0], S2 = i2[4], b2 = i2[8], T2 = i2[12], w2 = i2[1], E2 = i2[5], A3 = i2[9], R3 = i2[13], C2 = i2[2], I2 = i2[6], P2 = i2[10], L2 = i2[14], U2 = i2[3], D2 = i2[7], N2 = i2[11], O2 = i2[15];
-    return r2[0] = s2 * M2 + a2 * w2 + o2 * C2 + l2 * U2, r2[4] = s2 * S2 + a2 * E2 + o2 * I2 + l2 * D2, r2[8] = s2 * b2 + a2 * A3 + o2 * P2 + l2 * N2, r2[12] = s2 * T2 + a2 * R3 + o2 * L2 + l2 * O2, r2[1] = c2 * M2 + h2 * w2 + u2 * C2 + d2 * U2, r2[5] = c2 * S2 + h2 * E2 + u2 * I2 + d2 * D2, r2[9] = c2 * b2 + h2 * A3 + u2 * P2 + d2 * N2, r2[13] = c2 * T2 + h2 * R3 + u2 * L2 + d2 * O2, r2[2] = p2 * M2 + m2 * w2 + f2 * C2 + g2 * U2, r2[6] = p2 * S2 + m2 * E2 + f2 * I2 + g2 * D2, r2[10] = p2 * b2 + m2 * A3 + f2 * P2 + g2 * N2, r2[14] = p2 * T2 + m2 * R3 + f2 * L2 + g2 * O2, r2[3] = v3 * M2 + _2 * w2 + x2 * C2 + y2 * U2, r2[7] = v3 * S2 + _2 * E2 + x2 * I2 + y2 * D2, r2[11] = v3 * b2 + _2 * A3 + x2 * P2 + y2 * N2, r2[15] = v3 * T2 + _2 * R3 + x2 * L2 + y2 * O2, this;
+    const n2 = t2.elements, i2 = e2.elements, r2 = this.elements, s2 = n2[0], a2 = n2[4], o2 = n2[8], l2 = n2[12], c2 = n2[1], h2 = n2[5], u2 = n2[9], d2 = n2[13], p2 = n2[2], m2 = n2[6], f2 = n2[10], g2 = n2[14], v3 = n2[3], _2 = n2[7], x2 = n2[11], y2 = n2[15], M2 = i2[0], S2 = i2[4], b2 = i2[8], T3 = i2[12], w2 = i2[1], E2 = i2[5], A3 = i2[9], R3 = i2[13], C2 = i2[2], I2 = i2[6], P2 = i2[10], L2 = i2[14], U2 = i2[3], D2 = i2[7], N2 = i2[11], O2 = i2[15];
+    return r2[0] = s2 * M2 + a2 * w2 + o2 * C2 + l2 * U2, r2[4] = s2 * S2 + a2 * E2 + o2 * I2 + l2 * D2, r2[8] = s2 * b2 + a2 * A3 + o2 * P2 + l2 * N2, r2[12] = s2 * T3 + a2 * R3 + o2 * L2 + l2 * O2, r2[1] = c2 * M2 + h2 * w2 + u2 * C2 + d2 * U2, r2[5] = c2 * S2 + h2 * E2 + u2 * I2 + d2 * D2, r2[9] = c2 * b2 + h2 * A3 + u2 * P2 + d2 * N2, r2[13] = c2 * T3 + h2 * R3 + u2 * L2 + d2 * O2, r2[2] = p2 * M2 + m2 * w2 + f2 * C2 + g2 * U2, r2[6] = p2 * S2 + m2 * E2 + f2 * I2 + g2 * D2, r2[10] = p2 * b2 + m2 * A3 + f2 * P2 + g2 * N2, r2[14] = p2 * T3 + m2 * R3 + f2 * L2 + g2 * O2, r2[3] = v3 * M2 + _2 * w2 + x2 * C2 + y2 * U2, r2[7] = v3 * S2 + _2 * E2 + x2 * I2 + y2 * D2, r2[11] = v3 * b2 + _2 * A3 + x2 * P2 + y2 * N2, r2[15] = v3 * T3 + _2 * R3 + x2 * L2 + y2 * O2, this;
   }
   multiplyScalar(t2) {
     const e2 = this.elements;
@@ -4023,10 +4023,10 @@ var ks = class _ks extends Es {
     const o2 = [], l2 = [], c2 = [], h2 = [];
     let u2 = 0, d2 = 0;
     function p2(t3, e3, n3, i3, r3, s3, p3, m2, f2, g2, v3) {
-      const _2 = s3 / f2, x2 = p3 / g2, y2 = s3 / 2, M2 = p3 / 2, S2 = m2 / 2, b2 = f2 + 1, T2 = g2 + 1;
+      const _2 = s3 / f2, x2 = p3 / g2, y2 = s3 / 2, M2 = p3 / 2, S2 = m2 / 2, b2 = f2 + 1, T3 = g2 + 1;
       let w2 = 0, E2 = 0;
       const A3 = new Ci();
-      for (let s4 = 0; s4 < T2; s4++) {
+      for (let s4 = 0; s4 < T3; s4++) {
         const a3 = s4 * x2 - M2;
         for (let o3 = 0; o3 < b2; o3++) {
           const u3 = o3 * _2 - y2;
@@ -5241,10 +5241,10 @@ function ja(t2, e2, n2) {
     const l2 = s2.morphTargetInfluences, c2 = a2.morphAttributes.position || a2.morphAttributes.normal || a2.morphAttributes.color, h2 = void 0 !== c2 ? c2.length : 0;
     let u2 = i2.get(a2);
     if (void 0 === u2 || u2.count !== h2) {
-      let T2 = function() {
-        S2.dispose(), i2.delete(a2), a2.removeEventListener("dispose", T2);
+      let T3 = function() {
+        S2.dispose(), i2.delete(a2), a2.removeEventListener("dispose", T3);
       };
-      __name(T2, "T");
+      __name(T3, "T");
       void 0 !== u2 && u2.texture.dispose();
       const d2 = void 0 !== a2.morphAttributes.position, p2 = void 0 !== a2.morphAttributes.normal, m2 = void 0 !== a2.morphAttributes.color, f2 = a2.morphAttributes.position || [], g2 = a2.morphAttributes.normal || [], v3 = a2.morphAttributes.color || [];
       let _2 = 0;
@@ -5261,7 +5261,7 @@ function ja(t2, e2, n2) {
           true === d2 && (r2.fromBufferAttribute(E2, I2), M2[C2 + P2 + 0] = r2.x, M2[C2 + P2 + 1] = r2.y, M2[C2 + P2 + 2] = r2.z, M2[C2 + P2 + 3] = 0), true === p2 && (r2.fromBufferAttribute(A3, I2), M2[C2 + P2 + 4] = r2.x, M2[C2 + P2 + 5] = r2.y, M2[C2 + P2 + 6] = r2.z, M2[C2 + P2 + 7] = 0), true === m2 && (r2.fromBufferAttribute(R3, I2), M2[C2 + P2 + 8] = r2.x, M2[C2 + P2 + 9] = r2.y, M2[C2 + P2 + 10] = r2.z, M2[C2 + P2 + 11] = 4 === R3.itemSize ? r2.w : 1);
         }
       }
-      u2 = { count: h2, texture: S2, size: new Jn(x2, y2) }, i2.set(a2, u2), a2.addEventListener("dispose", T2);
+      u2 = { count: h2, texture: S2, size: new Jn(x2, y2) }, i2.set(a2, u2), a2.addEventListener("dispose", T3);
     }
     if (true === s2.isInstancedMesh && null !== s2.morphTexture) o2.getUniforms().setValue(t2, "morphTexture", s2.morphTexture, n2);
     else {
@@ -5994,7 +5994,7 @@ function yl(t2, e2, n2, i2) {
       else "" !== n3 ? console.warn("THREE.WebGLProgram: Program Info Log:", n3) : "" !== i3 && "" !== s3 || (o3 = false);
       o3 && (e3.diagnostics = { runnable: a3, programLog: n3, vertexShader: { log: i3, prefix: g2 }, fragmentShader: { log: s3, prefix: v3 } });
     }
-    r2.deleteShader(M2), r2.deleteShader(S2), T2 = new tl(r2, f2), w2 = function(t3, e4) {
+    r2.deleteShader(M2), r2.deleteShader(S2), T3 = new tl(r2, f2), w2 = function(t3, e4) {
       const n3 = {}, i3 = t3.getProgramParameter(e4, t3.ACTIVE_ATTRIBUTES);
       for (let r3 = 0; r3 < i3; r3++) {
         const i4 = t3.getActiveAttrib(e4, r3), s3 = i4.name;
@@ -6005,9 +6005,9 @@ function yl(t2, e2, n2, i2) {
     }(r2, f2);
   }
   __name(b2, "b");
-  let T2, w2;
+  let T3, w2;
   r2.attachShader(f2, M2), r2.attachShader(f2, S2), void 0 !== n2.index0AttributeName ? r2.bindAttribLocation(f2, 0, n2.index0AttributeName) : true === n2.morphTargets && r2.bindAttribLocation(f2, 0, "position"), r2.linkProgram(f2), this.getUniforms = function() {
-    return void 0 === T2 && b2(this), T2;
+    return void 0 === T3 && b2(this), T3;
   }, this.getAttributes = function() {
     return void 0 === w2 && b2(this), w2;
   };
@@ -6075,7 +6075,7 @@ function Tl(t2, e2, n2, i2, r2, s2, a2) {
   return { getParameters: /* @__PURE__ */ __name(function(s3, o3, h3, g2, v3) {
     const _2 = g2.fog, x2 = v3.geometry, y2 = s3.isMeshStandardMaterial ? g2.environment : null, M2 = (s3.isMeshStandardMaterial ? n2 : e2).get(s3.envMap || y2), S2 = M2 && M2.mapping === dt ? M2.image.height : null, b2 = m2[s3.type];
     null !== s3.precision && (p2 = r2.getMaxPrecision(s3.precision), p2 !== s3.precision && console.warn("THREE.WebGLProgram.getParameters:", s3.precision, "not supported, using", p2, "instead."));
-    const T2 = x2.morphAttributes.position || x2.morphAttributes.normal || x2.morphAttributes.color, w2 = void 0 !== T2 ? T2.length : 0;
+    const T3 = x2.morphAttributes.position || x2.morphAttributes.normal || x2.morphAttributes.color, w2 = void 0 !== T3 ? T3.length : 0;
     let E2, A3, R3, C2, I2 = 0;
     if (void 0 !== x2.morphAttributes.position && (I2 = 1), void 0 !== x2.morphAttributes.normal && (I2 = 2), void 0 !== x2.morphAttributes.color && (I2 = 3), b2) {
       const t3 = pa[b2];
@@ -6428,7 +6428,7 @@ function Bl(t2, e2, n2) {
       let i4 = c2[t3];
       void 0 === i4 && (i4 = {}, c2[t3] = i4);
       let r4 = i4[e4];
-      void 0 === r4 && (r4 = s3.clone(), i4[e4] = r4, n3.addEventListener("dispose", T2)), s3 = r4;
+      void 0 === r4 && (r4 = s3.clone(), i4[e4] = r4, n3.addEventListener("dispose", T3)), s3 = r4;
     }
     if (s3.visible = n3.visible, s3.wireframe = n3.wireframe, s3.side = 3 === r3 ? null !== n3.shadowSide ? n3.shadowSide : n3.side : null !== n3.shadowSide ? n3.shadowSide : m2[n3.side], s3.alphaMap = n3.alphaMap, s3.alphaTest = n3.alphaTest, s3.map = n3.map, s3.clipShadows = n3.clipShadows, s3.clippingPlanes = n3.clippingPlanes, s3.clipIntersection = n3.clipIntersection, s3.displacementMap = n3.displacementMap, s3.displacementScale = n3.displacementScale, s3.displacementBias = n3.displacementBias, s3.wireframeLinewidth = n3.wireframeLinewidth, s3.linewidth = n3.linewidth, true === i3.isPointLight && true === s3.isMeshDistanceMaterial) {
       t2.properties.get(s3).light = i3;
@@ -6459,8 +6459,8 @@ function Bl(t2, e2, n2) {
     for (let t3 = 0, e3 = l3.length; t3 < e3; t3++) b2(l3[t3], r3, s3, a3, o3);
   }
   __name(b2, "b");
-  function T2(t3) {
-    t3.target.removeEventListener("dispose", T2);
+  function T3(t3) {
+    t3.target.removeEventListener("dispose", T3);
     for (const e3 in c2) {
       const n3 = c2[e3], i3 = t3.target.uuid;
       if (i3 in n3) {
@@ -6468,7 +6468,7 @@ function Bl(t2, e2, n2) {
       }
     }
   }
-  __name(T2, "T");
+  __name(T3, "T");
   this.render = function(e3, n3, o3) {
     if (false === x2.enabled) return;
     if (false === x2.autoUpdate && false === x2.needsUpdate) return;
@@ -6588,7 +6588,7 @@ function kl(t2, e2) {
       e3 = false, n3 = null, i3 = null, r3 = null, s3 = null, a3 = null, o3 = null, l3 = null, c3 = null;
     }, "reset") };
   }(), s2 = /* @__PURE__ */ new WeakMap(), a2 = /* @__PURE__ */ new WeakMap();
-  let o2 = {}, l2 = {}, c2 = /* @__PURE__ */ new WeakMap(), h2 = [], u2 = null, d2 = false, p2 = null, m2 = null, f2 = null, g2 = null, v3 = null, _2 = null, x2 = null, b2 = new Kr(0, 0, 0), T2 = 0, k2 = false, V2 = null, H3 = null, G2 = null, W3 = null, X3 = null;
+  let o2 = {}, l2 = {}, c2 = /* @__PURE__ */ new WeakMap(), h2 = [], u2 = null, d2 = false, p2 = null, m2 = null, f2 = null, g2 = null, v3 = null, _2 = null, x2 = null, b2 = new Kr(0, 0, 0), T3 = 0, k2 = false, V2 = null, H3 = null, G2 = null, W3 = null, X3 = null;
   const j2 = t2.getParameter(t2.MAX_COMBINED_TEXTURE_IMAGE_UNITS);
   let q2 = false, Y3 = 0;
   const Z3 = t2.getParameter(t2.VERSION);
@@ -6617,7 +6617,7 @@ function kl(t2, e2) {
   const ot2 = { [w]: t2.ZERO, [E]: t2.ONE, [A]: t2.SRC_COLOR, [C]: t2.SRC_ALPHA, [N]: t2.SRC_ALPHA_SATURATE, [U]: t2.DST_COLOR, [P]: t2.DST_ALPHA, [R]: t2.ONE_MINUS_SRC_COLOR, [I]: t2.ONE_MINUS_SRC_ALPHA, [D]: t2.ONE_MINUS_DST_COLOR, [L]: t2.ONE_MINUS_DST_ALPHA, [O]: t2.CONSTANT_COLOR, [F]: t2.ONE_MINUS_CONSTANT_COLOR, [B]: t2.CONSTANT_ALPHA, [z]: t2.ONE_MINUS_CONSTANT_ALPHA };
   function lt2(e3, n3, i3, r3, s3, a3, o3, l3, c3, h3) {
     if (0 !== e3) {
-      if (false === d2 && (rt2(t2.BLEND), d2 = true), 5 === e3) s3 = s3 || n3, a3 = a3 || i3, o3 = o3 || r3, n3 === m2 && s3 === v3 || (t2.blendEquationSeparate(at3[n3], at3[s3]), m2 = n3, v3 = s3), i3 === f2 && r3 === g2 && a3 === _2 && o3 === x2 || (t2.blendFuncSeparate(ot2[i3], ot2[r3], ot2[a3], ot2[o3]), f2 = i3, g2 = r3, _2 = a3, x2 = o3), false !== l3.equals(b2) && c3 === T2 || (t2.blendColor(l3.r, l3.g, l3.b, c3), b2.copy(l3), T2 = c3), p2 = e3, k2 = false;
+      if (false === d2 && (rt2(t2.BLEND), d2 = true), 5 === e3) s3 = s3 || n3, a3 = a3 || i3, o3 = o3 || r3, n3 === m2 && s3 === v3 || (t2.blendEquationSeparate(at3[n3], at3[s3]), m2 = n3, v3 = s3), i3 === f2 && r3 === g2 && a3 === _2 && o3 === x2 || (t2.blendFuncSeparate(ot2[i3], ot2[r3], ot2[a3], ot2[o3]), f2 = i3, g2 = r3, _2 = a3, x2 = o3), false !== l3.equals(b2) && c3 === T3 || (t2.blendColor(l3.r, l3.g, l3.b, c3), b2.copy(l3), T3 = c3), p2 = e3, k2 = false;
       else if (e3 !== p2 || h3 !== k2) {
         if (m2 === y && v3 === y || (t2.blendEquation(t2.FUNC_ADD), m2 = y, v3 = y), h3) switch (e3) {
           case 1:
@@ -6651,7 +6651,7 @@ function kl(t2, e2) {
           default:
             console.error("THREE.WebGLState: Invalid blending: ", e3);
         }
-        f2 = null, g2 = null, _2 = null, x2 = null, b2.set(0, 0, 0), T2 = 0, p2 = e3, k2 = h3;
+        f2 = null, g2 = null, _2 = null, x2 = null, b2.set(0, 0, 0), T3 = 0, p2 = e3, k2 = h3;
       }
     } else true === d2 && (st2(t2.BLEND), d2 = false);
   }
@@ -6775,7 +6775,7 @@ function kl(t2, e2) {
   }, "scissor"), viewport: /* @__PURE__ */ __name(function(e3) {
     false === et2.equals(e3) && (t2.viewport(e3.x, e3.y, e3.z, e3.w), et2.copy(e3));
   }, "viewport"), reset: /* @__PURE__ */ __name(function() {
-    t2.disable(t2.BLEND), t2.disable(t2.CULL_FACE), t2.disable(t2.DEPTH_TEST), t2.disable(t2.POLYGON_OFFSET_FILL), t2.disable(t2.SCISSOR_TEST), t2.disable(t2.STENCIL_TEST), t2.disable(t2.SAMPLE_ALPHA_TO_COVERAGE), t2.blendEquation(t2.FUNC_ADD), t2.blendFunc(t2.ONE, t2.ZERO), t2.blendFuncSeparate(t2.ONE, t2.ZERO, t2.ONE, t2.ZERO), t2.blendColor(0, 0, 0, 0), t2.colorMask(true, true, true, true), t2.clearColor(0, 0, 0, 0), t2.depthMask(true), t2.depthFunc(t2.LESS), i2.setReversed(false), t2.clearDepth(1), t2.stencilMask(4294967295), t2.stencilFunc(t2.ALWAYS, 0, 4294967295), t2.stencilOp(t2.KEEP, t2.KEEP, t2.KEEP), t2.clearStencil(0), t2.cullFace(t2.BACK), t2.frontFace(t2.CCW), t2.polygonOffset(0, 0), t2.activeTexture(t2.TEXTURE0), t2.bindFramebuffer(t2.FRAMEBUFFER, null), t2.bindFramebuffer(t2.DRAW_FRAMEBUFFER, null), t2.bindFramebuffer(t2.READ_FRAMEBUFFER, null), t2.useProgram(null), t2.lineWidth(1), t2.scissor(0, 0, t2.canvas.width, t2.canvas.height), t2.viewport(0, 0, t2.canvas.width, t2.canvas.height), o2 = {}, J2 = null, K2 = {}, l2 = {}, c2 = /* @__PURE__ */ new WeakMap(), h2 = [], u2 = null, d2 = false, p2 = null, m2 = null, f2 = null, g2 = null, v3 = null, _2 = null, x2 = null, b2 = new Kr(0, 0, 0), T2 = 0, k2 = false, V2 = null, H3 = null, G2 = null, W3 = null, X3 = null, tt2.set(0, 0, t2.canvas.width, t2.canvas.height), et2.set(0, 0, t2.canvas.width, t2.canvas.height), n2.reset(), i2.reset(), r2.reset();
+    t2.disable(t2.BLEND), t2.disable(t2.CULL_FACE), t2.disable(t2.DEPTH_TEST), t2.disable(t2.POLYGON_OFFSET_FILL), t2.disable(t2.SCISSOR_TEST), t2.disable(t2.STENCIL_TEST), t2.disable(t2.SAMPLE_ALPHA_TO_COVERAGE), t2.blendEquation(t2.FUNC_ADD), t2.blendFunc(t2.ONE, t2.ZERO), t2.blendFuncSeparate(t2.ONE, t2.ZERO, t2.ONE, t2.ZERO), t2.blendColor(0, 0, 0, 0), t2.colorMask(true, true, true, true), t2.clearColor(0, 0, 0, 0), t2.depthMask(true), t2.depthFunc(t2.LESS), i2.setReversed(false), t2.clearDepth(1), t2.stencilMask(4294967295), t2.stencilFunc(t2.ALWAYS, 0, 4294967295), t2.stencilOp(t2.KEEP, t2.KEEP, t2.KEEP), t2.clearStencil(0), t2.cullFace(t2.BACK), t2.frontFace(t2.CCW), t2.polygonOffset(0, 0), t2.activeTexture(t2.TEXTURE0), t2.bindFramebuffer(t2.FRAMEBUFFER, null), t2.bindFramebuffer(t2.DRAW_FRAMEBUFFER, null), t2.bindFramebuffer(t2.READ_FRAMEBUFFER, null), t2.useProgram(null), t2.lineWidth(1), t2.scissor(0, 0, t2.canvas.width, t2.canvas.height), t2.viewport(0, 0, t2.canvas.width, t2.canvas.height), o2 = {}, J2 = null, K2 = {}, l2 = {}, c2 = /* @__PURE__ */ new WeakMap(), h2 = [], u2 = null, d2 = false, p2 = null, m2 = null, f2 = null, g2 = null, v3 = null, _2 = null, x2 = null, b2 = new Kr(0, 0, 0), T3 = 0, k2 = false, V2 = null, H3 = null, G2 = null, W3 = null, X3 = null, tt2.set(0, 0, t2.canvas.width, t2.canvas.height), et2.set(0, 0, t2.canvas.width, t2.canvas.height), n2.reset(), i2.reset(), r2.reset();
   }, "reset") };
 }
 __name(kl, "kl");
@@ -6956,7 +6956,7 @@ function Gl(t2, e2, n2, i2, r2, s2, a2) {
       const n3 = t4.source, r3 = d2.get(n3);
       if (r3) {
         const i3 = r3[e4.__cacheKey];
-        i3.usedTimes--, 0 === i3.usedTimes && T2(t4), 0 === Object.keys(r3).length && d2.delete(n3);
+        i3.usedTimes--, 0 === i3.usedTimes && T3(t4), 0 === Object.keys(r3).length && d2.delete(n3);
       }
       i2.remove(t4);
     }(e3), e3.isVideoTexture && h2.delete(e3);
@@ -6987,13 +6987,13 @@ function Gl(t2, e2, n2, i2, r2, s2, a2) {
     }(n3);
   }
   __name(b2, "b");
-  function T2(e3) {
+  function T3(e3) {
     const n3 = i2.get(e3);
     t2.deleteTexture(n3.__webglTexture);
     const r3 = e3.source;
     delete d2.get(r3)[n3.__cacheKey], a2.memory.textures--;
   }
-  __name(T2, "T");
+  __name(T3, "T");
   let w2 = 0;
   function E2(e3, r3) {
     const s3 = i2.get(e3);
@@ -7037,7 +7037,7 @@ function Gl(t2, e2, n2, i2, r2, s2, a2) {
     if (o3 !== e3.__cacheKey) {
       void 0 === s3[o3] && (s3[o3] = { texture: t2.createTexture(), usedTimes: 0 }, a2.memory.textures++, i3 = true), s3[o3].usedTimes++;
       const r4 = s3[e3.__cacheKey];
-      void 0 !== r4 && (s3[e3.__cacheKey].usedTimes--, 0 === r4.usedTimes && T2(n3)), e3.__cacheKey = o3, e3.__webglTexture = s3[o3].texture;
+      void 0 !== r4 && (s3[e3.__cacheKey].usedTimes--, 0 === r4.usedTimes && T3(n3)), e3.__cacheKey = o3, e3.__webglTexture = s3[o3].texture;
     }
     return i3;
   }
@@ -7057,16 +7057,16 @@ function Gl(t2, e2, n2, i2, r2, s2, a2) {
       const m3 = s2.convert(a3.format, a3.colorSpace), _3 = s2.convert(a3.type);
       let S3, b3 = x2(a3.internalFormat, m3, _3, a3.colorSpace, a3.isVideoTexture);
       I2(l3, a3);
-      const T3 = a3.mipmaps, w3 = true !== a3.isVideoTexture, E3 = void 0 === u3.__version || true === c3, A4 = h3.dataReady, R4 = M2(a3, p3);
+      const T4 = a3.mipmaps, w3 = true !== a3.isVideoTexture, E3 = void 0 === u3.__version || true === c3, A4 = h3.dataReady, R4 = M2(a3, p3);
       if (a3.isDepthTexture) b3 = y2(a3.format === Wt, a3.type), E3 && (w3 ? n2.texStorage2D(t2.TEXTURE_2D, 1, b3, p3.width, p3.height) : n2.texImage2D(t2.TEXTURE_2D, 0, b3, p3.width, p3.height, 0, m3, _3, null));
-      else if (a3.isDataTexture) if (T3.length > 0) {
-        w3 && E3 && n2.texStorage2D(t2.TEXTURE_2D, R4, b3, T3[0].width, T3[0].height);
-        for (let e5 = 0, i4 = T3.length; e5 < i4; e5++) S3 = T3[e5], w3 ? A4 && n2.texSubImage2D(t2.TEXTURE_2D, e5, 0, 0, S3.width, S3.height, m3, _3, S3.data) : n2.texImage2D(t2.TEXTURE_2D, e5, b3, S3.width, S3.height, 0, m3, _3, S3.data);
+      else if (a3.isDataTexture) if (T4.length > 0) {
+        w3 && E3 && n2.texStorage2D(t2.TEXTURE_2D, R4, b3, T4[0].width, T4[0].height);
+        for (let e5 = 0, i4 = T4.length; e5 < i4; e5++) S3 = T4[e5], w3 ? A4 && n2.texSubImage2D(t2.TEXTURE_2D, e5, 0, 0, S3.width, S3.height, m3, _3, S3.data) : n2.texImage2D(t2.TEXTURE_2D, e5, b3, S3.width, S3.height, 0, m3, _3, S3.data);
         a3.generateMipmaps = false;
       } else w3 ? (E3 && n2.texStorage2D(t2.TEXTURE_2D, R4, b3, p3.width, p3.height), A4 && n2.texSubImage2D(t2.TEXTURE_2D, 0, 0, 0, p3.width, p3.height, m3, _3, p3.data)) : n2.texImage2D(t2.TEXTURE_2D, 0, b3, p3.width, p3.height, 0, m3, _3, p3.data);
       else if (a3.isCompressedTexture) if (a3.isCompressedArrayTexture) {
-        w3 && E3 && n2.texStorage3D(t2.TEXTURE_2D_ARRAY, R4, b3, T3[0].width, T3[0].height, p3.depth);
-        for (let e5 = 0, i4 = T3.length; e5 < i4; e5++) if (S3 = T3[e5], a3.format !== kt) if (null !== m3) if (w3) {
+        w3 && E3 && n2.texStorage3D(t2.TEXTURE_2D_ARRAY, R4, b3, T4[0].width, T4[0].height, p3.depth);
+        for (let e5 = 0, i4 = T4.length; e5 < i4; e5++) if (S3 = T4[e5], a3.format !== kt) if (null !== m3) if (w3) {
           if (A4) if (a3.layerUpdates.size > 0) {
             const i5 = Vl(S3.width, S3.height, a3.format, a3.type);
             for (const r3 of a3.layerUpdates) {
@@ -7079,8 +7079,8 @@ function Gl(t2, e2, n2, i2, r2, s2, a2) {
         else console.warn("THREE.WebGLRenderer: Attempt to load unsupported compressed texture format in .uploadTexture()");
         else w3 ? A4 && n2.texSubImage3D(t2.TEXTURE_2D_ARRAY, e5, 0, 0, 0, S3.width, S3.height, p3.depth, m3, _3, S3.data) : n2.texImage3D(t2.TEXTURE_2D_ARRAY, e5, b3, S3.width, S3.height, p3.depth, 0, m3, _3, S3.data);
       } else {
-        w3 && E3 && n2.texStorage2D(t2.TEXTURE_2D, R4, b3, T3[0].width, T3[0].height);
-        for (let e5 = 0, i4 = T3.length; e5 < i4; e5++) S3 = T3[e5], a3.format !== kt ? null !== m3 ? w3 ? A4 && n2.compressedTexSubImage2D(t2.TEXTURE_2D, e5, 0, 0, S3.width, S3.height, m3, S3.data) : n2.compressedTexImage2D(t2.TEXTURE_2D, e5, b3, S3.width, S3.height, 0, S3.data) : console.warn("THREE.WebGLRenderer: Attempt to load unsupported compressed texture format in .uploadTexture()") : w3 ? A4 && n2.texSubImage2D(t2.TEXTURE_2D, e5, 0, 0, S3.width, S3.height, m3, _3, S3.data) : n2.texImage2D(t2.TEXTURE_2D, e5, b3, S3.width, S3.height, 0, m3, _3, S3.data);
+        w3 && E3 && n2.texStorage2D(t2.TEXTURE_2D, R4, b3, T4[0].width, T4[0].height);
+        for (let e5 = 0, i4 = T4.length; e5 < i4; e5++) S3 = T4[e5], a3.format !== kt ? null !== m3 ? w3 ? A4 && n2.compressedTexSubImage2D(t2.TEXTURE_2D, e5, 0, 0, S3.width, S3.height, m3, S3.data) : n2.compressedTexImage2D(t2.TEXTURE_2D, e5, b3, S3.width, S3.height, 0, S3.data) : console.warn("THREE.WebGLRenderer: Attempt to load unsupported compressed texture format in .uploadTexture()") : w3 ? A4 && n2.texSubImage2D(t2.TEXTURE_2D, e5, 0, 0, S3.width, S3.height, m3, _3, S3.data) : n2.texImage2D(t2.TEXTURE_2D, e5, b3, S3.width, S3.height, 0, m3, _3, S3.data);
       }
       else if (a3.isDataArrayTexture) if (w3) {
         if (E3 && n2.texStorage3D(t2.TEXTURE_2D_ARRAY, R4, b3, p3.width, p3.height, p3.depth), A4) if (a3.layerUpdates.size > 0) {
@@ -7099,12 +7099,12 @@ function Gl(t2, e2, n2, i2, r2, s2, a2) {
           let e5 = p3.width, i4 = p3.height;
           for (let r3 = 0; r3 < R4; r3++) n2.texImage2D(t2.TEXTURE_2D, r3, b3, e5, i4, 0, m3, _3, null), e5 >>= 1, i4 >>= 1;
         }
-      } else if (T3.length > 0) {
+      } else if (T4.length > 0) {
         if (w3 && E3) {
-          const e5 = V2(T3[0]);
+          const e5 = V2(T4[0]);
           n2.texStorage2D(t2.TEXTURE_2D, R4, b3, e5.width, e5.height);
         }
-        for (let e5 = 0, i4 = T3.length; e5 < i4; e5++) S3 = T3[e5], w3 ? A4 && n2.texSubImage2D(t2.TEXTURE_2D, e5, 0, 0, m3, _3, S3) : n2.texImage2D(t2.TEXTURE_2D, e5, b3, m3, _3, S3);
+        for (let e5 = 0, i4 = T4.length; e5 < i4; e5++) S3 = T4[e5], w3 ? A4 && n2.texSubImage2D(t2.TEXTURE_2D, e5, 0, 0, m3, _3, S3) : n2.texImage2D(t2.TEXTURE_2D, e5, b3, m3, _3, S3);
         a3.generateMipmaps = false;
       } else if (w3) {
         if (E3) {
@@ -7225,34 +7225,34 @@ function Gl(t2, e2, n2, i2, r2, s2, a2) {
         t2.pixelStorei(t2.UNPACK_FLIP_Y_WEBGL, a4.flipY), t2.pixelStorei(t2.UNPACK_PREMULTIPLY_ALPHA_WEBGL, a4.premultiplyAlpha), t2.pixelStorei(t2.UNPACK_ALIGNMENT, a4.unpackAlignment), t2.pixelStorei(t2.UNPACK_COLORSPACE_CONVERSION_WEBGL, u3);
         const d3 = a4.isCompressedTexture || a4.image[0].isCompressedTexture, p3 = a4.image[0] && a4.image[0].isDataTexture, m3 = [];
         for (let t3 = 0; t3 < 6; t3++) m3[t3] = d3 || p3 ? p3 ? a4.image[t3].image : a4.image[t3] : f2(a4.image[t3], true, r2.maxCubemapSize), m3[t3] = k2(a4, m3[t3]);
-        const _3 = m3[0], y3 = s2.convert(a4.format, a4.colorSpace), S3 = s2.convert(a4.type), b3 = x2(a4.internalFormat, y3, S3, a4.colorSpace), T3 = true !== a4.isVideoTexture, w3 = void 0 === h3.__version || true === l3, E3 = c3.dataReady;
+        const _3 = m3[0], y3 = s2.convert(a4.format, a4.colorSpace), S3 = s2.convert(a4.type), b3 = x2(a4.internalFormat, y3, S3, a4.colorSpace), T4 = true !== a4.isVideoTexture, w3 = void 0 === h3.__version || true === l3, E3 = c3.dataReady;
         let A4, R4 = M2(a4, _3);
         if (I2(t2.TEXTURE_CUBE_MAP, a4), d3) {
-          T3 && w3 && n2.texStorage2D(t2.TEXTURE_CUBE_MAP, R4, b3, _3.width, _3.height);
+          T4 && w3 && n2.texStorage2D(t2.TEXTURE_CUBE_MAP, R4, b3, _3.width, _3.height);
           for (let e6 = 0; e6 < 6; e6++) {
             A4 = m3[e6].mipmaps;
             for (let i4 = 0; i4 < A4.length; i4++) {
               const r3 = A4[i4];
-              a4.format !== kt ? null !== y3 ? T3 ? E3 && n2.compressedTexSubImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4, 0, 0, r3.width, r3.height, y3, r3.data) : n2.compressedTexImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4, b3, r3.width, r3.height, 0, r3.data) : console.warn("THREE.WebGLRenderer: Attempt to load unsupported compressed texture format in .setTextureCube()") : T3 ? E3 && n2.texSubImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4, 0, 0, r3.width, r3.height, y3, S3, r3.data) : n2.texImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4, b3, r3.width, r3.height, 0, y3, S3, r3.data);
+              a4.format !== kt ? null !== y3 ? T4 ? E3 && n2.compressedTexSubImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4, 0, 0, r3.width, r3.height, y3, r3.data) : n2.compressedTexImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4, b3, r3.width, r3.height, 0, r3.data) : console.warn("THREE.WebGLRenderer: Attempt to load unsupported compressed texture format in .setTextureCube()") : T4 ? E3 && n2.texSubImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4, 0, 0, r3.width, r3.height, y3, S3, r3.data) : n2.texImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4, b3, r3.width, r3.height, 0, y3, S3, r3.data);
             }
           }
         } else {
-          if (A4 = a4.mipmaps, T3 && w3) {
+          if (A4 = a4.mipmaps, T4 && w3) {
             A4.length > 0 && R4++;
             const e6 = V2(m3[0]);
             n2.texStorage2D(t2.TEXTURE_CUBE_MAP, R4, b3, e6.width, e6.height);
           }
           for (let e6 = 0; e6 < 6; e6++) if (p3) {
-            T3 ? E3 && n2.texSubImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, 0, 0, 0, m3[e6].width, m3[e6].height, y3, S3, m3[e6].data) : n2.texImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, 0, b3, m3[e6].width, m3[e6].height, 0, y3, S3, m3[e6].data);
+            T4 ? E3 && n2.texSubImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, 0, 0, 0, m3[e6].width, m3[e6].height, y3, S3, m3[e6].data) : n2.texImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, 0, b3, m3[e6].width, m3[e6].height, 0, y3, S3, m3[e6].data);
             for (let i4 = 0; i4 < A4.length; i4++) {
               const r3 = A4[i4].image[e6].image;
-              T3 ? E3 && n2.texSubImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4 + 1, 0, 0, r3.width, r3.height, y3, S3, r3.data) : n2.texImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4 + 1, b3, r3.width, r3.height, 0, y3, S3, r3.data);
+              T4 ? E3 && n2.texSubImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4 + 1, 0, 0, r3.width, r3.height, y3, S3, r3.data) : n2.texImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4 + 1, b3, r3.width, r3.height, 0, y3, S3, r3.data);
             }
           } else {
-            T3 ? E3 && n2.texSubImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, 0, 0, 0, y3, S3, m3[e6]) : n2.texImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, 0, b3, y3, S3, m3[e6]);
+            T4 ? E3 && n2.texSubImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, 0, 0, 0, y3, S3, m3[e6]) : n2.texImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, 0, b3, y3, S3, m3[e6]);
             for (let i4 = 0; i4 < A4.length; i4++) {
               const r3 = A4[i4];
-              T3 ? E3 && n2.texSubImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4 + 1, 0, 0, y3, S3, r3.image[e6]) : n2.texImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4 + 1, b3, y3, S3, r3.image[e6]);
+              T4 ? E3 && n2.texSubImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4 + 1, 0, 0, y3, S3, r3.image[e6]) : n2.texImage2D(t2.TEXTURE_CUBE_MAP_POSITIVE_X + e6, i4 + 1, b3, y3, S3, r3.image[e6]);
             }
           }
         }
@@ -7550,7 +7550,7 @@ var Jl = class extends Bn {
     S2.viewport = new Mi();
     const b2 = new Js();
     b2.viewport = new Mi();
-    const T2 = [S2, b2], w2 = new Xl();
+    const T3 = [S2, b2], w2 = new Xl();
     let E2 = null, A3 = null;
     function R3(t3) {
       const e3 = x2.indexOf(t3.inputSource);
@@ -7688,8 +7688,8 @@ var Jl = class extends Bn {
             const e5 = h2.getViewSubImage(u2, r5);
             s3 = e5.viewport, 0 === i3 && (t2.setRenderTargetTextures(v3, e5.colorTexture, u2.ignoreDepthValues ? void 0 : e5.depthStencilTexture), t2.setRenderTarget(v3));
           }
-          let a3 = T2[i3];
-          void 0 === a3 && (a3 = new Js(), a3.layers.enable(i3), a3.viewport = new Mi(), T2[i3] = a3), a3.matrix.fromArray(r5.transform.matrix), a3.matrix.decompose(a3.position, a3.quaternion, a3.scale), a3.projectionMatrix.fromArray(r5.projectionMatrix), a3.projectionMatrixInverse.copy(a3.projectionMatrix).invert(), a3.viewport.set(s3.x, s3.y, s3.width, s3.height), 0 === i3 && (w2.matrix.copy(a3.matrix), w2.matrix.decompose(w2.position, w2.quaternion, w2.scale)), true === n3 && w2.cameras.push(a3);
+          let a3 = T3[i3];
+          void 0 === a3 && (a3 = new Js(), a3.layers.enable(i3), a3.viewport = new Mi(), T3[i3] = a3), a3.matrix.fromArray(r5.transform.matrix), a3.matrix.decompose(a3.position, a3.quaternion, a3.scale), a3.projectionMatrix.fromArray(r5.projectionMatrix), a3.projectionMatrixInverse.copy(a3.projectionMatrix).invert(), a3.viewport.set(s3.x, s3.y, s3.width, s3.height), 0 === i3 && (w2.matrix.copy(a3.matrix), w2.matrix.decompose(w2.position, w2.quaternion, w2.scale)), true === n3 && w2.cameras.push(a3);
         }
         const r4 = i2.enabledFeatures;
         if (r4 && r4.includes("depth-sensing")) {
@@ -7865,7 +7865,7 @@ var ec = class {
     const _2 = [], x2 = [];
     this.domElement = n2, this.debug = { checkShaderErrors: true, onShaderError: null }, this.autoClear = true, this.autoClearColor = true, this.autoClearDepth = true, this.autoClearStencil = true, this.sortObjects = true, this.clippingPlanes = [], this.localClippingEnabled = false, this._outputColorSpace = Je, this.toneMapping = 0, this.toneMappingExposure = 1;
     const y2 = this;
-    let M2 = false, S2 = 0, b2 = 0, T2 = null, w2 = -1, E2 = null;
+    let M2 = false, S2 = 0, b2 = 0, T3 = null, w2 = -1, E2 = null;
     const A3 = new Mi(), R3 = new Mi();
     let C2 = null;
     const I2 = new Kr(0);
@@ -7877,7 +7877,7 @@ var ec = class {
     const G2 = new sr(), W3 = new sr(), X3 = new Ci(), j2 = new Mi(), q2 = { background: null, fog: null, environment: null, overrideMaterial: null, isScene: true };
     let Y3 = false;
     function Z3() {
-      return null === T2 ? D2 : 1;
+      return null === T3 ? D2 : 1;
     }
     __name(Z3, "Z");
     let J2, K2, $3, Q2, tt2, et2, nt2, it2, rt2, st2, at3, ot2, lt2, ct2, ht2, ut2, dt2, pt2, mt2, ft2, gt2, vt2, _t2, xt2, yt2 = i2;
@@ -7982,12 +7982,12 @@ var ec = class {
       let i3 = 0;
       if (t2) {
         let t3 = false;
-        if (null !== T2) {
-          const e4 = T2.texture.format;
+        if (null !== T3) {
+          const e4 = T3.texture.format;
           t3 = e4 === Jt || e4 === Yt || e4 === jt;
         }
         if (t3) {
-          const t4 = T2.texture.type, e4 = t4 === Et || t4 === Pt || t4 === Ct || t4 === Ot || t4 === Dt || t4 === Nt, n4 = pt2.getClearColor(), i4 = pt2.getClearAlpha(), r3 = n4.r, s3 = n4.g, a3 = n4.b;
+          const t4 = T3.texture.type, e4 = t4 === Et || t4 === Pt || t4 === Ct || t4 === Ot || t4 === Dt || t4 === Nt, n4 = pt2.getClearColor(), i4 = pt2.getClearAlpha(), r3 = n4.r, s3 = n4.g, a3 = n4.b;
           e4 ? (m2[0] = r3, m2[1] = s3, m2[2] = a3, m2[3] = i4, yt2.clearBufferuiv(yt2.COLOR, 0, m2)) : (f2[0] = r3, f2[1] = s3, f2[2] = a3, f2[3] = i4, yt2.clearBufferiv(yt2.COLOR, 0, f2));
         } else i3 |= yt2.COLOR_BUFFER_BIT;
       }
@@ -8005,9 +8005,9 @@ var ec = class {
       const a3 = r3.isMesh && r3.matrixWorld.determinant() < 0, o3 = function(t3, e4, n4, i4, r4) {
         true !== e4.isScene && (e4 = q2);
         et2.resetTextureUnits();
-        const s4 = e4.fog, a4 = i4.isMeshStandardMaterial ? e4.environment : null, o4 = null === T2 ? y2.outputColorSpace : true === T2.isXRRenderTarget ? T2.texture.colorSpace : Ke, l4 = (i4.isMeshStandardMaterial ? it2 : nt2).get(i4.envMap || a4), c4 = true === i4.vertexColors && !!n4.attributes.color && 4 === n4.attributes.color.itemSize, h4 = !!n4.attributes.tangent && (!!i4.normalMap || i4.anisotropy > 0), u4 = !!n4.morphAttributes.position, d4 = !!n4.morphAttributes.normal, p4 = !!n4.morphAttributes.color;
+        const s4 = e4.fog, a4 = i4.isMeshStandardMaterial ? e4.environment : null, o4 = null === T3 ? y2.outputColorSpace : true === T3.isXRRenderTarget ? T3.texture.colorSpace : Ke, l4 = (i4.isMeshStandardMaterial ? it2 : nt2).get(i4.envMap || a4), c4 = true === i4.vertexColors && !!n4.attributes.color && 4 === n4.attributes.color.itemSize, h4 = !!n4.attributes.tangent && (!!i4.normalMap || i4.anisotropy > 0), u4 = !!n4.morphAttributes.position, d4 = !!n4.morphAttributes.normal, p4 = !!n4.morphAttributes.color;
         let m4 = 0;
-        i4.toneMapped && (null !== T2 && true !== T2.isXRRenderTarget || (m4 = y2.toneMapping));
+        i4.toneMapped && (null !== T3 && true !== T3.isXRRenderTarget || (m4 = y2.toneMapping));
         const f4 = n4.morphAttributes.position || n4.morphAttributes.normal || n4.morphAttributes.color, g4 = void 0 !== f4 ? f4.length : 0, _3 = tt2.get(i4), x3 = v3.state.lights;
         if (true === V2 && (true === H3 || t3 !== E2)) {
           const e5 = t3 === E2 && i4.id === w2;
@@ -8227,7 +8227,7 @@ var ec = class {
     }, bt2.addEventListener("sessionstart", Bt2), bt2.addEventListener("sessionend", zt2), this.render = function(t2, e3) {
       if (void 0 !== e3 && true !== e3.isCamera) return void console.error("THREE.WebGLRenderer.render: camera is not an instance of THREE.Camera.");
       if (true === M2) return;
-      if (true === t2.matrixWorldAutoUpdate && t2.updateMatrixWorld(), null === e3.parent && true === e3.matrixWorldAutoUpdate && e3.updateMatrixWorld(), true === bt2.enabled && true === bt2.isPresenting && (true === bt2.cameraAutoUpdate && bt2.updateCamera(e3), e3 = bt2.getCamera()), true === t2.isScene && t2.onBeforeRender(y2, t2, e3, T2), v3 = ht2.get(t2, x2.length), v3.init(e3), x2.push(v3), W3.multiplyMatrices(e3.projectionMatrix, e3.matrixWorldInverse), k2.setFromProjectionMatrix(W3), H3 = this.localClippingEnabled, V2 = ut2.init(this.clippingPlanes, H3), g2 = ct2.get(t2, _2.length), g2.init(), _2.push(g2), true === bt2.enabled && true === bt2.isPresenting) {
+      if (true === t2.matrixWorldAutoUpdate && t2.updateMatrixWorld(), null === e3.parent && true === e3.matrixWorldAutoUpdate && e3.updateMatrixWorld(), true === bt2.enabled && true === bt2.isPresenting && (true === bt2.cameraAutoUpdate && bt2.updateCamera(e3), e3 = bt2.getCamera()), true === t2.isScene && t2.onBeforeRender(y2, t2, e3, T3), v3 = ht2.get(t2, x2.length), v3.init(e3), x2.push(v3), W3.multiplyMatrices(e3.projectionMatrix, e3.matrixWorldInverse), k2.setFromProjectionMatrix(W3), H3 = this.localClippingEnabled, V2 = ut2.init(this.clippingPlanes, H3), g2 = ct2.get(t2, _2.length), g2.init(), _2.push(g2), true === bt2.enabled && true === bt2.isPresenting) {
         const t3 = y2.xr.getDepthSensingMesh();
         null !== t3 && Vt2(t3, e3, -1 / 0, y2.sortObjects);
       }
@@ -8246,13 +8246,13 @@ var ec = class {
           Ht2(g2, t2, i5, i5.viewport);
         }
       } else r3.length > 0 && Gt3(i3, r3, t2, e3), Y3 && pt2.render(t2), Ht2(g2, t2, e3);
-      null !== T2 && (et2.updateMultisampleRenderTarget(T2), et2.updateRenderTargetMipmap(T2)), true === t2.isScene && t2.onAfterRender(y2, t2, e3), _t2.resetDefaultState(), w2 = -1, E2 = null, x2.pop(), x2.length > 0 ? (v3 = x2[x2.length - 1], true === V2 && ut2.setGlobalState(y2.clippingPlanes, v3.state.camera)) : v3 = null, _2.pop(), g2 = _2.length > 0 ? _2[_2.length - 1] : null;
+      null !== T3 && (et2.updateMultisampleRenderTarget(T3), et2.updateRenderTargetMipmap(T3)), true === t2.isScene && t2.onAfterRender(y2, t2, e3), _t2.resetDefaultState(), w2 = -1, E2 = null, x2.pop(), x2.length > 0 ? (v3 = x2[x2.length - 1], true === V2 && ut2.setGlobalState(y2.clippingPlanes, v3.state.camera)) : v3 = null, _2.pop(), g2 = _2.length > 0 ? _2[_2.length - 1] : null;
     }, this.getActiveCubeFace = function() {
       return S2;
     }, this.getActiveMipmapLevel = function() {
       return b2;
     }, this.getRenderTarget = function() {
-      return T2;
+      return T3;
     }, this.setRenderTargetTextures = function(t2, e3, n3) {
       tt2.get(t2.texture).__webglTexture = e3, tt2.get(t2.depthTexture).__webglTexture = n3;
       const i3 = tt2.get(t2);
@@ -8261,7 +8261,7 @@ var ec = class {
       const n3 = tt2.get(t2);
       n3.__webglFramebuffer = e3, n3.__useDefaultFramebuffer = void 0 === e3;
     }, this.setRenderTarget = function(t2, e3 = 0, n3 = 0) {
-      T2 = t2, S2 = e3, b2 = n3;
+      T3 = t2, S2 = e3, b2 = n3;
       let i3 = true, r3 = null, s3 = false, a3 = false;
       if (t2) {
         const o3 = tt2.get(t2);
@@ -8299,7 +8299,7 @@ var ec = class {
           if (!K2.textureTypeReadable(l3)) return void console.error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not in UnsignedByteType or implementation defined type.");
           e3 >= 0 && e3 <= t2.width - i3 && n3 >= 0 && n3 <= t2.height - r3 && yt2.readPixels(e3, n3, i3, r3, vt2.convert(o4), vt2.convert(l3), s3);
         } finally {
-          const t3 = null !== T2 ? tt2.get(T2).__webglFramebuffer : null;
+          const t3 = null !== T3 ? tt2.get(T3).__webglFramebuffer : null;
           $3.bindFramebuffer(yt2.FRAMEBUFFER, t3);
         }
       }
@@ -8314,7 +8314,7 @@ var ec = class {
           $3.bindFramebuffer(yt2.FRAMEBUFFER, o3);
           const t3 = yt2.createBuffer();
           yt2.bindBuffer(yt2.PIXEL_PACK_BUFFER, t3), yt2.bufferData(yt2.PIXEL_PACK_BUFFER, s3.byteLength, yt2.STREAM_READ), yt2.readPixels(e3, n3, i3, r3, vt2.convert(l3), vt2.convert(c3), 0);
-          const a5 = null !== T2 ? tt2.get(T2).__webglFramebuffer : null;
+          const a5 = null !== T3 ? tt2.get(T3).__webglFramebuffer : null;
           $3.bindFramebuffer(yt2.FRAMEBUFFER, a5);
           const h3 = yt2.fenceSync(yt2.SYNC_GPU_COMMANDS_COMPLETE, 0);
           return yt2.flush(), await function(t4, e4, n4) {
@@ -8350,13 +8350,13 @@ var ec = class {
       e3.isData3DTexture ? (et2.setTexture3D(e3, 0), v4 = yt2.TEXTURE_3D) : e3.isDataArrayTexture || e3.isCompressedArrayTexture ? (et2.setTexture2DArray(e3, 0), v4 = yt2.TEXTURE_2D_ARRAY) : (et2.setTexture2D(e3, 0), v4 = yt2.TEXTURE_2D), yt2.pixelStorei(yt2.UNPACK_FLIP_Y_WEBGL, e3.flipY), yt2.pixelStorei(yt2.UNPACK_PREMULTIPLY_ALPHA_WEBGL, e3.premultiplyAlpha), yt2.pixelStorei(yt2.UNPACK_ALIGNMENT, e3.unpackAlignment);
       const _3 = yt2.getParameter(yt2.UNPACK_ROW_LENGTH), x3 = yt2.getParameter(yt2.UNPACK_IMAGE_HEIGHT), y3 = yt2.getParameter(yt2.UNPACK_SKIP_PIXELS), M3 = yt2.getParameter(yt2.UNPACK_SKIP_ROWS), S3 = yt2.getParameter(yt2.UNPACK_SKIP_IMAGES);
       yt2.pixelStorei(yt2.UNPACK_ROW_LENGTH, m3.width), yt2.pixelStorei(yt2.UNPACK_IMAGE_HEIGHT, m3.height), yt2.pixelStorei(yt2.UNPACK_SKIP_PIXELS, l3), yt2.pixelStorei(yt2.UNPACK_SKIP_ROWS, c3), yt2.pixelStorei(yt2.UNPACK_SKIP_IMAGES, h3);
-      const b3 = t2.isDataArrayTexture || t2.isData3DTexture, T3 = e3.isDataArrayTexture || e3.isData3DTexture;
+      const b3 = t2.isDataArrayTexture || t2.isData3DTexture, T4 = e3.isDataArrayTexture || e3.isData3DTexture;
       if (t2.isRenderTargetTexture || t2.isDepthTexture) {
         const n4 = tt2.get(t2), i4 = tt2.get(e3), m4 = tt2.get(n4.__renderTarget), f4 = tt2.get(i4.__renderTarget);
         $3.bindFramebuffer(yt2.READ_FRAMEBUFFER, m4.__webglFramebuffer), $3.bindFramebuffer(yt2.DRAW_FRAMEBUFFER, f4.__webglFramebuffer);
-        for (let n5 = 0; n5 < o3; n5++) b3 && yt2.framebufferTextureLayer(yt2.READ_FRAMEBUFFER, yt2.COLOR_ATTACHMENT0, tt2.get(t2).__webglTexture, r3, h3 + n5), t2.isDepthTexture ? (T3 && yt2.framebufferTextureLayer(yt2.DRAW_FRAMEBUFFER, yt2.COLOR_ATTACHMENT0, tt2.get(e3).__webglTexture, r3, p3 + n5), yt2.blitFramebuffer(l3, c3, s3, a3, u3, d3, s3, a3, yt2.DEPTH_BUFFER_BIT, yt2.NEAREST)) : T3 ? yt2.copyTexSubImage3D(v4, r3, u3, d3, p3 + n5, l3, c3, s3, a3) : yt2.copyTexSubImage2D(v4, r3, u3, d3, p3 + n5, l3, c3, s3, a3);
+        for (let n5 = 0; n5 < o3; n5++) b3 && yt2.framebufferTextureLayer(yt2.READ_FRAMEBUFFER, yt2.COLOR_ATTACHMENT0, tt2.get(t2).__webglTexture, r3, h3 + n5), t2.isDepthTexture ? (T4 && yt2.framebufferTextureLayer(yt2.DRAW_FRAMEBUFFER, yt2.COLOR_ATTACHMENT0, tt2.get(e3).__webglTexture, r3, p3 + n5), yt2.blitFramebuffer(l3, c3, s3, a3, u3, d3, s3, a3, yt2.DEPTH_BUFFER_BIT, yt2.NEAREST)) : T4 ? yt2.copyTexSubImage3D(v4, r3, u3, d3, p3 + n5, l3, c3, s3, a3) : yt2.copyTexSubImage2D(v4, r3, u3, d3, p3 + n5, l3, c3, s3, a3);
         $3.bindFramebuffer(yt2.READ_FRAMEBUFFER, null), $3.bindFramebuffer(yt2.DRAW_FRAMEBUFFER, null);
-      } else T3 ? t2.isDataTexture || t2.isData3DTexture ? yt2.texSubImage3D(v4, r3, u3, d3, p3, s3, a3, o3, f3, g3, m3.data) : e3.isCompressedArrayTexture ? yt2.compressedTexSubImage3D(v4, r3, u3, d3, p3, s3, a3, o3, f3, m3.data) : yt2.texSubImage3D(v4, r3, u3, d3, p3, s3, a3, o3, f3, g3, m3) : t2.isDataTexture ? yt2.texSubImage2D(yt2.TEXTURE_2D, r3, u3, d3, s3, a3, f3, g3, m3.data) : t2.isCompressedTexture ? yt2.compressedTexSubImage2D(yt2.TEXTURE_2D, r3, u3, d3, m3.width, m3.height, f3, m3.data) : yt2.texSubImage2D(yt2.TEXTURE_2D, r3, u3, d3, s3, a3, f3, g3, m3);
+      } else T4 ? t2.isDataTexture || t2.isData3DTexture ? yt2.texSubImage3D(v4, r3, u3, d3, p3, s3, a3, o3, f3, g3, m3.data) : e3.isCompressedArrayTexture ? yt2.compressedTexSubImage3D(v4, r3, u3, d3, p3, s3, a3, o3, f3, m3.data) : yt2.texSubImage3D(v4, r3, u3, d3, p3, s3, a3, o3, f3, g3, m3) : t2.isDataTexture ? yt2.texSubImage2D(yt2.TEXTURE_2D, r3, u3, d3, s3, a3, f3, g3, m3.data) : t2.isCompressedTexture ? yt2.compressedTexSubImage2D(yt2.TEXTURE_2D, r3, u3, d3, m3.width, m3.height, f3, m3.data) : yt2.texSubImage2D(yt2.TEXTURE_2D, r3, u3, d3, s3, a3, f3, g3, m3);
       yt2.pixelStorei(yt2.UNPACK_ROW_LENGTH, _3), yt2.pixelStorei(yt2.UNPACK_IMAGE_HEIGHT, x3), yt2.pixelStorei(yt2.UNPACK_SKIP_PIXELS, y3), yt2.pixelStorei(yt2.UNPACK_SKIP_ROWS, M3), yt2.pixelStorei(yt2.UNPACK_SKIP_IMAGES, S3), 0 === r3 && e3.generateMipmaps && yt2.generateMipmap(v4), $3.unbindTexture();
     }, this.copyTextureToTexture3D = function(t2, e3, n3 = null, i3 = null, r3 = 0) {
       return true !== t2.isTexture && (si("WebGLRenderer: copyTextureToTexture3D function signature has changed."), n3 = arguments[0] || null, i3 = arguments[1] || null, t2 = arguments[2], e3 = arguments[3], r3 = arguments[4] || 0), si('WebGLRenderer: copyTextureToTexture3D function has been deprecated. Use "copyTextureToTexture" instead.'), this.copyTextureToTexture(t2, e3, n3, i3, r3);
@@ -8365,7 +8365,7 @@ var ec = class {
     }, this.initTexture = function(t2) {
       t2.isCubeTexture ? et2.setTextureCube(t2, 0) : t2.isData3DTexture ? et2.setTexture3D(t2, 0) : t2.isDataArrayTexture || t2.isCompressedArrayTexture ? et2.setTexture2DArray(t2, 0) : et2.setTexture2D(t2, 0), $3.unbindTexture();
     }, this.resetState = function() {
-      S2 = 0, b2 = 0, T2 = null, $3.reset(), _t2.reset();
+      S2 = 0, b2 = 0, T3 = null, $3.reset(), _t2.reset();
     }, "undefined" != typeof __THREE_DEVTOOLS__ && __THREE_DEVTOOLS__.dispatchEvent(new CustomEvent("observe", { detail: this }));
   }
   get coordinateSystem() {
@@ -10745,17 +10745,17 @@ var Ku = class _Ku extends Es {
       m2 && (g2 = m2.getSpacedPoints(o2), M2 = true, c2 = false, v3 = m2.computeFrenetFrames(o2, false), _2 = new Ci(), x2 = new Ci(), y2 = new Ci()), c2 || (p2 = 0, h2 = 0, u2 = 0, d2 = 0);
       const S2 = t3.extractPoints(a2);
       let b2 = S2.shape;
-      const T2 = S2.holes;
+      const T3 = S2.holes;
       if (!Yu.isClockWise(b2)) {
         b2 = b2.reverse();
-        for (let t4 = 0, e3 = T2.length; t4 < e3; t4++) {
-          const e4 = T2[t4];
-          Yu.isClockWise(e4) && (T2[t4] = e4.reverse());
+        for (let t4 = 0, e3 = T3.length; t4 < e3; t4++) {
+          const e4 = T3[t4];
+          Yu.isClockWise(e4) && (T3[t4] = e4.reverse());
         }
       }
-      const w2 = Yu.triangulateShape(b2, T2), E2 = b2;
-      for (let t4 = 0, e3 = T2.length; t4 < e3; t4++) {
-        const e4 = T2[t4];
+      const w2 = Yu.triangulateShape(b2, T3), E2 = b2;
+      for (let t4 = 0, e3 = T3.length; t4 < e3; t4++) {
+        const e4 = T3[t4];
         b2 = b2.concat(e4);
       }
       function A3(t4, e3, n3) {
@@ -10783,8 +10783,8 @@ var Ku = class _Ku extends Es {
       for (let t4 = 0, e3 = E2.length, n3 = e3 - 1, i3 = t4 + 1; t4 < e3; t4++, n3++, i3++) n3 === e3 && (n3 = 0), i3 === e3 && (i3 = 0), P2[t4] = I2(E2[t4], E2[n3], E2[i3]);
       const L2 = [];
       let U2, D2 = P2.concat();
-      for (let t4 = 0, e3 = T2.length; t4 < e3; t4++) {
-        const e4 = T2[t4];
+      for (let t4 = 0, e3 = T3.length; t4 < e3; t4++) {
+        const e4 = T3[t4];
         U2 = [];
         for (let t5 = 0, n3 = e4.length, i3 = n3 - 1, r3 = t5 + 1; t5 < n3; t5++, i3++, r3++) i3 === n3 && (i3 = 0), r3 === n3 && (r3 = 0), U2[t5] = I2(e4[t5], e4[i3], e4[r3]);
         L2.push(U2), D2 = D2.concat(U2);
@@ -10795,8 +10795,8 @@ var Ku = class _Ku extends Es {
           const e5 = A3(E2[t5], P2[t5], i3);
           F3(e5.x, e5.y, -n3);
         }
-        for (let t5 = 0, e4 = T2.length; t5 < e4; t5++) {
-          const e5 = T2[t5];
+        for (let t5 = 0, e4 = T3.length; t5 < e4; t5++) {
+          const e5 = T3[t5];
           U2 = L2[t5];
           for (let t6 = 0, r3 = e5.length; t6 < r3; t6++) {
             const r4 = A3(e5[t6], U2[t6], i3);
@@ -10819,8 +10819,8 @@ var Ku = class _Ku extends Es {
           const e5 = A3(E2[t5], P2[t5], i3);
           F3(e5.x, e5.y, l2 + n3);
         }
-        for (let t5 = 0, e4 = T2.length; t5 < e4; t5++) {
-          const e5 = T2[t5];
+        for (let t5 = 0, e4 = T3.length; t5 < e4; t5++) {
+          const e5 = T3[t5];
           U2 = L2[t5];
           for (let t6 = 0, r3 = e5.length; t6 < r3; t6++) {
             const r4 = A3(e5[t6], U2[t6], i3);
@@ -10893,8 +10893,8 @@ var Ku = class _Ku extends Es {
         const t4 = i2.length / 3;
         let e3 = 0;
         O2(E2, e3), e3 += E2.length;
-        for (let t5 = 0, n3 = T2.length; t5 < n3; t5++) {
-          const n4 = T2[t5];
+        for (let t5 = 0, n3 = T3.length; t5 < n3; t5++) {
+          const n4 = T3[t5];
           O2(n4, e3), e3 += n4.length;
         }
         n2.addGroup(t4, i2.length / 3 - t4, 1);
@@ -44229,10 +44229,10 @@ function crit_times(w2) {
   }
 }
 __name(crit_times, "crit_times");
-function material(step3) {
-  if (step3 === 0) {
+function material(step4) {
+  if (step4 === 0) {
     return "Thornmother's barbs";
-  } else if (step3 === 1) {
+  } else if (step4 === 1) {
     return "Foreman's steel";
   } else {
     return "Warden's iron";
@@ -46848,13 +46848,13 @@ function along(o2, n2) {
       _block$1 = n2 - 1;
     }
     let gaps = _block$1;
-    let step3 = divideFloat(total, identity(gaps));
+    let step4 = divideFloat(total, identity(gaps));
     return map3(
       upto2(0, n2 - 1),
       (k2) => {
         let $4 = fold2(
           segments,
-          [first3, identity(k2) * step3],
+          [first3, identity(k2) * step4],
           (st2, s2) => {
             let spot2 = st2[0];
             let left = st2[1];
@@ -49218,9 +49218,9 @@ var Said = class extends CustomType {
   static {
     __name(this, "Said");
   }
-  constructor(text) {
+  constructor(text2) {
     super();
-    this.text = text;
+    this.text = text2;
   }
 };
 var WaveComing = class extends CustomType {
@@ -70836,12 +70836,12 @@ function slip_step(p2) {
   }
 }
 __name(slip_step, "slip_step");
-function slipstream(step3) {
-  if (step3 === 0) {
+function slipstream(step4) {
+  if (step4 === 0) {
     return 0.8;
-  } else if (step3 === 1) {
+  } else if (step4 === 1) {
     return 1;
-  } else if (step3 === 2) {
+  } else if (step4 === 2) {
     return 1.2;
   } else {
     return 1.6;
@@ -80461,8 +80461,8 @@ __name(drops2, "drops");
 function found(before, after) {
   let b2 = player(before);
   let p2 = player(after);
-  let said = /* @__PURE__ */ __name((text) => {
-    return contains(after.events, new Said(text));
+  let said = /* @__PURE__ */ __name((text2) => {
+    return contains(after.events, new Said(text2));
   }, "said");
   return filter(
     combos(),
@@ -80542,8 +80542,8 @@ function done(before, after) {
   let b2 = player(before);
   let p2 = player(after);
   let class$ = class_name(after);
-  let said = /* @__PURE__ */ __name((text) => {
-    return contains(after.events, new Said(text));
+  let said = /* @__PURE__ */ __name((text2) => {
+    return contains(after.events, new Said(text2));
   }, "said");
   return filter(
     tricks(),
@@ -80563,19 +80563,21 @@ __name(done, "done");
 // settings.js
 var STORE = "trip.settings";
 var GLYPHS = ["auto", "xbox", "playstation", "nintendo"];
+var TEXT_SIZES = [100, 125, 150];
 var valid2 = {
   calm: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "calm"),
   dim: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "dim"),
-  glyphs: /* @__PURE__ */ __name((v3) => GLYPHS.includes(v3), "glyphs")
+  glyphs: /* @__PURE__ */ __name((v3) => GLYPHS.includes(v3), "glyphs"),
+  text: /* @__PURE__ */ __name((v3) => TEXT_SIZES.includes(v3), "text")
 };
-function parseSettings(text, systemCalm2) {
+function parseSettings(text2, systemCalm2) {
   const chosen2 = {};
   try {
-    const saved = JSON.parse(text || "null");
+    const saved = JSON.parse(text2 || "null");
     for (const k2 of Object.keys(valid2)) if (valid2[k2](saved?.[k2])) chosen2[k2] = saved[k2];
   } catch {
   }
-  return { chosen: chosen2, calm: chosen2.calm ?? systemCalm2, dim: chosen2.dim ?? false, glyphs: chosen2.glyphs ?? "auto" };
+  return { chosen: chosen2, calm: chosen2.calm ?? systemCalm2, dim: chosen2.dim ?? false, glyphs: chosen2.glyphs ?? "auto", text: chosen2.text ?? 100 };
 }
 __name(parseSettings, "parseSettings");
 var systemCalm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -80587,11 +80589,13 @@ try {
 var calm = false;
 var dim = false;
 var glyphs = "auto";
+var text = 100;
 function apply() {
-  ({ calm, dim, glyphs } = parseSettings(JSON.stringify(chosen), systemCalm));
+  ({ calm, dim, glyphs, text } = parseSettings(JSON.stringify(chosen), systemCalm));
   if (typeof document === "undefined") return;
   document.documentElement.classList.toggle("calm", calm);
   document.documentElement.classList.toggle("noflash", dim);
+  document.documentElement.style.setProperty("--ts", text / 100);
 }
 __name(apply, "apply");
 apply();
@@ -80606,7 +80610,9 @@ function set(k2, v3) {
 __name(set, "set");
 var toggleCalm = /* @__PURE__ */ __name(() => set("calm", !calm), "toggleCalm");
 var toggleDim = /* @__PURE__ */ __name(() => set("dim", !dim), "toggleDim");
-var stepGlyphs = /* @__PURE__ */ __name((d2) => set("glyphs", GLYPHS[(GLYPHS.indexOf(glyphs) + d2 + GLYPHS.length) % GLYPHS.length]), "stepGlyphs");
+var step2 = /* @__PURE__ */ __name((list, v3, d2) => list[(list.indexOf(v3) + d2 + list.length) % list.length], "step");
+var stepGlyphs = /* @__PURE__ */ __name((d2) => set("glyphs", step2(GLYPHS, glyphs, d2)), "stepGlyphs");
+var stepText = /* @__PURE__ */ __name((d2) => set("text", step2(TEXT_SIZES, text, d2)), "stepText");
 
 // padnames.js
 var NAMES = {
@@ -81512,8 +81518,7 @@ var TEAL = "#1f9fb5";
 var KIND = { bonus: "#8a8f99", skill: GOLD, move: TEAL, rule: "#9b59c9" };
 var KIND_NAME = { stat: "Stat", bonus: "Bonus", skill: "Skill", move: "Move", rule: "Rule", key: "Class" };
 var R2 = { key: 13, skill: 7.5, move: 7.5, rule: 7.5, bonus: 4.6, stat: 4.6 };
-var F2 = {
-  title: '800 20px "Baloo 2"',
+var FONTS = {
   chip: "800 16px Nunito",
   body: "600 17px Nunito",
   strong: "800 17px Nunito",
@@ -81525,18 +81530,38 @@ var F2 = {
   hint: "600 17px Nunito",
   badge: '800 18px "Baloo 2"',
   tab: '800 17px "Baloo 2"',
-  kit: "600 17px Nunito"
+  kit: "600 17px Nunito",
+  sub: "600 16px Nunito",
+  name: '800 32px "Baloo 2"',
+  level: '700 19px "Baloo 2"',
+  big: '800 24px "Baloo 2"',
+  effect: '800 22px "Baloo 2"',
+  tag: '800 16px "Baloo 2"',
+  wee: '800 11px "Baloo 2"',
+  card: '800 23px "Baloo 2"'
+  // the node card's title
 };
 var BTN = { A: GREEN, B: RED, X: BLUE, Y: GOLD };
 var padNow = null;
-var PANE_AREA = { x: 468, y: 16, w: 796, h: 720 };
-var PROMPT_Y = 776;
 var ZOOM = 2.5;
 var WHOLE_CARD_H = 92;
-var CARD_TITLE = '800 23px "Baloo 2"';
-var CARD_TEXT = 470;
 var CARD_W = 600;
-var WHOLE_AREA = { ...PANE_AREA, h: PANE_AREA.h - WHOLE_CARD_H - 20 };
+var CARD_TEXT = 470;
+var T2 = 0;
+var F2;
+var SHEET_W;
+var PANE_AREA;
+var WHOLE_AREA;
+function setTextSize(t2) {
+  if (t2 === T2) return;
+  T2 = t2;
+  F2 = Object.fromEntries(Object.entries(FONTS).map(([k2, f2]) => [k2, f2.replace(/\d+px/, (n2) => `${Math.round(parseInt(n2) * t2)}px`)]));
+  SHEET_W = Math.round(436 + (t2 - 1) * 262);
+  PANE_AREA = { x: 32 + SHEET_W, y: 16, w: W2 - 48 - SHEET_W, h: 720 - 64 * (t2 - 1) };
+  WHOLE_AREA = { ...PANE_AREA, h: PANE_AREA.h - WHOLE_CARD_H * t2 - 20 };
+}
+__name(setTextSize, "setTextSize");
+setTextSize(1);
 var OR_RED = "#d0553f";
 var FAMILY = { offence: "#cf6a26", defence: "#c2477b", utility: "#66788a", upgrade: "#a67c0c", rule: KIND.rule };
 var BONUS = [
@@ -81606,7 +81631,6 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const ids = combos2();
     return combos().toArray().filter((c2) => ids.includes(combo_id(c2))).map(combo_name);
   }, "foundCombos");
-  const tabCount = /* @__PURE__ */ __name(() => foundCombos().length ? 4 : 3, "tabCount");
   let cam2 = null;
   let hoverId = null;
   let view2 = { s: 1, ox: 0, oy: 0 };
@@ -81727,43 +81751,45 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   }
   __name(shapePath, "shapePath");
   function chip(s2, x2, y2, col) {
-    const cw = width3(s2, F2.chip) + 20;
+    const cw = width3(s2, F2.chip) + 20 * T2;
     ctx2.fillStyle = col;
     ctx2.beginPath();
-    ctx2.roundRect(x2, y2 - 17, cw, 27, 13.5);
+    ctx2.roundRect(x2, y2 - 17 * T2, cw, 27 * T2, 13.5 * T2);
     ctx2.fill();
-    say(s2, x2 + cw / 2, y2 + 2, F2.chip, "#fff", "center");
+    say(s2, x2 + cw / 2, y2 + 2 * T2, F2.chip, "#fff", "center");
     return cw;
   }
   __name(chip, "chip");
+  const buttonW = /* @__PURE__ */ __name((b2) => BTN[b2] ? 30 * T2 : width3(padName(b2, padNow), F2.button) + 20 * T2, "buttonW");
   function button(b2, x2, y2) {
     const label3 = padName(b2, padNow);
     if (BTN[b2]) {
       ctx2.fillStyle = BTN[b2];
       ctx2.beginPath();
-      ctx2.arc(x2 + 13, y2 - 6, 13, 0, Math.PI * 2);
+      ctx2.arc(x2 + 13 * T2, y2 - 6 * T2, 13 * T2, 0, Math.PI * 2);
       ctx2.fill();
       ctx2.strokeStyle = INK;
       ctx2.lineWidth = 2;
       ctx2.stroke();
-      say(label3, x2 + 13, y2, F2.button, "#fff", "center");
-      return 30;
+      say(label3, x2 + 13 * T2, y2, F2.button, "#fff", "center");
+      return 30 * T2;
     }
-    const w2 = width3(label3, F2.button) + 16;
+    const w2 = width3(label3, F2.button) + 16 * T2;
     ctx2.fillStyle = "#fff";
     ctx2.strokeStyle = INK;
     ctx2.lineWidth = 2;
     ctx2.beginPath();
-    ctx2.roundRect(x2, y2 - 19, w2, 26, 8);
+    ctx2.roundRect(x2, y2 - 19 * T2, w2, 26 * T2, 8 * T2);
     ctx2.fill();
     ctx2.stroke();
     say(label3, x2 + w2 / 2, y2, F2.button, INK, "center");
-    return w2 + 4;
+    return w2 + 4 * T2;
   }
   __name(button, "button");
   const xPressed = /* @__PURE__ */ __name(() => {
     if (onBadge) numbers2 = !numbers2;
-    else kitIndex++;
+    else if (sheetTabs()[tab] === "Kit" || !paged()) kitIndex++;
+    else tab = sheetTabs().indexOf("Kit");
   }, "xPressed");
   function keystoneBadge(f2) {
     const rule2 = f2.kind instanceof Keystone ? keystone_rule(f2.kind.name)[0] : void 0;
@@ -81774,10 +81800,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   }
   __name(keystoneBadge, "keystoneBadge");
   function badgeLayout(b2, w2) {
-    const BADGE_ICON = 64, tx = BADGE_ICON + 16, cw = [b2.gain, b2.cost].map((t2) => width3(t2, F2.chip) + 24);
+    const BADGE_ICON = 64, tx = BADGE_ICON + 16;
+    const line3 = clamp3(wrap(b2.line, F2.strong, w2 - tx), 2, F2.strong, w2 - tx), top = (58 + (line3.length - 1) * 23) * T2;
+    const words = [b2.gain, b2.cost].map((t2) => wrap(t2, F2.chip, w2 - tx - 24 * T2));
+    const cw = words.map((ls2) => Math.max(...ls2.map((l2) => width3(l2, F2.chip))) + 24 * T2), ch2 = words.map((ls2) => (28 + (ls2.length - 1) * 21) * T2);
     const wrapped = tx + cw[0] + 8 + cw[1] > w2;
-    const chips = [[0, 58], wrapped ? [0, 92] : [cw[0] + 8, 58]].map(([dx, dy], i2) => ({ x: tx + dx, y: dy, w: cw[i2] }));
-    return { icon: BADGE_ICON, tx, chips, h: (wrapped ? 92 : 58) + 28 + 14 };
+    const chips = [[0, top], wrapped ? [0, top + ch2[0] + 6 * T2] : [cw[0] + 8, top]].map(([dx, dy], i2) => ({ x: tx + dx, y: dy, w: cw[i2], h: ch2[i2], lines: words[i2] }));
+    return { icon: BADGE_ICON, tx, line: line3, chips, h: Math.max(...chips.map((c2) => c2.y + c2.h)) + 14 };
   }
   __name(badgeLayout, "badgeLayout");
   function drawBadge(b2, x2, y2, w2) {
@@ -81787,16 +81816,16 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx2.roundRect(x2, y2, L2.icon, L2.icon, 12);
     ctx2.fill();
     drawGlyph(ctx2, b2.icon, x2 + L2.icon / 2, y2 + L2.icon / 2, L2.icon * 0.32, GOLD);
-    say(b2.name, x2 + L2.tx, y2 + 20, '800 24px "Baloo 2"', STRONG);
-    say("Keystone", x2 + L2.tx + width3(b2.name, '800 24px "Baloo 2"') + 10, y2 + 19, F2.small, SECTION);
-    say(fit(b2.line, F2.strong, w2 - L2.tx), x2 + L2.tx, y2 + 45, F2.strong, BODY);
-    [[b2.gain, "#e2f2dc", "#1d5b2a"], [b2.cost, "#fbe3df", "#9b2c22"]].forEach(([t2, bg, fg], i2) => {
+    say(b2.name, x2 + L2.tx, y2 + 20 * T2, F2.big, STRONG);
+    say("Keystone", x2 + L2.tx + width3(b2.name, F2.big) + 10, y2 + 19 * T2, F2.small, SECTION);
+    L2.line.forEach((l2, i2) => say(l2, x2 + L2.tx, y2 + (45 + i2 * 23) * T2, F2.strong, BODY));
+    [["#e2f2dc", "#1d5b2a"], ["#fbe3df", "#9b2c22"]].forEach(([bg, fg], i2) => {
       const c2 = L2.chips[i2];
       ctx2.fillStyle = bg;
       ctx2.beginPath();
-      ctx2.roundRect(x2 + c2.x, y2 + c2.y, c2.w, 28, 14);
+      ctx2.roundRect(x2 + c2.x, y2 + c2.y, c2.w, c2.h, 14 * T2);
       ctx2.fill();
-      say(t2, x2 + c2.x + 12, y2 + c2.y + 20, F2.chip, fg);
+      c2.lines.forEach((l2, j2) => say(l2, x2 + c2.x + 12 * T2, y2 + c2.y + (20 + j2 * 21) * T2, F2.chip, fg));
     });
   }
   __name(drawBadge, "drawBadge");
@@ -81903,7 +81932,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const after2 = take_foothold(w2, n2.id);
       setWorld(after2, ["f", n2.id]);
       burn = { cells: new Set(opens2), x: n2.x, y: n2.y, t0: performance.now() };
-      teaching = fit(`${opens2.length ? opens2.map((c2) => byId.get(c2).kind.name).join(", ") + " out of the fog" : "Taken"} \xB7 +${pointWords(gift)}`, F2.label, PANE_AREA.w - 220);
+      teaching = fit(`${opens2.length ? opens2.map((c2) => byId.get(c2).kind.name).join(", ") + " out of the fog" : "Taken"} \xB7 +${pointWords(gift)}`, F2.label, PANE_AREA.w - 220 * T2);
       wholeTree = false;
       focusId = n2.id;
       cam2 = null;
@@ -81935,13 +81964,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     setWorld(after, ["s", c2.id]);
   }
   __name(answer, "answer");
-  function jumpClass(step3) {
+  function jumpClass(step4) {
     hoverId = null;
     const order = cells3.map((c2) => c2.id);
     const cur = byId.get(focusId);
     const here = cur.kind instanceof Keystone ? cur.id : cur.cell >= 0 ? cur.cell : order[0];
     const i2 = order.indexOf(here);
-    focusId = order[(i2 + step3 + order.length) % order.length];
+    focusId = order[(i2 + step4 + order.length) % order.length];
   }
   __name(jumpClass, "jumpClass");
   let focusFor, ownedBefore = 0;
@@ -82013,8 +82042,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       if (!e2.repeat) take3();
     } else if (c2 === "KeyQ") jumpClass(-1);
     else if (c2 === "KeyE") jumpClass(1);
-    else if (c2 === "KeyZ") tab = (tab + tabCount() - 1) % tabCount();
-    else if (c2 === "KeyC") tab = (tab + 1) % tabCount();
+    else if (c2 === "KeyZ") tab = (tab + sheetTabs().length - 1) % sheetTabs().length;
+    else if (c2 === "KeyC") tab = (tab + 1) % sheetTabs().length;
     else if (c2 === "KeyX") xPressed();
     else if (c2 === "KeyY") wholeTree = !wholeTree;
     else return true;
@@ -82050,8 +82079,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     if (use(3)) wholeTree = !wholeTree;
     if (use(4)) jumpClass(-1);
     if (use(5)) jumpClass(1);
-    if (use(6)) tab = (tab + tabCount() - 1) % tabCount();
-    if (use(7)) tab = (tab + 1) % tabCount();
+    if (use(6)) tab = (tab + sheetTabs().length - 1) % sheetTabs().length;
+    if (use(7)) tab = (tab + 1) % sheetTabs().length;
     let dx = gp2.axes[0] ?? 0, dy = -(gp2.axes[1] ?? 0);
     if (pressed(14)) dx = -1;
     if (pressed(15)) dx = 1;
@@ -82167,12 +82196,12 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.lineTo(bx, by);
       ctx2.stroke();
       ctx2.setLineDash([]);
-      const mx = (ax + bx) / 2, my = (ay + by) / 2, w2 = wholeTree ? 20 : 36, h2 = wholeTree ? 13 : 21;
+      const mx = (ax + bx) / 2, my = (ay + by) / 2, w2 = (wholeTree ? 20 : 36) * T2, h2 = (wholeTree ? 13 : 21) * T2;
       ctx2.beginPath();
       ctx2.roundRect(mx - w2 / 2, my - h2 / 2, w2, h2, h2 / 2);
       ctx2.fillStyle = OR_RED;
       ctx2.fill();
-      say("OR", mx, my + h2 * 0.3, `800 ${wholeTree ? 11 : 16}px "Baloo 2"`, "#fff", "center");
+      say("OR", mx, my + h2 * 0.3, wholeTree ? F2.wee : F2.tag, "#fff", "center");
       ctx2.restore();
     }
     for (const n2 of nodes2) {
@@ -82212,7 +82241,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
           ctx2.lineJoin = "round";
           ctx2.strokeStyle = PANE;
           ctx2.lineWidth = 4;
-          const note = `locked by ${label_brief(chose)}`, nx = x2 + ux * (r2 + 8), ny = y2 + uy * (r2 + 8) + 4 + (uy > 0.3 ? 8 : 0);
+          const note = `locked by ${label_brief(chose)}`, nx = x2 + ux * (r2 + 8), ny = y2 + uy * (r2 + 8) + (4 + (uy > 0.3 ? 8 : 0)) * T2;
           ctx2.strokeText(note, nx, ny);
           ctx2.fillStyle = SECTION;
           ctx2.fillText(note, nx, ny);
@@ -82222,12 +82251,12 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.globalAlpha = 1;
       const lv2 = d2.levelOf(n2);
       if (lv2 > 0) {
-        const bx = x2 + r2 * 0.95, by = y2 - r2 * 0.85, br2 = wholeTree ? 7 : 11;
+        const bx = x2 + r2 * 0.95, by = y2 - r2 * 0.85, br2 = (wholeTree ? 7 : 11) * T2;
         ctx2.beginPath();
         ctx2.arc(bx, by, br2, 0, Math.PI * 2);
         ctx2.fillStyle = INK;
         ctx2.fill();
-        say(String(lv2), bx, by + br2 * 0.42, `800 ${wholeTree ? 11 : 16}px "Baloo 2"`, "#fff", "center");
+        say(String(lv2), bx, by + br2 * 0.42, wholeTree ? F2.wee : F2.tag, "#fff", "center");
       }
     }
     for (const id3 of d2.route) {
@@ -82259,12 +82288,12 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     for (const c2 of cells3) {
       const [x2, y2] = project(c2.x, c2.y);
       ctx2.globalAlpha = d2.fogged(byId.get(c2.id)) ? 0.45 : 1;
-      ctx2.font = wholeTree ? '800 16px "Baloo 2"' : F2.label;
+      ctx2.font = wholeTree ? F2.tag : F2.label;
       ctx2.textAlign = "center";
       ctx2.lineJoin = "round";
       ctx2.strokeStyle = PANE;
       ctx2.lineWidth = 5;
-      const ly = y2 + (wholeTree ? 27 : 46);
+      const ly = y2 + (wholeTree ? 11 + 16 * T2 : 25 + 21 * T2);
       ctx2.strokeText(c2.name, x2, ly);
       ctx2.fillStyle = d2.unlocked.has(c2.id) ? STRONG : "#8a7a73";
       ctx2.fillText(c2.name, x2, ly);
@@ -82291,22 +82320,25 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.restore();
     }
     ctx2.restore();
-    if (teaching) say(teaching, PANE_AREA.x + 22, PANE_AREA.y + 36, F2.label, STRONG);
-    button("Y", PANE_AREA.x + PANE_AREA.w - 158, PANE_AREA.y + 36);
-    say(wholeTree ? "Zoom in" : "Whole tree", PANE_AREA.x + PANE_AREA.w - 122, PANE_AREA.y + 36, F2.hint, BODY);
+    const top = PANE_AREA.y + 15 + 21 * T2;
+    if (teaching) say(teaching, PANE_AREA.x + 22, top, F2.label, STRONG);
+    button("Y", PANE_AREA.x + PANE_AREA.w - 158 * T2, top);
+    say(wholeTree ? "Zoom in" : "Whole tree", PANE_AREA.x + PANE_AREA.w - 122 * T2, top, F2.hint, BODY);
     const lines = cardLines(d2, f2);
     let title = lines[0];
     const fog = d2.fogged(f2) && !d2.offered(f2);
     onBadge = !wholeTree && !fog && !!keystoneBadge(f2);
     const kb = onBadge && !numbers2 ? keystoneBadge(f2) : null;
     let body3 = lines.slice(1).filter((l2) => l2 !== "Class" && l2 !== kb?.full);
+    const cw = Math.min(CARD_W * T2, PANE_AREA.w - 40), textW = cw - (CARD_W - CARD_TEXT) * T2;
+    const bh2 = kb ? badgeLayout(kb, cw - 36).h : 0;
+    const lineCap = Math.min(14, Math.floor((PANE_AREA.h - (72 + 80) * T2 - bh2) / (23 * T2)));
     if (kindOf(f2) === "rule" && title.includes(": ")) {
       const [name4, ...rest] = title.split(": ");
       title = name4;
-      body3 = [...wrap(rest.join(": "), F2.body, CARD_TEXT), ...body3];
+      body3 = [...wrap(rest.join(": "), F2.body, textW), ...body3];
     }
-    const textW = kb ? CARD_W - 44 : CARD_TEXT;
-    body3 = clamp3(body3.flatMap((l2) => wrap(l2, F2.body, textW)), 14, F2.body, textW);
+    body3 = clamp3(body3.flatMap((l2) => wrap(l2, F2.body, kb ? cw - 44 : textW)), lineCap, F2.body, kb ? cw - 44 : textW);
     let status, go2 = false, plan = null;
     const points = /* @__PURE__ */ __name((n2) => `${n2} point${n2 === 1 ? "" : "s"}`, "points"), pressA = /* @__PURE__ */ __name(() => padNow ? `Press ${padName("A", padNow)}` : "Press Enter", "pressA");
     const lv = d2.levelOf(f2);
@@ -82372,36 +82404,35 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       go2 = false;
     }
     if (plan && !fog && !teaching) {
-      const lines2 = wrap(plan, F2.hint, PANE_AREA.w - 270), lx = PANE_AREA.x + 22, ly = PANE_AREA.y + 36;
-      const bh3 = 18 + lines2.length * 23;
+      const lines2 = wrap(plan, F2.hint, PANE_AREA.w - 270 * T2), lx = PANE_AREA.x + 22, ly = top;
+      const bh3 = (18 + lines2.length * 23) * T2;
       ctx2.fillStyle = "rgba(251,246,238,0.92)";
       ctx2.beginPath();
-      ctx2.roundRect(lx - 10, ly - 22, PANE_AREA.w - 196, bh3, 10);
+      ctx2.roundRect(lx - 10, ly - 22 * T2, PANE_AREA.w - 196 * T2, bh3, 10);
       ctx2.fill();
       ctx2.save();
       ctx2.strokeStyle = GOLD;
       ctx2.lineWidth = 3;
       ctx2.setLineDash([8, 7]);
       ctx2.beginPath();
-      ctx2.moveTo(lx, ly - 6);
-      ctx2.lineTo(lx + 26, ly - 6);
+      ctx2.moveTo(lx, ly - 6 * T2);
+      ctx2.lineTo(lx + 26, ly - 6 * T2);
       ctx2.stroke();
       ctx2.restore();
-      lines2.forEach((l2, i2) => say(l2, lx + (i2 ? 0 : 36), ly + i2 * 23, F2.hint, BODY));
+      lines2.forEach((l2, i2) => say(l2, lx + (i2 ? 0 : 36), ly + i2 * 23 * T2, F2.hint, BODY));
     }
     if (wholeTree && !d2.offered(f2) && !fog) body3 = [];
-    const cw = CARD_W, bh2 = kb ? badgeLayout(kb, cw - 36).h : 0;
-    const ch2 = wholeTree ? WHOLE_CARD_H : 72 + bh2 + body3.length * 23, cx = PANE_AREA.x + 20, cy = PANE_AREA.y + PANE_AREA.h - ch2 - 20;
+    const ch2 = wholeTree ? WHOLE_CARD_H * T2 : (72 + body3.length * 23) * T2 + bh2, cx = PANE_AREA.x + 20, cy = PANE_AREA.y + PANE_AREA.h - ch2 - 20;
     card(cx, cy, cw, ch2);
-    if (kb) drawBadge(kb, cx + 18, cy + 54, cw - 36);
-    const sx = go2 ? Math.min(cx + cw - 160, cx + cw - 18 - width3(status, F2.strong) - 36) : cx + cw - 18 - width3(status, F2.strong);
-    say(fit(title, CARD_TITLE, Math.min(cw - 180, sx - cx - 30)), cx + 18, cy + 36, CARD_TITLE, STRONG);
-    const kw = kb ? -8 : chip(KIND_NAME[kindOf(f2)], cx + 18, cy + 66, colorOf(f2));
-    body3.forEach((l2, i2) => say(fit(l2, F2.body, cw - kw - 50), cx + 26 + kw, cy + 67 + bh2 + i2 * 23, F2.body, BODY));
+    if (kb) drawBadge(kb, cx + 18, cy + 54 * T2, cw - 36);
+    const sx = go2 ? Math.min(cx + cw - 160 * T2, cx + cw - 18 - width3(status, F2.strong) - 36 * T2) : cx + cw - 18 - width3(status, F2.strong);
+    say(fit(title, F2.card, Math.min(cw - 180 * T2, sx - cx - 30)), cx + 18, cy + 36 * T2, F2.card, STRONG);
+    const kw = kb ? -8 : chip(KIND_NAME[kindOf(f2)], cx + 18, cy + 66 * T2, colorOf(f2));
+    body3.forEach((l2, i2) => say(fit(l2, F2.body, cw - kw - 50), cx + 26 + kw, cy + 67 * T2 + bh2 + i2 * 23 * T2, F2.body, BODY));
     if (go2) {
-      button("A", sx, cy + 38);
-      say(status, sx + 36, cy + 38, F2.strong, "#1d5b2a");
-    } else say(status, cx + cw - 18, cy + 38, F2.strong, SECTION, "right");
+      button("A", sx, cy + 38 * T2);
+      say(status, sx + 36 * T2, cy + 38 * T2, F2.strong, "#1d5b2a");
+    } else say(status, cx + cw - 18, cy + 38 * T2, F2.strong, SECTION, "right");
   }
   __name(drawPane, "drawPane");
   const edgeAt = new Map(links.map(([a2, b2], i2) => [`${a2}-${b2}`, i2]));
@@ -82472,18 +82503,22 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return opensCache.get(key6);
   }
   __name(footholdOpens, "footholdOpens");
-  const CARD = { x: 16, y: 96, h: 650, gap: 18 };
+  const CARD = { x: 16, gap: 18 };
   function drawFootholds(d2) {
     const order = cardOrder(d2.offer), n2 = order.length;
     const cw = (W2 - 2 * CARD.x - (n2 - 1) * CARD.gap) / n2;
-    say("Pick a foothold", CARD.x + 4, 46, '800 32px "Baloo 2"', STRONG);
+    say("Pick a foothold", CARD.x + 4, 14 + 32 * T2, F2.name, STRONG);
     const gift = `Whichever you pick: the node is yours free, +${pointWords(foothold_points(d2.p))}. Its class and the classes next to it come out of the fog.`;
-    clamp3(wrap(gift, F2.hint, W2 - 40), 1, F2.hint, W2 - 40).forEach((l2) => say(l2, CARD.x + 4, 76, F2.hint, BODY));
-    cardRects = order.map((id3, i2) => ({ id: id3, x: CARD.x + i2 * (cw + CARD.gap), y: CARD.y, w: cw, h: CARD.h }));
-    for (const r2 of cardRects) drawFootholdCard(d2, r2, r2.id === focusId);
+    const lines = clamp3(wrap(gift, F2.hint, W2 - 40), T2 > 1 ? 2 : 1, F2.hint, W2 - 40);
+    lines.forEach((l2, i2) => say(l2, CARD.x + 4, 14 + 62 * T2 + i2 * 23 * T2, F2.hint, BODY));
+    const top = 34 + 62 * T2 + (lines.length - 1) * 23 * T2;
+    cardRects = order.map((id3, i2) => ({ id: id3, x: CARD.x + i2 * (cw + CARD.gap), y: top, w: cw, h: PANE_AREA.y + PANE_AREA.h + 10 - top }));
+    const ring2 = /* @__PURE__ */ __name((id3) => `${byId.get(byId.get(id3).cell).kind.name}'s ring`, "ring"), region2 = /* @__PURE__ */ __name((id3) => region_name(regionOf.get(id3)), "region");
+    const beside2 = order.every((id3) => width3(ring2(id3), F2.big) + 12 + width3(region2(id3), F2.chip) + 20 * T2 <= cw - 32);
+    for (const r2 of cardRects) drawFootholdCard(d2, r2, r2.id === focusId, beside2);
   }
   __name(drawFootholds, "drawFootholds");
-  function drawFootholdCard(d2, r2, on2) {
+  function drawFootholdCard(d2, r2, on2, beside2) {
     const f2 = byId.get(r2.id), K2 = byId.get(f2.cell), cls = K2.kind.name, opens2 = footholdOpens(d2.w, f2.id);
     const willOpen = new Set(opens2);
     const { x: x2, y: y2, w: w2, h: h2 } = r2, ix = x2 + 16, iw = w2 - 32;
@@ -82495,16 +82530,20 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.roundRect(x2 - 5, y2 - 5, w2 + 10, h2 + 10, 18);
       ctx2.stroke();
     }
-    say(`${cls}'s ring`, ix, y2 + 34, '800 24px "Baloo 2"', STRONG);
-    const region2 = region_name(regionOf.get(f2.id));
-    ctx2.font = F2.chip;
-    chip(region2, x2 + w2 - 16 - (ctx2.measureText(region2).width + 20), y2 + 30, SECTION);
-    const zb = { x: ix, y: y2 + 48, w: iw, h: 132 };
-    drawZoom(d2, f2, K2, zb, willOpen);
+    say(`${cls}'s ring`, ix, y2 + 34 * T2, F2.big, STRONG);
+    const region2 = region_name(regionOf.get(f2.id)), rw = width3(region2, F2.chip) + 20 * T2;
+    chip(region2, beside2 ? x2 + w2 - 16 - rw : ix, y2 + (beside2 ? 30 : 64) * T2, SECTION);
+    let yy = y2 + (beside2 ? 48 : 78) * T2;
+    const pictures = T2 === 1;
+    if (pictures) {
+      const zb = { x: ix, y: yy, w: iw, h: 132 };
+      drawZoom(d2, f2, K2, zb, willOpen);
+      yy += zb.h;
+    }
     const lines = cardLines(d2, f2);
-    let yy = zb.y + zb.h + 14;
-    const effect = wrap(lines[0], '800 22px "Baloo 2"', iw - 24), more = clamp3(lines.slice(1).flatMap((l2) => wrap(l2, F2.small, iw - 24)), 2, F2.small, iw - 24);
-    const bh2 = 32 + effect.length * 24 + more.length * 21;
+    yy += 14;
+    const effect = wrap(lines[0], F2.effect, iw - 24), more = clamp3(lines.slice(1).flatMap((l2) => wrap(l2, F2.small, iw - 24)), 2, F2.small, iw - 24);
+    const bh2 = (32 + effect.length * 24 + more.length * 21) * T2;
     ctx2.fillStyle = "#fdf0cf";
     ctx2.strokeStyle = GOLD;
     ctx2.lineWidth = 2.5;
@@ -82512,37 +82551,40 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx2.roundRect(ix, yy, iw, bh2, 10);
     ctx2.fill();
     ctx2.stroke();
-    say("THIS NODE", ix + 12, yy + 20, F2.section, "#8a5a00");
-    effect.forEach((l2, i2) => say(l2, ix + 12, yy + 44 + i2 * 24, '800 22px "Baloo 2"', STRONG));
-    more.forEach((l2, i2) => say(l2, ix + 12, yy + 42 + effect.length * 24 + i2 * 21, F2.small, BODY));
+    say("THIS NODE", ix + 12, yy + 20 * T2, F2.section, "#8a5a00");
+    effect.forEach((l2, i2) => say(l2, ix + 12, yy + (44 + i2 * 24) * T2, F2.effect, STRONG));
+    more.forEach((l2, i2) => say(l2, ix + 12, yy + (42 + effect.length * 24 + i2 * 21) * T2, F2.small, BODY));
     yy += bh2 + 22;
-    const mapY = y2 + h2 - 196;
-    say(`On ${cls}'s ring`, ix, yy, F2.section, SECTION);
-    yy += 24;
+    const names = opens2.map((c2) => byId.get(c2).kind.name);
+    const fog = clamp3(wrap(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), 2, F2.strong, iw);
+    const mapH = pictures ? 152 : 0, mapY = y2 + h2 - mapH - 44 * T2, fogY = mapY - 12 - (fog.length - 1) * 23 * T2, room4 = fogY - 32 * T2;
+    if (yy + 24 * T2 <= room4) {
+      say(`On ${cls}'s ring`, ix, yy, F2.section, SECTION);
+      yy += 24 * T2;
+    }
     const notables = nodes2.filter((n2) => n2.cell === K2.id && n2.kind instanceof Notable);
     for (const nb of notables) {
-      if (yy > mapY - 44) break;
-      const k2 = kindOf(nb), text = grant_name(nb.kind.grant), named = text.includes(": ");
-      const name4 = named ? text.split(": ")[0] : notableName(nb), what = named ? text.split(": ").slice(1).join(": ") : text;
-      shapePath(k2, ix + 7, yy - 5, 6);
+      if (yy > room4) break;
+      const k2 = kindOf(nb), text2 = grant_name(nb.kind.grant), named = text2.includes(": ");
+      const name4 = named ? text2.split(": ")[0] : notableName(nb), what = named ? text2.split(": ").slice(1).join(": ") : text2;
+      shapePath(k2, ix + 7, yy - 5 * T2, 6 * T2);
       ctx2.fillStyle = KIND[k2];
       ctx2.fill();
-      say(fit(name4, F2.strong, iw - 24), ix + 20, yy, F2.strong, STRONG);
-      yy += 20;
-      for (const l2 of wrap(what, F2.small, iw - 20).slice(0, 2)) {
-        if (yy > mapY - 30) break;
-        say(l2, ix + 20, yy, F2.small, BODY);
-        yy += 19;
+      say(fit(name4, F2.strong, iw - 24), ix + 20 * T2, yy, F2.strong, STRONG);
+      yy += 20 * T2;
+      for (const l2 of wrap(what, F2.small, iw - 20 * T2).slice(0, 2)) {
+        if (yy > room4 + 14 * T2) break;
+        say(l2, ix + 20 * T2, yy, F2.small, BODY);
+        yy += 19 * T2;
       }
-      yy += 6;
+      yy += 6 * T2;
     }
-    const names = opens2.map((c2) => byId.get(c2).kind.name);
-    say(fit(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), ix, mapY - 12, F2.strong, "#16707f");
-    drawMinimap(d2, f2, { x: ix, y: mapY, w: iw, h: 152 }, willOpen);
+    fog.forEach((l2, i2) => say(l2, ix, fogY + i2 * 23 * T2, F2.strong, "#16707f"));
+    if (pictures) drawMinimap(d2, f2, { x: ix, y: mapY, w: iw, h: mapH }, willOpen);
     if (on2) {
-      const by = y2 + h2 - 18;
+      const by = y2 + h2 - 18 * T2;
       button("A", ix, by);
-      say("Pick this foothold", ix + 32, by, F2.strong, "#1d5b2a");
+      say("Pick this foothold", ix + 32 * T2, by, F2.strong, "#1d5b2a");
     }
   }
   __name(drawFootholdCard, "drawFootholdCard");
@@ -82700,9 +82742,9 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const all3 = m2.rules.toArray(), rules = all3.filter((r2, i2) => all3.findIndex((q2) => q2.constructor === r2.constructor) === i2);
     const ks2 = keystone_rule(class_name(getWorld()))[0];
     rules.forEach((r2) => {
-      const text = grant_name(new GrantRule(r2)), lv = rule_level(p2, r2);
-      const named = text.includes(": ");
-      tiles.push({ k: "rule", name: named ? text.split(": ")[0] : text.split(" ").slice(0, 2).join(" "), sub: ks2 && r2.constructor === ks2.constructor ? "keystone" : lv > 1 ? `level ${lv}` : "rule", detail: named ? text.split(": ").slice(1).join(": ") : text });
+      const text2 = grant_name(new GrantRule(r2)), lv = rule_level(p2, r2);
+      const named = text2.includes(": ");
+      tiles.push({ k: "rule", name: named ? text2.split(": ")[0] : text2.split(" ").slice(0, 2).join(" "), sub: ks2 && r2.constructor === ks2.constructor ? "keystone" : lv > 1 ? `level ${lv}` : "rule", detail: named ? text2.split(": ").slice(1).join(": ") : text2 });
     });
     return tiles;
   }
@@ -82715,8 +82757,12 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return [...lines, band_note(weights2(d2.p), f2.kind.bonus[0])];
   }
   __name(cardLines, "cardLines");
+  const sheetHead = /* @__PURE__ */ __name(() => Math.max(156, 32 + 122 * T2), "sheetHead");
+  const SECTION_H = { build: /* @__PURE__ */ __name(() => 34 + 146 * T2, "build"), vitals: /* @__PURE__ */ __name(() => 10 + 74 * T2, "vitals"), kit: /* @__PURE__ */ __name(() => 28 + 154 * T2, "kit"), stats: /* @__PURE__ */ __name(() => 123 * T2, "stats") };
+  const paged = /* @__PURE__ */ __name(() => sheetHead() + Object.values(SECTION_H).reduce((s2, h2) => s2 + h2(), 0) > 16 + PANE_AREA.h, "paged");
+  const sheetTabs = /* @__PURE__ */ __name(() => [...paged() ? ["Build", "Kit"] : [], "Offense", "Defense", "Movement", ...foundCombos().length ? ["Combos"] : []], "sheetTabs");
   function drawSheet(d2) {
-    const { p: p2, w: w2 } = d2, x2 = 16, sw = 436;
+    const { p: p2, w: w2 } = d2, x2 = 16, sw = SHEET_W;
     card(x2, 16, sw, PANE_AREA.h);
     const st2 = p2.stats;
     const name4 = d2.picking ? "Choose a class" : class_name(w2);
@@ -82743,9 +82789,9 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const s2 = Math.min(94 / img.naturalWidth, 114 / img.naturalHeight), iw = img.naturalWidth * s2, ih2 = img.naturalHeight * s2;
       ctx2.drawImage(img, x2 + 68 - iw / 2, 94 - ih2 / 2, iw, ih2);
     } else say(d2.picking ? "?" : name4[0], x2 + 68, 116, '800 60px "Baloo 2"', "#fff", "center");
-    say(fit(name4, '800 32px "Baloo 2"', 280), x2 + 136, 64, '800 32px "Baloo 2"', STRONG);
-    say(`Level ${p2.lvl}`, x2 + 138, 92, '700 19px "Baloo 2"', "#6b5a52");
-    const need = xp_needed(p2.lvl), bx = x2 + 138, by = 102, bw = 160;
+    say(fit(name4, F2.name, sw - 156), x2 + 136, 32 + 32 * T2, F2.name, STRONG);
+    say(`Level ${p2.lvl}`, x2 + 138, 32 + 60 * T2, F2.level, "#6b5a52");
+    const need = xp_needed(p2.lvl), bx = x2 + 138, by = 32 + 70 * T2, bw = 160;
     ctx2.fillStyle = "#efe5d8";
     ctx2.beginPath();
     ctx2.roundRect(bx, by, bw, 10, 5);
@@ -82761,135 +82807,145 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx2.stroke();
     say(`${p2.xp} / ${need} XP`, bx + bw + 8, by + 10, F2.small, SECTION);
     if (p2.points > 0) {
-      const label3 = `${p2.points} point${p2.points > 1 ? "s" : ""} to spend`, pw = width3(label3, F2.badge) + 28;
+      const label3 = `${p2.points} point${p2.points > 1 ? "s" : ""} to spend`, pw = width3(label3, F2.badge) + 28 * T2;
       ctx2.fillStyle = GOLD;
       ctx2.beginPath();
-      ctx2.roundRect(x2 + 138, 122, pw, 32, 16);
+      ctx2.roundRect(x2 + 138, 32 + 90 * T2, pw, 32 * T2, 16 * T2);
       ctx2.fill();
       ctx2.strokeStyle = INK;
       ctx2.lineWidth = 2;
       ctx2.stroke();
-      say(label3, x2 + 152, 144, F2.badge, STRONG);
-    } else say(d2.picking ? "Choose a statue in the hub" : d2.target != null ? fit(`Next point: ${label_brief(byId.get(d2.route[0]))}`, F2.hint, sw - 156) : "Level up for a point", x2 + 138, 145, F2.hint, SECTION);
-    const tx = x2 + 30, ty = 196, ts2 = 104, th2 = ts2 * Math.sqrt(3) / 2;
-    const top = [tx + ts2 / 2, ty], bl2 = [tx, ty + th2], br2 = [tx + ts2, ty + th2];
-    ctx2.beginPath();
-    ctx2.moveTo(...top);
-    ctx2.lineTo(...br2);
-    ctx2.lineTo(...bl2);
-    ctx2.closePath();
-    ctx2.fillStyle = "#f7efe6";
-    ctx2.fill();
-    ctx2.strokeStyle = INK;
-    ctx2.lineWidth = 2;
-    ctx2.stroke();
-    const corners = [[top, RED, "fighter"], [bl2, GREEN, "rogue"], [br2, BLUE, "mage"]];
-    for (const [pt2, col] of corners) {
-      ctx2.fillStyle = col;
+      say(label3, x2 + 138 + 14 * T2, 32 + 112 * T2, F2.badge, STRONG);
+    } else say(d2.picking ? "Choose a statue in the hub" : d2.target != null ? fit(`Next point: ${label_brief(byId.get(d2.route[0]))}`, F2.hint, sw - 156) : "Level up for a point", x2 + 138, 32 + 113 * T2, F2.hint, SECTION);
+    const [dlo, dhi] = damage_range(p2);
+    const axes = [["Fighter", st2.fighter, RED, new Fighter()], ["Rogue", st2.rogue, GREEN, new Rogue()], ["Mage", st2.mage, BLUE, new Mage()]];
+    const tot = st2.fighter + st2.rogue + st2.mage;
+    function build3(y0) {
+      const tx = x2 + 30, ty = y0 + 40, ts2 = 104, th2 = ts2 * Math.sqrt(3) / 2;
+      const top = [tx + ts2 / 2, ty], bl2 = [tx, ty + th2], br2 = [tx + ts2, ty + th2];
       ctx2.beginPath();
-      ctx2.arc(pt2[0], pt2[1], 11, 0, Math.PI * 2);
+      ctx2.moveTo(...top);
+      ctx2.lineTo(...br2);
+      ctx2.lineTo(...bl2);
+      ctx2.closePath();
+      ctx2.fillStyle = "#f7efe6";
       ctx2.fill();
       ctx2.strokeStyle = INK;
-      ctx2.lineWidth = 1.5;
+      ctx2.lineWidth = 2;
       ctx2.stroke();
-    }
-    const tot = st2.fighter + st2.rogue + st2.mage;
-    if (tot > 0) {
-      const dot = [0, 1].map((i2) => (top[i2] * st2.fighter + bl2[i2] * st2.rogue + br2[i2] * st2.mage) / tot);
-      ctx2.fillStyle = INK;
-      ctx2.beginPath();
-      ctx2.arc(dot[0], dot[1], 7, 0, Math.PI * 2);
-      ctx2.fill();
-      ctx2.strokeStyle = GOLD;
-      ctx2.lineWidth = 2.5;
-      ctx2.beginPath();
-      ctx2.arc(dot[0], dot[1], 11, 0, Math.PI * 2);
-      ctx2.stroke();
-    }
-    for (const [pt2, , glyph2] of corners) drawGlyph(ctx2, glyph2, pt2[0], pt2[1], 8.5, "#fff");
-    const axes = [["Fighter", st2.fighter, RED, new Fighter()], ["Rogue", st2.rogue, GREEN, new Rogue()], ["Mage", st2.mage, BLUE, new Mage()]];
-    const wt2 = weights2(p2);
-    axes.forEach(([n2, v3, c2, ax], i2) => {
-      const yy = 228 + i2 * 38;
-      ctx2.fillStyle = c2;
-      ctx2.beginPath();
-      ctx2.arc(x2 + 170, yy - 5, 6, 0, Math.PI * 2);
-      ctx2.fill();
-      say(n2, x2 + 184, yy, F2.body, BODY);
-      say(String(v3), x2 + 254, yy, F2.strong, STRONG);
-      if (d2.picking) return;
-      const b2 = band(wt2, ax), every = step_every(wt2, ax), left = to_next_step(step_stats(p2), wt2, ax);
-      const tag = `${band_name(b2)} \xB7 every ${every}`;
-      ctx2.font = F2.small;
-      const tw = ctx2.measureText(tag).width + 14;
-      ctx2.fillStyle = b2 instanceof Home ? "#9be564" : b2 instanceof Shared ? "#ffe08a" : "#ffb3b3";
-      ctx2.beginPath();
-      ctx2.roundRect(x2 + 282, yy - 16, tw, 22, 11);
-      ctx2.fill();
-      say(tag, x2 + 289, yy, F2.small, STRONG);
-      for (let k2 = 0; k2 < every; k2++) {
-        ctx2.fillStyle = k2 < every - left ? GOLD : "#fff";
+      const corners = [[top, RED, "fighter"], [bl2, GREEN, "rogue"], [br2, BLUE, "mage"]];
+      for (const [pt2, col] of corners) {
+        ctx2.fillStyle = col;
+        ctx2.beginPath();
+        ctx2.arc(pt2[0], pt2[1], 11, 0, Math.PI * 2);
+        ctx2.fill();
         ctx2.strokeStyle = INK;
         ctx2.lineWidth = 1.5;
-        ctx2.beginPath();
-        ctx2.roundRect(x2 + 184 + k2 * 11, yy + 9, 9, 9, 2);
-        ctx2.fill();
         ctx2.stroke();
       }
-      const nx = x2 + 184 + every * 11 + 6;
-      say(fit(`${step_name(ax)} in ${left}`, F2.small, x2 + sw - 16 - nx), nx, yy + 19, F2.small, SECTION);
-    });
-    const ranked = [...axes].sort((a2, b2) => b2[1] - a2[1]);
-    const lean = tot === 0 ? "No stats yet" : ranked[0][1] === ranked[2][1] ? "Even split" : ranked[1][1] > 0 && ranked[1][1] < ranked[0][1] ? `Mostly ${ranked[0][0]} \xB7 some ${ranked[1][0]}` : ranked[1][1] === ranked[0][1] ? `${ranked[0][0]} / ${ranked[1][0]} split` : `All ${ranked[0][0]}`;
-    say(lean, x2 + 162, 206, F2.section, SECTION);
-    const [dlo, dhi] = damage_range(p2);
-    const vitals = [
-      ["heart", `${p2.hp}`, `of ${max_hp3(p2)} HP`, RED],
-      ["shield", `${p2.shield}`, "Blocks", TEAL],
-      ["sword", `${damage2(p2)}`, width3(`Damage ${dlo}\u2013${dhi}`, F2.small) <= 80 ? `Damage ${dlo}\u2013${dhi}` : `${dlo}\u2013${dhi} hit`, INK],
-      ["clock", `${speed2(p2).toFixed(2)}\xD7`, "Speed", INK]
-    ];
-    vitals.forEach(([g2, v3, label3, col], i2) => {
-      const vx = x2 + 16 + i2 * 102, vy = 336;
-      ctx2.fillStyle = "#faf5ee";
-      ctx2.strokeStyle = "rgba(59,43,37,0.25)";
-      ctx2.lineWidth = 1.5;
-      ctx2.beginPath();
-      ctx2.roundRect(vx, vy, 94, 74, 12);
-      ctx2.fill();
-      ctx2.stroke();
-      glyph(g2, vx + 18, vy + 25, col);
-      say(v3, vx + 32, vy + 34, F2.number, STRONG);
-      say(fit(label3, F2.small, 80), vx + 10, vy + 62, F2.small, SECTION);
-    });
-    const tiles = kitTiles(p2);
-    say("Kit", x2 + 18, 436, F2.section, SECTION);
-    const KIT_N = 3, KW = 130, KH = 72;
-    if (tiles.length > KIT_N && !onBadge) say(`${tiles.length} total \xB7 ${padNow ? padName("X", padNow) : "X"} to browse`, x2 + sw - 18, 436, F2.small, SECTION, "right");
-    if (!tiles.length) say("Choose a class to get your kit.", x2 + 18, 480, F2.body, SECTION);
-    const ki2 = tiles.length ? kitIndex % tiles.length : 0;
-    const start2 = Math.max(0, Math.min(ki2 - 1, tiles.length - KIT_N));
-    tiles.slice(start2, start2 + KIT_N).forEach((t3, j2) => {
-      const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = 446, on2 = i2 === ki2;
-      ctx2.fillStyle = "#fff";
-      ctx2.strokeStyle = on2 ? INK : "rgba(59,43,37,0.35)";
-      ctx2.lineWidth = on2 ? 3 : 1.5;
-      ctx2.beginPath();
-      ctx2.roundRect(kx, ky, KW, KH, 12);
-      ctx2.fill();
-      ctx2.stroke();
-      shapePath(t3.k, kx + KW / 2, ky + 20, 10);
-      ctx2.fillStyle = KIND[t3.k];
-      ctx2.fill();
-      say(fit(t3.name, F2.strong, KW - 8), kx + KW / 2, ky + 48, F2.strong, STRONG, "center");
-      say(fit(t3.sub, "600 16px Nunito", KW - 8), kx + KW / 2, ky + 65, "600 16px Nunito", SECTION, "center");
-    });
-    if (tiles.length) clamp3(wrap(tiles[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, 542 + i2 * 21, F2.kit, BODY));
-    const m2 = p2.mods, found2 = foundCombos(), tabs = ["Offense", "Defense", "Movement", ...found2.length ? ["Combos"] : []];
+      if (tot > 0) {
+        const dot = [0, 1].map((i2) => (top[i2] * st2.fighter + bl2[i2] * st2.rogue + br2[i2] * st2.mage) / tot);
+        ctx2.fillStyle = INK;
+        ctx2.beginPath();
+        ctx2.arc(dot[0], dot[1], 7, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.strokeStyle = GOLD;
+        ctx2.lineWidth = 2.5;
+        ctx2.beginPath();
+        ctx2.arc(dot[0], dot[1], 11, 0, Math.PI * 2);
+        ctx2.stroke();
+      }
+      for (const [pt2, , glyph2] of corners) drawGlyph(ctx2, glyph2, pt2[0], pt2[1], 8.5, "#fff");
+      const wt2 = weights2(p2), leanY = y0 + 34 + 16 * T2;
+      axes.forEach(([n2, v3, c2, ax], i2) => {
+        const yy = leanY + 22 * T2 + i2 * 38 * T2;
+        ctx2.fillStyle = c2;
+        ctx2.beginPath();
+        ctx2.arc(x2 + 170, yy - 5 * T2, 6, 0, Math.PI * 2);
+        ctx2.fill();
+        say(n2, x2 + 184, yy, F2.body, BODY);
+        say(String(v3), x2 + 184 + 70 * T2, yy, F2.strong, STRONG);
+        if (d2.picking) return;
+        const b2 = band(wt2, ax), every = step_every(wt2, ax), left = to_next_step(step_stats(p2), wt2, ax);
+        const tag = `${band_name(b2)} \xB7 every ${every}`, gx = x2 + 184 + 98 * T2;
+        ctx2.font = F2.small;
+        const tw = ctx2.measureText(tag).width + 14 * T2;
+        ctx2.fillStyle = b2 instanceof Home ? "#9be564" : b2 instanceof Shared ? "#ffe08a" : "#ffb3b3";
+        ctx2.beginPath();
+        ctx2.roundRect(gx, yy - 16 * T2, tw, 22 * T2, 11 * T2);
+        ctx2.fill();
+        say(tag, gx + 7 * T2, yy, F2.small, STRONG);
+        for (let k2 = 0; k2 < every; k2++) {
+          ctx2.fillStyle = k2 < every - left ? GOLD : "#fff";
+          ctx2.strokeStyle = INK;
+          ctx2.lineWidth = 1.5;
+          ctx2.beginPath();
+          ctx2.roundRect(x2 + 184 + k2 * 11, yy + 13.5 * T2 - 4.5, 9, 9, 2);
+          ctx2.fill();
+          ctx2.stroke();
+        }
+        const nx = x2 + 184 + every * 11 + 6;
+        say(fit(`${step_name(ax)} in ${left}`, F2.small, x2 + sw - 16 - nx), nx, yy + 19 * T2, F2.small, SECTION);
+      });
+      const ranked = [...axes].sort((a2, b2) => b2[1] - a2[1]);
+      const lean = tot === 0 ? "No stats yet" : ranked[0][1] === ranked[2][1] ? "Even split" : ranked[1][1] > 0 && ranked[1][1] < ranked[0][1] ? `Mostly ${ranked[0][0]} \xB7 some ${ranked[1][0]}` : ranked[1][1] === ranked[0][1] ? `${ranked[0][0]} / ${ranked[1][0]} split` : `All ${ranked[0][0]}`;
+      say(lean, x2 + 162, leanY, F2.section, SECTION);
+    }
+    __name(build3, "build");
+    function vitals(vy) {
+      const vitals2 = [
+        ["heart", `${p2.hp}`, `of ${max_hp3(p2)} HP`, RED],
+        ["shield", `${p2.shield}`, "Blocks", TEAL],
+        ["sword", `${damage2(p2)}`, width3(`Damage ${dlo}\u2013${dhi}`, F2.small) <= 80 * T2 ? `Damage ${dlo}\u2013${dhi}` : `${dlo}\u2013${dhi} hit`, INK],
+        ["clock", `${speed2(p2).toFixed(2)}\xD7`, "Speed", INK]
+      ];
+      const vw = 94 + (sw - 436) / 4;
+      vitals2.forEach(([g2, v3, label3, col], i2) => {
+        const vx = x2 + 16 + i2 * (vw + 8);
+        ctx2.fillStyle = "#faf5ee";
+        ctx2.strokeStyle = "rgba(59,43,37,0.25)";
+        ctx2.lineWidth = 1.5;
+        ctx2.beginPath();
+        ctx2.roundRect(vx, vy, vw, 74 * T2, 12);
+        ctx2.fill();
+        ctx2.stroke();
+        glyph(g2, vx + 18, vy + 25 * T2, col);
+        say(v3, vx + 32, vy + 34 * T2, F2.number, STRONG);
+        say(fit(label3, F2.small, vw - 14), vx + 10, vy + 62 * T2, F2.small, SECTION);
+      });
+    }
+    __name(vitals, "vitals");
+    function kit(y0, named = true) {
+      const tiles = kitTiles(p2), ly = y0 + 16 * T2;
+      if (named) say("Kit", x2 + 18, ly, F2.section, SECTION);
+      const KIT_N = 3, KW = (sw - 46) / 3, KH = 72 * T2;
+      if (tiles.length > KIT_N && !onBadge) say(`${tiles.length} total \xB7 ${padNow ? padName("X", padNow) : "X"} to browse`, x2 + sw - 18, ly, F2.small, SECTION, "right");
+      if (!tiles.length) say("Choose a class to get your kit.", x2 + 18, ly + 44 * T2, F2.body, SECTION);
+      const ki2 = tiles.length ? kitIndex % tiles.length : 0;
+      const start2 = Math.max(0, Math.min(ki2 - 1, tiles.length - KIT_N));
+      tiles.slice(start2, start2 + KIT_N).forEach((t3, j2) => {
+        const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 10, on2 = i2 === ki2;
+        ctx2.fillStyle = "#fff";
+        ctx2.strokeStyle = on2 ? INK : "rgba(59,43,37,0.35)";
+        ctx2.lineWidth = on2 ? 3 : 1.5;
+        ctx2.beginPath();
+        ctx2.roundRect(kx, ky, KW, KH, 12);
+        ctx2.fill();
+        ctx2.stroke();
+        shapePath(t3.k, kx + KW / 2, ky + 20 * T2, 10 * T2);
+        ctx2.fillStyle = KIND[t3.k];
+        ctx2.fill();
+        say(fit(t3.name, F2.strong, KW - 8), kx + KW / 2, ky + 48 * T2, F2.strong, STRONG, "center");
+        say(fit(t3.sub, F2.sub, KW - 8), kx + KW / 2, ky + 65 * T2, F2.sub, SECTION, "center");
+      });
+      if (tiles.length) clamp3(wrap(tiles[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 10 + KH + (24 + i2 * 21) * T2, F2.kit, BODY));
+    }
+    __name(kit, "kit");
+    const m2 = p2.mods, found2 = foundCombos(), tabs = sheetTabs();
     if (tab >= tabs.length) tab = 0;
     const rech = recharge(st2) / (1 - m2.cooldown_pct / 100);
-    const rows2 = [
-      [
+    const rows2 = {
+      Offense: [
         ["Damage", `${damage2(p2)} (${dlo}\u2013${dhi})`, true],
         ["Attack speed", `${speed2(p2).toFixed(2)}\xD7`, speed2(p2) > 1.001],
         ["Crit chance", `${crit_chance(p2)}%`, crit_chance(p2) > base_crit],
@@ -82899,7 +82955,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         ["Knockback", pct2(m2.knockback_pct), m2.knockback_pct > 0],
         ["XP gain", pct2(m2.xp_pct), m2.xp_pct > 0]
       ],
-      [
+      Defense: [
         ["Max HP", `${max_hp3(p2)}`, true],
         ["Bonus HP", `+${m2.bonus_hp}`, m2.bonus_hp > 0],
         ["Blocks", `${blocks2(p2)}`, blocks2(p2) > 0],
@@ -82907,36 +82963,67 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         ["Level-up heal", "10%", true],
         ["Dash immunity", "on", true]
       ],
-      [
+      Movement: [
         ["Air jumps", `${m2.air_jumps}`, m2.air_jumps > 0],
         ["Dash charges", `${m2.dashes}`, m2.dashes > 0],
         ["Wall-jump", m2.wall_jump ? "yes" : "no", m2.wall_jump],
         ["Fast fall", can_fast_fall(p2) ? "yes" : "no", can_fast_fall(p2)],
         ["Skills", `${p2.loadout.toArray().length}`, p2.loadout.toArray().length > 0],
         ["Rules", `${m2.rules.toArray().length}`, m2.rules.toArray().length > 0]
-      ]
-    ];
-    let tabX = x2 + 16;
-    const ty2 = 620;
-    tabX += button("LT", tabX, ty2 + 2) + 2;
-    tabs.forEach((t3, i2) => {
-      const tw = width3(t3, F2.tab) + 24, on2 = i2 === tab;
-      ctx2.fillStyle = on2 ? INK : "#f1e9df";
-      ctx2.beginPath();
-      ctx2.roundRect(tabX, ty2 - 18, tw, 30, 15);
-      ctx2.fill();
-      say(t3, tabX + tw / 2, ty2 + 4, F2.tab, on2 ? "#fff" : BODY, "center");
-      tabX += tw + 6;
-    });
-    button("RT", tabX + 2, ty2 + 2);
-    rows2.push(found2.map((name5) => [name5, "", true]));
-    rows2[tab].forEach(([label3, v3, raised], i2) => {
-      const cx = x2 + 18 + i2 % 2 * 206, cy = ty2 + 30 + Math.floor(i2 / 2) * 23;
-      ctx2.globalAlpha = raised ? 1 : 0.45;
-      say(fit(label3, F2.body, 200), cx, cy, F2.body, BODY);
-      say(v3, cx + 186, cy, F2.strong, STRONG, "right");
-      ctx2.globalAlpha = 1;
-    });
+      ],
+      // a combo is its two nodes, one to a cell (TRIP-258)
+      Combos: found2.map((name5) => [name5, "", true])
+    };
+    function tabRow(y0) {
+      const ty2 = y0 + 18 * T2;
+      let tabX = x2 + 16;
+      tabX += button("LT", tabX, ty2 + 2 * T2) + 2;
+      const pill = /* @__PURE__ */ __name((t3, on2) => {
+        const tw = width3(t3, F2.tab) + 24 * T2;
+        ctx2.fillStyle = on2 ? INK : "#f1e9df";
+        ctx2.beginPath();
+        ctx2.roundRect(tabX, ty2 - 18 * T2, tw, 30 * T2, 15 * T2);
+        ctx2.fill();
+        say(t3, tabX + tw / 2, ty2 + 4 * T2, F2.tab, on2 ? "#fff" : BODY, "center");
+        tabX += tw + 6;
+      }, "pill");
+      const all3 = tabs.reduce((s2, t3) => s2 + width3(t3, F2.tab) + 24 * T2 + 6, 0), rt2 = buttonW("RT");
+      if (tabX + all3 + rt2 <= x2 + sw - 16) tabs.forEach((t3, i2) => pill(t3, i2 === tab));
+      else {
+        pill(tabs[tab], true);
+        say(`${tab + 1} of ${tabs.length}`, tabX + 4, ty2 + 4 * T2, F2.small, SECTION);
+        tabX = x2 + sw - 16 - rt2;
+      }
+      button("RT", tabX + 2, ty2 + 2 * T2);
+      return ty2;
+    }
+    __name(tabRow, "tabRow");
+    function stats(ty2, list, bottom2) {
+      const col = (sw - 24) / 2;
+      list.forEach(([label3, v3, raised], i2) => {
+        const cx = x2 + 18 + i2 % 2 * col, cy = ty2 + 30 * T2 + Math.floor(i2 / 2) * 23 * T2;
+        if (cy > bottom2) return;
+        ctx2.globalAlpha = raised ? 1 : 0.45;
+        say(fit(label3, F2.body, col - 6 - (v3 ? 20 + width3(v3, F2.strong) : 0)), cx, cy, F2.body, BODY);
+        say(v3, cx + col - 20, cy, F2.strong, STRONG, "right");
+        ctx2.globalAlpha = 1;
+      });
+    }
+    __name(stats, "stats");
+    const bottom = 16 + PANE_AREA.h - 8, head = sheetHead();
+    if (!paged()) {
+      const H3 = /* @__PURE__ */ __name((k2) => SECTION_H[k2](), "H");
+      build3(head);
+      vitals(head + H3("build"));
+      kit(head + H3("build") + H3("vitals"));
+      stats(tabRow(head + H3("build") + H3("vitals") + H3("kit")), rows2[tabs[tab]], bottom);
+    } else {
+      vitals(head + 14);
+      const ty2 = tabRow(head + 14 + SECTION_H.vitals() + 8), page = tabs[tab];
+      if (page === "Build") build3(ty2 - 10);
+      else if (page === "Kit") kit(ty2 + 12 * T2 + 4, false);
+      else stats(ty2, rows2[page], bottom);
+    }
   }
   __name(drawSheet, "drawSheet");
   function drawConfirm(d2) {
@@ -82944,20 +83031,20 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const names = c2.spend.map((id3) => label_brief(byId.get(id3)));
     const left = c2.points - spent;
     const lines = [...names.map((n2, i2) => `${i2 + 1}. ${n2}`), ...left > 0 ? [`${left} point${left > 1 ? "s" : ""} saved for next node`] : []];
-    const cw = 500, ch2 = 138 + lines.length * 25, cx = PANE_AREA.x + (PANE_AREA.w - cw) / 2, cy = PANE_AREA.y + (PANE_AREA.h - ch2) / 2;
+    const cw = Math.min(500 * T2, PANE_AREA.w - 40), ch2 = (138 + lines.length * 25) * T2, cx = PANE_AREA.x + (PANE_AREA.w - cw) / 2, cy = PANE_AREA.y + (PANE_AREA.h - ch2) / 2;
     ctx2.save();
     ctx2.fillStyle = "rgba(43,29,24,0.35)";
     ctx2.fillRect(0, 0, W2, H2);
     ctx2.restore();
     card(cx, cy, cw, ch2);
-    say(`Spend ${spent} point${spent > 1 ? "s" : ""} on this path?`, cx + 22, cy + 40, '800 24px "Baloo 2"', STRONG);
-    say(`Planning ${fit(label_brief(byId.get(c2.id)), F2.body, 320)} takes:`, cx + 22, cy + 70, F2.body, SECTION);
-    lines.forEach((l2, i2) => say(fit(l2, F2.strong, cw - 60), cx + 34, cy + 100 + i2 * 25, F2.strong, i2 < names.length ? INK : SECTION));
-    const by = cy + ch2 - 24;
+    say(fit(`Spend ${spent} point${spent > 1 ? "s" : ""} on this path?`, F2.big, cw - 44), cx + 22, cy + 40 * T2, F2.big, STRONG);
+    say(`Planning ${fit(label_brief(byId.get(c2.id)), F2.body, cw - 180 * T2)} takes:`, cx + 22, cy + 70 * T2, F2.body, SECTION);
+    lines.forEach((l2, i2) => say(fit(l2, F2.strong, cw - 60), cx + 34, cy + (100 + i2 * 25) * T2, F2.strong, i2 < names.length ? INK : SECTION));
+    const by = cy + ch2 - 24 * T2;
     let bx = cx + 22;
     bx += button("A", bx, by);
     say("Spend", bx + 4, by, F2.strong, "#1d5b2a");
-    bx += 4 + width3("Spend", F2.strong) + 24;
+    bx += 4 + width3("Spend", F2.strong) + 24 * T2;
     bx += button("B", bx, by);
     say("Cancel", bx + 4, by, F2.strong, BODY);
   }
@@ -82965,12 +83052,16 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   function drawPrompts(d2) {
     let px = 24;
     const rows2 = d2.choosing ? [[["A"], "Pick this foothold"], [["L"], "Left / right: other cards"], [["B"], "Close (pick later at the beacon)"]] : [[["A"], shown("plan") ? "Take \xB7 Plan" : "Take"], [["B"], "Close"], [["LB", "RB"], "Next class"], [["LT", "RT"], "Stats"], [["X"], onBadge ? numbers2 ? "Summary" : "Full numbers" : "Kit"], [["L"], "Move"]];
+    const keys4 = d2.choosing ? "Keys: \u2190 \u2192 \xB7 Enter \xB7 Esc" : "Keys: arrows \xB7 Enter \xB7 Esc \xB7 Q/E \xB7 Z/C \xB7 X \xB7 Y";
+    const used = rows2.reduce((s2, [bs2, label3]) => s2 + bs2.reduce((t2, b2) => t2 + buttonW(b2), 0) + 6 + width3(label3, F2.hint) + 24 * T2, px);
+    const below = PANE_AREA.y + PANE_AREA.h, oneRow = used + width3(keys4, F2.small) <= W2 - 24;
+    const y2 = oneRow ? (below + H2) / 2 + 8 * T2 : below + 24 * T2;
     for (const [bs2, label3] of rows2) {
-      for (const b2 of bs2) px += button(b2, px, PROMPT_Y);
-      say(label3, px + 6, PROMPT_Y, F2.hint, BODY);
-      px += 6 + width3(label3, F2.hint) + 24;
+      for (const b2 of bs2) px += button(b2, px, y2);
+      say(label3, px + 6, y2, F2.hint, BODY);
+      px += 6 + width3(label3, F2.hint) + 24 * T2;
     }
-    say(d2.choosing ? "Keys: \u2190 \u2192 \xB7 Enter \xB7 Esc" : "Keys: arrows \xB7 Enter \xB7 Esc \xB7 Q/E \xB7 Z/C \xB7 X \xB7 Y", W2 - 24, PROMPT_Y, F2.small, SECTION, "right");
+    say(keys4, W2 - 24, oneRow ? y2 : y2 + 30 * T2, F2.small, SECTION, "right");
   }
   __name(drawPrompts, "drawPrompts");
   function noteLayers(d2) {
@@ -82984,6 +83075,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   function draw() {
     cv.style.display = open ? "block" : "none";
     if (!open) return;
+    setTextSize(text / 100);
     const dpr = devicePixelRatio, cw = innerWidth, ch2 = innerHeight;
     if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch2 * dpr)) {
       cv.width = Math.round(cw * dpr);
@@ -83736,7 +83828,7 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
     if (arrow) move3(0, Number(arrow.dataset.step));
     else activate2(false);
   });
-  const cap2 = /* @__PURE__ */ __name((text, cls = "") => `<span class="cap ${cls}">${text}</span>`, "cap");
+  const cap2 = /* @__PURE__ */ __name((text2, cls = "") => `<span class="cap ${cls}">${text2}</span>`, "cap");
   const padCap = /* @__PURE__ */ __name((n2) => cap2(buttonName(n2, padNow2), ["a", "b", "x", "y"][n2] ? `face ${["a", "b", "x", "y"][n2]}` : ""), "padCap");
   const hot = /* @__PURE__ */ __name((r2) => {
     const k2 = r2.kind === "guide" ? padNow2 ? buttonName(3, padNow2) : "H" : typeof r2.key === "function" ? r2.key() : r2.key;
@@ -83786,8 +83878,8 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
     el2.querySelector(".cell.on")?.scrollIntoView({ block: "nearest" });
   }
   __name(render, "render");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), open: show, close, key: key5, pad, start: start2, refresh: /* @__PURE__ */ __name(() => open && render(), "refresh"), say: /* @__PURE__ */ __name((text) => {
-    note = text;
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), open: show, close, key: key5, pad, start: start2, refresh: /* @__PURE__ */ __name(() => open && render(), "refresh"), say: /* @__PURE__ */ __name((text2) => {
+    note = text2;
     if (open) render();
   }, "say") };
 }
@@ -84094,11 +84186,11 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
     const half = card.offsetWidth / 2;
     card.style.left = top ? `${Math.min(Math.max(v3.x + v3.w / 2, hud().right + 16 + half), v3.x + v3.w - 16 - half)}px` : "";
     const recording = !!rec, voice = recording ? `<b class="rec">\u25CF ${secs(performance.now() - recAt)}</b>` : clip ? `Clip ${secs(clipMs)} \u2713` : micNote || "";
-    const step3 = stage === "box" ? byPad ? anchor ? `${cap2(A2, "a")} other corner \xB7 ${cap2(B2, "b")} undo` : `${cap2(A2, "a")} set a corner \xB7 ${cap2(Y2, "y")} no box \xB7 ${cap2(B2, "b")} drop note` : "Drag a box over it, or just pick tags" : byPad ? `${cap2(A2, "a")} tag \xB7 ${cap2(B2, "b")} redo box` : "Pick tags";
+    const step4 = stage === "box" ? byPad ? anchor ? `${cap2(A2, "a")} other corner \xB7 ${cap2(B2, "b")} undo` : `${cap2(A2, "a")} set a corner \xB7 ${cap2(Y2, "y")} no box \xB7 ${cap2(B2, "b")} drop note` : "Drag a box over it, or just pick tags" : byPad ? `${cap2(A2, "a")} tag \xB7 ${cap2(B2, "b")} redo box` : "Pick tags";
     const tagsHtml = TAGS.map((t2, i2) => `<button type="button" class="tag${tags.has(t2) ? " on" : ""}${byPad && stage === "tags" && i2 === focus ? " focus" : ""}" data-tag="${i2}">${t2}</button>`).join("");
     const talk2 = byPad ? `Hold ${cap2(X2, "x")} to talk` : '<button type="button" class="talk" data-act="talk">Hold to talk</button><span class="cap">Ctrl</span>';
     const save3 = byPad ? `${capWord(START)} save` : '<button type="button" class="save" data-act="save">Save</button><button type="button" class="drop" data-act="drop">Drop</button>';
-    stepEl.innerHTML = step3;
+    stepEl.innerHTML = step4;
     tagsEl.innerHTML = tagsHtml;
     footEl.innerHTML = `<span class="voice">${talk2}<span class="said">${voice}</span></span><span class="end">${save3}</span>`;
     input.hidden = byPad;
@@ -84197,11 +84289,11 @@ var PIECES = [
 ];
 function pieces(world2) {
   const p2 = world2.players.head, out = [];
-  for (const [sel, text] of PIECES) {
+  for (const [sel, text2] of PIECES) {
     for (const el2 of document.querySelectorAll(sel)) {
       const box3 = el2.getBoundingClientRect();
       if (!box3.width || !box3.height) continue;
-      const t2 = text(p2, world2, el2);
+      const t2 = text2(p2, world2, el2);
       if (t2) out.push({ el: el2, box: box3, text: t2, hero: !el2.closest("#status, #xp") });
     }
   }
@@ -85541,7 +85633,7 @@ function is_boss3(room4) {
   }
 }
 __name(is_boss3, "is_boss");
-function step2(run2, m2) {
+function step3(run2, m2) {
   let room_hurt = run2.room_hurt && !m2.entered || m2.hurt;
   let _block;
   let $3 = m2.volley;
@@ -85678,7 +85770,7 @@ function step2(run2, m2) {
     earned
   ];
 }
-__name(step2, "step");
+__name(step3, "step");
 function kept(won, tier, combos2, tricks2) {
   let _block;
   let _pipe = cells2();
@@ -86203,10 +86295,8 @@ function init(log2, pick4) {
   if (log2.length) $2("start-date").textContent = shortDate(log2[0].date);
   $2("start-menu").addEventListener("click", (e2) => {
     const what = e2.target.closest("button")?.dataset.do;
-    if (what === "credits") {
-      $2("start-credits").open = true;
-      $2("start-credits").querySelector("summary").focus({ focusVisible: true });
-    } else if (what) pick4(what);
+    if (what === "credits") $2("start-credits").open = !$2("start-credits").open;
+    else if (what) pick4(what);
   });
 }
 __name(init, "init");
@@ -86218,8 +86308,8 @@ function menu({ resume, quit: quit2 }) {
   firstItem().focus({ focusVisible: true });
 }
 __name(menu, "menu");
-var label2 = /* @__PURE__ */ __name((what, text) => {
-  items().find((b2) => b2.dataset.do === what).textContent = text;
+var label2 = /* @__PURE__ */ __name((what, text2) => {
+  items().find((b2) => b2.dataset.do === what).textContent = text2;
 }, "label");
 var inside3 = /* @__PURE__ */ __name((el2) => $2("start").contains(el2), "inside");
 var stops = /* @__PURE__ */ __name(() => [...$2("start").querySelectorAll("button, summary, [tabindex]")].filter((el2) => el2.checkVisibility()), "stops");
@@ -86245,7 +86335,7 @@ function back2() {
   const open = $2("start-info").querySelector("details[open]");
   if (!open) return;
   open.open = false;
-  open.querySelector("summary").focus({ focusVisible: true });
+  (open.id === "start-credits" ? items().find((b2) => b2.dataset.do === "credits") : open.querySelector("summary")).focus({ focusVisible: true });
 }
 __name(back2, "back");
 function key3(e2) {
@@ -86263,6 +86353,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "Options > Display has a Text size setting (100, 125 or 150%) that scales the HUD, menus, title and skill tree. Credits now open from the title menu.",
     "Danger reads without colour now: hazards and enemy shots have a toothed edge (yours stay smooth), elites have a framed health bar, and the skill tree marks Fighter, Rogue and Mage with F, R and M.",
     "Options has tabs (LB / RB, or Q / E), separate Music and Effects volume, a window setting and a choice of button icons, and the game pauses when its window loses focus or the controller disconnects. The start screen is a menu: New run, Options, Credits, and Continue after you quit to it.",
     "Music! Basecamp has a calm track, each zone has its own, bosses have a fight track, and hits, hurts, kills, landings, jumps, dashes and doors have new sounds.",
@@ -86366,12 +86457,13 @@ var REF_H = 760;
 var MIN_ASPECT = 1.6;
 var ui2 = document.getElementById("ui");
 var view = { x: 0, y: 0, w: 1, h: 1, ui: 1 };
+var uiHigh = /* @__PURE__ */ __name(() => view.h / view.ui, "uiHigh");
 function resize() {
   const w2 = innerWidth, h2 = Math.min(innerHeight, Math.round(innerWidth / MIN_ASPECT));
-  Object.assign(view, { x: 0, y: Math.floor((innerHeight - h2) / 2), w: w2, h: h2, ui: h2 / REF_H });
+  Object.assign(view, { x: 0, y: Math.floor((innerHeight - h2) / 2), w: w2, h: h2, ui: h2 / REF_H * (text / 100) });
   renderer.setSize(w2, h2);
   renderer.domElement.style.cssText += `;position:fixed;left:0;top:${view.y}px`;
-  Object.assign(ui2.style, { top: `${view.y}px`, width: `${w2 / view.ui}px`, height: `${REF_H}px`, transform: `scale(${view.ui})` });
+  Object.assign(ui2.style, { top: `${view.y}px`, width: `${w2 / view.ui}px`, height: `${uiHigh()}px`, transform: `scale(${view.ui})` });
   const half = VIEW_H * w2 / h2 / 2;
   Object.assign(camera, { left: -half, right: half, top: VIEW_H / 2, bottom: -VIEW_H / 2 });
   camera.updateProjectionMatrix();
@@ -87482,12 +87574,12 @@ var LABEL_Z = 0.2;
 var DOOR_UI_Z = 0.3;
 var LABEL_PX = 110;
 var NAME_NEAR = 2.5;
-function nameLabel(text, small, fill = false) {
+function nameLabel(text2, small, fill = false) {
   const danger = fill;
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d");
   const font = `800 ${small ? 31 : 34}px "Baloo 2", system-ui, sans-serif`, h2 = 58;
   g2.font = font;
-  const w2 = Math.ceil(g2.measureText(text).width) + 50;
+  const w2 = Math.ceil(g2.measureText(text2).width) + 50;
   c2.width = w2;
   c2.height = h2;
   g2.font = font;
@@ -87501,7 +87593,7 @@ function nameLabel(text, small, fill = false) {
   g2.fillStyle = danger ? "#fff" : small ? "#5b4a43" : "#2b1d18";
   g2.textAlign = "center";
   g2.textBaseline = "middle";
-  g2.fillText(text, w2 / 2, h2 / 2 + 3);
+  g2.fillText(text2, w2 / 2, h2 / 2 + 3);
   const map5 = new Vh(c2);
   map5.colorSpace = Je;
   const tall = h2 / LABEL_PX;
@@ -87553,13 +87645,13 @@ function aheadLine(row, i2) {
 __name(aheadLine, "aheadLine");
 function aheadStrip(rows2) {
   const boss2 = rows2.at(-1)?.[0] === "Boss", shown = boss2 ? rows2.slice(0, -1) : rows2;
-  const text = shown.map((r2) => r2.map((k2) => ROOM_STICKER[k2][0]).join("")).join(" \u203A ") + (boss2 && shown.length ? " \u203A" : "");
+  const text2 = shown.map((r2) => r2.map((k2) => ROOM_STICKER[k2][0]).join("")).join(" \u203A ") + (boss2 && shown.length ? " \u203A" : "");
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), h2 = 64;
   const head = '700 34px "Baloo 2", system-ui, sans-serif', font = "44px Nunito";
   g2.font = head;
   const wh2 = g2.measureText("Then").width;
   g2.font = font;
-  const face = boss2 ? h2 : 0, w2 = Math.ceil(wh2 + 12 + g2.measureText(text).width + face) + 36;
+  const face = boss2 ? h2 : 0, w2 = Math.ceil(wh2 + 12 + g2.measureText(text2).width + face) + 36;
   c2.width = w2;
   c2.height = h2;
   g2.fillStyle = "rgba(255, 250, 240, 0.92)";
@@ -87575,7 +87667,7 @@ function aheadStrip(rows2) {
   g2.fillText("Then", 18, h2 / 2 + 3);
   g2.font = font;
   g2.fillStyle = "#3b2b25";
-  g2.fillText(text, 18 + wh2 + 12, h2 / 2 + 3);
+  g2.fillText(text2, 18 + wh2 + 12, h2 / 2 + 3);
   const map5 = new Vh(c2);
   map5.colorSpace = Je;
   const tall = h2 / LABEL_PX;
@@ -87652,12 +87744,12 @@ function doorRoom(w2, d2) {
   return null;
 }
 __name(doorRoom, "doorRoom");
-function noteCard(text) {
+function noteCard(text2) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d");
   const font = '700 28px "Baloo 2", system-ui, sans-serif', widest = 290, line3 = 33, pad = 12;
   g2.font = font;
   const lines = [];
-  for (const item2 of text.split(/\s*(?:,|;|·| and )\s*/).filter(Boolean)) {
+  for (const item2 of text2.split(/\s*(?:,|;|·| and )\s*/).filter(Boolean)) {
     lines.push("");
     for (const word of item2.split(" ")) {
       const longer = lines.at(-1) ? `${lines.at(-1)} ${word}` : word;
@@ -87736,13 +87828,13 @@ function signCard(lines) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d");
   const big = '800 40px "Baloo 2", system-ui, sans-serif', small = '700 30px "Baloo 2", system-ui, sans-serif', pad = 14;
   const hint = /* @__PURE__ */ __name((id3) => usingPad ? padHint(id3, lastPad, 1) : keyHint(id3), "hint");
-  const text = lines.map((l2) => l2.replace(/\{(jump|dash|up|attack)\}/g, (_2, id3) => hint(id3)));
+  const text2 = lines.map((l2) => l2.replace(/\{(jump|dash|up|attack)\}/g, (_2, id3) => hint(id3)));
   const font = /* @__PURE__ */ __name((i2) => i2 === 0 ? big : small, "font"), line3 = /* @__PURE__ */ __name((i2) => i2 === 0 ? 48 : 38, "line");
-  const w2 = Math.ceil(Math.max(...text.map((l2, i2) => {
+  const w2 = Math.ceil(Math.max(...text2.map((l2, i2) => {
     g2.font = font(i2);
     return g2.measureText(l2).width;
   }))) + 44;
-  const h2 = text.reduce((a2, _2, i2) => a2 + line3(i2), 0) + 2 * pad;
+  const h2 = text2.reduce((a2, _2, i2) => a2 + line3(i2), 0) + 2 * pad;
   c2.width = w2;
   c2.height = h2;
   g2.fillStyle = "#fffaf0";
@@ -87755,7 +87847,7 @@ function signCard(lines) {
   g2.textAlign = "center";
   g2.textBaseline = "middle";
   let y2 = pad;
-  text.forEach((l2, i2) => {
+  text2.forEach((l2, i2) => {
     g2.font = font(i2);
     g2.fillStyle = i2 === 0 ? "#2b1d18" : "#5b4a43";
     g2.fillText(l2, w2 / 2, y2 + line3(i2) / 2 + 2);
@@ -87845,12 +87937,12 @@ var hiddenPrize = null;
 var hiddenSign = null;
 var hiddenSaid = "";
 function crackMesh(vertical2, lit, quiet2 = false) {
-  const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), L2 = 192, T2 = 64;
-  c2.width = vertical2 ? T2 : L2;
-  c2.height = vertical2 ? L2 : T2;
+  const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), L2 = 192, T3 = 64;
+  c2.width = vertical2 ? T3 : L2;
+  c2.height = vertical2 ? L2 : T3;
   const pts = [];
   for (let i2 = 0; i2 <= 8; i2++) pts.push([i2 / 8, 0.5 + (i2 % 2 ? 0.16 : -0.16) * (i2 === 0 || i2 === 8 ? 0 : 1), 0.1 + 0.28 * Math.sin(i2 / 8 * Math.PI)]);
-  const at3 = /* @__PURE__ */ __name((u2, v3) => vertical2 ? [v3 * T2, u2 * L2] : [u2 * L2, v3 * T2], "at");
+  const at3 = /* @__PURE__ */ __name((u2, v3) => vertical2 ? [v3 * T3, u2 * L2] : [u2 * L2, v3 * T3], "at");
   g2.beginPath();
   for (const [u2, v3, w2] of pts) g2.lineTo(...at3(u2, v3 - w2));
   for (const [u2, v3, w2] of [...pts].reverse()) g2.lineTo(...at3(u2, v3 + w2));
@@ -88493,9 +88585,9 @@ function forgedCard(ev) {
   pic.src = ART[`mat${tier}`].image.toDataURL();
   pic.alt = "";
   const words = document.createElement("div");
-  for (const [tag, text] of [["b", ev.material], ["span", `${ev.from} \u2192 ${ev.to}`], ["i", `+${weapon_step}% damage`]]) {
+  for (const [tag, text2] of [["b", ev.material], ["span", `${ev.from} \u2192 ${ev.to}`], ["i", `+${weapon_step}% damage`]]) {
     const el2 = document.createElement(tag);
-    el2.textContent = text;
+    el2.textContent = text2;
     words.appendChild(el2);
   }
   forged2.append(pic, words);
@@ -88515,7 +88607,7 @@ ui2.appendChild(speech);
 var v2 = new Ci();
 function toScreen(x2, y2) {
   v2.set(x2, y2, 0).project(camera);
-  return [(v2.x + 1) / 2 * (view.w / view.ui), (1 - v2.y) / 2 * REF_H];
+  return [(v2.x + 1) / 2 * (view.w / view.ui), (1 - v2.y) / 2 * uiHigh()];
 }
 __name(toScreen, "toScreen");
 function dropEnemyMesh(id3) {
@@ -90209,11 +90301,11 @@ function arrive(title, sub = "", boss2 = false, gold = false) {
   arriveTimer = setTimeout(() => arriveEl.classList.remove("on"), ARRIVE_MS);
 }
 __name(arrive, "arrive");
-function floatText(x2, y2, text, cls, ms2 = 800) {
+function floatText(x2, y2, text2, cls, ms2 = 800) {
   const [sx, sy] = toScreen(x2, y2);
   const el2 = document.createElement("div");
   el2.className = `float ${cls}`;
-  el2.textContent = text;
+  el2.textContent = text2;
   el2.style.left = `${sx}px`;
   el2.style.top = `${sy}px`;
   const life = death ? ms2 / DEATH.slow : ms2;
@@ -90271,23 +90363,23 @@ function numLook(cls) {
 }
 __name(numLook, "numLook");
 var numRes = /* @__PURE__ */ __name(() => view.ui * (devicePixelRatio || 1), "numRes");
-function numPic(text, cls) {
-  const res = numRes(), key5 = `${cls}|${text}|${res}`;
+function numPic(text2, cls) {
+  const res = numRes(), key5 = `${cls}|${text2}|${res}`;
   let pic = numPics.get(key5);
   if (pic) return pic;
   const look2 = numLook(cls), k2 = res * 1.6, pad = look2.stroke + 2;
   numG.font = look2.font;
-  const w2 = numG.measureText(text).width + pad * 2, h2 = look2.size * 1.25 + pad * 2 + look2.shadowY;
+  const w2 = numG.measureText(text2).width + pad * 2, h2 = look2.size * 1.25 + pad * 2 + look2.shadowY;
   const c2 = document.createElement("canvas");
   [c2.width, c2.height] = [Math.ceil(w2 * k2), Math.ceil(h2 * k2)];
   const g2 = c2.getContext("2d");
   g2.scale(k2, k2);
   Object.assign(g2, { font: look2.font, textAlign: "center", textBaseline: "middle", lineJoin: "round", lineWidth: look2.stroke, strokeStyle: look2.ink, fillStyle: look2.ink });
   const cx = w2 / 2, cy = pad + look2.size * 0.625;
-  if (look2.shadowY) g2.fillText(text, cx, cy + look2.shadowY);
-  if (look2.stroke) g2.strokeText(text, cx, cy);
+  if (look2.shadowY) g2.fillText(text2, cx, cy + look2.shadowY);
+  if (look2.stroke) g2.strokeText(text2, cx, cy);
   g2.fillStyle = look2.fill;
-  g2.fillText(text, cx, cy);
+  g2.fillText(text2, cx, cy);
   const tex = new Vh(c2);
   tex.colorSpace = Je;
   pic = { tex, w: w2, h: h2, cx, cy, size: look2.size };
@@ -90367,7 +90459,7 @@ function drawNumbers(now) {
     for (const m2 of numMeshes) m2.visible = false;
     return;
   }
-  Object.assign(numCam, { right: view.w / view.ui, bottom: -REF_H });
+  Object.assign(numCam, { right: view.w / view.ui, bottom: -uiHigh() });
   numCam.updateProjectionMatrix();
   let n2 = 0;
   const place2 = /* @__PURE__ */ __name((tex, x2, y2, w2, h2, k2, turn2, alpha) => {
@@ -90398,10 +90490,10 @@ function drawNumbers(now) {
   renderer.autoClear = true;
 }
 __name(drawNumbers, "drawNumbers");
-function damageText(x2, y2, text, cls) {
+function damageText(x2, y2, text2, cls) {
   const now = performance.now();
   for (let i2 = numbers.length - 1; i2 >= 0; i2--) if (now - numbers[i2].at > NUM_LIFE * 0.75) numbers.splice(i2, 1);
-  const crit2 = cls.includes("crit"), w2 = String(text).length * (crit2 || cls === "heal" ? 22 : 16) + 8;
+  const crit2 = cls.includes("crit"), w2 = String(text2).length * (crit2 || cls === "heal" ? 22 : 16) + 8;
   const [bx, by] = toScreen(x2, y2), live = numbers.map((m2) => numberAt(m2, now));
   const free = /* @__PURE__ */ __name((px, py) => live.every(([lx, ly, lw]) => Math.abs(lx - px) > (w2 + lw) / 2 || Math.abs(ly - py) > NUM_H), "free");
   let sx = bx, sy = by, lane2 = 0;
@@ -90428,7 +90520,7 @@ function damageText(x2, y2, text, cls) {
     x: sx,
     y: sy,
     at: now,
-    pic: numPic(String(text), cls),
+    pic: numPic(String(text2), cls),
     burst: crit2 && !calm ? burstPic(cls.includes("catalyst")) : null,
     dx: track3(1),
     dy: track3(2),
@@ -90534,7 +90626,7 @@ var camp = createCampScreen({ padIn, getWorld: /* @__PURE__ */ __name(() => worl
   world = w2;
   replay.log.push(["k", replay.steps, v3]);
 }, "choose") });
-window.game.view.number = (x2, y2, text, cls = "dmg") => damageText(x2, y2, text, cls);
+window.game.view.number = (x2, y2, text2, cls = "dmg") => damageText(x2, y2, text2, cls);
 window.game.view.numbersInAir = () => flying.length;
 window.game.view.campCards = () => camp.open();
 var treeScreen = createTreeScreen({
@@ -90551,7 +90643,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"7b7d6e3"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "f7600d506b07" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"9163112"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "f7600d506b07" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -90583,7 +90675,15 @@ var options = createOptionsScreen({ version: VERSION2, guide: hudTips.guide, row
   display: [
     { name: "Window", value: /* @__PURE__ */ __name(() => !canFullscreen() ? "Not available" : isFullscreen() ? "Full screen" : "Windowed", "value"), flip: toggleFullscreen, step: toggleFullscreen },
     { name: "Reduce motion", value: /* @__PURE__ */ __name(() => onOff(calm), "value"), flip: /* @__PURE__ */ __name(() => toggleCalm(), "flip") },
-    { name: "Reduce flashes", value: /* @__PURE__ */ __name(() => onOff(dim), "value"), flip: /* @__PURE__ */ __name(() => toggleDim(), "flip") }
+    { name: "Reduce flashes", value: /* @__PURE__ */ __name(() => onOff(dim), "value"), flip: /* @__PURE__ */ __name(() => toggleDim(), "flip") },
+    // (the HUD's scale changes with it: resize; the options card, title and tree read it as they draw)
+    { name: "Text size", value: /* @__PURE__ */ __name(() => `${text}%`, "value"), step: /* @__PURE__ */ __name((d2) => {
+      stepText(d2);
+      resize();
+    }, "step"), flip: /* @__PURE__ */ __name(() => {
+      stepText(1);
+      resize();
+    }, "flip") }
   ],
   playtest: [
     { name: "Body hitbox", key: "B", value: /* @__PURE__ */ __name(() => onOff(showBox), "value"), flip: /* @__PURE__ */ __name(() => {
@@ -91102,6 +91202,9 @@ function showTally(extra = {}) {
   summary.innerHTML = tallyHtml({ ...t2, ...extra, sub: extra.sub ?? t2.sub, hint: extra.hint ?? hint });
   summary.classList.toggle("fell", !!t2.fell);
   summary.style.display = "block";
+  summary.style.zoom = "";
+  const box3 = summary.getBoundingClientRect(), room4 = ui2.getBoundingClientRect().bottom - box3.top - 8;
+  if (box3.height > room4) summary.style.zoom = room4 / box3.height;
   countUp(summary, calm);
 }
 __name(showTally, "showTally");
@@ -91193,7 +91296,7 @@ __name(drawHp, "drawHp");
 var statusEl = document.getElementById("status");
 var cardBox = null;
 function fromScreen(sx, sy) {
-  v2.set(sx / (view.w / view.ui) * 2 - 1, 1 - sy / REF_H * 2, 0).unproject(camera);
+  v2.set(sx / (view.w / view.ui) * 2 - 1, 1 - sy / uiHigh() * 2, 0).unproject(camera);
   return [v2.x, v2.y];
 }
 __name(fromScreen, "fromScreen");
@@ -91369,7 +91472,7 @@ function track2(before, after) {
   if (after.golds > before.golds) featMoved("golds", after.golds);
   if (after.golds >= 5 && before.golds < 5) feat("golds:5");
   discover(before, after);
-  const [next3, got] = step2(achieveRun, moment(before, after));
+  const [next3, got] = step3(achieveRun, moment(before, after));
   achieveRun = next3;
   for (const a2 of got.toArray()) earn(a2);
   if (after.golds > before.golds) stamp2("gold", after.depth);
@@ -91603,7 +91706,7 @@ function noteState(w2) {
   const p2 = w2.players.head, wide = view.w / view.ui;
   const seen2 = w2.enemies.toArray().filter((e2) => e2.hp > 0).filter((e2) => {
     const [x2, y2] = toScreen(e2.x, e2.y);
-    return x2 >= 0 && x2 <= wide && y2 >= 0 && y2 <= REF_H;
+    return x2 >= 0 && x2 <= wide && y2 >= 0 && y2 <= uiHigh();
   });
   return {
     at: (/* @__PURE__ */ new Date()).toISOString(),
@@ -91809,8 +91912,8 @@ function showPicker(runs) {
   pickEl.style.display = "block";
 }
 __name(showPicker, "showPicker");
-function watchSay(text) {
-  floatText(world.players.head.x, world.players.head.y + 3.4, text, "npc");
+function watchSay(text2) {
+  floatText(world.players.head.x, world.players.head.y + 3.4, text2, "npc");
 }
 __name(watchSay, "watchSay");
 function watchRun(it2, runs) {
@@ -91968,8 +92071,8 @@ function campPick(v3) {
   watchNote(v3 < 0 ? "Camp: rested" : `Camp: trained ${["Fighter", "Rogue", "Mage"][v3]}`);
 }
 __name(campPick, "campPick");
-function watchNote(text) {
-  watch.notes = [...watch.notes, text].slice(-4);
+function watchNote(text2) {
+  watch.notes = [...watch.notes, text2].slice(-4);
 }
 __name(watchNote, "watchNote");
 function watchKey(e2) {
@@ -92670,10 +92773,10 @@ if (!playtest) for (const el2 of startEl.querySelectorAll("[data-playtest]")) el
 init(changelog_default, pick3);
 var nextFrame = /* @__PURE__ */ __name(() => new Promise((ok) => requestAnimationFrame(ok)), "nextFrame");
 var mb = /* @__PURE__ */ __name((n2) => (n2 / 1048576).toFixed(1), "mb");
-function showLoad(share, text) {
+function showLoad(share, text2) {
   startBar.style.width = `${Math.round(share * 1e3) / 10}%`;
   startEl.querySelector(".bar").setAttribute("aria-valuenow", Math.round(share * 100));
-  startText.textContent = text;
+  startText.textContent = text2;
 }
 __name(showLoad, "showLoad");
 function unready() {
@@ -92773,11 +92876,11 @@ async function prepare() {
   loading.ms.warmed = Math.round(performance.now());
 }
 __name(prepare, "prepare");
-var FONTS = ['800 16px "Baloo 2"', '700 16px "Baloo 2"', "600 16px Nunito", "700 16px Nunito", "800 16px Nunito"];
+var FONTS2 = ['800 16px "Baloo 2"', '700 16px "Baloo 2"', "600 16px Nunito", "700 16px Nunito", "800 16px Nunito"];
 var FILLS = "\u2153\u2190\u25A1\u2694\uFE0F";
 async function loadFonts() {
   if (!document.fonts) return [];
-  const all3 = Promise.all([...FONTS.map((f2) => document.fonts.load(f2)), document.fonts.load("16px Nunito", FILLS)]).catch(() => {
+  const all3 = Promise.all([...FONTS2.map((f2) => document.fonts.load(f2)), document.fonts.load("16px Nunito", FILLS)]).catch(() => {
   });
   await Promise.race([all3, new Promise((ok) => setTimeout(ok, 5e3))]);
   const have = /* @__PURE__ */ __name((family) => [...document.fonts].some((f2) => f2.family.replace(/"/g, "") === family && f2.status === "loaded"), "have");

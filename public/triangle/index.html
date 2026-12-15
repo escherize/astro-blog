@@ -23,10 +23,12 @@
         --ink: #3b2b25; --strong: #2b1d18; --body: #5b4a43; --section: #8a766d; --page: #fbf6ee;
         --red: #d94c43; --green: #4f9e3f; --blue: #5a5fd6; --gold: #e0a21b; --teal: #1f9fb5; --sky: #4fb3d9;
         --title: 800 1.15rem/1.2 "Baloo 2", system-ui, sans-serif; --text: 600 1rem/1.35 Nunito, system-ui, sans-serif;
+        --ts: 1; /* the text size (TRIP-346, settings.js): 1, 1.25 or 1.5 */
       }
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b0b; }
       /* laid out for a 760 px high screen (main.js REF_H); main.js sizes it to the game's rectangle and scales it.
-         Text is 16 px at least (TRIP-220: 16.8 px on a Steam Deck's 800 px screen).
+         Text is 16 px at least (TRIP-220: 16.8 px on a Steam Deck's 800 px screen). A bigger text size
+         (TRIP-346) makes it a smaller box scaled up more: 507 px high at 150%, so the cards below fit that.
          A transform makes it the box its fixed children sit in, so they move and scale with it. */
       #ui { position: fixed; left: 0; top: 0; width: 1216px; height: 760px; transform-origin: 0 0; pointer-events: none; container-type: size; }
       #ui > * { pointer-events: auto; }
@@ -37,16 +39,18 @@
       /* the start screen (TRIP-183): the title over warm paper while every picture loads, then the title
          menu (TRIP-343, landing.js). main.js fills the bar, adds .ready, and .gone while you play (Quit to
          title shows it again). The title sits about where centring put it, and an open fold (TRIP-284)
-         grows down rather than push it up */
+         grows down rather than push it up. Under the name, everything takes the text size (TRIP-346) as a
+         zoom, so widths are in % of the screen: a zoomed vw is that many times wider */
       #start { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; overflow-y: auto;
-        gap: 22px; padding: max(16px, calc(50vh - 250px)) 16px 16px; box-sizing: border-box; background: var(--page); color: var(--body); font: var(--text); text-align: center;
+        gap: 22px; padding: max(16px, calc(50vh - 140px - 110px * var(--ts))) 16px 16px; box-sizing: border-box; background: var(--page); color: var(--body); font: var(--text); text-align: center;
         background-image: radial-gradient(rgba(59, 43, 37, 0.07) 1.2px, transparent 1.4px); background-size: 22px 22px;
         cursor: default; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: opacity 0.3s ease-out; }
       #start.gone { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 0.3s ease-out, visibility 0s 0.3s; }
       #start svg { width: 92px; height: 80px; overflow: visible; }
+      #start > :not(svg, h1) { zoom: var(--ts); }
       #start h1 { margin: -8px 0 0; font: 800 clamp(2.6rem, 9vw, 5rem)/1 "Baloo 2", system-ui, sans-serif; color: var(--strong);
         letter-spacing: 0.01em; text-shadow: 0 4px 0 #e9dccb; }
-      #start .bar { position: relative; width: min(26rem, 80vw); height: 22px; background: #fff; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; }
+      #start .bar { position: relative; width: min(26rem, 80%); height: 22px; background: #fff; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; }
       #start-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--gold); border-right: 3px solid var(--ink); transition: width 0.2s linear; }
       #start-text { margin: -10px 0 0; min-height: 1.4em; color: var(--section); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
       /* the menu: quiet words, the one in focus a sticker pill (its ink outline and shadow, not only its colour) */
@@ -58,14 +62,15 @@
       #start-menu button:focus { color: var(--strong); background: #fff; border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
       #start-menu button:hover { color: var(--strong); }
       #start.ready .bar, #start.ready #start-text { display: none; }
-      #start-keys { display: none; margin: 0; max-width: min(46rem, 90vw); color: var(--section); font-size: 1rem; line-height: 1.5; white-space: pre-line; }
+      #start-keys { display: none; margin: 0; max-width: min(46rem, 90%); color: var(--section); font-size: 1rem; line-height: 1.5; white-space: pre-line; }
       #start.ready #start-keys { display: block; }
       /* its two folds (TRIP-284, landing.js): shut, they are two quiet titles under the controls line */
-      #start-info { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(42rem, 92vw); }
+      #start-info { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(42rem, 92%); }
       #start-info details { width: 100%; scroll-margin-bottom: 16px; }
       #start-info summary { display: table; margin: 0 auto; list-style: none; cursor: pointer; padding: 4px 16px; border-radius: 999px; outline: none;
         font: var(--title); color: var(--section); }
       #start-info summary::-webkit-details-marker { display: none; }
+      #start-credits summary { display: none; }
       #start-info summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 10px;
         border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform 0.15s; }
       #start-info details[open] summary::after { transform: translateY(3px) rotate(-135deg); }
@@ -85,10 +90,10 @@
       #start-news h3 { margin: 0; font: var(--title); font-size: 1rem; color: var(--strong); }
       #start-news ul { margin: 0; padding: 0; list-style: none; }
       #start-news li + li { margin-top: 4px; }
-      #start-failed { max-width: min(34rem, 86vw); margin: 0; color: var(--red); font-size: 1rem; overflow-wrap: anywhere; }
+      #start-failed { max-width: min(34rem, 86%); margin: 0; color: var(--red); font-size: 1rem; overflow-wrap: anywhere; }
       /* the first launch's run-upload notice (TRIP-345, landing.js): it stands in for the menu,
          the controls line and the folds until the player picks */
-      #start-share { display: none; width: min(36rem, 90vw); box-sizing: border-box; padding: 16px 22px; text-align: left; cursor: auto; }
+      #start-share { display: none; width: min(36rem, 90%); box-sizing: border-box; padding: 16px 22px; text-align: left; cursor: auto; }
       #start-share h2 { margin: 0 0 6px; font: var(--title); color: var(--strong); }
       #start-share p { margin: 0 0 8px; }
       #start-share b { color: var(--strong); font-weight: 800; }
@@ -251,7 +256,8 @@
       @keyframes pulse { to { opacity: 1; } }
 
       /* boss bar */
-      #boss { position: fixed; top: 34px; left: 50%; transform: translateX(-50%); width: min(100cqw - 2 * 360px, 560px); padding: 6px 12px 10px; display: none; } /* (clear of the hero card) */
+      /* (clear of the hero card: centred, or with a big text size (TRIP-346) beside it, 300 px at least) */
+      #boss { --w: clamp(300px, 100cqw - 2 * 360px, 560px); position: fixed; top: 34px; left: max(50%, 360px + var(--w) / 2); transform: translateX(-50%); width: var(--w); padding: 6px 12px 10px; display: none; }
       #boss b { display: block; font: 800 1.15rem/1.2 "Baloo 2", system-ui; color: var(--strong); margin-bottom: 5px; }
       #boss .bar { position: relative; height: 16px; background: #f6dcc8; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
       #boss-fill { position: absolute; top: 0; bottom: 0; left: 0; background: #ff6f00; }
@@ -405,6 +411,23 @@
       #feats .ach .got { color: var(--green); }
       #feats .dim { margin: 8px 18px 12px; color: var(--section); font-size: 1rem; }
       @media (max-width: 560px) { #feats .notes { grid-template-columns: 1fr; } }
+      /* a big text size (TRIP-346) leaves #ui 608 px high at 125% and 507 at 150%: the hub's cards move
+         up and close their gaps to fit, the feat board widens and lists only the achievements earned
+         (its heading counts them all), and the tally starts higher (main.js shrinks one still too tall) */
+      @container (max-height: 640px) {
+        #shop, #feats { top: 8px; }
+        #shop h2, #feats h2, #summary h2 { padding: 6px 18px; }
+        #shop .bank { margin-top: 6px; }
+        #shop .wall { padding: 8px 18px 4px; }
+        #shop .dim { margin-bottom: 8px; }
+        #feats { width: 94cqw; }
+        #feats .notes { margin: 8px 18px 0; padding: 10px; }
+        #feats h3 { margin-top: 8px; }
+        #feats .ach { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; }
+        #feats .ach li:not(.got) { display: none; }
+        #feats .dim { margin-bottom: 8px; }
+        #summary { top: 8%; }
+      }
       /* the run-end tally (TRIP-201, deltaui.js): a run's Delta, a line at a time */
       #summary.fell h2 { background: #efe5d8; }
       #summary .tally { margin: 10px 18px 0; text-align: left; }
@@ -429,14 +452,15 @@
       @keyframes tallyin { from { opacity: 0; transform: translateY(6px); } }
       :root.calm #summary .ln { animation: none; }
 
-      /* options (options.js, TRIP-70): a sticker card over a dimmed game, the cursor an ink cell; over the title too (TRIP-343) */
-      #options { position: fixed; inset: 0; display: none; z-index: 60; background: rgba(11, 11, 11, 0.55); font: var(--text); color: var(--body); }
+      /* options (options.js, TRIP-70): a sticker card over a dimmed game, the cursor an ink cell; over the title too (TRIP-343).
+         It takes the text size (TRIP-346) as a zoom: its heights are % of the screen, as a zoomed vh is taller */
+      #options { position: fixed; inset: 0; display: none; z-index: 60; background: rgba(11, 11, 11, 0.55); font: var(--text); color: var(--body); zoom: var(--ts); }
       #options.over-title { z-index: 95; }
-      #options > h2, #options > .body { width: min(44rem, calc(100vw - 32px)); margin: 0 auto; box-sizing: border-box; background: #fff; border: 3px solid var(--ink); }
+      #options > h2, #options > .body { width: min(44rem, calc(100% - 32px)); margin: 0 auto; box-sizing: border-box; background: #fff; border: 3px solid var(--ink); }
       #options > h2 { margin-top: max(8px, 1.5vh); padding: 10px 18px; border-radius: 14px 14px 0 0; border-bottom: 0;
         font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--teal); }
-      #options > .body { border-top: 3px solid var(--ink); border-radius: 0 0 14px 14px; padding: 12px 18px 12px; max-height: calc(100vh - 3vh - 62px); overflow: auto;
-        display: flex; flex-direction: column; min-height: min(24.5rem, calc(100vh - 3vh - 62px)); } /* (as tall as Controls: the card holds still between tabs) */
+      #options > .body { border-top: 3px solid var(--ink); border-radius: 0 0 14px 14px; padding: 12px 18px 12px; max-height: calc(97% - 62px); overflow: auto;
+        display: flex; flex-direction: column; min-height: min(24.5rem, calc(97% - 62px)); } /* (as tall as Controls: the card holds still between tabs) */
       #options .grid { display: grid; grid-template-columns: minmax(5rem, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 8px; align-items: center; }
       #options .head { font: 800 1rem/1 Nunito; color: var(--section); text-transform: uppercase; letter-spacing: 0.04em; padding: 0 8px; }
       #options .name { font: 800 1.15rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
@@ -473,8 +497,8 @@
       #options .slider + .value { min-width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; }
       #options .guidebar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); margin: 0; padding: 8px 16px; display: flex; align-items: center; gap: 6px;
         background: #fff; border: 3px solid var(--ink); border-radius: 999px; font: 800 1.1rem/1.2 Nunito, system-ui; color: var(--strong); white-space: nowrap; }
-      #hudtip, #hudguide .label { max-width: 300px; box-sizing: border-box; margin: 0; padding: 6px 10px; border: 2px solid var(--ink); border-radius: 10px;
-        background: #fff; font: 700 16px/1.3 Nunito, system-ui; color: var(--strong); pointer-events: none; }
+      #hudtip, #hudguide .label { max-width: calc(300px * var(--ts)); box-sizing: border-box; margin: 0; padding: 6px 10px; border: 2px solid var(--ink); border-radius: 10px;
+        background: #fff; font: 700 calc(16px * var(--ts))/1.3 Nunito, system-ui; color: var(--strong); pointer-events: none; }
       #hudtip { position: fixed; left: 0; top: 0; z-index: 55; display: none; }
       #hudguide { position: fixed; inset: 0; z-index: 61; display: none; pointer-events: none; }
       #hudguide .label { position: absolute; left: 0; top: 0; z-index: 1; }
@@ -536,6 +560,10 @@
     </style>
     <script type="importmap">
       { "imports": { "three": "./vendor/three.module.min.js" } }
+    </script>
+    <script>
+      // the saved text size (TRIP-346) before the first paint, so the title does not jump once settings.js loads
+      try { const t = JSON.parse(localStorage.getItem('trip.settings'))?.text; if (t === 125 || t === 150) document.documentElement.style.setProperty('--ts', t / 100); } catch {}
     </script>
   </head>
   <body>
@@ -602,7 +630,8 @@
           <summary>What's new<span id="start-date"></span></summary>
           <div class="fold sticker"><div id="start-news" tabindex="0" aria-label="What's new, newest first"></div></div>
         </details>
-        <!-- the credits (TRIP-345): design/release/CREDITS.md is the full list, with licences -->
+        <!-- the credits (TRIP-345): design/release/CREDITS.md is the full list, with licences. The title
+             menu's Credits opens and shuts them: they have no fold title of their own -->
         <details name="start-info" id="start-credits">
           <summary>Credits</summary>
           <div class="fold sticker">
