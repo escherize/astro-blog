@@ -19767,7 +19767,7 @@ function detonate(e2) {
   let bites = truncate(e2.ail.poison / 0.5);
   let $3 = e2.ail.stacks > 0 && bites > 0 && e2.hp > 0;
   if ($3) {
-    let burst3 = max(
+    let burst4 = max(
       1,
       round(identity(bites * poison_bite(e2)) * catalyst_burst)
     );
@@ -19784,7 +19784,7 @@ function detonate(e2) {
         e2.facing,
         e2.grounded,
         e2.wall,
-        max(0, e2.hp - burst3),
+        max(0, e2.hp - burst4),
         e2.max_hp,
         e2.respawn,
         e2.flash,
@@ -19821,7 +19821,7 @@ function detonate(e2) {
         e2.elite,
         e2.bare
       ),
-      burst3
+      burst4
     ];
   } else {
     return [e2, 0];
@@ -49379,7 +49379,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks2, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp3, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, materials, offer, route, banked) {
+  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks2, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained2, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp3, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, materials, offer, route, banked) {
     super();
     this.x = x2;
     this.y = y2;
@@ -49438,7 +49438,7 @@ var Player = class extends CustomType {
     this.rally = rally2;
     this.weapon = weapon;
     this.loadout = loadout;
-    this.trained = trained;
+    this.trained = trained2;
     this.class = class$;
     this.allocated = allocated;
     this.mods = mods;
@@ -49894,7 +49894,7 @@ var boss_hp = /* @__PURE__ */ prepend(
 );
 var zone_health = /* @__PURE__ */ prepend(
   100,
-  prepend(170, prepend(400, prepend(900, List$Empty$const)))
+  prepend(170, prepend(250, prepend(400, List$Empty$const)))
 );
 var sandbox = /* @__PURE__ */ new Mods(
   0,
@@ -61686,15 +61686,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9612,
+      9614,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 318339,
-        end: 318389,
-        pattern_start: 318350,
-        pattern_end: 318357
+        start: 318505,
+        end: 318555,
+        pattern_start: 318516,
+        pattern_end: 318523
       }
     );
   } else {
@@ -65666,15 +65666,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9164,
+      9166,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 303290,
-        end: 303341,
-        pattern_start: 303301,
-        pattern_end: 303311
+        start: 303456,
+        end: 303507,
+        pattern_start: 303467,
+        pattern_end: 303477
       }
     );
   }
@@ -65719,15 +65719,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9206,
+        9208,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 304540,
-          end: 304671,
-          pattern_start: 304551,
-          pattern_end: 304564
+          start: 304706,
+          end: 304837,
+          pattern_start: 304717,
+          pattern_end: 304730
         }
       );
     }
@@ -65740,15 +65740,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9210,
+        9212,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 304678,
-          end: 304728,
-          pattern_start: 304689,
-          pattern_end: 304705
+          start: 304844,
+          end: 304894,
+          pattern_start: 304855,
+          pattern_end: 304871
         }
       );
     }
@@ -79907,15 +79907,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9358,
+        9360,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 309842,
-          end: 309893,
-          pattern_start: 309853,
-          pattern_end: 309861
+          start: 310008,
+          end: 310059,
+          pattern_start: 310019,
+          pattern_end: 310027
         }
       );
     }
@@ -79927,15 +79927,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9360,
+        9362,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 309958,
-          end: 310020,
-          pattern_start: 309969,
-          pattern_end: 309987
+          start: 310124,
+          end: 310186,
+          pattern_start: 310135,
+          pattern_end: 310153
         }
       );
     } else {
@@ -79945,15 +79945,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9360,
+          9362,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 309958,
-            end: 310020,
-            pattern_start: 309969,
-            pattern_end: 309987
+            start: 310124,
+            end: 310186,
+            pattern_start: 310135,
+            pattern_end: 310153
           }
         );
       } else {
@@ -80721,6 +80721,10 @@ var assetlist_default = [
   ["art/audio/stinger/die.webm", 50901],
   ["art/audio/stinger/level.webm", 18651],
   ["art/audio/stinger/win.webm", 92731],
+  ["art/bossicons/bellkeeper.webp", 12836],
+  ["art/bossicons/boss.webp", 9004],
+  ["art/bossicons/foreman.webp", 12774],
+  ["art/bossicons/thornmother.webp", 17262],
   ["art/cache/castle-ground.webp", 4576],
   ["art/cache/castle-hang.webp", 7672],
   ["art/cache/chain.webp", 1556],
@@ -83351,7 +83355,13 @@ var SOUNDS = {
   pick: /* @__PURE__ */ __name(() => {
     tone("triangle", 440, 660, 0.1, 0.4);
     tone("triangle", 660, 880, 0.14, 0.35, 0.07);
-  }, "pick")
+  }, "pick"),
+  // a corner trained at a Camp's fire (TRIP-359): a whoosh up, a three-note chime and a ding over it
+  train: /* @__PURE__ */ __name(() => {
+    noise(700, 3200, 0.22, 0.35);
+    [659, 988, 1319].forEach((f2, i2) => tone("triangle", f2, f2, 0.22, 0.32, 0.04 + i2 * 0.06));
+    tone("sine", 2637, 2637, 0.45, 0.12, 0.16);
+  }, "train")
 };
 var played = {};
 function repeat3(n2, jitter = 0) {
@@ -86162,6 +86172,39 @@ var THEIR_SHOTS = {
 };
 var shotArt = /* @__PURE__ */ __name((s2) => s2.poison ? "dart" : s2.hex ? "hex" : "stone", "shotArt");
 
+// trainjuice.js
+var TRAIN = { ms: 900, hop: 0.45, landAt: 0.62, settleAt: 0.78, dots: 7, reach: 2.3, rise: 0.8 };
+var CORNERS = [
+  { name: "Fighter", color: "#d94c43", light: "#ff9585" },
+  { name: "Rogue", color: "#4f9e3f", light: "#9be564" },
+  { name: "Mage", color: "#5a5fd6", light: "#b9bcff" }
+];
+function trainJuice(v3, label3, now) {
+  return v3 >= 0 && v3 < CORNERS.length ? { corner: v3, label: label3, born: now, end: now + TRAIN.ms } : null;
+}
+__name(trainJuice, "trainJuice");
+function juiceAt(j2, now) {
+  return j2 && now >= j2.born && now < j2.end ? (now - j2.born) / TRAIN.ms : null;
+}
+__name(juiceAt, "juiceAt");
+var skips = /* @__PURE__ */ __name(({ jump: jump3, dash: dash3, attack, mx }) => !!(jump3 || dash3 || attack || mx), "skips");
+var skipJuice = /* @__PURE__ */ __name((j2, now) => j2 && now < j2.end ? { ...j2, end: Math.max(j2.born, now) } : j2, "skipJuice");
+function burst3(u2, calm2) {
+  const out = calm2 ? 1 : 1 - (1 - u2) ** 3, fade = Math.min(1, 2 - 2 * u2);
+  const ring2 = { d: 1.2 + 2.3 * out, alpha: (1 - u2) ** 1.5 };
+  const dots = Array.from({ length: TRAIN.dots }, (_2, i2) => {
+    const a2 = Math.PI / 2 + (i2 / (TRAIN.dots - 1) - 0.5) * Math.PI * 1.15, r2 = 0.6 + (TRAIN.reach * (i2 % 2 ? 0.75 : 1) - 0.6) * out;
+    return { dx: Math.cos(a2) * r2, dy: Math.sin(a2) * r2 + (calm2 ? 0 : TRAIN.rise * u2), k: 0.42 - 0.1 * out, alpha: fade };
+  });
+  return { ring: ring2, dots };
+}
+__name(burst3, "burst");
+function flourish(u2, calm2) {
+  const pose = u2 < TRAIN.landAt ? "up" : u2 < TRAIN.settleAt ? "land" : null;
+  return { dy: calm2 || u2 >= TRAIN.landAt ? 0 : TRAIN.hop * Math.sin(Math.PI * u2 / TRAIN.landAt), pose };
+}
+__name(flourish, "flourish");
+
 // landing.js
 var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 var shortDate = /* @__PURE__ */ __name((iso) => {
@@ -86255,6 +86298,10 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "Castle and Spire enemies have much less health, so you hit each one far fewer times. Bosses are unchanged.",
+    "The run tally and Controls cards now sit over the dash pips above your head, not under them.",
+    "Training at a Camp's fire now shows it: a burst in the corner's colour, a chime, a hop, and the gain over your head.",
+    "Boss doors now show a cartoon icon of the boss (Thornmother, Foreman, Warden, Bell-Keeper) that reads at a glance, in place of a tiny copy of its sprite.",
     "The Knight's and Paladin's shockwave and the mound before the Thornmother's thorn wall look like themselves again; they had been drawn as the wrong pictures.",
     "Skill tree: faint dotted links now run from each class circle to the nodes you can buy from it, teal when you can buy one now, and no two nodes' icons overlap any more.",
     "The Thornmother's snout and tusks can be hit now, and after a boss the music fades out under the victory tune, rests a moment, then eases back in.",
@@ -87541,9 +87588,9 @@ function aheadStrip(rows2) {
   return m2;
 }
 __name(aheadStrip, "aheadStrip");
-var ZONE_BOSS = ["Thornmother", "Foreman", "Boss", "BellKeeper"];
+var ZONE_BOSS = ["thornmother", "foreman", "boss", "bellkeeper"];
 function bossFace(zone, fit, x2 = 0, z2 = 0) {
-  const t2 = stickerTexture(enemyPath(ZONE_BOSS[zone], 1));
+  const t2 = stickerTexture(`bossicons/${ZONE_BOSS[zone]}`);
   const m2 = new Bs(new ha(1, 1), new es({ map: t2, transparent: true }));
   const size3 = /* @__PURE__ */ __name(() => {
     const { width: iw = 1, height: ih2 = 1 } = t2.image ?? {}, k2 = fit / Math.max(iw, ih2);
@@ -88376,7 +88423,7 @@ function syncRoom() {
       const room4 = doorRoom(world, d2);
       if (room4) {
         const badge2 = room4.kind === "Boss" ? doorBadge("", ROOM_STICKER.Boss[1]) : doorBadge(...ROOM_STICKER[room4.kind]);
-        if (room4.kind === "Boss") badge2.add(bossFace(zone_at(world.depth), 0.85, 0, 0.01));
+        if (room4.kind === "Boss") badge2.add(bossFace(zone_at(world.depth), 0.78, 0, 0.01));
         badge2.position.set(d2.x, b2.y + DOOR_H * 0.62, DOOR_UI_Z);
         doorGroup.add(badge2);
         if (room4.rows.length) {
@@ -88828,10 +88875,11 @@ function menderMarks(e2, ex, ey, w2, h2, tall, marks2, now) {
 }
 __name(menderMarks, "menderMarks");
 var STEPS = [{ color: "#8fd45a", dark: "#4f8a2c" }, { color: "#bcd7ee", dark: "#6f8fa8" }, { color: "#6b7b8e", dark: "#3f4a57" }];
-function drawn(paint) {
+function drawn(paint, px = 96) {
   const c2 = document.createElement("canvas");
-  c2.width = c2.height = 96;
+  c2.width = c2.height = px;
   const g2 = c2.getContext("2d");
+  g2.scale(px / 96, px / 96);
   g2.lineJoin = g2.lineCap = "round";
   g2.strokeStyle = "#3b2b25";
   g2.lineWidth = 6;
@@ -88919,6 +88967,21 @@ function paintCard(g2, suit) {
   g2.restore();
 }
 __name(paintCard, "paintCard");
+function trainRing(g2, color) {
+  const glow = g2.createRadialGradient(48, 48, 22, 48, 48, 42);
+  glow.addColorStop(0, `${color}00`);
+  glow.addColorStop(1, `${color}99`);
+  g2.beginPath();
+  g2.arc(48, 48, 42, 0, Math.PI * 2);
+  g2.fillStyle = glow;
+  g2.fill();
+  g2.lineWidth = 6;
+  g2.stroke();
+  g2.lineWidth = 3;
+  g2.strokeStyle = color;
+  g2.stroke();
+}
+__name(trainRing, "trainRing");
 var ART = {
   // the enemies' shots (stone, hex, dart) in their sawtooth danger edge (cues.js, TRIP-347)
   ...Object.fromEntries(Object.entries(THEIR_SHOTS).map(([name4, paint]) => [name4, drawn(paint)])),
@@ -89763,7 +89826,12 @@ var ART = {
     g2.moveTo(66, 66);
     g2.lineTo(74, 82);
     g2.stroke();
-  })
+  }),
+  // a corner trained at a Camp's fire (TRIP-359): its ring, drawn big as it is shown big, and its dot
+  ...Object.fromEntries(CORNERS.flatMap((c2, i2) => [[`trainRing${i2}`, drawn((g2) => trainRing(g2, c2.color), 256)], [`trainDot${i2}`, drawn((g2) => {
+    blob(g2, 48, 48, 40, c2.color);
+    g2.stroke();
+  })]]))
 };
 function stickers(texture, band2) {
   const meshes = [];
@@ -90457,7 +90525,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "bfbf44d24382" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "794ec2385082" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -90493,6 +90561,7 @@ var layers = (() => {
 var camp = createCampScreen({ padIn, getWorld: /* @__PURE__ */ __name(() => world, "getWorld"), choose: /* @__PURE__ */ __name((w2, v3) => {
   world = w2;
   replay.log.push(["k", replay.steps, v3]);
+  trained(v3, w2);
 }, "choose") });
 window.game.view.number = (x2, y2, text2, cls = "dmg") => damageText(x2, y2, text2, cls);
 window.game.view.numbersInAir = () => flying.length;
@@ -90511,7 +90580,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"f54d420"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "bfbf44d24382" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"eb19b0c"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "794ec2385082" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -91145,6 +91214,36 @@ function drawLevelRing(x2, y2, now) {
 }
 __name(drawLevelRing, "drawLevelRing");
 window.game.view.levelUp = () => ({ slow: slowLeft, ring: levelRing[1].visible, scale: levelRing[1].scale.x });
+var training = null;
+var trainFloat = null;
+function trained(v3, w2) {
+  training = trainJuice(v3, w2.events.toArray().find((ev) => ev instanceof Rewarded)?.label ?? "", performance.now());
+  if (!training) return;
+  play("train");
+  const p2 = w2.players.head;
+  trainFloat?.remove();
+  trainFloat = floatText(p2.x, p2.y + 3.6, training.label, "train", TRAIN.ms);
+  trainFloat.style.color = CORNERS[v3].light;
+}
+__name(trained, "trained");
+function skipTraining(now) {
+  training = skipJuice(training, now);
+  trainFloat?.remove();
+}
+__name(skipTraining, "skipTraining");
+function trainMarks(marks2, x2, y2, now) {
+  const u2 = juiceAt(training, now);
+  if (u2 === null) return;
+  const { ring: ring2, dots } = burst3(u2, calm), i2 = training.corner;
+  const behind2 = /* @__PURE__ */ __name((art, z2) => z2 - Object.keys(ART).indexOf(art) * 0.02, "behind");
+  marks2.push({ art: `trainRing${i2}`, x: x2, y: y2, w: ring2.d, h: ring2.d, alpha: ring2.alpha, z: behind2(`trainRing${i2}`, 0.57) });
+  for (const d2 of dots) marks2.push({ art: `trainDot${i2}`, x: x2 + d2.dx, y: y2 + d2.dy, w: d2.k, h: d2.k, alpha: d2.alpha, z: behind2(`trainDot${i2}`, 0.59) });
+}
+__name(trainMarks, "trainMarks");
+window.game.view.training = () => {
+  const u2 = juiceAt(training, performance.now());
+  return u2 === null ? null : { u: u2, corner: training.corner, label: training.label, float: !!trainFloat?.isConnected, frame: me2.userData.frame };
+};
 function drawHp(p2, dt2) {
   const max4 = max_hp3(p2), bar = max4 + shrine_hp(p2);
   if (ghostHp === null || p2.hp > ghostHp) ghostHp = p2.hp;
@@ -91463,7 +91562,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "bfbf44d24382" : "dev";
+var BUILD = true ? "794ec2385082" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -91936,6 +92035,7 @@ function planNote(a2, b2) {
 __name(planNote, "planNote");
 function campPick(v3) {
   world = v3 < 0 ? camp_rest(world) : camp_train(world, [new Fighter(), new Rogue(), new Mage()][v3]);
+  trained(v3, world);
   watchNote(v3 < 0 ? "Camp: rested" : `Camp: trained ${["Fighter", "Rogue", "Mage"][v3]}`);
 }
 __name(campPick, "campPick");
@@ -92008,7 +92108,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "bfbf44d24382" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "794ec2385082" : "dev"}]`);
   }
 }
 __name(frame, "frame");
@@ -92035,6 +92135,7 @@ function frameBody(now) {
   slowLeft = Math.max(0, slowLeft - frameDt);
   const { mx, my, jump: jump3, attack } = watch ? { mx: 0, my: 0, jump: false, attack: false } : readInput();
   if (pendJump || pendDash) slowLeft = 0;
+  if (training && skips({ jump: pendJump, dash: pendDash, attack: pendAttack, mx })) skipTraining(now);
   const gp2 = [...navigator.getGamepads()].find(Boolean);
   const tallied = !watch && tallyPad(gp2);
   if (death) {
@@ -92222,8 +92323,10 @@ function frameBody(now) {
       me2.material.needsUpdate = true;
     }
     let wide, tall;
+    const tu2 = juiceAt(training, now), fl2 = tu2 === null ? null : flourish(tu2, calm);
     if (sheet) {
-      const f2 = spriteFrame(p2, sheet, frameDt);
+      let f2 = spriteFrame(p2, sheet, frameDt);
+      if (fl2?.pose) f2 = fl2.pose === "land" ? sheet.land : sheet.up ?? sheet.shoot_up;
       showCell(me2, f2, sheet.cols, sheet.rows);
       [wide, tall] = [ME_H * sheet.cell[0] / sheet.px, ME_H * sheet.cell[1] / sheet.px];
       me2.userData.frame = f2;
@@ -92235,6 +92338,7 @@ function frameBody(now) {
     turn = calm ? want3 : Math.max(-1, Math.min(1, turn + Math.sign(want3 - turn) * frameDt / 0.09));
     const pose = stickerPose(p2, frameDt, !!sheet, sheet?.duck !== void 0);
     if (death) fallPose(pose, p2, tall, part);
+    if (fl2) pose.dy += fl2.dy;
     const high = tall * pose.sy;
     me2.scale.set(wide * pose.sx * Math.sin(turn * Math.PI / 2), high, 1);
     me2.rotation.z = pose.tilt;
@@ -92276,6 +92380,7 @@ function frameBody(now) {
   flareMarks(marks2, now);
   waveMarks(marks2, now);
   popMarks(marks2, now);
+  trainMarks(marks2, px, py + ME_H * 0.55, now);
   haloMarks(marks2, now);
   floatMarks(p2, px, py, marks2);
   chargeMarks(p2, px, py, marks2, now);
@@ -92586,7 +92691,7 @@ function frameBody(now) {
     l2.mesh.position.set(l2.x, l2.y + l2.mesh.userData.tall / 2, LABEL_Z);
   }
   basecamp?.tick(now, frameDt, p2);
-  speech.style.display = near.isOk() && !camp.isOpen() ? "block" : "none";
+  speech.style.display = near.isOk() && !camp.isOpen() && juiceAt(training, now) === null ? "block" : "none";
   const upNow = my > 0.5, upFresh = upNow && !upWas;
   upWas = upNow;
   if (!near.isOk()) {
