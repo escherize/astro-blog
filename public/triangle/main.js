@@ -49379,7 +49379,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks2, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained2, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp3, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, materials, offer, route, banked) {
+  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks2, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack, stats, lvl, xp3, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, materials, offer, route, banked) {
     super();
     this.x = x2;
     this.y = y2;
@@ -49438,7 +49438,7 @@ var Player = class extends CustomType {
     this.rally = rally2;
     this.weapon = weapon;
     this.loadout = loadout;
-    this.trained = trained2;
+    this.trained = trained;
     this.class = class$;
     this.allocated = allocated;
     this.mods = mods;
@@ -86183,6 +86183,11 @@ function trainJuice(v3, label3, now) {
   return v3 >= 0 && v3 < CORNERS.length ? { corner: v3, label: label3, born: now, end: now + TRAIN.ms } : null;
 }
 __name(trainJuice, "trainJuice");
+function pickShows(a2, b2) {
+  const own2 = b2.events.toArray().slice(a2.events.toArray().length);
+  return { heal: own2.find((ev) => ev instanceof Healed) ?? null, line: own2.find((ev) => ev instanceof Rewarded)?.label ?? "" };
+}
+__name(pickShows, "pickShows");
 function juiceAt(j2, now) {
   return j2 && now >= j2.born && now < j2.end ? (now - j2.born) / TRAIN.ms : null;
 }
@@ -86298,6 +86303,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "Resting at a Camp's fire now shows it: the green heal number, its sound, and 'Rested' over your head.",
     "Castle and Spire enemies have much less health, so you hit each one far fewer times. Bosses are unchanged.",
     "The run tally and Controls cards now sit over the dash pips above your head, not under them.",
     "Training at a Camp's fire now shows it: a burst in the corner's colour, a chime, a hop, and the gain over your head.",
@@ -90559,9 +90565,10 @@ var layers = (() => {
   return createDisclosure(localStorage, { playedBefore, unlockAll: new URLSearchParams(location.search).has("unlock") });
 })();
 var camp = createCampScreen({ padIn, getWorld: /* @__PURE__ */ __name(() => world, "getWorld"), choose: /* @__PURE__ */ __name((w2, v3) => {
+  const a2 = world;
   world = w2;
   replay.log.push(["k", replay.steps, v3]);
-  trained(v3, w2);
+  campPicked(v3, a2, w2);
 }, "choose") });
 window.game.view.number = (x2, y2, text2, cls = "dmg") => damageText(x2, y2, text2, cls);
 window.game.view.numbersInAir = () => flying.length;
@@ -90580,7 +90587,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"eb19b0c"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "794ec2385082" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"eac20c4"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "794ec2385082" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -90744,7 +90751,9 @@ var ghostHp = null;
 var ghostHold = 0;
 var hurtFlash = 0;
 var healFlash = 0;
-function onHeal(now) {
+function onHeal(ev, now) {
+  damageText(ev.x, ev.y, `+${ev.amount}`, "heal");
+  play("heal");
   healed.set("you", now);
   healFlash = 0.3;
   hpEl.classList.remove("flash");
@@ -91215,20 +91224,20 @@ function drawLevelRing(x2, y2, now) {
 __name(drawLevelRing, "drawLevelRing");
 window.game.view.levelUp = () => ({ slow: slowLeft, ring: levelRing[1].visible, scale: levelRing[1].scale.x });
 var training = null;
-var trainFloat = null;
-function trained(v3, w2) {
-  training = trainJuice(v3, w2.events.toArray().find((ev) => ev instanceof Rewarded)?.label ?? "", performance.now());
-  if (!training) return;
-  play("train");
-  const p2 = w2.players.head;
-  trainFloat?.remove();
-  trainFloat = floatText(p2.x, p2.y + 3.6, training.label, "train", TRAIN.ms);
-  trainFloat.style.color = CORNERS[v3].light;
+var pickLine = null;
+function campPicked(v3, a2, b2) {
+  const now = performance.now(), { heal, line: line3 } = pickShows(a2, b2), p2 = b2.players.head;
+  if (heal) onHeal(heal, now);
+  training = trainJuice(v3, line3, now);
+  if (training) play("train");
+  pickLine?.remove();
+  pickLine = floatText(p2.x, p2.y + 3.6, line3, training ? "train" : "train heal", TRAIN.ms);
+  if (training) pickLine.style.color = CORNERS[v3].light;
 }
-__name(trained, "trained");
+__name(campPicked, "campPicked");
 function skipTraining(now) {
   training = skipJuice(training, now);
-  trainFloat?.remove();
+  pickLine?.remove();
 }
 __name(skipTraining, "skipTraining");
 function trainMarks(marks2, x2, y2, now) {
@@ -91242,7 +91251,7 @@ function trainMarks(marks2, x2, y2, now) {
 __name(trainMarks, "trainMarks");
 window.game.view.training = () => {
   const u2 = juiceAt(training, performance.now());
-  return u2 === null ? null : { u: u2, corner: training.corner, label: training.label, float: !!trainFloat?.isConnected, frame: me2.userData.frame };
+  return u2 === null ? null : { u: u2, corner: training.corner, label: training.label, float: !!pickLine?.isConnected, frame: me2.userData.frame };
 };
 function drawHp(p2, dt2) {
   const max4 = max_hp3(p2), bar = max4 + shrine_hp(p2);
@@ -92034,8 +92043,9 @@ function planNote(a2, b2) {
 }
 __name(planNote, "planNote");
 function campPick(v3) {
+  const a2 = world;
   world = v3 < 0 ? camp_rest(world) : camp_train(world, [new Fighter(), new Rogue(), new Mage()][v3]);
-  trained(v3, world);
+  campPicked(v3, a2, world);
   watchNote(v3 < 0 ? "Camp: rested" : `Camp: trained ${["Fighter", "Rogue", "Mage"][v3]}`);
 }
 __name(campPick, "campPick");
@@ -92213,7 +92223,6 @@ function frameBody(now) {
       }
       if (ev instanceof LevelUp) play("level");
       if (ev instanceof Hurt) play("hurt");
-      if (ev instanceof Healed) play("heal");
       if (ev instanceof Died) play("die");
       if (ev instanceof EnteredRoom) play("door");
       if (ev instanceof RunComplete) play("win");
@@ -92230,10 +92239,7 @@ function frameBody(now) {
         if (death) death.number = { el: el2, x: ev.x, y: y2 };
         onHurt();
       }
-      if (ev instanceof Healed) {
-        damageText(ev.x, ev.y, `+${ev.amount}`, "heal");
-        onHeal(now);
-      }
+      if (ev instanceof Healed) onHeal(ev, now);
       if (ev instanceof Flared) flares.push({ x: ev.x, y: ev.y, reach: ev.reach, born: now });
       if (ev instanceof Haloed) haloes.push({ x: ev.x, y: ev.y, w: ev.w, h: ev.h, born: now });
       if (ev instanceof EnteredRoom) {
@@ -92691,7 +92697,7 @@ function frameBody(now) {
     l2.mesh.position.set(l2.x, l2.y + l2.mesh.userData.tall / 2, LABEL_Z);
   }
   basecamp?.tick(now, frameDt, p2);
-  speech.style.display = near.isOk() && !camp.isOpen() && juiceAt(training, now) === null ? "block" : "none";
+  speech.style.display = near.isOk() && !camp.isOpen() && !pickLine?.isConnected ? "block" : "none";
   const upNow = my > 0.5, upFresh = upNow && !upWas;
   upWas = upNow;
   if (!near.isOk()) {
