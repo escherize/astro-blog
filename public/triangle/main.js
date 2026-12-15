@@ -86493,6 +86493,13 @@ var noteRun = /* @__PURE__ */ __name((note, { replay: replay2, difficulty, peak 
   end: "note"
 }), "noteRun");
 var uploadKey = /* @__PURE__ */ __name((r2) => r2.end === "note" ? `note-${r2.notes[0].id}` : `${r2.replay}-${r2.from}`, "uploadKey");
+function testerName(search2, storage) {
+  const t2 = new URLSearchParams(search2).get("tester")?.trim().toLowerCase();
+  if (t2 && /^[a-z0-9_-]{1,24}$/.test(t2)) storage.setItem("trip.tester", t2);
+  return storage.getItem("trip.tester");
+}
+__name(testerName, "testerName");
+var uploadBody = /* @__PURE__ */ __name((r2, { install, tester: tester2, build: build3, replay: replay2 }) => ({ v: 1, install, ...tester2 && { tester: tester2 }, build: build3, run: r2, replay: replay2 }), "uploadBody");
 var L3 = 10;
 var A2 = 0;
 var B2 = 1;
@@ -89386,6 +89393,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Playtest links can name their tester (?tester=sam), so every note and run says who sent it.",
     "In a Cache, a slip at 1 HP now says the Cache can't kill you, in place of a damage number that took nothing. You can also air-jump while holding down.",
     "The Forest, Mine and Spire bosses now fight in two phases: at half health each roars and adds a new move (the Thornmother's stampede, the Foreman's runaway cart, the Bell-Keeper's twin toll). The Bell-Keeper no longer hides behind the health cards or repeats a move. The Forest and Mine bosses have more health, for fights of about a minute.",
     "The Cavalier's dash attack now shows speed lines and a glint on the lance's point, not a crescent over the knight.",
@@ -93781,7 +93789,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"a4e1911"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "7167a8d3360c" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"b9c69ad"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "7167a8d3360c" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -94793,6 +94801,11 @@ function installId() {
   }
 }
 __name(installId, "installId");
+var tester = null;
+try {
+  if (playtest) tester = testerName(location.search, localStorage);
+} catch {
+}
 var uploads = /* @__PURE__ */ __name(() => {
   try {
     return JSON.parse(localStorage.getItem(UPLOAD_KEY) || "[]");
@@ -94810,7 +94823,7 @@ var sameRun = /* @__PURE__ */ __name((a2, b2) => uploadKey(a2) === uploadKey(b2)
 function uploadOf(r2, log2 = replay.log.slice()) {
   const install = installId();
   if (!canShare || !sharing || watch || !install) return null;
-  return { v: 1, install, build: BUILD, run: r2, replay: { ...replay, log: log2 } };
+  return uploadBody(r2, { install, tester, build: BUILD, replay: { ...replay, log: log2 } });
 }
 __name(uploadOf, "uploadOf");
 function shareRun(r2) {
