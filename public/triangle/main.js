@@ -80302,10 +80302,12 @@ function hollow_face(h2) {
 __name(hollow_face, "hollow_face");
 
 // build/dev/javascript/triangle_platformer/music.mjs
-function track(depth, cleared) {
+function track(depth, cleared, hidden) {
   let $3 = depth === 0;
   let $1 = is_boss2(depth) && !cleared;
-  if ($3) {
+  if (hidden) {
+    return "hidden";
+  } else if ($3) {
     return "basecamp";
   } else if ($1) {
     return "boss";
@@ -80674,6 +80676,7 @@ var assetlist_default = [
   ["art/audio/music/boss.webm", 1062719],
   ["art/audio/music/castle.webm", 1035523],
   ["art/audio/music/forest.webm", 1065850],
+  ["art/audio/music/hidden.webm", 1288841],
   ["art/audio/music/mine.webm", 1210493],
   ["art/audio/music/spire.webm", 1129751],
   ["art/audio/sfx/crit.webm", 4726],
@@ -80683,7 +80686,7 @@ var assetlist_default = [
   ["art/audio/sfx/hurt.webm", 2689],
   ["art/audio/sfx/jump.webm", 1947],
   ["art/audio/sfx/kill.webm", 4899],
-  ["art/audio/sfx/land.webm", 2432],
+  ["art/audio/sfx/land.webm", 2113],
   ["art/audio/sfx/pickup.webm", 3838],
   ["art/audio/stinger/beaten.webm", 40657],
   ["art/audio/stinger/die.webm", 50901],
@@ -86354,6 +86357,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "Hidden rooms have their own music now, and landing from a jump makes a softer, shorter sound.",
     "Options > Display has a Text size setting (100, 125 or 150%) that scales the HUD, menus, title and skill tree. Credits now open from the title menu.",
     "Danger reads without colour now: hazards and enemy shots have a toothed edge (yours stay smooth), elites have a framed health bar, and the skill tree marks Fighter, Rogue and Mage with F, R and M.",
     "Options has tabs (LB / RB, or Q / E), separate Music and Effects volume, a window setting and a choice of button icons, and the game pauses when its window loses focus or the controller disconnects. The start screen is a menu: New run, Options, Credits, and Continue after you quit to it.",
@@ -90590,7 +90594,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "f7600d506b07" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "7156063a9bd6" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -90644,7 +90648,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"d0f7d39"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "f7600d506b07" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"3bc7d60"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "7156063a9bd6" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -91596,7 +91600,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "f7600d506b07" : "dev";
+var BUILD = true ? "7156063a9bd6" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -91816,7 +91820,7 @@ function hear(a2, b2) {
 __name(hear, "hear");
 var tune2 = "";
 function score() {
-  const t2 = death ? "" : track(world.depth, world.cleared);
+  const t2 = death ? "" : track(world.depth, world.cleared, world.hideaway instanceof Some);
   if (t2 !== tune2) music(t2, fade(tune2, t2));
   tune2 = t2;
 }
@@ -92141,7 +92145,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "f7600d506b07" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "7156063a9bd6" : "dev"}]`);
   }
 }
 __name(frame, "frame");
