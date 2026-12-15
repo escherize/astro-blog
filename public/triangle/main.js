@@ -81069,10 +81069,6 @@ var GLYPHS2 = {
     g2.line([0.6, 0.45], [0.85, 0.2]);
   }, "slam"),
   // Ram leap: drop and land hard
-  // ---- the tree's corners (TRIP-347): a stat node's axis, and the sheet triangle's corners ----
-  fighter: /* @__PURE__ */ __name((g2) => g2.text("F", 1.7), "fighter"),
-  rogue: /* @__PURE__ */ __name((g2) => g2.text("R", 1.7), "rogue"),
-  mage: /* @__PURE__ */ __name((g2) => g2.text("M", 1.7), "mage"),
   // ---- skills ----
   lance: /* @__PURE__ */ __name((g2) => {
     g2.shape([1, 0], [-0.4, -0.3], [-0.4, 0.3]);
@@ -81592,7 +81588,6 @@ var BONUS = [
 var bonusOf = /* @__PURE__ */ __name((b2) => BONUS.find(([c2]) => b2 instanceof c2) ?? [null, null, "utility"], "bonusOf");
 var BONUS_R = 12;
 var NOTABLE_R = 14;
-var STAT_R = 11;
 var ICON_AT = { rule: [0, 0.62], move: [0.22, 0.46], skill: [0.06, 0.5] };
 var heroImages = /* @__PURE__ */ new Map();
 function heroImage(name4) {
@@ -81683,18 +81678,16 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return n2.kind.grant instanceof GrantSkill ? "skill" : n2.kind.grant instanceof GrantMove ? "move" : "rule";
   }, "kindOf");
   const AX = /* @__PURE__ */ __name((a2) => a2 instanceof Fighter ? RED : a2 instanceof Rogue ? GREEN : BLUE, "AX");
-  const AXIS_GLYPH = /* @__PURE__ */ __name((a2) => a2 instanceof Fighter ? "fighter" : a2 instanceof Rogue ? "rogue" : "mage", "AXIS_GLYPH");
   const colorOf = /* @__PURE__ */ __name((n2) => {
     const k2 = kindOf(n2);
     if (k2 === "stat") return AX(n2.kind.bonus[0]);
     if (k2 === "bonus") return FAMILY[bonusOf(n2.kind.bonus)[2]];
     return n2.kind instanceof Keystone ? INK : KIND[k2];
   }, "colorOf");
-  const radiusOf = /* @__PURE__ */ __name((k2) => wholeTree ? R2[k2] * scaleOf() : k2 === "bonus" ? BONUS_R : k2 === "stat" ? STAT_R : ICON_AT[k2] ? NOTABLE_R : R2[k2] * scaleOf(), "radiusOf");
+  const radiusOf = /* @__PURE__ */ __name((k2) => wholeTree ? R2[k2] * scaleOf() : k2 === "bonus" ? BONUS_R : ICON_AT[k2] ? NOTABLE_R : R2[k2] * scaleOf(), "radiusOf");
   function nodeGlyph(n2, x2, y2, r2, col) {
     const k2 = kindOf(n2);
     if (k2 === "bonus") drawGlyph(ctx2, bonusOf(n2.kind.bonus)[1], x2, y2, r2 * 0.64, col);
-    else if (k2 === "stat" && r2 >= STAT_R) drawGlyph(ctx2, AXIS_GLYPH(n2.kind.bonus[0]), x2, y2, r2 * 0.64, col);
     else if (ICON_AT[k2]) drawGlyph(ctx2, icon(n2.kind.grant), x2, y2 + r2 * ICON_AT[k2][0], r2 * ICON_AT[k2][1], col);
   }
   __name(nodeGlyph, "nodeGlyph");
@@ -82836,16 +82829,18 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.strokeStyle = INK;
       ctx2.lineWidth = 2;
       ctx2.stroke();
-      const corners = [[top, RED, "fighter"], [bl2, GREEN, "rogue"], [br2, BLUE, "mage"]];
-      for (const [pt2, col] of corners) {
+      const corner3 = /* @__PURE__ */ __name((pt2, col) => {
         ctx2.fillStyle = col;
         ctx2.beginPath();
-        ctx2.arc(pt2[0], pt2[1], 11, 0, Math.PI * 2);
+        ctx2.arc(pt2[0], pt2[1], 7, 0, Math.PI * 2);
         ctx2.fill();
         ctx2.strokeStyle = INK;
         ctx2.lineWidth = 1.5;
         ctx2.stroke();
-      }
+      }, "corner");
+      corner3(top, RED);
+      corner3(bl2, GREEN);
+      corner3(br2, BLUE);
       if (tot > 0) {
         const dot = [0, 1].map((i2) => (top[i2] * st2.fighter + bl2[i2] * st2.rogue + br2[i2] * st2.mage) / tot);
         ctx2.fillStyle = INK;
@@ -82858,7 +82853,6 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         ctx2.arc(dot[0], dot[1], 11, 0, Math.PI * 2);
         ctx2.stroke();
       }
-      for (const [pt2, , glyph2] of corners) drawGlyph(ctx2, glyph2, pt2[0], pt2[1], 8.5, "#fff");
       const wt2 = weights2(p2), leanY = y0 + 34 + 16 * T2;
       axes.forEach(([n2, v3, c2, ax], i2) => {
         const yy = leanY + 22 * T2 + i2 * 38 * T2;
@@ -84298,7 +84292,7 @@ function pieces(world2) {
       const box3 = el2.getBoundingClientRect();
       if (!box3.width || !box3.height) continue;
       const t2 = text2(p2, world2, el2);
-      if (t2) out.push({ el: el2, box: box3, text: t2, hero: !el2.closest("#status, #xp") });
+      if (t2) out.push({ el: el2, box: box3, text: t2, at: el2.closest("#status, #xp") ? "card" : el2.closest("#room") ? "room" : "hero" });
     }
   }
   return out;
@@ -84332,27 +84326,30 @@ function createHudTips({ getWorld }) {
     guide.innerHTML = all3.map((s2) => `<p class="label">${s2.text}</p>`).join("") + "<svg></svg>";
     guide.style.display = "block";
     const labels = [...guide.querySelectorAll(".label")];
-    const status = document.getElementById("status").getBoundingClientRect(), under = document.getElementById("xp").getBoundingClientRect().bottom + 8;
+    const status = document.getElementById("status").getBoundingClientRect(), under = Math.max(...["#xp", "#room .row"].map((q2) => document.querySelector(q2).getBoundingClientRect().bottom)) + 8;
     const lines = [];
-    for (const hero of [false, true]) {
-      const group2 = all3.map((s2, i2) => ({ ...s2, label: labels[i2] })).filter((s2) => s2.hero === hero).sort((a2, b2) => mid(a2.box) - mid(b2.box) || a2.box.left - b2.box.left);
+    let end = under;
+    for (const at3 of ["card", "room", "hero"]) {
+      const hero = at3 === "hero", room4 = at3 === "room";
+      const group2 = all3.map((s2, i2) => ({ ...s2, label: labels[i2] })).filter((s2) => s2.at === at3).sort((a2, b2) => mid(a2.box) - mid(b2.box) || a2.box.left - b2.box.left);
       if (!group2.length) continue;
       const w2 = Math.max(...group2.map((s2) => s2.label.offsetWidth));
       const left = Math.min(...group2.map((s2) => s2.box.left)), right = Math.max(...group2.map((s2) => s2.box.right));
       const toRight = !hero || right + 60 + w2 < innerWidth - 8;
-      const x2 = !hero ? status.right + 40 : toRight ? right + 60 : left - 60 - w2;
+      const x2 = room4 ? Math.max(8, Math.min(innerWidth - w2 - 8, left)) : !hero ? status.right + 40 : toRight ? right + 60 : left - 60 - w2;
       const total = group2.reduce((h2, s2) => h2 + s2.label.offsetHeight + 8, 0);
-      let y2 = hero ? Math.max(8, Math.min(innerHeight - total - 8, (group2[0].box.top + group2.at(-1).box.bottom) / 2 - total / 2)) : under;
+      let y2 = hero ? Math.max(8, Math.min(innerHeight - total - 8, (group2[0].box.top + group2.at(-1).box.bottom) / 2 - total / 2)) : room4 ? Math.max(end, ...group2.map((s2) => s2.box.bottom)) + 16 : under;
       for (const s2 of group2) {
         s2.label.style.width = `${w2}px`;
         const h2 = s2.label.offsetHeight;
-        if (!hero) y2 = Math.max(y2, mid(s2.box) - h2 / 2);
+        if (at3 === "card") y2 = Math.max(y2, mid(s2.box) - h2 / 2);
         s2.label.style.transform = `translate(${x2}px, ${y2}px)`;
-        const ax = toRight ? x2 : x2 + w2, ay = y2 + h2 / 2;
+        const ax = room4 ? x2 + w2 / 2 : toRight ? x2 : x2 + w2, ay = room4 ? y2 : y2 + h2 / 2;
         const tx = Math.max(s2.box.left, Math.min(s2.box.right, ax)), ty = Math.max(s2.box.top, Math.min(s2.box.bottom, ay));
         lines.push(`<path d="M${ax} ${ay} L${tx} ${ty}"/><circle cx="${tx}" cy="${ty}" r="3.5"/>`);
         y2 += h2 + 8;
       }
+      end = Math.max(end, y2);
     }
     guide.querySelector("svg").innerHTML = lines.join("");
   }
@@ -86357,6 +86354,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "The HUD spreads across the top: your health on the left, the room and its clock in the middle, nothing overlapping at any text size. The tree's corners are plain dots again.",
     "Hidden rooms have their own music now, and landing from a jump makes a softer, shorter sound.",
     "Options > Display has a Text size setting (100, 125 or 150%) that scales the HUD, menus, title and skill tree. Credits now open from the title menu.",
     "Danger reads without colour now: hazards and enemy shots have a toothed edge (yours stay smooth), elites have a framed health bar, and the skill tree marks Fighter, Rogue and Mage with F, R and M.",
@@ -90648,7 +90646,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"3bc7d60"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "7156063a9bd6" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"5888e2e"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "7156063a9bd6" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }

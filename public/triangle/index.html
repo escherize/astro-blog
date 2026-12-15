@@ -134,14 +134,21 @@
       #xp.owed.up #xp-fill::after { animation: lvlup 0.6s ease-out; }
       @keyframes owed { 50% { opacity: 1; } }
 
-      /* status card: who you are, where you are, HP */
-      /* two rows (TRIP-296, "two rows of information"): class, level and room; then the bar, blocks and
-         par clock. Points to spend hang under the card (TRIP-268). Something under it fades it (main.js drawCard) */
+      /* The HUD across the top (TRIP-357, "health on the left, the box in the middle, the room clock
+         closer to what it is, not a big tall stack"): the hero card at the left, the room and its clock
+         in the middle, the boss bar under them. Nothing overlaps at any text size (TRIP-346). */
+      /* the hero card: two rows (TRIP-296), class and level; then the bar and blocks. Points to spend
+         hang under the card (TRIP-268). Something under it fades it (main.js drawCard) */
       #status { position: fixed; top: 34px; left: 12px; width: max-content; min-width: 220px; max-width: 330px; padding: 6px 9px 8px; transition: opacity 0.15s; }
-      #status .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; } /* (a long room name drops under the class) */
+      #status .row { display: flex; align-items: baseline; gap: 8px; }
       #who { font: 800 1.15rem/1.1 "Baloo 2", system-ui; color: var(--strong); }
       #lvl { font: 800 14px/1 Nunito, system-ui; color: var(--section); }
-      #where { margin-left: auto; font: 800 14px/1 Nunito; color: #fff; background: var(--ink); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+      /* the room box: the room, its clock beside it, the par tip under them. It shares the boss bar's
+         column: centred, or with a big text size beside the hero card (#boss) */
+      #room, #boss { --w: clamp(300px, 100cqw - 2 * 360px, 560px); position: fixed; top: 34px; left: max(50%, 360px + var(--w) / 2); transform: translateX(-50%); width: var(--w); }
+      #room { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+      #room .row { display: flex; align-items: center; gap: 6px; }
+      #where { font: 800 15px/1.2 Nunito; color: #fff; background: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
       #where.cleared { background: var(--green); }
       #where.boss { background: var(--red); }
       #life { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
@@ -159,8 +166,8 @@
       #hp::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 7px; box-shadow: inset 0 0 0 2px #ff1744; opacity: 0; pointer-events: none; }
       #hp.low::before { animation: pulse 0.6s ease-in-out infinite alternate; }
       #hp.healed #hp-fill { background: var(--green); }
-      /* Par (TRIP-231): the room's clock, under the health bar; 17px so a Deck at 1280x800 reads it */
-      #par { flex: none; white-space: nowrap; font: 800 14px/1.2 Nunito, system-ui; color: var(--strong); background: #efe5d8; border: 2px solid var(--ink); border-radius: 999px; padding: 1px 7px; font-variant-numeric: tabular-nums; }
+      /* Par (TRIP-231): the room's clock, beside the room */
+      #par { flex: none; white-space: nowrap; font: 800 15px/1.2 Nunito, system-ui; color: var(--strong); background: #efe5d8; border: 2px solid var(--ink); border-radius: 999px; padding: 1px 7px; font-variant-numeric: tabular-nums; }
       #par.gold { background: #ffe28a; }
       #par.silver { background: #e4e4e4; }
       #par.over { color: var(--section); }
@@ -179,7 +186,7 @@
       #combo.pop { animation: combopop 0.18s ease-out; }
       @keyframes combopop { from { transform: scale(1.25); } }
       /* the first fight room of a save's first run says what par is for (TRIP-240) */
-      #par-tip { margin-top: 4px; max-width: 280px; font: 700 14px/1.25 Nunito, system-ui; color: var(--strong); }
+      #par-tip { white-space: nowrap; padding: 3px 10px; border-width: 2px; font: 700 14px/1.25 Nunito, system-ui; color: var(--strong); text-align: center; }
       /* a heal (TRIP-119): a bright green flash over the bar that fades at once (main.js onHeal) */
       #hp::after { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none;
                    background: rgba(200, 255, 204, 0.55); box-shadow: inset 0 0 0 3px #c8ffcc, inset 0 0 14px #5fd36e; }
@@ -256,8 +263,8 @@
       @keyframes pulse { to { opacity: 1; } }
 
       /* boss bar */
-      /* (clear of the hero card: centred, or with a big text size (TRIP-346) beside it, 300 px at least) */
-      #boss { --w: clamp(300px, 100cqw - 2 * 360px, 560px); position: fixed; top: 34px; left: max(50%, 360px + var(--w) / 2); transform: translateX(-50%); width: var(--w); padding: 6px 12px 10px; display: none; }
+      /* (under the room box, in its column: clear of the hero card, 300 px wide at least) */
+      #boss { top: 68px; padding: 6px 12px 10px; display: none; }
       #boss b { display: block; font: 800 1.15rem/1.2 "Baloo 2", system-ui; color: var(--strong); margin-bottom: 5px; }
       #boss .bar { position: relative; height: 16px; background: #f6dcc8; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
       #boss-fill { position: absolute; top: 0; bottom: 0; left: 0; background: #ff6f00; }
@@ -350,7 +357,7 @@
       #camp .card.off { opacity: 0.45; cursor: default; }
       /* the room you walked into, and the gate shutting behind you (TRIP-204): a card at the top that
          holds long enough to read, not a quick float over the player (main.js arrive) */
-      #arrive { position: fixed; top: 104px; left: 50%; transform: translateX(-50%) scale(0.95); padding: 8px 26px 10px; text-align: center;
+      #arrive { position: fixed; top: 150px; left: 50%; transform: translateX(-50%) scale(0.95); padding: 8px 26px 10px; text-align: center;
                 opacity: 0; pointer-events: none; transition: opacity 0.25s ease-out, transform 0.25s ease-out; white-space: nowrap; }
       #arrive.low { top: auto; bottom: 46px; } /* (an Arena's: over the floor, clear of its top plank, TRIP-279) */
       #arrive.on { opacity: 1; transform: translateX(-50%); transition-duration: 0.15s; }
@@ -571,12 +578,12 @@
     <div id="ui">
     <div id="xp"><div id="xp-fill"></div><span id="xp-text"></span></div>
     <div id="status" class="sticker">
-      <div class="row"><span id="who"></span><span id="lvl"></span><span id="where"></span></div>
-      <div id="life"><div id="hp"><div id="hp-ghost"></div><div id="hp-grey"></div><div id="hp-fill"></div><div id="hp-shrine">⛩️</div><span id="hp-text"></span></div><span id="shields"></span><div id="par"></div></div>
+      <div class="row"><span id="who"></span><span id="lvl"></span></div>
+      <div id="life"><div id="hp"><div id="hp-ghost"></div><div id="hp-grey"></div><div id="hp-fill"></div><div id="hp-shrine">⛩️</div><span id="hp-text"></span></div><span id="shields"></span></div>
       <div id="points"></div>
       <div id="combo"><b></b><span>combo</span><i></i></div>
-      <div id="par-tip" style="display: none">Clear the room under par for bonus shards</div>
     </div>
+    <div id="room"><div class="row"><span id="where"></span><div id="par"></div></div><div id="par-tip" class="sticker" style="display: none">Clear the room under par for bonus shards</div></div>
     <div id="vignette"></div>
     <div id="veil"></div>
     <div id="boss" class="sticker"><b id="boss-name">The Warden</b><div class="bar"><div id="boss-fill"></div></div></div>
