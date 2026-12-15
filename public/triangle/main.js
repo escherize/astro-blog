@@ -20392,7 +20392,7 @@ function size2(kind2) {
   } else if (kind2 instanceof Boss) {
     return [2.4, 2.4];
   } else if (kind2 instanceof Thornmother) {
-    return [2.8, 1.9];
+    return [3.6, 1.9];
   } else if (kind2 instanceof Piglet) {
     return [0.8, 0.7];
   } else if (kind2 instanceof Foreman) {
@@ -80302,6 +80302,17 @@ function hollow_face(h2) {
 __name(hollow_face, "hollow_face");
 
 // build/dev/javascript/triangle_platformer/music.mjs
+var Change = class extends CustomType {
+  static {
+    __name(this, "Change");
+  }
+  constructor(fade_out, wait, fade_in) {
+    super();
+    this.fade_out = fade_out;
+    this.wait = wait;
+    this.fade_in = fade_in;
+  }
+};
 function track(depth, cleared, hidden) {
   let $3 = depth === 0;
   let $1 = is_boss2(depth) && !cleared;
@@ -80325,17 +80336,19 @@ function track(depth, cleared, hidden) {
   }
 }
 __name(track, "track");
-function fade(from, to2) {
+function change(from, to2) {
   let $3 = from === to2;
   if ($3) {
-    return 0;
+    return new Change(0, 0, 0);
   } else if (to2 === "boss") {
-    return 1;
+    return new Change(1, 0, 1);
+  } else if (from === "boss") {
+    return new Change(2.5, 8, 7);
   } else {
-    return 3;
+    return new Change(3, 0, 3);
   }
 }
-__name(fade, "fade");
+__name(change, "change");
 
 // build/dev/javascript/triangle_platformer/discover.mjs
 var FlaskBlastJump = class extends CustomType {
@@ -83060,7 +83073,7 @@ function wake() {
     for (const file of new Set(Object.values(SAMPLES))) audio(file).then((b2) => {
       if (b2) buffers[file] = b2;
     });
-    if (tune) startTune(2);
+    if (tune) startTune({ fade_out: 2, wait: 0, fade_in: 2 });
   }
   if (ctx.state === "suspended") ctx.resume();
 }
@@ -83129,25 +83142,25 @@ __name(setSfxVolume, "setSfxVolume");
 var tune = "";
 var playing = null;
 var loops = /* @__PURE__ */ new Map();
-function music(name4, secs = 0) {
+function music(name4, change2) {
   if (name4 === tune) return;
   tune = name4;
-  if (ctx) startTune(secs);
+  if (ctx) startTune(change2);
 }
 __name(music, "music");
-async function startTune(secs) {
+async function startTune({ fade_out, wait, fade_in }) {
   const name4 = tune;
   if (playing?.name === name4) return;
   if (name4 && !loops.has(name4)) loops.set(name4, audio(`music/${name4}`));
   const buf = name4 ? await loops.get(name4) : null;
   if (name4 !== tune) return;
-  const t2 = ctx.currentTime, end = t2 + Math.max(secs, 0.05);
+  const t2 = ctx.currentTime, out = t2 + Math.max(fade_out, 0.05), from = t2 + wait;
   if (playing) {
     const g2 = playing.g.gain;
     g2.cancelScheduledValues(t2);
     g2.setValueAtTime(g2.value, t2);
-    g2.linearRampToValueAtTime(0, end);
-    playing.src.stop(end + 0.05);
+    g2.linearRampToValueAtTime(0, out);
+    playing.src.stop(out + 0.05);
     playing = null;
   }
   if (buf) {
@@ -83155,9 +83168,10 @@ async function startTune(secs) {
     src.buffer = buf;
     src.loop = true;
     g2.gain.setValueAtTime(0, t2);
-    g2.gain.linearRampToValueAtTime(1, end);
+    g2.gain.setValueAtTime(0, from);
+    g2.gain.linearRampToValueAtTime(1, from + Math.max(fade_in, 0.05));
     src.connect(g2).connect(duck);
-    src.start(t2);
+    src.start(from);
     playing = { name: name4, src, g: g2 };
   }
   for (const k2 of loops.keys()) if (k2 !== name4) loops.delete(k2);
@@ -86206,6 +86220,8 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-14", lines: [
+    "The Thornmother's snout and tusks can be hit now, and after a boss the music fades out under the victory tune, rests a moment, then eases back in.",
+    "The ground and walls lose their stark black outlines: each edge is a darker shade of its own stone or earth.",
     "The foothold cards drop their little maps: each card is words only, with more room to read the ring's skills.",
     "The HUD spreads across the top: your health on the left, the room and its clock in the middle, nothing overlapping at any text size. The tree's corners are plain dots again.",
     "Hidden rooms have their own music now, and landing from a jump makes a softer, shorter sound.",
@@ -86514,9 +86530,9 @@ function driftBackdrop() {
 __name(driftBackdrop, "driftBackdrop");
 var TILES = {
   // fill, capSpan: tiles per texture repeat; cap: the cap's height
-  // round: an open corner's radius; lip: how far the cap overhangs an end; end: the end piece, `drop`
-  // below the cap ('turf' hangs over, 'post' and 'stone' are square); wave: how ragged the cap's foot is;
-  // shade: the open sides' shadow; tufts: grass over the top. A zone's colour is baked into its
+  // round: an open corner's radius; lip: how far the cap overhangs an end; post: an end is an iron-shod
+  // post reaching this far below the cap; wave: how ragged the cap's foot is; shade: the open sides'
+  // shadow, and the cap's edge; tufts: grass over the top. A zone's colour is baked into its
   // fill and cap (design/tiles/cut_tiles.py LOOK), not laid over them here (TRIP-311)
   // deco: painted pieces (design/tiles/cut_deco.sh) on open tops and hanging under open undersides,
   // [name, height in tiles]; about one a tile, picked by the world's x
@@ -86527,8 +86543,6 @@ var TILES = {
     capSpan: 3,
     round: 0.22,
     lip: 0.08,
-    end: "turf",
-    drop: 0.3,
     wave: 0.07,
     shade: "#5a3a22",
     tufts: "#5e8a3e",
@@ -86542,8 +86556,7 @@ var TILES = {
     capSpan: 4,
     round: 0.12,
     lip: 0.06,
-    end: "post",
-    drop: 0.35,
+    post: 0.35,
     wave: 0,
     shade: "#3a2416",
     plank: 3,
@@ -86556,8 +86569,6 @@ var TILES = {
     capSpan: 3.5,
     round: 0.08,
     lip: 0.1,
-    end: "stone",
-    drop: 0.3,
     wave: 0,
     shade: "#4e4038",
     plank: 2,
@@ -86571,8 +86582,6 @@ var TILES = {
     capSpan: 3.2,
     round: 0.12,
     lip: 0.1,
-    end: "stone",
-    drop: 0.25,
     wave: 0.04,
     shade: "#2f3a4e",
     plank: 2,
@@ -86581,7 +86590,6 @@ var TILES = {
     deco: { top: [["crystals", 0.6], ["grass", 0.6], ["cairn", 0.7], ["rock", 0.45], ["flag", 0.9], ["pebbles", 0.35]], under: [["hang-icicles", 0.8], ["hang-icicle", 0.9], ["hang-banner", 1], ["hang-lichen", 0.7]] }
   }
 };
-var INK3 = "#3b2b25";
 var tileImages = /* @__PURE__ */ new Map();
 var tilesIn = /* @__PURE__ */ new Map();
 function tileImage(name4) {
@@ -86665,9 +86673,8 @@ function slabTexture(set2, [top, face, under, mortar]) {
       g2.fillStyle = "#3b2b2560";
       g2.fillRect(3, 9, 1, 23);
     } else {
-      g2.fillStyle = "#3b2b25";
-      g2.fillRect(0, 0, 3, 32);
       g2.fillStyle = under;
+      g2.fillRect(0, 0, 3, 32);
       for (const x2 of [12, 116]) {
         g2.beginPath();
         g2.arc(x2, 17, 2.5, 0, 7);
@@ -86682,6 +86689,8 @@ function slabTexture(set2, [top, face, under, mortar]) {
   return tileTextures.get(key5);
 }
 __name(slabTexture, "slabTexture");
+var slabEdges = /* @__PURE__ */ new Map();
+var slabEdge = /* @__PURE__ */ __name((set2, color) => slabEdges.get(set2) ?? slabEdges.set(set2, new es({ color })).get(set2), "slabEdge");
 function tiled(x2, y2, w2, h2, map5, sx, sy, color = 16777215) {
   const g2 = new ha(w2, h2), uv = g2.attributes.uv;
   for (let i2 = 0; i2 < uv.count; i2++) uv.setXY(i2, (x2 + uv.getX(i2) * w2) / sx, sy ? (y2 + uv.getY(i2) * h2) / sy : uv.getY(i2));
@@ -86693,9 +86702,9 @@ __name(tiled, "tiled");
 function block2(r2, rs2, doors = []) {
   const set2 = pal.tiles ?? pal.art, t2 = TILES[set2];
   if (!t2 || r2.one_way) {
-    const g2 = new jl(), ink = new Bs(new ha(r2.w + 0.14, r2.h + 0.14), edgeMat);
-    ink.position.set(r2.x + r2.w / 2, r2.y + r2.h / 2, -0.02);
-    g2.add(ink);
+    const g2 = new jl(), edge = new Bs(new ha(r2.w + 0.14, r2.h + 0.14), t2 ? slabEdge(set2, t2.slab[2]) : edgeMat);
+    edge.position.set(r2.x + r2.w / 2, r2.y + r2.h / 2, -0.02);
+    g2.add(edge);
     if (t2) return g2.add(tiled(r2.x, r2.y, r2.w, r2.h, slabTexture(set2, t2.slab), t2.plank, 0));
     const m3 = new Bs(new ha(r2.w, r2.h), new es({ color: r2.one_way ? pal.oneway : pal.solid }));
     m3.position.set(r2.x + r2.w / 2, r2.y + r2.h / 2, 0);
@@ -86729,8 +86738,11 @@ function block2(r2, rs2, doors = []) {
       g2.beginPath();
       g2.rect(...clip);
       g2.clip();
+      g2.beginPath();
+      g2.rect(n2.x, n2.y, n2.w, n2.h);
+      g2.rect(r2.x, r2.y, r2.w, r2.h);
       g2.fillStyle = fillPat;
-      g2.fillRect(...clip);
+      g2.fill();
       paintBlock(g2, n2, t2, open2, px, fillPat, capPat);
       g2.restore();
     }
@@ -86854,7 +86866,8 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
   const band2 = Math.min(0.35, r2.w / 3, r2.h / 3);
   const shade = /* @__PURE__ */ __name((ax, ay, bx, by, x2, y2, ww, hh2) => {
     const gr2 = g2.createLinearGradient(ax, ay, bx, by);
-    gr2.addColorStop(0, t2.shade + "8c");
+    gr2.addColorStop(0, t2.shade + "b3");
+    gr2.addColorStop(0.15, t2.shade + "73");
     gr2.addColorStop(1, t2.shade + "00");
     g2.fillStyle = gr2;
     g2.fillRect(x2, y2, ww, hh2);
@@ -86863,68 +86876,42 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
   for (const [a2, b2] of open.right) shade(x1, 0, x1 - band2, 0, x1 - band2, a2, band2, b2 - a2);
   for (const [a2, b2] of open.bottom) shade(0, y0, 0, y0 + band2, a2, y0, b2 - a2, band2);
   g2.restore();
-  g2.strokeStyle = INK3;
-  g2.lineWidth = 0.12;
+  g2.strokeStyle = t2.shade;
   g2.lineCap = "round";
   g2.lineJoin = "round";
-  const line3 = /* @__PURE__ */ __name((ax, ay, bx, by) => {
-    g2.beginPath();
-    g2.moveTo(ax, ay);
-    g2.lineTo(bx, by);
-    g2.stroke();
-  }, "line");
-  for (const [a2, b2] of open.bottom) line3(Math.max(a2, x0 + rBL), y0, Math.min(b2, x1 - rBR), y0);
-  for (const [a2, b2] of open.left) line3(x0, Math.max(a2, y0 + rBL), x0, Math.min(b2, y1 - rTL));
-  for (const [a2, b2] of open.right) line3(x1, Math.max(a2, y0 + rBR), x1, Math.min(b2, y1 - rTR));
-  for (const [cx, cy, rr2, a0] of [[x0 + rBL, y0 + rBL, rBL, Math.PI], [x1 - rBR, y0 + rBR, rBR, -Math.PI / 2]])
-    if (rr2 > 0) {
-      g2.beginPath();
-      g2.arc(cx, cy, rr2, a0, a0 + Math.PI / 2);
-      g2.stroke();
-    }
-  const capH = Math.min(t2.cap, r2.h * 0.7), drop2 = Math.max(0, Math.min(t2.drop, r2.h - capH));
-  const reach4 = t2.end === "turf" ? 0.6 : 0.3;
+  const capH = Math.min(t2.cap, r2.h * 0.7);
   for (const [a2, b2] of open.top) {
     const endL = a2 === x0 && has5(open.left, y1), endR = b2 === x1 && has5(open.right, y1);
     const L2 = endL ? a2 - t2.lip : a2, Rt2 = endR ? b2 + t2.lip : b2;
     const rl2 = endL ? Math.min(t2.round, capH / 2) : 0, rr2 = endR ? Math.min(t2.round, capH / 2) : 0;
     const foot = /* @__PURE__ */ __name((x2) => y1 - capH + t2.wave * wobble(x2), "foot");
-    const endPiece = /* @__PURE__ */ __name((sx, ex) => t2.end === "turf" ? Array.from({ length: 9 }, (_2, i2) => {
-      const f2 = i2 / 8;
-      return [ex - sx * f2 * (reach4 + t2.lip), foot(ex - sx * f2 * (reach4 + t2.lip)) - drop2 * (1 - f2) ** 1.5 * (0.8 + 0.2 * Math.sin(f2 * 9))];
-    }) : [[ex, y1 - capH - drop2], [ex - sx * (reach4 + t2.lip), y1 - capH - drop2], [ex - sx * (reach4 + t2.lip), foot(ex - sx * (reach4 + t2.lip))]], "endPiece");
-    const cap2 = new Path2D();
+    const cap2 = new Path2D(), n2 = Math.max(2, Math.ceil((Rt2 - L2) / 0.08));
     cap2.moveTo(L2, y1 - rl2);
     cap2.arcTo(L2, y1, L2 + rl2, y1, rl2);
     cap2.lineTo(Rt2 - rr2, y1);
     cap2.arcTo(Rt2, y1, Rt2, y1 - rr2, rr2);
-    if (endR) for (const p2 of endPiece(1, Rt2)) cap2.lineTo(...p2);
-    else cap2.lineTo(Rt2, foot(Rt2));
-    const from = endR ? Rt2 - reach4 - t2.lip : Rt2, to2 = endL ? L2 + reach4 + t2.lip : L2, n2 = Math.max(2, Math.ceil(Math.abs(from - to2) / 0.08));
     for (let i2 = 0; i2 <= n2; i2++) {
-      const x2 = from + (to2 - from) * i2 / n2;
+      const x2 = Rt2 - (Rt2 - L2) * i2 / n2;
       cap2.lineTo(x2, foot(x2));
     }
-    if (endL) for (const p2 of endPiece(-1, L2).reverse()) cap2.lineTo(...p2);
-    else cap2.lineTo(L2, foot(L2));
     cap2.closePath();
     capPat.setTransform(new DOMMatrix().translate(0, y1).scale(1 / px, -1 / px));
     g2.fillStyle = capPat;
     g2.fill(cap2);
-    if (t2.end === "post") for (const [on2, ex, sx] of [[endL, L2, -1], [endR, Rt2, 1]]) {
+    if (t2.post) for (const [on2, ex, sx] of [[endL, L2, -1], [endR, Rt2, 1]]) {
       if (!on2) continue;
-      const ix = ex - sx * (reach4 + t2.lip), lo2 = y1 - capH - drop2;
+      const wide = 0.3 + t2.lip, drop2 = Math.max(0, Math.min(t2.post, r2.h - capH)), ix = ex - sx * wide, lo2 = y1 - capH - drop2;
       g2.save();
       g2.globalCompositeOperation = "multiply";
       g2.fillStyle = "#9a7a62";
-      g2.fillRect(Math.min(ex, ix), lo2, reach4 + t2.lip, capH + drop2);
+      g2.fillRect(Math.min(ex, ix), lo2, wide, capH + drop2);
       g2.restore();
       g2.lineWidth = 0.06;
       g2.beginPath();
       g2.moveTo(ix, lo2);
       g2.lineTo(ix, y1);
       g2.stroke();
-      g2.fillStyle = INK3;
+      g2.fillStyle = t2.shade;
       for (const fy of [0.3, 0.75]) {
         g2.beginPath();
         g2.arc((ex + ix) / 2, lo2 + (capH + drop2) * fy, 0.04, 0, 7);
@@ -86937,31 +86924,15 @@ function paintBlock(g2, r2, t2, open, px, fillPat, capPat) {
     g2.rect(L2 - 1, y0, Rt2 - L2 + 2, r2.h - 0.05);
     g2.clip();
     g2.globalAlpha = 0.6;
-    g2.lineWidth = 0.08;
+    g2.lineWidth = 0.1;
     g2.stroke(cap2);
     g2.restore();
-    g2.lineWidth = 0.12;
-    g2.beginPath();
-    if (endL) {
-      g2.moveTo(L2, y1 - capH - drop2 * 0.6);
-      g2.lineTo(L2, y1 - rl2);
-      g2.arcTo(L2, y1, L2 + rl2, y1, rl2);
-    }
-    if (endR) {
-      g2.moveTo(Rt2 - rr2, y1);
-      g2.arcTo(Rt2, y1, Rt2, y1 - rr2, rr2);
-      g2.lineTo(Rt2, y1 - capH - drop2 * 0.6);
-    }
     const [wallL, wallR] = wallAt(r2, open, [a2, b2]);
-    if (wallL) {
-      g2.moveTo(L2, y1);
-      g2.lineTo(L2, foot(L2));
-    }
-    if (wallR) {
-      g2.moveTo(Rt2, y1);
-      g2.lineTo(Rt2, foot(Rt2));
-    }
-    g2.stroke();
+    g2.save();
+    g2.clip(body3);
+    if (wallL) shade(L2, 0, L2 - band2, 0, L2 - band2, foot(L2), band2, y1 - foot(L2));
+    if (wallR) shade(Rt2, 0, Rt2 + band2, 0, Rt2, foot(Rt2), band2, y1 - foot(Rt2));
+    g2.restore();
     if (t2.tufts) for (let x2 = Math.ceil(L2 * 3) / 3; x2 < Rt2 - 0.15; x2 += 1 / 3) {
       if (hash(x2) < 0.6) continue;
       const blades = 3 + Math.floor(hash(x2 + 0.3) * 3), cx = x2 + 0.15 * hash(x2 + 0.9);
@@ -87099,8 +87070,8 @@ var ENEMY_ART = {
   // the dummy's
   Bouncer: { wide: 1.35, tiers: true },
   Boss: { wide: 1.15 },
-  Thornmother: { wide: 1.45 },
-  // her own, brambles on her back (TRIP-175)
+  Thornmother: { wide: 1.13 },
+  // her own, brambles on her back (TRIP-175); her body runs snout to tail (TRIP-361)
   Piglet: { wide: 1.45 },
   // the little boar's, recoloured
   Foreman: { wide: 0.9 },
@@ -87939,7 +87910,7 @@ function chestTexture(open) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), W3 = 300, H3 = 256;
   c2.width = W3;
   c2.height = H3;
-  const INK4 = "#3b2b25", WOOD = "#b0703d", DARK = "#7f4a28", GOLD3 = "#ffc21a", GOLD_D = "#c98a12";
+  const INK3 = "#3b2b25", WOOD = "#b0703d", DARK = "#7f4a28", GOLD3 = "#ffc21a", GOLD_D = "#c98a12";
   const body3 = /* @__PURE__ */ __name(() => {
     g2.beginPath();
     g2.roundRect(40, 120, 220, 112, 14);
@@ -87959,7 +87930,7 @@ function chestTexture(open) {
     g2.lineTo(260, 128);
     g2.closePath();
   };
-  for (const [shape3, w2, col] of [[lid, 30, "#fff"], [body3, 30, "#fff"], [lid, 10, INK4], [body3, 10, INK4]]) {
+  for (const [shape3, w2, col] of [[lid, 30, "#fff"], [body3, 30, "#fff"], [lid, 10, INK3], [body3, 10, INK3]]) {
     shape3();
     g2.lineJoin = "round";
     g2.lineWidth = w2;
@@ -87973,7 +87944,7 @@ function chestTexture(open) {
   g2.fill();
   if (open) {
     g2.fillStyle = GOLD3;
-    g2.strokeStyle = INK4;
+    g2.strokeStyle = INK3;
     g2.lineWidth = 5;
     g2.beginPath();
     g2.moveTo(78, 30);
@@ -87999,7 +87970,7 @@ function chestTexture(open) {
     g2.quadraticCurveTo(150, 52, 252, 108);
     g2.stroke();
     g2.fillStyle = GOLD3;
-    g2.strokeStyle = INK4;
+    g2.strokeStyle = INK3;
     g2.lineWidth = 5;
     for (const x2 of [70, 214]) {
       g2.beginPath();
@@ -88020,7 +87991,7 @@ function chestTexture(open) {
     g2.stroke();
   }
   g2.fillStyle = GOLD3;
-  g2.strokeStyle = INK4;
+  g2.strokeStyle = INK3;
   g2.lineWidth = 5;
   for (const x2 of [70, 214]) {
     g2.beginPath();
@@ -88035,7 +88006,7 @@ function chestTexture(open) {
   g2.stroke();
   g2.beginPath();
   g2.arc(150, open ? 158 : 130, 6, 0, Math.PI * 2);
-  g2.fillStyle = INK4;
+  g2.fillStyle = INK3;
   g2.fill();
   g2.fillStyle = GOLD_D;
   g2.fillRect(146, open ? 162 : 134, 8, 14);
@@ -88045,7 +88016,7 @@ function chestTexture(open) {
     g2.fillStyle = "#fff1a8";
     g2.fill();
     g2.lineWidth = 6;
-    g2.strokeStyle = INK4;
+    g2.strokeStyle = INK3;
     g2.stroke();
     g2.beginPath();
     g2.ellipse(150, 122, 70, 8, 0, 0, Math.PI * 2);
@@ -88105,11 +88076,11 @@ function animateChest(c2, now) {
   c2.glow.material.opacity = Math.max(0.18, 0.9 - t2 * 0.8);
   c2.glow.scale.setScalar(1 + (calm ? 0 : 0.8 * chestEase(t2 / 0.4)));
   for (const ray of c2.rays) {
-    const a2 = ray.userData.a + t2 * 0.6, len = 0.6 + 2.2 * chestEase(t2 / 0.45), fade2 = calm ? Math.max(0, 1 - t2) * 0.5 : Math.max(0, 1 - t2 / 0.9);
+    const a2 = ray.userData.a + t2 * 0.6, len = 0.6 + 2.2 * chestEase(t2 / 0.45), fade = calm ? Math.max(0, 1 - t2) * 0.5 : Math.max(0, 1 - t2 / 0.9);
     ray.scale.y = len;
     ray.rotation.z = a2 - Math.PI / 2;
     ray.position.set(c2.x + Math.cos(a2) * (0.5 + len / 2), c2.y + CHEST_H * 0.62 + Math.sin(a2) * (0.5 + len / 2), -0.38);
-    ray.material.opacity = fade2;
+    ray.material.opacity = fade;
   }
 }
 __name(animateChest, "animateChest");
@@ -88656,18 +88627,18 @@ __name(showCell, "showCell");
 var SQUASH = 0.35;
 function deathPose(e2) {
   const u2 = Math.min(1, e2.dead / dying_time);
-  const fade2 = u2 < SQUASH ? 1 : 1 - (u2 - SQUASH) / (1 - SQUASH);
-  if (calm) return { sx: 1, sy: 1, tilt: 0, dx: 0, dy: 0, u: u2, fade: fade2 };
+  const fade = u2 < SQUASH ? 1 : 1 - (u2 - SQUASH) / (1 - SQUASH);
+  if (calm) return { sx: 1, sy: 1, tilt: 0, dx: 0, dy: 0, u: u2, fade };
   const q2 = Math.min(1, u2 / SQUASH), b2 = Math.max(0, (u2 - SQUASH) / (1 - SQUASH));
-  return { sx: 1 + 0.35 * q2 + 0.45 * b2, sy: 1 - 0.4 * q2 + 0.15 * b2, tilt: 0, dx: 0, dy: 0, u: u2, fade: fade2 };
+  return { sx: 1 + 0.35 * q2 + 0.45 * b2, sy: 1 - 0.4 * q2 + 0.15 * b2, tilt: 0, dx: 0, dy: 0, u: u2, fade };
 }
 __name(deathPose, "deathPose");
 var SINK = 0.1;
 var BODY_Z = 0.2;
 var livingOrder = /* @__PURE__ */ __name((id3) => (id3 % 97 + 97) % 97 * 5e-5, "livingOrder");
 function bodyPose(e2) {
-  const fade2 = calm ? 0.9 : Math.min(0.9, (e2.dead - dying_time) / 0.25 * 0.9);
-  return { sx: 0.6, sy: 0.95, tilt: (e2.facing > 0 ? 1 : -1) * (Math.PI / 2), dx: 0, dy: 0, u: 1, fade: fade2 };
+  const fade = calm ? 0.9 : Math.min(0.9, (e2.dead - dying_time) / 0.25 * 0.9);
+  return { sx: 0.6, sy: 0.95, tilt: (e2.facing > 0 ? 1 : -1) * (Math.PI / 2), dx: 0, dy: 0, u: 1, fade };
 }
 __name(bodyPose, "bodyPose");
 var sowDust = /* @__PURE__ */ new Map();
@@ -89664,11 +89635,11 @@ var ART = {
   // Evil eye (Witch's spur, TRIP-283): the cone her float looks down, violet fading with depth
   // between two violet edges; the eye itself is its own mark (`eye`), so it stays sharp
   evilEye: drawn((g2) => {
-    const fade2 = g2.createLinearGradient(0, 0, 0, 96);
-    fade2.addColorStop(0, "rgba(160,80,235,0.4)");
-    fade2.addColorStop(0.55, "rgba(142,68,216,0.2)");
-    fade2.addColorStop(1, "rgba(142,68,216,0)");
-    g2.fillStyle = fade2;
+    const fade = g2.createLinearGradient(0, 0, 0, 96);
+    fade.addColorStop(0, "rgba(160,80,235,0.4)");
+    fade.addColorStop(0.55, "rgba(142,68,216,0.2)");
+    fade.addColorStop(1, "rgba(142,68,216,0)");
+    g2.fillStyle = fade;
     g2.beginPath();
     g2.moveTo(48, 0);
     g2.lineTo(96, 96);
@@ -90445,7 +90416,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "7156063a9bd6" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "0fc33c326788" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -90499,7 +90470,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"c3d17d2"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "7156063a9bd6" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"e1cf7c3"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "0fc33c326788" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -91451,7 +91422,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "7156063a9bd6" : "dev";
+var BUILD = true ? "0fc33c326788" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -91672,7 +91643,7 @@ __name(hear, "hear");
 var tune2 = "";
 function score() {
   const t2 = death ? "" : track(world.depth, world.cleared, world.hideaway instanceof Some);
-  if (t2 !== tune2) music(t2, fade(tune2, t2));
+  if (t2 !== tune2) music(t2, change(tune2, t2));
   tune2 = t2;
 }
 __name(score, "score");
@@ -91996,7 +91967,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "7156063a9bd6" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "0fc33c326788" : "dev"}]`);
   }
 }
 __name(frame, "frame");
@@ -92432,11 +92403,11 @@ function frameBody(now) {
       halos.delete(key5);
       continue;
     }
-    const grow3 = calm ? 1 : 0.4 + 0.6 * Math.min(1, age / HALO_LIVE), fade2 = 1 - Math.max(0, age - HALO_LIVE) / HALO_FADE, w2 = h2.w * grow3;
-    flying2.smite.push({ x: h2.x, y: h2.ground + 0.85, w: w2, h: 1.9, alpha: fade2, z: 0.6 });
+    const grow3 = calm ? 1 : 0.4 + 0.6 * Math.min(1, age / HALO_LIVE), fade = 1 - Math.max(0, age - HALO_LIVE) / HALO_FADE, w2 = h2.w * grow3;
+    flying2.smite.push({ x: h2.x, y: h2.ground + 0.85, w: w2, h: 1.9, alpha: fade, z: 0.6 });
     for (let i2 = 0; i2 < 5; i2++) {
       const k2 = 0.3 + 0.12 * (i2 % 2);
-      flying2.glint.push({ x: h2.x + (i2 - 2) * w2 * 0.17, y: h2.ground + 0.5 + i2 % 2 * 0.45 + (calm ? 0 : age * 2.2), w: k2, h: k2, turn: calm ? 0 : age * 3 + i2, alpha: fade2, z: 1.5 });
+      flying2.glint.push({ x: h2.x + (i2 - 2) * w2 * 0.17, y: h2.ground + 0.5 + i2 % 2 * 0.45 + (calm ? 0 : age * 2.2), w: k2, h: k2, turn: calm ? 0 : age * 3 + i2, alpha: fade, z: 1.5 });
     }
   }
   const behind2 = 0.5 - Object.keys(ART).indexOf("arrow") * 0.02, IN_WALL_Z = -0.015 - Object.keys(ART).indexOf("arrow") * 0.02;
