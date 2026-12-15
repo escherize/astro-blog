@@ -1,6 +1,6 @@
 // The developer's side of triangle-runs.mjs: list and download the uploaded Triangle runs.
 //   GET /api/triangle-runs/admin              -> {keys}      every stored upload
-//   GET /api/triangle-runs/admin?key=<key>    -> one upload  {install, build, received, run, replay}
+//   GET /api/triangle-runs/admin?key=<key>    -> one upload  {install, tester?, build, received, run, replay}
 //   GET /api/triangle-runs/admin?note=<key>   -> a playtest note's picture or clip (triangle-notes.mjs),
 //                                                as stored: <build>/<install>/<note id>-img|clip
 //   GET /api/triangle-runs/admin?notes=<prefix> -> {keys}    the note files under a prefix, e.g. <build>/<install>/

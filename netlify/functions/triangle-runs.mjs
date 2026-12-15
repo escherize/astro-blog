@@ -1,5 +1,5 @@
 // Run logs from the Triangle game (public/triangle/), so its developer can play real runs back.
-//   POST /api/triangle-runs  {v: 1, install, build, run, replay}  one run and its replay
+//   POST /api/triangle-runs  {v: 1, install, tester?, build, run, replay}  one run and its replay
 // (the developer reads them back with triangle-runs-admin.mjs)
 // Uploads go to the Netlify Blobs store "triangle-runs" under <build>/<day>/<install>/<replay>-<from>,
 // <day> being the day the run began (run.at). A run in progress is sent as it goes (run.end
@@ -8,7 +8,10 @@
 // finished run. A playtest note is sent the moment it is written as a record of its own (run.end
 // 'note', run.notes holding just it, the replay without inputs), under <build>/<day>/<install>/note-<note id>,
 // and kept once. "triangle-runs-counts" holds how many runs (and, apart, notes) each install began storing each day.
-// Nothing about the sender is stored: no IP, no headers. `install` is a random id the game made.
+// Nothing about the sender is stored: no IP, no headers. `install` is a random id the game made;
+// `tester`, only from a playtest build opened by a link that names its tester (?tester=sam, the game's
+// notes.js testerName, TRIP-388), is that name. It is kept only if it is such a name (lower case
+// letters, digits, - and _, up to 24); anything else is dropped and the run kept.
 // Abuse stays cheap: Netlify drops more than 10 posts a minute from one IP (that check is Netlify's,
 // and we never see the IP), a body is at most 1 MB, an install gets 40 runs a day (a run's
 // checkpoints and end count once), and a retry of a run already finished writes nothing.
@@ -18,6 +21,7 @@ const MAX_BYTES = 1_000_000;
 const PER_INSTALL_PER_DAY = 40;
 const ENDS = ['died', 'won', 'left', 'ongoing', 'note'];
 const DAY_MS = 86_400_000;
+const TESTER = /^[a-z0-9_-]{1,24}$/;
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const isInt = (n) => Number.isInteger(n) && n >= 0;
@@ -55,7 +59,7 @@ export async function handle(req, { store, counts, now = new Date() }) {
     try { body = JSON.parse(text); } catch { return json(400, { error: 'not json' }); }
     const why = invalid(body);
     if (why) return json(400, { error: why });
-    const { install, build, run, replay } = body;
+    const { install, tester, build, run, replay } = body;
     const key = `${build}/${runDay(run.at, now)}/${install}/${run.end === 'note' ? `note-${run.notes[0].id}` : `${replay.id}-${run.from}`}`;
     const prior = await store.getWithMetadata(key, { type: 'json' });
     if (prior) {
@@ -70,7 +74,7 @@ export async function handle(req, { store, counts, now = new Date() }) {
     // only the steps this run needs: a replay plays from step 0 up to run.to
     const kept = { ...replay, log: replay.log.filter((e) => e[1] < run.to) };
     // (written only if the key is as read: two uploads of one run at once do not undo each other)
-    const res = await store.setJSON(key, { install, build, received: now.toISOString(), run, replay: kept }, prior ? { onlyIfMatch: prior.etag } : { onlyIfNew: true });
+    const res = await store.setJSON(key, { install, ...(typeof tester === 'string' && TESTER.test(tester) && { tester }), build, received: now.toISOString(), run, replay: kept }, prior ? { onlyIfMatch: prior.etag } : { onlyIfNew: true });
     if (res.modified && !prior) await counts.setJSON(countKey, count + 1);
     return json(res.modified ? 201 : 200, { ok: true });
   }
