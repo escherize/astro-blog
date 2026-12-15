@@ -28,10 +28,10 @@ th { color:var(--strong); }
 </head>
 <body>
 <main>
-<p class="eyebrow">Three Corners · updated 14 December 2026</p>
+<p class="eyebrow">Three Corners · updated 15 December 2026</p>
 <h1>Privacy</h1>
 <div class="card">
-<p><b>In short:</b> while you play, Three Corners sends each run to its developer so the game can be balanced. A run is your moves, your build and how far you got. It carries a random id made on your device, and nothing that names you. You can turn it off on the first screen, with O, or in Options.</p>
+<p><b>In short:</b> while you play, Three Corners sends each run to its developer so the game can be balanced. A run is your moves, your build and how far you got. It carries a random id made on your device, and nothing that names you (unless a playtest link gave you a tester name). You can turn it off on the first screen, with O, or in Options.</p>
 </div>
 
 <h2>What is sent</h2>
@@ -42,12 +42,13 @@ th { color:var(--strong); }
 <tr><td>Its replay</td><td>The run's random seed and the keys or buttons you pressed, so the developer can watch the run play back.</td><td>With the run</td></tr>
 <tr><td>A playtest note (only if you take one, with F or L3)</td><td>The text and tags you write, a picture of the part of the screen you boxed, and up to 30 seconds of your voice if you hold the record button.</td><td>When you save the note</td></tr>
 <tr><td>With each of these</td><td>An install id: 32 random characters made the first time, kept on your device. And the game's build id.</td><td></td></tr>
+<tr><td>A tester name (playtest builds only, if you opened the game from a playtest link with a name in it, like <code>?tester=sam</code>)</td><td>That name and nothing else: up to 24 letters, digits, - or _. It is kept on your device with the install id and sent with each upload, so the developer can tell playtesters apart.</td><td>With each of these</td></tr>
 </tbody>
 </table>
 
 <h2>What is not sent or kept</h2>
 <ul>
-<li>No name, email, account, or anything you typed outside a playtest note.</li>
+<li>No name (other than a playtest link's tester name), email, account, or anything you typed outside a playtest note.</li>
 <li>No IP address is stored. The host (Netlify) sees it to deliver the upload and to stop floods (more than 10 uploads a minute from one address). The game's server code never reads or keeps it.</li>
 <li>No cookies, ads, analytics or third-party trackers.</li>
 </ul>

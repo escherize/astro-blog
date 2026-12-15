@@ -122,3 +122,17 @@ test('a note uploads on its own, keyed by its id, kept once, counted apart from 
   assert.equal(countOf(e), 1);
   assert.equal(e.counts.m.get(`2026-11-28/${'a'.repeat(32)}/notes`)?.data, 1);
 });
+
+test('a playtest link\'s tester name is kept beside the install; anything but a name is dropped, the run kept (TRIP-388)', async () => {
+  const kept = async (tester) => {
+    const e = env();
+    assert.equal((await post({ ...upload(), ...(tester !== undefined && { tester }) }, e)).status, 201);
+    return [...e.store.m.values()][0].data;
+  };
+  const named = await kept('sam');
+  assert.equal(named.tester, 'sam');
+  assert.deepEqual(Object.keys(named), ['install', 'tester', 'build', 'received', 'run', 'replay']);
+  assert.equal('tester' in (await kept(undefined)), false, 'no name sent: none stored');
+  for (const bad of ['sam@example.com', 'Sam Smith', 'x'.repeat(25), '', 42, { name: 'sam' }])
+    assert.equal('tester' in (await kept(bad)), false, JSON.stringify(bad));
+});
