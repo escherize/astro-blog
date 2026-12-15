@@ -83391,7 +83391,7 @@ function play(name4) {
 __name(play, "play");
 
 // build.js
-var playtest = typeof PLAYTEST_BUILD === "boolean" ? PLAYTEST_BUILD : true;
+var playtest = true ? true : true;
 
 // options.js
 var ACTIONS = [
@@ -86291,7 +86291,7 @@ __name(resize, "resize");
 addEventListener("resize", resize);
 resize();
 var SEED = Math.floor(Math.random() * 2 ** 31);
-var DEMO = typeof BUILD_DEMO !== "undefined" && BUILD_DEMO === true;
+var DEMO = false;
 var world = DEMO ? set_demo(new_world(SEED)) : new_world(SEED);
 window.game = { get world() {
   return world;
@@ -90494,7 +90494,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"8c8f5b6"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "f7600d506b07" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"68bf1b7"} \xB7 built ${true ? "2026-12-14" : "?"} \xB7 sim ${true ? "f7600d506b07" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
