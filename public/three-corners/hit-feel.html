@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Corners: hit feel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#f4f6f9; --surface:#fff; --surface-2:#eef1f6; --ink:#17202c; --muted:#5a6575; --line:#dbe0e8;
+  --accent:#2553c9; --accent-soft:#e6edfc; --good:#1b7f3b; --good-soft:#e4f4e8; --warn:#9a5b00; --warn-soft:#fdf1dc;
+  --sans: system-ui,-apple-system,"Segoe UI",sans-serif; --mono: ui-monospace,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1319; --surface:#161c25; --surface-2:#1c2330; --ink:#e4e9f0;
+  --muted:#98a3b3; --line:#2a3240; --accent:#8aa8ff; --accent-soft:#1f2b47; --good:#7fd69a; --good-soft:#1a3324;
+  --warn:#f0b35a; --warn-soft:#3a2c14; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { background:var(--bg); color:var(--ink); font:15px/1.6 var(--sans); margin:0; padding:28px 16px 120px; }
+.wrap { max-width:880px; margin:0 auto; display:grid; gap:14px; }
+.eyebrow { font:12px var(--mono); color:var(--muted); }
+h1 { font:600 28px/1.2 var(--sans); margin:4px 0 6px; }
+h3 { font:600 16px/1.35 var(--sans); margin:0; flex:1; }
+p { margin:0 0 8px; max-width:76ch; }
+ul { margin:0 0 8px; padding-left:20px; max-width:76ch; }
+code { font:.86em var(--mono); background:var(--surface-2); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+a { color:var(--accent); overflow-wrap:anywhere; }
+table { border-collapse:collapse; margin:4px 0 10px; font-size:14px; }
+th, td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+th { background:var(--surface-2); }
+.intro p { color:var(--muted); }
+nav.jump { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:6px; padding:8px 0; background:var(--bg); }
+nav.jump a { font:12px var(--mono); text-decoration:none; color:var(--muted); border:1px solid var(--line);
+  border-radius:999px; padding:2px 9px; background:var(--surface); }
+nav.jump a.done { color:var(--good); border-color:var(--good); background:var(--good-soft); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); background:var(--warn-soft); }
+/* Mini map: the questions down the side, on screens wide enough to hold it beside the cards. */
+aside.minimap { display:none; }
+@media (min-width: 1360px) {
+  aside.minimap { display:block; position:fixed; top:24px; bottom:90px; width:230px; overflow-y:auto;
+    left:max(12px, calc(50% - 440px - 254px)); font-size:12.5px; line-height:1.35; }
+  aside.minimap a { display:flex; gap:7px; align-items:baseline; padding:4px 8px; margin-bottom:2px; border-radius:6px;
+    color:var(--muted); text-decoration:none; border-left:3px solid transparent; }
+  aside.minimap a:hover { background:var(--surface-2); color:var(--ink); }
+  aside.minimap .n { font:11px var(--mono); min-width:18px; }
+  aside.minimap .t { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  aside.minimap .b { color:var(--warn); }
+  aside.minimap a.done { color:var(--good); background:var(--good-soft); }
+  aside.minimap a.deferred { color:var(--warn); background:var(--warn-soft); }
+  aside.minimap a.current { border-left-color:var(--accent); color:var(--ink); }
+}
+.card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; scroll-margin-top:48px; }
+.card.focus { outline:2px solid var(--accent); outline-offset:2px; }
+.card.done { background:var(--good-soft); border-color:var(--good); }
+.card.deferred { background:var(--warn-soft); border-color:var(--warn); }
+.head { display:flex; gap:10px; align-items:baseline; margin-bottom:8px; }
+.num { font:500 13px var(--mono); color:var(--accent); }
+.pill { font:11px var(--mono); color:var(--warn); border:1px solid var(--warn); border-radius:999px; padding:0 7px; }
+.why { margin:8px 0; padding:8px 10px; border-left:3px solid var(--line); }
+.why .lbl { display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+.why p:first-of-type { margin-top:0; } .why p:last-child { margin-bottom:0; }
+figure.diagram { margin:10px 0; padding:10px; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:auto; text-align:center; }
+figure.diagram svg { max-width:100%; height:auto; }
+details { margin:4px 0 8px; } summary { cursor:pointer; color:var(--muted); font-size:13px; }
+details .body { border-left:3px solid var(--line); padding-left:10px; margin-top:6px; }
+.opts { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.opt { display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:start; padding:8px 10px;
+  border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+.opt:hover { border-color:var(--accent); }
+.opt:has(input:checked) { border-color:var(--accent); background:var(--accent-soft); }
+.opt.defer { border-style:dashed; color:var(--muted); }
+.opt input { margin-top:4px; }
+kbd { font:500 12px var(--mono); color:var(--accent); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; margin-right:6px; }
+.sub { display:block; color:var(--muted); font-size:13px; margin-top:2px; }
+.loc { font:11px var(--mono); color:var(--muted); border:1px solid currentColor; border-radius:4px; padding:0 5px; margin-left:8px; }
+.tag { font:11px var(--mono); color:var(--good); background:var(--good-soft); border-radius:4px; padding:1px 6px; margin-left:8px; }
+textarea { width:100%; margin-top:8px; font:14px/1.5 var(--sans); padding:8px 10px; border:1px solid var(--line);
+  border-radius:8px; background:var(--surface); color:var(--ink); resize:vertical; }
+.row { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
+.qstate { font:12px var(--mono); color:var(--muted); }
+button { font:500 14px var(--sans); border-radius:8px; padding:8px 14px; cursor:pointer; border:1px solid var(--accent);
+  background:var(--accent); color:#fff; }
+button.ghost { background:transparent; color:var(--muted); border-color:var(--line); padding:4px 10px; font-size:13px; }
+.bar { position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--line); padding:10px 16px; }
+.bar .in { max-width:880px; margin:0 auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+#status { flex:1; font-size:13px; color:var(--muted); }
+#out { font:12px/1.4 var(--mono); min-height:160px; }
+dialog#keys { border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); max-width:560px; padding:18px 20px; }
+dialog#keys::backdrop { background:rgba(0,0,0,.35); }
+dialog#keys td:first-child { white-space:nowrap; }
+.keys { font:12px var(--mono); color:var(--muted); }
+
+/* Three Corners paper (TRIP-254): the GMTK page's palette and type; touch first (Steam Deck). */
+:root { --bg:#fbf6ee; --surface:#fff; --surface-2:#f4ece2; --ink:#3b2b25; --muted:#8a766d; --line:#e6d9ca;
+  --accent:#3b2b25; --accent-soft:#f4ece2; --good:#2f7d4f; --good-soft:#e6f3ea; --warn:#8a5a00; --warn-soft:#fff4d6;
+  --yellow:#ffc93c; --sans: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1d1613; --surface:#2a201c; --surface-2:#3a2d27; --ink:#f4ece2;
+  --muted:#b09f94; --line:#46382f; --accent:#f4ece2; --accent-soft:#3a2d27; --good:#8fd8a8; --good-soft:#1f3326;
+  --warn:#ffc93c; --warn-soft:#3a2f14; color-scheme:dark; } }
+body { font:16px/1.55 var(--sans); padding-bottom:130px; }
+.wrap { max-width:920px; }
+h1, h3 { font-family:"Baloo 2", Nunito, system-ui, sans-serif; color:var(--ink); }
+h1 { font-weight:800; font-size:clamp(30px,4.6vw,42px); line-height:1.1; }
+h3 { font-weight:800; font-size:21px; line-height:1.2; }
+.eyebrow { font:800 14px/1.3 var(--sans); letter-spacing:.02em; }
+.intro p { color:var(--ink); }
+.card { border:3px solid var(--ink); border-radius:14px; padding:20px 22px; }
+.card.done { background:var(--surface); border-color:var(--good); box-shadow:0 0 0 2px var(--good) inset; }
+.card.deferred { background:var(--surface); border-color:var(--warn); box-shadow:0 0 0 2px var(--warn) inset; }
+.card.focus { outline:3px solid #6ec6ff; outline-offset:3px; }
+.num { display:inline-grid; place-items:center; width:34px; height:34px; flex:none; border-radius:50%; background:var(--yellow);
+  color:#3b2b25; border:2.5px solid var(--ink); font:800 17px/1 "Baloo 2", Nunito, sans-serif; align-self:center; }
+.head { align-items:center; }
+.why { border-left-color:var(--yellow); border-left-width:4px; }
+.why .lbl { font-weight:800; }
+figure.diagram { border:2px solid var(--line); border-radius:12px; }
+code { background:var(--surface-2); color:var(--ink); }
+th { background:var(--surface-2); font-weight:800; }
+.opt { min-height:52px; padding:12px 14px; border:2px solid var(--line); border-radius:12px; -webkit-tap-highlight-color:transparent; }
+.opt:hover { border-color:var(--ink); }
+.opt:has(input:checked) { border-color:var(--ink); background:var(--surface-2); box-shadow:0 0 0 1px var(--ink) inset; }
+.opt input { width:20px; height:20px; margin-top:2px; accent-color:var(--ink); }
+.opt > span { font-weight:700; color:var(--ink); }
+.opt .sub { font-weight:400; }
+.tag { font:800 11.5px/1 var(--sans); background:var(--yellow); color:#3b2b25; border:1.5px solid #3b2b25; border-radius:999px; padding:3px 7px; }
+.loc { font:700 11.5px/1 var(--sans); border-radius:999px; padding:3px 7px; }
+kbd { color:var(--muted); font-size:11px; }
+textarea { min-height:48px; font:16px/1.45 var(--sans); border:2px solid var(--line); border-radius:12px; background:var(--bg); }
+textarea:focus { outline:none; border-color:var(--ink); }
+nav.jump a { font:800 13px/1 var(--sans); padding:8px 13px; border:2px solid var(--ink); color:var(--ink); min-height:34px; }
+nav.jump a.done { color:var(--good); border-color:var(--good); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); }
+button { font:800 17px/1 var(--sans); min-height:48px; padding:10px 20px; border-radius:12px; border:3px solid var(--ink);
+  background:var(--surface); color:var(--ink); -webkit-tap-highlight-color:transparent; }
+button:disabled { opacity:.55; cursor:default; }
+button:focus-visible { outline:3px solid #6ec6ff; outline-offset:2px; }
+button#send { background:var(--yellow); color:#3b2b25; border-color:#3b2b25; }
+button.ghost { min-height:36px; font-size:14px; border-width:2px; }
+.bar { border-top:3px solid var(--ink); padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); }
+.bar .in { max-width:920px; }
+#status { font-size:15px; }
+#status.ok { color:var(--good); font-weight:800; }
+#status.bad { color:#d2483c; font-weight:800; }
+figure.diagram svg { max-width:min(100%, 640px); }
+figure.diagram svg { max-width:100%; }
+.body table, details table { display:block; overflow-x:auto; max-width:100%; } .wrap > * { min-width:0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="intro"><div class="eyebrow">Three Corners · 2026-12-15 · feel polish (allowed in balance mode) · after the Challacade Short</div><h1>Three Corners: hit feel</h1><p>You said: "we need this too", about Challacade's Short <a href="https://youtube.com/shorts/q9Kzd6f5mR0">Creating impactful combat for my indie game</a>, and "check the comments too. make a decision form". This is that form.</p>
+<p><b>The video in one line.</b> He starts with hits you can barely see. Then he adds, in order: a hit sound, a flash on the enemy, chips that fly out the way the hit went (like Hollow Knight), a shove on the enemy with a small bounce-back on the player, screen shake, and a balloon-pop on death.</p>
+<p><b>The comments</b> (200 read) mostly ask for: hit stop that grows with damage; a freeze on kills and parries; "not every hit needs THAT much juice, it'll make bigger hits feel less impactful"; different hit sounds per weapon, and deeper, crunchier ones; crits that turn the enemy red, not white; a hurt face; props that break when you swing; and, from a few people, less knockback and "please remove screen shake".</p>
+<p><b>Where we stand.</b> We already do most of the list. Two things are weak, and three are missing:</p>
+<table><thead><tr><th>Technique</th><th>Ours</th><th>Status</th></tr></thead><tbody>
+<tr><td>Hit sound</td><td>One recorded hit, one crit, one kill and a "clank" for a guarded hit. Quick repeats drop in pitch and volume. Every weapon makes the same hit sound.</td><td>partial</td></tr>
+<tr><td>Flash on the enemy</td><td>A pink tint for 0.12 s, and a squash. The tint can only darken the picture, so a green goblin turns brown for one frame (picture below). It reads as a shadow, not a flash.</td><td><b>weak</b></td></tr>
+<tr><td>Hurt face / pose</td><td>Every animated enemy shows its hurt picture when hit, knocked back or dying.</td><td>have</td></tr>
+<tr><td>Damage numbers</td><td>Crits are bigger, red with a "!", and pop with a gold star.</td><td>have</td></tr>
+<tr><td>Chips that fly the hit's way</td><td>None at the hit. Upgraded weapons throw sparks off the slash itself.</td><td><b>missing</b></td></tr>
+<tr><td>Shove on the enemy</td><td>Yes: each weapon has a push, and the enemy is stunned 0.25 s. Bosses never stagger.</td><td>have</td></tr>
+<tr><td>Bounce-back on you</td><td>None, except the down-swing pogo.</td><td>missing (on purpose?)</td></tr>
+<tr><td>Hit stop</td><td>40 ms, on melee crits only, at most once every 0.26 s. Nothing on kills or parries.</td><td><b>weak</b></td></tr>
+<tr><td>Screen shake</td><td>None. You chose "without" on Dec 14.</td><td>by choice</td></tr>
+<tr><td>Death burst</td><td>The enemy squashes flat, bursts and fades with six glints, then lies on the floor.</td><td>have</td></tr>
+<tr><td>Enemy health bars</td><td>Yes.</td><td>have</td></tr>
+<tr><td>Pad rumble</td><td>None.</td><td><b>missing</b></td></tr>
+<tr><td>Props that break</td><td>None.</td><td>missing</td></tr>
+<tr><td>Move while you swing</td><td>Yes. A ground swing slows you; it never roots you.</td><td>have</td></tr>
+</tbody></table>
+<p><b>Our hits today</b>, recorded at 1280x800 (Steam Deck size), Berserker against two slingshot goblins, keyboard first and then a pad. The clips have no sound. Plain hits, then every hit a crit:</p>
+<figure class="diagram"><video src="hit-feel/plain.mp4" autoplay loop muted playsinline controls aria-label="Berserker swings at two goblins: plain hits" style="width:100%;max-width:960px;height:auto;border-radius:8px"></video></figure>
+<figure class="diagram"><video src="hit-feel/crit.mp4" autoplay loop muted playsinline controls aria-label="Berserker crits: big red numbers with a gold star, a 40 ms hit stop" style="width:100%;max-width:960px;height:auto;border-radius:8px"></video></figure>
+<p>One crit, frame by frame (1/25 s apart): before, the hit frame with the dark tint, then the hurt face:</p>
+<figure class="diagram"><img src="hit-feel/hit-frames.png" alt="Three frames of a crit on a goblin: normal, tinted brown, hurt face" style="width:100%;max-width:960px;height:auto;border-radius:8px"></figure>
+<p>Kills (by pad), and a crowd of armored boars, where grey numbers mean the plate took some of the hit:</p>
+<figure class="diagram"><video src="hit-feel/kill.mp4" autoplay loop muted playsinline controls aria-label="Two goblins killed: squash, burst, glints, a gem" style="width:100%;max-width:960px;height:auto;border-radius:8px"></video></figure>
+<figure class="diagram"><video src="hit-feel/crowd.mp4" autoplay loop muted playsinline controls aria-label="Four boars hit in a row by pad, crits and guarded hits" style="width:100%;max-width:960px;height:auto;border-radius:8px"></video></figure>
+<p><b>What the research says</b> (sources in the appendix):</p>
+<ul>
+<li><b>Layer it, and keep a ladder.</b> "Juice it or lose it" (Jonasson and Purho, 2012) and Vlambeer's "The art of screenshake" (Nijman, 2013) add one small layer at a time: sound, flash, knockback, a pause, particles, things that stay. The comment "not every hit needs that much juice" is the other half: a big hit only feels big next to small ones.</li>
+<li><b>Hit stop grows with damage, up to a cap.</b> Sakurai: the more damage, the longer the hit stop, never past a limit. In Smash both fighters freeze and the one hit shakes in place.</li>
+<li><b>Fighting games are the model.</b> Dead Cells took its feedback from Street Fighter IV and BlazBlue: particles, stop frames and slow-downs.</li>
+<li><b>Freeze the big moments.</b> Hollow Knight stops the world for an instant when you are hit; its nail hits push you back a little.</li>
+<li><b>Comfort switches are normal.</b> Celeste lets you turn screen shake off. Our Reduce motion and Reduce flashes switches must keep working for every answer here.</li>
+</ul>
+<p>No game code is in this issue. Your answers become the build issue.</p><p class="keys">Keyboard: press <kbd>⌘</kbd><kbd>K</kbd> (<kbd>Ctrl</kbd><kbd>K</kbd>) for the cheatsheet.</p></header>
+<nav class="jump"><a href="#q-ladder" data-nav="ladder">1</a><a href="#q-hitstop" data-nav="hitstop">2</a><a href="#q-flash" data-nav="flash">3</a><a href="#q-chips" data-nav="chips">4</a><a href="#q-sound" data-nav="sound">5</a><a href="#q-shake" data-nav="shake">6</a><a href="#q-gentle" data-nav="gentle">7</a><a href="#q-recoil" data-nav="recoil">8</a><a href="#q-props" data-nav="props">9</a><a href="#appendix">A</a></nav>
+<aside class="minimap" aria-label="Questions"><a href="#q-ladder" data-nav="ladder"><span class="n">1</span><span class="t">How much should each kind of hit get?</span><span class=b>●</span></a><a href="#q-hitstop" data-nav="hitstop"><span class="n">2</span><span class="t">When should the game freeze on a hit, and for how long?</span><span class=b>●</span></a><a href="#q-flash" data-nav="flash"><span class="n">3</span><span class="t">What colour should an enemy flash when you hit it?</span></a><a href="#q-chips" data-nav="chips"><span class="n">4</span><span class="t">Should hits throw chips out the way the hit went?</span></a><a href="#q-sound" data-nav="sound"><span class="n">5</span><span class="t">What should change about hit sounds?</span></a><a href="#q-shake" data-nav="shake"><span class="n">6</span><span class="t">Screen shake: does it stay out?</span></a><a href="#q-gentle" data-nav="gentle"><span class="n">7</span><span class="t">Which gentler stand-ins for screen shake do we add?</span></a><a href="#q-recoil" data-nav="recoil"><span class="n">8</span><span class="t">Should you bounce back a little when your hit lands?</span></a><a href="#q-props" data-nav="props"><span class="n">9</span><span class="t">Should swings break or move things in the room?</span></a><a href="#appendix"><span class="n">A</span><span class="t">Appendix: research and sources</span></a></aside>
+<section class="card" id="q-ladder" data-qid="ladder" data-type="single" data-title="How much should each kind of hit get?" data-rec="steps"><div class="head"><span class="num">1</span><h3>How much should each kind of hit get?</h3><span class="pill">blocks work</span></div><div class="why"><span class="lbl">Zoom out</span><p>This is the rule the other questions fit into. A hit can be plain, a crit, a kill, or a big moment (a boss's last hit, a parry). Today a plain hit and a crit differ in their number, sound and a 40 ms pause; a kill adds its burst and a kill sound.</p></div><div class="body"><p>The top comment on this theme: "Not every hit needs THAT much juice on hit. It'll make genuinely bigger hits feel less impactful." Another asked for the reverse: "make the screen shake more and more particles come out the more damage you do."</p>
+<p>The Berserker hits about twice a second. Anything that fires on every hit fires about 1,000 times in a 35-minute run. The bigger layers (a freeze, rumble) wear thin at that rate.</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" font-family="Nunito, system-ui, sans-serif" font-size="13">
+<rect width="640" height="260" fill="#fff"/>
+<g stroke="#3b2b25" stroke-width="2">
+<rect x="20" y="190" width="140" height="50" fill="#f3ece3"/>
+<rect x="170" y="145" width="140" height="95" fill="#fbe7c4"/>
+<rect x="320" y="100" width="140" height="140" fill="#ffd27a"/>
+<rect x="470" y="40" width="150" height="200" fill="#f5a35c"/>
+</g>
+<g fill="#3b2b25" font-weight="800" font-size="15">
+<text x="30" y="182">1 · a hit</text>
+<text x="180" y="137">2 · a crit or big hit</text>
+<text x="330" y="92">3 · a kill</text>
+<text x="480" y="32">4 · boss kill, parry</text>
+</g>
+<g fill="#3b2b25">
+<text x="30" y="210">sound, white flash</text>
+<text x="30" y="228">number, small shove</text>
+<text x="180" y="165">+ crit sound, red flash</text>
+<text x="180" y="183">+ big number</text>
+<text x="180" y="201">+ hit stop 40 ms</text>
+<text x="180" y="219">+ more chips</text>
+<text x="330" y="120">+ kill sound</text>
+<text x="330" y="138">+ freeze 60 ms</text>
+<text x="330" y="156">+ burst</text>
+<text x="330" y="174">+ rumble (pad)</text>
+<text x="480" y="60">+ freeze 120-150 ms</text>
+<text x="480" y="78">+ strong rumble</text>
+<text x="480" y="96">+ stinger / ring</text>
+<text x="480" y="114">+ the foe shakes</text>
+<text x="480" y="132">  in place</text>
+</g>
+<text x="20" y="256" fill="#8a766d" font-size="12">Each step adds one or two layers to the step below. A small hit stays small, so a big one reads as big.</text>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>A ladder in steps, as you liked for the stepped bonuses. Each step adds one or two layers to the one below. Plain hits stay light, so they never tire you, and each step up is clearly bigger. 'Everything at full' is what the video did, and the top comment says why it fails. Weight by weapon (an axe hits harder than a dagger) is good, but it needs a weight for every weapon first. The ladder can take a weapon's weight later as one more step. What would change my mind: if you want the Berserker's axe to feel heavier than the Rogue's knives right away, pick weight.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-ladder" value="steps" data-label="A ladder: hit, crit, kill, big moment, each a step up" data-key="a"><span><kbd>a</kbd> A ladder: hit, crit, kill, big moment, each a step up<span class="loc">~30 LOC</span><span class="tag">recommended</span><span class=sub><b>Then:</b> The answers below fill in each step. One table in the code says what each step gets, and a test pins it, so a later change moves the whole ladder at once.</span></span></label><label class="opt"><input type="radio" name="q-ladder" value="full" data-label="Every hit gets every layer, as in the video" data-key="s"><span><kbd>s</kbd> Every hit gets every layer, as in the video<span class=sub><b>Then:</b> Plain hits get the freeze, chips and rumble too. It feels great for a minute. Crits and kills then have nothing more to give, and a run is a thousand freezes.</span></span></label><label class="opt"><input type="radio" name="q-ladder" value="weight" data-label="By weapon weight: heavy weapons get more on every hit" data-key="d"><span><kbd>d</kbd> By weapon weight: heavy weapons get more on every hit<span class="loc">~60 LOC</span><span class=sub><b>Then:</b> Each weapon gets a weight (light, medium, heavy). A heavy weapon's plain hit pauses and a light one's never does. It needs the weights set and playtested first.</span></span></label><label class="opt defer"><input type="radio" name="q-ladder" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="ladder" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="ladder">Clear</button></div></section><section class="card" id="q-hitstop" data-qid="hitstop" data-type="single" data-title="When should the game freeze on a hit, and for how long?" data-rec="steps"><div class="head"><span class="num">2</span><h3>When should the game freeze on a hit, and for how long?</h3><span class="pill">blocks work</span></div><div class="why"><span class="lbl">Zoom out</span><p>Hit stop: the whole game stops for a few hundredths of a second when a hit lands. We have one: 40 ms on melee crits (TRIP-171). Bows never stop the game (you are not at the hit, so it reads as a stutter, TRIP-197). Reduce motion turns it off.</p></div><div class="body"><p>Comments: "add hitlag, hitlag makes your hit feel powerful"; "add hit stop depending on the damage"; "on a kill or powerful hit a pause for a split second ... Hollow Knight does this"; "use freeze frame when parrying"; one even asked for half a second on crits (too long: that is 30 frames).</p>
+<p>40 ms is about two frames at 60 fps. In the crit clip above you can barely see it; it is felt more than seen. Hits within 0.26 s of a stop never stop again, so a crowd does not stutter.</p></div><div class="why"><span class="lbl">Why the recommendation</span><p>Steps, with a cap. Crits keep their 40 ms. A kill gets 60 ms, so the last blow lands. A parry (the Knight's, TRIP-297) and a boss's last hit get 120 ms, the biggest moments in a run. Plain hits get none, as the ladder says. Steps are easier to feel and to tune than a curve, and the 0.26 s gap still stops a crowd from stuttering. What would change my mind: if 60 ms on every kill makes clearing a room of slimes feel sticky in your playtest, kills drop to 'the last kill in a room' only.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-hitstop" value="steps" data-label="Steps: crit 40 ms, kill 60 ms, parry and boss kill 120 ms" data-key="a"><span><kbd>a</kbd> Steps: crit 40 ms, kill 60 ms, parry and boss kill 120 ms<span class="loc">~35 LOC</span><span class="tag">recommended</span><span class=sub><b>Then:</b> Plain hits stay as now. Bows still never stop the game, and Reduce motion still turns it all off. The step lengths live in one table with a test.</span></span></label><label class="opt"><input type="radio" name="q-hitstop" value="damage" data-label="Grows with damage: up to 80 ms at a hit worth a quarter of the foe&#x27;s health" data-key="s"><span><kbd>s</kbd> Grows with damage: up to 80 ms at a hit worth a quarter of the foe&#x27;s health<span class="loc">~40 LOC</span><span class=sub><b>Then:</b> Sakurai's rule. Every hit pauses a little, most by under one frame. Harder to feel the steps, and late-game hits on small enemies would always pause the most.</span></span></label><label class="opt"><input type="radio" name="q-hitstop" value="keep" data-label="Keep it: 40 ms on crits only" data-key="d"><span><kbd>d</kbd> Keep it: 40 ms on crits only<span class=sub><b>Then:</b> No change. Kills and parries still pass without a beat.</span></span></label><label class="opt defer"><input type="radio" name="q-hitstop" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="hitstop" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="hitstop">Clear</button></div></section><section class="card" id="q-flash" data-qid="flash" data-type="single" data-title="What colour should an enemy flash when you hit it?" data-rec="white_red"><div class="head"><span class="num">3</span><h3>What colour should an enemy flash when you hit it?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>The flash is how you see that a hit landed. Ours is a tint, and a tint can only darken a picture, so our 'flash' turns a goblin brown for a frame (the three frames above). Most games flash the enemy pure white for one or two frames.</p></div><div class="body"><p>Comment: "When you land a critical hit or deal massive damage, the enemy turns red instead of white."</p>
+<p>A real white flash needs the enemy drawn as a white shape on top of itself for 2-3 frames. That is a small change to how enemies are drawn. Our crit numbers are already red with a gold star.</p>
+<p>Reduce motion and Reduce flashes keep working: with Reduce flashes on, the flash stays as today's soft tint and never goes white.</p></div><div class="why"><span class="lbl">Why the recommendation</span><p>White for a hit and red for a crit. White is the one colour that reads on every enemy and every zone's background, and it is what players expect. Red for crits matches the red crit number, so the two read as one event. It also fits the ladder: a crit looks different, not only bigger. What would change my mind: if white flashes on a screen full of enemies feel like strobing in your playtest, the flash drops to half strength.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-flash" value="white_red" data-label="White on a hit, red on a crit, 0.06 s" data-key="a"><span><kbd>a</kbd> White on a hit, red on a crit, 0.06 s<span class="loc">~30 LOC</span><span class="tag">recommended</span><span class=sub><b>Then:</b> Enemies flash a white (or red) silhouette for 2-4 frames instead of the brown tint. The squash and the hurt face stay. Reduce flashes keeps the soft tint.</span></span></label><label class="opt"><input type="radio" name="q-flash" value="white" data-label="White on every hit, crits included" data-key="s"><span><kbd>s</kbd> White on every hit, crits included<span class="loc">~25 LOC</span><span class=sub><b>Then:</b> The common choice. Crits are told apart only by their number and sound.</span></span></label><label class="opt"><input type="radio" name="q-flash" value="keep" data-label="Keep the tint as it is" data-key="d"><span><kbd>d</kbd> Keep the tint as it is<span class=sub><b>Then:</b> No change. Hits keep reading as a brief shadow.</span></span></label><label class="opt defer"><input type="radio" name="q-flash" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="flash" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="flash">Clear</button></div></section><section class="card" id="q-chips" data-qid="chips" data-type="single" data-title="Should hits throw chips out the way the hit went?" data-rec="own"><div class="head"><span class="num">4</span><h3>Should hits throw chips out the way the hit went?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>The video's third step, after the sound and the flash: a few small pieces that burst out of the enemy in the direction of the swing, like Hollow Knight. We have nothing at the point of the hit. Our upgraded weapons throw sparks off the slash, which is the weapon, not the enemy.</p></div><div class="body"><p>Comment: "add different particles for each enemy, like blobs of slime for slimes."</p>
+<p>A burst is 3-6 small pictures that fly about one tile and fade in 0.2 s. We already draw sparks, glints and dust this way, so this is a new use of what exists.</p>
+<p>Reduce motion and Reduce flashes keep working: with Reduce motion, the chips appear and fade in place without flying.</p></div><div class="why"><span class="lbl">Why the recommendation</span><p>Chips in each enemy's own colour: green drops for slimes, splinters for the goblins, iron sparks off a boar's plate. They show where the hit went and which enemy you hit, and the plate's sparks explain the grey 'guarded' number. By the ladder, a plain hit throws 3 and a crit 6. One white spark for everything is cheaper, but it adds less. What would change my mind: if the screen gets busy in the crowd fights, plain hits drop to none.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-chips" value="own" data-label="Chips in each enemy&#x27;s colour, 3 on a hit and 6 on a crit" data-key="a"><span><kbd>a</kbd> Chips in each enemy&#x27;s colour, 3 on a hit and 6 on a crit<span class="loc">~50 LOC</span><span class="tag">recommended</span><span class=sub><b>Then:</b> A colour (and a shape for slimes and the boar's plate) for each enemy kind, set in one table. No new art beyond small shapes drawn in code.</span></span></label><label class="opt"><input type="radio" name="q-chips" value="one" data-label="One white spark burst for every enemy" data-key="s"><span><kbd>s</kbd> One white spark burst for every enemy<span class="loc">~25 LOC</span><span class=sub><b>Then:</b> Quick to add. It shows the hit's direction, but not what you hit.</span></span></label><label class="opt"><input type="radio" name="q-chips" value="none" data-label="No chips" data-key="d"><span><kbd>d</kbd> No chips<span class=sub><b>Then:</b> No change. The flash, number and shove carry the hit alone.</span></span></label><label class="opt defer"><input type="radio" name="q-chips" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="chips" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="chips">Clear</button></div></section><section class="card" id="q-sound" data-qid="sound" data-type="multi" data-title="What should change about hit sounds?" data-rec="families,takes,last_blow"><div class="head"><span class="num">5</span><h3>What should change about hit sounds?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>Our hit sounds are ElevenLabs recordings (#268): one hit, one crit, one kill, and a clank when armor guards a hit. Every weapon makes the same hit. Quick repeats already drop a little in pitch and volume, so a flurry does not sound like one sound twenty times. New sounds cost ElevenLabs credits, not code.</p></div><div class="body"><p>Comments: "I would add a little variation to the hit sounds cause it could get repetitive"; "different sound effects depending on what weapon you are using, a stab sound with a spear, slash with a sword, metallic bonk with a ..."; "the sound effect sounds too papery ... make it deeper pitched and crunchier"; "make the killing blow sound punchier than the other hits, and even more so with boss type enemies".</p>
+<p>Weapons fall into four families: blades, heavy (axes, hammers), arrows and shots, and magic.</p></div><div class="why"><span class="lbl">Why the recommendation</span><p>A hit sound for each family, three takes of each, and a bigger last blow. Variety is the most-asked fix, and it is cheap: each family needs one prompt, three takes. The last blow on a boss gets its own heavy sound, under the 'beaten' stinger we already play. 'Deeper and crunchier' was about the video's sounds, not ours, so I left it unrecommended: say so if ours sound papery to you.</p></div><div class="opts"><label class="opt"><input type="checkbox" name="q-sound" value="families" data-label="A hit sound for each weapon family (blade, heavy, arrow, magic)" data-key="a"><span><kbd>a</kbd> A hit sound for each weapon family (blade, heavy, arrow, magic)<span class="loc">~20 LOC</span><span class="tag">recommended</span><span class=sub><b>Then:</b> Four new hit sounds from ElevenLabs. Each weapon names its family. Crits and clanks stay shared.</span></span></label><label class="opt"><input type="checkbox" name="q-sound" value="takes" data-label="Three takes of each hit sound, picked at random" data-key="s"><span><kbd>s</kbd> Three takes of each hit sound, picked at random<span class="loc">~10 LOC</span><span class="tag">recommended</span><span class=sub><b>Then:</b> Three times the sound files. The same pitch and volume drop for repeats stays on top.</span></span></label><label class="opt"><input type="checkbox" name="q-sound" value="last_blow" data-label="A heavier sound for a boss&#x27;s last hit" data-key="d"><span><kbd>d</kbd> A heavier sound for a boss&#x27;s last hit<span class="loc">~10 LOC</span><span class="tag">recommended</span><span class=sub><b>Then:</b> One new sound. Ordinary kills keep the kill sound.</span></span></label><label class="opt"><input type="checkbox" name="q-sound" value="deeper" data-label="Make the hit deeper and crunchier" data-key="f"><span><kbd>f</kbd> Make the hit deeper and crunchier<span class=sub><b>Then:</b> We record the hit again with a lower, crunchier prompt, and you pick from three.</span></span></label><label class="opt defer"><input type="checkbox" name="q-sound" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="sound" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="sound">Clear</button></div></section><section class="card" id="q-shake" data-qid="shake" data-type="single" data-title="Screen shake: does it stay out?" data-rec="out"><div class="head"><span class="num">6</span><h3>Screen shake: does it stay out?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>On Dec 14 you answered 'without' to screen shake in the release plan, and the Options switch for it was dropped. The video adds shake as its fifth step, and Vlambeer's talk is named after it. This question asks once more, on purpose, because hit feel is where shake usually comes back.</p></div><div class="body"><p>Comments: "Please remove screen shake"; "Screen shake huh... Jerma won't be pleased"; and one for more: "make the screen shake more ... the more damage you do".</p>
+<p>Shake is the effect players turn off most often. On a Steam Deck's small screen it also blurs the picture you are reading. The next question lists gentler ways to get the same punch.</p></div><div class="why"><span class="lbl">Why the recommendation</span><p>Keep it out. Your answer was clear and recent, and two of the gentler options in the next question give most of shake's punch without moving the whole picture. What would change my mind: if after the next build the big moments still feel flat, a tiny shake on boss kills only, behind an Options switch, is the smallest step back.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-shake" value="out" data-label="No screen shake, as decided on Dec 14" data-key="a"><span><kbd>a</kbd> No screen shake, as decided on Dec 14<span class="tag">recommended</span><span class=sub><b>Then:</b> Nothing to build. The gentler options below do the job.</span></span></label><label class="opt"><input type="radio" name="q-shake" value="boss_only" data-label="A small shake on boss kills and parries only, with an Options switch" data-key="s"><span><kbd>s</kbd> A small shake on boss kills and parries only, with an Options switch<span class="loc">~40 LOC</span><span class=sub><b>Then:</b> Brings back the Options switch you dropped. Off with Reduce motion. Ordinary hits never shake.</span></span></label><label class="opt"><input type="radio" name="q-shake" value="scaled" data-label="Shake that grows with damage, with an Options switch" data-key="d"><span><kbd>d</kbd> Shake that grows with damage, with an Options switch<span class="loc">~50 LOC</span><span class=sub><b>Then:</b> The Vlambeer way. Most hits shake a little. Reverses your Dec 14 answer.</span></span></label><label class="opt defer"><input type="radio" name="q-shake" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="shake" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="shake">Clear</button></div></section><section class="card" id="q-gentle" data-qid="gentle" data-type="multi" data-title="Which gentler stand-ins for screen shake do we add?" data-rec="foe_shake,rumble"><div class="head"><span class="num">7</span><h3>Which gentler stand-ins for screen shake do we add?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>Ways to make a big hit land without moving the whole screen. Each one is small and can be picked alone. All of them are off or softer under Reduce motion.</p></div><div class="body"><ul><li><b>The struck enemy shakes in place</b> while the game is frozen. Smash does this: the one hit shakes, the screen does not. Only the enemy's picture moves, a few pixels.</li>
+<li><b>Pad rumble</b> on kills, crits and when you are hurt. Chrome and Electron can rumble a pad. The Steam Deck should pass it to its haptics through Steam Input, but we must check that on a Deck.</li>
+<li><b>A camera nudge</b>: the camera moves 2-3 pixels the way the hit went and eases back, once. Not a shake, but the whole picture moves.</li></ul></div><div class="why"><span class="lbl">Why the recommendation</span><p>The enemy shake and rumble. The enemy shake costs little and makes every freeze from the hit-stop question visible: today's 40 ms pause is easy to miss because nothing moves during it. Rumble is the one layer you feel in your hands, and it suits the Deck. It gets an Options switch, like the volume sliders. I left out the camera nudge because it moves the whole screen, which is what you said no to.</p></div><div class="opts"><label class="opt"><input type="checkbox" name="q-gentle" value="foe_shake" data-label="The struck enemy shakes in place during the freeze" data-key="a"><span><kbd>a</kbd> The struck enemy shakes in place during the freeze<span class="loc">~15 LOC</span><span class="tag">recommended</span><span class=sub><b>Then:</b> Only on hits that freeze (crits, kills, parries, by the ladder). Off with Reduce motion.</span></span></label><label class="opt"><input type="checkbox" name="q-gentle" value="rumble" data-label="Pad rumble on crits, kills and when you are hurt, with an Options switch" data-key="s"><span><kbd>s</kbd> Pad rumble on crits, kills and when you are hurt, with an Options switch<span class="loc">~45 LOC</span><span class="tag">recommended</span><span class=sub><b>Then:</b> A 'Rumble' switch in Options, on by default. Stronger for a boss kill. A Deck check before release; if the Deck ignores it, it still works on other pads.</span></span></label><label class="opt"><input type="checkbox" name="q-gentle" value="nudge" data-label="A 2-3 pixel camera nudge on kills" data-key="d"><span><kbd>d</kbd> A 2-3 pixel camera nudge on kills<span class="loc">~20 LOC</span><span class=sub><b>Then:</b> The whole picture moves a little, once. Off with Reduce motion. Close to the shake you turned down.</span></span></label><label class="opt defer"><input type="checkbox" name="q-gentle" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="gentle" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="gentle">Clear</button></div></section><section class="card" id="q-recoil" data-qid="recoil" data-type="single" data-title="Should you bounce back a little when your hit lands?" data-rec="guarded"><div class="head"><span class="num">8</span><h3>Should you bounce back a little when your hit lands?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>The video's fourth step pushes the player back on every hit, as Hollow Knight's nail does. We do not, except for the down-swing pogo. Our rule: movement is the player's skill, and swinging never roots you.</p></div><div class="body"><p>Comments split: "Let us move while hitting enemies" and "Having the player move when they hit an enemy would have some interesting effect in a platforming situation", against "really hate games that give you knockback for attacking" and "knockback is crap imo".</p>
+<p>A bounce-back changes where you stand, so it changes play, not only feel. Near a ledge it can push you off it.</p></div><div class="why"><span class="lbl">Why the recommendation</span><p>Only on a guarded hit. When armor takes your hit (the grey number and the clank), a short push back says 'that hit bounced off', which teaches the armor rule. On any other hit you stay where you put yourself. Recoil on every hit fights our movement rule and splits players, as the comments show.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-recoil" value="guarded" data-label="A small push back only when armor guards your hit" data-key="a"><span><kbd>a</kbd> A small push back only when armor guards your hit<span class="loc">~20 LOC</span><span class="tag">recommended</span><span class=sub><b>Then:</b> About a third of a tile, on the ground only, never off a ledge. Plain hits, crits and kills stay as now.</span></span></label><label class="opt"><input type="radio" name="q-recoil" value="none" data-label="No bounce-back at all" data-key="s"><span><kbd>s</kbd> No bounce-back at all<span class=sub><b>Then:</b> No change. The clank and grey number stay the only sign of a guarded hit.</span></span></label><label class="opt"><input type="radio" name="q-recoil" value="every" data-label="A small push back on every melee hit, like Hollow Knight" data-key="d"><span><kbd>d</kbd> A small push back on every melee hit, like Hollow Knight<span class="loc">~25 LOC</span><span class=sub><b>Then:</b> Every melee hero drifts away from what it hits, and must step back in. It changes how melee plays and needs a balance pass.</span></span></label><label class="opt defer"><input type="radio" name="q-recoil" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="recoil" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="recoil">Clear</button></div></section><section class="card" id="q-props" data-qid="props" data-type="single" data-title="Should swings break or move things in the room?" data-rec="rustle"><div class="head"><span class="num">9</span><h3>Should swings break or move things in the room?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>A comment asked for Cult of the Lamb's breakable props. We have none: the plants and stones in a room are pictures only. Balance mode puts new systems in the backlog, but something purely for looks is feel polish.</p></div><div class="body"><p>Comment: "More environmental interaction with the swings. Like how it's very satisfying to break environmental stuff in Cult of the Lamb, even when that's not your intended target."</p>
+<p>Breakable pots or crates that drop things are a new system: loot, placement, and a reason to swing at nothing. Plants that rustle and drop a few leaves when a swing passes through are only drawing.</p></div><div class="why"><span class="lbl">Why the recommendation</span><p>Plants rustle, nothing breaks. It gives a whiff a little life and costs only drawing, so balance mode allows it. Breakables with loot are a new system, so they go to the backlog to be weighed with other content.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-props" value="rustle" data-label="Plants rustle and drop leaves when a swing passes through (looks only)" data-key="a"><span><kbd>a</kbd> Plants rustle and drop leaves when a swing passes through (looks only)<span class="loc">~40 LOC</span><span class="tag">recommended</span><span class=sub><b>Then:</b> The plants we already draw sway and shed 2-3 leaves. No effect on play. Still under Reduce motion.</span></span></label><label class="opt"><input type="radio" name="q-props" value="backlog" data-label="Nothing now; breakables go to the backlog" data-key="s"><span><kbd>s</kbd> Nothing now; breakables go to the backlog<span class=sub><b>Then:</b> A backlog issue for breakable props with loot, weighed after balance mode.</span></span></label><label class="opt"><input type="radio" name="q-props" value="pots" data-label="Breakable pots that sometimes drop a shard" data-key="d"><span><kbd>d</kbd> Breakable pots that sometimes drop a shard<span class="loc">~120 LOC</span><span class=sub><b>Then:</b> A new system: placement in rooms, a drop table, and a sound. Breaks balance mode.</span></span></label><label class="opt defer"><input type="radio" name="q-props" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="props" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="props">Clear</button></div></section>
+<section class="card" id="appendix"><div class="head"><span class="num">A</span><h3>Appendix: research notes and sources</h3></div><p>No decision is needed on these. They are the evidence behind the questions.</p>
+<ul>
+<li><b>Recorded</b> at 1280x800 with the keyboard (J to swing) and a stubbed pad (X to swing): a level-1 Berserker against slingshot goblins and armored boars in the Forest boss room, held in place so the clips show hits, not chases. No console errors and no uploads. With Reduce motion on, the same scenes show no hit stop, no squash and still numbers. Clips and stills: <code>reports/trip-hitfeel/</code>.</li>
+<li><b>Code today:</b> hit stop <code>HIT_STOP</code> 40 ms and <code>HIT_STOP_GAP</code> 260 ms in <code>main.js</code>, crits only, not bows, off with Reduce motion. The hit tint is <code>0xff9d9d</code> for <code>flash</code> 0.12 s (<code>enemy.take_hit</code>). Knockback is the weapon's <code>push</code> with a 0.25 s stun; bosses never stagger (TRIP-310). Sounds: <code>sound.js</code> samples hit, crit, kill and a synthesised clank; a streak lowers pitch 11% and volume 30% a step. No <code>vibrationActuator</code> use anywhere.</li>
+<li><b>Sources:</b>
+<ul>
+<li>Challacade, "Creating impactful combat for my indie game!" (49 s Short, game MOONSHIRE): youtube.com/shorts/q9Kzd6f5mR0, and its 200 comments.</li>
+<li>Jan Willem Nijman (Vlambeer), "The art of screenshake", INDIGO 2013: a dull shooter made good with about 30 small tweaks, among them a hit pause, enemy knockback, a camera kick and things that stay on screen. gamedeveloper.com/design/vlambeer-co-founder-shares-advice-on-building-better-action-games</li>
+<li>Martin Jonasson and Petri Purho, "Juice it or lose it", GDC Europe 2012: a plain Breakout made lively with tweening, squash and stretch, sound and particles.</li>
+<li>Masahiro Sakurai, Famitsu column 490 and his video "Eight hit stop techniques": more damage, longer hit stop, up to a cap; the fighter who is hit shakes in place. sourcegaming.info/2015/11/11/thoughts-on-hitstop-sakurais-famitsu-column-vol-490-1/ · gonintendo.com/contents/13581</li>
+<li>Sébastien Bénard (Motion Twin) on Dead Cells: feedback taken from fighting games, "particles, stop frames, slow downs". pcgamer.com/dead-cells-combat-evolved-from-tower-defense-games-and-team-fortress-2</li>
+<li>Hollow Knight (white flash, nail recoil, a world freeze when you are hit); Celeste (a screen shake switch in its options).</li>
+</ul></li>
+<li><b>Left out on purpose:</b> enemy health bars, hurt faces, damage numbers, moving while swinging and the death burst. We have them all (table above).</li>
+<li><b>What happens next:</b> your answers become an lll decision doc and one build issue, built in the order of the ladder.</li>
+</ul></section>
+<section class="card"><div class="head"><span class="num">+</span><h3>Anything else?</h3></div>
+<textarea data-note="_general" rows="3" placeholder="Optional."></textarea></section>
+<section class="card" id="outcard" hidden><div class="head"><h3>Your answers</h3></div>
+<p>If copying failed, select this text and copy it.</p><textarea id="out" readonly></textarea></section>
+</div>
+<div class="bar"><div class="in"><span id="status"></span>
+<button type="button" id="copy">Copy answers</button><button type="button" id="send">Send answers</button></div></div>
+<dialog id="keys"><h3>Keyboard</h3><table>
+<tr><td><kbd>a</kbd> <kbd>s</kbd> <kbd>d</kbd> <kbd>f</kbd> <kbd>g</kbd> <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Pick the 1st-9th option of the highlighted question. Single choice moves on to the next unanswered question; multi choice toggles and stays.</td></tr>
+<tr><td><kbd>?</kbd></td><td>Defer the highlighted question</td></tr>
+<tr><td><kbd>n</kbd></td><td>Open the highlighted question's note</td></tr>
+<tr><td><kbd>N</kbd></td><td>Open the note of the question you just answered</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Leave a note (the highlight returns to the first unanswered question)</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous question, from a note too</td></tr>
+<tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Next / previous question</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>K</kbd></td><td>Open or close this sheet</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>C</kbd></td><td>Copy the answers as JSON (when no text is selected and you are not in a note)</td></tr>
+</table><p class="keys">The highlighted question is the first unanswered one, until you move.</p>
+<div class="row"><span></span><button type="button" class="ghost" id="keys-close">Close</button></div></dialog>
+<script id="meta" type="application/json">{"form": "hit-feel-2026-12-15", "spec": "65a13f7071", "ids": ["ladder", "hitstop", "flash", "chips", "sound", "shake", "gentle", "recoil", "props"]}</script>
+<script>
+(function () {
+  var META = JSON.parse(document.getElementById("meta").textContent);
+  var KEY = "decision-form:" + META.form + ":" + META.spec, store = null;
+  try { store = window.localStorage; store.getItem("x"); } catch (e) { store = null; }
+  var cards = Array.prototype.slice.call(document.querySelectorAll("section[data-qid]"));
+  function inputs(id) { return document.querySelectorAll('input[name="q-' + CSS.escape(id) + '"]'); }
+  function checked(id) { return Array.prototype.filter.call(inputs(id), function (x) { return x.checked; }); }
+  function note(id) { var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]');
+    return t ? t.value.replace(/^(\s*\n)+/, "").replace(/\s+$/, "") : ""; }
+  function card(id) { return document.getElementById("q-" + id); }
+  function state(id) { var c = checked(id), n = note(id);
+    if (c.some(function (x) { return x.value === "defer"; })) return "deferred";
+    return (c.length || n) ? "done" : "open"; }
+  function answer(id) {
+    var el = card(id), c = checked(id), n = note(id), rec = el.dataset.rec ? el.dataset.rec.split(",") : [];
+    var a = { title: el.dataset.title };
+    if (el.dataset.type === "multi") {
+      a.keys = c.map(function (x) { return x.dataset.key; });
+      a.choices = c.map(function (x) { return x.value; });
+      a.labels = c.map(function (x) { return x.dataset.label; });
+    } else if (el.dataset.type === "single") {
+      if (c.length) a.key = c[0].dataset.key;
+      a.choice = c.length ? c[0].value : (n ? "other" : null);
+      if (c.length) a.label = c[0].dataset.label;
+    }
+    if (rec.length) { a.recommended = el.dataset.type === "multi" ? rec : rec[0];
+      a.followed_recommendation = el.dataset.type === "multi"
+        ? JSON.stringify((a.choices || []).slice().sort()) === JSON.stringify(rec.slice().sort())
+        : a.choice === rec[0]; }
+    if (n) a.note = n;
+    return a; }
+  function json() { var answers = {}; META.ids.forEach(function (id) { answers[id] = answer(id); });
+    var out = { form: META.form, spec: META.spec, answered_at: new Date().toISOString(), answers: answers };
+    var g = note("_general"); if (g) out.note = g;
+    out.summary = { answered: META.ids.filter(function (id) { return state(id) === "done"; }).length,
+      deferred: META.ids.filter(function (id) { return state(id) === "deferred"; }),
+      unanswered: META.ids.filter(function (id) { return state(id) === "open"; }) };
+    return JSON.stringify(out, null, 2); }
+  // What the copy button gives: one line per question, `*` where the pick is not the recommendation, unanswered ones left out;
+  // a note's further lines follow indented by two spaces.
+  function compact() {
+    var lines = ["form " + META.form + " spec " + META.spec];
+    META.ids.forEach(function (id) { var a = answer(id), pick;
+      if (a.choices) pick = a.choices.length ? a.choices.join(",") : (a.note ? "other" : "-");
+      else if (a.choice === undefined) pick = a.note ? "text" : "-";
+      else pick = a.choice == null ? "-" : a.choice;
+      var off = a.recommended !== undefined && pick !== "-" && pick !== "defer" && pick !== "other" && !a.followed_recommendation;
+      if (pick === "-") return;
+      lines.push(id + ": " + pick + (off ? " *" : "") + (a.note ? " - " + a.note.replace(/\n/g, "\n  ") : "")); });
+    var g = note("_general"); if (g) lines.push("note: " + g.replace(/\n/g, "\n  "));
+    return lines.join("\n"); }
+  function snapshot() { var s = {};
+    META.ids.forEach(function (id) { s[id] = { c: checked(id).map(function (x) { return x.value; }), n: note(id) }; });
+    s._general = note("_general"); return JSON.stringify(s); }
+  // ?answers= mirrors the page, so the URL can be shared as a partly filled form.
+  // It is deflated and base64url-encoded: URL-escaped JSON is ~3x longer.
+  function pack(s) { return new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("deflate-raw")))
+    .arrayBuffer().then(function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }); }
+  function unpack(v) { var b = atob(v.replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
+  // Debounced: Safari throws once replaceState runs ~100 times in 10s, which typing a note would hit.
+  // seq keeps a slow, older pack from overwriting a newer one.
+  var timer = null, seq = 0;
+  function setParam() { clearTimeout(timer); timer = null; var mine = ++seq;
+    pack(snapshot()).then(function (v) { if (mine !== seq) return;
+      var u = new URL(location.href); u.searchParams.set("answers", v); history.replaceState(null, "", u); }); }
+  function save() { clearTimeout(timer); timer = setTimeout(setParam, 300);
+    if (!store) return; try { store.setItem(KEY, snapshot()); } catch (e) {} }
+  function load(raw) { try { var s = JSON.parse(raw);
+    META.ids.forEach(function (id) { if (!s[id]) return;
+      inputs(id).forEach(function (x) { x.checked = s[id].c.indexOf(x.value) >= 0; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = s[id].n || ""; });
+    var g = document.querySelector('textarea[data-note="_general"]'); if (g && s._general) g.value = s._general;
+  } catch (e) {} }
+  function refresh() { var done = 0, def = 0;
+    META.ids.forEach(function (id) { var st = state(id);
+      if (st === "done") done++; if (st === "deferred") def++;
+      document.querySelectorAll('[data-nav="' + CSS.escape(id) + '"]').forEach(function (a) {
+        a.classList.toggle("done", st === "done"); a.classList.toggle("deferred", st === "deferred"); });
+      card(id).classList.toggle("done", st === "done"); card(id).classList.toggle("deferred", st === "deferred");
+      var q = card(id).querySelector(".qstate"); q.textContent = st === "open" ? "" : st; });
+    document.getElementById("status").textContent = done + " answered, " + def + " deferred, "
+      + (META.ids.length - done - def) + " open of " + META.ids.length;
+    save(); }
+  function here(id) { document.querySelectorAll("aside.minimap a").forEach(function (a) {
+      a.classList.toggle("current", a.dataset.nav === id); }); }
+  // While scrolling, the current question is the first card whose bottom is still below the sticky bar.
+  var ticking = false;
+  function follow() { ticking = false;
+    var top = cards.filter(function (c) { return c.getBoundingClientRect().bottom > 80; })[0];
+    if (top) here(top.dataset.qid); }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(follow); } },
+    { passive: true });
+  follow();
+  // A radio cannot be unchecked by a click, so remember whether it was checked before the click.
+  var was = null;
+  document.addEventListener("pointerdown", function (e) { var l = e.target.closest && e.target.closest("label.opt");
+    var r = l && l.querySelector("input[type=radio]"); was = r && r.checked ? r : null; });
+  document.addEventListener("click", function (e) {
+    var clear = e.target.closest && e.target.closest("[data-clear]");
+    if (clear) { var id = clear.dataset.clear; inputs(id).forEach(function (x) { x.checked = false; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = ""; refresh(); return; }
+    var l = e.target.closest && e.target.closest("label.opt"), r = l && l.querySelector("input[type=radio]");
+    if (r && was === r) { setTimeout(function () { r.checked = false; refresh(); }, 0); } was = null; });
+  document.addEventListener("change", refresh);
+  document.addEventListener("input", refresh);
+  document.getElementById("copy").addEventListener("click", function () {
+    var t = compact(), out = document.getElementById("out"), status = document.getElementById("status");
+    out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    function fallback() { out.focus(); out.select(); status.textContent = "Copy failed: select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { status.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else fallback(); });
+
+  // Send (TRIP-254): post {form, answers} to the blog's netlify/functions/three-corners-answers.mjs.
+  function plain() { document.getElementById("status").className = ""; }
+  document.addEventListener("change", plain); document.addEventListener("input", plain);
+  function payload() { return { form: META.form, answers: JSON.parse(json()) }; }
+  function say(msg, cls) { var el = document.getElementById("status"); el.textContent = msg; el.className = cls || ""; }
+  document.getElementById("send").addEventListener("click", function () {
+    var p = payload(), btn = this;
+    if (!p.answers.summary.answered && !p.answers.summary.deferred.length && !p.answers.note) { say("Pick at least one answer first.", "bad"); return; }
+    btn.disabled = true; say("Sending…"); setParam();
+    fetch("/api/three-corners-answers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(p) })
+      .then(function (r) { if (!r.ok) throw new Error("the server said " + r.status); })
+      .then(function () { say("Sent. Thanks! You can change answers and send again; the newest one counts.", "ok"); })
+      .catch(function (e) { say("Send failed (" + e.message + "). Press Copy answers and paste it to hq instead.", "bad"); })
+      .then(function () { btn.disabled = false; });
+  });
+  // Keyboard. The target is the question you moved to with j/k; otherwise the first unanswered one.
+  // a s d f g h j k l pick that question's nth option (multi: toggle, and stay until an arrow key), ? defers it, n opens its note.
+  // After answering a single-choice question, the target moves on to the next unanswered one.
+  var cur = -1;
+  function firstOpen() { for (var i = 0; i < cards.length; i++) if (state(cards[i].dataset.qid) === "open") return i; return -1; }
+  function target() { return cur >= 0 ? cur : firstOpen(); }
+  function mark(scroll) { var t = target();
+    cards.forEach(function (c, j) { c.classList.toggle("focus", j === t); });
+    if (t >= 0) here(cards[t].dataset.qid);
+    if (scroll && t >= 0) cards[t].scrollIntoView({ block: "center", behavior: "smooth" }); }
+  var last = -1;
+  function pick(input) { var c = input.closest("section[data-qid]"); last = cards.indexOf(c);
+    if (input.type === "checkbox") { input.checked = !input.checked; cur = cards.indexOf(c); refresh(); mark(false); return; }
+    input.checked = true; refresh(); cur = -1; mark(true); }
+  // Cmd/Ctrl+C with nothing selected (and not in a note) copies the answers, the same as the button.
+  document.addEventListener("copy", function (e) {
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "TEXTAREA" || tag === "INPUT" || String(window.getSelection()) !== "") return;
+    var t = compact(); e.clipboardData.setData("text/plain", t); e.preventDefault();
+    var out = document.getElementById("out"); out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    var open = META.ids.filter(function (id) { return state(id) === "open"; }).length;
+    document.getElementById("status").textContent = "Copied" + (open ? " (" + open + " still open)" : "") + ". Paste it into the chat."; });
+  var sheet = document.getElementById("keys");
+  document.getElementById("keys-close").addEventListener("click", function () { sheet.close(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+      if (sheet.open) sheet.close(); else sheet.showModal(); e.preventDefault(); return; }
+    if (sheet.open) return;
+    // Tab / Shift+Tab move the highlight one question, from a note too (leaving it).
+    if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.target.tagName === "TEXTAREA") e.target.blur();
+      var from = target() < 0 ? (e.shiftKey ? cards.length : -1) : target();
+      cur = Math.max(0, Math.min(cards.length - 1, from + (e.shiftKey ? -1 : 1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "Escape" && e.target.tagName === "TEXTAREA") { e.target.blur(); cur = -1; mark(true); return; }
+    if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = target();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { var base = t < 0 ? 0 : t;
+      cur = Math.max(0, Math.min(cards.length - 1, base + (e.key === "ArrowDown" ? 1 : -1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "N" && last >= 0) { var lt = cards[last].querySelector("textarea"); if (lt) { cur = last; mark(true); lt.focus(); e.preventDefault(); } return; }
+    if (t < 0) return;
+    var el = cards[t];
+    if (e.key === "n") { var ta = el.querySelector("textarea"); if (ta) { ta.focus(); e.preventDefault(); } return; }
+    if (e.key === "?") { var d = el.querySelector('input[value="defer"]'); if (d) { pick(d); e.preventDefault(); } return; }
+    var i = "asdfghjkl".indexOf(e.key);
+    if (i >= 0) { var opts = el.querySelectorAll(".opt:not(.defer) input"); if (opts[i]) { pick(opts[i]); e.preventDefault(); } } });
+  // Clicking anywhere in a question makes it the target. A radio click then hands it on (below).
+  document.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest("section[data-qid]");
+    if (c) { cur = cards.indexOf(c); mark(false); } });
+  // Clicking an option hands the target back to "first unanswered".
+  // Any option change (mouse included) also records the question N reopens.
+  document.addEventListener("change", function (e) { if (!e.target.matches || !e.target.matches(".opt input")) return;
+    last = cards.indexOf(e.target.closest("section[data-qid]"));
+    if (e.target.type === "radio") { cur = -1; mark(false); } });
+  var param = new URLSearchParams(location.search).get("answers"), bad = false;
+  Promise.resolve(param).then(function (v) { return v && unpack(v); }).catch(function () { bad = true; return null; }).then(function (fromUrl) {
+    load(fromUrl || (store && store.getItem(KEY)) || "{}"); refresh(); mark(false);
+    if (bad) document.getElementById("status").textContent = "This link's answers could not be read; showing your saved answers."; });
+})();
+</script>
+</body>
+</html>
