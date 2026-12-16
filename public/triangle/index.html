@@ -426,8 +426,7 @@
       #feats .dim { margin: 8px 18px 12px; color: var(--section); font-size: 1rem; }
       @media (max-width: 560px) { #feats .notes { grid-template-columns: 1fr; } }
       /* a big text size (TRIP-346) leaves #ui 608 px high at 125% and 507 at 150%: the hub's cards move
-         up and close their gaps to fit, the feat board widens and lists only the achievements earned
-         (its heading counts them all), and the tally starts higher (main.js shrinks one still too tall) */
+         up and close their gaps to fit, the feat board widens, and the tally starts higher (main.js shrinks one still too tall) */
       @container (max-height: 640px) {
         #shop, #feats { top: 8px; }
         #shop h2, #feats h2, #summary h2 { padding: 6px 18px; }
@@ -438,7 +437,6 @@
         #feats .notes { margin: 8px 18px 0; padding: 10px; }
         #feats h3 { margin-top: 8px; }
         #feats .ach { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; }
-        #feats .ach li:not(.got) { display: none; }
         #feats .dim { margin-bottom: 8px; }
         #summary { top: 8%; }
       }

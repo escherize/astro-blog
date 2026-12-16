@@ -35245,15 +35245,6 @@ var Hearts = class extends CustomType {
     this[0] = $0;
   }
 };
-var Cache = class extends CustomType {
-  static {
-    __name(this, "Cache");
-  }
-  constructor(xp3) {
-    super();
-    this.xp = xp3;
-  }
-};
 var Npc = class extends CustomType {
   static {
     __name(this, "Npc");
@@ -38453,9 +38444,8 @@ var Reach = class extends CustomType {
 };
 var tunnel2 = 10;
 var height = 8;
-var width = 10;
-var heap = 4;
 var door_rock = 3;
+var width = 10;
 var obstacles = /* @__PURE__ */ prepend(
   ["...", "..."],
   prepend(
@@ -38547,441 +38537,10 @@ function least_spawns(zone) {
   }
 }
 __name(least_spawns, "least_spawns");
-function cache_xp(zone) {
-  if (zone === 2) {
-    return 80;
-  } else if (zone === 3) {
-    return 80;
-  } else {
-    return 40;
-  }
-}
-__name(cache_xp, "cache_xp");
 function stir(seed) {
   return next(absolute_value(seed) % 2147483646 + 1);
 }
 __name(stir, "stir");
-function hedgelands_bonus() {
-  return prepend(
-    new Chunk(
-      "L^",
-      prepend(
-        "........H#",
-        prepend(
-          "....#...##",
-          prepend(
-            "....#...##",
-            prepend(
-              "....#...##",
-              prepend(
-                "....#...##",
-                prepend(
-                  "........##",
-                  prepend(
-                    "........##",
-                    prepend("##########", List$Empty$const)
-                  )
-                )
-              )
-            )
-          )
-        )
-      )
-    ),
-    prepend(
-      new Chunk(
-        "L^",
-        prepend(
-          ".......$##",
-          prepend(
-            "....#..###",
-            prepend(
-              "....#..###",
-              prepend(
-                "....#..###",
-                prepend(
-                  "....#..###",
-                  prepend(
-                    ".......###",
-                    prepend(
-                      ".......###",
-                      prepend("##########", List$Empty$const)
-                    )
-                  )
-                )
-              )
-            )
-          )
-        )
-      ),
-      prepend(
-        new Chunk(
-          "L",
-          prepend(
-            "##########",
-            prepend(
-              "##.......#",
-              prepend(
-                "##.....$.#",
-                prepend(
-                  ".#...#####",
-                  prepend(
-                    ".#...#####",
-                    prepend(
-                      ".....#####",
-                      prepend(
-                        ".....#####",
-                        prepend("##########", List$Empty$const)
-                      )
-                    )
-                  )
-                )
-              )
-            )
-          )
-        ),
-        prepend(
-          new Chunk(
-            "L",
-            prepend(
-              "##########",
-              prepend(
-                "##......##",
-                prepend(
-                  "##....H.##",
-                  prepend(
-                    ".#..######",
-                    prepend(
-                      ".#..######",
-                      prepend(
-                        "....######",
-                        prepend(
-                          "....######",
-                          prepend("##########", List$Empty$const)
-                        )
-                      )
-                    )
-                  )
-                )
-              )
-            )
-          ),
-          prepend(
-            new Chunk(
-              "L",
-              prepend(
-                ".........#",
-                prepend(
-                  ".....P...#",
-                  prepend(
-                    ".....##..#",
-                    prepend(
-                      ".....##..#",
-                      prepend(
-                        ".....##..#",
-                        prepend(
-                          ".........#",
-                          prepend(
-                            ".........#",
-                            prepend("##########", List$Empty$const)
-                          )
-                        )
-                      )
-                    )
-                  )
-                )
-              )
-            ),
-            List$Empty$const
-          )
-        )
-      )
-    )
-  );
-}
-__name(hedgelands_bonus, "hedgelands_bonus");
-function summit_bonus() {
-  return prepend(
-    new Chunk(
-      "L^",
-      prepend(
-        "......H...",
-        prepend(
-          "......####",
-          prepend(
-            "...#..####",
-            prepend(
-              "...#..####",
-              prepend(
-                "...#..####",
-                prepend(
-                  "......####",
-                  prepend(
-                    "......####",
-                    prepend("##########", List$Empty$const)
-                  )
-                )
-              )
-            )
-          )
-        )
-      )
-    ),
-    prepend(
-      new Chunk(
-        "L",
-        prepend(
-          "##########",
-          prepend(
-            "##.......#",
-            prepend(
-              "##.....$.#",
-              prepend(
-                ".#..######",
-                prepend(
-                  ".#..######",
-                  prepend(
-                    "....######",
-                    prepend(
-                      "....######",
-                      prepend("##########", List$Empty$const)
-                    )
-                  )
-                )
-              )
-            )
-          )
-        )
-      ),
-      prepend(
-        new Chunk(
-          "L^",
-          prepend(
-            ".........#",
-            prepend(
-              "......P..#",
-              prepend(
-                "......#..#",
-                prepend(
-                  "......#..#",
-                  prepend(
-                    "......#..#",
-                    prepend(
-                      ".........#",
-                      prepend(
-                        ".........#",
-                        prepend("##########", List$Empty$const)
-                      )
-                    )
-                  )
-                )
-              )
-            )
-          )
-        ),
-        prepend(
-          new Chunk(
-            "L",
-            prepend(
-              "##########",
-              prepend(
-                "#........#",
-                prepend(
-                  "#....H...#",
-                  prepend(
-                    ".#...#####",
-                    prepend(
-                      ".#...#####",
-                      prepend(
-                        ".....#####",
-                        prepend(
-                          ".....#####",
-                          prepend("##########", List$Empty$const)
-                        )
-                      )
-                    )
-                  )
-                )
-              )
-            )
-          ),
-          List$Empty$const
-        )
-      )
-    )
-  );
-}
-__name(summit_bonus, "summit_bonus");
-function spire_bonus() {
-  return prepend(
-    new Chunk(
-      "L^",
-      prepend(
-        ".......H##",
-        prepend(
-          "....#..###",
-          prepend(
-            "....#..###",
-            prepend(
-              "....#..###",
-              prepend(
-                "....#..###",
-                prepend(
-                  ".......###",
-                  prepend(
-                    ".......###",
-                    prepend("##########", List$Empty$const)
-                  )
-                )
-              )
-            )
-          )
-        )
-      )
-    ),
-    prepend(
-      new Chunk(
-        "L",
-        prepend(
-          "##########",
-          prepend(
-            "##......##",
-            prepend(
-              "##....H.##",
-              prepend(
-                ".#..######",
-                prepend(
-                  ".#..######",
-                  prepend(
-                    "....######",
-                    prepend(
-                      "....######",
-                      prepend("##########", List$Empty$const)
-                    )
-                  )
-                )
-              )
-            )
-          )
-        )
-      ),
-      prepend(
-        new Chunk(
-          "L",
-          prepend(
-            "##########",
-            prepend(
-              "##.......#",
-              prepend(
-                "##.....$.#",
-                prepend(
-                  ".#...#####",
-                  prepend(
-                    ".#...#####",
-                    prepend(
-                      ".....#####",
-                      prepend(
-                        ".....#####",
-                        prepend("##########", List$Empty$const)
-                      )
-                    )
-                  )
-                )
-              )
-            )
-          )
-        ),
-        prepend(
-          new Chunk(
-            "L",
-            prepend(
-              ".........#",
-              prepend(
-                ".....P...#",
-                prepend(
-                  ".....##..#",
-                  prepend(
-                    ".....##..#",
-                    prepend(
-                      ".....##..#",
-                      prepend(
-                        ".........#",
-                        prepend(
-                          ".........#",
-                          prepend("##########", List$Empty$const)
-                        )
-                      )
-                    )
-                  )
-                )
-              )
-            )
-          ),
-          List$Empty$const
-        )
-      )
-    )
-  );
-}
-__name(spire_bonus, "spire_bonus");
-function bonus_chunks(zone) {
-  if (zone === 2) {
-    return spire_bonus();
-  } else if (zone === 3) {
-    return summit_bonus();
-  } else {
-    return hedgelands_bonus();
-  }
-}
-__name(bonus_chunks, "bonus_chunks");
-function chars(row) {
-  return map3(
-    to_utf_codepoints(row),
-    (c2) => {
-      return utf_codepoint_list_to_string(prepend(c2, List$Empty$const));
-    }
-  );
-}
-__name(chars, "chars");
-function flip(c2) {
-  let _block;
-  let _pipe = chars(c2.opens);
-  let _pipe$1 = map3(
-    _pipe,
-    (s2) => {
-      if (s2 === "L") {
-        return "R";
-      } else if (s2 === "R") {
-        return "L";
-      } else {
-        return s2;
-      }
-    }
-  );
-  _block = concat2(_pipe$1);
-  let swap = _block;
-  return new Chunk(
-    swap,
-    map3(
-      c2.rows,
-      (row) => {
-        let _pipe$2 = to_utf_codepoints(row);
-        let _pipe$3 = reverse2(_pipe$2);
-        return utf_codepoint_list_to_string(_pipe$3);
-      }
-    )
-  );
-}
-__name(flip, "flip");
-function both_ways(cs2) {
-  return flat_map(
-    cs2,
-    (c2) => {
-      return prepend(c2, prepend(flip(c2), List$Empty$const));
-    }
-  );
-}
-__name(both_ways, "both_ways");
 function hedgelands() {
   return toList([
     new Chunk(
@@ -40357,8 +39916,56 @@ function path_chunks(zone) {
   }
 }
 __name(path_chunks, "path_chunks");
+function chars(row) {
+  return map3(
+    to_utf_codepoints(row),
+    (c2) => {
+      return utf_codepoint_list_to_string(prepend(c2, List$Empty$const));
+    }
+  );
+}
+__name(chars, "chars");
+function flip(c2) {
+  let _block;
+  let _pipe = chars(c2.opens);
+  let _pipe$1 = map3(
+    _pipe,
+    (s2) => {
+      if (s2 === "L") {
+        return "R";
+      } else if (s2 === "R") {
+        return "L";
+      } else {
+        return s2;
+      }
+    }
+  );
+  _block = concat2(_pipe$1);
+  let swap = _block;
+  return new Chunk(
+    swap,
+    map3(
+      c2.rows,
+      (row) => {
+        let _pipe$2 = to_utf_codepoints(row);
+        let _pipe$3 = reverse2(_pipe$2);
+        return utf_codepoint_list_to_string(_pipe$3);
+      }
+    )
+  );
+}
+__name(flip, "flip");
+function both_ways(cs2) {
+  return flat_map(
+    cs2,
+    (c2) => {
+      return prepend(c2, prepend(flip(c2), List$Empty$const));
+    }
+  );
+}
+__name(both_ways, "both_ways");
 function pools(zone) {
-  return [both_ways(path_chunks(zone)), both_ways(bonus_chunks(zone))];
+  return both_ways(path_chunks(zone));
 }
 __name(pools, "pools");
 function kind(ch2) {
@@ -40968,21 +40575,15 @@ function reach(g2, from, wall2) {
   return spread(g2, from, cells(from), List$Empty$const, wall2);
 }
 __name(reach, "reach");
-function air(g2, rows2, bonus) {
+function air(g2, rows2) {
   let mid_x = globalThis.Math.trunc(g2.w / 2);
   let mid_y = globalThis.Math.trunc(height * rows2 / 2);
-  let out = /* @__PURE__ */ __name((x2, y2) => {
-    return !contains(
-      bonus,
-      [divideInt(x2 - tunnel2, width), divideInt(y2, height)]
-    );
-  }, "out");
   let open = /* @__PURE__ */ __name((x2, y2) => {
     return !solid(g2, x2, y2) && !solid(g2, x2 + 4, y2) && !solid(g2, x2, y2 + 1) && !solid(
       g2,
       x2 + 4,
       y2 + 1
-    ) && out(x2, y2) && out(x2 + 4, y2);
+    );
   }, "open");
   let spots$1 = range(
     tunnel2 + 2,
@@ -41231,12 +40832,6 @@ function marks(chunks) {
             return true;
           } else if ($3 === "h") {
             return true;
-          } else if ($3 === "H") {
-            return true;
-          } else if ($3 === "$") {
-            return true;
-          } else if ($3 === "P") {
-            return true;
           } else {
             return false;
           }
@@ -41375,18 +40970,6 @@ function check(zone, cols, rows2, chunks) {
       ) && clear(g2, m2[0] + 1, m2[1]);
     }
   );
-  let prized = flatten(
-    prepend(
-      of2("H"),
-      prepend(of2("$"), prepend(of2("P"), List$Empty$const))
-    )
-  );
-  let bonus = map3(
-    prized,
-    (p2) => {
-      return [divideInt(p2[0] - tunnel2, width), divideInt(p2[1], height)];
-    }
-  );
   let level$1 = rects(g2, rows2);
   let door_spots2 = map3(
     doors,
@@ -41400,24 +40983,9 @@ function check(zone, cols, rows2, chunks) {
     spots(spawns),
     door_spots2,
     List$Empty$const,
-    air(g2, rows2, bonus),
+    air(g2, rows2),
     zone + 1,
-    filter_map(
-      marks$1,
-      (m2) => {
-        let at$1 = /* @__PURE__ */ __name((p2) => {
-          return new Ok([identity(m2[0]) + 0.5, identity(m2[1]), p2]);
-        }, "at$1");
-        let $3 = m2[2];
-        if ($3 === "H") {
-          return at$1(new Hearts(heap));
-        } else if ($3 === "$") {
-          return at$1(new Cache(cache_xp(zone)));
-        } else {
-          return new Error2(void 0);
-        }
-      }
-    ),
+    List$Empty$const,
     false
   );
   let first3 = prepend(
@@ -41464,47 +41032,27 @@ function check(zone, cols, rows2, chunks) {
     () => {
       let walls2 = reach(g2, prepend(entry, List$Empty$const), true);
       let tests = prepend(
-        [
-          "reward",
-          () => {
-            return all(
-              prized,
-              (p2) => {
-                return stands(walls2, p2) && !stands(base, p2);
-              }
-            );
-          }
-        ],
+        ["trap", () => {
+          return no_traps(base, goals);
+        }],
         prepend(
-          ["trap", () => {
-            return no_traps(base, goals);
+          ["trap with a wall-jump", () => {
+            return no_traps(walls2, goals);
           }],
           prepend(
-            ["trap with a wall-jump", () => {
-              return no_traps(walls2, goals);
-            }],
-            prepend(
-              [
-                "ledge",
-                () => {
-                  let _pipe = keys2(walls2.seen);
-                  return all(
-                    _pipe,
-                    (n2) => {
-                      let $3 = unnode(n2);
-                      let x2 = $3[0];
-                      let y2 = $3[1];
-                      let k2 = $3[2];
-                      return k2 !== 0 || has2(base.seen, n2) || contains(
-                        bonus,
-                        [divideInt(x2 - tunnel2, width), divideInt(y2, height)]
-                      );
-                    }
-                  );
-                }
-              ],
-              List$Empty$const
-            )
+            [
+              "ledge",
+              () => {
+                let _pipe = keys2(walls2.seen);
+                return all(
+                  _pipe,
+                  (n2) => {
+                    return unnode(n2)[2] !== 0 || has2(base.seen, n2);
+                  }
+                );
+              }
+            ],
+            List$Empty$const
           )
         )
       );
@@ -41668,10 +41216,6 @@ function beside(path, free) {
   }
 }
 __name(beside, "beside");
-function opens(c2, side2) {
-  return contains_string(c2.opens, side2);
-}
-__name(opens, "opens");
 function has_doors(c2) {
   return any(
     c2.rows,
@@ -41681,6 +41225,10 @@ function has_doors(c2) {
   );
 }
 __name(has_doors, "has_doors");
+function opens(c2, side2) {
+  return contains_string(c2.opens, side2);
+}
+__name(opens, "opens");
 function fits(c2, need, last4) {
   let vertical2 = /* @__PURE__ */ __name((s2) => {
     return opens(c2, s2) === contains_string(need, s2);
@@ -41690,7 +41238,7 @@ function fits(c2, need, last4) {
     "L"
   )) && (!contains_string(need, "R") || opens(c2, "R")) && (!last4 || has_doors(
     c2
-  )) && !opens(c2, "^");
+  ));
 }
 __name(fits, "fits");
 function needs(path) {
@@ -41810,15 +41358,15 @@ function walk_up(cols, rows2, seed) {
           "let_assert",
           FILEPATH,
           "chunks",
-          191,
+          175,
           "walk_up",
           "Pattern match failed, no pattern matched the value.",
           {
             value: path,
-            start: 6128,
-            end: 6159,
-            pattern_start: 6139,
-            pattern_end: 6152
+            start: 5422,
+            end: 5453,
+            pattern_start: 5433,
+            pattern_end: 5446
           }
         );
       } else {
@@ -41864,7 +41412,7 @@ function walk_up(cols, rows2, seed) {
   })(_pipe);
 }
 __name(walk_up, "walk_up");
-function lay2(zone, pools2, seed) {
+function lay2(zone, pool2, seed) {
   let $3 = grid(zone);
   let cols = $3[0];
   let rows2 = $3[1];
@@ -41879,8 +41427,6 @@ function lay2(zone, pools2, seed) {
   let $1 = _block;
   let path = $1[0];
   let seed$1 = $1[1];
-  let pool2 = pools2[0];
-  let bonuses = pools2[1];
   let fill = filter(
     pool2,
     (c2) => {
@@ -41941,78 +41487,40 @@ function lay2(zone, pools2, seed) {
     }
   );
   let off = _block$1;
-  let bonus_fits = /* @__PURE__ */ __name((b2, cell) => {
-    return (!opens(b2, "L") || contains(path, [cell[0] - 1, cell[1]])) && (!opens(
-      b2,
-      "R"
-    ) || contains(path, [cell[0] + 1, cell[1]])) && (!opens(b2, "^") || cell[1] === rows2 - 1);
-  }, "bonus_fits");
-  let $32 = pick(
-    filter(
-      off,
-      (cell) => {
-        return any(
-          bonuses,
-          (_capture) => {
-            return bonus_fits(_capture, cell);
-          }
-        );
-      }
-    ),
-    seed$2
-  );
-  let where = $32[0];
-  let seed$3 = $32[1];
-  let open = beside(
-    path,
-    filter(off, (cell) => {
-      return !isEqual(new Ok(cell), where);
-    })
-  );
-  let $4 = fold2(
+  let open = beside(path, off);
+  let $32 = fold2(
     off,
-    [List$Empty$const, seed$3],
+    [List$Empty$const, seed$2],
     (acc2, cell) => {
       let extra2 = acc2[0];
-      let seed$42 = acc2[1];
+      let seed$32 = acc2[1];
       let _block$2;
-      let $6 = isEqual(new Ok(cell), where);
-      let $7 = contains(open, cell);
-      if ($6) {
-        _block$2 = pick(
-          filter(
-            bonuses,
-            (_capture) => {
-              return bonus_fits(_capture, cell);
-            }
-          ),
-          seed$42
-        );
-      } else if ($7) {
-        _block$2 = pick(fill, seed$42);
+      let $5 = contains(open, cell);
+      if ($5) {
+        _block$2 = pick(fill, seed$32);
       } else if (cell[1] === rows2 - 1) {
-        _block$2 = [new Ok(sky), seed$42];
+        _block$2 = [new Ok(sky), seed$32];
       } else {
-        _block$2 = [new Ok(rock), seed$42];
+        _block$2 = [new Ok(rock), seed$32];
       }
-      let $52 = _block$2;
-      let got = $52[0];
-      let seed$52 = $52[1];
+      let $42 = _block$2;
+      let got = $42[0];
+      let seed$42 = $42[1];
       if (got instanceof Ok) {
         let c2 = got[0];
-        return [prepend([cell, c2, false], extra2), seed$52];
+        return [prepend([cell, c2, false], extra2), seed$42];
       } else {
-        return [extra2, seed$52];
+        return [extra2, seed$42];
       }
     }
   );
-  let extra = $4[0];
-  let seed$4 = $4[1];
+  let extra = $32[0];
+  let seed$3 = $32[1];
   let chunks = append(placed$1, reverse2(extra));
-  let $5 = fill_slots(chunks, seed$4);
-  let chunks$1 = $5[0];
-  let seed$5 = $5[1];
-  return [chunks$1, length(placed$1) === length(path), seed$5];
+  let $4 = fill_slots(chunks, seed$3);
+  let chunks$1 = $4[0];
+  let seed$4 = $4[1];
+  return [chunks$1, length(placed$1) === length(path), seed$4];
 }
 __name(lay2, "lay");
 function roll(zone, pools2, seed) {
@@ -43301,12 +42809,12 @@ var Camp = class extends CustomType {
   }
 };
 var Kind$Camp$const = new Camp();
-var Cache2 = class extends CustomType {
+var Cache = class extends CustomType {
   static {
     __name(this, "Cache");
   }
 };
-var Kind$Cache$const = new Cache2();
+var Kind$Cache$const = new Cache();
 var Room = class extends CustomType {
   static {
     __name(this, "Room");
@@ -43961,7 +43469,7 @@ function pick2(r2, zone, easy, tally2, seed) {
     _block$2 = new Tally(tally2.cache, tally2.dangerous + 1, tally2.shrine);
   } else if (kind2 instanceof RedShrine) {
     _block$2 = new Tally(tally2.cache, tally2.dangerous, tally2.shrine + 1);
-  } else if (kind2 instanceof Cache2) {
+  } else if (kind2 instanceof Cache) {
     _block$2 = new Tally(tally2.cache + 1, tally2.dangerous, tally2.shrine);
   } else {
     _block$2 = tally2;
@@ -56551,25 +56059,17 @@ function prizes(t2, p2) {
       let x2 = prize[0];
       let y2 = prize[1];
       let what = prize[2];
-      if (what instanceof Hearts) {
-        if (hearts) {
-          let n2 = what[0];
-          return map3(
-            range(0, n2, List$Empty$const, prepend2),
-            (i2) => {
-              let off = (identity(i2) - identity(n2 - 1) / 2) * 0.3;
-              return new Drop3(x2 + off, y2, 0, 0, Loot$Heart$const);
-            }
-          );
-        } else {
-          return List$Empty$const;
-        }
-      } else {
-        let xp3 = what.xp;
-        return prepend(
-          new Drop3(x2, y2, 0, 0, new Shard(xp3)),
-          List$Empty$const
+      if (hearts) {
+        let n2 = what[0];
+        return map3(
+          range(0, n2, List$Empty$const, prepend2),
+          (i2) => {
+            let off = (identity(i2) - identity(n2 - 1) / 2) * 0.3;
+            return new Drop3(x2 + off, y2, 0, 0, Loot$Heart$const);
+          }
         );
+      } else {
+        return List$Empty$const;
       }
     }
   );
@@ -57081,11 +56581,8 @@ function zone_mix(zone) {
       prepend(
         [Kind$Flyer$const, 2],
         prepend(
-          [Kind$Bouncer$const, 1],
-          prepend(
-            [Kind$Shooter$const, 1],
-            prepend([Kind$Hexer$const, 1], List$Empty$const)
-          )
+          [Kind$Bouncer$const, 2],
+          prepend([Kind$Hexer$const, 1], List$Empty$const)
         )
       ),
       prepend([Kind$Bouncer$const, 1], List$Empty$const),
@@ -58273,7 +57770,7 @@ function door_kind(d2) {
         return "shrine";
       } else if ($22 instanceof Camp) {
         return "camp";
-      } else if ($22 instanceof Cache2) {
+      } else if ($22 instanceof Cache) {
         return "cache";
       } else {
         return "";
@@ -64096,10 +63593,10 @@ function nth_room(i2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 323656,
-        end: 323706,
-        pattern_start: 323667,
-        pattern_end: 323674
+        start: 323694,
+        end: 323744,
+        pattern_start: 323705,
+        pattern_end: 323712
       }
     );
   } else {
@@ -65499,7 +64996,7 @@ function use_door(world2, up_fresh) {
                 _block$9 = start_clock(_pipe$1);
               } else if ($18 instanceof Camp) {
                 _block$9 = load_camp(world$3, depth);
-              } else if ($18 instanceof Cache2) {
+              } else if ($18 instanceof Cache) {
                 _block$9 = load_cache(world$3, depth);
               } else {
                 let _pipe = load_room(
@@ -65706,7 +65203,7 @@ function use_door(world2, up_fresh) {
                 _block$10 = world$4;
               } else if ($19 instanceof Camp) {
                 _block$10 = world$4;
-              } else if ($19 instanceof Cache2) {
+              } else if ($19 instanceof Cache) {
                 _block$10 = world$4;
               } else {
                 let r2 = $18;
@@ -68096,10 +67593,10 @@ function cache_payoff(hits2, over_par, floor2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 308341,
-        end: 308392,
-        pattern_start: 308352,
-        pattern_end: 308362
+        start: 308379,
+        end: 308430,
+        pattern_start: 308390,
+        pattern_end: 308400
       }
     );
   }
@@ -68149,10 +67646,10 @@ function climb(world2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 309591,
-          end: 309722,
-          pattern_start: 309602,
-          pattern_end: 309615
+          start: 309629,
+          end: 309760,
+          pattern_start: 309640,
+          pattern_end: 309653
         }
       );
     }
@@ -68170,10 +67667,10 @@ function climb(world2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 309729,
-          end: 309779,
-          pattern_start: 309740,
-          pattern_end: 309756
+          start: 309767,
+          end: 309817,
+          pattern_start: 309778,
+          pattern_end: 309794
         }
       );
     }
@@ -82915,10 +82412,10 @@ function npc_lines(world2, n2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 315159,
-          end: 315210,
-          pattern_start: 315170,
-          pattern_end: 315178
+          start: 315197,
+          end: 315248,
+          pattern_start: 315208,
+          pattern_end: 315216
         }
       );
     }
@@ -82935,10 +82432,10 @@ function npc_lines(world2, n2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 315275,
-          end: 315337,
-          pattern_start: 315286,
-          pattern_end: 315304
+          start: 315313,
+          end: 315375,
+          pattern_start: 315324,
+          pattern_end: 315342
         }
       );
     } else {
@@ -82953,10 +82450,10 @@ function npc_lines(world2, n2) {
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 315275,
-            end: 315337,
-            pattern_start: 315286,
-            pattern_end: 315304
+            start: 315313,
+            end: 315375,
+            pattern_start: 315324,
+            pattern_end: 315342
           }
         );
       } else {
@@ -83126,7 +82623,7 @@ function hollow_seal(h2) {
   let $3 = h2.seal;
   if ($3 instanceof Some) {
     if ($3[0] instanceof ShieldBash) {
-      return "bash";
+      return "shield";
     } else {
       return "dash";
     }
@@ -84116,7 +83613,9 @@ var assetlist_default = [
   ["art/audio/sfx/move-walljump.arcade-1.webm", 1422],
   ["art/audio/sfx/move-walljump.grit-1.webm", 1419],
   ["art/audio/sfx/shoot-bow.arcade-1.webm", 2303],
-  ["art/audio/sfx/shoot-cards.grit-2.webm", 891],
+  ["art/audio/sfx/shoot-cards.flick-1.webm", 1179],
+  ["art/audio/sfx/shoot-cards.snap-1.webm", 1050],
+  ["art/audio/sfx/shoot-cards.snap-2.webm", 933],
   ["art/audio/sfx/shoot-wand.grit-3.webm", 2445],
   ["art/audio/sfx/skill-bigdrip.grit-2.webm", 4356],
   ["art/audio/sfx/skill-bigdrip.grit-3.webm", 4416],
@@ -84373,7 +83872,7 @@ var assetlist_default = [
   ["art/zones/forest-near.webp", 236876],
   ["art/zones/mine-far.webp", 108420],
   ["art/zones/mine-near.webp", 257078],
-  ["art/zones/spire-far.webp", 58858],
+  ["art/zones/spire-far.webp", 121116],
   ["art/zones/spire-near.webp", 196442]
 ];
 
@@ -88564,19 +88063,40 @@ var bannerMap = /* @__PURE__ */ __name((THREE, fill, zone) => canvasTexture(THRE
   }
 }), "bannerMap");
 var flagMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 96, 128, (g2) => {
-  g2.lineWidth = 5;
-  g2.strokeStyle = INK2;
+  g2.strokeStyle = "#6b4a3a";
+  g2.lineWidth = 3;
   g2.beginPath();
-  g2.moveTo(14, 124);
-  g2.lineTo(14, 6);
+  g2.moveTo(14, 126);
+  g2.lineTo(14, 10);
   g2.stroke();
+  g2.fillStyle = "#6b4a3a";
   g2.beginPath();
-  g2.moveTo(16, 8);
-  g2.quadraticCurveTo(52, 0, 90, 22);
-  g2.quadraticCurveTo(56, 34, 16, 50);
-  g2.closePath();
-  g2.fillStyle = "#d94c43";
+  g2.arc(14, 8, 4, 0, Math.PI * 2);
   g2.fill();
+  const pennant = /* @__PURE__ */ __name(() => {
+    g2.beginPath();
+    g2.moveTo(15, 14);
+    g2.bezierCurveTo(38, 8, 58, 22, 88, 16);
+    g2.lineTo(70, 31);
+    g2.lineTo(86, 46);
+    g2.bezierCurveTo(58, 50, 38, 38, 15, 46);
+    g2.closePath();
+  }, "pennant");
+  pennant();
+  g2.fillStyle = "#d07a6c";
+  g2.fill();
+  g2.save();
+  g2.clip();
+  g2.fillStyle = "rgba(244, 196, 182, 0.7)";
+  g2.beginPath();
+  g2.moveTo(15, 14);
+  g2.bezierCurveTo(38, 8, 58, 22, 88, 16);
+  g2.lineTo(88, 24);
+  g2.bezierCurveTo(58, 30, 38, 18, 15, 24);
+  g2.fill();
+  g2.restore();
+  g2.lineWidth = 2.5;
+  pennant();
   g2.stroke();
 }), "flagMap");
 var wingMap = /* @__PURE__ */ __name((THREE, fill) => canvasTexture(THREE, 64, 48, (g2) => {
@@ -89445,12 +88965,12 @@ var Arena2 = class extends CustomType {
   }
 };
 var Room$Arena$const = new Arena2();
-var Cache3 = class extends CustomType {
+var Cache2 = class extends CustomType {
   static {
     __name(this, "Cache");
   }
 };
-var Room$Cache$const = new Cache3();
+var Room$Cache$const = new Cache2();
 var Hidden = class extends CustomType {
   static {
     __name(this, "Hidden");
@@ -89782,7 +89302,7 @@ function step4(run2, m2) {
       } else if (a2 instanceof OffTheMap) {
         return m2.hidden;
       } else {
-        return m2.room instanceof Cache3 && m2.prize && !room_hurt;
+        return m2.room instanceof Cache2 && m2.prize && !room_hurt;
       }
     }
   );
@@ -90135,9 +89655,9 @@ function createFeatBoard({ save: save2, padIn: padIn2 = /* @__PURE__ */ __name((
     const s2 = save2.get(), notes2 = board(s2), done3 = s2.feats.done.length;
     const note = /* @__PURE__ */ __name((f2, i2) => `<div class="note" style="--r:${[-1.5, 1.2, -0.6][i2 % 3]}deg"><b>${esc3(f2.name)}</b><span>${esc3(f2.what)}</span>` + (progress(s2, f2) ? `<i>${esc3(progress(s2, f2))}</i>` : "") + `<em>${deltaIcon(12)}+${f2.pay}${f2.look ? ` and ${esc3(item(f2.look).name)}` : ""}</em></div>`, "note");
     const trick = /* @__PURE__ */ __name((t2) => s2.feats.tricks.includes(t2.id) ? `<li class="found"><b>${esc3(t2.cls)}</b><span>${esc3(t2.name)} \u2713</span></li>` : `<li><b>${esc3(t2.cls)}</b><span>${esc3(t2.hint)}</span><em>${deltaIcon(12)}+${t2.pay}</em></li>`, "trick");
-    const list = all2().toArray(), got = list.filter((a2) => s2.achieved.includes(id2(a2)));
-    const ach = /* @__PURE__ */ __name((a2) => s2.achieved.includes(id2(a2)) ? `<li class="got" title="${esc3(rule(a2))}">\u2713 ${esc3(name3(a2))}</li>` : "<li>?</li>", "ach");
-    el2.innerHTML = `<h2>Feats</h2>` + (notes2.length ? `<div class="notes">${notes2.map(note).join("")}</div>` : "<p>Every feat on the board is done.</p>") + `<h3>Class tricks</h3><ul class="tricks">${CLASS_FEATS.map(trick).join("")}</ul><h3>Achievements \xB7 ${got.length} / ${list.length}</h3><ul class="ach">${[...got, ...list.filter((a2) => !got.includes(a2))].map(ach).join("")}</ul><p class="dim">${done3} of ${FEATS.length} done \xB7 finish one and the next goes up \xB7 ${buttonOr("B", "Esc", padIn2())}: close</p>`;
+    const got = all2().toArray().filter((a2) => s2.achieved.includes(id2(a2)));
+    const ach = /* @__PURE__ */ __name((a2) => `<li class="got" title="${esc3(rule(a2))}">\u2713 ${esc3(name3(a2))}</li>`, "ach");
+    el2.innerHTML = `<h2>Feats</h2>` + (notes2.length ? `<div class="notes">${notes2.map(note).join("")}</div>` : "<p>Every feat on the board is done.</p>") + `<h3>Class tricks</h3><ul class="tricks">${CLASS_FEATS.map(trick).join("")}</ul><h3>Achievements \xB7 ${got.length}</h3>` + (got.length ? `<ul class="ach">${got.map(ach).join("")}</ul>` : '<p class="dim">None yet. Each one is a secret until you earn it.</p>') + `<p class="dim">${done3} done \xB7 finish one and the next goes up \xB7 ${buttonOr("B", "Esc", padIn2())}: close</p>`;
   }
   __name(render, "render");
   function close() {
@@ -90421,6 +89941,9 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Off-path pockets with hearts and caches are gone: hidden rooms are the secret now, and a sealed one shows the real sigil of the move that opens it (shield bash, dash). The Spire has fewer slingers and more bouncers.",
+    "Up on the Spire the sky is clear: no castle at eye level, just clouds and peaks below, and the backdrop is sharper. The summit flag in the camp is a softer, smaller pennant.",
+    "Heroes stand on planks again instead of hovering a hair above them. The feat board lists the achievements you've earned and keeps the rest a secret. The Thief's dash sounds like everyone else's, and the Trickster's cards snap like cards.",
     "The skill tree no longer opens by itself at a Camp when you have no points to spend.",
     "Enemies and bosses have their own sounds now: a boar's charge, a bat's swoop, a slime's squelch, the Foreman's whistle and dynamite, the Bell-Keeper's toll, and a roar when a boss gets angry. Wall slides scrape, camp fires crackle, chests, jackpots, forging and beacons have their own sounds, the Options menu ticks, and a new zone, a boss room, a rest stop and a hidden room each get a short tune.",
     "With a plan set on the skill tree, level-ups spend along it quietly: no reminder, and the node flies into your plan. When the plan is done, the next Camp, rest stop or beacon asks for your next goal.",
@@ -90480,7 +90003,7 @@ var changelog_default = [
     "Castle walls no longer show up in a lighter stone than the floor on some screens.",
     "Hedges and walls keep their dark outline all the way down to the grass.",
     "The Mender (and the Linker and Gravedigger) no longer flicker and blotch as they animate in the later zones.",
-    "Achievements: 19 secret ones to find, listed on the hub's feat board, with a card when you earn one.",
+    "Achievements: secret ones to find, listed on the hub's feat board once earned, with a card when you earn one.",
     "The Knight's Executioner is now Parry: swing at an arrow or bolt to break it. New run speed nodes (+5% each, up to +20%) on the Knight, Warrior and Berserker rings and the Fighter highways.",
     "The Knight's Ram leap and shield bash no longer get hit by the enemy they ram into.",
     "Basecamp: the shop wagon and the treeline are see-through where they should be, birds cross the sky on their own, you stand on the lookout's deck, and floors lose their black top line.",
@@ -90732,7 +90255,7 @@ function zoneBackdrop(zone, box3) {
   if (zone.summit && Object.keys(delta.get().best).length) {
     const n2 = copies(FAR_W * s2, FAR_DRIFT), [u2, v3] = zone.summit;
     for (let i2 = 0; i2 < n2; i2++) {
-      const flag = summitFlag(three_module_min_exports, 1.6);
+      const flag = summitFlag(three_module_min_exports, 1.2);
       flag.position.set(-FAR_W * n2 / 2 + FAR_W * (i2 + (zone.mirror && i2 % 2 ? 1 - u2 : u2)), FAR_H * (0.5 - v3), 0.2);
       far3.add(flag);
     }
@@ -91298,6 +90821,8 @@ var FACES_LEFT = /* @__PURE__ */ new Set(["Hunter", "Duelist", "Thief", "Cavalie
 var ME_H = 1.6;
 var showBox = false;
 var turn = 1;
+var SOLE = 6;
+var feetLine = /* @__PURE__ */ __name((sheet) => ME_H * (sheet.feet + SOLE) / sheet.px, "feetLine");
 var ANIMATED = /* @__PURE__ */ new Set(["Knight", "Paladin", "Wizard", "Cleric", "Thief", "Hunter", "Sorcerer", "Trickster", "Warrior", "Bandit", "Bard", "Alchemist", "Duelist", "Witch", "Cavalier"]);
 var SPRITES = {};
 var asked = /* @__PURE__ */ new Set();
@@ -92017,7 +91542,7 @@ function draft(at3, forest, quiet2 = false) {
 }
 __name(draft, "draft");
 var sealTex = {};
-var sealArt = /* @__PURE__ */ __name((kind2) => sealTex[kind2] ??= drawn((g2) => {
+var sealArt = /* @__PURE__ */ __name((glyph) => sealTex[glyph] ??= drawn((g2) => {
   g2.beginPath();
   g2.roundRect(14, 6, 68, 84, 14);
   g2.fillStyle = "#cfc3b4";
@@ -92030,18 +91555,13 @@ var sealArt = /* @__PURE__ */ __name((kind2) => sealTex[kind2] ??= drawn((g2) =>
   g2.moveTo(70, 66);
   g2.lineTo(60, 74);
   g2.stroke();
-  g2.lineWidth = 6;
-  if (kind2 === "bash") {
-    shape2(g2, [[48, 22], [70, 30], [67, 54], [48, 74], [29, 54], [26, 30]], "#6ec6ff");
-  } else {
-    shape2(g2, [[30, 34], [52, 34], [68, 48], [52, 62], [30, 62], [46, 48]], "#ffd23d");
-    g2.beginPath();
-    g2.moveTo(22, 40);
-    g2.lineTo(32, 40);
-    g2.moveTo(18, 56);
-    g2.lineTo(30, 56);
-    g2.stroke();
-  }
+  g2.lineWidth = 5;
+  g2.beginPath();
+  g2.arc(48, 48, 27, 0, Math.PI * 2);
+  g2.fillStyle = glyph === "shield" ? KIND.skill : KIND.move;
+  g2.fill();
+  g2.stroke();
+  drawGlyph(g2, glyph, 48, 48, 17, "#fff");
 }), "sealArt");
 function syncHidden(now) {
   const h2 = world.hollow instanceof Some ? world.hollow[0] : null;
@@ -94770,7 +94290,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "f89cd125d288" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "3c3def0d8f5d" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -94827,7 +94347,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"c84679d"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "f89cd125d288" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"ff0dec5"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "3c3def0d8f5d" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -95295,7 +94815,7 @@ function liveHero(s2, p2, dt2) {
   if (framed) {
     const f2 = sheet.idle[Math.floor((performance.now() / 1e3 + s2.n.x * 0.37) / sheet.breath) % sheet.idle.length];
     showCell(s2.live, f2, sheet.cols, sheet.rows);
-    [wide, tall, foot] = [ME_H * sheet.cell[0] / sheet.px, ME_H * sheet.cell[1] / sheet.px, ME_H * sheet.feet / sheet.px];
+    [wide, tall, foot] = [ME_H * sheet.cell[0] / sheet.px, ME_H * sheet.cell[1] / sheet.px, feetLine(sheet)];
   } else {
     showCell(s2.live, null, 1, 1);
     [wide, tall] = stickerSize(t2.image, ME_H);
@@ -95832,7 +95352,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "f89cd125d288" : "dev";
+var BUILD = true ? "3c3def0d8f5d" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -96048,6 +95568,7 @@ function hear(a2, b2) {
   if ((is2.Orb || 0) < (was2.Orb || 0)) play("block");
   for (const kind2 of Object.keys(is2)) {
     if (is2[kind2] <= (was2[kind2] || 0) || kind2 === "Orb") continue;
+    if (kind2 === "Knife" && p2.dashed) continue;
     play(kind2 === "Firebolt!" ? "boom" : kind2 === "Shockwave" || kind2 === "Hammer" ? "wave.shock" : kind2 === "JumpSlash" || kind2 === "DashStrike" ? "swing.light" : kind2 === "Arrow" ? "shoot.bow" : kind2 === "HexDrop" ? "drip" : kind2 === "BigDrop" ? "bigdrip" : "cast");
   }
   if (b2.enemies.toArray().some((e2) => telegraphing(e2)) && !a2.enemies.toArray().some((e2) => telegraphing(e2))) play("warn");
@@ -96412,7 +95933,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "f89cd125d288" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "3c3def0d8f5d" : "dev"}]`);
   }
 }
 __name(frame, "frame");
@@ -96651,7 +96172,7 @@ function frameBody(now) {
     const high = tall * pose.sy;
     me2.scale.set(wide * pose.sx * Math.sin(turn * Math.PI / 2), high, 1);
     me2.rotation.z = pose.tilt;
-    const lift3 = high / 2 - (sheet ? ME_H * sheet.feet * pose.sy / sheet.px : 0);
+    const lift3 = high / 2 - (sheet ? feetLine(sheet) * pose.sy : 0);
     me2.position.set(px + pose.dx - Math.sin(pose.tilt) * lift3, py + pose.dy + Math.cos(pose.tilt) * lift3, 0.6);
     me2.material.color.set(hurtFlash > 0 || death && !death.idle ? 16739179 : death ? 12103872 : p2.hexed > 0 ? 13808895 : p2.venom > 0 ? 11989154 : 16777215);
     me2.material.opacity = p2.shadow > 0 ? 0.4 : 1;
