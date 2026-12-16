@@ -21432,11 +21432,11 @@ function next_perch(e2, level, px, py) {
 __name(next_perch, "next_perch");
 function join_tops(loop$tops, loop$a, loop$b) {
   while (true) {
-    let tops = loop$tops;
+    let tops2 = loop$tops;
     let a2 = loop$a;
     let b2 = loop$b;
     let $3 = fold2(
-      tops,
+      tops2,
       [a2, b2],
       (span, r2) => {
         let a$1 = span[0];
@@ -21455,7 +21455,7 @@ function join_tops(loop$tops, loop$a, loop$b) {
     if ($1) {
       return [a2, b2];
     } else {
-      loop$tops = tops;
+      loop$tops = tops2;
       loop$a = a22;
       loop$b = b22;
     }
@@ -21464,14 +21464,14 @@ function join_tops(loop$tops, loop$a, loop$b) {
 __name(join_tops, "join_tops");
 function floor_span(level, x2, y2) {
   let near = body_thin / 2;
-  let tops = filter(
+  let tops2 = filter(
     level,
     (r2) => {
       return absolute_value2(r2.y + r2.h - y2) < 0.05;
     }
   );
   let under = filter(
-    tops,
+    tops2,
     (r2) => {
       return r2.x <= x2 + near && r2.x + r2.w >= x2 - near;
     }
@@ -21496,7 +21496,7 @@ function floor_span(level, x2, y2) {
     let b2 = fold2(under, x2, (b3, r2) => {
       return max3(b3, r2.x + r2.w);
     });
-    let $3 = join_tops(tops, a2, b2);
+    let $3 = join_tops(tops2, a2, b2);
     let a$1 = $3[0];
     let b$1 = $3[1];
     let $1 = fold2(
@@ -44555,7 +44555,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
     return base * f2 * b2.damage;
   }, "dmg");
   let shots = b2.knives + b2.level - 1;
-  let grown = 1 + 0.3 * identity(b2.level - 1);
+  let grown2 = 1 + 0.3 * identity(b2.level - 1);
   if (effect instanceof JumpSlash) {
     let k2 = b2.reach * b2.slash;
     let w2 = 2.6 * k2;
@@ -44579,7 +44579,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         0.15,
         true,
         true,
-        dmg(1 * grown),
+        dmg(1 * grown2),
         List$Empty$const,
         0,
         0,
@@ -44601,7 +44601,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         0.14,
         true,
         true,
-        dmg(0.8 * grown),
+        dmg(0.8 * grown2),
         List$Empty$const,
         0,
         0,
@@ -44630,7 +44630,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         0.15,
         false,
         true,
-        dmg(0.75 * grown),
+        dmg(0.75 * grown2),
         List$Empty$const,
         0,
         0,
@@ -44667,7 +44667,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         lob_ttl,
         false,
         false,
-        dmg(0.6 * grown),
+        dmg(0.6 * grown2),
         List$Empty$const,
         0,
         0,
@@ -44855,7 +44855,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         0.15,
         false,
         true,
-        dmg(hammer_hit * grown),
+        dmg(hammer_hit * grown2),
         List$Empty$const,
         0,
         0,
@@ -44887,7 +44887,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         drop_ttl,
         false,
         false,
-        dmg(drop_hit * hit * grown),
+        dmg(drop_hit * hit * grown2),
         List$Empty$const,
         0,
         0,
@@ -44919,7 +44919,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         drop_ttl,
         false,
         false,
-        dmg(drop_hit * hit * grown),
+        dmg(drop_hit * hit * grown2),
         List$Empty$const,
         0,
         0,
@@ -91472,6 +91472,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Visual lab: Spire ice reflects, snow sits on ledges, Castle windows frost.",
     "Visual lab: sounds pan left and right, each zone has its own echo, and the music dips when you're low on health.",
     "Visual lab: hits leave scorch marks, chips and splats that fade.",
     "Visual lab: light pools are soft again, and dark rooms stay readable.",
@@ -91670,7 +91671,11 @@ var LABS = [
   // lab-audio.js (TRIP-468): the group, and each of its effects
   { id: "audio.spatial", name: "\xB7 Left and right" },
   { id: "audio.reverb", name: "\xB7 Room echo" },
-  { id: "audio.mix", name: "\xB7 Music mix" }
+  { id: "audio.mix", name: "\xB7 Music mix" },
+  { id: "ice", name: "Ice reflections and frost" },
+  // lab-ice.js (TRIP-470)
+  { id: "snow", name: "Snow on ledges" }
+  // lab-snow.js (TRIP-470)
 ];
 var levelled = LABS.filter(({ id: id3 }) => !id3.includes("."));
 var most = /* @__PURE__ */ __name((id3) => Math.round((LABS.find((l2) => l2.id === id3)?.max ?? 2) * 10), "most");
@@ -92912,6 +92917,8 @@ var STREAK = 6;
 var PRESETS2 = {
   spark: { shape: SPARK, colours: [16774864, 16766042], size: [0.42, 0.12], life: [0.16, 0.3], speed: [5, 10], grav: -4, drag: 5, align: 1 },
   dust: { shape: PUFF, colours: [16051414], size: [0.28, 0.5], life: [0.3, 0.45], speed: [0.8, 2], grav: 0.6, drag: 4 },
+  powder: { shape: SNOW, colours: [16251903], size: [0.24, 0.1], life: [0.35, 0.55], speed: [1.2, 2.6], grav: -3, drag: 3 },
+  // snow knocked off a ledge (lab-snow.js)
   poof: { shape: PUFF, colours: [16051414, 15260879], size: [0.45, 0.9], life: [0.4, 0.6], speed: [1, 2.6], grav: 0.8, drag: 3 },
   leaf: { sky: 1, shape: LEAF2, colours: [9418842, 13152368, 14916170], size: [0.26, 0.26], life: [7, 9], speed: [0.2, 0.6], grav: -1.6, drag: 1.5, sway: 1.1, spin: 0.6 },
   mote: { sky: 1, shape: DOT, colours: [16770984, 16176266], size: [0.09, 0.09], life: [3, 5], speed: [0.05, 0.25], grav: 0, drag: 0, sway: 0.25 },
@@ -93774,6 +93781,308 @@ function audioFrame(world2, camera2) {
 __name(audioFrame, "audioFrame");
 useLab({ wire, place: place2 });
 
+// lab-ice.js
+var LAYER = 5;
+var DEPTH = 1.2;
+var OPACITY = 0.35;
+var ICE = [0.62, 0.78, 0.92];
+var COOL = 0.12;
+var RIPPLE = 0.025;
+var ICE_Z = 0.03;
+var BIG = /* @__PURE__ */ new Set(["fire", "orb", "bolt", "sweep", "beam", "wave", "smite", "shockwave", "boom", "flare"]);
+var reflects = /* @__PURE__ */ __name((art) => BIG.has(art), "reflects");
+function tops(rects2) {
+  const solids2 = rects2.filter((r2) => !r2.one_way), roof = Math.max(...rects2.map((r2) => r2.y + r2.h)), out = [];
+  for (const r2 of solids2) if (r2.y + r2.h + 1.8 < roof) for (const [a2, b2] of openEdges(r2, solids2).top) out.push([a2, b2, r2.y + r2.h, r2.h]);
+  for (const r2 of rects2) if (r2.one_way) out.push([r2.x, r2.x + r2.w, r2.y + r2.h, Math.min(r2.h, PLANK)]);
+  return out;
+}
+__name(tops, "tops");
+var VERT4 = `
+attribute vec2 ice; // its top, and how deep its reflection goes
+varying vec3 vW; varying float vDeep;
+void main() {
+  vW = vec3(position.xy, ice.x); vDeep = ice.y;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+var FRAG3 = `
+uniform sampler2D picture; uniform vec4 view; uniform float time, strength;
+varying vec3 vW; varying float vDeep;
+void main() {
+  float d = vW.z - vW.y, f = d / vDeep;
+  float step_ = f < 0.34 ? 1.0 : f < 0.67 ? 0.7 : 0.4;
+  float wob = ${RIPPLE} * (0.4 + d) * sin(d * 13.0 - time * 2.6 + vW.x * 0.8);
+  vec4 c = texture2D(picture, (vec2(vW.x + wob, vW.z + d) - view.xy) * view.zw);
+  if (c.a < 0.004) discard;
+  gl_FragColor = vec4(mix(c.rgb / c.a, vec3(${ICE.join(", ")}), ${COOL}), c.a * step_ * strength);
+  #include <colorspace_fragment>
+}`;
+function frostPane(w2, h2) {
+  const c2 = Object.assign(document.createElement("canvas"), { width: w2, height: h2 }), g2 = c2.getContext("2d");
+  g2.beginPath();
+  g2.moveTo(0, h2);
+  g2.lineTo(0, w2 / 2);
+  g2.arc(w2 / 2, w2 / 2, w2 / 2, Math.PI, 0);
+  g2.lineTo(w2, h2);
+  g2.closePath();
+  g2.clip();
+  g2.fillStyle = "rgba(232,243,253,0.4)";
+  g2.fillRect(0, 0, w2, h2);
+  for (const [top, a2] of [[0.5, 0.45], [0.72, 0.75]]) {
+    g2.beginPath();
+    g2.moveTo(0, h2);
+    for (let x2 = 0; x2 <= w2; x2 += 4) g2.lineTo(x2, h2 * top + Math.sin(x2 * 0.4 + top * 9) * h2 * 0.04 + Math.abs(x2 - w2 / 2) / w2 * -h2 * 0.12);
+    g2.lineTo(w2, h2);
+    g2.closePath();
+    g2.fillStyle = `rgba(255,255,255,${a2})`;
+    g2.fill();
+  }
+  g2.fillStyle = "#ffffff";
+  for (const [x2, y2, r2] of [[0.3, 0.3, 0.09], [0.66, 0.42, 0.06]]) {
+    g2.beginPath();
+    g2.arc(x2 * w2, y2 * h2, r2 * w2, 0, 7);
+    g2.fill();
+  }
+  return c2;
+}
+__name(frostPane, "frostPane");
+var WINDOWS = [[501, 425, 455, 15], [558, 427, 455, 13], [1023, 410, 449, 18], [1527, 425, 455, 14], [1584, 427, 455, 12], [0, 410, 449, 19]];
+var ART_W = 2048;
+function createIce(THREE, renderer2, scene2) {
+  const size3 = new THREE.Vector2(), clear3 = new THREE.Color();
+  let rt2 = null, strips = null, frost = null, edges3 = [], frostMat = null;
+  const reflected = /* @__PURE__ */ new Set();
+  const seen2 = { tops: 0, near: 0 };
+  const u2 = { picture: { value: null }, view: { value: new THREE.Vector4() }, time: { value: 0 }, strength: { value: OPACITY } };
+  const material2 = new THREE.ShaderMaterial({ vertexShader: VERT4, fragmentShader: FRAG3, uniforms: u2, transparent: true, depthWrite: false });
+  function gather(camera2) {
+    const z2 = camera2.zoom, x0 = camera2.position.x + camera2.left / z2, x1 = camera2.position.x + camera2.right / z2;
+    const y0 = camera2.position.y + camera2.bottom / z2, y1 = camera2.position.y + camera2.top / z2;
+    const inView = edges3.filter(([a2, b2, y2, d2]) => a2 < x1 && b2 > x0 && y2 > y0 && y2 - d2 < y1);
+    let any2 = 0;
+    for (const m2 of reflected) {
+      if (!m2.parent) {
+        reflected.delete(m2);
+        continue;
+      }
+      const p2 = m2.position, r2 = (Math.abs(m2.scale.x) + Math.abs(m2.scale.y)) / 2;
+      const near = m2.visible && inView.some(([a2, b2, y2]) => p2.x + r2 > a2 && p2.x - r2 < b2 && p2.y - r2 < y2 + DEPTH && p2.y + r2 > y2 - 0.3);
+      if (near) {
+        m2.layers.enable(LAYER);
+        m2.updateMatrixWorld();
+        any2++;
+      } else m2.layers.disable(LAYER);
+    }
+    u2.view.value.set(x0, y0, 1 / (x1 - x0), 1 / (y1 - y0));
+    return seen2.near = any2;
+  }
+  __name(gather, "gather");
+  function redraw(camera2) {
+    renderer2.getDrawingBufferSize(size3);
+    const w2 = Math.ceil(size3.x / 2), h2 = Math.ceil(size3.y / 2);
+    if (!rt2 || rt2.width !== w2 || rt2.height !== h2) {
+      rt2?.dispose();
+      rt2 = new THREE.WebGLRenderTarget(w2, h2, { type: THREE.HalfFloatType, depthBuffer: false });
+      u2.picture.value = rt2.texture;
+    }
+    const was2 = renderer2.getRenderTarget(), alpha = renderer2.getClearAlpha(), bg = scene2.background, mask2 = camera2.layers.mask;
+    renderer2.getClearColor(clear3);
+    scene2.background = null;
+    scene2.matrixWorldAutoUpdate = false;
+    camera2.layers.set(LAYER);
+    renderer2.setRenderTarget(rt2);
+    renderer2.setClearColor(0, 0);
+    renderer2.clear();
+    renderer2.render(scene2, camera2);
+    renderer2.setRenderTarget(was2);
+    renderer2.setClearColor(clear3, alpha);
+    scene2.background = bg;
+    scene2.matrixWorldAutoUpdate = true;
+    camera2.layers.mask = mask2;
+  }
+  __name(redraw, "redraw");
+  return {
+    // these are reflected: the hero, an enemy, a swing, a spell's sticker
+    reflect(...meshes) {
+      for (const m2 of meshes) reflected.add(m2);
+    },
+    seen: seen2,
+    // a new room: its ice (the Spire's) in `group`, and the frost on the Castle's windows on `near`,
+    // its near backdrop layer (a plane of copies of a picture nearW wide)
+    room({ zone, rects: rects2, group: group3, near, nearW }) {
+      strips = frost = null;
+      edges3 = [];
+      seen2.tops = seen2.near = 0;
+      if (zone === "Spire") {
+        edges3 = tops(rects2);
+        seen2.tops = edges3.length;
+        const pos = [], ice2 = [], index2 = [];
+        edges3.forEach(([a2, b2, y2, d2], i2) => {
+          const deep = Math.min(DEPTH, d2);
+          pos.push(a2, y2 - deep, 0, b2, y2 - deep, 0, b2, y2, 0, a2, y2, 0);
+          for (let k2 = 0; k2 < 4; k2++) ice2.push(y2, deep);
+          index2.push(i2 * 4, i2 * 4 + 1, i2 * 4 + 2, i2 * 4, i2 * 4 + 2, i2 * 4 + 3);
+        });
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute("ice", new THREE.Float32BufferAttribute(ice2, 2));
+        geo.setIndex(index2);
+        strips = new THREE.Mesh(geo, material2);
+        strips.position.z = ICE_Z;
+        strips.visible = false;
+        group3.add(strips);
+      }
+      if (zone === "Castle" && near) {
+        frostMat ??= new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(frostPane(32, 64)), { colorSpace: THREE.SRGBColorSpace }), transparent: true, depthWrite: false });
+        const { width: width3, height: height3 } = near.geometry.parameters, copies = Math.round(width3 / nearW), k2 = nearW / ART_W, pos = [], uv = [], index2 = [];
+        for (let i2 = 0; i2 <= copies; i2++) for (const [cx, top, foot, w2] of WINDOWS) {
+          const x2 = -width3 / 2 + nearW * i2 + cx * k2, hw = w2 * k2 / 2, y0 = height3 / 2 - foot * k2, y1 = height3 / 2 - top * k2, n2 = pos.length / 3;
+          if (x2 - hw < -width3 / 2 || x2 + hw > width3 / 2) continue;
+          pos.push(x2 - hw, y0, 0, x2 + hw, y0, 0, x2 + hw, y1, 0, x2 - hw, y1, 0);
+          uv.push(0, 0, 1, 0, 1, 1, 0, 1);
+          index2.push(n2, n2 + 1, n2 + 2, n2, n2 + 2, n2 + 3);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        geo.setIndex(index2);
+        frost = new THREE.Mesh(geo, frostMat);
+        frost.position.z = 0.01;
+        near.add(frost);
+      }
+    },
+    // each frame, after everything has moved and before the render
+    frame(camera2, now, calm2) {
+      const level = labLevel("ice"), on4 = labOn("ice") && level > 0;
+      if (frost) {
+        frost.visible = on4;
+        frostMat.opacity = level;
+      }
+      if (!strips) return;
+      strips.visible = on4 && gather(camera2) > 0;
+      if (!strips.visible) return;
+      u2.time.value = calm2 ? 0 : now / 1e3;
+      u2.strength.value = OPACITY * level;
+      redraw(camera2);
+    }
+  };
+}
+__name(createIce, "createIce");
+
+// lab-snow.js
+var CELLS = 8;
+var GATHER = 60;
+var HIGH = 0.16;
+var LAND = 0.55;
+var DASH = 0.35;
+var ROW = 1024;
+var SNOW_Z = 0.06;
+var grown = /* @__PURE__ */ __name((t2) => {
+  const k2 = Math.min(1, Math.max(0, t2 / GATHER));
+  return 1 - (1 - k2) * (1 - k2);
+}, "grown");
+function knock(ledges, since, now, x0, x1, y2, reach5 = 0.3) {
+  const off = [];
+  for (const [a2, b2, top, first3] of ledges) {
+    if (Math.abs(top - y2) > reach5 || x1 < a2 || x0 > b2) continue;
+    const n2 = Math.round((b2 - a2) * CELLS);
+    for (let c2 = Math.max(0, Math.floor((x0 - a2) * CELLS)); c2 < Math.min(n2, Math.ceil((x1 - a2) * CELLS)); c2++) {
+      const g2 = grown(now - since[first3 + c2]);
+      if (g2 > 0.05) off.push([a2 + (c2 + 0.5) / CELLS, top, g2]);
+      since[first3 + c2] = now;
+    }
+  }
+  return off;
+}
+__name(knock, "knock");
+var VERT5 = `
+attribute vec4 ledge; // from, to, its top, its first cell
+varying vec2 vW; varying vec4 vL;
+void main() { vW = position.xy; vL = ledge; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+var FRAG4 = `
+uniform highp sampler2D cells; uniform float now, high;
+varying vec2 vW; varying vec4 vL;
+float grown(float c) {
+  float t = clamp((now - texelFetch(cells, ivec2(int(mod(c, ${ROW}.0)), int(c / ${ROW}.0)), 0).r) / ${GATHER}.0, 0.0, 1.0);
+  return 1.0 - (1.0 - t) * (1.0 - t);
+}
+void main() {
+  float n = floor((vL.y - vL.x) * ${CELLS}.0 + 0.5), u = (vW.x - vL.x) * ${CELLS}.0 - 0.5;
+  float c0 = clamp(floor(u), 0.0, n - 1.0), c1 = clamp(floor(u) + 1.0, 0.0, n - 1.0);
+  float g = mix(grown(vL.w + c0), grown(vL.w + c1), clamp(u - floor(u), 0.0, 1.0));
+  float lump = 0.62 + 0.24 * sin(vW.x * 2.3 + 1.7 * sin(vW.x * 0.9)) + 0.14 * sin(vW.x * 7.1 + 0.4);
+  float end = min(vW.x - vL.x, vL.y - vW.x);
+  float h = high * g * lump * sqrt(clamp(end / 0.22, 0.0, 1.0)), y = vW.y - vL.z;
+  if (y > h || h < 0.012) discard;
+  gl_FragColor = vec4(y < h * 0.38 ? vec3(0.84, 0.89, 0.95) : vec3(0.985, 0.993, 1.0), 1.0);
+}`;
+function createSnow(THREE, burst4) {
+  let mesh = null, ledges = [], since = null, tex = null, was2 = null;
+  const u2 = { cells: { value: null }, now: { value: 0 }, high: { value: HIGH } };
+  const material2 = new THREE.ShaderMaterial({ vertexShader: VERT5, fragmentShader: FRAG4, uniforms: u2 });
+  function puff(off, from, calm2) {
+    off.forEach(([x2, y2, g2], i2) => {
+      if (i2 % (calm2 ? 4 : 2) || g2 < 0.3) return;
+      burst4("powder", calm2 ? 1 : 2, x2, y2 + u2.high.value * g2 * 0.5, x2 < from ? Math.PI * 0.75 : Math.PI * 0.25, 0.9);
+    });
+  }
+  __name(puff, "puff");
+  return {
+    // a new room: a lip on each of its tops, the Spire's only
+    room({ zone, rects: rects2, group: group3 }) {
+      mesh = null;
+      ledges = [];
+      was2 = null;
+      if (zone !== "Spire") return;
+      let cells3 = 0;
+      const pos = [], at3 = [], index2 = [];
+      tops(rects2).forEach(([a2, b2, y2], i2) => {
+        ledges.push([a2, b2, y2, cells3]);
+        cells3 += Math.round((b2 - a2) * CELLS);
+        pos.push(a2, y2 - 0.02, 0, b2, y2 - 0.02, 0, b2, y2 + 2 * HIGH, 0, a2, y2 + 2 * HIGH, 0);
+        for (let k2 = 0; k2 < 4; k2++) at3.push(a2, b2, y2, ledges[i2][3]);
+        index2.push(i2 * 4, i2 * 4 + 1, i2 * 4 + 2, i2 * 4, i2 * 4 + 2, i2 * 4 + 3);
+      });
+      if (!ledges.length) return;
+      since = new Float32Array(ROW * Math.ceil(cells3 / ROW));
+      tex?.dispose();
+      tex = new THREE.DataTexture(since, ROW, since.length / ROW, THREE.RedFormat, THREE.FloatType);
+      tex.needsUpdate = true;
+      u2.cells.value = tex;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute("ledge", new THREE.Float32BufferAttribute(at3, 4));
+      geo.setIndex(index2);
+      mesh = new THREE.Mesh(geo, material2);
+      mesh.position.z = SNOW_Z;
+      group3.add(mesh);
+    },
+    // each frame: the room's clock, and what you knocked off since the last one
+    frame(world2, calm2) {
+      if (!mesh) return;
+      mesh.visible = labOn("snow") && labLevel("snow") > 0;
+      if (!mesh.visible) {
+        was2 = null;
+        return;
+      }
+      const p2 = world2.players.head, now = world2.room_time;
+      u2.now.value = now;
+      u2.high.value = HIGH * labLevel("snow");
+      if (was2 && p2.hp > 0) {
+        let off = [];
+        if (p2.grounded && !was2.grounded) off = knock(ledges, since, now, p2.x - LAND, p2.x + LAND, p2.y);
+        else if (p2.dash_time > 0) off = knock(ledges, since, now, Math.min(was2.x, p2.x) - DASH, Math.max(was2.x, p2.x) + DASH, p2.y, 0.35);
+        if (off.length) {
+          tex.needsUpdate = true;
+          puff(off, p2.x, calm2);
+        }
+      }
+      was2 = { grounded: p2.grounded, x: p2.x };
+    }
+  };
+}
+__name(createSnow, "createSnow");
+
 // main.js
 var DT2 = 1 / 60;
 var VIEW_H = 13.5;
@@ -93788,6 +94097,8 @@ var foliage = createFoliage();
 var post = createPost(renderer);
 var particles = createParticles(scene);
 var decals = createDecals(three_module_min_exports, scene);
+var ice = createIce(three_module_min_exports, renderer, scene);
+var snow = createSnow(three_module_min_exports, particles.burst);
 scene.background = new Kr(723723);
 var camera = new ba(-1, 1, 1, -1, 0.1, 100);
 camera.position.z = 50;
@@ -93884,6 +94195,7 @@ slash.position.z = 1;
 scene.add(slash);
 var slashBack = slash.clone();
 scene.add(slashBack);
+ice.reflect(slash, slashBack);
 var roomGroup = new jl();
 var doorGroup = new jl();
 var signGroup = new jl();
@@ -94761,6 +95073,7 @@ __name(fallPose, "fallPose");
 var me2 = new Bs(new ha(1, 1), seeThrough());
 me2.visible = false;
 scene.add(me2);
+ice.reflect(me2);
 var speedLines = new jl();
 for (const [x2, len] of [[-0.28, 0.8], [0, 1.2], [0.28, 0.8]]) {
   const line3 = new Bs(new ha(0.07, len), new es({ color: 3877669, transparent: true, opacity: 0.5 }));
@@ -95734,6 +96047,8 @@ function syncRoom() {
     backdrop = pal.art ? zoneBackdrop(pal, roomBox) : null;
     if (backdrop) roomGroup.add(backdrop.group);
     atmos = buildAtmos({ THREE: three_module_min_exports, zone: pal, backdrop, group: roomGroup, box: roomBox, floor: floorRect.y + floorRect.h, view: [camera.right - camera.left, VIEW_H] });
+    ice.room({ zone: pal.name, rects: drawn2, group: roomGroup, near: backdrop?.layers[1], nearW: NEAR_W });
+    snow.room({ zone: pal.name, rects: drawn2, group: roomGroup });
     if (map_room_here(world) === kind_name(new RedShrine())) roomGroup.add(redShrine(4.5, 0));
     enemyMood.clear();
     enemyMeshes = new Map(world.enemies.toArray().map((e2) => [e2.id, enemyMesh(e2)]));
@@ -95916,6 +96231,7 @@ function enemyMesh(e2) {
   const body3 = sticker(enemyArt(e2));
   flashable(body3.material);
   dressSticker(body3);
+  ice.reflect(body3);
   const alert = nameLabel("!", false);
   alert.material.color.set(16765501);
   alert.visible = false;
@@ -97417,11 +97733,14 @@ var ART = {
     })]
   ]))
 };
-function stickers(texture, band3, depthWrite = true) {
+function stickers(texture, band3, depthWrite = true, mirrored2 = false) {
   const meshes = [];
   return (items2) => {
     items2.forEach((it2, i2) => {
-      if (!meshes[i2]) scene.add(meshes[i2] = new Bs(new ha(1, 1), seeThrough({ map: texture, depthWrite })));
+      if (!meshes[i2]) {
+        scene.add(meshes[i2] = new Bs(new ha(1, 1), seeThrough({ map: texture, depthWrite })));
+        if (mirrored2) ice.reflect(meshes[i2]);
+      }
       const m2 = meshes[i2];
       m2.visible = true;
       m2.position.set(it2.x, it2.y, (it2.z ?? 1) + band3 * 0.02 + Math.min(i2, 99) * 2e-4);
@@ -97433,7 +97752,7 @@ function stickers(texture, band3, depthWrite = true) {
   };
 }
 __name(stickers, "stickers");
-var SHOW = Object.fromEntries(Object.keys(ART).map((k2, band3) => [k2, stickers(ART[k2], band3, !k2.startsWith("puddle"))]));
+var SHOW = Object.fromEntries(Object.keys(ART).map((k2, band3) => [k2, stickers(ART[k2], band3, !k2.startsWith("puddle"), reflects(k2))]));
 function swingPart(p2) {
   const a2 = p2.attack[0], w2 = p2.weapon;
   return w2.active > 0 ? Math.min(1, Math.max(0, (a2.time * speed2(p2) - a2.windup) / w2.active)) : 1;
@@ -98204,7 +98523,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"ee51ceb"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "7e14aeb1aac4" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"181f2b7"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "7e14aeb1aac4" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -99401,6 +99720,7 @@ window.game.fx = fx.seen;
 window.game.foliage = foliage.seen;
 window.game.particles = particles;
 window.game.decals = decals;
+window.game.ice = ice.seen;
 function hear(a2, b2) {
   const p2 = b2.players.head, q2 = a2.players.head;
   if (stinger(a2, b2)) play(stinger(a2, b2));
@@ -100403,8 +100723,10 @@ function frameBody(now) {
   }
   light.frame(world, pal.name, camera, now, calm);
   stickerFrame(world, pal.name, now, frameDt, calm);
+  snow.frame(world, calm);
   particles.frame(world, camera, frameDt);
   decals.frame(world, frameDt);
+  ice.frame(camera, now, calm);
   post.render(scene, camera, world.depth === 0 ? -1 : zone_at(world.depth), now);
   drawNumbers(now);
   const unlockedNow = new Set(world.unlocked.toArray());
