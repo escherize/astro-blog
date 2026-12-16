@@ -18464,11 +18464,11 @@ function inside(a2, b2) {
 __name(inside, "inside");
 function collide(m2, w2, h2, level, dt2) {
   let half = w2 / 2;
-  let solids = filter(level, (r2) => {
+  let solids2 = filter(level, (r2) => {
     return !r2.one_way;
   });
   let $3 = fold2(
-    solids,
+    solids2,
     [m2.x + m2.vx * dt2, m2.vx],
     (acc2, r2) => {
       let x3 = acc2[0];
@@ -18523,7 +18523,7 @@ function collide(m2, w2, h2, level, dt2) {
   let grounded = $1[2];
   let on_platform = $1[3];
   let touching = /* @__PURE__ */ __name((dx) => {
-    return any(solids, (r2) => {
+    return any(solids2, (r2) => {
       return inside(box(x2 + dx, y2, w2, h2), r2);
     });
   }, "touching");
@@ -18543,12 +18543,12 @@ function collide(m2, w2, h2, level, dt2) {
 __name(collide, "collide");
 function collide_assisted(m2, w2, h2, level, dt2, reach4) {
   let plain = collide(m2, w2, h2, level, dt2);
-  let solids = filter(level, (r2) => {
+  let solids2 = filter(level, (r2) => {
     return !r2.one_way;
   });
   let hit = /* @__PURE__ */ __name((x2, y2) => {
     return filter(
-      solids,
+      solids2,
       (_capture) => {
         return inside(box(x2, y2, w2, h2), _capture);
       }
@@ -21771,7 +21771,7 @@ function keeper(e2, level, px, py, dt2) {
     e2.phase
   );
   let now = e$1.pattern % 4;
-  let made = (globalThis.Math.trunc(e$1.pattern / 16) + 1) * 16 + now * 4 + now;
+  let made2 = (globalThis.Math.trunc(e$1.pattern / 16) + 1) * 16 + now * 4 + now;
   let $22 = e$1.mode;
   if ($22 instanceof Idle) {
     let $32 = e$1.cooldown - dt2 <= 0;
@@ -21929,7 +21929,7 @@ function keeper(e2, level, px, py, dt2) {
             e$1.flash,
             new Recover(keeper_recover),
             e$1.cooldown,
-            made,
+            made2,
             e$1.awake,
             e$1.tier,
             e$1.ail,
@@ -21972,7 +21972,7 @@ function keeper(e2, level, px, py, dt2) {
             e$1.flash,
             new Recover(keeper_recover),
             e$1.cooldown,
-            made,
+            made2,
             e$1.awake,
             e$1.tier,
             e$1.ail,
@@ -22111,7 +22111,7 @@ function keeper(e2, level, px, py, dt2) {
             e$1.flash,
             new Recover(keeper_recover),
             e$1.cooldown,
-            made,
+            made2,
             e$1.awake,
             e$1.tier,
             e$1.ail,
@@ -26173,7 +26173,7 @@ function far(dx, dy) {
 }
 __name(far, "far");
 function clear_line(level, ax, ay, bx, by) {
-  let solids = filter(level, (r2) => {
+  let solids2 = filter(level, (r2) => {
     return !r2.one_way;
   });
   let steps2 = truncate(far(bx - ax, by - ay) * 3) + 1;
@@ -26189,7 +26189,7 @@ function clear_line(level, ax, ay, bx, by) {
       let x2 = ax + (bx - ax) * k2;
       let y2 = ay + (by - ay) * k2;
       return !any(
-        solids,
+        solids2,
         (r2) => {
           return x2 > r2.x && x2 < r2.x + r2.w && y2 > r2.y && y2 < r2.y + r2.h;
         }
@@ -29268,18 +29268,18 @@ function clear_of_walls(level, e2, from, to2, y2) {
   let $3 = size2(e2.kind);
   let w2 = $3[0];
   let h2 = $3[1];
-  let solids = filter(level, (r2) => {
+  let solids2 = filter(level, (r2) => {
     return !r2.one_way;
   });
-  let inside4 = /* @__PURE__ */ __name((x2) => {
+  let inside5 = /* @__PURE__ */ __name((x2) => {
     return find(
-      solids,
+      solids2,
       (r2) => {
         return x2 + w2 / 2 > r2.x + 1e-3 && x2 - w2 / 2 < r2.x + r2.w - 1e-3 && y2 + h2 > r2.y + 1e-3 && y2 < r2.y + r2.h - 1e-3;
       }
     );
   }, "inside");
-  let $1 = inside4(to2);
+  let $1 = inside5(to2);
   if ($1 instanceof Ok) {
     let r2 = $1[0];
     let left = r2.x - w2 / 2;
@@ -29292,7 +29292,7 @@ function clear_of_walls(level, e2, from, to2, y2) {
       _block = right;
     }
     let out = _block;
-    let $32 = inside4(out);
+    let $32 = inside5(out);
     if ($32 instanceof Ok) {
       return from;
     } else {
@@ -34210,7 +34210,7 @@ __name(raisable, "raisable");
 function walkable(level, g2, c2) {
   let $3 = size2(g2.kind);
   let h2 = $3[1];
-  let solids = filter(level, (r2) => {
+  let solids2 = filter(level, (r2) => {
     return !r2.one_way;
   });
   let steps2 = truncate(absolute_value2(c2.x - g2.x) * 2) + 1;
@@ -34229,7 +34229,7 @@ function walkable(level, g2, c2) {
         identity(steps2)
       );
       return ground_at(level, x2, g2.y) && !any(
-        solids,
+        solids2,
         (r2) => {
           return x2 > r2.x && x2 < r2.x + r2.w && g2.y + h2 / 2 > r2.y && g2.y + h2 / 2 < r2.y + r2.h;
         }
@@ -37655,13 +37655,13 @@ function furnish(t2, seed) {
   );
   let left = 12;
   let want2 = min(furnish_most, truncate((right - left) / 5));
-  let ground2 = filter(
+  let ground3 = filter(
     t2.level,
     (r2) => {
       return r2.y + r2.h === t2.entry[1] && r2.x <= t2.entry[0] && r2.x + r2.w >= t2.entry[0];
     }
   );
-  let standable = climbable(t2.level, ground2, ground2);
+  let standable = climbable(t2.level, ground3, ground3);
   let $3 = fold2(
     repeat(void 0, shelf_tries),
     [t2.level, standable, seed],
@@ -38742,9 +38742,9 @@ var Grid = class extends CustomType {
   static {
     __name(this, "Grid");
   }
-  constructor(solids, plats, w2, top) {
+  constructor(solids2, plats, w2, top) {
     super();
-    this.solids = solids;
+    this.solids = solids2;
     this.plats = plats;
     this.w = w2;
     this.top = top;
@@ -40500,9 +40500,9 @@ function watchful(spawns, g2, base) {
   return greedy(views, new$(), List$Empty$const);
 }
 __name(watchful, "watchful");
-function spots(marks2) {
+function spots(marks3) {
   return map3(
-    marks2,
+    marks3,
     (m2) => {
       return [identity(m2[0]) + 0.5, identity(m2[1]), kind(m2[2])];
     }
@@ -41306,9 +41306,9 @@ function stitch(cols, rows2, chunks) {
       );
     }
   );
-  let solids = $3[0];
+  let solids2 = $3[0];
   let plats = $3[1];
-  return new Grid(solids, plats, w2, top);
+  return new Grid(solids2, plats, w2, top);
 }
 __name(stitch, "stitch");
 function check(zone, cols, rows2, chunks) {
@@ -42007,13 +42007,13 @@ var Hollow = class extends CustomType {
   static {
     __name(this, "Hollow");
   }
-  constructor(box3, face, tier, spent, inside4, seal2) {
+  constructor(box3, face, tier, spent, inside5, seal2) {
     super();
     this.box = box3;
     this.face = face;
     this.tier = tier;
     this.spent = spent;
-    this.inside = inside4;
+    this.inside = inside5;
     this.seal = seal2;
   }
 };
@@ -42045,9 +42045,9 @@ var Grid2 = class extends CustomType {
   static {
     __name(this, "Grid");
   }
-  constructor(solids, plats, w2, top) {
+  constructor(solids2, plats, w2, top) {
     super();
-    this.solids = solids;
+    this.solids = solids2;
     this.plats = plats;
     this.w = w2;
     this.top = top;
@@ -42180,9 +42180,9 @@ function grid2(level) {
       }
     }
   );
-  let solids = $3[0];
+  let solids2 = $3[0];
   let plats = $3[1];
-  return new Grid2(solids, plats, w2, top);
+  return new Grid2(solids2, plats, w2, top);
 }
 __name(grid2, "grid");
 function solid2(g2, x2, y2) {
@@ -51460,7 +51460,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks2, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen2, attack2, stats2, lvl, xp3, points, hp2, invuln, hurt2, scalded, rockets, rocket_coyote, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, materials, offer, route, banked, goal_due, recoil3) {
+  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks3, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen2, attack2, stats2, lvl, xp3, points, hp2, invuln, hurt2, scalded, rockets, rocket_coyote, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, materials, offer, route, banked, goal_due, recoil3) {
     super();
     this.x = x2;
     this.y = y2;
@@ -51507,7 +51507,7 @@ var Player = class extends CustomType {
     this.poise = poise;
     this.run = run2;
     this.run_left = run_left;
-    this.marks = marks2;
+    this.marks = marks3;
     this.crossed = crossed;
     this.ram = ram;
     this.bashed = bashed;
@@ -51927,9 +51927,9 @@ var Mix = class extends CustomType {
   static {
     __name(this, "Mix");
   }
-  constructor(ground2, perch, air3, roamers) {
+  constructor(ground3, perch, air3, roamers) {
     super();
-    this.ground = ground2;
+    this.ground = ground3;
     this.perch = perch;
     this.air = air3;
     this.roamers = roamers;
@@ -57106,18 +57106,18 @@ function cast(spawns, seed, depth) {
       let x2 = s2[0];
       let y2 = s2[1];
       let kind2 = s2[2];
-      let ground2 = dealt[0];
+      let ground3 = dealt[0];
       let perch = dealt[1];
       let air3 = dealt[2];
       let _block$1;
       if (kind2 instanceof Charger) {
-        _block$1 = [mix2.ground, ground2, [ground2 + 1, perch, air3]];
+        _block$1 = [mix2.ground, ground3, [ground3 + 1, perch, air3]];
       } else if (kind2 instanceof Shooter) {
-        _block$1 = [mix2.perch, perch, [ground2, perch + 1, air3]];
+        _block$1 = [mix2.perch, perch, [ground3, perch + 1, air3]];
       } else if (kind2 instanceof Bouncer) {
-        _block$1 = [mix2.air, air3, [ground2, perch, air3 + 1]];
+        _block$1 = [mix2.air, air3, [ground3, perch, air3 + 1]];
       } else if (kind2 instanceof Hexer) {
-        _block$1 = [mix2.perch, perch, [ground2, perch + 1, air3]];
+        _block$1 = [mix2.perch, perch, [ground3, perch + 1, air3]];
       } else {
         _block$1 = [List$Empty$const, 0, dealt];
       }
@@ -64704,12 +64704,12 @@ function plan_run(seed) {
       } else {
         _block = zone_fights;
       }
-      let made = _block;
-      let $22 = deal2(zone_pool(zone), made, List$Empty$const, seed$1);
+      let made2 = _block;
+      let $22 = deal2(zone_pool(zone), made2, List$Empty$const, seed$1);
       let dealt = $22[0];
       let seed$2 = $22[1];
       let $32 = map_fold(
-        repeat(void 0, zone_fights - made),
+        repeat(void 0, zone_fights - made2),
         seed$2,
         (s2, _2) => {
           let s$1 = next2(s2);
@@ -67979,7 +67979,7 @@ function hideout(world2, up_fresh, move_x) {
       if ($22) {
         return go_in(world2, h2);
       } else {
-        let inside4 = touching || h2.inside && !clear_of(h2, me3);
+        let inside5 = touching || h2.inside && !clear_of(h2, me3);
         return new World(
           world2.players,
           world2.level,
@@ -68018,7 +68018,7 @@ function hideout(world2, up_fresh, move_x) {
           world2.climb,
           world2.ahead,
           new Some(
-            new Hollow(h2.box, h2.face, h2.tier, h2.spent, inside4, h2.seal)
+            new Hollow(h2.box, h2.face, h2.tier, h2.spent, inside5, h2.seal)
           ),
           world2.hideaway,
           world2.hollow_zone,
@@ -85583,12 +85583,12 @@ function drawGlyph(ctx2, name4, x2, y2, u2, col) {
     }, "heartPath"),
     heart: /* @__PURE__ */ __name((k2, outline2 = false) => g2.fill(() => g2.heartPath(k2), outline2), "heart"),
     // `inside` drawn only within the path `path` makes
-    clip: /* @__PURE__ */ __name((path, inside4) => {
+    clip: /* @__PURE__ */ __name((path, inside5) => {
       ctx2.save();
       ctx2.beginPath();
       path();
       ctx2.clip();
-      inside4();
+      inside5();
       ctx2.restore();
     }, "clip"),
     drop: /* @__PURE__ */ __name((cx, cy, r2) => g2.fill(() => {
@@ -86519,11 +86519,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return out;
   }
   __name(wrap, "wrap");
-  function clamp3(lines, n2, font, max4) {
+  function clamp4(lines, n2, font, max4) {
     if (lines.length <= n2) return lines;
     return [...lines.slice(0, n2 - 1), fit(lines.slice(n2 - 1).join(" "), font, max4)];
   }
-  __name(clamp3, "clamp");
+  __name(clamp4, "clamp");
   function fit(s2, font, max4) {
     if (width3(s2, font) <= max4) return s2;
     while (s2.length > 1 && width3(s2 + "\u2026", font) > max4) s2 = s2.slice(0, -1);
@@ -86623,7 +86623,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   __name(keystoneBadge, "keystoneBadge");
   function badgeLayout(b2, w2) {
     const BADGE_ICON = 64, tx = BADGE_ICON + 16;
-    const line3 = clamp3(wrap(b2.line, F2.strong, w2 - tx), 2, F2.strong, w2 - tx), top = (58 + (line3.length - 1) * 23) * T2;
+    const line3 = clamp4(wrap(b2.line, F2.strong, w2 - tx), 2, F2.strong, w2 - tx), top = (58 + (line3.length - 1) * 23) * T2;
     const words = [b2.gain, b2.cost].map((t2) => wrap(t2, F2.chip, w2 - tx - 24 * T2));
     const cw = words.map((ls2) => Math.max(...ls2.map((l2) => width3(l2, F2.chip))) + 24 * T2), ch2 = words.map((ls2) => (28 + (ls2.length - 1) * 21) * T2);
     const wrapped = tx + cw[0] + 8 + cw[1] > w2;
@@ -87193,7 +87193,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       title = name4;
       body3 = [...wrap(rest.join(": "), F2.body, textW), ...body3];
     }
-    body3 = clamp3(body3.flatMap((l2) => wrap(l2, F2.body, textW)), lineCap, F2.body, textW);
+    body3 = clamp4(body3.flatMap((l2) => wrap(l2, F2.body, textW)), lineCap, F2.body, textW);
     let status, go2 = false, plan = null;
     const points = /* @__PURE__ */ __name((n2) => `${n2} point${n2 === 1 ? "" : "s"}`, "points"), pressA = /* @__PURE__ */ __name(() => `Press ${takeName()}`, "pressA");
     const lv = d2.levelOf(f2);
@@ -87437,7 +87437,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const cw = (W2 - 2 * CARD.x - (n2 - 1) * CARD.gap) / n2;
     say("Pick a foothold", CARD.x + 4, 14 + 32 * T2, F2.name, STRONG);
     const gift = `Whichever you pick: the node is yours free, +${pointWords(foothold_points(d2.p))}. Its class and the classes next to it come out of the fog.`;
-    const lines = clamp3(wrap(gift, F2.hint, W2 - 40), T2 > 1 ? 2 : 1, F2.hint, W2 - 40);
+    const lines = clamp4(wrap(gift, F2.hint, W2 - 40), T2 > 1 ? 2 : 1, F2.hint, W2 - 40);
     lines.forEach((l2, i2) => say(l2, CARD.x + 4, 14 + 62 * T2 + i2 * 23 * T2, F2.hint, BODY));
     const top = 34 + 62 * T2 + (lines.length - 1) * 23 * T2;
     cardRects = order.map((id3, i2) => ({ id: id3, x: CARD.x + i2 * (cw + CARD.gap), y: top, w: cw, h: PANE_AREA.y + PANE_AREA.h + 10 - top }));
@@ -87463,7 +87463,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     let yy = y2 + (beside2 ? 48 : 78) * T2;
     const lines = cardLines(d2, f2);
     yy += 14;
-    const effect = wrap(lines[0], F2.effect, iw - 24), more2 = clamp3(lines.slice(1).flatMap((l2) => wrap(l2, F2.small, iw - 24)), 2, F2.small, iw - 24);
+    const effect = wrap(lines[0], F2.effect, iw - 24), more2 = clamp4(lines.slice(1).flatMap((l2) => wrap(l2, F2.small, iw - 24)), 2, F2.small, iw - 24);
     const bh2 = (32 + effect.length * 24 + more2.length * 21) * T2;
     ctx2.fillStyle = "#fdf0cf";
     ctx2.strokeStyle = GOLD2;
@@ -87477,7 +87477,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     more2.forEach((l2, i2) => say(l2, ix + 12, yy + (42 + effect.length * 24 + i2 * 21) * T2, F2.small, BODY));
     yy += bh2 + 12;
     const names = opens2.map((c2) => byId.get(c2).kind.name);
-    const fog = clamp3(wrap(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), 2, F2.strong, iw);
+    const fog = clamp4(wrap(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), 2, F2.strong, iw);
     const fogY = y2 + h2 - 44 * T2 - 12 - (fog.length - 1) * 23 * T2;
     const L2 = r2.lens = { a: { x: ix, y: yy, w: iw, h: fogY - 24 * T2 - yy }, sc: baseScale(FOOT_PANE) * FOOT_ZOOM, c: [f2.x, f2.y], dy: 0, whole: false, k: FOOT_K, name: FONTS.tag, nameY: 32 };
     lens = L2;
@@ -87708,7 +87708,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         say(fit(t3.name, F2.strong, KW - 8), kx + KW / 2, ky + 48 * T2, F2.strong, STRONG, "center");
         say(fit(t3.sub, F2.sub, KW - 8), kx + KW / 2, ky + 65 * T2, F2.sub, SECTION, "center");
       });
-      if (tiles.length) clamp3(wrap(tiles[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 10 + KH + (24 + i2 * 21) * T2, F2.kit, BODY));
+      if (tiles.length) clamp4(wrap(tiles[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 10 + KH + (24 + i2 * 21) * T2, F2.kit, BODY));
     }
     __name(kit, "kit");
     const m2 = p2.mods, found2 = foundCombos(), tabs = sheetTabs();
@@ -89822,13 +89822,13 @@ function buildCamp({ THREE, group: group3, texture, at: at3, still: still2, zone
 __name(buildCamp, "buildCamp");
 
 // edges.js
-function openEdges(r2, solids) {
-  const e2 = 0.02, others2 = solids.filter((o2) => o2 !== r2);
-  const inside4 = /* @__PURE__ */ __name((x2, y2) => others2.some((o2) => x2 > o2.x && x2 < o2.x + o2.w && y2 > o2.y && y2 < o2.y + o2.h), "inside");
+function openEdges(r2, solids2) {
+  const e2 = 0.02, others2 = solids2.filter((o2) => o2 !== r2);
+  const inside5 = /* @__PURE__ */ __name((x2, y2) => others2.some((o2) => x2 > o2.x && x2 < o2.x + o2.w && y2 > o2.y && y2 < o2.y + o2.h), "inside");
   const runs = /* @__PURE__ */ __name((a2, b2, cuts, at3) => {
     const xs2 = [.../* @__PURE__ */ new Set([a2, b2, ...cuts.filter((c2) => c2 > a2 && c2 < b2)])].sort((p2, q2) => p2 - q2), out = [];
     for (let i2 = 0; i2 + 1 < xs2.length; i2++) {
-      if (inside4(...at3((xs2[i2] + xs2[i2 + 1]) / 2))) continue;
+      if (inside5(...at3((xs2[i2] + xs2[i2 + 1]) / 2))) continue;
       if (out.length && out.at(-1)[1] === xs2[i2]) out.at(-1)[1] = xs2[i2 + 1];
       else out.push([xs2[i2], xs2[i2 + 1]]);
     }
@@ -89841,7 +89841,7 @@ function openEdges(r2, solids) {
     bottom: runs(r2.x, right, xc2, (x2) => [x2, r2.y - e2]),
     left: runs(r2.y, top, yc2, (y2) => [r2.x - e2, y2]),
     right: runs(r2.y, top, yc2, (y2) => [right + e2, y2]),
-    free: /* @__PURE__ */ __name((x2, y2) => !inside4(x2, y2), "free")
+    free: /* @__PURE__ */ __name((x2, y2) => !inside5(x2, y2), "free")
   };
 }
 __name(openEdges, "openEdges");
@@ -89850,14 +89850,14 @@ function wallAt(r2, open, [a2, b2]) {
   return [!open.free(a2 - 0.02, y2), !open.free(b2 + 0.02, y2)];
 }
 __name(wallAt, "wallAt");
-function shapes(solids) {
+function shapes(solids2) {
   const e2 = 0.02, meet = /* @__PURE__ */ __name((a2, b2) => a2.x <= b2.x + b2.w + e2 && b2.x <= a2.x + a2.w + e2 && a2.y <= b2.y + b2.h + e2 && b2.y <= a2.y + a2.h + e2, "meet");
-  const group3 = solids.map((_2, i2) => i2), root = /* @__PURE__ */ __name((i2) => group3[i2] === i2 ? i2 : group3[i2] = root(group3[i2]), "root");
-  solids.forEach((a2, i2) => solids.forEach((b2, j2) => {
+  const group3 = solids2.map((_2, i2) => i2), root = /* @__PURE__ */ __name((i2) => group3[i2] === i2 ? i2 : group3[i2] = root(group3[i2]), "root");
+  solids2.forEach((a2, i2) => solids2.forEach((b2, j2) => {
     if (j2 > i2 && meet(a2, b2)) group3[root(j2)] = root(i2);
   }));
   const out = /* @__PURE__ */ new Map();
-  solids.forEach((r2, i2) => out.set(root(i2), [...out.get(root(i2)) ?? [], r2]));
+  solids2.forEach((r2, i2) => out.set(root(i2), [...out.get(root(i2)) ?? [], r2]));
   return [...out.values()];
 }
 __name(shapes, "shapes");
@@ -91257,11 +91257,11 @@ __name(juiceAt, "juiceAt");
 var skips = /* @__PURE__ */ __name(({ jump: jump4, dash: dash3, attack: attack2, mx }) => !!(jump4 || dash3 || attack2 || mx), "skips");
 var skipJuice = /* @__PURE__ */ __name((j2, now) => j2 && now < j2.end ? { ...j2, end: Math.max(j2.born, now) } : j2, "skipJuice");
 function burst3(u2, calm2) {
-  const out = calm2 ? 1 : 1 - (1 - u2) ** 3, fade = Math.min(1, 2 - 2 * u2);
+  const out = calm2 ? 1 : 1 - (1 - u2) ** 3, fade2 = Math.min(1, 2 - 2 * u2);
   const ring2 = { d: 1.2 + 2.3 * out, alpha: (1 - u2) ** 1.5 };
   const dots = Array.from({ length: TRAIN.dots }, (_2, i2) => {
     const a2 = Math.PI / 2 + (i2 / (TRAIN.dots - 1) - 0.5) * Math.PI * 1.15, r2 = 0.6 + (TRAIN.reach * (i2 % 2 ? 0.75 : 1) - 0.6) * out;
-    return { dx: Math.cos(a2) * r2, dy: Math.sin(a2) * r2 + (calm2 ? 0 : TRAIN.rise * u2), k: 0.42 - 0.1 * out, alpha: fade };
+    return { dx: Math.cos(a2) * r2, dy: Math.sin(a2) * r2 + (calm2 ? 0 : TRAIN.rise * u2), k: 0.42 - 0.1 * out, alpha: fade2 };
   });
   return { ring: ring2, dots };
 }
@@ -91465,6 +91465,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Visual lab: hits leave scorch marks, chips and splats that fade.",
     "Visual lab: light pools are soft again, and dark rooms stay readable.",
     "Hub: the sky above the mountain painting no longer shows a hard line.",
     "On a controller, the first A press at the title screen now starts the game.",
@@ -91653,8 +91654,10 @@ var LABS = [
   { id: "feel.pops", name: "\xB7 UI pops" },
   { id: "particles", name: "Particles" },
   // lab-particles.js (TRIP-439)
-  { id: "atmosphere", name: "Zone atmosphere" }
+  { id: "atmosphere", name: "Zone atmosphere" },
   // lab-atmos.js (TRIP-440)
+  { id: "decals", name: "Decals" }
+  // lab-decals.js (TRIP-469)
 ];
 var levelled = LABS.filter(({ id: id3 }) => !id3.includes("."));
 var most = /* @__PURE__ */ __name((id3) => Math.round((LABS.find((l2) => l2.id === id3)?.max ?? 2) * 10), "most");
@@ -92370,7 +92373,7 @@ function createPost(renderer2) {
         blur2.material.uniforms.step.value.set(0, 2 / a2.height);
         draw(blur2, a2);
       }
-      const g2 = grade(zone), fade = graded ? Math.max(0, 1 - (now - hit.at) / (flash_time2 * 1e3)) : 0;
+      const g2 = grade(zone), fade2 = graded ? Math.max(0, 1 - (now - hit.at) / (flash_time2 * 1e3)) : 0;
       u2.scene.value = shot2;
       u2.glow.value = a2.texture;
       const k2 = graded ? BOOST3 * labLevel("post") : 0;
@@ -92378,8 +92381,8 @@ function createPost(renderer2) {
       u2.sat.value = away2(g2.saturation, k2);
       u2.contrast.value = away2(g2.contrast, k2);
       u2.vignette.value = Math.min(1, away2(g2.vignette, k2, 0));
-      u2.white.value = dim ? 0 : hit.white * fade;
-      u2.grey.value = hit.grey * fade;
+      u2.white.value = dim ? 0 : hit.white * fade2;
+      u2.grey.value = hit.grey * fade2;
       draw(out, null);
     }
   };
@@ -92492,14 +92495,14 @@ function normalOf(map5, now) {
     await breathe();
     const reach4 = REACH3 * s2 * (img.height > 600 ? 180 / 280 : 1);
     const steps2 = normalSteps(px, w2, h2, Math.max(2, Math.round(reach4)), map5.flipY);
-    let made;
-    for (let until = performance.now() + BUDGET; !(made = steps2.next()).done; ) {
+    let made2;
+    for (let until = performance.now() + BUDGET; !(made2 = steps2.next()).done; ) {
       if (performance.now() > until) {
         await breathe();
         until = performance.now() + BUDGET;
       }
     }
-    const t2 = new Bc(made.value, w2, h2);
+    const t2 = new Bc(made2.value, w2, h2);
     if (map5.flipY) t2.image.data = flipRows(t2.image.data, w2, h2);
     t2.generateMipmaps = true;
     t2.minFilter = Tt;
@@ -93138,6 +93141,294 @@ function createParticles(scene2) {
 }
 __name(createParticles, "createParticles");
 
+// lab-decals.js
+var CAP = 64;
+var SCORCH = 0;
+var CHIP2 = 1;
+var CRACK = 2;
+var SPLAT = 3;
+var SCRATCH = 4;
+var LIFE2 = { [SCORCH]: [7, 8], [CHIP2]: [5, 6], [CRACK]: [6, 7], [SPLAT]: [5, 6], [SCRATCH]: [6, 7] };
+var DECAL_Z = 0.03;
+var DT = 1 / 60;
+var MASK_PX = 8;
+var HARD_FALL = -15;
+var SLAM_VY = -8;
+var HEAT = 1.2;
+var STRENGTH = 1;
+var made = null;
+var solids = [];
+var ground = /* @__PURE__ */ __name((level) => level === made ? solids : (made = level, solids = level.toArray().filter((r2) => !r2.one_way)), "ground");
+var clamp3 = /* @__PURE__ */ __name((v3, a2, b2) => Math.max(a2, Math.min(b2, v3)), "clamp");
+var inside4 = /* @__PURE__ */ __name((r2, x2, y2) => x2 > r2.x && x2 < r2.x + r2.w && y2 > r2.y && y2 < r2.y + r2.h, "inside");
+var overlap = /* @__PURE__ */ __name((p2, q2) => p2.x < q2.x + q2.w && p2.x + p2.w > q2.x && p2.y < q2.y + q2.h && p2.y + p2.h > q2.y, "overlap");
+function surface2(rects2, x2, y2, reach4, out = Math.PI / 2) {
+  let best = null;
+  for (const r2 of rects2) {
+    const px = clamp3(x2, r2.x, r2.x + r2.w), py = clamp3(y2, r2.y, r2.y + r2.h), d2 = Math.hypot(x2 - px, y2 - py);
+    if (d2 <= reach4 && (!best || d2 < best.d)) best = { d: d2, x: px, y: py };
+  }
+  if (!best) return null;
+  return { x: best.x, y: best.y, turn: best.d > 1e-6 && !rects2.some((r2) => inside4(r2, x2, y2)) ? Math.atan2(y2 - best.y, x2 - best.x) : out };
+}
+__name(surface2, "surface");
+function marks2(was2, now) {
+  if (now.depth !== was2.depth || now.level !== was2.level) return [];
+  const rects2 = ground(now.level), out = [];
+  const add4 = /* @__PURE__ */ __name((kind2, size3, x2, y2, reach4, way) => {
+    const at3 = surface2(rects2, x2, y2, reach4, way);
+    if (at3) out.push({ kind: kind2, size: size3, x: at3.x, y: at3.y, turn: at3.turn });
+  }, "add");
+  const back3 = /* @__PURE__ */ __name((vx, vy) => Math.atan2(-vy, -vx), "back");
+  for (const ev of now.events.toArray()) {
+    if (ev instanceof ArrowStopped && ev.on instanceof InWall) {
+      const len = Math.hypot(ev.vx, ev.vy) || 1, b2 = ev.box;
+      add4(CHIP2, 0.8, b2.x + b2.w / 2 - ev.vx / len * 0.3, b2.y + b2.h / 2 - ev.vy / len * 0.3, 1, back3(ev.vx, ev.vy));
+    }
+    if (ev instanceof Detonated) add4(SPLAT, 1.6, ev.x, ev.y, 1.5);
+  }
+  const before = was2.players.toArray();
+  now.players.toArray().forEach((p2, i2) => {
+    const q2 = before[i2];
+    if (!q2 || q2.grounded || !p2.grounded) return;
+    const slam = q2.slam instanceof FastFall || q2.slam instanceof DownDash && p2.mods.quake;
+    if (slam || !(q2.slam instanceof DownDash) && q2.vy < HARD_FALL) add4(CRACK, slam ? 2.4 : 1.8, p2.x, p2.y + 0.05, 0.6);
+  });
+  const then = new Map(was2.enemies.toArray().map((e2) => [e2.id, e2]));
+  for (const e2 of now.enemies.toArray()) {
+    const q2 = then.get(e2.id);
+    if (q2 && is_boss(e2.kind) && e2.grounded && !q2.grounded && q2.vy < SLAM_VY) add4(CRACK, 3, e2.x, e2.y + 0.05, 0.8);
+  }
+  const lit = new Set(was2.thorns.toArray().filter((t2) => t2.rise <= 0).map((t2) => `${t2.x},${t2.y}`));
+  for (const t2 of now.thorns.toArray()) {
+    if (t2.rise > 0 || lit.has(`${t2.x},${t2.y}`)) continue;
+    if (t2.what instanceof Blast) add4(SCORCH, 3, t2.x, t2.y + 0.1, 1);
+    else if (t2.what instanceof Rock) add4(CRACK, 1.8, t2.x, t2.y + 0.1, 1);
+    else if (t2.what instanceof Hedge) add4(SCRATCH, 1.6, t2.x, t2.y + 0.1, 1);
+  }
+  const centre = /* @__PURE__ */ __name((s2, p2) => {
+    const b2 = strike_box(s2, p2?.x ?? 0, p2?.y ?? 0);
+    return { x: b2.x + b2.w / 2, y: b2.y + b2.h / 2, r: Math.max(b2.w, b2.h) / 2 };
+  }, "centre");
+  const players = now.players.toArray(), ready2 = /* @__PURE__ */ __name((w2) => w2.strikes.toArray().filter((s2) => s2.wait <= 0), "ready");
+  const bursts = /* @__PURE__ */ __name((w2) => ready2(w2).filter((s2) => s2.pierce && (s2.effect instanceof Firebolt || s2.effect instanceof Acid)).map((s2) => ({ s: s2, ...centre(s2, players[s2.owner]) })), "bursts");
+  const old = bursts(was2);
+  for (const n2 of bursts(now)) {
+    if (old.some((o2) => o2.s.effect.constructor === n2.s.effect.constructor && Math.abs(o2.x - n2.x) < 1e-6 && Math.abs(o2.y - n2.y) < 1e-6)) continue;
+    if (n2.s.effect instanceof Firebolt) add4(SCORCH, Math.min(3, Math.max(1.8, n2.r * 2.2)), n2.x, n2.y, n2.r + 0.2);
+    else add4(SPLAT, Math.min(2.2, n2.r * 1.6), n2.x, n2.y, n2.r + 0.2);
+  }
+  const gone = /* @__PURE__ */ __name((a2, b2, box3, same) => {
+    const left = b2.slice();
+    return a2.filter((s2) => {
+      const x2 = s2.x + s2.vx * DT, y2 = s2.y + s2.vy * DT, k2 = left.findIndex((n2) => same(s2, n2) && Math.hypot(n2.x - x2, n2.y - y2) < 0.3);
+      if (k2 >= 0) {
+        left.splice(k2, 1);
+        return false;
+      }
+      const r2 = box3(s2), next3 = { x: r2.x + s2.vx * DT, y: r2.y + s2.vy * DT, w: r2.w, h: r2.h };
+      return rects2.some((q2) => overlap(next3, q2));
+    });
+  }, "gone");
+  const thrown = /* @__PURE__ */ __name((w2) => ready2(w2).filter((s2) => !s2.follow && [Bolt, Knife, HexDrop, BigDrop].some((k2) => s2.effect instanceof k2)), "thrown");
+  for (const s2 of gone(thrown(was2), thrown(now), (s3) => strike_box(s3, 0, 0), (s3, n2) => s3.effect.constructor === n2.effect.constructor)) {
+    const r2 = strike_box(s2, 0, 0), drop2 = s2.effect instanceof HexDrop || s2.effect instanceof BigDrop;
+    add4(drop2 ? SPLAT : CHIP2, drop2 ? 1.2 : 0.9, r2.x + r2.w / 2, r2.y + r2.h / 2, Math.max(r2.w, r2.h) / 2 + 0.6, back3(s2.vx, s2.vy));
+  }
+  const shot2 = /* @__PURE__ */ __name((s2) => ({ x: s2.x - 0.2, y: s2.y - 0.2, w: 0.4, h: 0.4 }), "shot");
+  for (const s2 of gone(was2.projectiles.toArray(), now.projectiles.toArray(), shot2, (s3, n2) => s3.poison === n2.poison && s3.hex === n2.hex)) {
+    add4(s2.poison ? SPLAT : CHIP2, s2.poison ? 1 : 0.8, s2.x, s2.y, 0.8, back3(s2.vx, s2.vy));
+  }
+  return out;
+}
+__name(marks2, "marks");
+var GROW = 1.5;
+function createRing(cap2 = CAP) {
+  const list = [];
+  return {
+    list,
+    add(m2, life) {
+      const same = list.find((d3) => d3.kind === m2.kind && Math.hypot(d3.x - m2.x, d3.y - m2.y) < m2.size * 0.3);
+      if (same) {
+        same.age = 0;
+        same.life = life;
+        same.size = Math.min(same.size * 1.15, m2.size * GROW);
+        return;
+      }
+      const d2 = { ...m2, age: 0, life, seed: Math.random() };
+      if (list.length < cap2) list.push(d2);
+      else {
+        let k2 = 0;
+        for (let i2 = 1; i2 < list.length; i2++) if (list[i2].age / list[i2].life > list[k2].age / list[k2].life) k2 = i2;
+        list[k2] = d2;
+      }
+    },
+    // ages each by dt; drops the spent ones
+    age(dt2) {
+      for (let i2 = list.length - 1; i2 >= 0; i2--) if ((list[i2].age += dt2) >= list[i2].life) list.splice(i2, 1);
+    },
+    clear() {
+      list.length = 0;
+    }
+  };
+}
+__name(createRing, "createRing");
+var fade = /* @__PURE__ */ __name((d2) => Math.min(1, (1 - d2.age / d2.life) * 1.5), "fade");
+var VERT3 = `
+attribute vec4 iA; // x, y, size, turn
+attribute vec4 iB; // kind, seed, alpha, heat
+uniform vec4 uBox; // the mask's left, bottom, width, height (tiles)
+varying vec2 vP, vM; varying float vKind, vSeed, vAlpha, vHeat;
+void main() {
+  float a = iA.w - 1.5707963, c = cos(a), s = sin(a);
+  vec2 q = position.xy * iA.z, at = vec2(q.x * c - q.y * s, q.x * s + q.y * c) + iA.xy;
+  vP = position.xy * 2.0; vM = (at - uBox.xy) / uBox.zw;
+  vKind = iB.x; vSeed = iB.y; vAlpha = iB.z; vHeat = iB.w;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 0.0, 1.0);
+}`;
+var FRAG2 = `
+uniform sampler2D uMask;
+uniform float uStrength;
+float strong(float a) { return 1.0 - pow(1.0 - a, uStrength); }
+varying vec2 vP, vM; varying float vKind, vSeed, vAlpha, vHeat;
+float h(float n) { return fract(sin(n * 12.9898 + vSeed * 78.233) * 43758.5453); }
+// the distance from p to the segment a-b, and how far along it (0-1)
+vec2 seg(vec2 p, vec2 a, vec2 b) { vec2 ab = b - a; float t = clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0); return vec2(length(p - a - ab * t), t); }
+// a zigzag, -1 to 1, in straight runs
+float zig(float x) { return abs(fract(x) - 0.5) * 4.0 - 1.0; }
+void main() {
+  if (texture2D(uMask, vM).r < 0.5) discard;
+  vec2 p = vP; p.x *= h(9.1) < 0.5 ? -1.0 : 1.0;
+  float r = length(p), th = atan(p.y, p.x), d = 0.0;
+  vec3 col = vec3(0.12, 0.08, 0.06); // soot, a dark warm brown
+  if (vKind < 0.5) { // scorch: a ragged burst, squashed flat along the ground; a dark core in a lighter ring,
+    // and round the core a band of embers that narrows into it as it cools (its first second or so)
+    vec2 q = vec2(p.x, p.y / 0.62); float e = 0.62 + 0.07 * sin(5.0 * th + h(1.0) * 6.3) + 0.3 * pow(max(0.0, sin(7.0 * th + h(2.0) * 6.3)), 6.0);
+    float rq = length(q);
+    if (rq > e * 0.55 && rq < e * (0.55 + 0.2 * vHeat)) { gl_FragColor = vec4(0.96, 0.47, 0.16, min(1.0, uStrength) * vAlpha); return; }
+    d = rq < e * 0.55 ? 0.6 : rq < e ? 0.32 : 0.0;
+  } else if (vKind < 1.5) { // chip: a ragged pit and a few short cracks out of it
+    float e = 0.34 + 0.06 * sin(5.0 * th + h(1.0) * 6.3);
+    if (r < e) d = 0.5;
+    for (int k = 0; k < 4; k++) {
+      float a = h(float(k) + 3.0) * 6.283, l = 0.6 + 0.35 * h(float(k) + 7.0);
+      vec2 g = seg(p, vec2(cos(a), sin(a)) * 0.25, vec2(cos(a), sin(a)) * l);
+      if (g.x < 0.07 * (1.0 - g.y) + 0.012) d = max(d, 0.36);
+    }
+  } else if (vKind < 2.5) { // crack: zigzag lines out of a pit, down into the ground and along it, some forked
+    if (r < 0.13) d = 0.6;
+    for (int k = 0; k < 6; k++) {
+      float u = float(k) / 5.0, a = -1.5708 + (u - 0.5) * 2.7 + (h(float(k)) - 0.5) * 0.35, l = 0.5 + 0.48 * h(float(k) + 11.0);
+      float z = 0.06 * zig(r * 3.2 + h(float(k) + 5.0)) * min(1.0, r * 4.0); // (its line's sideways step)
+      float off = abs((mod(th - a + 3.14159, 6.28318) - 3.14159) * r - z);
+      if (r < l && off < 0.045 * (1.0 - r / l) + 0.01) d = 0.5;
+      float rb = l * 0.5, zb = 0.06 * zig(rb * 3.2 + h(float(k) + 5.0)), side = h(float(k) + 17.0) < 0.5 ? -1.0 : 1.0;
+      vec2 b0 = vec2(cos(a), sin(a)) * rb + vec2(-sin(a), cos(a)) * zb, b1 = b0 + vec2(cos(a + side * 0.7), sin(a + side * 0.7)) * l * 0.35;
+      vec2 g = seg(p, b0, b1);
+      if (mod(float(k), 2.0) < 0.5 && g.x < 0.03 * (1.0 - g.y) + 0.008) d = 0.5;
+    }
+  } else if (vKind < 3.5) { // splat: a wobbly blob and its drops, acid green with a lighter middle
+    float e = 0.5 * (1.0 + 0.16 * sin(6.0 * th + h(1.0) * 6.3) + 0.08 * sin(11.0 * th + h(2.0) * 6.3));
+    bool on = r < e;
+    for (int k = 0; k < 5; k++) {
+      float a = h(float(k) + 20.0) * 6.283, at = 0.62 + 0.3 * h(float(k) + 30.0);
+      on = on || length(p - vec2(cos(a), sin(a)) * at) < 0.05 + 0.07 * h(float(k) + 40.0);
+    }
+    if (!on) discard;
+    gl_FragColor = vec4(r < e * 0.55 ? vec3(0.494, 0.851, 0.341) : vec3(0.31, 0.62, 0.25), strong(0.88) * vAlpha);
+    return;
+  } else { // scratch: three slanting gouges torn from the ground's face down: bare earth, a dark groove in each
+    float cut = 0.0;
+    for (int k = 0; k < 3; k++) {
+      float x = -0.42 + float(k) * 0.36 + (h(float(k)) - 0.5) * 0.1;
+      vec2 g = seg(p, vec2(x - 0.12, 0.1), vec2(x + 0.22, -0.85 + 0.2 * h(float(k) + 4.0)));
+      float w = 0.1 * sin(3.14159 * g.y);
+      if (g.x < w) cut = max(cut, g.x < w * 0.4 ? 2.0 : 1.0);
+    }
+    if (cut < 0.5) discard;
+    gl_FragColor = vec4(cut > 1.5 ? vec3(0.2, 0.12, 0.07) : vec3(0.45, 0.29, 0.16), strong(0.85) * vAlpha);
+    return;
+  }
+  if (d <= 0.0) discard;
+  gl_FragColor = vec4(col, strong(d) * vAlpha);
+}`;
+function createDecals(THREE, scene2) {
+  const ring2 = createRing();
+  const geo = new THREE.InstancedBufferGeometry(), quad2 = new THREE.PlaneGeometry(1, 1);
+  geo.index = quad2.index;
+  geo.setAttribute("position", quad2.getAttribute("position"));
+  const a2 = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 4), 4).setUsage(THREE.DynamicDrawUsage);
+  const b2 = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 4), 4).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute("iA", a2);
+  geo.setAttribute("iB", b2);
+  geo.instanceCount = 0;
+  const uniforms = { uMask: { value: null }, uBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uStrength: { value: STRENGTH } };
+  const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: VERT3, fragmentShader: FRAG2, uniforms, transparent: true, depthWrite: false }));
+  mesh.frustumCulled = false;
+  mesh.position.z = DECAL_Z;
+  mesh.visible = false;
+  scene2.add(mesh);
+  let level = null, depth = -1;
+  function mask2(lv) {
+    const rs2 = ground(lv);
+    if (!rs2.length) return;
+    const x0 = Math.min(...rs2.map((r2) => r2.x)) - 1, y0 = Math.min(...rs2.map((r2) => r2.y)) - 1;
+    const w2 = Math.max(...rs2.map((r2) => r2.x + r2.w)) + 1 - x0, h2 = Math.max(...rs2.map((r2) => r2.y + r2.h)) + 1 - y0;
+    const px = Math.min(MASK_PX, Math.floor(4096 / Math.max(w2, h2)));
+    const c2 = Object.assign(document.createElement("canvas"), { width: Math.ceil(w2 * px), height: Math.ceil(h2 * px) }), g2 = c2.getContext("2d");
+    g2.fillRect(0, 0, c2.width, c2.height);
+    g2.filter = `blur(${px * 0.12}px)`;
+    g2.setTransform(px, 0, 0, px, -x0 * px, -y0 * px);
+    g2.fillStyle = "#fff";
+    for (const r2 of rs2) g2.fillRect(r2.x, r2.y, r2.w, r2.h);
+    uniforms.uMask.value?.dispose();
+    const t2 = new THREE.CanvasTexture(c2);
+    t2.flipY = false;
+    t2.generateMipmaps = false;
+    t2.minFilter = t2.magFilter = THREE.LinearFilter;
+    uniforms.uMask.value = t2;
+    uniforms.uBox.value.set(x0, y0, c2.width / px, c2.height / px);
+  }
+  __name(mask2, "mask");
+  function step5(was2, now) {
+    if (!labOn("decals")) return;
+    for (const m2 of marks2(was2, now)) ring2.add(m2, LIFE2[m2.kind][0] + Math.random() * (LIFE2[m2.kind][1] - LIFE2[m2.kind][0]));
+  }
+  __name(step5, "step");
+  function frame2(world2, dt2) {
+    if (!labOn("decals")) {
+      ring2.clear();
+      level = null;
+      mesh.visible = false;
+      return;
+    }
+    if (world2.level !== level || world2.depth !== depth) {
+      ring2.clear();
+      level = world2.level;
+      depth = world2.depth;
+      mask2(level);
+    }
+    ring2.age(dt2);
+    uniforms.uStrength.value = STRENGTH * labLevel("decals");
+    const A3 = a2.array, B3 = b2.array, n2 = ring2.list.length;
+    ring2.list.forEach((d2, i2) => {
+      A3.set([d2.x, d2.y, d2.size, d2.turn], i2 * 4);
+      B3.set([d2.kind, d2.seed, fade(d2), d2.kind === SCORCH ? Math.max(0, 1 - d2.age / HEAT) : 0], i2 * 4);
+    });
+    geo.instanceCount = n2;
+    mesh.visible = n2 > 0 && !!uniforms.uMask.value;
+    a2.clearUpdateRanges();
+    a2.addUpdateRange(0, n2 * 4);
+    a2.needsUpdate = true;
+    b2.clearUpdateRanges();
+    b2.addUpdateRange(0, n2 * 4);
+    b2.needsUpdate = true;
+  }
+  __name(frame2, "frame");
+  return { step: step5, frame: frame2, alive: /* @__PURE__ */ __name(() => ring2.list.length, "alive"), list: ring2.list };
+}
+__name(createDecals, "createDecals");
+
 // lab-atmos.js
 var BOOST7 = 1.5;
 var ATMOS = {
@@ -93283,7 +93574,7 @@ function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group3, box: box3
 __name(buildAtmos, "buildAtmos");
 
 // main.js
-var DT = 1 / 60;
+var DT2 = 1 / 60;
 var VIEW_H = 13.5;
 if (!document.createElement("canvas").getContext("webgl2")) throw new Error("WebGL 2 is off or unsupported. Enable graphics acceleration or try another browser.");
 var renderer = new ec({ antialias: true });
@@ -93295,6 +93586,7 @@ var light = createLight(three_module_min_exports, renderer, scene);
 var foliage = createFoliage();
 var post = createPost(renderer);
 var particles = createParticles(scene);
+var decals = createDecals(three_module_min_exports, scene);
 scene.background = new Kr(723723);
 var camera = new ba(-1, 1, 1, -1, 0.1, 100);
 camera.position.z = 50;
@@ -93675,7 +93967,7 @@ function block2(r2) {
   return g2.add(edge, m2);
 }
 __name(block2, "block");
-function ground(part, rs2, doors = []) {
+function ground2(part, rs2, doors = []) {
   const set2 = pal.tiles ?? pal.art, t2 = TILES[set2];
   const M2 = 0.4;
   const x0 = Math.min(...part.map((r2) => r2.x)) - M2, y0 = Math.max(...part.map((r2) => r2.y + r2.h)) + M2;
@@ -93686,7 +93978,7 @@ function ground(part, rs2, doors = []) {
   const m2 = new Bs(new ha(c2.width / px, c2.height / px), blockMaterial(map5));
   m2.position.set(x0 + c2.width / px / 2, y0 - c2.height / px / 2, 0);
   m2.userData.ownsMap = true;
-  const solids = rs2.filter((o2) => !o2.one_way), opens2 = part.map((r2) => openEdges(r2, solids)), group3 = new jl().add(m2);
+  const solids2 = rs2.filter((o2) => !o2.one_way), opens2 = part.map((r2) => openEdges(r2, solids2)), group3 = new jl().add(m2);
   if (t2.deco) {
     const bottom = Math.min(...rs2.map((o2) => o2.y)), top = Math.max(...rs2.map((o2) => o2.y + o2.h));
     part.forEach((r2, i2) => decorate(group3, r2, { top: r2.y + r2.h + 1.8 < top ? opens2[i2].top : [], bottom: r2.y > bottom ? opens2[i2].bottom : [] }, set2, t2.deco, doors));
@@ -93712,7 +94004,7 @@ function ground(part, rs2, doors = []) {
   }
   return group3;
 }
-__name(ground, "ground");
+__name(ground2, "ground");
 function blockTexture(c2) {
   const t2 = new Vh(c2);
   t2.premultiplyAlpha = true;
@@ -94149,14 +94441,14 @@ function preloadFor(w2) {
 }
 __name(preloadFor, "preloadFor");
 var MOMENT = { land: 0.1, slam: 0.32, tuck: 0.28, block: 0.3, skid: 0.14, swing: 0.25 };
-var HARD_FALL = -15;
+var HARD_FALL2 = -15;
 var ran = 0;
 var idled = 0;
 var seen = { grounded: true, vy: 0, airJumps: 0, shield: 0, facing: 1, moment: null, left: 0, slashing: false };
 var jumpSlashing = /* @__PURE__ */ __name(() => world.strikes.toArray().some((s2) => s2.owner === 0 && s2.effect.constructor.name === "JumpSlash"), "jumpSlashing");
 var DUCK_BREATH = 0.4;
 function spriteFrame(p2, s2, dt2) {
-  if (p2.grounded && !seen.grounded) [seen.moment, seen.left] = seen.vy < HARD_FALL ? ["slam", MOMENT.slam] : ["land", MOMENT.land];
+  if (p2.grounded && !seen.grounded) [seen.moment, seen.left] = seen.vy < HARD_FALL2 ? ["slam", MOMENT.slam] : ["land", MOMENT.land];
   if (!p2.grounded && p2.air_jumps < seen.airJumps) [seen.moment, seen.left] = ["tuck", MOMENT.tuck];
   if (p2.shield < seen.shield && p2.invuln > 0) [seen.moment, seen.left] = ["block", MOMENT.block];
   if (p2.grounded && p2.facing !== seen.facing && p2.vx * p2.facing < -3) [seen.moment, seen.left] = ["skid", MOMENT.skid];
@@ -94256,7 +94548,7 @@ function stickerPose(p2, dt2, framed, ducks) {
 __name(stickerPose, "stickerPose");
 function fallPose(pose, p2, tall, part) {
   if (calm) return;
-  const u2 = Math.min(1, (world.room_time + part * DT - death.from) / DEATH.fall);
+  const u2 = Math.min(1, (world.room_time + part * DT2 - death.from) / DEATH.fall);
   const k2 = u2 < 0.8 ? (u2 / 0.8) ** 2 : 1 - Math.sin((u2 - 0.8) / 0.2 * Math.PI) * 0.08;
   pose.tilt = p2.facing * (Math.PI / 2) * k2;
   pose.dx = 0;
@@ -94671,10 +94963,10 @@ function syncCache(now) {
     for (const h2 of a2.hazards.toArray()) {
       const r2 = h2.rect, kind2 = h2.kind.constructor.name === "Thorns" ? "thorns" : "embers", x2 = r2.x + r2.w / 2, top = r2.y + r2.h;
       const over = rs2.filter((o2) => o2.y >= top && o2.x <= x2 && o2.x + o2.w >= x2).map((o2) => o2.y), roof = over.length ? Math.min(...over) : top + 6;
-      const made = cacheHazard({ THREE: three_module_min_exports, texture: stickerTexture, kind: kind2, zone: cacheZone, rect: r2, roof });
-      made.group.position.z = -0.3;
-      cacheGroup.add(made.group);
-      cacheHazards.push({ ...made, phase: r2.x * 1.7 + r2.y });
+      const made2 = cacheHazard({ THREE: three_module_min_exports, texture: stickerTexture, kind: kind2, zone: cacheZone, rect: r2, roof });
+      made2.group.position.z = -0.3;
+      cacheGroup.add(made2.group);
+      cacheHazards.push({ ...made2, phase: r2.x * 1.7 + r2.y });
     }
     const post2 = box2(0.18, CACHE_RULE_H, POST);
     post2.position.set(CACHE_RULE_X, CACHE_RULE_H / 2, -0.7);
@@ -95040,11 +95332,11 @@ function animateChest(c2, now) {
   c2.glow.material.opacity = Math.max(0.18, 0.9 - t2 * 0.8);
   c2.glow.scale.setScalar(1 + (calm ? 0 : 0.8 * chestEase(t2 / 0.4)));
   for (const ray of c2.rays) {
-    const a2 = ray.userData.a + t2 * 0.6, len = 0.6 + 2.2 * chestEase(t2 / 0.45), fade = calm ? Math.max(0, 1 - t2) * 0.5 : Math.max(0, 1 - t2 / 0.9);
+    const a2 = ray.userData.a + t2 * 0.6, len = 0.6 + 2.2 * chestEase(t2 / 0.45), fade2 = calm ? Math.max(0, 1 - t2) * 0.5 : Math.max(0, 1 - t2 / 0.9);
     ray.scale.y = len;
     ray.rotation.z = a2 - Math.PI / 2;
     ray.position.set(c2.x + Math.cos(a2) * (0.5 + len / 2), c2.y + CHEST_H * 0.62 + Math.sin(a2) * (0.5 + len / 2), -0.38);
-    ray.material.opacity = fade;
+    ray.material.opacity = fade2;
   }
 }
 __name(animateChest, "animateChest");
@@ -95233,9 +95525,9 @@ function syncRoom() {
     foliage.newRoom();
     const hub2 = world.depth === 0 && !(world.trail instanceof Some);
     const floorRect = drawn2.reduce((a2, r2) => r2.y + r2.h < a2.y + a2.h ? r2 : a2);
-    const painted = TILES[pal.tiles ?? pal.art], solids = drawn2.filter((r2) => painted && !r2.one_way);
-    for (const r2 of drawn2) if (!hub2 && !solids.includes(r2)) roomGroup.add(block2(r2));
-    for (const part of shapes(hub2 ? solids.filter((r2) => r2.y + r2.h < 10) : solids)) roomGroup.add(ground(part, drawn2, doors));
+    const painted = TILES[pal.tiles ?? pal.art], solids2 = drawn2.filter((r2) => painted && !r2.one_way);
+    for (const r2 of drawn2) if (!hub2 && !solids2.includes(r2)) roomGroup.add(block2(r2));
+    for (const part of shapes(hub2 ? solids2.filter((r2) => r2.y + r2.h < 10) : solids2)) roomGroup.add(ground2(part, drawn2, doors));
     cam.focus = null;
     roomBox = cameraBox(rs2, hub2);
     backdrop = pal.art ? zoneBackdrop(pal, roomBox) : null;
@@ -95606,11 +95898,11 @@ function enemyFrame(e2, s2, now) {
 }
 __name(enemyFrame, "enemyFrame");
 function wardenFrame(e2, s2, mode, t2, loop, once) {
-  const move3 = warden_move(e2).constructor.name, made = e2.pattern >> 2, high = s2.windup.at(-1);
+  const move3 = warden_move(e2).constructor.name, made2 = e2.pattern >> 2, high = s2.windup.at(-1);
   if (mode === "Roar") return s2.windup[0];
   if (mode === "Windup") return move3 === "HelmCharge" ? s2.attack[0] : move3 === "BallSweep" ? loop(s2.windup, s2.fps.windup * 1.5, t2) : high;
-  if (mode === "Leaping" || mode === "Charging" && made === 2) return high;
-  if (mode === "Charging" && made === 1) return s2.attack[1];
+  if (mode === "Leaping" || mode === "Charging" && made2 === 2) return high;
+  if (mode === "Charging" && made2 === 1) return s2.attack[1];
   if (mode === "Charging") return once(t2);
   return warden_stuck(e2) ? s2.hurt : null;
 }
@@ -95637,31 +95929,31 @@ __name(showCell, "showCell");
 var SQUASH = 0.35;
 function deathPose(e2) {
   const u2 = Math.min(1, e2.dead / dying_time);
-  const fade = u2 < SQUASH ? 1 : 1 - (u2 - SQUASH) / (1 - SQUASH);
-  if (calm) return { sx: 1, sy: 1, tilt: 0, dx: 0, dy: 0, u: u2, fade };
+  const fade2 = u2 < SQUASH ? 1 : 1 - (u2 - SQUASH) / (1 - SQUASH);
+  if (calm) return { sx: 1, sy: 1, tilt: 0, dx: 0, dy: 0, u: u2, fade: fade2 };
   const q2 = Math.min(1, u2 / SQUASH), b2 = Math.max(0, (u2 - SQUASH) / (1 - SQUASH));
-  return { sx: 1 + 0.35 * q2 + 0.45 * b2, sy: 1 - 0.4 * q2 + 0.15 * b2, tilt: 0, dx: 0, dy: 0, u: u2, fade };
+  return { sx: 1 + 0.35 * q2 + 0.45 * b2, sy: 1 - 0.4 * q2 + 0.15 * b2, tilt: 0, dx: 0, dy: 0, u: u2, fade: fade2 };
 }
 __name(deathPose, "deathPose");
 var SINK = 0.1;
 var BODY_Z = 0.2;
 var livingOrder = /* @__PURE__ */ __name((id3) => (id3 % 97 + 97) % 97 * 5e-5, "livingOrder");
 function bodyPose(e2) {
-  const fade = calm ? 0.9 : Math.min(0.9, (e2.dead - dying_time) / 0.25 * 0.9);
-  return { sx: 0.6, sy: 0.95, tilt: (e2.facing > 0 ? 1 : -1) * (Math.PI / 2), dx: 0, dy: 0, u: 1, fade };
+  const fade2 = calm ? 0.9 : Math.min(0.9, (e2.dead - dying_time) / 0.25 * 0.9);
+  return { sx: 0.6, sy: 0.95, tilt: (e2.facing > 0 ? 1 : -1) * (Math.PI / 2), dx: 0, dy: 0, u: 1, fade: fade2 };
 }
 __name(bodyPose, "bodyPose");
 var sowDust = /* @__PURE__ */ new Map();
-function sowMarks(e2, ex, ey, w2, h2, tall, marks2, now) {
+function sowMarks(e2, ex, ey, w2, h2, tall, marks3, now) {
   const f2 = e2.facing > 0 ? 1 : -1, mode = e2.mode.constructor.name;
   const bob = calm ? 0 : Math.sin(now / 90) * 0.08, y2 = ey + tall + 0.75 + bob;
-  if (mode === "Charging" && e2.vx === 0 && !death?.idle) marks2.push({ art: "charge", x: ex + f2 * 1, y: y2, w: 0.9, h: 0.9, flip: f2 < 0, z: 0.7 });
+  if (mode === "Charging" && e2.vx === 0 && !death?.idle) marks3.push({ art: "charge", x: ex + f2 * 1, y: y2, w: 0.9, h: 0.9, flip: f2 < 0, z: 0.7 });
   if (mode !== "Windup" || death?.idle) return;
   const move3 = sow_move(e2).constructor.name;
-  if (move3 === "Stampede") for (const s2 of [-1, 1]) marks2.push({ art: "charge", x: ex + f2 * 1.2 + s2 * 0.42, y: y2, w: 0.8, h: 0.8, flip: s2 < 0, z: 0.7 });
+  if (move3 === "Stampede") for (const s2 of [-1, 1]) marks3.push({ art: "charge", x: ex + f2 * 1.2 + s2 * 0.42, y: y2, w: 0.8, h: 0.8, flip: s2 < 0, z: 0.7 });
   else {
     const art = move3 === "Charge" ? "charge" : move3 === "Thorns" ? "bramble" : "snout";
-    marks2.push({ art, x: ex + f2 * 1, y: y2, w: art === "bramble" ? 0.7 : 0.9, h: art === "bramble" ? 1 : 0.9, flip: art === "charge" && f2 < 0, z: 0.7 });
+    marks3.push({ art, x: ex + f2 * 1, y: y2, w: art === "bramble" ? 0.7 : 0.9, h: art === "bramble" ? 1 : 0.9, flip: art === "charge" && f2 < 0, z: 0.7 });
   }
   if ((move3 === "Charge" || move3 === "Stampede") && !calm && now - (sowDust.get(e2.id) ?? 0) > 160) {
     sowDust.set(e2.id, now);
@@ -95669,10 +95961,10 @@ function sowMarks(e2, ex, ey, w2, h2, tall, marks2, now) {
   }
 }
 __name(sowMarks, "sowMarks");
-function plateMarks(e2, ex, ey, h2, barW, marks2, now, open = e2.mode.constructor.name === "Recover") {
+function plateMarks(e2, ex, ey, h2, barW, marks3, now, open = e2.mode.constructor.name === "Recover") {
   const loose2 = open && !death?.idle, k2 = 0.6;
   const rattle = loose2 && !calm ? Math.sin(now / 45) * 0.1 : 0;
-  marks2.push({
+  marks3.push({
     art: "plate",
     x: ex + barW / 2 + k2 / 2 + 0.06,
     y: ey + h2 + 0.3 - (loose2 ? 0.08 : 0),
@@ -95684,78 +95976,78 @@ function plateMarks(e2, ex, ey, h2, barW, marks2, now, open = e2.mode.constructo
 }
 __name(plateMarks, "plateMarks");
 var wardenDust = /* @__PURE__ */ new Map();
-function wardenMarks(e2, ex, ey, w2, h2, barW, px, marks2, now) {
-  plateMarks(e2, ex, ey, h2, barW, marks2, now, warden_stuck(e2));
+function wardenMarks(e2, ex, ey, w2, h2, barW, px, marks3, now) {
+  plateMarks(e2, ex, ey, h2, barW, marks3, now, warden_stuck(e2));
   if (death?.idle) return;
   const f2 = e2.facing > 0 ? 1 : -1, mode = e2.mode.constructor.name, move3 = warden_move(e2).constructor.name;
   const bob = calm ? 0 : Math.sin(now / 90) * 0.08, over = { x: ex + f2 * 1.1, y: ey + h2 + 0.9 + bob, z: 0.7 };
   if (mode === "Windup" && move3 === "HelmCharge") {
-    marks2.push({ ...over, art: "charge", w: 0.9, h: 0.9, flip: f2 < 0 });
+    marks3.push({ ...over, art: "charge", w: 0.9, h: 0.9, flip: f2 < 0 });
     if (!calm && now - (wardenDust.get(e2.id) ?? 0) > 160) {
       wardenDust.set(e2.id, now);
       puffs.push({ x: ex - f2 * w2 * 0.3, y: ey, side: -f2, reach: 0.6, size: 0.7, live: 0.4, born: now });
     }
   }
-  if (mode === "Windup" && move3 === "BallSweep") marks2.push({ ...over, art: "iron", w: 0.8, h: 0.8 });
-  if (mode === "Windup" && move3 === "ChainLeap") marks2.push({ ...over, art: "charge", w: 0.9, h: 0.9, turn: Math.PI / 2 });
+  if (mode === "Windup" && move3 === "BallSweep") marks3.push({ ...over, art: "iron", w: 0.8, h: 0.8 });
+  if (mode === "Windup" && move3 === "ChainLeap") marks3.push({ ...over, art: "charge", w: 0.9, h: 0.9, turn: Math.PI / 2 });
   const b2 = ball(e2), shade2 = slam_shadow(e2, world.level, px);
   if (b2 instanceof Some) {
     const hx = ex + f2 * w2 * 0.3, hy = ey + h2 * 0.35, [bx, by] = b2[0], n2 = Math.max(4, Math.round(Math.hypot(bx - hx, by - hy) * 3));
-    for (let i2 = 1; i2 < n2; i2++) marks2.push({ art: "chain", x: hx + (bx - hx) * i2 / n2, y: hy + (by - hy) * i2 / n2, w: 0.26, h: 0.2, turn: Math.atan2(by - hy, bx - hx), z: 0.6 });
-    marks2.push({ art: "iron", x: bx, y: by, w: ball_size * 1.15, h: ball_size * 1.15, turn: calm ? 0 : -f2 * now / 60, z: 0.61 });
+    for (let i2 = 1; i2 < n2; i2++) marks3.push({ art: "chain", x: hx + (bx - hx) * i2 / n2, y: hy + (by - hy) * i2 / n2, w: 0.26, h: 0.2, turn: Math.atan2(by - hy, bx - hx), z: 0.6 });
+    marks3.push({ art: "iron", x: bx, y: by, w: ball_size * 1.15, h: ball_size * 1.15, turn: calm ? 0 : -f2 * now / 60, z: 0.61 });
   }
-  if (shade2 instanceof Some) marks2.push({ art: "shadow", x: shade2[0][0], y: shade2[0][1] + 0.06, w: w2 * 1.2, h: 0.35, alpha: 0.75, z: 0.57 });
+  if (shade2 instanceof Some) marks3.push({ art: "shadow", x: shade2[0][0], y: shade2[0][1] + 0.06, w: w2 * 1.2, h: 0.35, alpha: 0.75, z: 0.57 });
 }
 __name(wardenMarks, "wardenMarks");
-function roarMarks(e2, ex, ey, w2, h2, marks2, now) {
+function roarMarks(e2, ex, ey, w2, h2, marks3, now) {
   if (e2.mode.constructor.name !== "Roar" || calm || death?.idle) return;
   const u2 = now / 400 % 1, r2 = Math.max(w2, h2) * (1.2 + 1.6 * u2);
-  marks2.push({ art: "peal", x: ex, y: ey + h2 * 0.6, w: r2, h: r2, alpha: 1 - u2, z: 0.62 });
+  marks3.push({ art: "peal", x: ex, y: ey + h2 * 0.6, w: r2, h: r2, alpha: 1 - u2, z: 0.62 });
 }
 __name(roarMarks, "roarMarks");
-function foremanMarks(e2, ex, ey, w2, h2, marks2, now) {
+function foremanMarks(e2, ex, ey, w2, h2, marks3, now) {
   const f2 = e2.facing > 0 ? 1 : -1, mode = e2.mode.constructor.name;
   if (mode === "Charging" && !calm && !death?.idle && Math.random() < 0.4) puffs.push({ x: ex - f2 * w2 * 0.3, y: ey, side: -f2, reach: 0.7, size: 0.5, live: 0.3, born: now });
   if (mode !== "Windup" || death?.idle) return;
   const move3 = foreman_move(e2).constructor.name, bob = calm ? 0 : Math.sin(now / 90) * 0.08;
   const art = { Rocks: "rock", Dynamite: "stick", Whistle: "whistle", Runaway: "charge" }[move3];
-  marks2.push({ art, x: ex + f2 * 0.9, y: ey + h2 + 1.45 + bob, w: 0.85, h: 0.85, turn: art === "stick" ? 0.6 : 0, flip: art === "charge" && f2 < 0, z: 0.7 });
+  marks3.push({ art, x: ex + f2 * 0.9, y: ey + h2 + 1.45 + bob, w: 0.85, h: 0.85, turn: art === "stick" ? 0.6 : 0, flip: art === "charge" && f2 < 0, z: 0.7 });
 }
 __name(foremanMarks, "foremanMarks");
-function keeperMarks(e2, ex, ey, w2, h2, marks2, now) {
+function keeperMarks(e2, ex, ey, w2, h2, marks3, now) {
   const mode = e2.mode.constructor.name, move3 = keeper_move(e2).constructor.name;
-  if (e2.bare <= 0) marks2.push({ art: "shield", x: ex, y: ey + h2 / 2, w: w2 * 2.2, h: h2 * 1.35, alpha: calm ? 0.5 : 0.42 + 0.1 * Math.sin(now / 200), z: 0.62 });
+  if (e2.bare <= 0) marks3.push({ art: "shield", x: ex, y: ey + h2 / 2, w: w2 * 2.2, h: h2 * 1.35, alpha: calm ? 0.5 : 0.42 + 0.1 * Math.sin(now / 200), z: 0.62 });
   if (mode !== "Windup" || death?.idle) return;
   if (move3 === "Blink") {
-    if (!calm && !dim) marks2.push({ art: "shield", x: ex, y: ey + h2 / 2, w: w2 * 1.4, h: h2 * 1.1, alpha: 0.5 + 0.5 * Math.sin(now / 25), z: 0.63 });
+    if (!calm && !dim) marks3.push({ art: "shield", x: ex, y: ey + h2 / 2, w: w2 * 1.4, h: h2 * 1.1, alpha: 0.5 + 0.5 * Math.sin(now / 25), z: 0.63 });
     return;
   }
   const f2 = e2.facing > 0 ? 1 : -1, beside2 = ey + h2 * 0.85;
   if (move3 === "TwinToll") {
     for (const s2 of [-1, 1]) {
       const swing3 = calm ? 0 : Math.sin(now / 80) * 0.6 * s2;
-      marks2.push({ art: "bell", x: ex + s2 * 1.5 + swing3 * 0.3, y: beside2, w: 0.9, h: 0.9, turn: swing3, z: 0.7 });
+      marks3.push({ art: "bell", x: ex + s2 * 1.5 + swing3 * 0.3, y: beside2, w: 0.9, h: 0.9, turn: swing3, z: 0.7 });
     }
     return;
   }
   const swing2 = calm ? 0 : move3 === "Toll" ? Math.sin(now / 110) * 0.5 : Math.sin(now / 30) * 0.12;
-  if (move3 === "Toll") marks2.push({ art: "bell", x: ex + f2 * 1.3 + swing2 * 0.4, y: beside2, w: 1, h: 1, turn: swing2, z: 0.7 });
-  else marks2.push({ art: "bell", x: ex, y: ey + h2 + 1.3, w: 1, h: 1, turn: swing2, z: 0.7 });
+  if (move3 === "Toll") marks3.push({ art: "bell", x: ex + f2 * 1.3 + swing2 * 0.4, y: beside2, w: 1, h: 1, turn: swing2, z: 0.7 });
+  else marks3.push({ art: "bell", x: ex, y: ey + h2 + 1.3, w: 1, h: 1, turn: swing2, z: 0.7 });
 }
 __name(keeperMarks, "keeperMarks");
-function thornMarks(marks2, now) {
+function thornMarks(marks3, now) {
   for (const t2 of world.thorns.toArray()) {
     const what = t2.what.constructor.name;
     if (what === "Wave" || what === "Peal") {
       const [ww, wh2] = hazard_size(t2.what);
-      if (t2.rise <= 0) marks2.push({ art: what === "Wave" ? "wave" : "peal", x: t2.x, y: t2.y + wh2 / 2, w: ww * 1.15, h: wh2 * 1.1, alpha: 0.85, z: 0.6 });
+      if (t2.rise <= 0) marks3.push({ art: what === "Wave" ? "wave" : "peal", x: t2.x, y: t2.y + wh2 / 2, w: ww * 1.15, h: wh2 * 1.1, alpha: 0.85, z: 0.6 });
       continue;
     }
     if (what === "Rock") {
       const [rw] = hazard_size(t2.what), u2 = t2.rise > 0 ? 1 - t2.rise / rock_fall : 1;
-      if (t2.rise > 0) marks2.push({ art: "shadow", x: t2.x, y: t2.y + 0.06, w: rw * (0.5 + 0.7 * u2), h: 0.3, alpha: 0.35 + 0.5 * u2, z: 0.57 });
+      if (t2.rise > 0) marks3.push({ art: "shadow", x: t2.x, y: t2.y + 0.06, w: rw * (0.5 + 0.7 * u2), h: 0.3, alpha: 0.35 + 0.5 * u2, z: 0.57 });
       const drop2 = t2.rise > 0 ? Math.min(1, t2.rise / 0.5) : 0;
-      if (t2.rise < 0.5) marks2.push({ art: "rock", x: t2.x, y: t2.y + 0.5 + drop2 * 10, w: rw, h: rw, turn: drop2 * 3, z: 0.59 });
+      if (t2.rise < 0.5) marks3.push({ art: "rock", x: t2.x, y: t2.y + 0.5 + drop2 * 10, w: rw, h: rw, turn: drop2 * 3, z: 0.59 });
       if (t2.rise <= 0 && !calm && Math.random() < 0.5) puffs.push({ x: t2.x, y: t2.y, side: Math.random() < 0.5 ? -1 : 1, reach: 0.6, size: 0.6, live: 0.35, born: now });
       continue;
     }
@@ -95763,25 +96055,25 @@ function thornMarks(marks2, now) {
       const [bw, bh2] = hazard_size(t2.what);
       if (t2.rise > 0) {
         const left = t2.rise / fuse, fizz = calm ? 1 : 0.8 + 0.4 * Math.random();
-        marks2.push({ art: "zone", x: t2.x, y: t2.y + 0.08, w: bw, h: 0.35, alpha: 0.3 + 0.5 * (1 - left), z: 0.565 });
-        marks2.push({ art: "stick", x: t2.x, y: t2.y + 0.3, w: 0.7, h: 0.7, turn: 0.2, z: 0.58 });
-        marks2.push({ art: "spark", x: t2.x + 0.12, y: t2.y + 0.35 + 0.35 * left, w: 0.35 * fizz, h: 0.35 * fizz, z: 0.59 });
-      } else marks2.push({ art: "boom", x: t2.x, y: t2.y + bh2 / 2, w: bw * 1.1, h: bh2 * 1.1, turn: calm ? 0 : now / 300, z: 0.6 });
+        marks3.push({ art: "zone", x: t2.x, y: t2.y + 0.08, w: bw, h: 0.35, alpha: 0.3 + 0.5 * (1 - left), z: 0.565 });
+        marks3.push({ art: "stick", x: t2.x, y: t2.y + 0.3, w: 0.7, h: 0.7, turn: 0.2, z: 0.58 });
+        marks3.push({ art: "spark", x: t2.x + 0.12, y: t2.y + 0.35 + 0.35 * left, w: 0.35 * fizz, h: 0.35 * fizz, z: 0.59 });
+      } else marks3.push({ art: "boom", x: t2.x, y: t2.y + bh2 / 2, w: bw * 1.1, h: bh2 * 1.1, turn: calm ? 0 : now / 300, z: 0.6 });
       continue;
     }
     const up3 = thorny(t2), grow3 = up3 ? 1 : 1 - t2.rise / thorn_rise;
     const k2 = up3 ? Math.min(1, t2.ttl / 0.6) : 0.25 + 0.3 * grow3;
     const shake2 = up3 || calm ? 0 : Math.sin(now / 30 + t2.x) * 0.04;
     const tall = thorn_h * 1.15 * k2, wide = thorn_w * 1.6;
-    if (!up3) marks2.push({ art: "thornrise", x: t2.x, y: t2.y + 0.16, w: thorn_w * 2.4, h: 0.4, z: 0.57 });
-    marks2.push({ art: "bramble", x: t2.x + shake2, y: t2.y + tall / 2 - 0.05, w: wide, h: tall, z: 0.58 });
+    if (!up3) marks3.push({ art: "thornrise", x: t2.x, y: t2.y + 0.16, w: thorn_w * 2.4, h: 0.4, z: 0.57 });
+    marks3.push({ art: "bramble", x: t2.x + shake2, y: t2.y + tall / 2 - 0.05, w: wide, h: tall, z: 0.58 });
     if (!up3 && !calm && Math.random() < 0.15) puffs.push({ x: t2.x, y: t2.y, side: Math.random() < 0.5 ? -1 : 1, reach: 0.4, size: 0.45, live: 0.35, born: now });
   }
 }
 __name(thornMarks, "thornMarks");
-function linkerMarks(e2, ex, ey, w2, h2, tall, marks2, now) {
+function linkerMarks(e2, ex, ey, w2, h2, tall, marks3, now) {
   const bob = calm ? 0 : Math.sin(now / 300 + e2.id) * 0.08;
-  marks2.push({ art: "link", x: ex, y: ey + tall + 0.35 + bob, w: 0.46, h: 0.46, turn: 0.5 });
+  marks3.push({ art: "link", x: ex, y: ey + tall + 0.35 + bob, w: 0.46, h: 0.46, turn: 0.5 });
   const t2 = e2.tether ? world.enemies.toArray().find((f2) => f2.id === e2.tether && f2.hp > 0) : null;
   if (!t2) return;
   const [, th2] = size2(t2.kind);
@@ -95790,58 +96082,58 @@ function linkerMarks(e2, ex, ey, w2, h2, tall, marks2, now) {
   const n2 = Math.max(2, Math.round(len / 0.3)), throwIn = Math.min(1, e2.mend / 0.25);
   for (let i2 = 0; i2 <= n2 * throwIn; i2++) {
     const u2 = i2 / n2, sag = Math.sin(u2 * Math.PI) * (calm ? 0.25 : 0.25 + Math.sin(now / 400 + e2.id) * 0.08);
-    marks2.push({ art: "link", x: sx + dx * u2, y: sy + dy * u2 - sag, w: 0.42, h: i2 % 2 ? 0.14 : 0.28, turn: turn2, z: 0.5 });
+    marks3.push({ art: "link", x: sx + dx * u2, y: sy + dy * u2 - sag, w: 0.42, h: i2 % 2 ? 0.14 : 0.28, turn: turn2, z: 0.5 });
   }
 }
 __name(linkerMarks, "linkerMarks");
-function totemMarks(e2, ex, ey, h2, marks2) {
+function totemMarks(e2, ex, ey, h2, marks3) {
   const age = pulse_every - e2.cooldown, k2 = age / 0.5;
   if (k2 < 0 || k2 > 1) return;
   const r2 = 0.6 + (pulse_reach - 0.6) * (calm ? 1 : k2);
-  marks2.push({ art: "ring", x: ex, y: ey + h2 / 2, w: r2 * 2, h: r2 * 2, z: 0.45, alpha: 1 - k2 });
+  marks3.push({ art: "ring", x: ex, y: ey + h2 / 2, w: r2 * 2, h: r2 * 2, z: 0.45, alpha: 1 - k2 });
 }
 __name(totemMarks, "totemMarks");
-function diggerMarks(e2, ex, ey, w2, h2, tall, marks2, now) {
+function diggerMarks(e2, ex, ey, w2, h2, tall, marks3, now) {
   const bob = calm ? 0 : Math.sin(now / 300 + e2.id) * 0.08;
-  marks2.push({ art: "grave", x: ex, y: ey + tall + 0.35 + bob, w: 0.42, h: 0.42 });
+  marks3.push({ art: "grave", x: ex, y: ey + tall + 0.35 + bob, w: 0.42, h: 0.42 });
   const digging = e2.pattern === 1 && e2.tether;
   const stroke = digging && !calm ? Math.abs(Math.sin(now / 120)) : 0;
-  marks2.push({ art: "shovel", x: ex + e2.facing * w2 * 0.7, y: ey + h2 * 0.5 - stroke * 0.3, w: 0.9, h: 0.9, turn: -e2.facing * (0.5 + stroke * 0.5), flip: e2.facing < 0 });
+  marks3.push({ art: "shovel", x: ex + e2.facing * w2 * 0.7, y: ey + h2 * 0.5 - stroke * 0.3, w: 0.9, h: 0.9, turn: -e2.facing * (0.5 + stroke * 0.5), flip: e2.facing < 0 });
   if (!digging) return;
   const c2 = world.enemies.toArray().find((f2) => f2.id === e2.tether);
   if (!c2) return;
   const u2 = Math.min(1, e2.mend / dig_time);
-  marks2.push({ art: "skull", x: c2.x, y: c2.y + 0.5 + u2 * 0.9, w: 0.25 + 0.45 * u2, h: 0.25 + 0.45 * u2, alpha: 0.5 + 0.5 * u2 });
+  marks3.push({ art: "skull", x: c2.x, y: c2.y + 0.5 + u2 * 0.9, w: 0.25 + 0.45 * u2, h: 0.25 + 0.45 * u2, alpha: 0.5 + 0.5 * u2 });
   if (!calm) for (let i2 = 0; i2 < 3; i2++) {
     const v3 = (now / 500 + i2 / 3) % 1;
-    marks2.push({ art: "clod", x: c2.x + (i2 - 1) * 0.3 * (0.5 + v3), y: c2.y + 0.2 + Math.sin(v3 * Math.PI) * 0.9, w: 0.2, h: 0.2, turn: v3 * 6 });
+    marks3.push({ art: "clod", x: c2.x + (i2 - 1) * 0.3 * (0.5 + v3), y: c2.y + 0.2 + Math.sin(v3 * Math.PI) * 0.9, w: 0.2, h: 0.2, turn: v3 * 6 });
   }
 }
 __name(diggerMarks, "diggerMarks");
 var ELITE_BADGE = 0.55;
-function eliteMarks(e2, ex, ey, h2, wide, tall, barW, marks2, now) {
+function eliteMarks(e2, ex, ey, h2, wide, tall, barW, marks3, now) {
   const name4 = e2.elite.constructor.name, aura = `aura${name4}`;
   const cy = artOf(e2).flies ? ey + h2 / 2 : ey + tall / 2;
   const beat = calm ? 1 : 0.85 + 0.15 * Math.sin(now / 260 + e2.id), r2 = Math.max(wide, tall) * 1.5 * beat;
-  marks2.push({ art: aura, x: ex, y: cy, w: r2, h: r2, z: 0.53 - Object.keys(ART).indexOf(aura) * 0.02 });
-  marks2.push({ art: `elite${name4}`, x: ex - barW / 2 - ELITE_BADGE / 2 - 0.05, y: ey + h2 + 0.3, w: ELITE_BADGE, h: ELITE_BADGE });
+  marks3.push({ art: aura, x: ex, y: cy, w: r2, h: r2, z: 0.53 - Object.keys(ART).indexOf(aura) * 0.02 });
+  marks3.push({ art: `elite${name4}`, x: ex - barW / 2 - ELITE_BADGE / 2 - 0.05, y: ey + h2 + 0.3, w: ELITE_BADGE, h: ELITE_BADGE });
 }
 __name(eliteMarks, "eliteMarks");
-function menderMarks(e2, ex, ey, w2, h2, tall, marks2, now) {
+function menderMarks(e2, ex, ey, w2, h2, tall, marks3, now) {
   const bob = calm ? 0 : Math.sin(now / 300 + e2.id) * 0.08;
-  marks2.push({ art: "mend", x: ex, y: ey + tall + 0.35 + bob, w: 0.42, h: 0.42 });
+  marks3.push({ art: "mend", x: ex, y: ey + tall + 0.35 + bob, w: 0.42, h: 0.42 });
   const t2 = e2.tether ? world.enemies.toArray().find((f2) => f2.id === e2.tether && f2.hp > 0) : null;
   if (!t2) return;
   const [, th2] = size2(t2.kind);
   const fx2 = t2.x, fy = t2.y + th2 / 2, sx = ex + e2.facing * w2 * 0.45, sy = ey + h2 * 0.95;
   const dx = fx2 - sx, dy = fy - sy, len = Math.hypot(dx, dy), turn2 = Math.atan2(dy, dx);
   const k2 = Math.min(1, 0.4 + e2.mend / 0.5), wob = calm ? 1 : 1 + Math.sin(now / 60) * 0.12;
-  marks2.push({ art: "beam", x: (sx + fx2) / 2, y: (sy + fy) / 2, w: len, h: 0.34 * k2 * wob, turn: turn2, z: 0.5 });
+  marks3.push({ art: "beam", x: (sx + fx2) / 2, y: (sy + fy) / 2, w: len, h: 0.34 * k2 * wob, turn: turn2, z: 0.5 });
   for (let i2 = 0; i2 < 3; i2++) {
     const u2 = calm ? (i2 + 0.5) / 3 : (now / 700 + i2 / 3) % 1;
-    marks2.push({ art: "spark", x: sx + dx * u2, y: sy + dy * u2, w: 0.24, h: 0.24 });
+    marks3.push({ art: "spark", x: sx + dx * u2, y: sy + dy * u2, w: 0.24, h: 0.24 });
     const v3 = calm ? 0.5 : (now / 900 + i2 / 3) % 1;
-    marks2.push({ art: "spark", x: fx2 + (i2 - 1) * 0.35, y: fy + v3 * 1.1, w: 0.3 * (1 - v3 * 0.5), h: 0.3 * (1 - v3 * 0.5) });
+    marks3.push({ art: "spark", x: fx2 + (i2 - 1) * 0.35, y: fy + v3 * 1.1, w: 0.3 * (1 - v3 * 0.5), h: 0.3 * (1 - v3 * 0.5) });
   }
 }
 __name(menderMarks, "menderMarks");
@@ -96719,11 +97011,11 @@ var ART = {
   // Evil eye (Witch's spur, TRIP-283): the cone her float looks down, violet fading with depth
   // between two violet edges; the eye itself is its own mark (`eye`), so it stays sharp
   evilEye: drawn((g2) => {
-    const fade = g2.createLinearGradient(0, 0, 0, 96);
-    fade.addColorStop(0, "rgba(160,80,235,0.4)");
-    fade.addColorStop(0.55, "rgba(142,68,216,0.2)");
-    fade.addColorStop(1, "rgba(142,68,216,0)");
-    g2.fillStyle = fade;
+    const fade2 = g2.createLinearGradient(0, 0, 0, 96);
+    fade2.addColorStop(0, "rgba(160,80,235,0.4)");
+    fade2.addColorStop(0.55, "rgba(142,68,216,0.2)");
+    fade2.addColorStop(1, "rgba(142,68,216,0)");
+    g2.fillStyle = fade2;
     g2.beginPath();
     g2.moveTo(48, 0);
     g2.lineTo(96, 96);
@@ -96886,7 +97178,7 @@ var ART = {
   // a jump slash's trail (TRIP-430): a thin arc behind the blade, bulging right, faint where the
   // swing began (the top) and bright where the blade is (the bottom), with a faint ink rim outside
   swish: drawn((g2) => {
-    const fade = /* @__PURE__ */ __name((a2) => {
+    const fade2 = /* @__PURE__ */ __name((a2) => {
       const e2 = g2.createLinearGradient(0, 6, 0, 90);
       e2.addColorStop(0, `rgba(${a2},0.05)`);
       e2.addColorStop(1, `rgba(${a2},1)`);
@@ -96897,13 +97189,13 @@ var ART = {
     g2.quadraticCurveTo(118, 48, 14, 90);
     g2.quadraticCurveTo(90, 48, 14, 6);
     g2.closePath();
-    g2.fillStyle = fade("255,250,232");
+    g2.fillStyle = fade2("255,250,232");
     g2.fill();
     g2.beginPath();
     g2.moveTo(14, 6);
     g2.quadraticCurveTo(118, 48, 14, 90);
     g2.lineWidth = 2.5;
-    g2.strokeStyle = fade("59,43,37");
+    g2.strokeStyle = fade2("59,43,37");
     g2.globalAlpha = 0.45;
     g2.stroke();
   }),
@@ -97010,7 +97302,7 @@ function dust(a2, b2, now) {
     puffs.push({ x: p2.x + back3 * 0.3, y: p2.y, side: back3, reach: 0.7, size: 0.6, live: 0.35, born: now });
   }
   if (!(p2.grounded && !q2.grounded && q2.vy < -6)) return;
-  const kind2 = q2.vy < HARD_FALL ? PUFF2.hard : PUFF2.land;
+  const kind2 = q2.vy < HARD_FALL2 ? PUFF2.hard : PUFF2.land;
   for (const side2 of [-1, 1]) for (let i2 = 0; i2 < kind2.n; i2++) puffs.push({ x: p2.x, y: p2.y, side: side2, reach: kind2.out * (1 - i2 * 0.45), size: kind2.size * (1 - i2 * 0.3), live: kind2.live, born: now });
 }
 __name(dust, "dust");
@@ -97027,19 +97319,19 @@ function stick(a2, b2, now) {
     const r2 = ev.box, turn2 = Math.atan2(ev.vy, ev.vx), dx = Math.cos(turn2), dy = Math.sin(turn2);
     const len = Math.max(r2.w, r2.h) * 1.5, cx = r2.x + r2.w / 2, cy = r2.y + r2.h / 2, h2 = Math.min(r2.w, r2.h) * 4;
     const into = /* @__PURE__ */ __name((q2, x2, y2) => x2 >= q2.x && x2 <= q2.x + q2.w && y2 >= q2.y && y2 <= q2.y + q2.h, "into");
-    const foe2 = ev.on instanceof InEnemy && b2.enemies.toArray().find((e2) => e2.id === ev.on.id && overlap(r2, body(e2)));
+    const foe2 = ev.on instanceof InEnemy && b2.enemies.toArray().find((e2) => e2.id === ev.on.id && overlap2(r2, body(e2)));
     if (ev.on instanceof InWall || foe2) {
-      const solids = foe2 ? [body(foe2)] : b2.level.toArray();
+      const solids2 = foe2 ? [body(foe2)] : b2.level.toArray();
       const meet = /* @__PURE__ */ __name((x0, y0) => {
         for (let t2 = -len / 2; t2 <= len; t2 += 0.05) {
           const x3 = x0 + dx * t2, y3 = y0 + dy * t2;
-          if (solids.some((q2) => into(q2, x3, y3))) return { x: x3, y: y3 };
+          if (solids2.some((q2) => into(q2, x3, y3))) return { x: x3, y: y3 };
         }
         return null;
       }, "meet");
-      const tip = meet(cx, cy) ?? (foe2 ? meet(solids[0].x + solids[0].w / 2, solids[0].y + solids[0].h / 2) : null);
+      const tip = meet(cx, cy) ?? (foe2 ? meet(solids2[0].x + solids2[0].w / 2, solids2[0].y + solids2[0].h / 2) : null);
       let deep = 0;
-      while (foe2 && tip && into(solids[0], tip.x + dx * deep, tip.y + dy * deep)) deep += 0.05;
+      while (foe2 && tip && into(solids2[0], tip.x + dx * deep, tip.y + dy * deep)) deep += 0.05;
       const back3 = (foe2 ? deep / 2 : STUCK.bury * len) - len / 2, x2 = tip ? tip.x + dx * back3 : cx, y2 = tip ? tip.y + dy * back3 : cy;
       stuck.push({ at: { x: x2, y: y2 }, dx: foe2 && x2 - foe2.x, dy: foe2 && y2 - foe2.y, w: len, h: h2, turn: turn2, on: foe2?.id, born: now });
     } else stuck.push({ at: { x: cx, y: cy }, w: len, h: h2, turn: turn2, on: ev.on.id, born: now, drop: now });
@@ -97047,7 +97339,7 @@ function stick(a2, b2, now) {
   }
 }
 __name(stick, "stick");
-var overlap = /* @__PURE__ */ __name((p2, q2) => p2.x < q2.x + q2.w && p2.x + p2.w > q2.x && p2.y < q2.y + q2.h && p2.y + p2.h > q2.y, "overlap");
+var overlap2 = /* @__PURE__ */ __name((p2, q2) => p2.x < q2.x + q2.w && p2.x + p2.w > q2.x && p2.y < q2.y + q2.h && p2.y + p2.h > q2.y, "overlap");
 window.game.view.stuck = stuck;
 var HEAL = { live: 0.6, you: 3, them: 2 };
 var healed = /* @__PURE__ */ new Map();
@@ -97066,21 +97358,21 @@ function mends(a2, b2, now) {
   }
 }
 __name(mends, "mends");
-function healMarks(who, x2, y2, r2, z2, marks2, now) {
+function healMarks(who, x2, y2, r2, z2, marks3, now) {
   const u2 = (now - (healed.get(who) ?? -1e9)) / 1e3 / HEAL.live;
   if (u2 < 0 || u2 >= 1) return;
   const out = 1 - (1 - u2) ** 3, k2 = calm ? 1 : 0.95 + 0.2 * out;
-  marks2.push({ art: "healGlow", x: x2, y: y2, w: r2 * k2, h: r2 * k2, alpha: (1 - u2) ** 1.5, z: z2 - Object.keys(ART).indexOf("healGlow") * 0.02 });
+  marks3.push({ art: "healGlow", x: x2, y: y2, w: r2 * k2, h: r2 * k2, alpha: (1 - u2) ** 1.5, z: z2 - Object.keys(ART).indexOf("healGlow") * 0.02 });
   for (let i2 = 0; i2 < 3; i2++) {
     const s2 = r2 * (0.14 - 0.03 * (i2 % 2)) * (1 - 0.4 * u2);
-    marks2.push({ art: "spark", x: x2 + (i2 - 1) * r2 * 0.24, y: y2 + r2 * (0.1 + 0.08 * (i2 % 2)) + (calm ? 0 : out * r2 * 0.3), w: s2, h: s2, alpha: 1 - u2 * u2 });
+    marks3.push({ art: "spark", x: x2 + (i2 - 1) * r2 * 0.24, y: y2 + r2 * (0.1 + 0.08 * (i2 % 2)) + (calm ? 0 : out * r2 * 0.3), w: s2, h: s2, alpha: 1 - u2 * u2 });
   }
 }
 __name(healMarks, "healMarks");
 window.game.view.healed = healed;
 var FLARE_LIVE = 0.5;
 var flares = [];
-function flareMarks(marks2, now) {
+function flareMarks(marks3, now) {
   for (let i2 = flares.length - 1; i2 >= 0; i2--) {
     const f2 = flares[i2], u2 = (now - f2.born) / 1e3 / FLARE_LIVE;
     if (u2 >= 1) {
@@ -97088,15 +97380,15 @@ function flareMarks(marks2, now) {
       continue;
     }
     const d2 = 2 * f2.reach * (calm ? 1 : 0.6 + 0.4 * (1 - (1 - u2) ** 3));
-    marks2.push({ art: "flare", x: f2.x, y: f2.y, w: d2, h: d2, alpha: (1 - u2) ** 1.5, z: 0.57 - Object.keys(ART).indexOf("flare") * 0.02 });
+    marks3.push({ art: "flare", x: f2.x, y: f2.y, w: d2, h: d2, alpha: (1 - u2) ** 1.5, z: 0.57 - Object.keys(ART).indexOf("flare") * 0.02 });
   }
 }
 __name(flareMarks, "flareMarks");
 window.game.view.flares = flares;
-function waveMarks(marks2, now) {
+function waveMarks(marks3, now) {
   if (!(world.wave_in > 0)) return;
   const u2 = 1 - world.wave_in / wave_cue, k2 = calm ? 1.9 : 1.3 + 0.6 * Math.min(1, u2 * 4) + 0.15 * Math.sin(now / 80);
-  for (const e2 of world.waves.head.toArray()) marks2.push({ art: "rift", x: e2.home_x, y: e2.home_y + 0.9, w: k2, h: k2 });
+  for (const e2 of world.waves.head.toArray()) marks3.push({ art: "rift", x: e2.home_x, y: e2.home_y + 0.9, w: k2, h: k2 });
 }
 __name(waveMarks, "waveMarks");
 var POP_LIVE = 0.35;
@@ -97117,7 +97409,7 @@ function jackpot2(ev, now) {
   }, JACKPOT_LINE_MS);
 }
 __name(jackpot2, "jackpot");
-function popMarks(marks2, now) {
+function popMarks(marks3, now) {
   for (let i2 = pops.length - 1; i2 >= 0; i2--) {
     const f2 = pops[i2], u2 = (now - f2.born) / 1e3 / POP_LIVE;
     if (u2 >= 1) {
@@ -97125,7 +97417,7 @@ function popMarks(marks2, now) {
       continue;
     }
     const d2 = (calm ? 1.4 : 0.6 + 1.4 * (1 - (1 - u2) ** 3)) * (f2.k ?? 1);
-    marks2.push({ art: "flare", x: f2.x, y: f2.y, w: d2, h: d2, alpha: (1 - u2) ** 1.5 });
+    marks3.push({ art: "flare", x: f2.x, y: f2.y, w: d2, h: d2, alpha: (1 - u2) ** 1.5 });
   }
 }
 __name(popMarks, "popMarks");
@@ -97141,7 +97433,7 @@ function orbPop(ev, now) {
   orbPops.push({ x: ev.x, y: ev.y, kind: kind2, chips: chips2, born: now });
 }
 __name(orbPop, "orbPop");
-function orbPopMarks(marks2, now) {
+function orbPopMarks(marks3, now) {
   for (let i2 = orbPops.length - 1; i2 >= 0; i2--) {
     const f2 = orbPops[i2], u2 = (now - f2.born) / 1e3 / ORB_POP_LIVE;
     if (u2 >= 1) {
@@ -97150,17 +97442,17 @@ function orbPopMarks(marks2, now) {
     }
     const out = calm ? 1 : 1 - (1 - u2) ** 3, alpha = Math.min(1, (1 - u2) * 2.5);
     const d2 = 0.35 + 0.75 * out;
-    marks2.push({ art: `popRing${f2.kind}`, x: f2.x, y: f2.y, w: d2, h: d2, alpha });
+    marks3.push({ art: `popRing${f2.kind}`, x: f2.x, y: f2.y, w: d2, h: d2, alpha });
     for (const c2 of f2.chips) {
       const r2 = (0.2 + 0.6 * out) * c2.r, s2 = 0.3 * c2.s * (1 - 0.5 * u2);
-      marks2.push({ art: `popChip${f2.kind}`, x: f2.x + Math.cos(c2.a) * r2, y: f2.y + Math.sin(c2.a) * r2, w: s2, h: s2, turn: c2.a + (calm ? 0 : u2 * 4), alpha });
+      marks3.push({ art: `popChip${f2.kind}`, x: f2.x + Math.cos(c2.a) * r2, y: f2.y + Math.sin(c2.a) * r2, w: s2, h: s2, turn: c2.a + (calm ? 0 : u2 * 4), alpha });
     }
   }
 }
 __name(orbPopMarks, "orbPopMarks");
 var LIGHT_LIVE = 0.35;
 var haloes = [];
-function haloMarks(marks2, now) {
+function haloMarks(marks3, now) {
   for (let i2 = haloes.length - 1; i2 >= 0; i2--) {
     const h2 = haloes[i2], u2 = (now - h2.born) / 1e3 / LIGHT_LIVE;
     if (u2 >= 1) {
@@ -97168,20 +97460,20 @@ function haloMarks(marks2, now) {
       continue;
     }
     const k2 = calm ? 1 : 0.7 + 0.3 * (1 - (1 - u2) ** 3);
-    marks2.push({ art: "halo", x: h2.x, y: h2.y - h2.h * k2 / 2, w: h2.w, h: h2.h * k2, alpha: (1 - u2) ** 1.5 });
+    marks3.push({ art: "halo", x: h2.x, y: h2.y - h2.h * k2 / 2, w: h2.w, h: h2.h * k2, alpha: (1 - u2) ** 1.5 });
   }
 }
 __name(haloMarks, "haloMarks");
 window.game.view.haloes = haloes;
-function floatMarks(p2, px, py, marks2) {
+function floatMarks(p2, px, py, marks3) {
   if (!p2.floating || p2.hp <= 0) return;
   const left = Math.max(0, Math.min(1, p2.hover / hover_full(p2)));
-  marks2.push({ art: "floatGlow", x: px, y: py + 0.05, w: 1.9, h: 0.7, alpha: 0.35 + 0.65 * left });
+  marks3.push({ art: "floatGlow", x: px, y: py + 0.05, w: 1.9, h: 0.7, alpha: 0.35 + 0.65 * left });
   const depth = evil_eye(p2) ? evil_eye_depth(world.level, p2) : 0;
   if (depth < 0.5) return;
   const alpha = 0.5 + 0.5 * left;
-  marks2.push({ art: "evilEye", x: px, y: py - depth / 2, w: 2 * depth * evil_eye_spread, h: depth, alpha });
-  if (depth > 1.6) marks2.push({ art: "eye", x: px, y: py - 1.1, w: 0.8, h: 0.48, alpha });
+  marks3.push({ art: "evilEye", x: px, y: py - depth / 2, w: 2 * depth * evil_eye_spread, h: depth, alpha });
+  if (depth > 1.6) marks3.push({ art: "eye", x: px, y: py - 1.1, w: 0.8, h: 0.48, alpha });
 }
 __name(floatMarks, "floatMarks");
 var charge = { grade: 0, since: 0 };
@@ -97216,7 +97508,7 @@ function crouchMeter(p2, px, py) {
   crouchring.style.top = `${sy}px`;
 }
 __name(crouchMeter, "crouchMeter");
-function chargeMarks(p2, px, py, marks2, now) {
+function chargeMarks(p2, px, py, marks3, now) {
   const grade2 = p2.hp > 0 ? bash_grade(p2) : 0;
   if (grade2 !== charge.grade) {
     charge.grade = grade2;
@@ -97228,8 +97520,8 @@ function chargeMarks(p2, px, py, marks2, now) {
   const pop = calm ? 1 : 1 + 0.6 * Math.max(0, 1 - (now - charge.since) / 160);
   const breathe2 = calm ? 1 : 1 + 0.08 * Math.sin(now / (grade2 > 1 ? 90 : 160));
   const x2 = px + p2.facing * 0.38, y2 = py + ME_H * 0.5, k2 = (grade2 > 1 ? 0.8 : 0.55) * pop * breathe2;
-  marks2.push({ art: grade2 > 1 ? "shieldGold" : "shieldGlint", x: x2, y: y2, w: k2, h: k2, z: 1.2 });
-  if (grade2 > 1) marks2.push({ art: "shieldGold", x: x2 + p2.facing * 0.32, y: y2 + 0.38, w: k2 * 0.45, h: k2 * 0.45, z: 1.2 });
+  marks3.push({ art: grade2 > 1 ? "shieldGold" : "shieldGlint", x: x2, y: y2, w: k2, h: k2, z: 1.2 });
+  if (grade2 > 1) marks3.push({ art: "shieldGold", x: x2 + p2.facing * 0.32, y: y2 + 0.38, w: k2 * 0.45, h: k2 * 0.45, z: 1.2 });
 }
 __name(chargeMarks, "chargeMarks");
 var holdring = document.getElementById("holdring");
@@ -97711,7 +98003,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"9bff546"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "7e14aeb1aac4" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"f43b0dd"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "7e14aeb1aac4" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -98380,13 +98672,13 @@ function skipTraining(now) {
   pickLine?.remove();
 }
 __name(skipTraining, "skipTraining");
-function trainMarks(marks2, x2, y2, now) {
+function trainMarks(marks3, x2, y2, now) {
   const u2 = juiceAt(training, now);
   if (u2 === null) return;
   const { ring: ring2, dots } = burst3(u2, calm), i2 = training.corner;
   const behind2 = /* @__PURE__ */ __name((art, z2) => z2 - Object.keys(ART).indexOf(art) * 0.02, "behind");
-  marks2.push({ art: `trainRing${i2}`, x: x2, y: y2, w: ring2.d, h: ring2.d, alpha: ring2.alpha, z: behind2(`trainRing${i2}`, 0.57) });
-  for (const d2 of dots) marks2.push({ art: `trainDot${i2}`, x: x2 + d2.dx, y: y2 + d2.dy, w: d2.k, h: d2.k, alpha: d2.alpha, z: behind2(`trainDot${i2}`, 0.59) });
+  marks3.push({ art: `trainRing${i2}`, x: x2, y: y2, w: ring2.d, h: ring2.d, alpha: ring2.alpha, z: behind2(`trainRing${i2}`, 0.57) });
+  for (const d2 of dots) marks3.push({ art: `trainDot${i2}`, x: x2 + d2.dx, y: y2 + d2.dy, w: d2.k, h: d2.k, alpha: d2.alpha, z: behind2(`trainDot${i2}`, 0.59) });
 }
 __name(trainMarks, "trainMarks");
 window.game.view.training = () => {
@@ -98907,6 +99199,7 @@ window.game.view.hitStop = () => fx.stopUntil();
 window.game.fx = fx.seen;
 window.game.foliage = foliage.seen;
 window.game.particles = particles;
+window.game.decals = decals;
 function hear(a2, b2) {
   const p2 = b2.players.head, q2 = a2.players.head;
   if (stinger(a2, b2)) play(stinger(a2, b2));
@@ -99165,7 +99458,7 @@ function watchSkip(to2, room4, now) {
   while (watch.step < Math.min(to2, watch.end)) {
     watchEntries(true);
     const prior = world;
-    world = step2(world, watch.input, DT);
+    world = step2(world, watch.input, DT2);
     watch.step++;
     const evs = world.events.toArray();
     if (!room4) continue;
@@ -99338,12 +99631,12 @@ function frameBody(now) {
     treeLogged = !treeLogged;
     replay.log.push(["t", replay.steps, treeLogged ? 1 : 0]);
   }
-  while (death && acc >= DT) {
+  while (death && acc >= DT2) {
     remember();
-    world = step2(world, STAND, DT);
-    acc -= DT;
+    world = step2(world, STAND, DT2);
+    acc -= DT2;
   }
-  while (acc >= DT) {
+  while (acc >= DT2) {
     if (watch && (watch.step >= watch.end || !watchEntries(false))) {
       acc = 0;
       break;
@@ -99356,13 +99649,13 @@ function frameBody(now) {
     remember();
     const prior = world;
     if (watch) {
-      world = step2(world, watch.input, DT);
+      world = step2(world, watch.input, DT2);
       watch.step++;
       watchNotes(prior, world);
     } else {
       const input = drive ? driven(drive) : [Math.round(mx * 100) / 100, Math.round(my * 100) / 100, jump4, pendJump, pendDash, pendAttack || attack2];
       recordInput(input);
-      world = step2(world, new Input(...input), DT);
+      world = step2(world, new Input(...input), DT2);
       if (drive) mark(drive, world);
       replay.steps++;
       track2(prior, world);
@@ -99373,9 +99666,10 @@ function frameBody(now) {
     stick(prior, world, now);
     mends(prior, world, now);
     particles.step(prior, world);
+    decals.step(prior, world);
     stepMs = stepMs * 0.95 + (performance.now() - t0) * 0.05;
     pendJump = pendDash = pendAttack = false;
-    acc -= DT;
+    acc -= DT2;
     const events = world.events;
     if (events.toArray().some((ev) => ev instanceof Died)) world = startDeath(prior, world, now);
     for (const ev of events) {
@@ -99392,7 +99686,7 @@ function frameBody(now) {
         }
       }
       if (ev instanceof ArrowStopped && ev.on instanceof OffEnemy) {
-        const e2 = world.enemies.toArray().find((e3) => e3.id === ev.on.id && overlap(ev.box, body(e3))), b2 = e2 ? body(e2) : ev.box;
+        const e2 = world.enemies.toArray().find((e3) => e3.id === ev.on.id && overlap2(ev.box, body(e3))), b2 = e2 ? body(e2) : ev.box;
         damageText(b2.x + b2.w / 2, b2.y + b2.h, 0, "dmg guard");
         play("clank");
       }
@@ -99493,7 +99787,7 @@ function frameBody(now) {
   saveTrails();
   animateBeacon(now);
   const p2 = world.players.head;
-  const part = acc / DT, same = was.level === world.level;
+  const part = acc / DT2, same = was.level === world.level;
   const px = same ? between2(was.x, p2.x, part) : p2.x, py = same ? between2(was.y, p2.y, part) : p2.y;
   player2.position.set(px, py + height2 / 2, 0);
   drawLevelRing(px, py + height2 / 2, now);
@@ -99580,20 +99874,20 @@ function frameBody(now) {
     if (myClass === "Trickster") cards.push(...cardFan(m2, swingPart(p2)));
     if (p2.materials > 0) cards.push(...sparkFan(m2, swingPart(p2), p2.materials));
   });
-  const marks2 = [];
+  const marks3 = [];
   if (p2.venom > 0 && p2.doses > 0 && p2.hp > 0) {
     const k2 = 0.85 * (1 + 0.3 * (calm ? 0 : Math.max(0, 1 - (now - youBitten) / 250)));
-    marks2.push({ art: `Poison${Math.min(p2.doses, 5)}`, x: px, y: py + ME_H + 0.75 + (k2 - 0.36) / 2, w: k2, h: k2 });
+    marks3.push({ art: `Poison${Math.min(p2.doses, 5)}`, x: px, y: py + ME_H + 0.75 + (k2 - 0.36) / 2, w: k2, h: k2 });
   }
-  healMarks("you", px, py + ME_H / 2, HEAL.you, 0.58, marks2, now);
-  flareMarks(marks2, now);
-  waveMarks(marks2, now);
-  popMarks(marks2, now);
-  orbPopMarks(marks2, now);
-  trainMarks(marks2, px, py + ME_H * 0.55, now);
-  haloMarks(marks2, now);
-  floatMarks(p2, px, py, marks2);
-  chargeMarks(p2, px, py, marks2, now);
+  healMarks("you", px, py + ME_H / 2, HEAL.you, 0.58, marks3, now);
+  flareMarks(marks3, now);
+  waveMarks(marks3, now);
+  popMarks(marks3, now);
+  orbPopMarks(marks3, now);
+  trainMarks(marks3, px, py + ME_H * 0.55, now);
+  haloMarks(marks3, now);
+  floatMarks(p2, px, py, marks3);
+  chargeMarks(p2, px, py, marks3, now);
   crouchMeter(p2, px, py);
   holdMeter(p2, px, py);
   const here = /* @__PURE__ */ new Set();
@@ -99657,7 +99951,7 @@ function frameBody(now) {
     const tinted = ails.includes("Linked") ? 16769946 : ails.includes("Poison") ? 11989154 : ails.includes("Chill") ? 11065599 : ails.includes("Weak") ? 13482976 : ails.includes("Guard") ? 12120298 : ails.includes("Ward") ? 14469375 : ails.includes("Risen") ? 14078207 : 16777215;
     if (e2.hp > 0 && e2.kind.constructor.name === "Charger" && e2.mode.constructor.name === "Charging" && !death?.idle) {
       const k2 = calm ? 1 : 0.8 + 0.3 * Math.sin(now / 40);
-      marks2.push({ art: "glint", x: ex + e2.facing * w2 * 0.62, y: ey + h2 * 0.42, w: 0.85 * k2, h: 0.85 * k2, turn: calm ? 0 : now / 200 });
+      marks3.push({ art: "glint", x: ex + e2.facing * w2 * 0.62, y: ey + h2 * 0.42, w: 0.85 * k2, h: 0.85 * k2, turn: calm ? 0 : now / 200 });
     }
     body3.material.color.set(e2.flash > 0 && dim ? 16752029 : tinted);
     body3.material.userData.flash.value = fx.flash(dim ? null : e2.id, now);
@@ -99667,30 +99961,30 @@ function frameBody(now) {
       const head = artOf(e2).flies ? ey + h2 / 2 + tall / 2 : ey + tall;
       for (let i2 = 0; i2 < 3; i2++) {
         const a2 = (calm ? 0 : now / 130) + i2 * 2 * Math.PI / 3;
-        marks2.push({ art: "Stun", x: ex + Math.cos(a2) * 0.5, y: head + 0.05 + Math.sin(a2) * 0.13, w: 0.3, h: 0.3 });
+        marks3.push({ art: "Stun", x: ex + Math.cos(a2) * 0.5, y: head + 0.05 + Math.sin(a2) * 0.13, w: 0.3, h: 0.3 });
       }
     }
     ails.forEach((name4, i2) => {
       const doses = name4 === "Poison" && e2.ail.stacks > 0, bite = doses && !calm ? Math.max(0, 1 - (now - (bitten.get(e2.id) ?? -1e9)) / 250) : 0;
       const k2 = (doses ? 0.85 : 0.36) * (1 + 0.3 * bite);
-      marks2.push({ art: doses ? `Poison${Math.min(e2.ail.stacks, 5)}` : name4, x: ex + (i2 - (ails.length - 1) / 2) * 0.42, y: ey + h2 + 0.62 + (k2 - 0.36) / 2, w: k2, h: k2 });
+      marks3.push({ art: doses ? `Poison${Math.min(e2.ail.stacks, 5)}` : name4, x: ex + (i2 - (ails.length - 1) / 2) * 0.42, y: ey + h2 + 0.62 + (k2 - 0.36) / 2, w: k2, h: k2 });
     });
     const kind2 = e2.kind.constructor.name;
-    if (e2.hp > 0) healMarks(e2.id, ex, ey + h2 / 2, HEAL.them, 0.53, marks2, now);
-    if (e2.hp > 0 && kind2 === "Mender") menderMarks(e2, ex, ey, w2, h2, tall, marks2, now);
-    if (e2.hp > 0 && kind2 === "Linker") linkerMarks(e2, ex, ey, w2, h2, tall, marks2, now);
-    if (e2.hp > 0 && kind2 === "Totem") totemMarks(e2, ex, ey, h2, marks2);
-    if (e2.hp > 0 && kind2 === "Gravedigger") diggerMarks(e2, ex, ey, w2, h2, tall, marks2, now);
-    if (e2.hp > 0 && kind2 === "Thornmother") sowMarks(e2, ex, ey, w2, h2, tall, marks2, now);
-    if (e2.hp > 0 && kind2 === "Charger") plateMarks(e2, ex, ey, h2, barW, marks2, now);
-    if (e2.hp > 0 && kind2 === "Foreman") foremanMarks(e2, ex, ey, w2, h2, marks2, now);
-    if (e2.hp > 0 && kind2 === "Boss") wardenMarks(e2, ex, ey, w2, h2, barW, px, marks2, now);
-    if (e2.hp > 0 && kind2 === "BellKeeper") keeperMarks(e2, ex, ey, w2, h2, marks2, now);
-    if (e2.hp > 0 && is_boss(e2.kind)) roarMarks(e2, ex, ey, w2, h2, marks2, now);
-    if (e2.hp > 0 && is_elite(e2)) eliteMarks(e2, ex, ey, h2, wide, tall, barW, marks2, now);
+    if (e2.hp > 0) healMarks(e2.id, ex, ey + h2 / 2, HEAL.them, 0.53, marks3, now);
+    if (e2.hp > 0 && kind2 === "Mender") menderMarks(e2, ex, ey, w2, h2, tall, marks3, now);
+    if (e2.hp > 0 && kind2 === "Linker") linkerMarks(e2, ex, ey, w2, h2, tall, marks3, now);
+    if (e2.hp > 0 && kind2 === "Totem") totemMarks(e2, ex, ey, h2, marks3);
+    if (e2.hp > 0 && kind2 === "Gravedigger") diggerMarks(e2, ex, ey, w2, h2, tall, marks3, now);
+    if (e2.hp > 0 && kind2 === "Thornmother") sowMarks(e2, ex, ey, w2, h2, tall, marks3, now);
+    if (e2.hp > 0 && kind2 === "Charger") plateMarks(e2, ex, ey, h2, barW, marks3, now);
+    if (e2.hp > 0 && kind2 === "Foreman") foremanMarks(e2, ex, ey, w2, h2, marks3, now);
+    if (e2.hp > 0 && kind2 === "Boss") wardenMarks(e2, ex, ey, w2, h2, barW, px, marks3, now);
+    if (e2.hp > 0 && kind2 === "BellKeeper") keeperMarks(e2, ex, ey, w2, h2, marks3, now);
+    if (e2.hp > 0 && is_boss(e2.kind)) roarMarks(e2, ex, ey, w2, h2, marks3, now);
+    if (e2.hp > 0 && is_elite(e2)) eliteMarks(e2, ex, ey, h2, wide, tall, barW, marks3, now);
     else if (e2.hp > 0 && gold) {
       const r2 = Math.max(wide, tall) * 1.5 * (calm ? 1 : 0.85 + 0.15 * Math.sin(now / 260 + e2.id));
-      marks2.push({ art: "auraGold", x: ex, y: artOf(e2).flies ? ey + h2 / 2 : ey + tall / 2, w: r2, h: r2, z: 0.53 - Object.keys(ART).indexOf("auraGold") * 0.02 });
+      marks3.push({ art: "auraGold", x: ex, y: artOf(e2).flies ? ey + h2 / 2 : ey + tall / 2, w: r2, h: r2, z: 0.53 - Object.keys(ART).indexOf("auraGold") * 0.02 });
     }
     if (!e2.awake) body3.material.color.multiplyScalar(0.45);
     body3.material.opacity = gone ? pose.fade : 1;
@@ -99701,7 +99995,7 @@ function frameBody(now) {
         const b2 = (pose.u - SQUASH) / (1 - SQUASH), cy = ey + h2 / 2, r2 = 0.3 + 1.1 * b2, k2 = 0.55 * (1 - b2) + 0.1;
         for (let i2 = 0; i2 < 6; i2++) {
           const a2 = i2 * Math.PI / 3 + e2.id;
-          marks2.push({ art: "glint", x: ex + Math.cos(a2) * r2, y: cy + Math.sin(a2) * r2, w: k2, h: k2, turn: a2 });
+          marks3.push({ art: "glint", x: ex + Math.cos(a2) * r2, y: cy + Math.sin(a2) * r2, w: k2, h: k2, turn: a2 });
         }
       }
     }
@@ -99712,8 +100006,8 @@ function frameBody(now) {
   }
   for (const id3 of [...enemyMeshes.keys()]) if (!here.has(id3)) dropEnemyMesh(id3);
   frontOfBodies(bodies);
-  thornMarks(marks2, now);
-  const back3 = DT * (1 - part);
+  thornMarks(marks3, now);
+  const back3 = DT2 * (1 - part);
   const flying2 = Object.fromEntries(Object.keys(ART).map((k2) => [k2, []])), pools2 = [];
   for (const s2 of world.projectiles.toArray()) {
     const at3 = { x: s2.x - s2.vx * back3, y: s2.y - s2.vy * back3 };
@@ -99783,11 +100077,11 @@ function frameBody(now) {
       halos.delete(key5);
       continue;
     }
-    const grow3 = calm ? 1 : 0.4 + 0.6 * Math.min(1, age / HALO_LIVE), fade = 1 - Math.max(0, age - HALO_LIVE) / HALO_FADE, w2 = h2.w * grow3;
-    flying2.smite.push({ x: h2.x, y: h2.ground + 0.85, w: w2, h: 1.9, alpha: fade, z: 0.6 });
+    const grow3 = calm ? 1 : 0.4 + 0.6 * Math.min(1, age / HALO_LIVE), fade2 = 1 - Math.max(0, age - HALO_LIVE) / HALO_FADE, w2 = h2.w * grow3;
+    flying2.smite.push({ x: h2.x, y: h2.ground + 0.85, w: w2, h: 1.9, alpha: fade2, z: 0.6 });
     for (let i2 = 0; i2 < 5; i2++) {
       const k2 = 0.3 + 0.12 * (i2 % 2);
-      flying2.glint.push({ x: h2.x + (i2 - 2) * w2 * 0.17, y: h2.ground + 0.5 + i2 % 2 * 0.45 + (calm ? 0 : age * 2.2), w: k2, h: k2, turn: calm ? 0 : age * 3 + i2, alpha: fade, z: 1.5 });
+      flying2.glint.push({ x: h2.x + (i2 - 2) * w2 * 0.17, y: h2.ground + 0.5 + i2 % 2 * 0.45 + (calm ? 0 : age * 2.2), w: k2, h: k2, turn: calm ? 0 : age * 3 + i2, alpha: fade2, z: 1.5 });
     }
   }
   const behind2 = 0.5 - Object.keys(ART).indexOf("arrow") * 0.02, IN_WALL_Z = -0.015 - Object.keys(ART).indexOf("arrow") * 0.02;
@@ -99816,7 +100110,7 @@ function frameBody(now) {
     flying2.puff.push({ x: f2.x + f2.side * (0.25 + f2.reach * go2), y: f2.y + k2 * 0.4 + go2 * 0.25, w: k2, h: k2 * 0.8, flip: f2.side < 0, alpha: 1 - u2, z: 0.55 - band3 * 0.02 });
   }
   puddles(pools2, flying2);
-  for (const m2 of marks2) flying2[m2.art].push(m2);
+  for (const m2 of marks3) flying2[m2.art].push(m2);
   for (const c2 of cards) flying2[c2.art].push(c2);
   for (const d2 of world.drops.toArray()) {
     const heart = d2.loot.constructor.name === "Heart", bob = Math.sin(now / 220 + d2.x * 3) * 0.06;
@@ -99907,6 +100201,7 @@ function frameBody(now) {
   light.frame(world, pal.name, camera, now, calm);
   stickerFrame(world, pal.name, now, frameDt, calm);
   particles.frame(world, camera, frameDt);
+  decals.frame(world, frameDt);
   post.render(scene, camera, world.depth === 0 ? -1 : zone_at(world.depth), now);
   drawNumbers(now);
   const unlockedNow = new Set(world.unlocked.toArray());
