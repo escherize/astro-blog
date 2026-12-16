@@ -15928,8 +15928,8 @@ function values_loop(loop$list, loop$acc) {
   }
 }
 __name(values_loop, "values_loop");
-function values(options2) {
-  return values_loop(options2, List$Empty$const);
+function values(options3) {
+  return values_loop(options3, List$Empty$const);
 }
 __name(values, "values");
 
@@ -17069,6 +17069,32 @@ function repeat(a2, times) {
   return repeat_loop(a2, times, List$Empty$const);
 }
 __name(repeat, "repeat");
+function split_loop(loop$list, loop$n, loop$taken) {
+  while (true) {
+    let list = loop$list;
+    let n2 = loop$n;
+    let taken = loop$taken;
+    let $3 = n2 <= 0;
+    if ($3) {
+      return [reverse2(taken), list];
+    } else {
+      if (list instanceof Empty) {
+        return [reverse2(taken), List$Empty$const];
+      } else {
+        let first$1 = list.head;
+        let rest$1 = list.tail;
+        loop$list = rest$1;
+        loop$n = n2 - 1;
+        loop$taken = prepend(first$1, taken);
+      }
+    }
+  }
+}
+__name(split_loop, "split_loop");
+function split(list, index2) {
+  return split_loop(list, index2, List$Empty$const);
+}
+__name(split, "split");
 function split_while_loop(loop$list, loop$f, loop$acc) {
   while (true) {
     let list = loop$list;
@@ -18324,7 +18350,7 @@ __export(enemy_exports, {
   spawn: () => spawn,
   spawn_grace: () => spawn_grace,
   splinter_share: () => splinter_share,
-  split: () => split2,
+  split: () => split3,
   spread_wards: () => spread_wards,
   sprout: () => sprout,
   statuses: () => statuses,
@@ -35051,7 +35077,7 @@ function splinter(e2, id3, from) {
   );
 }
 __name(splinter, "splinter");
-function split2(enemies, from) {
+function split3(enemies, from) {
   let next3 = fold2(enemies, 0, (m2, e2) => {
     return max(m2, e2.id);
   }) + 1;
@@ -35216,7 +35242,7 @@ function split2(enemies, from) {
   let out = $3[1];
   return reverse2(out);
 }
-__name(split2, "split");
+__name(split3, "split");
 
 // build/dev/javascript/triangle_platformer/rooms.mjs
 var Template = class extends CustomType {
@@ -35655,7 +35681,7 @@ function hub() {
     }
   );
   _block = flatten(_pipe);
-  let statues = _block;
+  let statues2 = _block;
   let _block$1;
   let _pipe$1 = index_map(
     rows2,
@@ -35707,7 +35733,7 @@ function hub() {
       [37, 0],
       prepend([40.5, 0], prepend([44, 0], List$Empty$const))
     ),
-    prepend(new Npc(-1.5, 0, Role$Mentor$const), statues),
+    prepend(new Npc(-1.5, 0, Role$Mentor$const), statues2),
     [0, 0],
     0,
     List$Empty$const,
@@ -36202,7 +36228,7 @@ function hall() {
   );
 }
 __name(hall, "hall");
-function split3() {
+function split4() {
   return room(
     prepend(
       new Rect(34, 2.2, 1.5, 8, false),
@@ -36250,7 +36276,7 @@ function split3() {
     2
   );
 }
-__name(split3, "split");
+__name(split4, "split");
 function gallery() {
   return room(
     prepend(
@@ -36508,7 +36534,7 @@ function run_rooms() {
     stones(),
     shaft(),
     gallery(),
-    split3(),
+    split4(),
     hall(),
     drift(),
     canyon(),
@@ -36695,7 +36721,7 @@ function rest_room() {
       )
     ),
     prepend([28, 0], List$Empty$const),
-    prepend(new Npc(10, 0, new HeartShrine(false)), List$Empty$const),
+    prepend(new Npc(9, 0, new HeartShrine(false)), List$Empty$const),
     [0, 0],
     0,
     List$Empty$const,
@@ -38446,6 +38472,7 @@ var tunnel2 = 10;
 var height = 8;
 var door_rock = 3;
 var width = 10;
+var least_planks = 3;
 var obstacles = /* @__PURE__ */ prepend(
   ["...", "..."],
   prepend(
@@ -40842,6 +40869,66 @@ function marks(chunks) {
   return round_robin(per, List$Empty$const);
 }
 __name(marks, "marks");
+function shut_short_runs(row) {
+  let $3 = fold2(
+    row,
+    [List$Empty$const, List$Empty$const],
+    (acc2, ch2) => {
+      let done4 = acc2[0];
+      let run3 = acc2[1];
+      if (ch2 === "=") {
+        return [done4, prepend("=", run3)];
+      } else if (run3 instanceof Empty) {
+        return [prepend(ch2, done4), List$Empty$const];
+      } else {
+        let shut2 = ch2 === "#" && length(run3) < least_planks && isEqual(
+          first(done4),
+          new Ok("#")
+        );
+        let _block;
+        if (shut2) {
+          _block = map3(run3, (_2) => {
+            return "#";
+          });
+        } else {
+          _block = run3;
+        }
+        let run$1 = _block;
+        return [prepend(ch2, append(run$1, done4)), List$Empty$const];
+      }
+    }
+  );
+  let done3 = $3[0];
+  let run2 = $3[1];
+  return reverse2(append(run2, done3));
+}
+__name(shut_short_runs, "shut_short_runs");
+function planked(over, floor2) {
+  let row = index_map(
+    zip(over, floor2),
+    (p2, i2) => {
+      let $3 = i2 >= 2 && i2 <= 7;
+      if ($3) {
+        let $1 = p2[1];
+        if ($1 === "#") {
+          if (p2[0] === "#") {
+            return "#";
+          } else {
+            return "=";
+          }
+        } else {
+          let f2 = $1;
+          return f2;
+        }
+      } else {
+        let f2 = p2[1];
+        return f2;
+      }
+    }
+  );
+  return shut_short_runs(row);
+}
+__name(planked, "planked");
 function stitch(cols, rows2, chunks) {
   let w2 = tunnel2 + width * cols;
   let top = height * rows2 + 3;
@@ -40873,16 +40960,37 @@ function stitch(cols, rows2, chunks) {
       c2 = p2[0][0];
       r2 = p2[0][1];
       let _block;
-      let $1 = drop(chunk, height - 2);
-      if ($1 instanceof Empty) {
-        _block = $1;
+      let $1 = !last4 && r2 > 0;
+      if ($1) {
+        let $22 = split(chunk, height - 2);
+        let $32 = $22[1];
+        if ($32 instanceof Empty) {
+          _block = chunk;
+        } else {
+          let $4 = $32.tail;
+          if ($4 instanceof Empty) {
+            _block = chunk;
+          } else if ($4.tail instanceof Empty) {
+            let upper = $22[0];
+            let over = $32.head;
+            let floor2 = $4.head;
+            _block = append(
+              upper,
+              prepend(
+                over,
+                prepend(planked(over, floor2), List$Empty$const)
+              )
+            );
+          } else {
+            _block = chunk;
+          }
+        }
       } else {
-        let row = $1.head;
-        _block = row;
+        _block = chunk;
       }
-      let over = _block;
+      let chunk$1 = _block;
       return index_fold(
-        chunk,
+        chunk$1,
         acc2,
         (acc3, row, j2) => {
           return index_fold(
@@ -40890,27 +40998,12 @@ function stitch(cols, rows2, chunks) {
             acc3,
             (acc4, ch2, i2) => {
               let k2 = key(tunnel2 + width * c2 + i2, height * r2 + 6 - j2);
-              let _block$1;
-              let $22 = !last4 && j2 === height - 1 && r2 > 0 && i2 >= 2 && i2 <= 7;
-              if ($22 && ch2 === "#") {
-                let $33 = drop(over, i2);
-                if ($33 instanceof Empty) {
-                  _block$1 = "=";
-                } else if ($33.head === "#") {
-                  _block$1 = "#";
-                } else {
-                  _block$1 = "=";
-                }
-              } else {
-                _block$1 = ch2;
-              }
-              let ch$1 = _block$1;
-              let $32 = height * r2 + 6 - j2 < 0;
-              if ($32) {
+              let $22 = height * r2 + 6 - j2 < 0;
+              if ($22) {
                 return acc4;
-              } else if (ch$1 === "#") {
+              } else if (ch2 === "#") {
                 return [with$(acc4[0], k2), acc4[1]];
-              } else if (ch$1 === "=") {
+              } else if (ch2 === "=") {
                 return [acc4[0], with$(acc4[1], k2)];
               } else {
                 return acc4;
@@ -48788,7 +48881,7 @@ function footprint(k2) {
 }
 __name(footprint, "footprint");
 function make_room(nodes2, n2) {
-  let statues = filter(
+  let statues2 = filter(
     nodes2,
     (k2) => {
       let $4 = k2.kind;
@@ -48801,7 +48894,7 @@ function make_room(nodes2, n2) {
   );
   let named = /* @__PURE__ */ __name((x2, y2) => {
     return any(
-      statues,
+      statues2,
       (k2) => {
         return covers([k2.x, k2.y], x2, y2, picked_r);
       }
@@ -50740,6 +50833,18 @@ var Detonated = class extends CustomType {
     this.damage = damage3;
   }
 };
+var ArrowStopped = class extends CustomType {
+  static {
+    __name(this, "ArrowStopped");
+  }
+  constructor(box3, vx, vy, on2) {
+    super();
+    this.box = box3;
+    this.vx = vx;
+    this.vy = vy;
+    this.on = on2;
+  }
+};
 var Blocked = class extends CustomType {
   static {
     __name(this, "Blocked");
@@ -51434,6 +51539,30 @@ var NoCrit = class extends CustomType {
   }
 };
 var Crits$NoCrit$const = new NoCrit();
+var InWall = class extends CustomType {
+  static {
+    __name(this, "InWall");
+  }
+};
+var ArrowStop$InWall$const = new InWall();
+var InEnemy = class extends CustomType {
+  static {
+    __name(this, "InEnemy");
+  }
+  constructor(id3) {
+    super();
+    this.id = id3;
+  }
+};
+var OffEnemy = class extends CustomType {
+  static {
+    __name(this, "OffEnemy");
+  }
+  constructor(id3) {
+    super();
+    this.id = id3;
+  }
+};
 var Touch = class extends CustomType {
   static {
     __name(this, "Touch");
@@ -51732,7 +51861,7 @@ var charge_rules = /* @__PURE__ */ prepend(
 var peak_rules = /* @__PURE__ */ prepend(
   "Enemy damage +15%",
   prepend(
-    "Rest stop fires heal 25%, not 50%",
+    "Rest stop shrines heal 25%, not 50%",
     prepend(
       "+1 enemy per fight room",
       prepend(
@@ -52035,15 +52164,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2241,
+      2247,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 71438,
-        end: 71472,
-        pattern_start: 71449,
-        pattern_end: 71456
+        start: 71852,
+        end: 71886,
+        pattern_start: 71863,
+        pattern_end: 71870
       }
     );
   } else {
@@ -53322,15 +53451,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        4100,
+        4106,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 131241,
-          end: 131297,
-          pattern_start: 131252,
-          pattern_end: 131257
+          start: 131655,
+          end: 131711,
+          pattern_start: 131666,
+          pattern_end: 131671
         }
       );
     }
@@ -55385,15 +55514,15 @@ function arena_at(run_seed, depth) {
       "let_assert",
       FILEPATH4,
       "game",
-      1382,
+      1388,
       "arena_at",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 46681,
-        end: 46724,
-        pattern_start: 46692,
-        pattern_end: 46704
+        start: 47095,
+        end: 47138,
+        pattern_start: 47106,
+        pattern_end: 47118
       }
     );
   } else {
@@ -63588,15 +63717,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9754,
+      9788,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 323694,
-        end: 323744,
-        pattern_start: 323705,
-        pattern_end: 323712
+        start: 325081,
+        end: 325131,
+        pattern_start: 325092,
+        pattern_end: 325099
       }
     );
   } else {
@@ -67588,15 +67717,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9299,
+      9333,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 308379,
-        end: 308430,
-        pattern_start: 308390,
-        pattern_end: 308400
+        start: 309766,
+        end: 309817,
+        pattern_start: 309777,
+        pattern_end: 309787
       }
     );
   }
@@ -67641,15 +67770,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9341,
+        9375,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 309629,
-          end: 309760,
-          pattern_start: 309640,
-          pattern_end: 309653
+          start: 311016,
+          end: 311147,
+          pattern_start: 311027,
+          pattern_end: 311040
         }
       );
     }
@@ -67662,15 +67791,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9345,
+        9379,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 309767,
-          end: 309817,
-          pattern_start: 309778,
-          pattern_end: 309794
+          start: 311154,
+          end: 311204,
+          pattern_start: 311165,
+          pattern_end: 311181
         }
       );
     }
@@ -70731,15 +70860,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5788,
+            5822,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 188656,
-              end: 188680,
-              pattern_start: 188667,
-              pattern_end: 188672
+              start: 190037,
+              end: 190061,
+              pattern_start: 190048,
+              pattern_end: 190053
             }
           );
         }
@@ -70759,15 +70888,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5793,
+            5827,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 188857,
-              end: 188881,
-              pattern_start: 188868,
-              pattern_end: 188873
+              start: 190238,
+              end: 190262,
+              pattern_start: 190249,
+              pattern_end: 190254
             }
           );
         }
@@ -72464,9 +72593,9 @@ function strikes_act(world2, me3, dt2) {
         if (lands) {
           _block$8 = come_down(p2, s$2, box3, ids(over), w$6.level, dt2);
         } else if (bursts) {
-          let _block$9;
+          let _block$92;
           if (rose) {
-            _block$9 = new Strike(
+            _block$92 = new Strike(
               s$2.effect,
               s$2.x - s$2.vx * dt2,
               s$2.y - s$2.vy * dt2,
@@ -72485,9 +72614,9 @@ function strikes_act(world2, me3, dt2) {
               s$2.weapon
             );
           } else {
-            _block$9 = s$2;
+            _block$92 = s$2;
           }
-          let s$3 = _block$9;
+          let s$3 = _block$92;
           _block$8 = prepend(
             burst(s$3, skill_level(p2, Effect$Firebolt$const)),
             List$Empty$const
@@ -72496,7 +72625,7 @@ function strikes_act(world2, me3, dt2) {
           _block$8 = List$Empty$const;
         } else if (!$9) {
           if (targets2 instanceof Empty) {
-            let $10 = advance(
+            let $102 = advance(
               s$2,
               (() => {
                 let $11 = s$2.effect;
@@ -72507,8 +72636,8 @@ function strikes_act(world2, me3, dt2) {
                 }
               })()
             );
-            if ($10 instanceof Ok) {
-              let s$3 = $10[0];
+            if ($102 instanceof Ok) {
+              let s$3 = $102[0];
               if (s$3.effect instanceof Orb) {
                 let $11 = has3(p2, Rule$SpinUp$const);
                 if ($11) {
@@ -72520,7 +72649,7 @@ function strikes_act(world2, me3, dt2) {
                   _block$8 = prepend(s$3, List$Empty$const);
                 }
               } else {
-                let s$4 = $10[0];
+                let s$4 = $102[0];
                 _block$8 = prepend(s$4, List$Empty$const);
               }
             } else {
@@ -72530,7 +72659,7 @@ function strikes_act(world2, me3, dt2) {
             _block$8 = List$Empty$const;
           }
         } else {
-          let $10 = advance(
+          let $102 = advance(
             s$2,
             (() => {
               let $11 = s$2.effect;
@@ -72541,8 +72670,8 @@ function strikes_act(world2, me3, dt2) {
               }
             })()
           );
-          if ($10 instanceof Ok) {
-            let s$3 = $10[0];
+          if ($102 instanceof Ok) {
+            let s$3 = $102[0];
             if (s$3.effect instanceof Orb) {
               let $11 = has3(p2, Rule$SpinUp$const);
               if ($11) {
@@ -72554,7 +72683,7 @@ function strikes_act(world2, me3, dt2) {
                 _block$8 = prepend(s$3, List$Empty$const);
               }
             } else {
-              let s$4 = $10[0];
+              let s$4 = $102[0];
               _block$8 = prepend(s$4, List$Empty$const);
             }
           } else {
@@ -72563,13 +72692,50 @@ function strikes_act(world2, me3, dt2) {
         }
       }
       let next$1 = _block$8;
+      let _block$9;
+      let $10 = s$2.effect;
+      if (next$1 instanceof Empty) {
+        if (targets2 instanceof Empty) {
+          if (walled && $10 instanceof Arrow) {
+            _block$9 = prepend(
+              new ArrowStopped(box3, s$2.vx, s$2.vy, ArrowStop$InWall$const),
+              List$Empty$const
+            );
+          } else {
+            _block$9 = List$Empty$const;
+          }
+        } else if ($10 instanceof Arrow) {
+          let e2 = targets2.head;
+          _block$9 = prepend(
+            new ArrowStopped(
+              box3,
+              s$2.vx,
+              s$2.vy,
+              (() => {
+                let $11 = present(e2);
+                if ($11) {
+                  return new InEnemy(e2.id);
+                } else {
+                  return new OffEnemy(e2.id);
+                }
+              })()
+            ),
+            List$Empty$const
+          );
+        } else {
+          _block$9 = List$Empty$const;
+        }
+      } else {
+        _block$9 = List$Empty$const;
+      }
+      let stopped = _block$9;
       return new World(
         w$6.players,
         w$6.level,
         w$6.enemies,
         w$6.projectiles,
         append(reverse2(next$1), w$6.strikes),
-        w$6.events,
+        append(w$6.events, stopped),
         w$6.depth,
         w$6.cleared,
         w$6.doors,
@@ -80993,7 +81159,7 @@ function step_many(world2, inputs, dt2) {
       return nearest(w2, x2, y2).x;
     }, "from");
     let _block$1;
-    let _pipe$112 = split2(w2.enemies, from);
+    let _pipe$112 = split3(w2.enemies, from);
     let _pipe$122 = spread_wards(_pipe$112);
     let _pipe$132 = rally(_pipe$122, w2.level, from);
     let _pipe$142 = mend(_pipe$132, w2.level, dt2);
@@ -82407,15 +82573,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9500,
+        9534,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 315197,
-          end: 315248,
-          pattern_start: 315208,
-          pattern_end: 315216
+          start: 316584,
+          end: 316635,
+          pattern_start: 316595,
+          pattern_end: 316603
         }
       );
     }
@@ -82427,15 +82593,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9502,
+        9536,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 315313,
-          end: 315375,
-          pattern_start: 315324,
-          pattern_end: 315342
+          start: 316700,
+          end: 316762,
+          pattern_start: 316711,
+          pattern_end: 316729
         }
       );
     } else {
@@ -82445,15 +82611,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9502,
+          9536,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 315313,
-            end: 315375,
-            pattern_start: 315324,
-            pattern_end: 315342
+            start: 316700,
+            end: 316762,
+            pattern_start: 316711,
+            pattern_end: 316729
           }
         );
       } else {
@@ -83479,34 +83645,28 @@ function navReach(byId, edges3) {
   return 1.5 * (lens.length % 2 ? lens[mid2] : (lens[mid2 - 1] + lens[mid2]) / 2);
 }
 __name(navReach, "navReach");
-function nextFocus(fromId, dx, dy, { byId, neighbours, fogged, reach: reach4 }) {
-  const from = byId.get(fromId);
-  if (!from) return null;
-  const along2 = /* @__PURE__ */ __name((n2) => {
-    const vx = n2.x - from.x, vy = n2.y - from.y, len = Math.hypot(vx, vy);
-    return { len, cos: len ? (vx * dx + vy * dy) / len : -1 };
-  }, "along");
-  let best = null, bestScore = -Infinity;
-  for (const id3 of neighbours.get(fromId) ?? []) {
-    const { len, cos: cos2 } = along2(byId.get(id3));
-    const score2 = cos2 * 2 - len / 40;
-    if (cos2 >= 0.35 && score2 > bestScore) {
-      bestScore = score2;
-      best = id3;
-    }
-  }
-  if (best != null) return best;
-  let nearest2 = reach4;
+function options(from, dx, dy, { byId, neighbours, fogged, reach: reach4 }) {
+  const out = [], near = neighbours.get(from.id) ?? [];
   for (const n2 of byId.values()) {
-    const { len, cos: cos2 } = along2(n2);
-    if (cos2 >= 0.7 && len <= nearest2 && !fogged(n2)) {
-      nearest2 = len;
-      best = n2.id;
-    }
+    const vx = n2.x - from.x, vy = n2.y - from.y, len = Math.hypot(vx, vy), cos2 = len ? (vx * dx + vy * dy) / len : -1;
+    if (near.includes(n2.id) ? cos2 >= 0.35 : cos2 >= 0.7 && len <= reach4 && !fogged(n2)) out.push({ id: n2.id, score: cos2 * 2 - len / 40 });
   }
-  return best;
+  return out.sort((p2, q2) => q2.score - p2.score);
+}
+__name(options, "options");
+var CLEARLY = 0.2;
+function nextFocus(fromId, dx, dy, tree) {
+  const from = tree.byId.get(fromId);
+  if (!from) return null;
+  const opts = options(from, dx, dy, tree), best = opts[0];
+  if (!best) return null;
+  const leadsHere = /* @__PURE__ */ __name((o2) => options(tree.byId.get(o2.id), -dx, -dy, tree)[0]?.id === fromId, "leadsHere");
+  if (leadsHere(best)) return best.id;
+  const back3 = opts.find(leadsHere);
+  return back3 && best.score - back3.score < CLEARLY ? back3.id : best.id;
 }
 __name(nextFocus, "nextFocus");
+var statues = /* @__PURE__ */ __name((byId, ids) => ({ byId: new Map(ids.map((id3) => [id3, byId.get(id3)])), neighbours: /* @__PURE__ */ new Map(), fogged: /* @__PURE__ */ __name(() => false, "fogged"), reach: Infinity }), "statues");
 
 // assetlist.js
 var assetlist_default = [
@@ -85106,6 +85266,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   }
   const cursorReach = navReach(byId, edges3);
   const cells3 = w0.tree.cells.toArray();
+  const hubs = statues(byId, cells3.map((c2) => c2.id));
   const pairs = w0.tree.exclusive.toArray().map((e2) => [e2[0], e2[1]]);
   const links = edges3.filter(([a2, b2]) => !(byId.get(a2).kind instanceof Keystone || byId.get(b2).kind instanceof Keystone));
   const spokes = edges3.filter(([a2, b2]) => byId.get(a2).kind instanceof Keystone !== byId.get(b2).kind instanceof Keystone).map(([a2, b2]) => byId.get(a2).kind instanceof Keystone ? [a2, b2] : [b2, a2]);
@@ -85388,6 +85549,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       if (dx) focusId = order[Math.min(order.length - 1, Math.max(0, i2 + Math.sign(dx)))];
       return;
     }
+    if (wholeTree) {
+      const at3 = hubs.byId.has(focusId) ? focusId : cellOf.get(focusId);
+      focusId = nextFocus(at3, dx, dy, hubs) ?? at3;
+      return;
+    }
     const next3 = nextFocus(focusId, dx, dy, { byId, neighbours, fogged, reach: cursorReach });
     if (next3 != null) focusId = next3;
   }
@@ -85407,6 +85573,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       if (asking2) asking2 = true;
       wholeTree = false;
       focusId = n2.id;
+      cam2 = null;
+      return;
+    }
+    if (wholeTree && hubs.byId.has(n2.id)) {
+      wholeTree = false;
       cam2 = null;
       return;
     }
@@ -85657,6 +85828,20 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     if (down > 0) cam2 = [cam2[0], cam2[1] + down / sc2];
   }
   __name(moveCamera, "moveCamera");
+  function drawName(d2, c2, L2) {
+    const [x2, y2] = project(c2.x, c2.y, L2), ly = y2 + L2.nameY;
+    ctx2.globalAlpha = d2.fogged(byId.get(c2.id)) ? 0.45 : 1;
+    ctx2.font = L2.name;
+    ctx2.textAlign = "center";
+    ctx2.lineJoin = "round";
+    ctx2.strokeStyle = PANE;
+    ctx2.lineWidth = 5;
+    ctx2.strokeText(c2.name, x2, ly);
+    ctx2.fillStyle = d2.unlocked.has(c2.id) ? STRONG : "#8a7a73";
+    ctx2.fillText(c2.name, x2, ly);
+    ctx2.globalAlpha = 1;
+  }
+  __name(drawName, "drawName");
   function drawTree(d2, L2) {
     lens = L2;
     links.forEach(([a2, b2], i2) => {
@@ -85780,20 +85965,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.stroke();
     }
     drawFog(d2);
-    for (const c2 of cells3) {
-      const [x2, y2] = project(c2.x, c2.y);
-      ctx2.globalAlpha = d2.fogged(byId.get(c2.id)) ? 0.45 : 1;
-      ctx2.font = L2.name;
-      ctx2.textAlign = "center";
-      ctx2.lineJoin = "round";
-      ctx2.strokeStyle = PANE;
-      ctx2.lineWidth = 5;
-      const ly = y2 + L2.nameY;
-      ctx2.strokeText(c2.name, x2, ly);
-      ctx2.fillStyle = d2.unlocked.has(c2.id) ? STRONG : "#8a7a73";
-      ctx2.fillText(c2.name, x2, ly);
-      ctx2.globalAlpha = 1;
-    }
+    for (const c2 of cells3) drawName(d2, c2, L2);
     for (const id3 of d2.offer) {
       const n2 = byId.get(id3), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
       const pulse2 = (Math.sin(performance.now() / 180) + 1) / 2;
@@ -85881,6 +86053,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       status = "Closed";
       go2 = false;
     }
+    if (wholeTree && hubs.byId.has(f2.id) && !d2.offered(f2) && !hovering) {
+      status = "Zoom in";
+      go2 = true;
+    }
     if (hovering && !fog) {
       plan = null;
       go2 = false;
@@ -85922,6 +86098,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx2.lineWidth = 2.5;
     shapePath(kindOf(cur), fx2, fy, fr2 + 4);
     ctx2.stroke();
+    if (lens.whole && hubs.byId.has(cur.id)) drawName(d2, cells3.find((c3) => c3.id === cur.id), lens);
     if (hovering) {
       const [hx2, hy] = project(f2.x, f2.y);
       ctx2.save();
@@ -86471,7 +86648,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   function drawPrompts(d2) {
     const take4 = ctl("A", "Enter"), close = ctl("B", "Esc");
     const rows2 = d2.choosing ? [[[take4], "Pick this foothold"], [ctl(["L"], ["A", "D"]), "Left / right: other cards"], [[close], "Close (pick later at the beacon)"]] : [
-      [[take4], shown("plan") ? "Take \xB7 Plan" : "Take"],
+      [[take4], wholeTree && hubs.byId.has(focusId) ? "Zoom in" : shown("plan") ? "Take \xB7 Plan" : "Take"],
       [[close], "Close"],
       [ctl(["LB", "RB"], ["Q", "E"]), "Next class"],
       [ctl(["LT", "RT"], ["Z", "C"]), "Stats"],
@@ -86545,7 +86722,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   }, "point");
   const nodeName = /* @__PURE__ */ __name((id3) => byId.has(id3) ? label_brief(byId.get(id3)) : `node ${id3}`, "nodeName");
   const cards = /* @__PURE__ */ __name(() => cardRects.map(({ id: id3, x: x2, y: y2, w: w2, h: h2, lens: L2 }) => ({ id: id3, box: { x: x2, y: y2, w: w2, h: h2 }, window: L2.a, at: /* @__PURE__ */ __name((tx, ty) => project(tx, ty, L2), "at") })), "cards");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, ask: ask3, key: key5, pad, draw, point: point2, nodeName, nodeIcon, focus: /* @__PURE__ */ __name(() => focusId, "focus"), hover: /* @__PURE__ */ __name(() => hoverId, "hover"), camera: /* @__PURE__ */ __name(() => cam2, "camera"), cards, card: /* @__PURE__ */ __name(() => pinned, "card"), asking: /* @__PURE__ */ __name(() => asking2 === true, "asking") };
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, ask: ask3, key: key5, pad, draw, point: point2, nodeName, nodeIcon, focus: /* @__PURE__ */ __name(() => focusId, "focus"), hover: /* @__PURE__ */ __name(() => hoverId, "hover"), camera: /* @__PURE__ */ __name(() => cam2, "camera"), whole: /* @__PURE__ */ __name(() => wholeTree, "whole"), cards, card: /* @__PURE__ */ __name(() => pinned, "card"), asking: /* @__PURE__ */ __name(() => asking2 === true, "asking") };
 }
 __name(createTreeScreen, "createTreeScreen");
 
@@ -89941,6 +90118,10 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "The rest stop's campfire is gone: the heart shrine is what heals you there.",
+    "Generated rooms no longer have one-tile plank gaps between stone blocks that looked like a broken wall: the floor there is solid now.",
+    "Hunter arrows stick in the enemy they hit, or glance off with a clank; they no longer hang in the air or ride an enemy they missed.",
+    "On the skill tree, pressing the opposite way takes you back where you came from, and on the whole tree the arrows and d-pad move between class statues.",
     "Off-path pockets with hearts and caches are gone: hidden rooms are the secret now, and a sealed one shows the real sigil of the move that opens it (shield bash, dash). The Spire has fewer slingers and more bouncers.",
     "Up on the Spire the sky is clear: no castle at eye level, just clouds and peaks below, and the backdrop is sharper. The summit flag in the camp is a softer, smaller pennant.",
     "Heroes stand on planks again instead of hovering a hair above them. The feat board lists the achievements you've earned and keeps the rest a secret. The Thief's dash sounds like everyone else's, and the Trickster's cards snap like cards.",
@@ -91069,8 +91250,6 @@ function shrine(n2) {
   return { prop: heartShrine({ THREE: three_module_min_exports, group: roomGroup, x: n2.x, y: n2.y }), n: n2, lift: 0, name: "Heart shrine" };
 }
 __name(shrine, "shrine");
-var REST_FIRE_X = 7.4;
-var restFire = null;
 function redShrine(x2, y2) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), W3 = 280, H3 = 260;
   c2.width = W3;
@@ -92048,7 +92227,6 @@ function syncRoom() {
       buildFlags(npcMeshes.filter((m2) => m2.statue));
       buildHill(rs2);
     } else stall = null;
-    restFire = is_rest(world.depth) && !(world.trail instanceof Some) ? campFire({ THREE: three_module_min_exports, group: roomGroup, texture: stickerTexture, x: REST_FIRE_X, y: 0 }) : null;
     basecamp = hub2 ? buildCamp({ THREE: three_module_min_exports, group: roomGroup, texture: stickerTexture, at: campSpots(), still: /* @__PURE__ */ __name(() => calm, "still"), zones: delta.get().reached + 1, tents: ownedTents }) : null;
     builtDoors = null;
     preloadFor(world);
@@ -93690,30 +93868,32 @@ __name(dust, "dust");
 window.game.view.puffs = puffs;
 var stuck = [];
 var STUCK = { hold: 2.5, fade: 0.5, fall: 0.4, bury: 0.3, max: 24 };
-var isArrow = /* @__PURE__ */ __name((s2) => s2.effect instanceof Arrow && s2.wait <= 0, "isArrow");
 function stick(a2, b2, now) {
   if (b2.depth !== a2.depth) {
     stuck.length = 0;
     return;
   }
-  const after = b2.strikes.toArray().filter(isArrow);
-  for (const s2 of a2.strikes.toArray()) {
-    if (!isArrow(s2) || s2.ttl <= DT) continue;
-    if (after.some((n2) => n2.vx === s2.vx && Math.abs(n2.x - s2.x - s2.vx * DT) < 1e-6 && Math.abs(n2.y - s2.y - s2.vy * DT) < 1e-6)) continue;
-    const r2 = strike_box(s2, 0, 0), turn2 = Math.atan2(s2.vy, s2.vx), dx = Math.cos(turn2), dy = Math.sin(turn2);
-    const len = Math.max(r2.w, r2.h) * 1.5, cx = r2.x + r2.w / 2, cy = r2.y + r2.h / 2;
-    const into = /* @__PURE__ */ __name((q2, x3, y3) => x3 >= q2.x && x3 <= q2.x + q2.w && y3 >= q2.y && y3 <= q2.y + q2.h, "into");
-    const foe2 = a2.enemies.toArray().find((e2) => e2.hp > 0 && overlap(r2, body(e2)));
-    const solids = foe2 ? [body(foe2)] : a2.level.toArray();
-    let tip = null;
-    for (let t2 = -len / 2; t2 <= len && !tip; t2 += 0.05) {
-      const x3 = cx + dx * t2, y3 = cy + dy * t2;
-      if (solids.some((q2) => into(q2, x3, y3))) tip = { x: x3, y: y3 };
-    }
-    let deep = 0;
-    while (foe2 && tip && into(solids[0], tip.x + dx * deep, tip.y + dy * deep)) deep += 0.05;
-    const back3 = (foe2 ? deep / 2 : STUCK.bury * len) - len / 2, x2 = tip ? tip.x + dx * back3 : cx, y2 = tip ? tip.y + dy * back3 : cy;
-    stuck.push({ at: { x: x2, y: y2 }, dx: foe2 && x2 - foe2.x, dy: foe2 && y2 - foe2.y, w: len, h: Math.min(r2.w, r2.h) * 4, turn: turn2, on: foe2?.id, born: now });
+  for (const ev of b2.events) {
+    if (!(ev instanceof ArrowStopped)) continue;
+    const r2 = ev.box, turn2 = Math.atan2(ev.vy, ev.vx), dx = Math.cos(turn2), dy = Math.sin(turn2);
+    const len = Math.max(r2.w, r2.h) * 1.5, cx = r2.x + r2.w / 2, cy = r2.y + r2.h / 2, h2 = Math.min(r2.w, r2.h) * 4;
+    const into = /* @__PURE__ */ __name((q2, x2, y2) => x2 >= q2.x && x2 <= q2.x + q2.w && y2 >= q2.y && y2 <= q2.y + q2.h, "into");
+    const foe2 = ev.on instanceof InEnemy && b2.enemies.toArray().find((e2) => e2.id === ev.on.id && overlap(r2, body(e2)));
+    if (ev.on instanceof InWall || foe2) {
+      const solids = foe2 ? [body(foe2)] : b2.level.toArray();
+      const meet = /* @__PURE__ */ __name((x0, y0) => {
+        for (let t2 = -len / 2; t2 <= len; t2 += 0.05) {
+          const x3 = x0 + dx * t2, y3 = y0 + dy * t2;
+          if (solids.some((q2) => into(q2, x3, y3))) return { x: x3, y: y3 };
+        }
+        return null;
+      }, "meet");
+      const tip = meet(cx, cy) ?? (foe2 ? meet(solids[0].x + solids[0].w / 2, solids[0].y + solids[0].h / 2) : null);
+      let deep = 0;
+      while (foe2 && tip && into(solids[0], tip.x + dx * deep, tip.y + dy * deep)) deep += 0.05;
+      const back3 = (foe2 ? deep / 2 : STUCK.bury * len) - len / 2, x2 = tip ? tip.x + dx * back3 : cx, y2 = tip ? tip.y + dy * back3 : cy;
+      stuck.push({ at: { x: x2, y: y2 }, dx: foe2 && x2 - foe2.x, dy: foe2 && y2 - foe2.y, w: len, h: h2, turn: turn2, on: foe2?.id, born: now });
+    } else stuck.push({ at: { x: cx, y: cy }, w: len, h: h2, turn: turn2, on: ev.on.id, born: now, drop: now });
     if (stuck.length > STUCK.max) stuck.shift();
   }
 }
@@ -93911,7 +94091,7 @@ var pendAttack = false;
 var helpEl = document.getElementById("help");
 addEventListener("keydown", (e2) => {
   if (!started) {
-    if (options.key(e2) || e2.metaKey || e2.ctrlKey || e2.altKey || loading.state !== "ready") return;
+    if (options2.key(e2) || e2.metaKey || e2.ctrlKey || e2.altKey || loading.state !== "ready") return;
     usingPad = false;
     key3(e2);
     return;
@@ -93926,7 +94106,7 @@ addEventListener("keydown", (e2) => {
     return;
   }
   if (e2.code === "KeyN" && !e2.repeat) floatText(world.players.head.x, world.players.head.y + 3.4, toggleMute() ? "Sound off" : "Sound on", "npc");
-  if (options.key(e2)) return;
+  if (options2.key(e2)) return;
   if (treeScreen.key(e2)) return;
   if (camp.key(e2)) return;
   if (shop.key(e2)) return;
@@ -93950,7 +94130,7 @@ addEventListener("keydown", (e2) => {
     pendDash ||= boundKeys("dash").includes(e2.code);
     pendAttack ||= boundKeys("attack").includes(e2.code);
     if (boundKeys("tree").includes(e2.code)) treeScreen.toggle();
-    if (e2.code === "Escape") options.open();
+    if (e2.code === "Escape") options2.open();
     if (playtest && e2.code === "KeyB") showBox = !showBox;
     if (playtest && e2.code === "KeyP") saveRunLog();
     if (e2.code === "KeyO") toggleSharing();
@@ -93977,8 +94157,8 @@ function readInput() {
   const attack2 = key4(...boundKeys("attack")) || btn(boundPad("attack"));
   const start2 = btn(9);
   if (start2 && !prevStart) {
-    if (options.isOpen()) options.start();
-    else if (!treeScreen.isOpen()) options.open();
+    if (options2.isOpen()) options2.start();
+    else if (!treeScreen.isOpen()) options2.open();
   }
   prevStart = start2;
   pendJump ||= jump4 && !prevJump;
@@ -94290,7 +94470,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "3c3def0d8f5d" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "8c64b03c6cc0" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -94347,15 +94527,15 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"ff0dec5"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "3c3def0d8f5d" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"d33f1c5"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "8c64b03c6cc0" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
-  if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
+  if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
 __name(toggleFullscreen, "toggleFullscreen");
-addEventListener("fullscreenchange", () => options.refresh());
+addEventListener("fullscreenchange", () => options2.refresh());
 var FAMILY2 = { xbox: "Xbox", playstation: "PlayStation", nintendo: "Nintendo" };
 var hudTips = createHudTips({ getWorld: /* @__PURE__ */ __name(() => world, "getWorld") });
-var options = createOptionsScreen({ version: VERSION2, guide: hudTips.guide, sound: play, rows: {
+var options2 = createOptionsScreen({ version: VERSION2, guide: hudTips.guide, sound: play, rows: {
   game: [
     { name: "Run uploads", key: "O", value: /* @__PURE__ */ __name(() => canShare ? sharing ? "On" : "Off" : "Not available", "value"), flip: /* @__PURE__ */ __name(() => toggleSharing(), "flip") },
     { kind: "command", name: "Quit to title", run: /* @__PURE__ */ __name(() => toTitle(), "run") },
@@ -94399,14 +94579,14 @@ var options = createOptionsScreen({ version: VERSION2, guide: hudTips.guide, sou
     }, "flip") },
     { kind: "command", name: "Save run log", key: "P", run: /* @__PURE__ */ __name(() => saveRunLog(), "run") },
     { kind: "command", name: "Playtest note", key: /* @__PURE__ */ __name(() => padIn() ? buttonName(10, lastPad) : "F", "key"), shown: /* @__PURE__ */ __name(() => started, "shown"), run: /* @__PURE__ */ __name(() => {
-      options.close();
+      options2.close();
       notes.open(usingPad);
     }, "run") }
   ]
 } });
-autoPause(window, document, () => started && !watch && !death && !notes.isOpen() && ![options, treeScreen, camp, shop, feats].some((s2) => s2.isOpen()), (why) => {
-  options.open();
-  options.say(why === "pad" ? "Paused: the controller disconnected." : "Paused while you were away.");
+autoPause(window, document, () => started && !watch && !death && !notes.isOpen() && ![options2, treeScreen, camp, shop, feats].some((s2) => s2.isOpen()), (why) => {
+  options2.open();
+  options2.say(why === "pad" ? "Paused: the controller disconnected." : "Paused while you were away.");
 });
 var PAYING = /* @__PURE__ */ new Set([kind_name(new RedShrine()), kind_name(new Dangerous())]);
 var taughtTree = false;
@@ -94728,10 +94908,10 @@ __name(flagTexture, "flagTexture");
 var FLAG_NAMES = ["Easy", "Normal", "Hard"];
 window.game.view.flags = () => flags.map((f2) => f2.name + ":" + f2.tier);
 var flags = [];
-function buildFlags(statues) {
+function buildFlags(statues2) {
   flags = [];
   const best = delta.get().best;
-  for (const s2 of statues) {
+  for (const s2 of statues2) {
     const tier = best[s2.name];
     if (!(tier >= 0)) continue;
     const m2 = new Bs(new ha(0.75, 0.75), new es({ map: flagTexture(tier), transparent: true }));
@@ -94795,8 +94975,8 @@ function buildHill(rs2) {
   campProp("tower", hub_chimney + 1.2 + 1.13, 0, -0.1);
   for (const [x0, x1] of [[hub_chimney - 0.5, hub_chimney + 1.25], [hub_chimney + 3.25, hub_chimney + 5.15]])
     campPiece("tower", hub_chimney + 1.2 + 1.13, [x0, x1], [hub_lookout, hub_lookout + 0.85], 0.95);
-  const statues = npcMeshes.filter((m2) => m2.statue).map((m2) => m2.n), low = statues.filter((n2) => n2.y === 0);
-  const top = statues.reduce((a2, n2) => n2.y > a2.y ? n2 : a2);
+  const statues2 = npcMeshes.filter((m2) => m2.statue).map((m2) => m2.n), low = statues2.filter((n2) => n2.y === 0);
+  const top = statues2.reduce((a2, n2) => n2.y > a2.y ? n2 : a2);
   campProp("sign-fighter", top.x + 1.05, top.y - 0.1, -0.9, 0.8);
   campProp("sign-rogue", Math.min(...low.map((n2) => n2.x)) - 2, -0.1, -0.9);
   campProp("sign-mage", Math.max(...low.map((n2) => n2.x)) + 1.9, -0.1, -0.9);
@@ -94937,7 +95117,7 @@ __name(showTally, "showTally");
 var tallyPadWas = true;
 function tallyPad(gp2) {
   const down = !!gp2 && [0, 1].some((i2) => gp2.buttons[i2]?.pressed);
-  const close = down && !tallyPadWas && summary.style.display === "block" && ![options, treeScreen, camp, shop, feats].some((s2) => s2.isOpen());
+  const close = down && !tallyPadWas && summary.style.display === "block" && ![options2, treeScreen, camp, shop, feats].some((s2) => s2.isOpen());
   tallyPadWas = down;
   if (close && !(gp2.buttons[0]?.pressed && climbAgain())) summary.style.display = "none";
   return close;
@@ -95352,7 +95532,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "3c3def0d8f5d" : "dev";
+var BUILD = true ? "8c64b03c6cc0" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -95588,8 +95768,8 @@ function score() {
   if (a2 !== bed2) ambience2(a2, change(bed2, a2));
   tune = t2;
   bed2 = a2;
-  hold("slide", !death && !options.isOpen() && !treeScreen.isOpen() && sliding(world.players.head));
-  hold("fire", !death && (!!restFire || npcMeshes.some((m2) => m2.n.role instanceof Campfire)));
+  hold("slide", !death && !options2.isOpen() && !treeScreen.isOpen() && sliding(world.players.head));
+  hold("fire", !death && npcMeshes.some((m2) => m2.n.role instanceof Campfire));
 }
 __name(score, "score");
 var was = { level: null, x: 0, y: 0, enemies: /* @__PURE__ */ new Map() };
@@ -95695,7 +95875,7 @@ function watchRun(it2, runs) {
     saveReplay();
   }
   if (treeScreen.isOpen()) treeScreen.toggle();
-  if (options.isOpen()) options.close?.();
+  if (options2.isOpen()) options2.close?.();
   if (death) {
     death.number?.el.remove();
     death = null;
@@ -95933,7 +96113,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "3c3def0d8f5d" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "8c64b03c6cc0" : "dev"}]`);
   }
 }
 __name(frame, "frame");
@@ -95968,7 +96148,7 @@ function frameBody(now) {
     pendJump = pendDash = pendAttack = false;
   } else if (watch) {
     if (watchWaits(frameDt)) acc = 0;
-  } else if (options.pad(gp2, now) || treeScreen.pad(gp2, now) || camp.pad(gp2, now) || shop.pad(gp2) || feats.pad(gp2) || tallied) {
+  } else if (options2.pad(gp2, now) || treeScreen.pad(gp2, now) || camp.pad(gp2, now) || shop.pad(gp2) || feats.pad(gp2) || tallied) {
     acc = 0;
     pendJump = pendDash = pendAttack = false;
   }
@@ -96019,6 +96199,11 @@ function frameBody(now) {
         if (ev.step === big_moment) play("last");
         const struck = world.enemies.toArray().find((e2) => e2.id === ev.id);
         if (struck) fx.hit(ev, struck, w2.shot instanceof Some, now);
+      }
+      if (ev instanceof ArrowStopped && ev.on instanceof OffEnemy) {
+        const e2 = world.enemies.toArray().find((e3) => e3.id === ev.on.id && overlap(ev.box, body(e3))), b2 = e2 ? body(e2) : ev.box;
+        damageText(b2.x + b2.w / 2, b2.y + b2.h, 0, "dmg guard");
+        play("clank");
       }
       if (ev instanceof Poisoned) damageText(ev.x, ev.y, ev.damage, "dmg poison");
       if (ev instanceof Sickened) {
@@ -96179,7 +96364,7 @@ function frameBody(now) {
   }
   drawMini(p2, px, py + (SPRITES[myClass] ? ME_H : myClass ? stickerSize(heroTexture(myClass).image, ME_H)[1] : height2));
   if (death) mini.style.display = "none";
-  hudTips.hover(!death && ![options, treeScreen, camp, shop, feats].some((s2) => s2.isOpen()));
+  hudTips.hover(!death && ![options2, treeScreen, camp, shop, feats].some((s2) => s2.isOpen()));
   glint.visible = shown && !!myClass && (p2.lunge > 0 || p2.ambush);
   if (glint.visible) {
     const k2 = calm ? 1 : 0.8 + 0.35 * Math.abs(Math.sin(now / 90));
@@ -96545,7 +96730,6 @@ function frameBody(now) {
     l2.mesh.position.set(l2.x, l2.y + l2.mesh.userData.tall / 2, LABEL_Z);
   }
   basecamp?.tick(now, frameDt, p2);
-  restFire?.tick(calm ? 0 : now, calm ? 0 : frameDt);
   speech.style.display = near.isOk() && !camp.isOpen() && !pickLine?.isConnected ? "block" : "none";
   const upNow = my > 0.5, upFresh = upNow && !upWas;
   upWas = upNow;
@@ -96772,7 +96956,7 @@ function showTitle() {
 }
 __name(showTitle, "showTitle");
 function toTitle() {
-  options.close();
+  options2.close();
   started = false;
   loading.state = "ready";
   keys3.clear();
@@ -96782,7 +96966,7 @@ function toTitle() {
 __name(toTitle, "toTitle");
 function pick3(what) {
   if (what === "continue") return start();
-  if (what === "options") return options.open(false);
+  if (what === "options") return options2.open(false);
   if (what === "quit") return quit();
   if (!run) return start();
   if (!endRunAsked) {
@@ -96817,9 +97001,9 @@ function titlePad(now) {
     }
     w2.armed = on2.map((o2, i2) => o2 && (w2.armed[i2] || fresh3(i2)));
     w2.on = on2;
-    if (options.pad(gp2, now)) {
+    if (options2.pad(gp2, now)) {
       w2.armed = [];
-      if (startDown) options.start();
+      if (startDown) options2.start();
       continue;
     }
     const x2 = gp2.axes[0] ?? 0, y2 = gp2.axes[1] ?? 0;
