@@ -84959,6 +84959,7 @@ var resolvers = /* @__PURE__ */ new Map();
 var failed = [];
 var running2 = 0;
 var AT = 6;
+var STALL = 8e3;
 var tally = { on: true, total: 0, got: 0, listen: /* @__PURE__ */ __name(() => {
 }, "listen") };
 var has4 = /* @__PURE__ */ __name((path) => done2.has(path), "has");
@@ -85006,8 +85007,15 @@ async function fetchOne(path) {
     got = n2;
   }, "add");
   for (let attempt2 = 0; attempt2 < 2; attempt2++) {
+    const stop = new AbortController();
+    let timer;
+    const alive2 = /* @__PURE__ */ __name(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => stop.abort(), STALL);
+    }, "alive");
     try {
-      const r2 = await fetch(path);
+      alive2();
+      const r2 = await fetch(path, { signal: stop.signal });
       if (!r2.ok) throw new Error(`${r2.status}`);
       let blob2;
       if (r2.body && r2.body.getReader) {
@@ -85015,6 +85023,7 @@ async function fetchOne(path) {
         let n2 = 0;
         for (; ; ) {
           const { done: end, value } = await reader.read();
+          alive2();
           if (end) break;
           parts.push(value);
           add4(Math.min(size3, n2 += value.length));
@@ -85025,6 +85034,9 @@ async function fetchOne(path) {
       return settle(path, URL.createObjectURL(blob2));
     } catch {
       add4(0);
+      if (stop.signal.aborted) break;
+    } finally {
+      clearTimeout(timer);
     }
   }
   add4(size3);
@@ -90832,6 +90844,16 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
 }
 __name(createFeatBoard, "createFeatBoard");
 
+// hold.js
+var HOLD_MAX = 1500;
+function holdFor(files, late, since, now) {
+  const waiting = files.filter((f2) => !late.has(f2));
+  if (since == null || now - since < HOLD_MAX) return waiting;
+  for (const f2 of waiting) late.add(f2);
+  return [];
+}
+__name(holdFor, "holdFor");
+
 // recolour.js
 var hsl = /* @__PURE__ */ __name((r2, gr2, b2) => {
   const hi2 = Math.max(r2, gr2, b2) / 255, lo2 = Math.min(r2, gr2, b2) / 255, l2 = (hi2 + lo2) / 2, d2 = hi2 - lo2;
@@ -91176,6 +91198,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Fixed a rare freeze when a room's pictures loaded slowly.",
     "Falling: the camera looks further ahead so you can see what's below you.",
     "Visual lab: particles. Hit sparks, landing dust, kill puffs, and weather in each zone (leaves, mine dust, snow).",
     "The Forest, Mine, Castle and Spire now have air: distant haze, low morning fog and mine dust, soft light shafts, and drifting clouds over the Spire (Options \u2192 Visual lab \u2192 Zone atmosphere).",
@@ -93182,6 +93205,7 @@ function ground(part, rs2, doors = []) {
     map5.userData.loaded = counted(Promise.all([tileImage(`${set2}-fill`), tileImage(`${set2}-cap`)]).then(paint));
     map5.userData.loaded.catch(() => {
     }).finally(() => map5.userData.ready = true);
+    map5.userData.files = ["fill", "cap"].map((part2) => `art/tiles/${set2}-${part2}.webp`);
   }
   return group2;
 }
@@ -97150,7 +97174,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"295cf72"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "cc2e50eecf38" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"daeb493"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "cc2e50eecf38" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -98739,9 +98763,8 @@ function frameBody(now) {
     return;
   }
   if (held2) {
-    if (unready().length) {
+    if (holdFrame(now)) {
       last3 = now;
-      holdFrame(now);
       if (started) requestAnimationFrame(frame);
       return;
     }
@@ -99415,7 +99438,7 @@ function frameBody(now) {
 }
 __name(frameBody, "frameBody");
 var started = false;
-var loading = { state: "loading", bytes: 0, total: 0, failed: [], ms: {}, holds: 0, heldMs: 0 };
+var loading = { state: "loading", bytes: 0, total: 0, failed: [], ms: {}, holds: 0, heldMs: 0, late: /* @__PURE__ */ new Set() };
 window.game.loading = loading;
 var startEl = document.getElementById("start");
 var holdEl = document.getElementById("hold");
@@ -99435,7 +99458,7 @@ function unready() {
   const out = [];
   if (picturesOut) scene.traverse((o2) => {
     const t2 = o2.material?.map;
-    if (t2?.userData.loaded && !t2.userData.ready) out.push(t2.userData.path);
+    if (t2?.userData.loaded && !t2.userData.ready) out.push(...t2.userData.files ?? [t2.userData.path]);
   });
   const p2 = world.players.head, mine = p2.class instanceof Some ? world.tree.cells.toArray()[p2.class[0]].name : null;
   if (mine && ANIMATED.has(mine)) {
@@ -99450,18 +99473,18 @@ function unready() {
     enemySheet(m2.art);
     if (tablesOut.has(`art/sprites/enemies/${look2}.json`)) out.push(`art/sprites/enemies/${look2}.json`);
   }
-  for (const path of out) if (path) first2(path);
+  for (const path of out) first2(path);
   return out;
 }
 __name(unready, "unready");
 var held2 = null;
 function holdFrame(now) {
-  const files = unready();
+  const files = holdFor(unready(), loading.late, held2?.since, now);
   if (!files.length) return false;
   if (!held2) {
     held2 = { since: now };
     loading.holds++;
-    loading.heldFor = files.map((f2) => f2 ?? "a block");
+    loading.heldFor = files;
   }
   held2.files = files;
   if (now - held2.since > 300) holdEl.style.display = "block";
@@ -99505,8 +99528,8 @@ async function prepare() {
   const aheadFiles = /* @__PURE__ */ __name(() => [...ahead2.filter((t2) => !t2.userData.ready).map((t2) => t2.userData.path), ...["fill", "cap"].map((part) => `art/tiles/${z2.art}-${part}.webp`).filter((f2) => !tilesIn.has(f2.slice(10, -5)))], "aheadFiles");
   for (; ; ) {
     const files = [...held2 ? held2.files : unready(), ...aheadFiles()];
-    files.filter(Boolean).forEach(first2);
-    files.filter(Boolean).forEach((f2) => needed.add(f2));
+    files.forEach(first2);
+    files.forEach((f2) => needed.add(f2));
     const total = [...needed].reduce((n2, f2) => n2 + (sizeOf.get(f2) ?? 0), 0);
     const got = [...needed].filter(has4).reduce((n2, f2) => n2 + (sizeOf.get(f2) ?? 0), 0);
     Object.assign(loading, { bytes: got, total });
