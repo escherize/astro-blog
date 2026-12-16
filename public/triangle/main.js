@@ -32835,8 +32835,8 @@ function phase_up(e2) {
   if ($3 instanceof Empty) {
     return e2;
   } else if ($1) {
-    let mark = $3.head;
-    if (e2.hp * 100 <= e2.max_hp * mark) {
+    let mark2 = $3.head;
+    if (e2.hp * 100 <= e2.max_hp * mark2) {
       return new Enemy(
         e2.id,
         e2.kind,
@@ -83971,12 +83971,12 @@ function landing(vy) {
 }
 __name(landing, "landing");
 function footfall(before, after) {
-  let mark = /* @__PURE__ */ __name((x2) => {
+  let mark2 = /* @__PURE__ */ __name((x2) => {
     return floor(divideFloat(x2, stride));
   }, "mark");
-  return before.grounded && after.grounded && after.dash_time <= 0 && mark(
+  return before.grounded && after.grounded && after.dash_time <= 0 && mark2(
     before.x
-  ) !== mark(after.x);
+  ) !== mark2(after.x);
 }
 __name(footfall, "footfall");
 function attack(w2) {
@@ -88660,6 +88660,7 @@ __name(createHitFeel, "createHitFeel");
 
 // desktop.js
 var shell = /* @__PURE__ */ __name(() => globalThis.tripDesktop, "shell");
+var padAtStart = /* @__PURE__ */ __name(() => shell()?.deck === true, "padAtStart");
 var canQuit = /* @__PURE__ */ __name(() => typeof shell()?.quit === "function", "canQuit");
 var quit = /* @__PURE__ */ __name(() => {
   if (canQuit()) shell().quit();
@@ -91066,9 +91067,111 @@ function key3(e2) {
 }
 __name(key3, "key");
 
+// perf.js
+var STEP2 = 1 / 60;
+var REFRESH = 1e3 / 60;
+function benchRoom(seed, depth, cls) {
+  const idle4 = new Input(0, 0, false, false, false, false), up3 = new Input(0, 1, false, false, false, false);
+  const through2 = /* @__PURE__ */ __name((w3) => step2(step2(step2(w3, idle4, STEP2), idle4, STEP2), up3, STEP2), "through");
+  let w2 = choose_class(new_world(seed).withFields({ trails_done: all_moves, unlocked: toList([cls]) }), cls);
+  const door = w2.doors.toArray().find((d2) => d2.reward instanceof None);
+  w2 = through2(w2.withFields({ players: toList([w2.players.head.withFields({ x: door.x })]) }));
+  const p2 = w2.players.head;
+  if (depth > 1) w2 = through2(w2.withFields({ depth: depth - 1, cleared: true, enemies: toList([]), doors: toList([door.withFields({ x: p2.x, y: p2.y })]) }));
+  if (w2.depth !== depth) throw new Error(`bench room: reached depth ${w2.depth}, not ${depth}`);
+  return w2.withFields({ players: toList([w2.players.head.withFields({ hp: 99999 })]) });
+}
+__name(benchRoom, "benchRoom");
+var newDrive = /* @__PURE__ */ __name((log2, end) => ({ log: log2, end, at: 0, i: 0, input: [0, 0, false, false, false, false], marks: [] }), "newDrive");
+function driven(d2) {
+  for (; d2.i < d2.log.length && d2.log[d2.i][1] <= d2.at; d2.i++) {
+    const [kind2, , mx, my, jump4, press, dash3, attack2] = d2.log[d2.i];
+    if (kind2 === "i") d2.input = [mx, my, !!jump4, !!press, !!dash3, !!attack2];
+  }
+  d2.at++;
+  return d2.input;
+}
+__name(driven, "driven");
+function mark(d2, w2) {
+  if (d2.at % 60 === 0) d2.marks.push(digest(w2));
+}
+__name(mark, "mark");
+function digest(w2) {
+  const p2 = w2.players.head;
+  const parts = [w2.seed, w2.depth, w2.time, w2.cleared, p2.x, p2.y, p2.vx, p2.vy, p2.hp, p2.xp, p2.lvl];
+  for (const e2 of w2.enemies.toArray()) parts.push(e2.id, e2.x, e2.y, e2.hp);
+  for (const s2 of w2.projectiles.toArray()) parts.push(s2.x, s2.y);
+  for (const d2 of w2.drops.toArray()) parts.push(d2.x, d2.y);
+  let h2 = 2166136261;
+  for (const c2 of parts.join("|")) h2 = Math.imul(h2 ^ c2.charCodeAt(0), 16777619) >>> 0;
+  return h2.toString(16).padStart(8, "0");
+}
+__name(digest, "digest");
+function frameStats(ms2) {
+  const s2 = Float64Array.from(ms2).sort(), at3 = /* @__PURE__ */ __name((q2) => s2.length ? s2[Math.min(s2.length - 1, Math.floor(q2 * s2.length))] : 0, "at");
+  let dropped = 0;
+  for (const t2 of ms2) dropped += Math.max(0, Math.ceil(t2 / REFRESH - 0.1) - 1);
+  const mean = s2.reduce((a2, b2) => a2 + b2, 0) / (s2.length || 1);
+  return { frames: s2.length, mean, p50: at3(0.5), p95: at3(0.95), p99: at3(0.99), dropped };
+}
+__name(frameStats, "frameStats");
+function createFrameMeter(lab) {
+  const N2 = 300, dts = new Float64Array(N2), cpus = new Float64Array(N2);
+  let el2 = null, n2 = 0, last4 = 0, next3 = 0, rec = null;
+  function draw() {
+    const k2 = Math.min(n2, N2), dt2 = frameStats(dts.subarray(0, k2)), cpu = frameStats(cpus.subarray(0, k2));
+    const toggles = Object.entries(lab() ?? {}).filter(([, v3]) => typeof v3 === "boolean");
+    el2.textContent = `${dt2.mean.toFixed(1)} ms  p95 ${dt2.p95.toFixed(1)}  cpu ${cpu.mean.toFixed(1)}  ${Math.round(1e3 / (dt2.mean || 1))} fps
+lab ${toggles.length ? toggles.map(([k3, v3]) => `${k3} ${v3 ? "\u25CF" : "\u25CB"}`).join("  ") : "none"}`;
+  }
+  __name(draw, "draw");
+  return {
+    // each frame: the time it started (requestAnimationFrame's) and the ms the game's code took
+    frame(now, cpu) {
+      const dt2 = last4 ? now - last4 : 0;
+      last4 = now;
+      if (rec) {
+        rec.dt.push(dt2);
+        rec.cpu.push(cpu);
+      }
+      if (!el2) return;
+      dts[n2 % N2] = dt2;
+      cpus[n2 % N2] = cpu;
+      n2++;
+      if (now >= next3) {
+        next3 = now + 250;
+        draw();
+      }
+    },
+    toggle() {
+      if (el2) {
+        el2.remove();
+        el2 = null;
+        return;
+      }
+      el2 = Object.assign(document.createElement("div"), { id: "fps" });
+      el2.style.cssText = "position:fixed;right:8px;top:28px;z-index:1000;pointer-events:none;white-space:pre;font:12px/1.35 ui-monospace,monospace;color:#fff;background:rgba(20,14,12,0.78);padding:4px 7px;border-radius:5px";
+      document.body.append(el2);
+      n2 = 0;
+      next3 = 0;
+    },
+    record() {
+      rec = { dt: [], cpu: [] };
+    },
+    take() {
+      const r2 = rec;
+      rec = null;
+      return r2;
+    }
+  };
+}
+__name(createFrameMeter, "createFrameMeter");
+
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "On a Steam Deck, the game starts with controller button prompts.",
+    "Press F3 to show a frame-time meter.",
     "Plants now sway in the wind, with gusts rolling across the room, and part as you, enemies and shots pass through them (Visual lab: Foliage wind).",
     "Desktop: quitting in the middle of a run now saves that run and its Delta.",
     "Visual lab (Options \u2192 Visual lab): lighting. Each zone has its own time of day; the Mine is dark, lit by your lantern, fires and spells.",
@@ -91618,6 +91721,14 @@ window.game.crowd = () => {
   return world.enemies.toArray().length;
 };
 window.game.trailhead = () => trailhead2(world);
+window.game.room = (seed, depth, cls) => {
+  world = benchRoom(seed, depth, cls);
+  return world.enemies.toArray().length;
+};
+var drive = null;
+window.game.drive = (log2, end) => drive = log2 && newDrive(log2, end);
+var meter = window.game.perf = createFrameMeter(() => window.game.lab);
+if (new URLSearchParams(location.search).has("fps")) meter.toggle();
 var box2 = /* @__PURE__ */ __name((w2, h2, color, opts = {}) => new Bs(new ks(w2, h2, 1), new es({ color, ...opts })), "box");
 var player2 = box2(width2, height2, 16777215);
 scene.add(player2);
@@ -95481,7 +95592,7 @@ var prevJump = false;
 var prevDash = false;
 var prevAttack = false;
 var prevStart = false;
-var usingPad = false;
+var usingPad = padAtStart();
 var lastPad = null;
 var padIn = /* @__PURE__ */ __name(() => usingPad ? lastPad : null, "padIn");
 var pendJump = false;
@@ -95489,6 +95600,11 @@ var pendDash = false;
 var pendAttack = false;
 var helpEl = document.getElementById("help");
 addEventListener("keydown", (e2) => {
+  if (e2.code === "F3") {
+    e2.preventDefault();
+    if (!e2.repeat) meter.toggle();
+    return;
+  }
   if (!started) {
     wake();
     if (options2.key(e2) || e2.metaKey || e2.ctrlKey || e2.altKey || loading.state !== "ready") return;
@@ -95927,7 +96043,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"2081e4d"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "120151d2b1dc" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"63b02eb"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "120151d2b1dc" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -96000,7 +96116,7 @@ function teachTree() {
   if (world.depth === 0) taughtTree = false;
   else if (!taughtTree && prevPoints === 0 && spend_reminder(world) && pointsFrom) {
     taughtTree = true;
-    treeScreen.teach(pointsFrom !== "level" ? pointsFrom : "Level up");
+    if (!drive) treeScreen.teach(pointsFrom !== "level" ? pointsFrom : "Level up");
   }
   prevPoints = p2.points;
   pointsFrom = null;
@@ -96010,7 +96126,7 @@ var goalAsked = false;
 function askGoal() {
   const asking2 = asks_goal(world);
   if (!asking2) goalAsked = false;
-  else if (!goalAsked && !watch && !death && !camp.isOpen()) {
+  else if (!goalAsked && !watch && !drive && !death && !camp.isOpen()) {
     goalAsked = true;
     treeScreen.ask();
   }
@@ -96145,7 +96261,7 @@ function drawBossBar() {
   if (bossEl.style.display !== (b2 ? "block" : "none")) bossEl.style.display = b2 ? "block" : "none";
   if (b2) setFill(bossFill, b2.hp / b2.max_hp);
   if (b2) setText(bossName, BOSS_NAMES[b2.kind.constructor.name]);
-  const mark = b2 ? phase_marks(b2.kind).toArray()[b2.phase - 1] : void 0, left = mark === void 0 ? "" : `${mark}%`;
+  const mark2 = b2 ? phase_marks(b2.kind).toArray()[b2.phase - 1] : void 0, left = mark2 === void 0 ? "" : `${mark2}%`;
   if (bossMark.style.left !== left) {
     bossMark.style.left = left;
     bossMark.style.display = left ? "block" : "none";
@@ -97497,12 +97613,14 @@ function frame(now) {
   frameLoop = started;
   if (!started) return;
   if (window.fatal?.shown) return;
+  const t0 = performance.now();
   try {
     frameBody(now);
   } catch (err) {
     console.error(err);
     window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "120151d2b1dc" : "dev"}]`);
   }
+  meter.frame(now, performance.now() - t0);
 }
 __name(frame, "frame");
 function frameBody(now) {
@@ -97554,6 +97672,10 @@ function frameBody(now) {
       acc = 0;
       break;
     }
+    if (drive && drive.at >= drive.end) {
+      acc = 0;
+      break;
+    }
     const t0 = performance.now();
     remember();
     const prior = world;
@@ -97562,9 +97684,10 @@ function frameBody(now) {
       watch.step++;
       watchNotes(prior, world);
     } else {
-      const input = [Math.round(mx * 100) / 100, Math.round(my * 100) / 100, jump4, pendJump, pendDash, pendAttack || attack2];
+      const input = drive ? driven(drive) : [Math.round(mx * 100) / 100, Math.round(my * 100) / 100, jump4, pendJump, pendDash, pendAttack || attack2];
       recordInput(input);
       world = step2(world, new Input(...input), DT);
+      if (drive) mark(drive, world);
       replay.steps++;
       track2(prior, world);
     }
@@ -98302,12 +98425,11 @@ async function boot() {
   ready();
 }
 __name(boot, "boot");
-var startKeys = /* @__PURE__ */ __name((pad) => setText(document.getElementById("start-keys"), [pad ? HINT.pad() : HINT.keys(), shareNote()].filter(Boolean).join("\n")), "startKeys");
+var startKeys = /* @__PURE__ */ __name(() => setText(document.getElementById("start-keys"), [usingPad ? HINT.pad() : HINT.keys(), shareNote()].filter(Boolean).join("\n")), "startKeys");
 function ready() {
   loading.state = "ready";
   idle3(() => prime(track(world.depth, world.cleared, false), ambience(world.depth, false)), 100);
   showLoad(1, "");
-  startKeys();
   startEl.classList.add("ready");
   if (loading.failed.length) {
     const el2 = document.getElementById("start-failed");
@@ -98324,10 +98446,7 @@ function ready() {
     stored = localStorage.getItem("trip.share");
   } catch {
   }
-  if (askShare(stored, canShare)) ask2((on2) => {
-    setSharing(on2);
-    startKeys(usingPad);
-  });
+  if (askShare(stored, canShare)) ask2(setSharing);
   else try {
     if (sessionStorage.getItem(NEW_RUN)) {
       sessionStorage.removeItem(NEW_RUN);
@@ -98345,7 +98464,7 @@ function showTitle() {
   titleWas.length = 0;
   startEl.classList.remove("gone");
   menu({ resume: !!run, quit: canQuit() });
-  startKeys(usingPad);
+  startKeys();
   if (!titleLoop) {
     titleLoop = true;
     requestAnimationFrame(titlePad);
@@ -98387,12 +98506,11 @@ function titlePad(now) {
   }
   for (const gp2 of navigator.getGamepads()) {
     if (!gp2) continue;
-    lastPad ??= gp2;
-    startKeys(true);
     const on2 = gp2.buttons.map((b2) => b2.pressed), w2 = titleWas[gp2.index] ??= { on: on2, armed: [], dir: 0, at: 0, steps: 0 };
     const fresh3 = /* @__PURE__ */ __name((i2) => on2[i2] && !w2.on[i2], "fresh"), letGo2 = /* @__PURE__ */ __name((i2) => !on2[i2] && w2.armed[i2], "letGo");
     const [chose, goBack, startDown] = [letGo2(0) || letGo2(9), letGo2(1), fresh3(9)];
-    if (on2.some((o2, i2) => fresh3(i2))) {
+    const x2 = gp2.axes[0] ?? 0, y2 = gp2.axes[1] ?? 0;
+    if (on2.some(Boolean) || dead(x2) || dead(y2)) {
       lastPad = gp2;
       usingPad = true;
     }
@@ -98404,7 +98522,6 @@ function titlePad(now) {
       if (startDown) options2.start();
       continue;
     }
-    const x2 = gp2.axes[0] ?? 0, y2 = gp2.axes[1] ?? 0;
     const side2 = asking() ? on2[14] || x2 < -0.5 ? -1 : on2[15] || x2 > 0.5 ? 1 : 0 : 0;
     const dir = on2[12] || y2 < -0.5 ? -1 : on2[13] || y2 > 0.5 ? 1 : side2;
     if (dir && (dir !== w2.dir || now - w2.at > NEXT * (w2.steps > 1 ? 1 : 2))) {
@@ -98416,6 +98533,7 @@ function titlePad(now) {
     if (chose) activate();
     else if (goBack) back2();
   }
+  startKeys();
   requestAnimationFrame(titlePad);
 }
 __name(titlePad, "titlePad");
