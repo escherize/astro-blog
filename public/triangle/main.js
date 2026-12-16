@@ -91172,6 +91172,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "The trees behind the Forest sway gently in the wind (Visual lab: Foliage wind).",
     "Skill tree labels (XP, +2, \xD72, OR) are larger and readable on a Steam Deck.",
     "On a Steam Deck, the game starts with controller button prompts.",
     "Press F3 to show a frame-time meter.",
@@ -91590,13 +91591,28 @@ function spring(lean, speed3, target, dt2) {
   return [lean + speed$1 * dt2, speed$1];
 }
 __name(spring, "spring");
+function backdrop_sway(near) {
+  if (near === "forest-near") {
+    return 6e-3;
+  } else if (near === "camp-near") {
+    return 6e-3;
+  } else {
+    return 0;
+  }
+}
+__name(backdrop_sway, "backdrop_sway");
 
 // lab-foliage.js
 var REACH = 0.55;
 var HERO_H = 1.6;
 var SHOT_H = 0.4;
+var SWAY2 = `uniform float swayT, swayA;
+vec2 swayUv(vec2 uv) { float h = clamp(uv.y, 0.0, 1.0); return vec2(uv.x + swayA * h * h * sin(swayT * 0.9 + uv.x * 9.4), uv.y); }
+`;
 function createFoliage() {
   let plants = [];
+  const swayT = { value: 0 }, swayA = { value: 0 };
+  let swayMost = 0;
   let on2 = false;
   const own2 = /* @__PURE__ */ __name((yes) => {
     on2 = yes;
@@ -91611,12 +91627,25 @@ function createFoliage() {
     newRoom() {
       own2(false);
       plants = [];
+      swayMost = 0;
     },
-    // (for browser checks) how many plants sway, and the most any leans
-    seen: /* @__PURE__ */ __name(() => ({ on: on2, plants: plants.length, lean: Math.max(0, ...plants.map((pl2) => Math.abs(pl2.lean))) }), "seen"),
+    // a room's near backdrop layer, `art` its picture's name (its material is the room's own)
+    backdrop(m2, art) {
+      swayMost = backdrop_sway(art);
+      if (!swayMost) return;
+      m2.material.onBeforeCompile = (sh2) => {
+        Object.assign(sh2.uniforms, { swayT, swayA });
+        sh2.fragmentShader = SWAY2 + sh2.fragmentShader.replace("#include <map_fragment>", ua.map_fragment.replace("texture2D( map, vMapUv )", "texture2D( map, swayUv( vMapUv ) )"));
+      };
+      m2.material.customProgramCacheKey = () => "foliage-sway";
+    },
+    // (for browser checks) how many plants sway, the most any leans, and the backdrop's sway
+    seen: /* @__PURE__ */ __name(() => ({ on: on2, plants: plants.length, lean: Math.max(0, ...plants.map((pl2) => Math.abs(pl2.lean))), sway: swayA.value }), "seen"),
     // after everything else has placed this frame's plants: sway them
     draw(world2, now, dt2) {
       if (on2 !== labOn("foliage")) own2(!on2);
+      swayT.value = now / 1e3;
+      swayA.value = on2 && !calm ? swayMost : 0;
       if (!on2) return;
       const bodies = [];
       for (const p2 of world2.players) bodies.push(p2.x, p2.y, HERO_H);
@@ -91850,6 +91879,7 @@ function zoneBackdrop(zone, box3) {
   }
   const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W, NEAR_DRIFT), buried(0, NEAR_DRIFT, box3), NEAR_DRIFT, { mirror: zone.mirror });
   near.position.z = -5;
+  foliage.backdrop(near, zone.near);
   group2.add(far3, near);
   return { group: group2, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3)[0], layers: [far3, near] };
 }
@@ -95989,7 +96019,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "120151d2b1dc" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "13f72557e6ca" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -96046,7 +96076,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"0f19028"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "120151d2b1dc" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"08144dd"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "13f72557e6ca" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -97037,7 +97067,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "120151d2b1dc" : "dev";
+var BUILD = true ? "13f72557e6ca" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -97621,7 +97651,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "120151d2b1dc" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "13f72557e6ca" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
