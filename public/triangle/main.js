@@ -19196,7 +19196,7 @@ var Enemy = class extends CustomType {
   static {
     __name(this, "Enemy");
   }
-  constructor(id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite, bare2, phase) {
+  constructor(id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash2, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite, bare2, phase) {
     super();
     this.id = id3;
     this.kind = kind2;
@@ -19212,7 +19212,7 @@ var Enemy = class extends CustomType {
     this.hp = hp2;
     this.max_hp = max_hp4;
     this.respawn = respawn;
-    this.flash = flash;
+    this.flash = flash2;
     this.mode = mode;
     this.cooldown = cooldown;
     this.pattern = pattern;
@@ -19237,7 +19237,7 @@ var Enemy = class extends CustomType {
     this.phase = phase;
   }
 };
-var Enemy$Enemy = /* @__PURE__ */ __name((id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite, bare2, phase) => new Enemy(
+var Enemy$Enemy = /* @__PURE__ */ __name((id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash2, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite, bare2, phase) => new Enemy(
   id3,
   kind2,
   x2,
@@ -19252,7 +19252,7 @@ var Enemy$Enemy = /* @__PURE__ */ __name((id3, kind2, x2, y2, vx, vy, home_x, ho
   hp2,
   max_hp4,
   respawn,
-  flash,
+  flash2,
   mode,
   cooldown,
   pattern,
@@ -43010,12 +43010,12 @@ var Layers = class extends CustomType {
   static {
     __name(this, "Layers");
   }
-  constructor(stop, shake2, chips2, flash, rumble2, rumble_ms, nudge) {
+  constructor(stop, shake2, chips2, flash2, rumble2, rumble_ms, nudge) {
     super();
     this.stop = stop;
     this.shake = shake2;
     this.chips = chips2;
-    this.flash = flash;
+    this.flash = flash2;
     this.rumble = rumble2;
     this.rumble_ms = rumble_ms;
     this.nudge = nudge;
@@ -43061,9 +43061,9 @@ var nudge_time = 0.12;
 var chip_time = 0.2;
 var hurt_rumble = 0.5;
 var hurt_rumble_ms = 120;
-function flash_mix(flash, kind2) {
+function flash_mix(flash2, kind2) {
   let _block;
-  if (flash instanceof White) {
+  if (flash2 instanceof White) {
     _block = 0.85;
   } else {
     _block = 0.7;
@@ -52448,10 +52448,10 @@ function skill_level(p2, effect) {
   return bought_level(p2, effect) + mage_levels(p2, effect);
 }
 __name(skill_level, "skill_level");
-function bash_damage(p2, grade) {
+function bash_damage(p2, grade2) {
   let level = max(1, skill_level(p2, Effect$Bash$const));
   return (1 + 0.3 * identity(level - 1)) * pct(p2.mods.bash_pct) * (() => {
-    let $3 = grade >= 2;
+    let $3 = grade2 >= 2;
     if ($3) {
       return 2;
     } else {
@@ -73708,7 +73708,7 @@ function surge(p2) {
   let fast = p2.dash_time > 0 || absolute_value2(p2.vx) >= top_speed(
     p2
   ) - 0.5;
-  let still = p2.dash_time <= 0 && absolute_value2(p2.vx) < 0.5;
+  let still2 = p2.dash_time <= 0 && absolute_value2(p2.vx) < 0.5;
   let _block;
   let $3 = has3(p2, Rule$Tempo$const);
   let $1 = p2.grounded;
@@ -73753,7 +73753,7 @@ function surge(p2) {
     if ($32) {
       if (fast) {
         return momentum_fast;
-      } else if (still) {
+      } else if (still2) {
         return 0.7;
       } else {
         return 1;
@@ -88476,10 +88476,10 @@ var LEAF = { drygrass: 13152368, glowcaps: 8378056, mushrooms: 13207402 };
 var round3 = new du(1, 10);
 var flat2 = new ha(1, 1);
 function flashable(material2) {
-  const flash = { value: NONE };
-  material2.userData.flash = flash;
+  const flash2 = { value: NONE };
+  material2.userData.flash = flash2;
   material2.onBeforeCompile = (sh2) => {
-    sh2.uniforms.flash = flash;
+    sh2.uniforms.flash = flash2;
     sh2.fragmentShader = "uniform vec4 flash;\n" + sh2.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, flash.rgb, flash.a);");
   };
   material2.customProgramCacheKey = () => "flashable";
@@ -88909,9 +88909,9 @@ function cacheGem({ THREE, texture }) {
   return plane(THREE, texture("cache/gem"), GEM.w, GEM.h);
 }
 __name(cacheGem, "cacheGem");
-function moveGem(gem, [x2, y2], now, still) {
-  gem.position.set(x2, y2 + 0.75 + (still ? 0 : Math.sin(now / 400) * 0.08), -0.35);
-  gem.rotation.z = still ? 0 : Math.sin(now / 650) * 0.06;
+function moveGem(gem, [x2, y2], now, still2) {
+  gem.position.set(x2, y2 + 0.75 + (still2 ? 0 : Math.sin(now / 400) * 0.08), -0.35);
+  gem.rotation.z = still2 ? 0 : Math.sin(now / 650) * 0.06;
 }
 __name(moveGem, "moveGem");
 
@@ -89454,7 +89454,7 @@ function summitFlag(THREE, h2) {
   return m2;
 }
 __name(summitFlag, "summitFlag");
-function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents }) {
+function buildCamp({ THREE, group: group2, texture, at: at3, still: still2, zones, tents }) {
   const movers = [];
   const add4 = /* @__PURE__ */ __name((...ms2) => {
     group2.add(...ms2);
@@ -89463,11 +89463,11 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
   const GATE_H = 6, LINTEL = 5.2, gw = at3.gate[1] - at3.gate[0] + 5.2, gx = (at3.gate[0] + at3.gate[1]) / 2;
   const gate = add4(sliced(THREE, texture("camp/gate"), PX.gate, GATE_H, gw, [0, 0.25, 0.42, 0.58, 0.75, 1]));
   gate.position.set(gx, 0, Z2.back);
-  const k2 = GATE_H / PX.gate[1], post = [gx - gw / 2 + 0.094 * PX.gate[0] * k2, gx + gw / 2 - 0.096 * PX.gate[0] * k2];
+  const k2 = GATE_H / PX.gate[1], post2 = [gx - gw / 2 + 0.094 * PX.gate[0] * k2, gx + gw / 2 - 0.096 * PX.gate[0] * k2];
   for (let z2 = 0; z2 < Math.min(zones, ZONE_CSS.length); z2++) {
     const m2 = plane2(THREE, bannerMap(THREE, ZONE_CSS[z2], z2), 0.72, 1.35, 0, 0, Z2.back + 0.02);
     m2.geometry.translate(0, -1.35, 0);
-    m2.position.set(post[z2 % 2], z2 < 2 ? 4.4 : 2.7, Z2.back + 0.02);
+    m2.position.set(post2[z2 % 2], z2 < 2 ? 4.4 : 2.7, Z2.back + 0.02);
     movers.push({ m: m2, sway: 0.04, phase: z2 * 1.7, speed: 1.3 });
     add4(m2);
   }
@@ -89505,12 +89505,12 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still, zones, tents
   });
   function tick3(now, dt2, you) {
     const t2 = now / 1e3;
-    for (const c2 of tents()) if (!pitched.has(c2.k)) pitch2(c2, still() ? -Infinity : now);
+    for (const c2 of tents()) if (!pitched.has(c2.k)) pitch2(c2, still2() ? -Infinity : now);
     for (const p2 of pitched.values()) {
       const u2 = Math.min(1, (now - p2.at) / 600), back3 = 1 + 2.7 * (u2 - 1) ** 3 + 1.7 * (u2 - 1) ** 2;
       p2.m.scale.set(p2.size * (0.6 + 0.4 * u2), p2.size * back3, 1);
     }
-    if (still()) return;
+    if (still2()) return;
     for (const v3 of movers) {
       v3.m.rotation.z = Math.sin(t2 * v3.speed + v3.phase) * v3.sway + Math.sin(t2 * 0.6 + v3.phase) * v3.sway * 0.4;
     }
@@ -91172,6 +91172,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Visual lab: post. A gentle contrast grade per zone, a soft vignette, a glow on fire, coins and magic, and a soft flash on big moments.",
     "The trees behind the Forest sway gently in the wind (Visual lab: Foliage wind).",
     "Skill tree labels (XP, +2, \xD72, OR) are larger and readable on a Steam Deck.",
     "On a Steam Deck, the game starts with controller button prompts.",
@@ -91321,8 +91322,12 @@ var STORE3 = "trip.lab";
 var LABS = [
   { id: "lighting", name: "Lighting" },
   // lab-light.js (TRIP-437)
-  { id: "foliage", name: "Foliage wind" }
+  { id: "foliage", name: "Foliage wind" },
   // lab-foliage.js (TRIP-441)
+  { id: "post", name: "Colour grade and vignette" },
+  // lab-post.js (TRIP-438)
+  { id: "bloom", name: "Bloom" }
+  // lab-post.js (TRIP-438)
 ];
 function parseLab(text2) {
   const s2 = { off: false };
@@ -91671,6 +91676,149 @@ function createFoliage() {
 }
 __name(createFoliage, "createFoliage");
 
+// build/dev/javascript/triangle_platformer/post.mjs
+var Grade = class extends CustomType {
+  static {
+    __name(this, "Grade");
+  }
+  constructor(saturation, contrast, vignette2) {
+    super();
+    this.saturation = saturation;
+    this.contrast = contrast;
+    this.vignette = vignette2;
+  }
+};
+var Flash = class extends CustomType {
+  static {
+    __name(this, "Flash");
+  }
+  constructor(white, grey) {
+    super();
+    this.white = white;
+    this.grey = grey;
+  }
+};
+var bloom_threshold = 0.5;
+var bloom_strength = 0.7;
+var flash_time2 = 0.25;
+function grade(zone) {
+  if (zone === 0) {
+    return new Grade(1.05, 1.03, 0.15);
+  } else if (zone === 1) {
+    return new Grade(1.06, 1.06, 0.28);
+  } else if (zone === 2) {
+    return new Grade(1.02, 1.04, 0.18);
+  } else if (zone === 3) {
+    return new Grade(0.96, 1.03, 0.2);
+  } else {
+    return new Grade(1.03, 1, 0.15);
+  }
+}
+__name(grade, "grade");
+function flash(step5) {
+  let $3 = step5 >= big_moment;
+  let $1 = step5 >= 3;
+  if ($3) {
+    return new Flash(0.12, 0.45);
+  } else if ($1) {
+    return new Flash(0.04, 0.15);
+  } else {
+    return new Flash(0, 0);
+  }
+}
+__name(flash, "flash");
+
+// lab-post.js
+var SRGB = `vec3 lin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - 0.055, step(0.0031308, c)); }
+`;
+var quad = new ha(2, 2);
+var still = new js();
+var VERT = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
+var pass = /* @__PURE__ */ __name((frag, uniforms) => new Bs(quad, new Xs({ vertexShader: VERT, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false })), "pass");
+var KEEP = SRGB + `uniform sampler2D src; uniform vec2 texel; uniform float threshold; varying vec2 vUv;
+vec3 keep(vec2 at) {
+  vec3 c = lin(texture2D(src, at).rgb); float hi = max(c.r, max(c.g, c.b)), key = (hi - min(c.r, min(c.g, c.b))) * hi * hi * hi;
+  return c * smoothstep(threshold, threshold + 0.25, key);
+}
+void main() { gl_FragColor = vec4((keep(vUv + texel * vec2(-1., -1.)) + keep(vUv + texel * vec2(1., -1.)) + keep(vUv + texel * vec2(-1., 1.)) + keep(vUv + texel)) * 0.25, 1.); }`;
+var BLUR = `uniform sampler2D src; uniform vec2 step; varying vec2 vUv;
+void main() { gl_FragColor = vec4(texture2D(src, vUv).rgb * 0.2270 + (texture2D(src, vUv + step * 1.3846).rgb + texture2D(src, vUv - step * 1.3846).rgb) * 0.3162
+  + (texture2D(src, vUv + step * 3.2308).rgb + texture2D(src, vUv - step * 3.2308).rgb) * 0.0703, 1.); }`;
+var COMPOSITE = SRGB + `uniform sampler2D scene, glow; uniform float bloom, sat, contrast, vignette, white, grey; varying vec2 vUv;
+void main() {
+  vec3 c = texture2D(scene, vUv).rgb;
+  if (bloom > 0.) c = srgb(clamp(lin(c) + texture2D(glow, vUv).rgb * bloom, 0., 1.));
+  float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = mix(vec3(luma), c, sat * (1. - grey));
+  c = (c - 0.5) * contrast + 0.5;
+  vec2 d = vUv - 0.5; c *= 1. - vignette * smoothstep(0.25, 0.75, dot(d, d) * 2.);
+  gl_FragColor = vec4(mix(clamp(c, 0., 1.), vec3(1.), white), 1.);
+}`;
+function createPost(renderer2) {
+  const target = /* @__PURE__ */ __name((w3, h3) => new bi(w3, h3, { type: Ut, depthBuffer: false }), "target");
+  const size3 = new Jn();
+  let w2 = 0, h2 = 0, shot2, a2, b2, hit = { at: -1e9, white: 0, grey: 0 };
+  const keep2 = pass(KEEP, { src: { value: null }, texel: { value: new Jn() }, threshold: { value: bloom_threshold } });
+  const blur = pass(BLUR, { src: { value: null }, step: { value: new Jn() } });
+  const u2 = { scene: { value: null }, glow: { value: null }, bloom: { value: 0 }, sat: { value: 1 }, contrast: { value: 1 }, vignette: { value: 0 }, white: { value: 0 }, grey: { value: 0 } };
+  const out = pass(COMPOSITE, u2);
+  function fit() {
+    renderer2.getDrawingBufferSize(size3);
+    if (size3.x === w2 && size3.y === h2) return;
+    [shot2, a2, b2].forEach((t2) => t2?.dispose());
+    w2 = size3.x;
+    h2 = size3.y;
+    shot2 = Object.assign(new Fh(w2, h2), { minFilter: Mt, magFilter: Mt });
+    a2 = target(Math.ceil(w2 / 4), Math.ceil(h2 / 4));
+    b2 = target(a2.width, a2.height);
+    keep2.material.uniforms.texel.value.set(1 / w2, 1 / h2);
+  }
+  __name(fit, "fit");
+  function draw(mesh, to2) {
+    renderer2.setRenderTarget(to2);
+    renderer2.render(mesh, still);
+  }
+  __name(draw, "draw");
+  return {
+    // a hit of this step on the hit-feel ladder (hitfeel.gleam), at `now` ms
+    hit(step5, now) {
+      const f2 = flash(step5);
+      if (f2.grey > 0) hit = { at: now, white: f2.white, grey: f2.grey };
+    },
+    // draws the frame; `zone`: game.zone_at, or -1 in the hub
+    render(scene2, camera2, zone, now) {
+      const graded = labOn("post"), glowing = labOn("bloom");
+      if (!graded && !glowing) return renderer2.render(scene2, camera2);
+      fit();
+      renderer2.setRenderTarget(null);
+      renderer2.render(scene2, camera2);
+      renderer2.copyFramebufferToTexture(shot2);
+      if (glowing) {
+        keep2.material.uniforms.src.value = shot2;
+        draw(keep2, a2);
+        blur.material.uniforms.src.value = a2.texture;
+        blur.material.uniforms.step.value.set(2 / a2.width, 0);
+        draw(blur, b2);
+        blur.material.uniforms.src.value = b2.texture;
+        blur.material.uniforms.step.value.set(0, 2 / a2.height);
+        draw(blur, a2);
+      }
+      const g2 = grade(zone), fade = graded ? Math.max(0, 1 - (now - hit.at) / (flash_time2 * 1e3)) : 0;
+      u2.scene.value = shot2;
+      u2.glow.value = a2.texture;
+      u2.bloom.value = glowing ? bloom_strength : 0;
+      u2.sat.value = graded ? g2.saturation : 1;
+      u2.contrast.value = graded ? g2.contrast : 1;
+      u2.vignette.value = graded ? g2.vignette : 0;
+      u2.white.value = dim ? 0 : hit.white * fade;
+      u2.grey.value = hit.grey * fade;
+      draw(out, null);
+    }
+  };
+}
+__name(createPost, "createPost");
+
 // main.js
 var DT = 1 / 60;
 var VIEW_H = 13.5;
@@ -91682,6 +91830,7 @@ var scene = new rc();
 var fx = createHitFeel(scene);
 var light = createLight(three_module_min_exports, renderer, scene);
 var foliage = createFoliage();
+var post = createPost(renderer);
 scene.background = new Kr(723723);
 var camera = new ba(-1, 1, 1, -1, 0.1, 100);
 camera.position.z = 50;
@@ -93086,9 +93235,9 @@ function syncCache(now) {
       cacheGroup.add(made.group);
       cacheHazards.push({ ...made, phase: r2.x * 1.7 + r2.y });
     }
-    const post = box2(0.18, CACHE_RULE_H, POST);
-    post.position.set(CACHE_RULE_X, CACHE_RULE_H / 2, -0.7);
-    cacheGroup.add(post);
+    const post2 = box2(0.18, CACHE_RULE_H, POST);
+    post2.position.set(CACHE_RULE_X, CACHE_RULE_H / 2, -0.7);
+    cacheGroup.add(post2);
   }
   if (!calm) for (const h2 of cacheHazards) moveHazard(h2, now, cacheZone);
   if (!a2) return;
@@ -93464,7 +93613,7 @@ function syncSigns() {
   if (builtSigns === world.level && signsPad === usingPad) return;
   [builtSigns, signsPad] = [world.level, usingPad];
   empty(signGroup);
-  const post = /* @__PURE__ */ __name((x2, y2, card, legs = [0], tall = POST_H) => {
+  const post2 = /* @__PURE__ */ __name((x2, y2, card, legs = [0], tall = POST_H) => {
     for (const dx of legs) {
       const p2 = box2(0.18, tall, POST);
       p2.position.set(x2 + dx, y2 + tall / 2, -0.7);
@@ -93475,13 +93624,13 @@ function syncSigns() {
   }, "post");
   if (is_rest(world.depth) && !(world.trail instanceof Some)) {
     const z2 = zone_at(world.depth), got = stampsOf(z2);
-    post(5, 0, signCard([`${ZONES3[z2].name} stamps`, ...STAMPS.map(([, name4], i2) => `${stampMarks([got[i2]])} ${name4}`), `All three: +${PAY.stamps} Delta`]), [0], POST_H + 1);
+    post2(5, 0, signCard([`${ZONES3[z2].name} stamps`, ...STAMPS.map(([, name4], i2) => `${stampMarks([got[i2]])} ${name4}`), `All three: +${PAY.stamps} Delta`]), [0], POST_H + 1);
     const board2 = briefCard(z2 + 1), leg = board2.geometry.parameters.width / 2 - 0.8;
-    post(22, 0, board2, [-leg, leg], POST_H + 0.5);
+    post2(22, 0, board2, [-leg, leg], POST_H + 0.5);
   }
   const th2 = trailhead2(world);
   if (!(th2 instanceof Some)) return;
-  for (const s2 of th2[0].signs.toArray()) post(s2.x, s2.y, signCard(s2.lines.toArray()));
+  for (const s2 of th2[0].signs.toArray()) post2(s2.x, s2.y, signCard(s2.lines.toArray()));
 }
 __name(syncSigns, "syncSigns");
 function briefCard(zone) {
@@ -93565,8 +93714,8 @@ function syncGongs(now) {
     if (!t2) return;
     GONG_DISC ??= [gongDisc(false), gongDisc(true)];
     for (const r2 of t2.gongs.toArray()) {
-      const frame2 = new jl(), post = /* @__PURE__ */ __name(() => box2(0.16, 2.6, POST), "post");
-      const [l2, rt2, beam] = [post(), post(), box2(2.2, 0.18, POST)];
+      const frame2 = new jl(), post2 = /* @__PURE__ */ __name(() => box2(0.16, 2.6, POST), "post");
+      const [l2, rt2, beam] = [post2(), post2(), box2(2.2, 0.18, POST)];
       l2.position.set(-1, 1.3, 0);
       rt2.position.set(1, 1.3, 0);
       beam.position.set(0, 2.5, 0);
@@ -95551,7 +95700,7 @@ function floatMarks(p2, px, py, marks2) {
 __name(floatMarks, "floatMarks");
 var charge = { grade: 0, since: 0 };
 var runup = document.getElementById("runup");
-function runupMeter(p2, px, py, grade) {
+function runupMeter(p2, px, py, grade2) {
   const need = p2.hp > 0 ? charge_run(p2) : 0, full = need > 0 ? charge_double_run(p2) : 0;
   const on2 = full > 0 && p2.run > 0;
   runup.classList.toggle("on", on2);
@@ -95559,8 +95708,8 @@ function runupMeter(p2, px, py, grade) {
   runup.style.setProperty("--f", Math.min(1, p2.run / full));
   runup.style.setProperty("--t", need / full);
   runup.classList.toggle("flip", p2.facing < 0);
-  runup.classList.toggle("g1", grade === 1);
-  runup.classList.toggle("g2", grade > 1);
+  runup.classList.toggle("g1", grade2 === 1);
+  runup.classList.toggle("g2", grade2 > 1);
   const [sx, sy] = toScreen(px, py - 0.08);
   runup.style.left = `${sx}px`;
   runup.style.top = `${sy}px`;
@@ -95582,19 +95731,19 @@ function crouchMeter(p2, px, py) {
 }
 __name(crouchMeter, "crouchMeter");
 function chargeMarks(p2, px, py, marks2, now) {
-  const grade = p2.hp > 0 ? bash_grade(p2) : 0;
-  if (grade !== charge.grade) {
-    charge.grade = grade;
+  const grade2 = p2.hp > 0 ? bash_grade(p2) : 0;
+  if (grade2 !== charge.grade) {
+    charge.grade = grade2;
     charge.since = now;
   }
-  window.game.view.charge = grade;
-  runupMeter(p2, px, py, grade);
-  if (!grade) return;
+  window.game.view.charge = grade2;
+  runupMeter(p2, px, py, grade2);
+  if (!grade2) return;
   const pop = calm ? 1 : 1 + 0.6 * Math.max(0, 1 - (now - charge.since) / 160);
-  const breathe = calm ? 1 : 1 + 0.08 * Math.sin(now / (grade > 1 ? 90 : 160));
-  const x2 = px + p2.facing * 0.38, y2 = py + ME_H * 0.5, k2 = (grade > 1 ? 0.8 : 0.55) * pop * breathe;
-  marks2.push({ art: grade > 1 ? "shieldGold" : "shieldGlint", x: x2, y: y2, w: k2, h: k2, z: 1.2 });
-  if (grade > 1) marks2.push({ art: "shieldGold", x: x2 + p2.facing * 0.32, y: y2 + 0.38, w: k2 * 0.45, h: k2 * 0.45, z: 1.2 });
+  const breathe = calm ? 1 : 1 + 0.08 * Math.sin(now / (grade2 > 1 ? 90 : 160));
+  const x2 = px + p2.facing * 0.38, y2 = py + ME_H * 0.5, k2 = (grade2 > 1 ? 0.8 : 0.55) * pop * breathe;
+  marks2.push({ art: grade2 > 1 ? "shieldGold" : "shieldGlint", x: x2, y: y2, w: k2, h: k2, z: 1.2 });
+  if (grade2 > 1) marks2.push({ art: "shieldGold", x: x2 + p2.facing * 0.32, y: y2 + 0.38, w: k2 * 0.45, h: k2 * 0.45, z: 1.2 });
 }
 __name(chargeMarks, "chargeMarks");
 var holdring = document.getElementById("holdring");
@@ -96019,7 +96168,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "13f72557e6ca" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "27a8cd37cecb" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -96076,7 +96225,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"08144dd"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "13f72557e6ca" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"611895a"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "27a8cd37cecb" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -97067,7 +97216,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "13f72557e6ca" : "dev";
+var BUILD = true ? "27a8cd37cecb" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -97651,7 +97800,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "13f72557e6ca" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "27a8cd37cecb" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
@@ -97742,7 +97891,10 @@ function frameBody(now) {
         play(ev.armor < 100 || ev.plated > 0 ? "clank" : ev.crit ? "crit" : `hit.${family(w2)}`);
         if (ev.step === big_moment) play("last");
         const struck = world.enemies.toArray().find((e2) => e2.id === ev.id);
-        if (struck) fx.hit(ev, struck, w2.shot instanceof Some, now);
+        if (struck) {
+          fx.hit(ev, struck, w2.shot instanceof Some, now);
+          post.hit(ev.step, now);
+        }
       }
       if (ev instanceof ArrowStopped && ev.on instanceof OffEnemy) {
         const e2 = world.enemies.toArray().find((e3) => e3.id === ev.on.id && overlap(ev.box, body(e3))), b2 = e2 ? body(e2) : ev.box;
@@ -97964,12 +98116,12 @@ function frameBody(now) {
     const pose = enemyPose(e2, now, frameDt);
     const small = e2.elite.constructor.name === "Splinter" ? 0.7 : 1;
     const mesh = enemyMeshes.get(e2.id), sheet = lying ? null : enemySheet(mesh.art), atlas = sheet && enemyAtlas(mesh.art);
-    const still = stickerTexture(mesh.art), map5 = atlas ?? still;
+    const still2 = stickerTexture(mesh.art), map5 = atlas ?? still2;
     if (body3.material.map !== map5) {
       body3.material.map = map5;
       body3.material.needsUpdate = true;
     }
-    const img = still.image, wide = w2 * artOf(e2).wide * small;
+    const img = still2.image, wide = w2 * artOf(e2).wide * small;
     let tall = (img ? wide * img.height / img.width : wide) * pose.sy, lift3 = tall / 2;
     if (atlas) {
       const f2 = enemyFrame(e2, sheet, now), k2 = wide / sheet.unit;
@@ -98250,7 +98402,7 @@ function frameBody(now) {
     return;
   }
   light.frame(world, pal.name, camera, now, calm);
-  renderer.render(scene, camera);
+  post.render(scene, camera, world.depth === 0 ? -1 : zone_at(world.depth), now);
   drawNumbers(now);
   const unlockedNow = new Set(world.unlocked.toArray());
   const mine = world.players.head.class instanceof Some ? world.players.head.class[0] : -1;
