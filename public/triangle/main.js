@@ -33538,7 +33538,7 @@ function link(enemies, level, dt2) {
           _block = List$Empty$const;
         }
         let ok = _block;
-        let held3 = find(ok, (e2) => {
+        let held4 = find(ok, (e2) => {
           return e2.id === l2.tether;
         });
         let nearest2 = fold2(
@@ -33559,8 +33559,8 @@ function link(enemies, level, dt2) {
           }
         );
         let $3 = l2.tether;
-        if (held3 instanceof Ok) {
-          let e2 = held3[0];
+        if (held4 instanceof Ok) {
+          let e2 = held4[0];
           return [l2.id, e2.id, l2.mend + dt2, l2.cooldown];
         } else if (nearest2 instanceof Some) {
           if ($3 === 0) {
@@ -33586,7 +33586,7 @@ function link(enemies, level, dt2) {
         }
       }
     );
-    let held2 = map3(choices, (c2) => {
+    let held3 = map3(choices, (c2) => {
       return c2[1];
     });
     return map3(
@@ -33685,7 +33685,7 @@ function link(enemies, level, dt2) {
           e$1.mended,
           e$1.dead,
           e$1.grace,
-          e$1.id !== 0 && contains(held2, e$1.id),
+          e$1.id !== 0 && contains(held3, e$1.id),
           e$1.guard,
           e$1.risen,
           e$1.halved,
@@ -35515,11 +35515,11 @@ var Climb = class extends CustomType {
   static {
     __name(this, "Climb");
   }
-  constructor(template, ledges, hazards, prize, par) {
+  constructor(template, ledges, hazards2, prize, par) {
     super();
     this.template = template;
     this.ledges = ledges;
-    this.hazards = hazards;
+    this.hazards = hazards2;
     this.prize = prize;
     this.par = par;
   }
@@ -35528,10 +35528,10 @@ var Section = class extends CustomType {
   static {
     __name(this, "Section");
   }
-  constructor(plats, hazards, clean) {
+  constructor(plats, hazards2, clean) {
     super();
     this.plats = plats;
-    this.hazards = hazards;
+    this.hazards = hazards2;
     this.clean = clean;
   }
 };
@@ -38343,7 +38343,7 @@ function cache_room(seed) {
         _block = prepend(plat(climb_x, base, 5), List$Empty$const);
       }
       let ledge = _block;
-      let hazards = map3(
+      let hazards2 = map3(
         s2.hazards,
         (h2) => {
           let r2 = h2.rect;
@@ -38355,7 +38355,7 @@ function cache_room(seed) {
       );
       return [
         append(ledge, plats),
-        hazards,
+        hazards2,
         [climb_x + 2.5, base],
         s2.clean
       ];
@@ -51805,10 +51805,10 @@ var Ascent = class extends CustomType {
   static {
     __name(this, "Ascent");
   }
-  constructor(ledges, hazards, prize, par, hits2, section) {
+  constructor(ledges, hazards2, prize, par, hits2, section) {
     super();
     this.ledges = ledges;
-    this.hazards = hazards;
+    this.hazards = hazards2;
     this.prize = prize;
     this.par = par;
     this.hits = hits2;
@@ -52458,9 +52458,9 @@ function mage_levels(p2, effect) {
     return s2.effect;
   });
   _block = unique(_pipe$1);
-  let held2 = _block;
+  let held3 = _block;
   let $3 = fold2(
-    held2,
+    held3,
     [steps(step_stats(p2), weights2(p2), Axis$Mage$const), 0],
     (acc2, e2) => {
       let left = acc2[0];
@@ -71684,7 +71684,7 @@ function charge_full(p2, rule2) {
   }
 }
 __name(charge_full, "charge_full");
-function orb_circle(p2, held2) {
+function orb_circle(p2, held3) {
   let $3 = p2.fling;
   if ($3 instanceof Some) {
     let f2 = $3[0][0];
@@ -71700,7 +71700,7 @@ function orb_circle(p2, held2) {
   } else {
     return 1 + min2(
       1,
-      divideFloat(held2, charge_full(p2, Rule$SpinUp$const))
+      divideFloat(held3, charge_full(p2, Rule$SpinUp$const))
     );
   }
 }
@@ -71715,12 +71715,12 @@ function spin(p2) {
   } else {
     _block = 0;
   }
-  let held2 = _block;
+  let held3 = _block;
   return [
-    orb_circle(p2, held2),
+    orb_circle(p2, held3),
     1 + min2(
       1,
-      divideFloat(held2, charge_full(p2, Rule$SpinUp$const))
+      divideFloat(held3, charge_full(p2, Rule$SpinUp$const))
     )
   ];
 }
@@ -77548,7 +77548,7 @@ function swing(p2, input, charged2) {
 }
 __name(swing, "swing");
 function hold_charge(p2, input, dt2) {
-  let held2 = input.attack_pressed;
+  let held3 = input.attack_pressed;
   let _block;
   let $3 = p2.fling;
   if ($3 instanceof Some) {
@@ -77668,7 +77668,7 @@ function hold_charge(p2, input, dt2) {
     p2.recoil
   );
   let _block$1;
-  if (held2) {
+  if (held3) {
     _block$1 = Charge$Spent$const;
   } else {
     _block$1 = Charge$Idle$const;
@@ -77782,7 +77782,7 @@ function hold_charge(p2, input, dt2) {
         p$1.recoil
       );
     } else if ($22 instanceof Idle2) {
-      let $32 = held2 && p$1.attack_spent && p$1.attack instanceof None;
+      let $32 = held3 && p$1.attack_spent && p$1.attack instanceof None;
       if ($32) {
         return new Player(
           p$1.x,
@@ -77891,7 +77891,7 @@ function hold_charge(p2, input, dt2) {
         return p$1;
       }
     } else if ($22 instanceof Charging2) {
-      if (held2) {
+      if (held3) {
         let t2 = $22[0];
         return new Player(
           p$1.x,
@@ -80371,10 +80371,10 @@ function vertical(p2, input, dt2) {
           return true;
         }
       })();
-      let held2 = input.jump_held && input.move_y >= -0.5 && vy$1 <= 0;
+      let held3 = input.jump_held && input.move_y >= -0.5 && vy$1 <= 0;
       let _block$1;
       let $1 = clinging(p2, input);
-      let $22 = held2 && p2.mods.slow_fall;
+      let $22 = held3 && p2.mods.slow_fall;
       if ($1) {
         _block$1 = wall_slide;
       } else if ($22) {
@@ -83462,6 +83462,214 @@ function attack(w2) {
   }
 }
 __name(attack, "attack");
+function sliding(p2) {
+  return p2.mods.wall_jump && p2.wall !== 0 && !p2.grounded && p2.vy < 0;
+}
+__name(sliding, "sliding");
+function stinger(before, after) {
+  let _block;
+  let $3 = before.hideaway;
+  let $1 = after.hideaway;
+  if ($3 instanceof None && $1 instanceof Some) {
+    _block = true;
+  } else {
+    _block = false;
+  }
+  let found2 = _block;
+  let d2 = after.depth;
+  let moved = d2 !== before.depth && d2 > 0;
+  let new_zone = before.depth === 0 || zone_at(d2) !== zone_at(
+    before.depth
+  );
+  let $22 = moved && is_boss2(d2);
+  let $32 = moved && new_zone;
+  let $4 = moved && is_rest(d2);
+  if (found2) {
+    return "secret";
+  } else if ($22) {
+    return "boss";
+  } else if ($32) {
+    return "zone";
+  } else if ($4) {
+    return "rest";
+  } else {
+    return "";
+  }
+}
+__name(stinger, "stinger");
+function boss_move(e2) {
+  let $3 = e2.kind;
+  if ($3 instanceof Boss) {
+    let $1 = warden_move(e2);
+    if ($1 instanceof HelmCharge) {
+      return "";
+    } else if ($1 instanceof BallSweep) {
+      return "foe.chain";
+    } else {
+      return "";
+    }
+  } else if ($3 instanceof Thornmother) {
+    let $1 = sow_move(e2);
+    if ($1 instanceof Charge) {
+      return "boss.stampede";
+    } else if ($1 instanceof Thorns) {
+      return "";
+    } else if ($1 instanceof Call) {
+      return "boss.roar";
+    } else {
+      return "boss.stampede";
+    }
+  } else if ($3 instanceof Foreman) {
+    let $1 = foreman_move(e2);
+    if ($1 instanceof Rocks) {
+      return "";
+    } else if ($1 instanceof Dynamite) {
+      return "";
+    } else if ($1 instanceof Whistle) {
+      return "boss.whistle";
+    } else {
+      return "boss.cart";
+    }
+  } else if ($3 instanceof BellKeeper) {
+    let $1 = keeper_move(e2);
+    if ($1 instanceof Toll) {
+      return "boss.toll";
+    } else if ($1 instanceof Ring) {
+      return "boss.ring";
+    } else if ($1 instanceof Blink) {
+      return "boss.blink";
+    } else {
+      return "boss.toll";
+    }
+  } else {
+    return "";
+  }
+}
+__name(boss_move, "boss_move");
+function foe(before, after) {
+  let _block;
+  let $3 = before.mode;
+  let $1 = after.mode;
+  if ($3 instanceof Windup) {
+    if ($1 instanceof Windup) {
+      _block = false;
+    } else if ($1 instanceof Stunned) {
+      _block = false;
+    } else {
+      _block = alive(after);
+    }
+  } else {
+    _block = false;
+  }
+  let acts = _block;
+  let _block$1;
+  let $22 = before.mode;
+  let $32 = after.mode;
+  if ($22 instanceof Roar) {
+    _block$1 = false;
+  } else if ($32 instanceof Roar) {
+    _block$1 = true;
+  } else {
+    _block$1 = false;
+  }
+  let roars = _block$1;
+  let stuck2 = !warden_stuck(before) && warden_stuck(after);
+  let $4 = after.kind;
+  if (roars) {
+    return "boss.roar";
+  } else if ($4 instanceof Charger && acts) {
+    return "foe.boar";
+  } else if ($4 instanceof Shooter && acts) {
+    return "foe.sling";
+  } else if ($4 instanceof Flyer && acts) {
+    return "foe.bat";
+  } else if ($4 instanceof Wisp && acts) {
+    return "foe.wisp";
+  } else if ($4 instanceof Bouncer && before.vy < 0 && after.vy > 0) {
+    return "foe.bounce";
+  } else if ($4 instanceof Hexer && acts) {
+    return "foe.hex";
+  } else if ($4 instanceof Mender && before.tether === 0 && after.tether !== 0) {
+    return "foe.mend";
+  } else if ($4 instanceof Linker && before.tether === 0 && after.tether !== 0) {
+    return "foe.chain";
+  } else if ($4 instanceof Totem && after.cooldown > before.cooldown) {
+    return "foe.totem";
+  } else if ($4 instanceof Gravedigger && (after.tether !== 0 && after.pattern === 1) && before.pattern !== 1) {
+    return "foe.dig";
+  } else if ($4 instanceof Poisoner && acts) {
+    return "foe.dart";
+  } else if ($4 instanceof Crawler && before.hp > 0 && after.hp <= 0) {
+    return "foe.slime";
+  } else if ($4 instanceof Boss) {
+    if (!before.risen && after.risen) {
+      return "foe.rise";
+    } else if (stuck2) {
+      return "boss.slam";
+    } else if (acts) {
+      return boss_move(before);
+    } else {
+      return "";
+    }
+  } else if ($4 instanceof Slinger && acts) {
+    return "foe.sling";
+  } else if ($4 instanceof BellKeeper) {
+    if (!before.risen && after.risen) {
+      return "foe.rise";
+    } else if (before.bare <= 0 && after.bare > 0) {
+      return "boss.shield";
+    } else if (acts) {
+      return boss_move(before);
+    } else {
+      return "";
+    }
+  } else if (!before.risen && after.risen) {
+    return "foe.rise";
+  } else if (acts) {
+    return boss_move(before);
+  } else {
+    return "";
+  }
+}
+__name(foe, "foe");
+function hazards(before, after) {
+  let count2 = /* @__PURE__ */ __name((ts2, what, up3) => {
+    return count(
+      ts2,
+      (t2) => {
+        return isEqual(t2.what, what) && thorny(t2) === up3;
+      }
+    );
+  }, "count");
+  let _pipe = prepend(
+    [Hazard$Hedge$const, false, "boss.thorns"],
+    prepend(
+      [Hazard$Rock$const, true, "boss.rocks"],
+      prepend(
+        [Hazard$Blast$const, false, "boss.fuse"],
+        prepend(
+          [Hazard$Blast$const, true, "boss.dynamite"],
+          List$Empty$const
+        )
+      )
+    )
+  );
+  return filter_map(
+    _pipe,
+    (h2) => {
+      let what = h2[0];
+      let up3 = h2[1];
+      let name4 = h2[2];
+      let $3 = count2(after, what, up3) > count2(before, what, up3);
+      if ($3) {
+        return new Ok(name4);
+      } else {
+        return new Error2(void 0);
+      }
+    }
+  );
+}
+__name(hazards, "hazards");
 
 // build/dev/javascript/triangle_platformer/discover.mjs
 var FlaskBlastJump = class extends CustomType {
@@ -83810,6 +84018,8 @@ var assetlist_default = [
   ["art/audio/amb/hidden.webm", 109111],
   ["art/audio/amb/mine.webm", 103483],
   ["art/audio/amb/spire.webm", 100539],
+  ["art/audio/loop/move-wallslide.grit-3.webm", 7604],
+  ["art/audio/loop/world-fire.grit-1.webm", 27166],
   ["art/audio/music/basecamp.webm", 1300631],
   ["art/audio/music/boss-bellkeeper.webm", 715698],
   ["art/audio/music/boss-foreman.webm", 703169],
@@ -83820,9 +84030,59 @@ var assetlist_default = [
   ["art/audio/music/hidden.webm", 1339960],
   ["art/audio/music/mine.webm", 1341001],
   ["art/audio/music/spire.webm", 1271141],
+  ["art/audio/sfx/boss-blink.grit-1.webm", 3e3],
+  ["art/audio/sfx/boss-blink.grit-2.webm", 2550],
+  ["art/audio/sfx/boss-blink.grit-3.webm", 3283],
+  ["art/audio/sfx/boss-cart.storybook-2.webm", 12739],
+  ["art/audio/sfx/boss-dynamite.storybook-2.webm", 8565],
+  ["art/audio/sfx/boss-dynamite.storybook-3.webm", 8298],
+  ["art/audio/sfx/boss-fuse.grit-1.webm", 9142],
+  ["art/audio/sfx/boss-fuse.grit-2.webm", 9321],
+  ["art/audio/sfx/boss-fuse.grit-3.webm", 9592],
+  ["art/audio/sfx/boss-ring.arcade-3.webm", 4457],
+  ["art/audio/sfx/boss-roar.grit-1.webm", 8876],
+  ["art/audio/sfx/boss-rocks.grit-3.webm", 4787],
+  ["art/audio/sfx/boss-shield.grit-1.webm", 4483],
+  ["art/audio/sfx/boss-shield.grit-2.webm", 5051],
+  ["art/audio/sfx/boss-shield.grit-3.webm", 4423],
+  ["art/audio/sfx/boss-slam.grit-1.webm", 5795],
+  ["art/audio/sfx/boss-slam.grit-3.webm", 5429],
+  ["art/audio/sfx/boss-stampede.grit-1.webm", 9806],
+  ["art/audio/sfx/boss-thorns.arcade-1.webm", 1722],
+  ["art/audio/sfx/boss-thorns.arcade-2.webm", 2418],
+  ["art/audio/sfx/boss-thorns.arcade-3.webm", 1767],
+  ["art/audio/sfx/boss-toll.grit-1.webm", 9168],
+  ["art/audio/sfx/boss-toll.grit-2.webm", 10754],
+  ["art/audio/sfx/boss-toll.grit-3.webm", 11146],
+  ["art/audio/sfx/boss-whistle.grit-2.webm", 5226],
+  ["art/audio/sfx/foe-bat.arcade-2.webm", 3159],
+  ["art/audio/sfx/foe-boar.arcade-1.webm", 4793],
+  ["art/audio/sfx/foe-bounce.grit-1.webm", 1725],
+  ["art/audio/sfx/foe-bounce.grit-3.webm", 1370],
+  ["art/audio/sfx/foe-chain.arcade-1.webm", 2651],
+  ["art/audio/sfx/foe-dart.grit-3.webm", 1734],
+  ["art/audio/sfx/foe-dig.grit-1.webm", 3177],
+  ["art/audio/sfx/foe-dig.grit-2.webm", 3591],
+  ["art/audio/sfx/foe-dig.grit-3.webm", 3440],
+  ["art/audio/sfx/foe-hex.grit-3.webm", 4761],
+  ["art/audio/sfx/foe-mend.grit-3.webm", 6388],
+  ["art/audio/sfx/foe-rise.grit-1.webm", 5706],
+  ["art/audio/sfx/foe-rise.grit-2.webm", 5760],
+  ["art/audio/sfx/foe-rise.grit-3.webm", 6092],
+  ["art/audio/sfx/foe-slime.grit-3.webm", 2824],
+  ["art/audio/sfx/foe-sling.grit-1.webm", 1766],
+  ["art/audio/sfx/foe-sling.grit-2.webm", 2047],
   ["art/audio/sfx/foe-tell.grit-1.webm", 3010],
   ["art/audio/sfx/foe-tell.grit-2.webm", 2964],
   ["art/audio/sfx/foe-tell.grit-3.webm", 3418],
+  ["art/audio/sfx/foe-totem.grit-2.webm", 2903],
+  ["art/audio/sfx/foe-wisp.arcade-2.webm", 2952],
+  ["art/audio/sfx/foe-wisp.arcade-3.webm", 3226],
+  ["art/audio/sfx/get-chest.arcade-2.webm", 3507],
+  ["art/audio/sfx/get-forge.grit-1.webm", 2938],
+  ["art/audio/sfx/get-forge.grit-3.webm", 3278],
+  ["art/audio/sfx/get-jackpot.grit-1.webm", 5884],
+  ["art/audio/sfx/get-jackpot.grit-3.webm", 5426],
   ["art/audio/sfx/get-learn.grit-1.webm", 3963],
   ["art/audio/sfx/get-pop.grit-1.webm", 1762],
   ["art/audio/sfx/get-record.grit-1.webm", 4e3],
@@ -83871,10 +84131,18 @@ var assetlist_default = [
   ["art/audio/sfx/swing-heavy.grit-2.webm", 3182],
   ["art/audio/sfx/swing-light.arcade-1.webm", 1664],
   ["art/audio/sfx/swing-thrust.grit-2.webm", 2065],
+  ["art/audio/sfx/ui-back.grit-2.webm", 1640],
+  ["art/audio/sfx/ui-confirm.grit-1.webm", 2127],
+  ["art/audio/sfx/ui-confirm.grit-2.webm", 2284],
+  ["art/audio/sfx/ui-confirm.grit-3.webm", 2441],
+  ["art/audio/sfx/ui-move.grit-3.webm", 1054],
+  ["art/audio/sfx/ui-pause.grit-3.webm", 2738],
+  ["art/audio/sfx/world-beacon.storybook-2.webm", 6445],
   ["art/audio/sfx/world-clear.grit-2.webm", 4504],
   ["art/audio/sfx/world-door.grit-2.webm", 3265],
   ["art/audio/sfx/world-gong.grit-1.webm", 8816],
   ["art/audio/sfx/world-gong.grit-2.webm", 10478],
+  ["art/audio/sfx/world-rest.arcade-3.webm", 6381],
   ["art/audio/sfx/world-wave.storybook-3.webm", 5151],
   ["art/audio/sfx/you-heal.arcade-2.webm", 2423],
   ["art/audio/sfx/you-heal.arcade-3.webm", 2664],
@@ -83882,9 +84150,13 @@ var assetlist_default = [
   ["art/audio/sfx/you-hurt.grit-2.webm", 2160],
   ["art/audio/sfx/you-hurt.grit-3.webm", 1586],
   ["art/audio/stinger/beaten.hearth-2.webm", 54822],
+  ["art/audio/stinger/boss.hearth-1.webm", 35263],
   ["art/audio/stinger/die.hearth-2.webm", 52045],
   ["art/audio/stinger/level.hearth-2.webm", 47288],
+  ["art/audio/stinger/rest.hearth-1.webm", 47114],
+  ["art/audio/stinger/secret.hearth-2.webm", 36454],
   ["art/audio/stinger/win.hearth-1.webm", 51604],
+  ["art/audio/stinger/zone.hearth-1.webm", 51991],
   ["art/bossicons/bellkeeper.webp", 12836],
   ["art/bossicons/boss.webp", 9004],
   ["art/bossicons/foreman.webp", 12774],
@@ -84780,11 +85052,32 @@ var SAMPLES = {
   level: "stinger/level",
   beaten: "stinger/beaten",
   win: "stinger/win",
-  die: "stinger/die"
+  die: "stinger/die",
+  // TRIP-401: enemies (sfx.foe), bosses (sfx.foe, sfx.hazards), rewards and rests, Options, the new stingers (sfx.stinger)
+  ...Object.fromEntries(["boar", "sling", "bat", "wisp", "bounce", "slime", "hex", "mend", "chain", "totem", "dig", "rise", "dart"].map((k2) => [`foe.${k2}`, `sfx/foe-${k2}`])),
+  ...Object.fromEntries(["roar", "stampede", "thorns", "cart", "rocks", "fuse", "dynamite", "whistle", "slam", "toll", "ring", "blink", "shield"].map((k2) => [`boss.${k2}`, `sfx/boss-${k2}`])),
+  chest: "sfx/get-chest",
+  jackpot: "sfx/get-jackpot",
+  forge: "sfx/get-forge",
+  beacon: "sfx/world-beacon",
+  rested: "sfx/world-rest",
+  "ui.move": "sfx/ui-move",
+  "ui.confirm": "sfx/ui-confirm",
+  "ui.back": "sfx/ui-back",
+  "ui.pause": "sfx/ui-pause",
+  secret: "stinger/secret",
+  zone: "stinger/zone",
+  boss: "stinger/boss",
+  rest: "stinger/rest",
+  slide: "loop/move-wallslide",
+  fire: "loop/world-fire"
+  // (held: `hold`)
 };
 var TAKES = Object.fromEntries(Object.entries(SAMPLES).map(([name4, row]) => [name4, ASSETS.map(([p2]) => p2).filter((p2) => p2.startsWith(`art/audio/${row}.`))]));
 var lastTake = {};
-var STEADY = /* @__PURE__ */ new Set(["step"]);
+var STEADY = /* @__PURE__ */ new Set(["step", "ui.move"]);
+var FOE_GAP = 0.25;
+var lastFoe = -1;
 var SAMPLE_GAIN = 0.5;
 var MUSIC_GAIN = 0.35;
 var AMB_GAIN = MUSIC_GAIN / 3;
@@ -85098,6 +85391,10 @@ function play(name4) {
   if (!ctx || ctx.state !== "running") return;
   const now = ctx.currentTime, since = now - (last2[name4] ?? -1);
   if (since < 0.045) return;
+  if (name4.startsWith("foe.")) {
+    if (now - lastFoe < FOE_GAP) return;
+    lastFoe = now;
+  }
   streak[name4] = since < 0.5 && !STEADY.has(name4) ? (streak[name4] ?? 0) + 1 : 0;
   ({ gain, pitch } = repeat3(streak[name4], Math.random() * 2 - 1));
   last2[name4] = now;
@@ -85120,6 +85417,29 @@ function play(name4) {
   }
 }
 __name(play, "play");
+var held = {};
+function hold(name4, on2) {
+  const h2 = held[name4];
+  if (on2 && !h2 && ctx?.state === "running") {
+    const buf = buffers[TAKES[name4]?.[0]];
+    if (!buf) return;
+    const src = ctx.createBufferSource(), g2 = ctx.createGain();
+    src.buffer = buf;
+    src.loop = true;
+    g2.gain.value = SAMPLE_GAIN;
+    src.connect(g2).connect(sfx);
+    src.start(ctx.currentTime, Math.random() * buf.duration);
+    held[name4] = { src, g: g2 };
+    played[name4] = (played[name4] || 0) + 1;
+  } else if (!on2 && h2) {
+    const t2 = ctx.currentTime;
+    h2.g.gain.setValueAtTime(h2.g.gain.value, t2);
+    h2.g.gain.linearRampToValueAtTime(0, t2 + 0.1);
+    h2.src.stop(t2 + 0.12);
+    delete held[name4];
+  }
+}
+__name(hold, "hold");
 
 // treescreen.js
 var pointWords = /* @__PURE__ */ __name((n2) => `${n2} point${n2 === 1 ? "" : "s"}`, "pointWords");
@@ -85266,7 +85586,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     altHeld = false;
   });
   let view2 = { s: 1, ox: 0, oy: 0 };
-  let lastMove = 0, held2 = null, padPrev = {};
+  let lastMove = 0, held3 = null, padPrev = {};
   let confirm = null;
   const w0 = getWorld();
   let nodes2 = nodes(w0.tree).toArray(), nodesOf = w0.tree;
@@ -85581,7 +85901,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const gift = foothold_points(w2.players.head), opens2 = footholdOpens(w2, n2.id);
       const after2 = take_foothold(w2, n2.id);
       setWorld(after2, ["f", n2.id]);
-      play("learn");
+      play("beacon");
       burn = { cells: new Set(opens2), x: n2.x, y: n2.y, t0: performance.now() };
       teaching = `${opens2.length ? opens2.map((c2) => byId.get(c2).kind.name).join(", ") + " out of the fog" : "Taken"} \xB7 +${pointWords(gift)}`;
       if (asking2) asking2 = true;
@@ -85761,13 +86081,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const mag = Math.hypot(dx, dy);
     if (mag > 0.5) {
       const dirKey = `${Math.round(dx * 2)},${Math.round(dy * 2)}`;
-      const wait = held2 === dirKey ? 130 : 0;
-      if (held2 !== dirKey || now - lastMove > wait) {
+      const wait = held3 === dirKey ? 130 : 0;
+      if (held3 !== dirKey || now - lastMove > wait) {
         moveFocus(dx / mag, dy / mag);
-        lastMove = now + (held2 === dirKey ? 0 : 160);
-        held2 = dirKey;
+        lastMove = now + (held3 === dirKey ? 0 : 160);
+        held3 = dirKey;
       }
-    } else held2 = null;
+    } else held3 = null;
     return true;
   }
   __name(pad, "pad");
@@ -86929,13 +87249,14 @@ var TABS = [
   { id: "playtest", name: "Playtest" }
 ];
 var tabsFor = /* @__PURE__ */ __name(({ playtest: playtest2, playing }) => TABS.filter((t2) => (t2.id !== "playtest" || playtest2) && (t2.id !== "game" || playing)), "tabsFor");
-function createOptionsScreen({ rows: extra, version = "", guide }) {
+function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__PURE__ */ __name(() => {
+}, "sound") }) {
   const el2 = document.createElement("div");
   el2.id = "options";
   el2.setAttribute("role", "dialog");
   el2.setAttribute("aria-label", "Options");
   document.body.appendChild(el2);
-  let open = false, playing = true, tab = "game", guiding = false, row = 0, col = 0, waiting = null, note = "", padPrev = {}, held2 = null, lastMove = 0;
+  let open = false, playing = true, tab = "game", guiding = false, row = 0, col = 0, waiting = null, note = "", padPrev = {}, held3 = null, lastMove = 0;
   const tabs = /* @__PURE__ */ __name(() => tabsFor({ playtest, playing }), "tabs");
   const rows2 = /* @__PURE__ */ __name(() => [
     ...tab === "game" ? [{ kind: "close", name: "Resume game" }, { kind: "guide", name: "HUD guide" }] : [],
@@ -86944,6 +87265,7 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
     ...tab === "controls" ? [{ kind: "reset", name: "Restore default controls" }] : []
   ], "rows");
   function show(inPlay = true) {
+    if (inPlay) sound("ui.pause");
     open = true;
     playing = inPlay;
     tab = tabs()[0].id;
@@ -86956,6 +87278,7 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
   }
   __name(show, "show");
   function close() {
+    if (open) sound("ui.back");
     open = false;
     guiding = false;
     waiting = null;
@@ -86968,6 +87291,7 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
     row = 0;
     col = 0;
     note = "";
+    sound("ui.move");
     render();
   }
   __name(toTab, "toTab");
@@ -86983,6 +87307,7 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
     if (dr2) row = (row + dr2 + rs2.length) % rs2.length;
     if (dc2 && rs2[row].kind === "bind") col = (col + dc2 + 3) % 3;
     else if (dc2 && rs2[row].step) note = rs2[row].step(dc2) ?? "";
+    sound("ui.move");
     render();
   }
   __name(move3, "move");
@@ -86997,7 +87322,8 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
     else if (r2.kind === "reset") {
       reset();
       note = "Controls reset.";
-    } else close();
+    } else return close();
+    sound("ui.confirm");
     if (open) render();
   }
   __name(activate2, "activate");
@@ -87082,12 +87408,12 @@ function createOptionsScreen({ rows: extra, version = "", guide }) {
     const dir = Math.abs(dy) > 0.5 ? [Math.sign(dy), 0] : Math.abs(dx) > 0.5 ? [0, Math.sign(dx)] : null;
     if (dir) {
       const k2 = dir.join();
-      if (held2 !== k2 || now - lastMove > 140) {
+      if (held3 !== k2 || now - lastMove > 140) {
         move3(...dir);
-        lastMove = now + (held2 === k2 ? 0 : 220);
-        held2 = k2;
+        lastMove = now + (held3 === k2 ? 0 : 220);
+        held3 = k2;
       }
-    } else held2 = null;
+    } else held3 = null;
     return true;
   }
   __name(pad, "pad");
@@ -90094,6 +90420,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Enemies and bosses have their own sounds now: a boar's charge, a bat's swoop, a slime's squelch, the Foreman's whistle and dynamite, the Bell-Keeper's toll, and a roar when a boss gets angry. Wall slides scrape, camp fires crackle, chests, jackpots, forging and beacons have their own sounds, the Options menu ticks, and a new zone, a boss room, a rest stop and a hidden room each get a short tune.",
     "With a plan set on the skill tree, level-ups spend along it quietly: no reminder, and the node flies into your plan. When the plan is done, the next Camp, rest stop or beacon asks for your next goal.",
     "New sounds everywhere: every effect starts the instant you act, each weapon has its own swing, wall jumps, double jumps, hard landings and footsteps have their own, the music is medieval (Hearth) with two tracks a place and a theme for each boss, and each place has a quiet ambience under it (its own slider in Options).",
     "At bigger text sizes, the skill tree's plan caption no longer covers your class's statue, and the foothold cards' class names no longer sit on the nodes.",
@@ -91930,6 +92257,7 @@ function grottoChest(at3, now) {
 __name(grottoChest, "grottoChest");
 function openChest(c2, now) {
   c2.openedAt = now;
+  play("chest");
   c2.chest.material.map = chestTexture(true);
   c2.chest.material.needsUpdate = true;
   const cy = c2.y + CHEST_H * 0.62;
@@ -92309,7 +92637,7 @@ function forgedCard(ev) {
   forged2.append(pic, words);
   forged2.style.setProperty("--tier", STEPS[tier].color);
   forged2.style.display = "flex";
-  play("level");
+  play("forge");
   clearTimeout(forgedTimer);
   forgedTimer = setTimeout(() => {
     forged2.style.display = "none";
@@ -93853,17 +94181,17 @@ function stick(a2, b2, now) {
     const r2 = strike_box(s2, 0, 0), turn2 = Math.atan2(s2.vy, s2.vx), dx = Math.cos(turn2), dy = Math.sin(turn2);
     const len = Math.max(r2.w, r2.h) * 1.5, cx = r2.x + r2.w / 2, cy = r2.y + r2.h / 2;
     const into = /* @__PURE__ */ __name((q2, x3, y3) => x3 >= q2.x && x3 <= q2.x + q2.w && y3 >= q2.y && y3 <= q2.y + q2.h, "into");
-    const foe = a2.enemies.toArray().find((e2) => e2.hp > 0 && overlap(r2, body(e2)));
-    const solids = foe ? [body(foe)] : a2.level.toArray();
+    const foe2 = a2.enemies.toArray().find((e2) => e2.hp > 0 && overlap(r2, body(e2)));
+    const solids = foe2 ? [body(foe2)] : a2.level.toArray();
     let tip = null;
     for (let t2 = -len / 2; t2 <= len && !tip; t2 += 0.05) {
       const x3 = cx + dx * t2, y3 = cy + dy * t2;
       if (solids.some((q2) => into(q2, x3, y3))) tip = { x: x3, y: y3 };
     }
     let deep = 0;
-    while (foe && tip && into(solids[0], tip.x + dx * deep, tip.y + dy * deep)) deep += 0.05;
-    const back3 = (foe ? deep / 2 : STUCK.bury * len) - len / 2, x2 = tip ? tip.x + dx * back3 : cx, y2 = tip ? tip.y + dy * back3 : cy;
-    stuck.push({ at: { x: x2, y: y2 }, dx: foe && x2 - foe.x, dy: foe && y2 - foe.y, w: len, h: Math.min(r2.w, r2.h) * 4, turn: turn2, on: foe?.id, born: now });
+    while (foe2 && tip && into(solids[0], tip.x + dx * deep, tip.y + dy * deep)) deep += 0.05;
+    const back3 = (foe2 ? deep / 2 : STUCK.bury * len) - len / 2, x2 = tip ? tip.x + dx * back3 : cx, y2 = tip ? tip.y + dy * back3 : cy;
+    stuck.push({ at: { x: x2, y: y2 }, dx: foe2 && x2 - foe2.x, dy: foe2 && y2 - foe2.y, w: len, h: Math.min(r2.w, r2.h) * 4, turn: turn2, on: foe2?.id, born: now });
     if (stuck.length > STUCK.max) stuck.shift();
   }
 }
@@ -93931,7 +94259,7 @@ __name(popTokens, "popTokens");
 var JACKPOT_LINE_MS = 400;
 function jackpot2(ev, now) {
   pops.push({ x: ev.x, y: ev.y + 0.7, born: now, k: 3 });
-  play("platinum");
+  play("jackpot");
   setTimeout(() => {
     const { x: x2, y: y2 } = world.players.head;
     floatText(x2, y2 + 2.5, `Jackpot! +${jackpot_shards} shards`, "lvl jackpot", 1600);
@@ -94440,7 +94768,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "0ca76b6d2fb8" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "2758a31a108e" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -94497,7 +94825,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"58a0afa"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "0ca76b6d2fb8" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"cbe8f10"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "2758a31a108e" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -94505,7 +94833,7 @@ __name(toggleFullscreen, "toggleFullscreen");
 addEventListener("fullscreenchange", () => options.refresh());
 var FAMILY2 = { xbox: "Xbox", playstation: "PlayStation", nintendo: "Nintendo" };
 var hudTips = createHudTips({ getWorld: /* @__PURE__ */ __name(() => world, "getWorld") });
-var options = createOptionsScreen({ version: VERSION2, guide: hudTips.guide, rows: {
+var options = createOptionsScreen({ version: VERSION2, guide: hudTips.guide, sound: play, rows: {
   game: [
     { name: "Run uploads", key: "O", value: /* @__PURE__ */ __name(() => canShare ? sharing ? "On" : "Off" : "Not available", "value"), flip: /* @__PURE__ */ __name(() => toggleSharing(), "flip") },
     { kind: "command", name: "Quit to title", run: /* @__PURE__ */ __name(() => toTitle(), "run") },
@@ -95160,6 +95488,7 @@ function campPicked(v3, a2, b2) {
   if (heal) onHeal(heal, now);
   training = trainJuice(v3, line3, now);
   if (training) play("train");
+  else if (heal) play("rested");
   pickLine?.remove();
   pickLine = floatText(p2.x, p2.y + 3.6, line3, training ? "train" : "train heal", TRAIN.ms);
   if (training) pickLine.style.color = CORNERS[v3].light;
@@ -95501,7 +95830,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "0ca76b6d2fb8" : "dev";
+var BUILD = true ? "2758a31a108e" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -95697,6 +96026,7 @@ window.game.view.hitStop = () => fx.stopUntil();
 window.game.fx = fx.seen;
 function hear(a2, b2) {
   const p2 = b2.players.head, q2 = a2.players.head;
+  if (stinger(a2, b2)) play(stinger(a2, b2));
   if (b2.depth !== a2.depth) return;
   if (p2.jumped) play(jump3(p2));
   if (p2.dashed) play("dash");
@@ -95720,6 +96050,9 @@ function hear(a2, b2) {
   }
   if (b2.enemies.toArray().some((e2) => telegraphing(e2)) && !a2.enemies.toArray().some((e2) => telegraphing(e2))) play("warn");
   if (b2.kills > a2.kills) play("kill");
+  const foes = new Map(a2.enemies.toArray().map((e2) => [e2.id, e2]));
+  for (const e2 of b2.enemies.toArray()) if (foes.has(e2.id) && foe(foes.get(e2.id), e2)) play(foe(foes.get(e2.id), e2));
+  for (const s2 of hazards(a2.thorns, b2.thorns)) play(s2);
   if (room_cleared(b2) && !room_cleared(a2) && b2.depth > 0 && b2.depth < last_depth(b2)) play(is_boss2(b2.depth) ? "beaten" : "clear");
 }
 __name(hear, "hear");
@@ -95732,6 +96065,8 @@ function score() {
   if (a2 !== bed2) ambience2(a2, change(bed2, a2));
   tune = t2;
   bed2 = a2;
+  hold("slide", !death && !options.isOpen() && !treeScreen.isOpen() && sliding(world.players.head));
+  hold("fire", !death && (!!restFire || npcMeshes.some((m2) => m2.n.role instanceof Campfire)));
 }
 __name(score, "score");
 var was = { level: null, x: 0, y: 0, enemies: /* @__PURE__ */ new Map() };
@@ -96075,7 +96410,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "0ca76b6d2fb8" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "2758a31a108e" : "dev"}]`);
   }
 }
 __name(frame, "frame");
@@ -96085,7 +96420,7 @@ function frameBody(now) {
     requestAnimationFrame(frame);
     return;
   }
-  if (held) {
+  if (held2) {
     if (unready().length) {
       last3 = now;
       holdFrame(now);
@@ -96196,6 +96531,7 @@ function frameBody(now) {
         pointsFrom = "level";
       }
       if (ev instanceof Rewarded && PAYING.has(ev.label)) pointsFrom ??= ev.label;
+      if (ev instanceof Rewarded && ev.label === "Rested") play("rested");
       if (ev instanceof LevelUp) floatText(world.players.head.x, world.players.head.y + 3, `LEVEL ${ev.level}`, "lvl levelup", LEVEL_UP.banner);
       if (ev instanceof Hurt) {
         const y2 = death ? ev.y + 0.6 : ev.y, el2 = floatText(ev.x, y2, `-${ev.damage}`, death ? "hurt fatal" : "hurt");
@@ -96593,7 +96929,7 @@ function frameBody(now) {
     camera.updateProjectionMatrix();
   }
   const halfW = (camera.right - camera.left) / 2 / camera.zoom, halfH = VIEW_H / 2 / camera.zoom;
-  const hold = /* @__PURE__ */ __name((v3, lo2, hi2) => lo2 > hi2 ? (lo2 + hi2) / 2 : Math.min(Math.max(v3, lo2), hi2), "hold");
+  const hold2 = /* @__PURE__ */ __name((v3, lo2, hi2) => lo2 > hi2 ? (lo2 + hi2) / 2 : Math.min(Math.max(v3, lo2), hi2), "hold");
   if (p2.facing === cam.side) cam.turnX = null;
   else if (cam.turnX === null) {
     cam.turnX = px;
@@ -96610,9 +96946,9 @@ function frameBody(now) {
     cam.lead = p2.facing * CAMERA_LEAD;
   }
   cam.focus = Math.min(Math.max(cam.focus, want2 - WINDOW / 2), want2 + WINDOW / 2);
-  const tx = hold(death ? px : cam.focus, roomBox.x0 + halfW, roomBox.x1 - halfW);
+  const tx = hold2(death ? px : cam.focus, roomBox.x0 + halfW, roomBox.x1 - halfW);
   const lift2 = boss_in_view(world, py, halfH);
-  const ty = hold(death || !(lift2 instanceof Some) ? py + (death ? 1.5 : 3) : Math.max(py + 3, lift2[0]), roomBox.y0 - 1 + halfH, roomBox.y1 - halfH);
+  const ty = hold2(death || !(lift2 instanceof Some) ? py + (death ? 1.5 : 3) : Math.max(py + 3, lift2[0]), roomBox.y0 - 1 + halfH, roomBox.y1 - halfH);
   crossHidden(now);
   const ease = death ? 1 - Math.exp(-4 * frameDt) : sayRunOver || cam.snap ? 1 : glide;
   cam.snap = false;
@@ -96771,23 +97107,23 @@ function unready() {
   return out;
 }
 __name(unready, "unready");
-var held = null;
+var held2 = null;
 function holdFrame(now) {
   const files = unready();
   if (!files.length) return false;
-  if (!held) {
-    held = { since: now };
+  if (!held2) {
+    held2 = { since: now };
     loading.holds++;
     loading.heldFor = files.map((f2) => f2 ?? "a block");
   }
-  held.files = files;
-  if (now - held.since > 300) holdEl.style.display = "block";
+  held2.files = files;
+  if (now - held2.since > 300) holdEl.style.display = "block";
   return true;
 }
 __name(holdFrame, "holdFrame");
 function letGo(now) {
-  loading.heldMs += Math.round(now - held.since);
-  held = null;
+  loading.heldMs += Math.round(now - held2.since);
+  held2 = null;
   holdEl.style.display = "none";
   scene.traverse((o2) => {
     const t2 = o2.material?.map;
@@ -96821,7 +97157,7 @@ async function prepare() {
   ["fill", "cap"].forEach((part) => tileImage(`${z2.art}-${part}`));
   const aheadFiles = /* @__PURE__ */ __name(() => [...ahead2.filter((t2) => !t2.userData.ready).map((t2) => t2.userData.path), ...["fill", "cap"].map((part) => `art/tiles/${z2.art}-${part}.webp`).filter((f2) => !tilesIn.has(f2.slice(10, -5)))], "aheadFiles");
   for (; ; ) {
-    const files = [...held ? held.files : unready(), ...aheadFiles()];
+    const files = [...held2 ? held2.files : unready(), ...aheadFiles()];
     files.filter(Boolean).forEach(first2);
     files.filter(Boolean).forEach((f2) => needed.add(f2));
     const total = [...needed].reduce((n2, f2) => n2 + (sizeOf.get(f2) ?? 0), 0);
@@ -96830,10 +97166,10 @@ async function prepare() {
     showLoad(total ? 0.95 * (got / total) : 0.95, `Loading pictures \xB7 ${mb(got)} of ${mb(total)} MB`);
     if (!files.length) break;
     await nextFrame();
-    if (held && !unready().length && !aheadFiles().length) break;
+    if (held2 && !unready().length && !aheadFiles().length) break;
   }
   loading.ms.downloaded = Math.round(performance.now());
-  if (held) letGo(performance.now());
+  if (held2) letGo(performance.now());
   for (const t2 of ahead2) if (t2.image && !t2.userData.sent) {
     t2.userData.sent = true;
     renderer.initTexture(t2);
