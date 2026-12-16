@@ -18217,6 +18217,11 @@ __export(enemy_exports, {
   blast_w: () => blast_w,
   blink_windup: () => blink_windup,
   body: () => body,
+  bonk_hit: () => bonk_hit,
+  bonk_reach: () => bonk_reach,
+  bonk_rest: () => bonk_rest,
+  bonk_swing: () => bonk_swing,
+  bonk_windup: () => bonk_windup,
   boss_bump: () => boss_bump,
   boss_touch: () => boss_touch,
   bounce_height: () => bounce_height,
@@ -18279,6 +18284,7 @@ __export(enemy_exports, {
   mend_pct: () => mend_pct,
   mend_reach: () => mend_reach,
   mend_tick: () => mend_tick,
+  next_id: () => next_id,
   pace: () => pace,
   patrol_floor: () => patrol_floor,
   peal_h: () => peal_h,
@@ -19848,6 +19854,10 @@ var shooter_range = 12;
 var mender_flee = 3.5;
 var mender_leash = 6;
 var mender_shy = 5;
+var bonk_windup = 1.2;
+var bonk_rest = 0.6;
+var bonk_swing = 0.35;
+var bonk_reach = 1.3;
 var crawl_speed = 1.6;
 var charge_speed = 13;
 var recover_time = 0.8;
@@ -19881,6 +19891,7 @@ var bounce_height = 2.5;
 var bounce_reach = 4;
 var sweep_reach = 7;
 var ball_hit = 16;
+var bonk_hit = 7;
 var crew_cap = 2;
 var litter_cap = 3;
 var peal_hit = 20;
@@ -20772,6 +20783,8 @@ function contact_damage(e2) {
         return 12;
       } else if ($3 instanceof Wisp && $1 instanceof Charging) {
         return 12;
+      } else if ($3 instanceof Mender) {
+        return 0;
       } else if ($3 instanceof Totem) {
         return 0;
       } else if ($3 instanceof Crawler) {
@@ -27158,6 +27171,164 @@ function keep_away(e2, level, px, py, dt2) {
   }
 }
 __name(keep_away, "keep_away");
+function mender(e2, level, px, py, dt2) {
+  let dx = px - e2.x;
+  let near = e2.grounded && absolute_value2(dx) < bonk_reach && absolute_value2(
+    py - e2.y - 0.7
+  ) < 1;
+  let next3 = /* @__PURE__ */ __name((t2, mode, then$2) => {
+    let $4 = t2 - dt2 <= 0;
+    if ($4) {
+      return new Enemy(
+        e2.id,
+        e2.kind,
+        e2.x,
+        e2.y,
+        0,
+        e2.vy,
+        e2.home_x,
+        e2.home_y,
+        e2.facing,
+        e2.grounded,
+        e2.wall,
+        e2.hp,
+        e2.max_hp,
+        e2.respawn,
+        e2.flash,
+        then$2,
+        e2.cooldown,
+        e2.pattern,
+        e2.awake,
+        e2.tier,
+        e2.ail,
+        e2.robbed,
+        e2.ward,
+        e2.stroll,
+        e2.seed,
+        e2.tether,
+        e2.mend,
+        e2.mended,
+        e2.dead,
+        e2.grace,
+        e2.linked,
+        e2.guard,
+        e2.risen,
+        e2.halved,
+        e2.elite,
+        e2.bare,
+        e2.phase
+      );
+    } else {
+      return new Enemy(
+        e2.id,
+        e2.kind,
+        e2.x,
+        e2.y,
+        0,
+        e2.vy,
+        e2.home_x,
+        e2.home_y,
+        e2.facing,
+        e2.grounded,
+        e2.wall,
+        e2.hp,
+        e2.max_hp,
+        e2.respawn,
+        e2.flash,
+        mode(t2 - dt2),
+        e2.cooldown,
+        e2.pattern,
+        e2.awake,
+        e2.tier,
+        e2.ail,
+        e2.robbed,
+        e2.ward,
+        e2.stroll,
+        e2.seed,
+        e2.tether,
+        e2.mend,
+        e2.mended,
+        e2.dead,
+        e2.grace,
+        e2.linked,
+        e2.guard,
+        e2.risen,
+        e2.halved,
+        e2.elite,
+        e2.bare,
+        e2.phase
+      );
+    }
+  }, "next");
+  let $3 = e2.mode;
+  if ($3 instanceof Idle && near) {
+    return new Enemy(
+      e2.id,
+      e2.kind,
+      e2.x,
+      e2.y,
+      0,
+      e2.vy,
+      e2.home_x,
+      e2.home_y,
+      sign(dx),
+      e2.grounded,
+      e2.wall,
+      e2.hp,
+      e2.max_hp,
+      e2.respawn,
+      e2.flash,
+      new Windup(bonk_windup),
+      e2.cooldown,
+      0,
+      e2.awake,
+      e2.tier,
+      e2.ail,
+      e2.robbed,
+      e2.ward,
+      e2.stroll,
+      e2.seed,
+      0,
+      0,
+      e2.mended,
+      e2.dead,
+      e2.grace,
+      e2.linked,
+      e2.guard,
+      e2.risen,
+      e2.halved,
+      e2.elite,
+      e2.bare,
+      e2.phase
+    );
+  } else if ($3 instanceof Windup) {
+    let t2 = $3.t;
+    return next3(
+      t2,
+      (var0) => {
+        return new Windup(var0);
+      },
+      new Charging(bonk_swing)
+    );
+  } else if ($3 instanceof Charging) {
+    let t2 = $3.t;
+    return next3(
+      t2,
+      (var0) => {
+        return new Charging(var0);
+      },
+      new Recover(bonk_rest)
+    );
+  } else if ($3 instanceof Recover) {
+    let t2 = $3.t;
+    return next3(t2, (var0) => {
+      return new Recover(var0);
+    }, Mode$Idle$const);
+  } else {
+    return keep_away(e2, level, px, py, dt2);
+  }
+}
+__name(mender, "mender");
 function crawler(e2, level, px, dt2) {
   let $3 = size2(Kind$Crawler$const);
   let w2 = $3[0];
@@ -30496,7 +30667,7 @@ function think(e2, level, px, py, dt2, alert) {
       } else {
         return [
           (() => {
-            let _pipe = keep_away(e2, level, px, py, dt2);
+            let _pipe = mender(e2, level, px, py, dt2);
             return fall(_pipe, level, dt2);
           })(),
           List$Empty$const
@@ -32763,17 +32934,37 @@ function ball(e2) {
 }
 __name(ball, "ball");
 function ball_box(e2) {
-  let _pipe = ball(e2);
-  return map(
-    _pipe,
-    (b2) => {
-      return box(b2[0], b2[1] - ball_size / 2, ball_size, ball_size);
-    }
-  );
+  let $3 = e2.kind;
+  let $1 = e2.mode;
+  if ($1 instanceof Charging && $3 instanceof Mender) {
+    let $22 = size2(Kind$Mender$const);
+    let h2 = $22[1];
+    return new Some(
+      box(e2.x + e2.facing * bonk_reach / 2, e2.y, bonk_reach, h2)
+    );
+  } else {
+    let _pipe = ball(e2);
+    return map(
+      _pipe,
+      (b2) => {
+        return box(
+          b2[0],
+          b2[1] - ball_size / 2,
+          ball_size,
+          ball_size
+        );
+      }
+    );
+  }
 }
 __name(ball_box, "ball_box");
 function ball_damage(e2) {
-  return hits(e2, ball_hit);
+  let $3 = e2.kind;
+  if ($3 instanceof Mender) {
+    return hits(e2, bonk_hit);
+  } else {
+    return hits(e2, ball_hit);
+  }
 }
 __name(ball_damage, "ball_damage");
 function land(loop$e, loop$level, loop$steps) {
@@ -35110,6 +35301,12 @@ function will_split(e2) {
   return e2.elite instanceof Splitting || e2.kind instanceof Bouncer && e2.tier >= 2 && !e2.halved;
 }
 __name(will_split, "will_split");
+function next_id(enemies) {
+  return fold2(enemies, 0, (m2, e2) => {
+    return max(m2, e2.id);
+  }) + 1;
+}
+__name(next_id, "next_id");
 function splinter(e2, id3, from) {
   let away2 = sign(e2.x - from(e2.x, e2.y));
   let hp2 = max(1, globalThis.Math.trunc(e2.max_hp * splinter_share / 100));
@@ -35156,12 +35353,9 @@ function splinter(e2, id3, from) {
 }
 __name(splinter, "splinter");
 function split3(enemies, from) {
-  let next3 = fold2(enemies, 0, (m2, e2) => {
-    return max(m2, e2.id);
-  }) + 1;
   let $3 = fold2(
     enemies,
-    [next3, List$Empty$const],
+    [next_id(enemies), List$Empty$const],
     (acc2, e2) => {
       let id3 = acc2[0];
       let out2 = acc2[1];
@@ -35630,10 +35824,12 @@ var Section = class extends CustomType {
     this.clean = clean;
   }
 };
-var hub_lookout = 5.2;
-var hub_chimney = 29.5;
+var hub_chimney_top = 5.2;
+var hub_chimney_gap = 2.1;
+var hub_chimney = -26.5;
+var hub_left = -28;
 var hub_step = 3;
-var hub_centre = 17;
+var hub_centre = 19;
 var hub_gap = 3;
 var boss_ceiling = 17;
 var warden_ceiling = 11;
@@ -35778,40 +35974,49 @@ function hub() {
   let shelves = _block$1;
   return new Template(
     prepend(
-      new Rect(-22, -2, 69, 2, false),
+      new Rect(hub_left, -2, 75, 2, false),
       prepend(
-        new Rect(-23, -2, 1, 30, false),
+        new Rect(hub_left - 1, -2, 1, 30, false),
         prepend(
           new Rect(47, -2, 1, 30, false),
           prepend(
-            ceiling2(-23, 48, 28),
+            ceiling2(hub_left - 1, 48, 28),
             prepend(
-              new Rect(hub_chimney, 2.5, 1.2, hub_lookout - 2.5, false),
+              new Rect(
+                hub_left,
+                0,
+                hub_chimney - hub_left,
+                hub_chimney_top,
+                false
+              ),
               prepend(
-                new Rect(hub_chimney + 3.3, 2.5, 1.2, hub_lookout - 2.5, false),
-                prepend(
-                  new Rect(hub_chimney + 1.2, hub_lookout - 0.3, 2.1, 0.3, true),
-                  shelves
-                )
+                new Rect(
+                  hub_chimney + hub_chimney_gap,
+                  2.5,
+                  1.2,
+                  hub_chimney_top - 2.5,
+                  false
+                ),
+                shelves
               )
             )
           )
         )
       )
     ),
-    [4, 0],
+    [5.5, 0],
     prepend(
-      [-20, 0, Kind$Dummy$const],
+      [-20.5, 0, Kind$Dummy$const],
       prepend(
-        [-18.5, 0, Kind$Dummy$const],
-        prepend([-17, 0, Kind$Dummy$const], List$Empty$const)
+        [-19, 0, Kind$Dummy$const],
+        prepend([-17.5, 0, Kind$Dummy$const], List$Empty$const)
       )
     ),
     prepend(
       [37, 0],
       prepend([40.5, 0], prepend([44, 0], List$Empty$const))
     ),
-    prepend(new Npc(-1.5, 0, Role$Mentor$const), statues2),
+    prepend(new Npc(0.5, 0, Role$Mentor$const), statues2),
     [0, 0],
     0,
     List$Empty$const,
@@ -35819,6 +36024,10 @@ function hub() {
   );
 }
 __name(hub, "hub");
+function atop_hub_chimney(x2, y2) {
+  return y2 >= hub_chimney_top - 0.2 && x2 < hub_chimney + hub_chimney_gap + 2.2;
+}
+__name(atop_hub_chimney, "atop_hub_chimney");
 function walls(w2, h2) {
   return prepend(
     new Rect(0, -2, w2, 2, false),
@@ -46904,10 +47113,10 @@ var Acc = class extends CustomType {
   static {
     __name(this, "Acc");
   }
-  constructor(seed, next_id, nodes2, edges3, paths) {
+  constructor(seed, next_id2, nodes2, edges3, paths) {
     super();
     this.seed = seed;
-    this.next_id = next_id;
+    this.next_id = next_id2;
     this.nodes = nodes2;
     this.edges = edges3;
     this.paths = paths;
@@ -52279,15 +52488,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2257,
+      2268,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 72320,
-        end: 72354,
-        pattern_start: 72331,
-        pattern_end: 72338
+        start: 72719,
+        end: 72753,
+        pattern_start: 72730,
+        pattern_end: 72737
       }
     );
   } else {
@@ -53573,15 +53782,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        4144,
+        4155,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 133048,
-          end: 133104,
-          pattern_start: 133059,
-          pattern_end: 133064
+          start: 133447,
+          end: 133503,
+          pattern_start: 133458,
+          pattern_end: 133463
         }
       );
     }
@@ -55943,16 +56152,17 @@ function next_wave(world2, dt2) {
       } else {
         let wave = $3.head;
         let rest = $3.tail;
+        let next$1 = next_id(world2.enemies);
         return new World(
           world2.players,
           world2.level,
           append(
             world2.enemies,
-            map3(
+            index_map(
               wave,
-              (e2) => {
+              (e2, k2) => {
                 return new Enemy(
-                  e2.id,
+                  next$1 + k2,
                   e2.kind,
                   e2.x,
                   e2.y,
@@ -63917,15 +64127,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9915,
+      9941,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 330108,
-        end: 330158,
-        pattern_start: 330119,
-        pattern_end: 330126
+        start: 330929,
+        end: 330979,
+        pattern_start: 330940,
+        pattern_end: 330947
       }
     );
   } else {
@@ -67936,15 +68146,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9460,
+      9471,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 314793,
-        end: 314844,
-        pattern_start: 314804,
-        pattern_end: 314814
+        start: 315158,
+        end: 315209,
+        pattern_start: 315169,
+        pattern_end: 315179
       }
     );
   }
@@ -67989,15 +68199,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9502,
+        9528,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 316043,
-          end: 316174,
-          pattern_start: 316054,
-          pattern_end: 316067
+          start: 316864,
+          end: 316995,
+          pattern_start: 316875,
+          pattern_end: 316888
         }
       );
     }
@@ -68010,15 +68220,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9506,
+        9532,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 316181,
-          end: 316231,
-          pattern_start: 316192,
-          pattern_end: 316208
+          start: 317002,
+          end: 317052,
+          pattern_start: 317013,
+          pattern_end: 317029
         }
       );
     }
@@ -71111,15 +71321,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5949,
+            5960,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 195064,
-              end: 195088,
-              pattern_start: 195075,
-              pattern_end: 195080
+              start: 195429,
+              end: 195453,
+              pattern_start: 195440,
+              pattern_end: 195445
             }
           );
         }
@@ -71139,15 +71349,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5954,
+            5965,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 195265,
-              end: 195289,
-              pattern_start: 195276,
-              pattern_end: 195281
+              start: 195630,
+              end: 195654,
+              pattern_start: 195641,
+              pattern_end: 195646
             }
           );
         }
@@ -75572,13 +75782,7 @@ function summon(world2, summons) {
           }
         );
       }, "about");
-      let next$1 = fold2(
-        w2.enemies,
-        0,
-        (m2, e2) => {
-          return max(m2, e2.id);
-        }
-      ) + 1;
+      let next$1 = next_id(w2.enemies);
       let _block$2;
       let $3 = pair[1];
       if ($3 instanceof Raise) {
@@ -83108,6 +83312,17 @@ function damage_range(p2) {
   return [scaled(damage2(p2), lo2), scaled(damage2(p2), hi2)];
 }
 __name(damage_range, "damage_range");
+function cache_slips_left(hits2, over_par) {
+  let thirds = cache_thirds - hits2 - (() => {
+    if (over_par) {
+      return 3;
+    } else {
+      return 0;
+    }
+  })();
+  return max(0, thirds - 3 * cache_best);
+}
+__name(cache_slips_left, "cache_slips_left");
 function cache_payoff_now(world2) {
   let $3 = world2.climb;
   if ($3 instanceof Some) {
@@ -83165,15 +83380,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9661,
+        9687,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 321611,
-          end: 321662,
-          pattern_start: 321622,
-          pattern_end: 321630
+          start: 322432,
+          end: 322483,
+          pattern_start: 322443,
+          pattern_end: 322451
         }
       );
     }
@@ -83185,15 +83400,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9663,
+        9689,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 321727,
-          end: 321789,
-          pattern_start: 321738,
-          pattern_end: 321756
+          start: 322548,
+          end: 322610,
+          pattern_start: 322559,
+          pattern_end: 322577
         }
       );
     } else {
@@ -83203,15 +83418,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9663,
+          9689,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 321727,
-            end: 321789,
-            pattern_start: 321738,
-            pattern_end: 321756
+            start: 322548,
+            end: 322610,
+            pattern_start: 322559,
+            pattern_end: 322577
           }
         );
       } else {
@@ -83847,8 +84062,18 @@ function foe(before, after) {
     return "foe.bounce";
   } else if ($4 instanceof Hexer && acts) {
     return "foe.hex";
-  } else if ($4 instanceof Mender && before.tether === 0 && after.tether !== 0) {
-    return "foe.mend";
+  } else if ($4 instanceof Mender) {
+    if (acts) {
+      return "foe.bonk";
+    } else if (before.tether === 0 && after.tether !== 0) {
+      return "foe.mend";
+    } else if (!before.risen && after.risen) {
+      return "foe.rise";
+    } else if (acts) {
+      return boss_move(before);
+    } else {
+      return "";
+    }
   } else if ($4 instanceof Linker && before.tether === 0 && after.tether !== 0) {
     return "foe.chain";
   } else if ($4 instanceof Totem && after.cooldown > before.cooldown) {
@@ -84309,6 +84534,7 @@ var assetlist_default = [
   ["art/audio/sfx/boss-whistle.grit-2.webm", 5226],
   ["art/audio/sfx/foe-bat.arcade-2.webm", 3159],
   ["art/audio/sfx/foe-boar.arcade-1.webm", 4793],
+  ["art/audio/sfx/foe-bonk.grit-2.webm", 1946],
   ["art/audio/sfx/foe-bounce.grit-1.webm", 1725],
   ["art/audio/sfx/foe-bounce.grit-3.webm", 1370],
   ["art/audio/sfx/foe-chain.arcade-1.webm", 2651],
@@ -84439,7 +84665,6 @@ var assetlist_default = [
   ["art/camp/sign-mage.webp", 6076],
   ["art/camp/sign-rogue.webp", 6108],
   ["art/camp/tent.webp", 13464],
-  ["art/camp/tower.webp", 61618],
   ["art/camp/wagon.webp", 37528],
   ["art/door.webp", 22994],
   ["art/enemies/bellkeeper.webp", 26016],
@@ -84455,9 +84680,14 @@ var assetlist_default = [
   ["art/enemies/flyer-2.webp", 21692],
   ["art/enemies/flyer-3.webp", 23696],
   ["art/enemies/foreman.webp", 20226],
+  ["art/enemies/gravedigger-3.webp", 14304],
   ["art/enemies/hexer-1.webp", 25286],
   ["art/enemies/hexer-2.webp", 26096],
   ["art/enemies/hexer-3.webp", 25684],
+  ["art/enemies/linker-3.webp", 14282],
+  ["art/enemies/mender-1.webp", 14530],
+  ["art/enemies/mender-2.webp", 13942],
+  ["art/enemies/mender-3.webp", 14822],
   ["art/enemies/shooter-1.webp", 22786],
   ["art/enemies/shooter-2.webp", 23400],
   ["art/enemies/shooter-3.webp", 22432],
@@ -84518,12 +84748,22 @@ var assetlist_default = [
   ["art/sprites/enemies/flyer-3.webp", 111966],
   ["art/sprites/enemies/foreman.json", 294],
   ["art/sprites/enemies/foreman.webp", 321170],
+  ["art/sprites/enemies/gravedigger-3.json", 304],
+  ["art/sprites/enemies/gravedigger-3.webp", 302368],
   ["art/sprites/enemies/hexer-1.json", 310],
   ["art/sprites/enemies/hexer-1.webp", 289650],
   ["art/sprites/enemies/hexer-2.json", 308],
   ["art/sprites/enemies/hexer-2.webp", 289800],
   ["art/sprites/enemies/hexer-3.json", 304],
   ["art/sprites/enemies/hexer-3.webp", 291314],
+  ["art/sprites/enemies/linker-3.json", 304],
+  ["art/sprites/enemies/linker-3.webp", 302882],
+  ["art/sprites/enemies/mender-1.json", 322],
+  ["art/sprites/enemies/mender-1.webp", 359902],
+  ["art/sprites/enemies/mender-2.json", 320],
+  ["art/sprites/enemies/mender-2.webp", 341062],
+  ["art/sprites/enemies/mender-3.json", 316],
+  ["art/sprites/enemies/mender-3.webp", 336144],
   ["art/sprites/enemies/shooter-1.json", 298],
   ["art/sprites/enemies/shooter-1.webp", 175338],
   ["art/sprites/enemies/shooter-2.json", 299],
@@ -84588,11 +84828,11 @@ var assetlist_default = [
   ["art/tiles/hedgelands-fill.webp", 61440],
   ["art/tiles/spire-cap.webp", 11320],
   ["art/tiles/spire-deco/candles.webp", 9522],
-  ["art/tiles/spire-deco/frost.webp", 11294],
+  ["art/tiles/spire-deco/frost.webp", 11058],
   ["art/tiles/spire-deco/hang-ivy.webp", 15378],
   ["art/tiles/spire-deco/hang-moss.webp", 9414],
   ["art/tiles/spire-deco/hang-pennant.webp", 6676],
-  ["art/tiles/spire-deco/ivy.webp", 12708],
+  ["art/tiles/spire-deco/ivy.webp", 12132],
   ["art/tiles/spire-deco/moss.webp", 9038],
   ["art/tiles/spire-deco/stone.webp", 10220],
   ["art/tiles/spire-fill.webp", 34980],
@@ -85312,7 +85552,7 @@ var SAMPLES = {
   win: "stinger/win",
   die: "stinger/die",
   // TRIP-401: enemies (sfx.foe), bosses (sfx.foe, sfx.hazards), rewards and rests, Options, the new stingers (sfx.stinger)
-  ...Object.fromEntries(["boar", "sling", "bat", "wisp", "bounce", "slime", "hex", "mend", "chain", "totem", "dig", "rise", "dart"].map((k2) => [`foe.${k2}`, `sfx/foe-${k2}`])),
+  ...Object.fromEntries(["boar", "sling", "bat", "wisp", "bounce", "slime", "hex", "mend", "chain", "totem", "dig", "rise", "dart", "bonk"].map((k2) => [`foe.${k2}`, `sfx/foe-${k2}`])),
   ...Object.fromEntries(["roar", "stampede", "thorns", "cart", "rocks", "fuse", "dynamite", "whistle", "slam", "toll", "ring", "blink", "shield"].map((k2) => [`boss.${k2}`, `sfx/boss-${k2}`])),
   chest: "sfx/get-chest",
   jackpot: "sfx/get-jackpot",
@@ -88715,7 +88955,7 @@ var INK2 = "#3b2b25";
 var PX = { gate: [900, 642], firepit: [220, 116], bench: [300, 105], tent: [330, 197], flame: [108, 162] };
 var Z2 = { back: -0.9, prop: -0.75, glow: -0.95, front: -0.65, ground: 0.04 };
 var ZONE_CSS = ["#5c9a45", "#a9825a", "#6f8fa8", "#e0a21b"];
-var TENT_ROW = [-21.5, 3.5];
+var TENT_ROW = [-24, 2];
 var TENT_W = 2.6;
 function tentSpot(k2) {
   const back3 = k2 % 2;
@@ -88723,7 +88963,7 @@ function tentSpot(k2) {
 }
 __name(tentSpot, "tentSpot");
 var SKY = [[7.6, 0, 1], [8.3, 0.8, 1], [9.4, 0, -1], [8.8, 1.1, -1]];
-var SKY_X = [-30, 54];
+var SKY_X = [-36, 54];
 var SKY_SPEED = 2.4;
 function skyBird(i2, t2) {
   const [y2, behind2, way] = SKY[i2], span = SKY_X[1] - SKY_X[0];
@@ -89438,7 +89678,7 @@ var item = /* @__PURE__ */ __name((id3) => CATALOG.find((c2) => c2.id === id3) ?
 var FEATS = [
   { id: "boss-room", on: "bossroom:0", name: "Reach the Thornmother", what: "Get to the Forest's last room.", pay: 10 },
   { id: "hidden", on: "hidden", name: "Find a hidden room", what: "A crack in the rock, somewhere only good movement reaches.", pay: 15 },
-  { id: "chimney", on: "chimney", name: "Climb the hub chimney", what: "Wall-jump to the top of the chimney right of the statues.", pay: 10, look: "trim-sky" },
+  { id: "chimney", on: "chimney", name: "Climb the hub chimney", what: "Wall-jump to the top of the chimney at the left end of the camp.", pay: 10, look: "trim-sky" },
   { id: "thornmother", on: "boss:0", name: "Beat the Thornmother", what: "Clear the Forest's boss.", pay: 20 },
   { id: "cache", on: "cache", name: "Take a Cache's prize", what: "Climb a Cache to the glowing point at the top.", pay: 15 },
   { id: "foreman", on: "boss:1", name: "Beat the Foreman", what: "Clear the Mine's boss.", pay: 25 },
@@ -90754,6 +90994,11 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "The Bandit now swings his sword when his jump slash fires, with a thin arc behind the blade in place of the big crescent. A Cache has a sign by its entrance that explains the rule, and both of its signs show the slips you have left as pips.",
+    "Doors and the Castle's grass tufts now sit on the floor instead of hovering a little above it.",
+    "The wooden watchtower in the camp is gone. The camp is wider and less crowded, and the wall-jump chimney is now built from the same blocks as the rest of the game.",
+    "The Mender has new art, and now tries to bonk you with its staff (very slowly).",
+    "Arena enemies no longer count twice when a split slime's kids share a number with a later wave.",
     "Alchemist: the rocket jump forgives a bottle that breaks just after you jump or a little to the side, and two bottles stack for twice the height. Boss upgrades now brew stronger poison. Acid pools merge instead of stretching, and the bottle toss is a soft, quiet sound.",
     "Music and sound now start the moment you press a key, not a second later.",
     "The rest stop's campfire is gone: the heart shrine is what heals you there.",
@@ -91142,7 +91387,7 @@ var TILES = {
     shade: "#4e4038",
     plank: 2,
     slab: ["#d8cbb8", "#a8998a", "#6e6258"],
-    deco: { top: [["moss", 0.4], ["stone", 0.45], ["candles", 0.6], ["frost", 0.55], ["ivy", 0.4]], under: [["hang-ivy", 0.9], ["hang-pennant", 0.9], ["hang-moss", 0.7]] }
+    deco: { top: [["moss", 0.4], ["stone", 0.45], ["candles", 0.6], ["frost", 0.35], ["ivy", 0.25]], under: [["hang-ivy", 0.9], ["hang-pennant", 0.9], ["hang-moss", 0.7]] }
   },
   // the Spire's (internal name 'summit', as its chunks): frosted granite under a ledge of snow, ice and torn banners
   summit: {
@@ -91524,7 +91769,8 @@ function loadTexture(url) {
 __name(loadTexture, "loadTexture");
 function stickerTexture(path) {
   if (!stickerTextures.has(path)) {
-    const kin = path.match(/^(sprites\/)?enemies\/(mender|linker|gravedigger|totem|poisoner|crawler|piglet|slinger)(?:-(\d))?$/);
+    let kin = path.match(/^(sprites\/)?enemies\/(linker|gravedigger|totem|poisoner|crawler|piglet|slinger)(?:-(\d))?$/);
+    if (kin && ENEMY_ANIMATED.has(`${kin[2]}-${kin[3]}`)) kin = null;
     const recolour = kin && RECOLOUR[kin[2]](kin[3]);
     stickerTextures.set(path, kin ? recoloured((kin[1] ?? "") + recolour[0], recolour[1]) : loadTexture(`art/${path}.webp`));
   }
@@ -91550,7 +91796,6 @@ var RECOLOUR = {
     const [, s2, l2] = hsl(r2, gr2, b2);
     return rgb(26, Math.min(1, s2 * 0.9 + 0.1), l2);
   }], "crawler"),
-  mender: /* @__PURE__ */ __name((tier) => [`enemies/hexer-${tier}`, robe((hi2, lo2) => [lo2, hi2, lo2 * 1.1], (l2) => [l2 * 1.3 + 70, l2 * 1.25 + 62, l2 * 1.05 + 45])], "mender"),
   linker: /* @__PURE__ */ __name((tier) => [`enemies/hexer-${tier}`, robe((hi2, lo2) => [hi2, hi2 * 0.82, lo2 * 0.5], (l2) => [l2 * 0.55 + 20, l2 * 0.85 + 38, l2 * 1.2 + 70])], "linker"),
   gravedigger: /* @__PURE__ */ __name((tier) => [`enemies/hexer-${tier}`, robe((hi2, lo2) => [lo2 + 110, hi2, lo2 + 130], (l2) => [l2 * 0.9 + 38, l2 * 0.72 + 26, l2 * 0.55 + 14])], "gravedigger"),
   totem: /* @__PURE__ */ __name(() => ["enemies/dummy", (r2, gr2, b2) => {
@@ -91608,7 +91853,7 @@ var ENEMY_ART = {
   Shooter: { wide: 1.85, tiers: true },
   Hexer: { wide: 1.85, tiers: true },
   Mender: { wide: 1.85, tiers: true },
-  // the hexer's picture, recoloured (`RECOLOUR`)
+  // the hexer's picture, repainted (design/kin_atlas.py)
   Linker: { wide: 1.85, tiers: true },
   Gravedigger: { wide: 1.85, tiers: true },
   Poisoner: { wide: 1.85, tiers: true },
@@ -91749,19 +91994,22 @@ function preloadFor(w2) {
   }
 }
 __name(preloadFor, "preloadFor");
-var MOMENT = { land: 0.1, slam: 0.32, tuck: 0.28, block: 0.3, skid: 0.14 };
+var MOMENT = { land: 0.1, slam: 0.32, tuck: 0.28, block: 0.3, skid: 0.14, swing: 0.25 };
 var HARD_FALL = -15;
 var ran = 0;
 var idled = 0;
-var seen = { grounded: true, vy: 0, airJumps: 0, shield: 0, facing: 1, moment: null, left: 0 };
+var seen = { grounded: true, vy: 0, airJumps: 0, shield: 0, facing: 1, moment: null, left: 0, slashing: false };
+var jumpSlashing = /* @__PURE__ */ __name(() => world.strikes.toArray().some((s2) => s2.owner === 0 && s2.effect.constructor.name === "JumpSlash"), "jumpSlashing");
 var DUCK_BREATH = 0.4;
 function spriteFrame(p2, s2, dt2) {
   if (p2.grounded && !seen.grounded) [seen.moment, seen.left] = seen.vy < HARD_FALL ? ["slam", MOMENT.slam] : ["land", MOMENT.land];
   if (!p2.grounded && p2.air_jumps < seen.airJumps) [seen.moment, seen.left] = ["tuck", MOMENT.tuck];
   if (p2.shield < seen.shield && p2.invuln > 0) [seen.moment, seen.left] = ["block", MOMENT.block];
   if (p2.grounded && p2.facing !== seen.facing && p2.vx * p2.facing < -3) [seen.moment, seen.left] = ["skid", MOMENT.skid];
-  if (!p2.grounded && seen.grounded) seen.moment = null;
-  Object.assign(seen, { grounded: p2.grounded, vy: p2.vy, airJumps: p2.air_jumps, shield: p2.shield, facing: p2.facing });
+  if (!p2.grounded && seen.grounded && seen.moment !== "swing") seen.moment = null;
+  const slashing = jumpSlashing();
+  if (slashing && !seen.slashing) [seen.moment, seen.left] = ["swing", MOMENT.swing];
+  Object.assign(seen, { grounded: p2.grounded, vy: p2.vy, airJumps: p2.air_jumps, shield: p2.shield, facing: p2.facing, slashing });
   seen.left -= dt2;
   const moment2 = seen.left > 0 ? seen.moment : null;
   if (p2.hurt > 0 || death) return s2.hurt;
@@ -91778,6 +92026,7 @@ function spriteFrame(p2, s2, dt2) {
     if (dir !== "Forward") return dir === "Up" ? s2.up : s2.down;
     return t2 < wu2 + p2.weapon.active ? s2.slash : s2.follow;
   }
+  if (moment2 === "swing") return seen.left > MOMENT.swing - 0.06 ? s2.smear : seen.left > 0.1 ? s2.slash : s2.follow;
   if (moment2 === "tuck") return s2.tuck;
   if (!p2.grounded) {
     if (p2.floating && s2.hover !== void 0) return s2.hover;
@@ -91950,6 +92199,8 @@ function empty(group2) {
 }
 __name(empty, "empty");
 var DOOR_H = 2.3;
+var DOOR_OUTLINE = 9;
+var DOOR_MID = DOOR_H / 2 - DOOR_H * DOOR_OUTLINE / 420;
 var SHRINE_RED = "#b3261e";
 var CHALLENGE_PURPLE = "#6b2f8f";
 var LABEL_Z = 0.2;
@@ -92255,12 +92506,16 @@ var cacheSignX = 0;
 var cacheSaid = "";
 var cachePrize = null;
 var cacheHits = 0;
+var cacheRule = null;
+var CACHE_RULE_X = 7;
+var CACHE_RULE_H = POST_H + 1;
+var slipPips = /* @__PURE__ */ __name((n2) => "\u25CF".repeat(n2) + "\u25CB".repeat(cache_slips_left(0, false) - n2), "slipPips");
 function syncCache(now) {
   const a2 = world.climb instanceof Some ? world.climb[0] : null;
   if (cacheBuilt !== world.level) {
     cacheBuilt = world.level;
     empty(cacheGroup);
-    cacheSign = cachePrize = null;
+    cacheSign = cachePrize = cacheRule = null;
     cacheSaid = "";
     cacheHits = 0;
     cacheHazards = [];
@@ -92275,14 +92530,18 @@ function syncCache(now) {
       cacheGroup.add(made.group);
       cacheHazards.push({ ...made, phase: r2.x * 1.7 + r2.y });
     }
+    const post = box2(0.18, CACHE_RULE_H, POST);
+    post.position.set(CACHE_RULE_X, CACHE_RULE_H / 2, -0.7);
+    cacheGroup.add(post);
   }
   if (!calm) for (const h2 of cacheHazards) moveHazard(h2, now, cacheZone);
   if (!a2) return;
+  const prize = a2.prize instanceof Some ? a2.prize[0] : null;
+  const left = Math.max(0, Math.ceil(a2.par - world.room_time)), pays = cache_payoff_now(world), slips = cache_slips_left(a2.hits, world.room_time > a2.par);
   if (a2.hits > cacheHits) {
     cacheHits = a2.hits;
-    floatText(world.players.head.x, world.players.head.y + 3.3, "\u2212\u2153 point", "hurt");
+    floatText(world.players.head.x, world.players.head.y + 3.3, pays > 0 ? `Slips left ${slipPips(slips)}` : "Prize lost", "hurt");
   }
-  const prize = a2.prize instanceof Some ? a2.prize[0] : null;
   if (prize && !cachePrize) cacheGroup.add(cachePrize = cacheGem({ THREE: three_module_min_exports, texture: stickerTexture }));
   if (cachePrize && cachePrize !== "taken") {
     if (prize) moveGem(cachePrize, prize, now, calm);
@@ -92291,17 +92550,25 @@ function syncCache(now) {
       cachePrize = "taken";
     }
   }
-  const left = Math.max(0, Math.ceil(a2.par - world.room_time)), pays = cache_payoff_now(world);
-  const said = prize ? `${pays}|${a2.hits}|${left}` : "taken";
+  const said = prize ? `${pays}|${slips}|${left}` : "taken";
   if (said !== cacheSaid) {
     cacheSaid = said;
-    if (cacheSign) {
-      cacheGroup.remove(cacheSign);
-      cacheSign.material.map.dispose();
-      cacheSign.material.dispose();
-      cacheSign.geometry.dispose();
+    const drop2 = /* @__PURE__ */ __name((old) => {
+      cacheGroup.remove(old);
+      old.material.map.dispose();
+      old.material.dispose();
+      old.geometry.dispose();
+    }, "drop");
+    if (cacheSign) drop2(cacheSign);
+    const rule2 = ["Cache: climb to the gem", `Slips left ${slipPips(slips)}`, pays > 0 ? "None left? A slip loses it" : "Prize lost"];
+    if (cacheRule?.userData.rule !== rule2.join()) {
+      if (cacheRule) drop2(cacheRule);
+      cacheRule = signCard(rule2);
+      cacheRule.userData.rule = rule2.join();
+      cacheRule.position.set(CACHE_RULE_X, CACHE_RULE_H + cacheRule.userData.tall / 2 - 0.2, LABEL_Z);
+      cacheGroup.add(cacheRule);
     }
-    const lines = prize ? [`Prize: ${pays} tree point${pays === 1 ? "" : "s"}`, `Slips: ${a2.hits} (each \u2212\u2153)`, left > 0 ? `Par: ${left} s left` : "Over par: \u22121"] : ["Prize taken"];
+    const lines = prize ? [`Prize: ${pays} tree point${pays === 1 ? "" : "s"}`, `Slips left ${slipPips(slips)}`, left > 0 ? `Par: ${left} s left` : "Over par"] : ["Prize taken"];
     cacheSign = signCard(lines);
     const top = a2.ledges.toArray().length * section_rise, [sx] = prize ?? [cacheSignX];
     cacheSignX = sx;
@@ -92821,7 +93088,7 @@ function syncRoom() {
     const floorRect = drawn2.reduce((a2, r2) => r2.y + r2.h < a2.y + a2.h ? r2 : a2);
     const painted = TILES[pal.tiles ?? pal.art], solids = drawn2.filter((r2) => painted && !r2.one_way);
     for (const r2 of drawn2) if (!hub2 && !solids.includes(r2)) roomGroup.add(block2(r2));
-    for (const part of hub2 ? [[floorRect]] : shapes(solids)) roomGroup.add(ground(part, drawn2, doors));
+    for (const part of shapes(hub2 ? solids.filter((r2) => r2.y + r2.h < 10) : solids)) roomGroup.add(ground(part, drawn2, doors));
     cam.focus = null;
     roomBox = { x0: Math.min(...rs2.map((r2) => r2.x)), x1: Math.max(...rs2.map((r2) => r2.x + r2.w)), y0: Math.min(...rs2.map((r2) => r2.y)), y1: Math.max(...rs2.map((r2) => r2.y + r2.h)) };
     if (hub2) roomBox = { ...roomBox, x0: floorRect.x, x1: floorRect.x + floorRect.w, y0: roomBox.y0 + HUB_LIFT };
@@ -92856,7 +93123,7 @@ function syncRoom() {
       const [ax, ay] = arrived[0];
       const back3 = new Bs(new ha(DOOR_H * 299 / 420, DOOR_H), new es({ map: stickerTexture("door"), transparent: true }));
       back3.material.color.set(13483954);
-      back3.position.set(ax, ay + DOOR_H / 2, -0.55);
+      back3.position.set(ax, ay + DOOR_MID, -0.55);
       roomGroup.add(back3);
     }
     if (hub2) {
@@ -92879,7 +93146,7 @@ function syncRoom() {
       const [sx, sy] = shut2[0];
       const m2 = new Bs(new ha(DOOR_H * 299 / 420, DOOR_H), new es({ map: stickerTexture("door"), transparent: true }));
       m2.material.color.set(5592405);
-      m2.position.set(sx, sy + DOOR_H / 2, -0.5);
+      m2.position.set(sx, sy + DOOR_MID, -0.5);
       const label3 = nameLabel("\u{1F512} Ring the gong to open", false);
       label3.position.set(sx, sy + DOOR_H + 0.12 + label3.userData.tall / 2, DOOR_UI_Z);
       doorGroup.add(m2, label3);
@@ -92887,7 +93154,7 @@ function syncRoom() {
     for (const d2 of world.doors.toArray()) {
       const b2 = door_box(d2);
       const m2 = new Bs(new ha(DOOR_H * 299 / 420, DOOR_H), new es({ map: stickerTexture("door"), transparent: true }));
-      m2.position.set(d2.x, b2.y + DOOR_H / 2, -0.5);
+      m2.position.set(d2.x, b2.y + DOOR_MID, -0.5);
       const kind2 = door_kind(d2);
       const tint2 = { locked: 5592405, challenge: 12946687, shrine: 16742246 }[kind2];
       if (tint2) m2.material.color.set(tint2);
@@ -93027,6 +93294,7 @@ function enemyPose(e2, now, dt2) {
   if (!m2) enemyMood.set(e2.id, m2 = { mode, since: now, grounded: e2.grounded, landed: 0, kick: 0 });
   if (m2.mode !== mode) {
     if (m2.mode === "Windup" && (kind2 === "Shooter" || kind2 === "Hexer" || kind2 === "Poisoner" || kind2 === "Slinger")) m2.kick = 1;
+    if (m2.mode === "Windup" && mode === "Charging" && kind2 === "Mender" && !calm) puffs.push({ x: e2.x + e2.facing * bonk_reach, y: e2.y, side: e2.facing, reach: 0.4, size: 0.45, live: 0.3, born: now });
     m2.mode = mode;
     m2.since = now;
   }
@@ -93105,6 +93373,10 @@ function enemyPose(e2, now, dt2) {
       sx += 0.08 * u2;
     }
   } else if ((kind2 === "Boss" || kind2 === "Thornmother") && (mode === "Windup" || mode === "Charging") && enemySheet(enemyArt(e2))) {
+  } else if (mode === "Windup" && kind2 === "Mender") {
+    const u2 = Math.min(1, t2 / 0.4);
+    tilt += Math.sin(now / 120) * 0.12 * u2;
+    dx += Math.sin(now / 120) * 0.05 * u2;
   } else if (mode === "Windup") {
     const u2 = Math.min(1, t2 / 0.3);
     tilt += f2 * 0.3 * u2;
@@ -93112,7 +93384,8 @@ function enemyPose(e2, now, dt2) {
     sx += 0.14 * u2;
     dx -= f2 * 0.18 * u2;
     dx += Math.sin(now / 16) * 0.03 * u2;
-  } else if (mode === "Charging") {
+  } else if (mode === "Charging" && kind2 === "Mender") tilt -= f2 * 0.75 * Math.min(1, t2 / 0.12);
+  else if (mode === "Charging") {
     tilt -= f2 * 0.2;
     sx += 0.2;
     sy -= 0.12;
@@ -93141,13 +93414,13 @@ function enemyPose(e2, now, dt2) {
   return { sx, sy, tilt, dx, dy };
 }
 __name(enemyPose, "enemyPose");
-var ENEMY_ANIMATED = /* @__PURE__ */ new Set([...["bouncer", "charger", "flyer", "hexer", "shooter", "wisp"].flatMap((k2) => TIERS.map((t2) => `${k2}-${t2}`)), "foreman", "bellkeeper", "thornmother", "boss"]);
-var ENEMY_KIN = { mender: "hexer", linker: "hexer", gravedigger: "hexer", poisoner: "shooter", crawler: "bouncer-1", piglet: "charger-1" };
+var ENEMY_ANIMATED = /* @__PURE__ */ new Set([...["bouncer", "charger", "flyer", "hexer", "mender", "shooter", "wisp"].flatMap((k2) => TIERS.map((t2) => `${k2}-${t2}`)), "linker-3", "gravedigger-3", "foreman", "bellkeeper", "thornmother", "boss"]);
+var ENEMY_KIN = { linker: "hexer", gravedigger: "hexer", poisoner: "shooter", crawler: "bouncer-1", piglet: "charger-1" };
 var ENEMY_SPRITES = {};
 function enemyLook(art) {
   const [, kind2, tier] = art.match(/^enemies\/([a-z]+)(?:-(\d))?$/) ?? [];
-  const src = ENEMY_KIN[kind2];
-  const look2 = src ? src.includes("-") ? src : `${src}-${tier}` : tier ? `${kind2}-${tier}` : kind2;
+  const own2 = tier ? `${kind2}-${tier}` : kind2, src = !ENEMY_ANIMATED.has(own2) && ENEMY_KIN[kind2];
+  const look2 = src ? src.includes("-") ? src : `${src}-${tier}` : own2;
   return ENEMY_ANIMATED.has(look2) ? look2 : null;
 }
 __name(enemyLook, "enemyLook");
@@ -93174,6 +93447,7 @@ function enemyFrame(e2, s2, now) {
   if (kind2 === "Foreman" && mode === "Charging") return loop(s2.move, s2.fps.move * 2, t2);
   const warden = kind2 === "Boss" ? wardenFrame(e2, s2, mode, t2, loop, once) : null;
   if (warden !== null) return warden;
+  if (kind2 === "Mender" && (mode === "Windup" || mode === "Charging")) return s2.bonk;
   if (mode === "Windup") return loop(s2.windup, s2.fps.windup, t2);
   if (mode === "Charging" || mode === "Leaping") return once(t2);
   if (kind2 === "Bouncer" && !e2.grounded) {
@@ -94461,6 +94735,30 @@ var ART = {
     g2.closePath();
     g2.fillStyle = e2;
     g2.fill();
+  }),
+  // a jump slash's trail (TRIP-430): a thin arc behind the blade, bulging right, faint where the
+  // swing began (the top) and bright where the blade is (the bottom), with a faint ink rim outside
+  swish: drawn((g2) => {
+    const fade = /* @__PURE__ */ __name((a2) => {
+      const e2 = g2.createLinearGradient(0, 6, 0, 90);
+      e2.addColorStop(0, `rgba(${a2},0.05)`);
+      e2.addColorStop(1, `rgba(${a2},1)`);
+      return e2;
+    }, "fade");
+    g2.beginPath();
+    g2.moveTo(14, 6);
+    g2.quadraticCurveTo(118, 48, 14, 90);
+    g2.quadraticCurveTo(90, 48, 14, 6);
+    g2.closePath();
+    g2.fillStyle = fade("255,250,232");
+    g2.fill();
+    g2.beginPath();
+    g2.moveTo(14, 6);
+    g2.quadraticCurveTo(118, 48, 14, 90);
+    g2.lineWidth = 2.5;
+    g2.strokeStyle = fade("59,43,37");
+    g2.globalAlpha = 0.45;
+    g2.stroke();
   })
 };
 function stickers(texture, band2, depthWrite = true) {
@@ -94526,6 +94824,7 @@ function strikeArt(s2) {
   if (name4 === "Acid") return s2.pierce ? ["splash", 1, 1] : ["bottle", 2.6, 2.6];
   if (name4 === "Puddle") return ["puddle", 1.1, 1];
   if (name4 === "Arrow") return ["arrow", 1.5, 4];
+  if (name4 === "JumpSlash") return ["swish", 1, 1];
   return [name4 === "Shockwave" || name4 === "Hammer" ? "shockwave" : "sweep", 1, 1];
 }
 __name(strikeArt, "strikeArt");
@@ -95158,7 +95457,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "5bd370ba28b7" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "a4e0259213fa" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -95215,7 +95514,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"37cb95d"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "5bd370ba28b7" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"5f27d52"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "a4e0259213fa" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -95467,7 +95766,7 @@ function stamp2(id3, depth) {
 }
 __name(stamp2, "stamp");
 var stampsOf = /* @__PURE__ */ __name((z2) => STAMPS.map(([id3]) => !!runStamps[z2]?.has(id3)), "stampsOf");
-var STALL_X = -12;
+var STALL_X = -12.5;
 var STALL_W = 4.2;
 var STALL_H = STALL_W * 334 / 420;
 var stall = null;
@@ -95483,7 +95782,7 @@ function buildStall() {
   stall = { mesh: m2 };
 }
 __name(buildStall, "buildStall");
-var BOARD_X = -7.5;
+var BOARD_X = -6.5;
 var feats = createFeatBoard({ save: delta, padIn });
 var buildBoard = /* @__PURE__ */ __name(() => campProp("board", BOARD_X, -0.05, -0.7), "buildBoard");
 function atStall(p2, fresh3) {
@@ -95609,7 +95908,7 @@ function buildFlags(statues2) {
   }
 }
 __name(buildFlags, "buildFlags");
-var FIRE_X = 1;
+var FIRE_X = 3;
 var basecamp = null;
 function campSpots() {
   const doors = door_spots(world).toArray().map((d2) => d2[0]);
@@ -95617,7 +95916,7 @@ function campSpots() {
     gate: [Math.min(...doors), Math.max(...doors)],
     fire: FIRE_X,
     bench: FIRE_X - 5.2,
-    butterflies: [[11, 1.6], [22, 4.4], [15, 7.6]]
+    butterflies: [[13, 1.6], [24, 4.4], [17, 7.6]]
   };
 }
 __name(campSpots, "campSpots");
@@ -95644,25 +95943,9 @@ function campProp(path, x2, y2, z2, k2 = 1) {
   return m2;
 }
 __name(campProp, "campProp");
-function campPiece(path, cx, [x0, x1], [y0, y1], z2) {
-  const map5 = stickerTexture(`camp/${path}`), m2 = new Bs(new ha(x1 - x0, y1 - y0), new es({ map: map5, transparent: true, depthWrite: false }));
-  m2.position.set((x0 + x1) / 2, (y0 + y1) / 2, z2);
-  m2.onBeforeRender = () => {
-    const img = map5.image, uv = m2.geometry.attributes.uv;
-    if (!img || m2.userData.cut) return;
-    const w2 = img.width / CAMP_PX, h2 = img.height / CAMP_PX, left = cx - w2 / 2;
-    for (let i2 = 0; i2 < uv.count; i2++) uv.setXY(i2, ((uv.getX(i2) ? x1 : x0) - left) / w2, (uv.getY(i2) ? y1 : y0) / h2);
-    uv.needsUpdate = m2.userData.cut = true;
-  };
-  roomGroup.add(m2);
-}
-__name(campPiece, "campPiece");
 function buildHill(rs2) {
   const shelves = rs2.filter((r2) => r2.one_way), base = shelves.reduce((a2, r2) => r2.w > a2.w ? r2 : a2);
   campProp("hill", base.x + base.w / 2, -0.05, -3);
-  campProp("tower", hub_chimney + 1.2 + 1.13, 0, -0.1);
-  for (const [x0, x1] of [[hub_chimney - 0.5, hub_chimney + 1.25], [hub_chimney + 3.25, hub_chimney + 5.15]])
-    campPiece("tower", hub_chimney + 1.2 + 1.13, [x0, x1], [hub_lookout, hub_lookout + 0.85], 0.95);
   const statues2 = npcMeshes.filter((m2) => m2.statue).map((m2) => m2.n), low = statues2.filter((n2) => n2.y === 0);
   const top = statues2.reduce((a2, n2) => n2.y > a2.y ? n2 : a2);
   campProp("sign-fighter", top.x + 1.05, top.y - 0.1, -0.9, 0.8);
@@ -96109,7 +96392,7 @@ function track2(before, after) {
     feat("cache");
     stamp2("cache", after.depth);
   }
-  if (after.depth === 0 && !(after.trail instanceof Some) && after.players.head.y >= hub_lookout - 0.2 && after.players.head.x > hub_chimney - 0.2 && after.players.head.x < hub_chimney + 4.7) feat("chimney");
+  if (after.depth === 0 && !(after.trail instanceof Some) && atop_hub_chimney(after.players.head.x, after.players.head.y)) feat("chimney");
   for (const ev of after.events.toArray()) {
     if (ev instanceof EnteredRoom && ev.depth === 1) run = { v: 1, at: (/* @__PURE__ */ new Date()).toISOString(), class: class_name(after), easy: difficulty_name(after) === "easy", difficulty: difficulty_name(after), peak: after.peak, hits: 0, damage: 0, rooms: [], notes: [], replay: replay.id, from: replay.steps - 1 };
     if (ev instanceof EnteredRoom && ev.depth === 1) {
@@ -96220,7 +96503,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "5bd370ba28b7" : "dev";
+var BUILD = true ? "a4e0259213fa" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -96802,7 +97085,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "5bd370ba28b7" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "a4e0259213fa" : "dev"}]`);
   }
 }
 __name(frame, "frame");
@@ -97253,6 +97536,11 @@ function frameBody(now) {
     if (art === "shockwave") {
       const k2 = calm ? 1 : 0.4 + 0.6 * Math.min(1, Math.max(0, 1 - s2.ttl / 0.15));
       flying2.shockwave.push({ x: x2, y: r2.y + 0.7, w: r2.w * k2, h: 1.4 });
+      continue;
+    }
+    if (art === "swish") {
+      const q2 = o2 ?? p2, k2 = r2.h / 1.2;
+      flying2.swish.push({ x: (o2 ? o2.x : px) + q2.facing * (0.3 + 0.6 * k2), y: r2.y + r2.h * 0.75, w: 1.3 * k2, h: 1.7 * k2, flip: q2.facing < 0, alpha: Math.min(1, s2.ttl / 0.08), z: 0.58 - Object.keys(ART).indexOf("swish") * 0.02 });
       continue;
     }
     flying2[art].push(moving ? { x: x2, y: y2, w: long * kw, h: short * kh2, turn: Math.atan2(s2.vy, s2.vx) } : { x: x2, y: y2, w: r2.w * kw, h: r2.h * kh2, flip: art === "sweep" && (Math.abs(x2 - px) > 0.05 ? x2 < px : p2.facing < 0) });
