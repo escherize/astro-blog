@@ -15779,20 +15779,20 @@ function insertIntoNode(transient, node3, key5, value, hash2, shift) {
   return new Node(generation, node3.datamap ^ bit, node3.nodemap | bit, newData);
 }
 __name(insertIntoNode, "insertIntoNode");
-function fold(dict, state, fun) {
+function fold(dict, state2, fun) {
   const queue = [dict.root];
   while (queue.length) {
     const node3 = queue.pop();
     const data = node3.data;
     const edgesStart = data.length - popcount(node3.nodemap);
     for (let i2 = 0; i2 < edgesStart; i2 += 2) {
-      state = fun(state, data[i2], data[i2 + 1]);
+      state2 = fun(state2, data[i2], data[i2 + 1]);
     }
     for (let i2 = edgesStart; i2 < data.length; ++i2) {
       queue.push(data[i2]);
     }
   }
-  return state;
+  return state2;
 }
 __name(fold, "fold");
 function popcount(n2) {
@@ -49395,10 +49395,10 @@ function build2() {
   let $3 = fold2(
     cs2,
     [acc2, List$Empty$const, List$Empty$const],
-    (state, c2) => {
-      let acc$12 = state[0];
-      let rings3 = state[1];
-      let outs2 = state[2];
+    (state2, c2) => {
+      let acc$12 = state2[0];
+      let rings3 = state2[1];
+      let outs2 = state2[2];
       let n2 = ring_size(degree(c2));
       let sp2 = spec(c2.name);
       let $1 = lesser(sp2.skill);
@@ -87701,19 +87701,19 @@ function createDisclosure(storage, opts = {}) {
   } catch {
   }
   const on2 = new Set(initial(saved, opts));
-  const save2 = /* @__PURE__ */ __name(() => {
+  const save3 = /* @__PURE__ */ __name(() => {
     if (!opts.unlockAll) try {
       storage.setItem(KEY, JSON.stringify([...on2]));
     } catch {
     }
   }, "save");
-  if (saved == null) save2();
+  if (saved == null) save3();
   return {
     has: /* @__PURE__ */ __name((layer) => on2.has(layer), "has"),
     note(facts) {
       const fresh3 = reached(facts).filter((l2) => !on2.has(l2));
       fresh3.forEach((l2) => on2.add(l2));
-      if (fresh3.length) save2();
+      if (fresh3.length) save3();
       return fresh3;
     }
   };
@@ -87869,6 +87869,7 @@ var TABS = [
   { id: "controls", name: "Controls" },
   { id: "audio", name: "Audio" },
   { id: "display", name: "Display" },
+  { id: "lab", name: "Visual lab" },
   { id: "playtest", name: "Playtest" }
 ];
 var tabsFor = /* @__PURE__ */ __name(({ playtest: playtest2, playing }) => TABS.filter((t2) => (t2.id !== "playtest" || playtest2) && (t2.id !== "game" || playing)), "tabsFor");
@@ -88156,7 +88157,7 @@ var B2 = 1;
 var X2 = 2;
 var Y2 = 3;
 var START = 9;
-function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: save2, freeze }) {
+function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: save3, freeze }) {
   const el2 = document.createElement("div");
   el2.id = "note";
   el2.setAttribute("role", "dialog");
@@ -88195,7 +88196,7 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
     if (!open) return;
     stopRec();
     const done3 = /* @__PURE__ */ __name(() => {
-      if (keep2 && (box3 || tags.size || input.value.trim() || clip)) save2(...noteOf());
+      if (keep2 && (box3 || tags.size || input.value.trim() || clip)) save3(...noteOf());
       mic?.getTracks().forEach((t2) => t2.stop());
       mic = null;
       shot2 = null;
@@ -88439,10 +88440,10 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
     const step5 = stage === "box" ? byPad ? anchor ? `${cap2(A2, "a")} other corner \xB7 ${cap2(B2, "b")} undo` : `${cap2(A2, "a")} set a corner \xB7 ${cap2(Y2, "y")} no box \xB7 ${cap2(B2, "b")} drop note` : "Drag a box over it, or just pick tags" : byPad ? `${cap2(A2, "a")} tag \xB7 ${cap2(B2, "b")} redo box` : "Pick tags";
     const tagsHtml = TAGS.map((t2, i2) => `<button type="button" class="tag${tags.has(t2) ? " on" : ""}${byPad && stage === "tags" && i2 === focus ? " focus" : ""}" data-tag="${i2}">${t2}</button>`).join("");
     const talk2 = byPad ? `Hold ${cap2(X2, "x")} to talk` : '<button type="button" class="talk" data-act="talk">Hold to talk</button><span class="cap">Ctrl</span>';
-    const save3 = byPad ? `${capWord(START)} save` : '<button type="button" class="save" data-act="save">Save</button><button type="button" class="drop" data-act="drop">Drop</button>';
+    const save4 = byPad ? `${capWord(START)} save` : '<button type="button" class="save" data-act="save">Save</button><button type="button" class="drop" data-act="drop">Drop</button>';
     stepEl.innerHTML = step5;
     tagsEl.innerHTML = tagsHtml;
-    footEl.innerHTML = `<span class="voice">${talk2}<span class="said">${voice}</span></span><span class="end">${save3}</span>`;
+    footEl.innerHTML = `<span class="voice">${talk2}<span class="said">${voice}</span></span><span class="end">${save4}</span>`;
     input.hidden = byPad;
     if (fresh3) {
       input.value = "";
@@ -90655,23 +90656,23 @@ __name(countUp, "countUp");
 // shopscreen.js
 var COLS = 6;
 var esc2 = /* @__PURE__ */ __name((s2) => String(s2).replace(/[&<>"]/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c2]), "esc");
-function createShopScreen({ save: save2, changed, padIn: padIn2 = /* @__PURE__ */ __name(() => null, "padIn") }) {
+function createShopScreen({ save: save3, changed, padIn: padIn2 = /* @__PURE__ */ __name(() => null, "padIn") }) {
   const el2 = document.createElement("div");
   el2.id = "shop";
   el2.className = "sticker";
   document.getElementById("ui").appendChild(el2);
   let open = false, at3 = 0, said = "";
   const padPrev = [];
-  function state(it2) {
-    const s2 = save2.get();
+  function state2(it2) {
+    const s2 = save3.get();
     if (s2.wear[it2.slot] === it2.id) return "worn";
     if (s2.owned.includes(it2.id)) return "owned";
     if (it2.price == null) return "feat";
     return it2.price <= s2.delta ? "buy" : "dear";
   }
-  __name(state, "state");
+  __name(state2, "state");
   function tile(it2, i2) {
-    const st2 = state(it2);
+    const st2 = state2(it2);
     const face = it2.slot === "palette" ? `<i class="sw" style="background:${it2.swatch}"></i>` : `<i class="sw trim" style="border-color:${it2.color}"></i>`;
     const price = st2 === "worn" ? "Worn" : st2 === "owned" ? "Owned" : st2 === "feat" ? "Feat" : `${deltaIcon(12)}${it2.price}`;
     const tag = it2.price == null ? "Feat" : { palette: "Palette", trim: "Trim" }[it2.slot];
@@ -90679,7 +90680,7 @@ function createShopScreen({ save: save2, changed, padIn: padIn2 = /* @__PURE__ *
   }
   __name(tile, "tile");
   function render() {
-    const s2 = save2.get(), it2 = CATALOG[at3], st2 = state(it2), gp2 = padIn2(), ok = buttonOr("A", "Enter", gp2);
+    const s2 = save3.get(), it2 = CATALOG[at3], st2 = state2(it2), gp2 = padIn2(), ok = buttonOr("A", "Enter", gp2);
     const act3 = { buy: `${ok}: buy for ${it2.price}`, dear: `${it2.price - s2.delta} more Delta to buy`, owned: `${ok}: put on`, worn: `${ok}: take off`, feat: "Earned on the feat board, not sold" }[st2];
     el2.innerHTML = `<h2>Shop</h2><p class="bank">${deltaIcon(16)} <b>${s2.delta}</b> Delta</p><div class="wall">${CATALOG.map(tile).join("")}</div><p class="what"><b>${esc2(it2.name)}</b> \xB7 ${esc2(it2.what)}</p><p class="dim">${esc2(said || act3)} \xB7 Looks only: no stats \xB7 ${buttonOr("B", "Esc", gp2)}: close</p>`;
     el2.querySelectorAll("button.tile").forEach((b2) => b2.addEventListener("click", () => {
@@ -90689,17 +90690,17 @@ function createShopScreen({ save: save2, changed, padIn: padIn2 = /* @__PURE__ *
   }
   __name(render, "render");
   function pick4() {
-    const it2 = CATALOG[at3], st2 = state(it2);
+    const it2 = CATALOG[at3], st2 = state2(it2);
     said = "";
     if (st2 === "buy") {
-      save2.buy(it2.id);
+      save3.buy(it2.id);
       said = `Bought ${it2.name}. You are wearing it.`;
       changed?.();
     } else if (st2 === "owned") {
-      save2.wear(it2.slot, it2.id);
+      save3.wear(it2.slot, it2.id);
       changed?.();
     } else if (st2 === "worn") {
-      save2.wear(it2.slot, null);
+      save3.wear(it2.slot, null);
       changed?.();
     } else if (st2 === "feat") said = "Earned on the feat board, not sold.";
     else said = "Not enough Delta yet. Every run pays, win or lose.";
@@ -90768,7 +90769,7 @@ __name(createShopScreen, "createShopScreen");
 
 // featboard.js
 var esc3 = /* @__PURE__ */ __name((s2) => String(s2).replace(/[&<>"]/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c2]), "esc");
-function createFeatBoard({ save: save2, padIn: padIn2 = /* @__PURE__ */ __name(() => null, "padIn") }) {
+function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name(() => null, "padIn") }) {
   const el2 = document.createElement("div");
   el2.id = "feats";
   el2.className = "sticker";
@@ -90776,7 +90777,7 @@ function createFeatBoard({ save: save2, padIn: padIn2 = /* @__PURE__ */ __name((
   let open = false;
   const padPrev = [];
   function render() {
-    const s2 = save2.get(), notes2 = board(s2), done3 = s2.feats.done.length;
+    const s2 = save3.get(), notes2 = board(s2), done3 = s2.feats.done.length;
     const note = /* @__PURE__ */ __name((f2, i2) => `<div class="note" style="--r:${[-1.5, 1.2, -0.6][i2 % 3]}deg"><b>${esc3(f2.name)}</b><span>${esc3(f2.what)}</span>` + (progress(s2, f2) ? `<i>${esc3(progress(s2, f2))}</i>` : "") + `<em>${deltaIcon(12)}+${f2.pay}${f2.look ? ` and ${esc3(item(f2.look).name)}` : ""}</em></div>`, "note");
     const trick = /* @__PURE__ */ __name((t2) => s2.feats.tricks.includes(t2.id) ? `<li class="found"><b>${esc3(t2.cls)}</b><span>${esc3(t2.name)} \u2713</span></li>` : `<li><b>${esc3(t2.cls)}</b><span>${esc3(t2.hint)}</span><em>${deltaIcon(12)}+${t2.pay}</em></li>`, "trick");
     const got = all2().toArray().filter((a2) => s2.achieved.includes(id2(a2)));
@@ -91065,6 +91066,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Visual lab (Options \u2192 Visual lab): lighting. Each zone has its own time of day; the Mine is dark, lit by your lantern, fires and spells.",
     "Experience shards from a kill high in a room no longer fly out past the walls and get lost.",
     "With a controller, the Options screen shows only controller buttons.",
     "The Bandit now swings his sword when his jump slash fires, with a thin arc behind the blade in place of the big crescent. A Cache has a sign by its entrance that explains the rule, and both of its signs show the slips you have left as pips.",
@@ -91202,6 +91204,191 @@ var changelog_default = [
   ] }
 ];
 
+// lab.js
+var STORE3 = "trip.lab";
+var LABS = [
+  { id: "lighting", name: "Lighting" }
+  // lab-light.js (TRIP-437)
+];
+function parseLab(text2) {
+  const s2 = { off: false };
+  try {
+    const saved = JSON.parse(text2 || "null");
+    if (saved?.off === true) s2.off = true;
+    for (const { id: id3 } of LABS) if (saved?.[id3] === false) s2[id3] = false;
+  } catch {
+  }
+  return s2;
+}
+__name(parseLab, "parseLab");
+var state = { off: false };
+try {
+  state = parseLab(localStorage.getItem(STORE3));
+} catch {
+}
+var save2 = /* @__PURE__ */ __name(() => {
+  try {
+    localStorage.setItem(STORE3, JSON.stringify(state));
+  } catch {
+  }
+}, "save");
+var labOn = /* @__PURE__ */ __name((id3) => !state.off && state[id3] !== false, "labOn");
+var labFlags = Object.defineProperties({}, Object.fromEntries(LABS.map(({ id: id3 }) => [id3, {
+  enumerable: true,
+  get: /* @__PURE__ */ __name(() => labOn(id3), "get"),
+  set: /* @__PURE__ */ __name((v3) => {
+    if (v3) delete state[id3];
+    else state[id3] = false;
+  }, "set")
+}])));
+var labRows = /* @__PURE__ */ __name(() => [
+  { name: "All lab effects", value: /* @__PURE__ */ __name(() => state.off ? "Off" : "On", "value"), flip: /* @__PURE__ */ __name(() => {
+    state.off = !state.off;
+    save2();
+  }, "flip") },
+  ...LABS.map(({ id: id3, name: name4 }) => ({
+    name: name4,
+    value: /* @__PURE__ */ __name(() => state.off ? "Off (all)" : state[id3] === false ? "Off" : "On", "value"),
+    flip: /* @__PURE__ */ __name(() => {
+      if (state[id3] === false) delete state[id3];
+      else state[id3] = false;
+      save2();
+    }, "flip")
+  }))
+], "labRows");
+
+// lab-light.js
+var AMBIENT = {
+  Forest: [1, 0.97, 0.9],
+  // bright morning
+  Mine: [0.42, 0.4, 0.5],
+  // dark: your lantern and its fires light it
+  Castle: [0.9, 0.82, 0.78],
+  // dusk: a soft warm dimming, its candles lit
+  Spire: [0.66, 0.7, 0.8]
+  // night and storm: a soft cool one
+};
+var FLOOR = 0.3;
+var LIGHT_Z = 0.15;
+var DARK = 0.8;
+var WARM = [1, 0.78, 0.45];
+var LANTERN = [0.5, 0.38, 0.2];
+var SHOT = { dart: [0.35, 0.65, 0.25], hex: [0.5, 0.3, 0.65], stone: null };
+var SPELL = { Firebolt: [0.65, 0.35, 0.15], Bolt: [0.3, 0.5, 0.65], Orb: [0.4, 0.4, 0.65], HexDrop: [0.45, 0.25, 0.65], Acid: [0.3, 0.65, 0.25], Hammer: [0.65, 0.6, 0.3] };
+function lightsOf(world2, zone) {
+  const amb = AMBIENT[zone], out = [];
+  if (!amb) return out;
+  const players = world2.players.toArray();
+  if (Math.max(...amb) <= DARK) for (const p2 of players) out.push({ x: p2.x, y: p2.y + 1, r: 4, c: LANTERN });
+  for (const n2 of world2.npcs.toArray()) if (n2.role instanceof Campfire && !n2.role.used) out.push({ x: n2.x, y: n2.y + 0.8, r: 7, c: WARM });
+  for (const s2 of world2.strikes.toArray()) {
+    const c2 = SPELL[s2.effect.constructor.name], o2 = players[s2.owner] ?? players[0];
+    if (!c2 || s2.wait > 0 || !o2) continue;
+    const b2 = strike_box(s2, o2.x, o2.y);
+    out.push({ x: b2.x + b2.w / 2, y: b2.y + b2.h / 2, r: 2.5, c: c2 });
+  }
+  for (const s2 of world2.projectiles.toArray()) {
+    const c2 = SHOT[shotArt(s2)];
+    if (c2) out.push({ x: s2.x, y: s2.y, r: 2, c: c2 });
+  }
+  return out;
+}
+__name(lightsOf, "lightsOf");
+var GLOWS = { candles: { r: 2.2, c: [0.3, 0.2, 0.06] } };
+var decoLights = /* @__PURE__ */ __name((decos) => decos.filter((d2) => GLOWS[d2.name]).map((d2) => ({ x: d2.x, y: d2.y + d2.tall * 0.8, ...GLOWS[d2.name] })), "decoLights");
+var MAX = 64;
+function createLight(THREE, renderer2, scene2) {
+  const rt2 = new THREE.WebGLRenderTarget(1, 1);
+  const lightScene = new THREE.Scene(), lightCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+  lightCam.position.z = 50;
+  const disc = new THREE.ShaderMaterial({
+    vertexShader: "varying vec2 v; varying vec3 c; void main() { v = uv * 2.0 - 1.0; c = instanceColor; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }",
+    fragmentShader: "varying vec2 v; varying vec3 c; void main() { float d = 1.0 - dot(v, v); gl_FragColor = vec4(c * max(d, 0.0) * max(d, 0.0), 1.0); }",
+    blending: THREE.AdditiveBlending,
+    depthTest: false,
+    depthWrite: false,
+    transparent: true
+  });
+  const discs = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), disc, MAX);
+  discs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
+  discs.frustumCulled = false;
+  lightScene.add(discs);
+  const layer = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+    uniforms: { light: { value: rt2.texture }, amb: { value: 1 }, size: { value: new THREE.Vector2(1, 1) } },
+    vertexShader: "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `uniform sampler2D light; uniform float amb; uniform vec2 size;
+      void main() {
+        vec3 l = texture2D(light, gl_FragCoord.xy / size).rgb;
+        float m = max(max(l.r, l.g), max(l.b, 1e-3)), t = clamp((m - amb) / max(1.0 - amb, 1e-3), 0.0, 1.0) * 3.0;
+        float q = (floor(t) + smoothstep(0.85, 1.0, fract(t))) / 3.0; // (the step's edge, a little soft)
+        gl_FragColor = vec4(max(l * ((amb + q * (1.0 - amb)) / m), vec3(${FLOOR.toFixed(2)})), 1.0);
+      }`,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.DstColorFactor,
+    blendDst: THREE.ZeroFactor,
+    depthWrite: false,
+    transparent: true
+  }));
+  layer.frustumCulled = false;
+  scene2.add(layer);
+  let room4 = null, glowing = [];
+  const decos = /* @__PURE__ */ __name(() => glowing.filter((o2) => o2.visible).map((o2) => {
+    let x2 = 0, y2 = 0;
+    for (let p2 = o2; p2; p2 = p2.parent) {
+      x2 += p2.position.x;
+      y2 += p2.position.y;
+    }
+    return { name: o2.userData.deco, x: x2, y: y2 - Math.abs(o2.scale.y) / 2, tall: Math.abs(o2.scale.y) };
+  }), "decos");
+  const m2 = new THREE.Matrix4(), col = new THREE.Color(), clear3 = new THREE.Color(), size3 = new THREE.Vector2();
+  function frame2(world2, zone, camera2, now, calm2) {
+    const amb = AMBIENT[zone];
+    layer.visible = !!amb && labOn("lighting");
+    if (!layer.visible) return;
+    renderer2.getDrawingBufferSize(size3);
+    const w2 = Math.max(1, Math.round(size3.x / 4)), h2 = Math.max(1, Math.round(size3.y / 4));
+    if (rt2.width !== w2 || rt2.height !== h2) rt2.setSize(w2, h2);
+    layer.material.uniforms.size.value.copy(size3);
+    layer.material.uniforms.amb.value = Math.max(...amb);
+    const vw = camera2.right - camera2.left, vh2 = camera2.top - camera2.bottom;
+    layer.position.set(camera2.position.x, camera2.position.y, LIGHT_Z);
+    layer.scale.set(vw, vh2, 1);
+    Object.assign(lightCam, { left: camera2.left, right: camera2.right, top: camera2.top, bottom: camera2.bottom });
+    lightCam.position.x = camera2.position.x;
+    lightCam.position.y = camera2.position.y;
+    lightCam.updateProjectionMatrix();
+    if (world2.level !== room4) {
+      room4 = world2.level;
+      glowing = [];
+      scene2.traverse((o2) => {
+        if (GLOWS[o2.userData.deco]) glowing.push(o2);
+      });
+    }
+    const lights = [...lightsOf(world2, zone), ...decoLights(decos())];
+    let n2 = 0;
+    for (const L2 of lights) {
+      if (n2 >= MAX || Math.abs(L2.x - camera2.position.x) > vw / 2 + L2.r || Math.abs(L2.y - camera2.position.y) > vh2 / 2 + L2.r) continue;
+      const r2 = L2.r * (calm2 ? 1 : 1 + 0.04 * Math.sin(now / 70 + L2.x * 3));
+      discs.setMatrixAt(n2, m2.makeScale(r2, r2, 1).setPosition(L2.x, L2.y, 0));
+      discs.setColorAt(n2++, col.setRGB(...L2.c));
+    }
+    discs.count = n2;
+    discs.instanceMatrix.needsUpdate = true;
+    discs.instanceColor.needsUpdate = true;
+    const was2 = renderer2.getRenderTarget(), wasAlpha = renderer2.getClearAlpha();
+    renderer2.getClearColor(clear3);
+    renderer2.setRenderTarget(rt2);
+    renderer2.setClearColor(col.setRGB(...amb), 1);
+    renderer2.clear();
+    renderer2.render(lightScene, lightCam);
+    renderer2.setRenderTarget(was2);
+    renderer2.setClearColor(clear3, wasAlpha);
+  }
+  __name(frame2, "frame");
+  return { frame: frame2 };
+}
+__name(createLight, "createLight");
+
 // main.js
 var DT = 1 / 60;
 var VIEW_H = 13.5;
@@ -91211,6 +91398,7 @@ renderer.setPixelRatio(devicePixelRatio);
 document.body.prepend(renderer.domElement);
 var scene = new rc();
 var fx = createHitFeel(scene);
+var light = createLight(three_module_min_exports, renderer, scene);
 scene.background = new Kr(723723);
 var camera = new ba(-1, 1, 1, -1, 0.1, 100);
 camera.position.z = 50;
@@ -91248,6 +91436,7 @@ var delta = createSave(localStorage, { runs: /* @__PURE__ */ __name(() => {
   }
 }, "runs") });
 window.game.save = () => delta.get();
+window.game.lab = labFlags;
 window.game.elites = { Swift, Thorned, Splitting };
 window.game.camp = () => {
   world = load_camp(world, Math.max(1, world.depth));
@@ -91702,6 +91891,7 @@ function decorate(group2, r2, open, set2, deco, doors) {
       }
       if (front) frontDeco.push(m2);
       if (!hang) fx.plant(m2, name4);
+      m2.userData.deco = name4;
       group2.add(m2);
     }
   }, "place");
@@ -92800,7 +92990,7 @@ function chestTexture(open) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), W3 = 300, H3 = 256;
   c2.width = W3;
   c2.height = H3;
-  const INK3 = "#3b2b25", WOOD = "#b0703d", DARK = "#7f4a28", GOLD3 = "#ffc21a", GOLD_D = "#c98a12";
+  const INK3 = "#3b2b25", WOOD = "#b0703d", DARK2 = "#7f4a28", GOLD3 = "#ffc21a", GOLD_D = "#c98a12";
   const body3 = /* @__PURE__ */ __name(() => {
     g2.beginPath();
     g2.roundRect(40, 120, 220, 112, 14);
@@ -92853,7 +93043,7 @@ function chestTexture(open) {
       g2.stroke();
     }
   } else {
-    g2.strokeStyle = DARK;
+    g2.strokeStyle = DARK2;
     g2.lineWidth = 4;
     g2.beginPath();
     g2.moveTo(48, 108);
@@ -92872,7 +93062,7 @@ function chestTexture(open) {
   body3();
   g2.fillStyle = WOOD;
   g2.fill();
-  g2.strokeStyle = DARK;
+  g2.strokeStyle = DARK2;
   g2.lineWidth = 4;
   for (const y2 of [158, 194]) {
     g2.beginPath();
@@ -95587,7 +95777,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"f6218f0"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "5a98c7541877" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"7772784"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "5a98c7541877" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -95633,6 +95823,8 @@ var options2 = createOptionsScreen({ version: VERSION2, guide: hudTips.guide, so
       resize();
     }, "flip") }
   ],
+  lab: labRows(),
+  // (TRIP-437..442, lab.js)
   playtest: [
     { name: "Body hitbox", key: "B", value: /* @__PURE__ */ __name(() => onOff(showBox), "value"), flip: /* @__PURE__ */ __name(() => {
       showBox = !showBox;
@@ -97749,6 +97941,7 @@ function frameBody(now) {
     if (started) requestAnimationFrame(frame);
     return;
   }
+  light.frame(world, pal.name, camera, now, calm);
   renderer.render(scene, camera);
   drawNumbers(now);
   const unlockedNow = new Set(world.unlocked.toArray());
