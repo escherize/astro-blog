@@ -17780,6 +17780,8 @@ __export(enemy_exports, {
   Ailments$Ailments$4: () => Ailments$Ailments$4,
   Ailments$Ailments$5: () => Ailments$Ailments$5,
   Ailments$Ailments$6: () => Ailments$Ailments$6,
+  Ailments$Ailments$7: () => Ailments$Ailments$7,
+  Ailments$Ailments$brew: () => Ailments$Ailments$brew,
   Ailments$Ailments$chill: () => Ailments$Ailments$chill,
   Ailments$Ailments$poison: () => Ailments$Ailments$poison,
   Ailments$Ailments$root: () => Ailments$Ailments$root,
@@ -18220,6 +18222,7 @@ __export(enemy_exports, {
   bounce_height: () => bounce_height,
   bounce_reach: () => bounce_reach,
   bounce_time: () => bounce_time,
+  brewed: () => brewed,
   bury: () => bury,
   can_be_elite: () => can_be_elite,
   catalyst_burst: () => catalyst_burst,
@@ -19148,7 +19151,7 @@ var Ailments = class extends CustomType {
   static {
     __name(this, "Ailments");
   }
-  constructor(chill, root, weak, poison, stun, stacks, venom) {
+  constructor(chill, root, weak, poison, stun, stacks, venom, brew2) {
     super();
     this.chill = chill;
     this.root = root;
@@ -19157,9 +19160,10 @@ var Ailments = class extends CustomType {
     this.stun = stun;
     this.stacks = stacks;
     this.venom = venom;
+    this.brew = brew2;
   }
 };
-var Ailments$Ailments = /* @__PURE__ */ __name((chill, root, weak, poison, stun, stacks, venom) => new Ailments(chill, root, weak, poison, stun, stacks, venom), "Ailments$Ailments");
+var Ailments$Ailments = /* @__PURE__ */ __name((chill, root, weak, poison, stun, stacks, venom, brew2) => new Ailments(chill, root, weak, poison, stun, stacks, venom, brew2), "Ailments$Ailments");
 var Ailments$isAilments = /* @__PURE__ */ __name((value) => value instanceof Ailments, "Ailments$isAilments");
 var Ailments$Ailments$chill = /* @__PURE__ */ __name((value) => value.chill, "Ailments$Ailments$chill");
 var Ailments$Ailments$0 = /* @__PURE__ */ __name((value) => value.chill, "Ailments$Ailments$0");
@@ -19175,6 +19179,8 @@ var Ailments$Ailments$stacks = /* @__PURE__ */ __name((value) => value.stacks, "
 var Ailments$Ailments$5 = /* @__PURE__ */ __name((value) => value.stacks, "Ailments$Ailments$5");
 var Ailments$Ailments$venom = /* @__PURE__ */ __name((value) => value.venom, "Ailments$Ailments$venom");
 var Ailments$Ailments$6 = /* @__PURE__ */ __name((value) => value.venom, "Ailments$Ailments$6");
+var Ailments$Ailments$brew = /* @__PURE__ */ __name((value) => value.brew, "Ailments$Ailments$brew");
+var Ailments$Ailments$7 = /* @__PURE__ */ __name((value) => value.brew, "Ailments$Ailments$7");
 var Enemy = class extends CustomType {
   static {
     __name(this, "Enemy");
@@ -19938,20 +19944,80 @@ function is_boss(kind2) {
   return kind2 instanceof Boss || kind2 instanceof Thornmother || kind2 instanceof Foreman || kind2 instanceof BellKeeper;
 }
 __name(is_boss, "is_boss");
+function poison_share(e2) {
+  return max(
+    1,
+    (() => {
+      let $3 = is_boss(e2.kind);
+      if ($3) {
+        return globalThis.Math.trunc(e2.max_hp / 200);
+      } else {
+        return globalThis.Math.trunc(e2.max_hp * 2 / 100);
+      }
+    })()
+  );
+}
+__name(poison_share, "poison_share");
 function poison_bite(e2) {
-  let _block;
-  let $3 = is_boss(e2.kind);
-  if ($3) {
-    _block = globalThis.Math.trunc(e2.max_hp / 200);
-  } else {
-    _block = globalThis.Math.trunc(e2.max_hp * 2 / 100);
-  }
-  let share = _block;
-  let share$1 = identity(max(1, max(share, e2.ail.venom)));
+  let share = identity(max(poison_share(e2), e2.ail.venom)) * e2.ail.brew;
   let k2 = 1 + 0.5 * identity(max(0, e2.ail.stacks - 1));
-  return max(1, round(share$1 * k2));
+  return max(1, round(share * k2));
 }
 __name(poison_bite, "poison_bite");
+function brewed(e2, k2) {
+  return new Enemy(
+    e2.id,
+    e2.kind,
+    e2.x,
+    e2.y,
+    e2.vx,
+    e2.vy,
+    e2.home_x,
+    e2.home_y,
+    e2.facing,
+    e2.grounded,
+    e2.wall,
+    e2.hp,
+    e2.max_hp,
+    e2.respawn,
+    e2.flash,
+    e2.mode,
+    e2.cooldown,
+    e2.pattern,
+    e2.awake,
+    e2.tier,
+    (() => {
+      let _record = e2.ail;
+      return new Ailments(
+        _record.chill,
+        _record.root,
+        _record.weak,
+        _record.poison,
+        _record.stun,
+        _record.stacks,
+        _record.venom,
+        max3(e2.ail.brew, k2)
+      );
+    })(),
+    e2.robbed,
+    e2.ward,
+    e2.stroll,
+    e2.seed,
+    e2.tether,
+    e2.mend,
+    e2.mended,
+    e2.dead,
+    e2.grace,
+    e2.linked,
+    e2.guard,
+    e2.risen,
+    e2.halved,
+    e2.elite,
+    e2.bare,
+    e2.phase
+  );
+}
+__name(brewed, "brewed");
 function detonate(e2) {
   let bites = truncate(e2.ail.poison / 0.5);
   let $3 = e2.ail.stacks > 0 && bites > 0 && e2.hp > 0;
@@ -19991,7 +20057,8 @@ function detonate(e2) {
             0,
             _record.stun,
             0,
-            0
+            0,
+            1
           );
         })(),
         e2.robbed,
@@ -20190,7 +20257,7 @@ function spawn(id3, kind2, x2, y2) {
     })(),
     kind2 instanceof Flyer || kind2 instanceof Wisp || kind2 instanceof Bouncer || kind2 instanceof Dummy || kind2 instanceof Totem,
     1,
-    new Ailments(0, 0, 0, 0, 0, 0, 0),
+    new Ailments(0, 0, 0, 0, 0, 0, 0, 1),
     false,
     0,
     0 - pause,
@@ -20223,7 +20290,8 @@ function afflict(e2, status, seconds) {
         a2.poison,
         a2.stun,
         a2.stacks,
-        a2.venom
+        a2.venom,
+        a2.brew
       );
     } else if (status instanceof Root) {
       _block = a2;
@@ -20235,7 +20303,8 @@ function afflict(e2, status, seconds) {
         a2.poison,
         a2.stun,
         a2.stacks,
-        a2.venom
+        a2.venom,
+        a2.brew
       );
     } else if (status instanceof Poison) {
       _block = new Ailments(
@@ -20245,7 +20314,8 @@ function afflict(e2, status, seconds) {
         max3(a2.poison, seconds),
         a2.stun,
         min(poison_cap, a2.stacks + 1),
-        a2.venom
+        a2.venom,
+        a2.brew
       );
     } else {
       _block = a2;
@@ -20258,7 +20328,8 @@ function afflict(e2, status, seconds) {
       a2.poison,
       a2.stun,
       a2.stacks,
-      a2.venom
+      a2.venom,
+      a2.brew
     );
   } else if (status instanceof Root) {
     _block = new Ailments(
@@ -20268,7 +20339,8 @@ function afflict(e2, status, seconds) {
       a2.poison,
       a2.stun,
       a2.stacks,
-      a2.venom
+      a2.venom,
+      a2.brew
     );
   } else if (status instanceof Weak) {
     _block = new Ailments(
@@ -20278,7 +20350,8 @@ function afflict(e2, status, seconds) {
       a2.poison,
       a2.stun,
       a2.stacks,
-      a2.venom
+      a2.venom,
+      a2.brew
     );
   } else if (status instanceof Poison) {
     _block = new Ailments(
@@ -20288,7 +20361,8 @@ function afflict(e2, status, seconds) {
       max3(a2.poison, seconds),
       a2.stun,
       min(poison_cap, a2.stacks + 1),
-      a2.venom
+      a2.venom,
+      a2.brew
     );
   } else {
     _block = new Ailments(
@@ -20298,7 +20372,8 @@ function afflict(e2, status, seconds) {
       a2.poison,
       max3(a2.stun, seconds),
       a2.stacks,
-      a2.venom
+      a2.venom,
+      a2.brew
     );
   }
   let ail = _block;
@@ -20375,7 +20450,8 @@ function envenom(e2, seconds, bite) {
         _record.poison,
         _record.stun,
         _record.stacks,
-        max(e$1.ail.venom, bite)
+        max(e$1.ail.venom, bite),
+        _record.brew
       );
     })(),
     e$1.robbed,
@@ -33988,7 +34064,7 @@ function raise(e2) {
     0,
     true,
     e2.tier,
-    new Ailments(0, 0, 0, 0, 0, 0, 0),
+    new Ailments(0, 0, 0, 0, 0, 0, 0, 1),
     e2.robbed,
     0,
     e2.stroll,
@@ -34881,13 +34957,14 @@ function tick(e2, dt2) {
     let _block$1;
     let $32 = down(a2.poison) > 0;
     if ($32) {
-      _block$1 = [a2.stacks, a2.venom];
+      _block$1 = [a2.stacks, a2.venom, a2.brew];
     } else {
-      _block$1 = [0, 0];
+      _block$1 = [0, 0, 1];
     }
     let $22 = _block$1;
     let stacks = $22[0];
     let venom = $22[1];
+    let brew2 = $22[2];
     return new Enemy(
       e2.id,
       e2.kind,
@@ -34916,7 +34993,8 @@ function tick(e2, dt2) {
         down(a2.poison),
         down(a2.stun),
         stacks,
-        venom
+        venom,
+        brew2
       ),
       e2.robbed,
       max3(0, e2.ward - dt2),
@@ -44143,6 +44221,7 @@ var crescent_speed = 14;
 var crescent_reach = 6;
 var hammer_hit = 1.5;
 var caltrops_ttl = 3;
+var splash_ttl = 0.15;
 var acid_splash = 6;
 var bounce_keep = 0.55;
 var bounce_lift = 11;
@@ -44715,7 +44794,7 @@ function land2(s2, floor2) {
       size3,
       0,
       0,
-      0.15,
+      splash_ttl,
       s2.follow,
       true,
       s2.damage,
@@ -45973,14 +46052,44 @@ function forged(name4, steps2) {
   if (steps2 === 0) {
     return capitalise(name4);
   } else if (steps2 === 1) {
-    return "Barbed " + name4;
+    if (name4 === "flask") {
+      return "Thorn-brew flask";
+    } else if (name4 === "wand") {
+      return "Thorn-carved " + name4;
+    } else if (name4 === "hex wand") {
+      return "Thorn-carved " + name4;
+    } else {
+      return "Barbed " + name4;
+    }
   } else if (steps2 === 2) {
-    return "Mine-steel " + name4;
+    if (name4 === "flask") {
+      return "Strong-brew flask";
+    } else if (name4 === "wand") {
+      return "Deep-rune " + name4;
+    } else if (name4 === "hex wand") {
+      return "Deep-rune " + name4;
+    } else {
+      return "Mine-steel " + name4;
+    }
+  } else if (name4 === "flask") {
+    return "Black-venom flask";
+  } else if (name4 === "wand") {
+    return "Warden-rune " + name4;
+  } else if (name4 === "hex wand") {
+    return "Warden-rune " + name4;
   } else {
     return "Warden-iron " + name4;
   }
 }
 __name(forged, "forged");
+function forged_gain(name4) {
+  if (name4 === "flask") {
+    return "poison";
+  } else {
+    return "damage";
+  }
+}
+__name(forged_gain, "forged_gain");
 function swing_pace(w2) {
   let $3 = w2.name;
   if ($3 === "greatsword") {
@@ -51126,7 +51235,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks2, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack2, stats, lvl, xp3, points, hp2, invuln, hurt2, scalded, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, materials, offer, route, banked, goal_due, recoil3) {
+  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks2, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack2, stats, lvl, xp3, points, hp2, invuln, hurt2, scalded, rockets, rocket_coyote, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, materials, offer, route, banked, goal_due, recoil3) {
     super();
     this.x = x2;
     this.y = y2;
@@ -51204,6 +51313,8 @@ var Player = class extends CustomType {
     this.invuln = invuln;
     this.hurt = hurt2;
     this.scalded = scalded;
+    this.rockets = rockets;
+    this.rocket_coyote = rocket_coyote;
     this.hexed = hexed;
     this.venom = venom;
     this.doses = doses;
@@ -51781,9 +51892,12 @@ var shatter_chill = 3;
 var scald_wait = 1.5;
 var jump_speed = 20;
 var blast_push = 13;
+var stack_grace = 0.6;
 var rocket_speed = 26;
 var splash_core = 0.5;
 var burst_reach = 1.6;
+var rocket_drop = 1;
+var rocket_reach = 1;
 var knockdown = 0.75;
 var encore_stun = 0.75;
 var downbeat_stun = 0.5;
@@ -51846,6 +51960,7 @@ var long_charge = 1.5;
 var wall_coyote_time = 0.1;
 var buffer_time = 0.12;
 var coyote_time = 0.1;
+var rocket_grace = 0.2;
 var dash_exit = 0.45;
 var idle2 = /* @__PURE__ */ new Input(0, 0, false, false, false, false);
 var charge_rules = /* @__PURE__ */ prepend(
@@ -52164,15 +52279,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2247,
+      2257,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 71852,
-        end: 71886,
-        pattern_start: 71863,
-        pattern_end: 71870
+        start: 72320,
+        end: 72354,
+        pattern_start: 72331,
+        pattern_end: 72338
       }
     );
   } else {
@@ -52271,6 +52386,8 @@ function spare(world2, ids) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -52439,6 +52556,8 @@ function crash_ready(world2) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -52936,7 +53055,8 @@ function thaw(e2, yes) {
           _record.poison,
           _record.stun,
           _record.stacks,
-          _record.venom
+          _record.venom,
+          _record.brew
         );
       })(),
       e2.robbed,
@@ -53077,6 +53197,8 @@ function vaulted(world2, targets2) {
             p2.invuln,
             p2.hurt,
             p2.scalded,
+            p2.rockets,
+            p2.rocket_coyote,
             p2.hexed,
             p2.venom,
             p2.doses,
@@ -53451,15 +53573,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "let_assert",
         FILEPATH4,
         "game",
-        4106,
+        4144,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 131655,
-          end: 131711,
-          pattern_start: 131666,
-          pattern_end: 131671
+          start: 133048,
+          end: 133104,
+          pattern_start: 133059,
+          pattern_end: 133064
         }
       );
     }
@@ -53547,6 +53669,8 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p2.invuln,
     p2.hurt,
     p2.scalded,
+    p2.rockets,
+    p2.rocket_coyote,
     p2.hexed,
     p2.venom,
     p2.doses,
@@ -53682,6 +53806,8 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$1.invuln,
       p$1.hurt,
       p$1.scalded,
+      p$1.rockets,
+      p$1.rocket_coyote,
       p$1.hexed,
       p$1.venom,
       p$1.doses,
@@ -53798,6 +53924,8 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$2.invuln,
       p$2.hurt,
       p$2.scalded,
+      p$2.rockets,
+      p$2.rocket_coyote,
       p$2.hexed,
       p$2.venom,
       p$2.doses,
@@ -53912,6 +54040,8 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
           p$3.invuln,
           p$3.hurt,
           p$3.scalded,
+          p$3.rockets,
+          p$3.rocket_coyote,
           p$3.hexed,
           p$3.venom,
           p$3.doses,
@@ -54019,6 +54149,8 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
           p$3.invuln,
           p$3.hurt,
           p$3.scalded,
+          p$3.rockets,
+          p$3.rocket_coyote,
           p$3.hexed,
           p$3.venom,
           p$3.doses,
@@ -54127,6 +54259,8 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         p$3.invuln,
         p$3.hurt,
         p$3.scalded,
+        p$3.rockets,
+        p$3.rocket_coyote,
         p$3.hexed,
         p$3.venom,
         p$3.doses,
@@ -54250,6 +54384,8 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p$4.invuln,
     p$4.hurt,
     p$4.scalded,
+    p$4.rockets,
+    p$4.rocket_coyote,
     p$4.hexed,
     p$4.venom,
     p$4.doses,
@@ -54366,6 +54502,8 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       p$5.invuln,
       p$5.hurt,
       p$5.scalded,
+      p$5.rockets,
+      p$5.rocket_coyote,
       p$5.hexed,
       p$5.venom,
       p$5.doses,
@@ -54494,6 +54632,8 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     p$6.invuln,
     p$6.hurt,
     p$6.scalded,
+    p$6.rockets,
+    p$6.rocket_coyote,
     p$6.hexed,
     p$6.venom,
     p$6.doses,
@@ -54995,6 +55135,8 @@ function leapfrog(world2, before, dt2) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -55175,6 +55317,8 @@ function crouch_buff(world2) {
       p2.invuln,
       p2.hurt,
       p2.scalded,
+      p2.rockets,
+      p2.rocket_coyote,
       p2.hexed,
       p2.venom,
       p2.doses,
@@ -55400,6 +55544,8 @@ function cross_up(world2, before, dt2) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -55514,15 +55660,15 @@ function arena_at(run_seed, depth) {
       "let_assert",
       FILEPATH4,
       "game",
-      1388,
+      1396,
       "arena_at",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 47095,
-        end: 47138,
-        pattern_start: 47106,
-        pattern_end: 47118
+        start: 47519,
+        end: 47562,
+        pattern_start: 47530,
+        pattern_end: 47542
       }
     );
   } else {
@@ -57349,6 +57495,8 @@ function load_room(world2, t2, depth, breather, extra_foes) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -57591,6 +57739,8 @@ function new_world(seed) {
     0,
     0,
     max_hp2(new Stats(0, 0, 0)),
+    0,
+    0,
     0,
     0,
     0,
@@ -58045,6 +58195,8 @@ function with_route(world2, route) {
           _record.invuln,
           _record.hurt,
           _record.scalded,
+          _record.rockets,
+          _record.rocket_coyote,
           _record.hexed,
           _record.venom,
           _record.doses,
@@ -58206,6 +58358,8 @@ function with_goal_due(world2, due) {
           _record.invuln,
           _record.hurt,
           _record.scalded,
+          _record.rockets,
+          _record.rocket_coyote,
           _record.hexed,
           _record.venom,
           _record.doses,
@@ -58518,6 +58672,8 @@ function raise2(p2, axis, n2) {
     p2.invuln,
     p2.hurt,
     p2.scalded,
+    p2.rockets,
+    p2.rocket_coyote,
     p2.hexed,
     p2.venom,
     p2.doses,
@@ -58621,6 +58777,8 @@ function raise2(p2, axis, n2) {
     q2.invuln,
     q2.hurt,
     q2.scalded,
+    q2.rockets,
+    q2.rocket_coyote,
     q2.hexed,
     q2.venom,
     q2.doses,
@@ -58729,6 +58887,8 @@ function apply_node(p2, kind2) {
       p2.invuln,
       p2.hurt,
       p2.scalded,
+      p2.rockets,
+      p2.rocket_coyote,
       p2.hexed,
       p2.venom,
       p2.doses,
@@ -58854,6 +59014,8 @@ function apply_node(p2, kind2) {
         q2.invuln,
         q2.hurt,
         q2.scalded,
+        q2.rockets,
+        q2.rocket_coyote,
         q2.hexed,
         q2.venom,
         q2.doses,
@@ -58985,6 +59147,8 @@ function apply_node(p2, kind2) {
         q2.invuln,
         q2.hurt,
         q2.scalded,
+        q2.rockets,
+        q2.rocket_coyote,
         q2.hexed,
         q2.venom,
         q2.doses,
@@ -59367,6 +59531,8 @@ function apply_node(p2, kind2) {
         p$1.invuln,
         p$1.hurt,
         p$1.scalded,
+        p$1.rockets,
+        p$1.rocket_coyote,
         p$1.hexed,
         p$1.venom,
         p$1.doses,
@@ -59654,6 +59820,8 @@ function apply_node(p2, kind2) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -59762,6 +59930,8 @@ function apply_node(p2, kind2) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -60011,6 +60181,8 @@ function apply_node(p2, kind2) {
           p$1.invuln,
           p$1.hurt,
           p$1.scalded,
+          p$1.rockets,
+          p$1.rocket_coyote,
           p$1.hexed,
           p$1.venom,
           p$1.doses,
@@ -60115,6 +60287,8 @@ function apply_node(p2, kind2) {
           p$1.invuln,
           p$1.hurt,
           p$1.scalded,
+          p$1.rockets,
+          p$1.rocket_coyote,
           p$1.hexed,
           p$1.venom,
           p$1.doses,
@@ -60242,6 +60416,8 @@ function apply_node(p2, kind2) {
           p$1.invuln,
           p$1.hurt,
           p$1.scalded,
+          p$1.rockets,
+          p$1.rocket_coyote,
           p$1.hexed,
           p$1.venom,
           p$1.doses,
@@ -60346,6 +60522,8 @@ function apply_node(p2, kind2) {
           p$1.invuln,
           p$1.hurt,
           p$1.scalded,
+          p$1.rockets,
+          p$1.rocket_coyote,
           p$1.hexed,
           p$1.venom,
           p$1.doses,
@@ -60450,6 +60628,8 @@ function apply_node(p2, kind2) {
           p$1.invuln,
           p$1.hurt,
           p$1.scalded,
+          p$1.rockets,
+          p$1.rocket_coyote,
           p$1.hexed,
           p$1.venom,
           p$1.doses,
@@ -60554,6 +60734,8 @@ function apply_node(p2, kind2) {
           p$1.invuln,
           p$1.hurt,
           p$1.scalded,
+          p$1.rockets,
+          p$1.rocket_coyote,
           p$1.hexed,
           p$1.venom,
           p$1.doses,
@@ -60721,6 +60903,8 @@ function transmute(world2, id3, otherwise) {
             p2.invuln,
             p2.hurt,
             p2.scalded,
+            p2.rockets,
+            p2.rocket_coyote,
             p2.hexed,
             p2.venom,
             p2.doses,
@@ -60944,6 +61128,8 @@ function level_up(world2, id3, otherwise) {
               p2.invuln,
               p2.hurt,
               p2.scalded,
+              p2.rockets,
+              p2.rocket_coyote,
               p2.hexed,
               p2.venom,
               p2.doses,
@@ -61127,6 +61313,8 @@ function level_up(world2, id3, otherwise) {
               p2.invuln,
               p2.hurt,
               p2.scalded,
+              p2.rockets,
+              p2.rocket_coyote,
               p2.hexed,
               p2.venom,
               p2.doses,
@@ -61311,6 +61499,8 @@ function take_node(world2, id3) {
               p2.invuln,
               p2.hurt,
               p2.scalded,
+              p2.rockets,
+              p2.rocket_coyote,
               p2.hexed,
               p2.venom,
               p2.doses,
@@ -61507,6 +61697,8 @@ function spend_route(loop$world, loop$budget) {
               p2.invuln,
               p2.hurt,
               p2.scalded,
+              p2.rockets,
+              p2.rocket_coyote,
               p2.hexed,
               p2.venom,
               p2.doses,
@@ -62085,6 +62277,8 @@ function camp_rest(world2) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -62525,6 +62719,8 @@ function choose_class(world2, keystone) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -63171,6 +63367,8 @@ function apply_reward(p2, r2) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -63275,6 +63473,8 @@ function apply_reward(p2, r2) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -63717,15 +63917,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9788,
+      9915,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 325081,
-        end: 325131,
-        pattern_start: 325092,
-        pattern_end: 325099
+        start: 330108,
+        end: 330158,
+        pattern_start: 330119,
+        pattern_end: 330126
       }
     );
   } else {
@@ -64005,6 +64205,8 @@ function enter_room(p2, reward, depth) {
     p2.invuln,
     p2.hurt,
     p2.scalded,
+    p2.rockets,
+    p2.rocket_coyote,
     p2.hexed,
     p2.venom,
     p2.doses,
@@ -64108,6 +64310,8 @@ function enter_room(p2, reward, depth) {
     p$1.invuln,
     p$1.hurt,
     p$1.scalded,
+    p$1.rockets,
+    p$1.rocket_coyote,
     p$1.hexed,
     p$1.venom,
     p$1.doses,
@@ -64407,6 +64611,8 @@ function enter_trail(world2, moves, d2) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -66195,6 +66401,8 @@ function check_clear(world2) {
               p2.invuln,
               p2.hurt,
               p2.scalded,
+              p2.rockets,
+              p2.rocket_coyote,
               p2.hexed,
               p2.venom,
               p2.doses,
@@ -66309,6 +66517,8 @@ function check_clear(world2) {
             p$1.invuln,
             p$1.hurt,
             p$1.scalded,
+            p$1.rockets,
+            p$1.rocket_coyote,
             p$1.hexed,
             p$1.venom,
             p$1.doses,
@@ -66439,6 +66649,8 @@ function check_clear(world2) {
             p2.invuln,
             p2.hurt,
             p2.scalded,
+            p2.rockets,
+            p2.rocket_coyote,
             p2.hexed,
             p2.venom,
             p2.doses,
@@ -66778,7 +66990,8 @@ function ring_gongs(world2, before, was2, dt2) {
                 0,
                 _record.stun,
                 0,
-                0
+                0,
+                _record.brew
               );
             })(),
             e2.robbed,
@@ -66993,6 +67206,8 @@ function go_in(world2, h2) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -67192,6 +67407,8 @@ function come_back(world2, a2) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -67381,6 +67598,8 @@ function away(world2, a2, up_fresh, move_x) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -67717,15 +67936,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9333,
+      9460,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 309766,
-        end: 309817,
-        pattern_start: 309777,
-        pattern_end: 309787
+        start: 314793,
+        end: 314844,
+        pattern_start: 314804,
+        pattern_end: 314814
       }
     );
   }
@@ -67770,15 +67989,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9375,
+        9502,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 311016,
-          end: 311147,
-          pattern_start: 311027,
-          pattern_end: 311040
+          start: 316043,
+          end: 316174,
+          pattern_start: 316054,
+          pattern_end: 316067
         }
       );
     }
@@ -67791,15 +68010,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9379,
+        9506,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 311154,
-          end: 311204,
-          pattern_start: 311165,
-          pattern_end: 311181
+          start: 316181,
+          end: 316231,
+          pattern_start: 316192,
+          pattern_end: 316208
         }
       );
     }
@@ -67885,6 +68104,8 @@ function climb(world2) {
         p3.invuln,
         p3.hurt,
         p3.scalded,
+        p3.rockets,
+        p3.rocket_coyote,
         p3.hexed,
         p3.venom,
         p3.doses,
@@ -68009,6 +68230,8 @@ function climb(world2) {
             p2.invuln,
             p2.hurt,
             p2.scalded,
+            p2.rockets,
+            p2.rocket_coyote,
             p2.hexed,
             p2.venom,
             p2.doses,
@@ -68135,6 +68358,8 @@ function climb(world2) {
             hazard_grace,
             p2.hurt,
             p2.scalded,
+            p2.rockets,
+            p2.rocket_coyote,
             p2.hexed,
             p2.venom,
             p2.doses,
@@ -68280,6 +68505,8 @@ function climb(world2) {
             p$1.invuln,
             p$1.hurt,
             p$1.scalded,
+            p$1.rockets,
+            p$1.rocket_coyote,
             p$1.hexed,
             p$1.venom,
             p$1.doses,
@@ -68663,6 +68890,8 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -68794,6 +69023,8 @@ function gain_xp(loop$p, loop$xp, loop$events) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -68904,6 +69135,8 @@ function forge(p2, events) {
     p2.invuln,
     p2.hurt,
     p2.scalded,
+    p2.rockets,
+    p2.rocket_coyote,
     p2.hexed,
     p2.venom,
     p2.doses,
@@ -69181,6 +69414,8 @@ function loot(world2, dt2) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -69305,6 +69540,8 @@ function loot(world2, dt2) {
                     _record.invuln,
                     _record.hurt,
                     _record.scalded,
+                    _record.rockets,
+                    _record.rocket_coyote,
                     _record.hexed,
                     _record.venom,
                     _record.doses,
@@ -69689,6 +69926,8 @@ function sicken(world2, dt2) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         left,
         doses,
@@ -69888,6 +70127,8 @@ function blocked_by_shield(world2, k2) {
           invuln_time,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -70090,6 +70331,8 @@ function hurt(world2, damage3, from_x, by, how) {
                 phoenix_grace,
                 p2.hurt,
                 p2.scalded,
+                p2.rockets,
+                p2.rocket_coyote,
                 p2.hexed,
                 p2.venom,
                 p2.doses,
@@ -70258,6 +70501,8 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.invuln,
                 p2.hurt,
                 p2.scalded,
+                p2.rockets,
+                p2.rocket_coyote,
                 p2.hexed,
                 p2.venom,
                 p2.doses,
@@ -70474,6 +70719,8 @@ function hurt(world2, damage3, from_x, by, how) {
           invuln_time + p2.mods.iframes,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -70580,6 +70827,8 @@ function hurt(world2, damage3, from_x, by, how) {
             p$1.invuln,
             p$1.hurt,
             p$1.scalded,
+            p$1.rockets,
+            p$1.rocket_coyote,
             p$1.hexed,
             p$1.venom,
             p$1.doses,
@@ -70691,6 +70940,8 @@ function hurt(world2, damage3, from_x, by, how) {
             p$2.invuln,
             hurt_time,
             p$2.scalded,
+            p$2.rockets,
+            p$2.rocket_coyote,
             p$2.hexed,
             p$2.venom,
             p$2.doses,
@@ -70860,15 +71111,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5822,
+            5949,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 190037,
-              end: 190061,
-              pattern_start: 190048,
-              pattern_end: 190053
+              start: 195064,
+              end: 195088,
+              pattern_start: 195075,
+              pattern_end: 195080
             }
           );
         }
@@ -70888,15 +71139,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5827,
+            5954,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 190238,
-              end: 190262,
-              pattern_start: 190249,
-              pattern_end: 190254
+              start: 195265,
+              end: 195289,
+              pattern_start: 195276,
+              pattern_end: 195281
             }
           );
         }
@@ -71049,6 +71300,8 @@ function take_damage(world2) {
                   _record.invuln,
                   _record.hurt,
                   _record.scalded,
+                  _record.rockets,
+                  _record.rocket_coyote,
                   hex_time,
                   _record.venom,
                   _record.doses,
@@ -71213,6 +71466,8 @@ function take_damage(world2) {
                 p$1.invuln,
                 p$1.hurt,
                 p$1.scalded,
+                p$1.rockets,
+                p$1.rocket_coyote,
                 p$1.hexed,
                 hero_poison_time,
                 min(poison_cap, p$1.doses + 1),
@@ -71590,6 +71845,74 @@ function venomous(p2, s2) {
   }
 }
 __name(venomous, "venomous");
+function brew(world2, ids, p2, s2) {
+  let $3 = isEqual(p2.weapon.shot, new Some(Effect$Acid$const)) && p2.materials > 0 && (s2.effect instanceof Acid || s2.effect instanceof Puddle);
+  if ($3) {
+    return new World(
+      world2.players,
+      world2.level,
+      map3(
+        world2.enemies,
+        (e2) => {
+          let $1 = contains(ids, e2.id) && present(e2);
+          if ($1) {
+            return brewed(e2, weapon_power(p2));
+          } else {
+            return e2;
+          }
+        }
+      ),
+      world2.projectiles,
+      world2.strikes,
+      world2.events,
+      world2.depth,
+      world2.cleared,
+      world2.doors,
+      world2.exits,
+      world2.spare,
+      world2.seed,
+      world2.tree,
+      world2.unlocked,
+      world2.npcs,
+      world2.time,
+      world2.kills,
+      world2.room_time,
+      world2.safe_x,
+      world2.sealed,
+      world2.plan,
+      world2.difficulty,
+      world2.hard_open,
+      world2.peak,
+      world2.peaks_open,
+      world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
+      world2.drops,
+      world2.trail,
+      world2.trails_done,
+      world2.beacon,
+      world2.thorns,
+      world2.climb,
+      world2.ahead,
+      world2.hollow,
+      world2.hideaway,
+      world2.hollow_zone,
+      world2.sealed_zone,
+      world2.waves,
+      world2.wave_in,
+      world2.clock,
+      world2.golds,
+      world2.fell,
+      world2.combo,
+      world2.reading,
+      world2.demo
+    );
+  } else {
+    return world2;
+  }
+}
+__name(brew, "brew");
 function strike_status(p2, s2) {
   let $3 = s2.effect;
   let $1 = p2.weapon.shot;
@@ -71677,10 +72000,24 @@ function touches_core(box3, me3) {
   return dx * dx + dy * dy <= r2 * r2;
 }
 __name(touches_core, "touches_core");
+function beneath(p2, b2) {
+  let under = p2.y - b2[1];
+  return absolute_value2(b2[0] - p2.x) <= rocket_reach && under >= 0 - height2 / 4 && (under <= rocket_drop || p2.rocket_coyote > 0);
+}
+__name(beneath, "beneath");
 function scald(world2, s2, box3, blasts) {
   let p2 = player(world2);
   let me3 = box(p2.x, p2.y, width2, height2);
   let mid2 = [p2.x, p2.y + height2 / 2];
+  let centre = [box3.x + box3.w / 2, box3.y + box3.h / 2];
+  let splash = s2.effect instanceof Acid && s2.pierce && s2.wait <= 0;
+  let broke = splash && s2.ttl >= splash_ttl;
+  let under = any(blasts, (b2) => {
+    return beneath(p2, b2);
+  }) || broke && beneath(
+    p2,
+    centre
+  );
   let near = find(
     blasts,
     (b2) => {
@@ -71689,41 +72026,41 @@ function scald(world2, s2, box3, blasts) {
       return dx * dx + dy * dy <= burst_reach * burst_reach;
     }
   );
-  let centre = [box3.x + box3.w / 2, box3.y + box3.h / 2];
   let _block;
-  let $3 = s2.effect;
   if (near instanceof Ok) {
     let b2 = near[0];
     _block = new Some(b2);
-  } else if ($3 instanceof Acid && s2.pierce && s2.wait <= 0) {
-    let $1 = touches_core(box3, me3);
-    if ($1) {
+  } else {
+    let $3 = splash && touches_core(box3, me3);
+    if ($3) {
       _block = new Some(centre);
     } else {
       _block = Option$None$const;
     }
-  } else {
-    _block = Option$None$const;
   }
   let from = _block;
-  let safe = p2.invuln > 0 || p2.scalded > 0 || p2.dash_time > 0 || p2.hp <= 0;
-  if (from instanceof Some) {
-    if (safe) {
-      return world2;
-    } else {
-      let x2 = from[0][0];
-      let y2 = from[0][1];
-      let $1 = normalize(mid2[0] - x2, mid2[1] - y2);
-      let nx = $1[0];
-      let ny = $1[1];
-      let rocket = y2 < p2.y + height2 / 4 && ny > 0.5;
-      let _block$1;
-      if (rocket) {
-        _block$1 = new Player(
+  let untouched = p2.invuln > 0 || p2.dash_time > 0 || p2.hp <= 0;
+  let lift$1 = rocket_speed * blast_jump(p2);
+  let _block$1;
+  if (untouched) {
+    _block$1 = Option$None$const;
+  } else if (under) {
+    if (p2.rockets < 2) {
+      _block$1 = new Some(
+        new Player(
           p2.x,
           p2.y,
           p2.vx,
-          max3(p2.vy, rocket_speed * blast_jump(p2)),
+          (() => {
+            let $3 = p2.rockets;
+            if ($3 === 0) {
+              return max3(p2.vy, lift$1);
+            } else {
+              let rise = max3(p2.vy, 0);
+              let _pipe = square_root(rise * rise + lift$1 * lift$1);
+              return unwrap2(_pipe, lift$1);
+            }
+          })(),
           false,
           p2.on_platform,
           p2.wall,
@@ -71796,6 +72133,8 @@ function scald(world2, s2, box3, blasts) {
           p2.invuln,
           p2.hurt,
           scald_wait,
+          p2.rockets + 1,
+          stack_grace,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -71821,171 +72160,190 @@ function scald(world2, s2, box3, blasts) {
           p2.banked,
           p2.goal_due,
           p2.recoil
-        );
-      } else {
-        _block$1 = new Player(
-          p2.x,
-          p2.y,
-          p2.vx + nx * blast_push,
-          min2(p2.vy + ny * blast_push, jump_speed),
-          p2.grounded,
-          p2.on_platform,
-          p2.wall,
-          p2.facing,
-          p2.coyote,
-          p2.jump_buffer,
-          p2.air_jumps,
-          p2.dash_time,
-          p2.carry,
-          p2.dashes,
-          p2.aloft,
-          false,
-          p2.up_held,
-          p2.attack_held,
-          p2.attack_spent,
-          p2.charge,
-          p2.fling,
-          p2.attack_buffer,
-          p2.down_held,
-          p2.jumped,
-          p2.dashed,
-          p2.air_jumped,
-          p2.wall_jumped,
-          p2.float_grace_left,
-          p2.vaults,
-          p2.vaulting,
-          p2.struck,
-          p2.landed,
-          p2.plunged,
-          p2.encore,
-          p2.pogos,
-          p2.slam,
-          p2.conduit,
-          p2.quick,
-          p2.rebound,
-          p2.wall_coyote,
-          p2.wall_side,
-          p2.touchdown,
-          p2.poise,
-          p2.run,
-          p2.run_left,
-          p2.marks,
-          p2.crossed,
-          p2.ram,
-          p2.bashed,
-          p2.crouch,
-          p2.primed,
-          p2.sharp,
-          p2.crescendo,
-          p2.grey,
-          p2.rally,
-          p2.weapon,
-          p2.loadout,
-          p2.trained,
-          p2.class,
-          p2.allocated,
-          p2.mods,
-          p2.tree_stats,
-          p2.shield,
-          p2.block_charge,
-          p2.crash_wait,
-          p2.swings,
-          p2.risen,
-          p2.attack,
-          p2.stats,
-          p2.lvl,
-          p2.xp,
-          p2.points,
-          p2.hp,
-          p2.invuln,
-          p2.hurt,
-          scald_wait,
-          p2.hexed,
-          p2.venom,
-          p2.doses,
-          p2.rush,
-          p2.hits,
-          p2.lunge,
-          p2.stall,
-          p2.blessed,
-          p2.lit,
-          p2.shadow,
-          p2.ambush,
-          p2.hover,
-          p2.floating,
-          p2.floated,
-          p2.down_from_ground,
-          p2.orbs_away,
-          p2.curses,
-          p2.opened,
-          p2.footholds,
-          p2.materials,
-          p2.offer,
-          p2.route,
-          p2.banked,
-          p2.goal_due,
-          p2.recoil
-        );
-      }
-      let p$1 = _block$1;
-      let _block$2;
-      if (rocket) {
-        _block$2 = prepend(new Said("Rocket jump"), List$Empty$const);
-      } else {
-        _block$2 = List$Empty$const;
-      }
-      let lift$1 = _block$2;
-      return new World(
-        prepend(p$1, others(world2)),
-        world2.level,
-        world2.enemies,
-        world2.projectiles,
-        world2.strikes,
-        append(world2.events, lift$1),
-        world2.depth,
-        world2.cleared,
-        world2.doors,
-        world2.exits,
-        world2.spare,
-        world2.seed,
-        world2.tree,
-        world2.unlocked,
-        world2.npcs,
-        world2.time,
-        world2.kills,
-        world2.room_time,
-        world2.safe_x,
-        world2.sealed,
-        world2.plan,
-        world2.difficulty,
-        world2.hard_open,
-        world2.peak,
-        world2.peaks_open,
-        world2.danger,
-        world2.map,
-        world2.lane,
-        world2.run_seed,
-        world2.drops,
-        world2.trail,
-        world2.trails_done,
-        world2.beacon,
-        world2.thorns,
-        world2.climb,
-        world2.ahead,
-        world2.hollow,
-        world2.hideaway,
-        world2.hollow_zone,
-        world2.sealed_zone,
-        world2.waves,
-        world2.wave_in,
-        world2.clock,
-        world2.golds,
-        world2.fell,
-        world2.combo,
-        world2.reading,
-        world2.demo
+        )
       );
+    } else {
+      _block$1 = Option$None$const;
     }
+  } else if (from instanceof Some && p2.scalded <= 0) {
+    let x2 = from[0][0];
+    let y2 = from[0][1];
+    let $3 = normalize(mid2[0] - x2, mid2[1] - y2);
+    let nx = $3[0];
+    let ny = $3[1];
+    _block$1 = new Some(
+      new Player(
+        p2.x,
+        p2.y,
+        p2.vx + nx * blast_push,
+        min2(p2.vy + ny * blast_push, jump_speed),
+        p2.grounded,
+        p2.on_platform,
+        p2.wall,
+        p2.facing,
+        p2.coyote,
+        p2.jump_buffer,
+        p2.air_jumps,
+        p2.dash_time,
+        p2.carry,
+        p2.dashes,
+        p2.aloft,
+        false,
+        p2.up_held,
+        p2.attack_held,
+        p2.attack_spent,
+        p2.charge,
+        p2.fling,
+        p2.attack_buffer,
+        p2.down_held,
+        p2.jumped,
+        p2.dashed,
+        p2.air_jumped,
+        p2.wall_jumped,
+        p2.float_grace_left,
+        p2.vaults,
+        p2.vaulting,
+        p2.struck,
+        p2.landed,
+        p2.plunged,
+        p2.encore,
+        p2.pogos,
+        p2.slam,
+        p2.conduit,
+        p2.quick,
+        p2.rebound,
+        p2.wall_coyote,
+        p2.wall_side,
+        p2.touchdown,
+        p2.poise,
+        p2.run,
+        p2.run_left,
+        p2.marks,
+        p2.crossed,
+        p2.ram,
+        p2.bashed,
+        p2.crouch,
+        p2.primed,
+        p2.sharp,
+        p2.crescendo,
+        p2.grey,
+        p2.rally,
+        p2.weapon,
+        p2.loadout,
+        p2.trained,
+        p2.class,
+        p2.allocated,
+        p2.mods,
+        p2.tree_stats,
+        p2.shield,
+        p2.block_charge,
+        p2.crash_wait,
+        p2.swings,
+        p2.risen,
+        p2.attack,
+        p2.stats,
+        p2.lvl,
+        p2.xp,
+        p2.points,
+        p2.hp,
+        p2.invuln,
+        p2.hurt,
+        scald_wait,
+        p2.rockets,
+        p2.rocket_coyote,
+        p2.hexed,
+        p2.venom,
+        p2.doses,
+        p2.rush,
+        p2.hits,
+        p2.lunge,
+        p2.stall,
+        p2.blessed,
+        p2.lit,
+        p2.shadow,
+        p2.ambush,
+        p2.hover,
+        p2.floating,
+        p2.floated,
+        p2.down_from_ground,
+        p2.orbs_away,
+        p2.curses,
+        p2.opened,
+        p2.footholds,
+        p2.materials,
+        p2.offer,
+        p2.route,
+        p2.banked,
+        p2.goal_due,
+        p2.recoil
+      )
+    );
+  } else {
+    _block$1 = Option$None$const;
+  }
+  let thrown = _block$1;
+  if (thrown instanceof Some) {
+    let q2 = thrown[0];
+    return new World(
+      prepend(q2, others(world2)),
+      world2.level,
+      world2.enemies,
+      world2.projectiles,
+      world2.strikes,
+      append(
+        world2.events,
+        (() => {
+          let $3 = q2.rockets > p2.rockets;
+          if ($3) {
+            return prepend(new Said("Rocket jump"), List$Empty$const);
+          } else {
+            return List$Empty$const;
+          }
+        })()
+      ),
+      world2.depth,
+      world2.cleared,
+      world2.doors,
+      world2.exits,
+      world2.spare,
+      world2.seed,
+      world2.tree,
+      world2.unlocked,
+      world2.npcs,
+      world2.time,
+      world2.kills,
+      world2.room_time,
+      world2.safe_x,
+      world2.sealed,
+      world2.plan,
+      world2.difficulty,
+      world2.hard_open,
+      world2.peak,
+      world2.peaks_open,
+      world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
+      world2.drops,
+      world2.trail,
+      world2.trails_done,
+      world2.beacon,
+      world2.thorns,
+      world2.climb,
+      world2.ahead,
+      world2.hollow,
+      world2.hideaway,
+      world2.hollow_zone,
+      world2.sealed_zone,
+      world2.waves,
+      world2.wave_in,
+      world2.clock,
+      world2.golds,
+      world2.fell,
+      world2.combo,
+      world2.reading,
+      world2.demo
+    );
   } else {
     return world2;
   }
@@ -72362,10 +72720,11 @@ function strikes_act(world2, me3, dt2) {
       }
       let afflicted = _block$5;
       let w$4 = afflict2(w$3, ids(afflicted), status);
+      let w$5 = brew(w$4, ids(afflicted), p2, s$1);
       let _block$6;
       let $7 = s$1.weapon && !(s$1.effect instanceof Puddle) && !(targets2 instanceof Empty);
       if ($7) {
-        let q2 = player(w$4);
+        let q2 = player(w$5);
         _block$6 = new World(
           prepend(
             new Player(
@@ -72445,6 +72804,8 @@ function strikes_act(world2, me3, dt2) {
               q2.invuln,
               q2.hurt,
               q2.scalded,
+              q2.rockets,
+              q2.rocket_coyote,
               q2.hexed,
               q2.venom,
               q2.doses,
@@ -72471,68 +72832,68 @@ function strikes_act(world2, me3, dt2) {
               q2.goal_due,
               q2.recoil
             ),
-            others(w$4)
+            others(w$5)
           ),
-          w$4.level,
-          w$4.enemies,
-          w$4.projectiles,
-          w$4.strikes,
-          w$4.events,
-          w$4.depth,
-          w$4.cleared,
-          w$4.doors,
-          w$4.exits,
-          w$4.spare,
-          w$4.seed,
-          w$4.tree,
-          w$4.unlocked,
-          w$4.npcs,
-          w$4.time,
-          w$4.kills,
-          w$4.room_time,
-          w$4.safe_x,
-          w$4.sealed,
-          w$4.plan,
-          w$4.difficulty,
-          w$4.hard_open,
-          w$4.peak,
-          w$4.peaks_open,
-          w$4.danger,
-          w$4.map,
-          w$4.lane,
-          w$4.run_seed,
-          w$4.drops,
-          w$4.trail,
-          w$4.trails_done,
-          w$4.beacon,
-          w$4.thorns,
-          w$4.climb,
-          w$4.ahead,
-          w$4.hollow,
-          w$4.hideaway,
-          w$4.hollow_zone,
-          w$4.sealed_zone,
-          w$4.waves,
-          w$4.wave_in,
-          w$4.clock,
-          w$4.golds,
-          w$4.fell,
-          w$4.combo,
-          w$4.reading,
-          w$4.demo
+          w$5.level,
+          w$5.enemies,
+          w$5.projectiles,
+          w$5.strikes,
+          w$5.events,
+          w$5.depth,
+          w$5.cleared,
+          w$5.doors,
+          w$5.exits,
+          w$5.spare,
+          w$5.seed,
+          w$5.tree,
+          w$5.unlocked,
+          w$5.npcs,
+          w$5.time,
+          w$5.kills,
+          w$5.room_time,
+          w$5.safe_x,
+          w$5.sealed,
+          w$5.plan,
+          w$5.difficulty,
+          w$5.hard_open,
+          w$5.peak,
+          w$5.peaks_open,
+          w$5.danger,
+          w$5.map,
+          w$5.lane,
+          w$5.run_seed,
+          w$5.drops,
+          w$5.trail,
+          w$5.trails_done,
+          w$5.beacon,
+          w$5.thorns,
+          w$5.climb,
+          w$5.ahead,
+          w$5.hollow,
+          w$5.hideaway,
+          w$5.hollow_zone,
+          w$5.sealed_zone,
+          w$5.waves,
+          w$5.wave_in,
+          w$5.clock,
+          w$5.golds,
+          w$5.fell,
+          w$5.combo,
+          w$5.reading,
+          w$5.demo
         );
       } else {
-        _block$6 = w$4;
+        _block$6 = w$5;
       }
-      let w$5 = _block$6;
+      let w$6 = _block$6;
       let _block$7;
       let $8 = venomous(p2, s$1);
       if ($8) {
-        _block$7 = envenom2(w$5, ids(targets2), p2, s$1.damage);
+        _block$7 = envenom2(w$6, ids(targets2), p2, s$1.damage);
       } else {
-        _block$7 = w$5;
+        _block$7 = w$6;
       }
-      let w$6 = _block$7;
+      let w$7 = _block$7;
       let s$2 = new Strike(
         s$1.effect,
         s$1.x,
@@ -72577,7 +72938,7 @@ function strikes_act(world2, me3, dt2) {
         ),
         s$2.effect
       ) && (any(
-        w$6.level,
+        w$7.level,
         (r2) => {
           return !r2.one_way && overlaps(box3, r2) && flying_into(
             box3,
@@ -72591,7 +72952,7 @@ function strikes_act(world2, me3, dt2) {
       let $9 = s$2.pierce;
       {
         if (lands) {
-          _block$8 = come_down(p2, s$2, box3, ids(over), w$6.level, dt2);
+          _block$8 = come_down(p2, s$2, box3, ids(over), w$7.level, dt2);
         } else if (bursts) {
           let _block$92;
           if (rose) {
@@ -72730,54 +73091,54 @@ function strikes_act(world2, me3, dt2) {
       }
       let stopped = _block$9;
       return new World(
-        w$6.players,
-        w$6.level,
-        w$6.enemies,
-        w$6.projectiles,
-        append(reverse2(next$1), w$6.strikes),
-        append(w$6.events, stopped),
-        w$6.depth,
-        w$6.cleared,
-        w$6.doors,
-        w$6.exits,
-        w$6.spare,
-        w$6.seed,
-        w$6.tree,
-        w$6.unlocked,
-        w$6.npcs,
-        w$6.time,
-        w$6.kills,
-        w$6.room_time,
-        w$6.safe_x,
-        w$6.sealed,
-        w$6.plan,
-        w$6.difficulty,
-        w$6.hard_open,
-        w$6.peak,
-        w$6.peaks_open,
-        w$6.danger,
-        w$6.map,
-        w$6.lane,
-        w$6.run_seed,
-        w$6.drops,
-        w$6.trail,
-        w$6.trails_done,
-        w$6.beacon,
-        w$6.thorns,
-        w$6.climb,
-        w$6.ahead,
-        w$6.hollow,
-        w$6.hideaway,
-        w$6.hollow_zone,
-        w$6.sealed_zone,
-        w$6.waves,
-        w$6.wave_in,
-        w$6.clock,
-        w$6.golds,
-        w$6.fell,
-        w$6.combo,
-        w$6.reading,
-        w$6.demo
+        w$7.players,
+        w$7.level,
+        w$7.enemies,
+        w$7.projectiles,
+        append(reverse2(next$1), w$7.strikes),
+        append(w$7.events, stopped),
+        w$7.depth,
+        w$7.cleared,
+        w$7.doors,
+        w$7.exits,
+        w$7.spare,
+        w$7.seed,
+        w$7.tree,
+        w$7.unlocked,
+        w$7.npcs,
+        w$7.time,
+        w$7.kills,
+        w$7.room_time,
+        w$7.safe_x,
+        w$7.sealed,
+        w$7.plan,
+        w$7.difficulty,
+        w$7.hard_open,
+        w$7.peak,
+        w$7.peaks_open,
+        w$7.danger,
+        w$7.map,
+        w$7.lane,
+        w$7.run_seed,
+        w$7.drops,
+        w$7.trail,
+        w$7.trails_done,
+        w$7.beacon,
+        w$7.thorns,
+        w$7.climb,
+        w$7.ahead,
+        w$7.hollow,
+        w$7.hideaway,
+        w$7.hollow_zone,
+        w$7.sealed_zone,
+        w$7.waves,
+        w$7.wave_in,
+        w$7.clock,
+        w$7.golds,
+        w$7.fell,
+        w$7.combo,
+        w$7.reading,
+        w$7.demo
       );
     }
   );
@@ -73261,6 +73622,8 @@ function strike(world2, a2, box3) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -73377,6 +73740,8 @@ function strike(world2, a2, box3) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -73485,6 +73850,8 @@ function strike(world2, a2, box3) {
         p$1.invuln,
         p$1.hurt,
         p$1.scalded,
+        p$1.rockets,
+        p$1.rocket_coyote,
         p$1.hexed,
         p$1.venom,
         p$1.doses,
@@ -73589,6 +73956,8 @@ function strike(world2, a2, box3) {
         p$1.invuln,
         p$1.hurt,
         p$1.scalded,
+        p$1.rockets,
+        p$1.rocket_coyote,
         p$1.hexed,
         p$1.venom,
         p$1.doses,
@@ -73808,6 +74177,8 @@ function strike(world2, a2, box3) {
       p$2.invuln,
       p$2.hurt,
       p$2.scalded,
+      p$2.rockets,
+      p$2.rocket_coyote,
       p$2.hexed,
       p$2.venom,
       p$2.doses,
@@ -74217,7 +74588,17 @@ function loose(world2, a2, effect, me3) {
         effect,
         p2.x,
         p2.y,
-        stat_damage(p2) * p2.weapon.power * (() => {
+        divideFloat(
+          stat_damage(p2) * p2.weapon.power,
+          (() => {
+            let $33 = p2.weapon.shot;
+            if ($33 instanceof Some && $33[0] instanceof Acid) {
+              return weapon_power(p2);
+            } else {
+              return 1;
+            }
+          })()
+        ) * (() => {
           let $33 = has3(p2, Rule$Arcanist$const);
           if ($33) {
             return 0.5;
@@ -74250,7 +74631,18 @@ function loose(world2, a2, effect, me3) {
       let _pipe$1 = map3(
         _pipe,
         (_capture) => {
-          return carry(_capture, p2.vx, p2.vy);
+          return carry(
+            _capture,
+            p2.vx,
+            (() => {
+              let $33 = a2.dir;
+              if ($33 instanceof Down) {
+                return min2(p2.vy, 0);
+              } else {
+                return p2.vy;
+              }
+            })()
+          );
         }
       );
       let _pipe$2 = map3(
@@ -74637,6 +75029,8 @@ function combat(world2, me3) {
             p2.invuln,
             p2.hurt,
             p2.scalded,
+            p2.rockets,
+            p2.rocket_coyote,
             p2.hexed,
             p2.venom,
             p2.doses,
@@ -75829,6 +76223,8 @@ function orbit(world2, me3) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -76196,6 +76592,8 @@ function fire_skills(world2, before, me3, dt2) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -76584,6 +76982,8 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.invuln,
         p$1.hurt,
         p$1.scalded,
+        p$1.rockets,
+        p$1.rocket_coyote,
         p$1.hexed,
         p$1.venom,
         p$1.doses,
@@ -76970,6 +77370,8 @@ function halo(world2) {
             q2.invuln,
             q2.hurt,
             q2.scalded,
+            q2.rockets,
+            q2.rocket_coyote,
             q2.hexed,
             q2.venom,
             q2.doses,
@@ -77182,6 +77584,8 @@ function swing(p2, input, charged2) {
     p2.invuln,
     p2.hurt,
     p2.scalded,
+    p2.rockets,
+    p2.rocket_coyote,
     p2.hexed,
     p2.venom,
     p2.doses,
@@ -77304,6 +77708,8 @@ function hold_charge(p2, input, dt2) {
     p2.invuln,
     p2.hurt,
     p2.scalded,
+    p2.rockets,
+    p2.rocket_coyote,
     p2.hexed,
     p2.venom,
     p2.doses,
@@ -77418,6 +77824,8 @@ function hold_charge(p2, input, dt2) {
         p$1.invuln,
         p$1.hurt,
         p$1.scalded,
+        p$1.rockets,
+        p$1.rocket_coyote,
         p$1.hexed,
         p$1.venom,
         p$1.doses,
@@ -77524,6 +77932,8 @@ function hold_charge(p2, input, dt2) {
           p$1.invuln,
           p$1.hurt,
           p$1.scalded,
+          p$1.rockets,
+          p$1.rocket_coyote,
           p$1.hexed,
           p$1.venom,
           p$1.doses,
@@ -77633,6 +78043,8 @@ function hold_charge(p2, input, dt2) {
           p$1.invuln,
           p$1.hurt,
           p$1.scalded,
+          p$1.rockets,
+          p$1.rocket_coyote,
           p$1.hexed,
           p$1.venom,
           p$1.doses,
@@ -77739,6 +78151,8 @@ function hold_charge(p2, input, dt2) {
           p$1.invuln,
           p$1.hurt,
           p$1.scalded,
+          p$1.rockets,
+          p$1.rocket_coyote,
           p$1.hexed,
           p$1.venom,
           p$1.doses,
@@ -77854,6 +78268,8 @@ function hold_charge(p2, input, dt2) {
               p$2.invuln,
               p$2.hurt,
               p$2.scalded,
+              p$2.rockets,
+              p$2.rocket_coyote,
               p$2.hexed,
               p$2.venom,
               p$2.doses,
@@ -77967,6 +78383,8 @@ function hold_charge(p2, input, dt2) {
         p$1.invuln,
         p$1.hurt,
         p$1.scalded,
+        p$1.rockets,
+        p$1.rocket_coyote,
         p$1.hexed,
         p$1.venom,
         p$1.doses,
@@ -78072,6 +78490,8 @@ function hold_charge(p2, input, dt2) {
       p$1.invuln,
       p$1.hurt,
       p$1.scalded,
+      p$1.rockets,
+      p$1.rocket_coyote,
       p$1.hexed,
       p$1.venom,
       p$1.doses,
@@ -78191,6 +78611,8 @@ function vault(p2, before) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -78295,6 +78717,8 @@ function vault(p2, before) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -78408,6 +78832,8 @@ function vault(p2, before) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -78571,6 +78997,8 @@ function slide_back(p2, level, dt2) {
       p2.invuln,
       p2.hurt,
       p2.scalded,
+      p2.rockets,
+      p2.rocket_coyote,
       p2.hexed,
       p2.venom,
       p2.doses,
@@ -78675,6 +79103,8 @@ function slide_back(p2, level, dt2) {
       p2.invuln,
       p2.hurt,
       p2.scalded,
+      p2.rockets,
+      p2.rocket_coyote,
       p2.hexed,
       p2.venom,
       p2.doses,
@@ -78868,6 +79298,8 @@ function move(p2, level, dt2) {
     p2.invuln,
     p2.hurt,
     p2.scalded,
+    p2.rockets,
+    p2.rocket_coyote,
     p2.hexed,
     p2.venom,
     p2.doses,
@@ -79020,6 +79452,8 @@ function dive(p2, input) {
     p2.invuln,
     p2.hurt,
     p2.scalded,
+    p2.rockets,
+    p2.rocket_coyote,
     p2.hexed,
     p2.venom,
     p2.doses,
@@ -79159,6 +79593,8 @@ function dash2(p2, input) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -79274,6 +79710,8 @@ function float_start(p2, input) {
     p2.invuln,
     p2.hurt,
     p2.scalded,
+    p2.rockets,
+    p2.rocket_coyote,
     p2.hexed,
     p2.venom,
     p2.doses,
@@ -79385,6 +79823,8 @@ function float_start(p2, input) {
           start2.invuln,
           start2.hurt,
           start2.scalded,
+          start2.rockets,
+          start2.rocket_coyote,
           start2.hexed,
           start2.venom,
           start2.doses,
@@ -79421,37 +79861,18 @@ function float_start(p2, input) {
 }
 __name(float_start, "float_start");
 function jump2(p2, input) {
-  let wants = p2.jump_buffer > 0;
-  let drop2 = input.move_y < -0.5 && p2.grounded && p2.on_platform && wants;
-  let on_ground = p2.grounded || p2.coyote > 0;
-  let _block;
-  let $3 = p2.wall !== 0;
-  if ($3) {
-    _block = p2.wall;
-  } else {
-    _block = p2.wall_side;
-  }
-  let side2 = _block;
-  let on_wall = p2.mods.wall_jump && !p2.grounded && (p2.wall !== 0 || p2.wall_coyote > 0 && side2 !== 0);
-  let _block$1;
-  let $1 = input.move_x * side2 > 0.1;
-  if ($1) {
-    _block$1 = wall_climb_x;
-  } else {
-    _block$1 = wall_jump_x;
-  }
-  let kick_x = _block$1;
-  if (drop2) {
-    return new Player(
+  return guard(
+    p2.rockets > 0 && p2.vy > air_jump_speed,
+    new Player(
       p2.x,
-      p2.y - drop_nudge,
+      p2.y,
       p2.vx,
       p2.vy,
-      false,
+      p2.grounded,
       p2.on_platform,
       p2.wall,
       p2.facing,
-      0,
+      p2.coyote,
       0,
       p2.air_jumps,
       p2.dash_time,
@@ -79519,6 +79940,8 @@ function jump2(p2, input) {
       p2.invuln,
       p2.hurt,
       p2.scalded,
+      p2.rockets,
+      p2.rocket_coyote,
       p2.hexed,
       p2.venom,
       p2.doses,
@@ -79544,240 +79967,46 @@ function jump2(p2, input) {
       p2.banked,
       p2.goal_due,
       p2.recoil
-    );
-  } else if (wants) {
-    if (on_ground) {
-      return new Player(
-        p2.x,
-        p2.y,
-        p2.vx,
-        jump_speed,
-        false,
-        p2.on_platform,
-        p2.wall,
-        p2.facing,
-        0,
-        0,
-        p2.air_jumps,
-        min2(p2.dash_time, 0),
-        p2.dash_time > 0,
-        p2.dashes,
-        p2.aloft,
-        true,
-        p2.up_held,
-        p2.attack_held,
-        p2.attack_spent,
-        p2.charge,
-        p2.fling,
-        p2.attack_buffer,
-        p2.down_held,
-        true,
-        p2.dashed,
-        p2.air_jumped,
-        p2.wall_jumped,
-        p2.float_grace_left,
-        p2.vaults,
-        p2.vaulting,
-        p2.struck,
-        p2.landed,
-        p2.plunged,
-        p2.encore,
-        p2.pogos,
-        p2.slam,
-        p2.conduit,
-        true,
-        p2.rebound,
-        p2.wall_coyote,
-        p2.wall_side,
-        p2.touchdown,
-        p2.poise,
-        p2.run,
-        p2.run_left,
-        p2.marks,
-        p2.crossed,
-        p2.ram,
-        p2.bashed,
-        p2.crouch,
-        p2.primed,
-        p2.sharp,
-        p2.crescendo,
-        p2.grey,
-        p2.rally,
-        p2.weapon,
-        p2.loadout,
-        p2.trained,
-        p2.class,
-        p2.allocated,
-        p2.mods,
-        p2.tree_stats,
-        p2.shield,
-        p2.block_charge,
-        p2.crash_wait,
-        p2.swings,
-        p2.risen,
-        p2.attack,
-        p2.stats,
-        p2.lvl,
-        p2.xp,
-        p2.points,
-        p2.hp,
-        p2.invuln,
-        p2.hurt,
-        p2.scalded,
-        p2.hexed,
-        p2.venom,
-        p2.doses,
-        p2.rush,
-        p2.hits,
-        p2.lunge,
-        p2.stall,
-        p2.blessed,
-        p2.lit,
-        p2.shadow,
-        p2.ambush,
-        p2.hover,
-        p2.floating,
-        p2.floated,
-        p2.down_from_ground,
-        p2.orbs_away,
-        p2.curses,
-        p2.opened,
-        p2.footholds,
-        p2.materials,
-        p2.offer,
-        p2.route,
-        p2.banked,
-        p2.goal_due,
-        p2.recoil
-      );
-    } else if (on_wall) {
-      return new Player(
-        p2.x,
-        p2.y,
-        negate(side2) * kick_x,
-        wall_jump_y,
-        p2.grounded,
-        p2.on_platform,
-        p2.wall,
-        negate(side2),
-        p2.coyote,
-        0,
-        p2.air_jumps,
-        min2(p2.dash_time, 0),
-        false,
-        p2.dashes,
-        p2.aloft,
-        true,
-        p2.up_held,
-        p2.attack_held,
-        p2.attack_spent,
-        p2.charge,
-        p2.fling,
-        p2.attack_buffer,
-        p2.down_held,
-        true,
-        p2.dashed,
-        p2.air_jumped,
-        true,
-        p2.float_grace_left,
-        p2.vaults,
-        p2.vaulting,
-        p2.struck,
-        p2.landed,
-        p2.plunged,
-        p2.encore,
-        p2.pogos,
-        p2.slam,
-        p2.conduit,
-        true,
-        true,
-        0,
-        p2.wall_side,
-        p2.touchdown,
-        p2.poise,
-        p2.run,
-        p2.run_left,
-        p2.marks,
-        p2.crossed,
-        p2.ram,
-        p2.bashed,
-        p2.crouch,
-        p2.primed,
-        p2.sharp,
-        p2.crescendo,
-        p2.grey,
-        p2.rally,
-        p2.weapon,
-        p2.loadout,
-        p2.trained,
-        p2.class,
-        p2.allocated,
-        p2.mods,
-        p2.tree_stats,
-        p2.shield,
-        p2.block_charge,
-        p2.crash_wait,
-        p2.swings,
-        p2.risen,
-        p2.attack,
-        p2.stats,
-        p2.lvl,
-        p2.xp,
-        p2.points,
-        p2.hp,
-        p2.invuln,
-        p2.hurt,
-        p2.scalded,
-        p2.hexed,
-        p2.venom,
-        p2.doses,
-        p2.rush,
-        p2.hits,
-        p2.lunge,
-        p2.stall,
-        p2.blessed,
-        p2.lit,
-        p2.shadow,
-        p2.ambush,
-        p2.hover,
-        false,
-        p2.floated,
-        p2.down_from_ground,
-        p2.orbs_away,
-        p2.curses,
-        p2.opened,
-        p2.footholds,
-        p2.materials,
-        p2.offer,
-        p2.route,
-        p2.banked,
-        p2.goal_due,
-        p2.recoil
-      );
-    } else {
-      let $22 = float_start(p2, input);
-      let $32 = input.jump_pressed && p2.air_jumps > 0 && !p2.floating;
-      if ($22 instanceof Some) {
-        let q2 = $22[0];
-        return q2;
-      } else if ($32) {
+    ),
+    () => {
+      let wants = p2.jump_buffer > 0;
+      let drop2 = input.move_y < -0.5 && p2.grounded && p2.on_platform && wants;
+      let on_ground = p2.grounded || p2.coyote > 0;
+      let _block;
+      let $3 = p2.wall !== 0;
+      if ($3) {
+        _block = p2.wall;
+      } else {
+        _block = p2.wall_side;
+      }
+      let side2 = _block;
+      let on_wall = p2.mods.wall_jump && !p2.grounded && (p2.wall !== 0 || p2.wall_coyote > 0 && side2 !== 0);
+      let _block$1;
+      let $1 = input.move_x * side2 > 0.1;
+      if ($1) {
+        _block$1 = wall_climb_x;
+      } else {
+        _block$1 = wall_jump_x;
+      }
+      let kick_x = _block$1;
+      if (drop2) {
         return new Player(
           p2.x,
-          p2.y,
+          p2.y - drop_nudge,
           p2.vx,
-          air_jump_speed,
-          p2.grounded,
+          p2.vy,
+          false,
           p2.on_platform,
           p2.wall,
           p2.facing,
-          p2.coyote,
           0,
-          p2.air_jumps - 1,
-          min2(p2.dash_time, 0),
-          p2.carry || p2.dash_time > 0,
+          0,
+          p2.air_jumps,
+          p2.dash_time,
+          p2.carry,
           p2.dashes,
           p2.aloft,
-          true,
+          p2.can_cut,
           p2.up_held,
           p2.attack_held,
           p2.attack_spent,
@@ -79785,18 +80014,11 @@ function jump2(p2, input) {
           p2.fling,
           p2.attack_buffer,
           p2.down_held,
-          true,
+          p2.jumped,
           p2.dashed,
-          true,
+          p2.air_jumped,
           p2.wall_jumped,
-          (() => {
-            let $4 = hovers(p2);
-            if ($4) {
-              return float_grace;
-            } else {
-              return 0;
-            }
-          })(),
+          p2.float_grace_left,
           p2.vaults,
           p2.vaulting,
           p2.struck,
@@ -79806,7 +80028,7 @@ function jump2(p2, input) {
           p2.pogos,
           p2.slam,
           p2.conduit,
-          true,
+          p2.quick,
           p2.rebound,
           p2.wall_coyote,
           p2.wall_side,
@@ -79845,6 +80067,8 @@ function jump2(p2, input) {
           p2.invuln,
           p2.hurt,
           p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
           p2.hexed,
           p2.venom,
           p2.doses,
@@ -79871,131 +80095,467 @@ function jump2(p2, input) {
           p2.goal_due,
           p2.recoil
         );
+      } else if (wants) {
+        if (on_ground) {
+          return new Player(
+            p2.x,
+            p2.y,
+            p2.vx,
+            jump_speed,
+            false,
+            p2.on_platform,
+            p2.wall,
+            p2.facing,
+            0,
+            0,
+            p2.air_jumps,
+            min2(p2.dash_time, 0),
+            p2.dash_time > 0,
+            p2.dashes,
+            p2.aloft,
+            true,
+            p2.up_held,
+            p2.attack_held,
+            p2.attack_spent,
+            p2.charge,
+            p2.fling,
+            p2.attack_buffer,
+            p2.down_held,
+            true,
+            p2.dashed,
+            p2.air_jumped,
+            p2.wall_jumped,
+            p2.float_grace_left,
+            p2.vaults,
+            p2.vaulting,
+            p2.struck,
+            p2.landed,
+            p2.plunged,
+            p2.encore,
+            p2.pogos,
+            p2.slam,
+            p2.conduit,
+            true,
+            p2.rebound,
+            p2.wall_coyote,
+            p2.wall_side,
+            p2.touchdown,
+            p2.poise,
+            p2.run,
+            p2.run_left,
+            p2.marks,
+            p2.crossed,
+            p2.ram,
+            p2.bashed,
+            p2.crouch,
+            p2.primed,
+            p2.sharp,
+            p2.crescendo,
+            p2.grey,
+            p2.rally,
+            p2.weapon,
+            p2.loadout,
+            p2.trained,
+            p2.class,
+            p2.allocated,
+            p2.mods,
+            p2.tree_stats,
+            p2.shield,
+            p2.block_charge,
+            p2.crash_wait,
+            p2.swings,
+            p2.risen,
+            p2.attack,
+            p2.stats,
+            p2.lvl,
+            p2.xp,
+            p2.points,
+            p2.hp,
+            p2.invuln,
+            p2.hurt,
+            p2.scalded,
+            p2.rockets,
+            p2.rocket_coyote,
+            p2.hexed,
+            p2.venom,
+            p2.doses,
+            p2.rush,
+            p2.hits,
+            p2.lunge,
+            p2.stall,
+            p2.blessed,
+            p2.lit,
+            p2.shadow,
+            p2.ambush,
+            p2.hover,
+            p2.floating,
+            p2.floated,
+            p2.down_from_ground,
+            p2.orbs_away,
+            p2.curses,
+            p2.opened,
+            p2.footholds,
+            p2.materials,
+            p2.offer,
+            p2.route,
+            p2.banked,
+            p2.goal_due,
+            p2.recoil
+          );
+        } else if (on_wall) {
+          return new Player(
+            p2.x,
+            p2.y,
+            negate(side2) * kick_x,
+            wall_jump_y,
+            p2.grounded,
+            p2.on_platform,
+            p2.wall,
+            negate(side2),
+            p2.coyote,
+            0,
+            p2.air_jumps,
+            min2(p2.dash_time, 0),
+            false,
+            p2.dashes,
+            p2.aloft,
+            true,
+            p2.up_held,
+            p2.attack_held,
+            p2.attack_spent,
+            p2.charge,
+            p2.fling,
+            p2.attack_buffer,
+            p2.down_held,
+            true,
+            p2.dashed,
+            p2.air_jumped,
+            true,
+            p2.float_grace_left,
+            p2.vaults,
+            p2.vaulting,
+            p2.struck,
+            p2.landed,
+            p2.plunged,
+            p2.encore,
+            p2.pogos,
+            p2.slam,
+            p2.conduit,
+            true,
+            true,
+            0,
+            p2.wall_side,
+            p2.touchdown,
+            p2.poise,
+            p2.run,
+            p2.run_left,
+            p2.marks,
+            p2.crossed,
+            p2.ram,
+            p2.bashed,
+            p2.crouch,
+            p2.primed,
+            p2.sharp,
+            p2.crescendo,
+            p2.grey,
+            p2.rally,
+            p2.weapon,
+            p2.loadout,
+            p2.trained,
+            p2.class,
+            p2.allocated,
+            p2.mods,
+            p2.tree_stats,
+            p2.shield,
+            p2.block_charge,
+            p2.crash_wait,
+            p2.swings,
+            p2.risen,
+            p2.attack,
+            p2.stats,
+            p2.lvl,
+            p2.xp,
+            p2.points,
+            p2.hp,
+            p2.invuln,
+            p2.hurt,
+            p2.scalded,
+            p2.rockets,
+            p2.rocket_coyote,
+            p2.hexed,
+            p2.venom,
+            p2.doses,
+            p2.rush,
+            p2.hits,
+            p2.lunge,
+            p2.stall,
+            p2.blessed,
+            p2.lit,
+            p2.shadow,
+            p2.ambush,
+            p2.hover,
+            false,
+            p2.floated,
+            p2.down_from_ground,
+            p2.orbs_away,
+            p2.curses,
+            p2.opened,
+            p2.footholds,
+            p2.materials,
+            p2.offer,
+            p2.route,
+            p2.banked,
+            p2.goal_due,
+            p2.recoil
+          );
+        } else {
+          let $22 = float_start(p2, input);
+          let $32 = input.jump_pressed && p2.air_jumps > 0 && !p2.floating;
+          if ($22 instanceof Some) {
+            let q2 = $22[0];
+            return q2;
+          } else if ($32) {
+            return new Player(
+              p2.x,
+              p2.y,
+              p2.vx,
+              air_jump_speed,
+              p2.grounded,
+              p2.on_platform,
+              p2.wall,
+              p2.facing,
+              p2.coyote,
+              0,
+              p2.air_jumps - 1,
+              min2(p2.dash_time, 0),
+              p2.carry || p2.dash_time > 0,
+              p2.dashes,
+              p2.aloft,
+              true,
+              p2.up_held,
+              p2.attack_held,
+              p2.attack_spent,
+              p2.charge,
+              p2.fling,
+              p2.attack_buffer,
+              p2.down_held,
+              true,
+              p2.dashed,
+              true,
+              p2.wall_jumped,
+              (() => {
+                let $4 = hovers(p2);
+                if ($4) {
+                  return float_grace;
+                } else {
+                  return 0;
+                }
+              })(),
+              p2.vaults,
+              p2.vaulting,
+              p2.struck,
+              p2.landed,
+              p2.plunged,
+              p2.encore,
+              p2.pogos,
+              p2.slam,
+              p2.conduit,
+              true,
+              p2.rebound,
+              p2.wall_coyote,
+              p2.wall_side,
+              p2.touchdown,
+              p2.poise,
+              p2.run,
+              p2.run_left,
+              p2.marks,
+              p2.crossed,
+              p2.ram,
+              p2.bashed,
+              p2.crouch,
+              p2.primed,
+              p2.sharp,
+              p2.crescendo,
+              p2.grey,
+              p2.rally,
+              p2.weapon,
+              p2.loadout,
+              p2.trained,
+              p2.class,
+              p2.allocated,
+              p2.mods,
+              p2.tree_stats,
+              p2.shield,
+              p2.block_charge,
+              p2.crash_wait,
+              p2.swings,
+              p2.risen,
+              p2.attack,
+              p2.stats,
+              p2.lvl,
+              p2.xp,
+              p2.points,
+              p2.hp,
+              p2.invuln,
+              p2.hurt,
+              p2.scalded,
+              p2.rockets,
+              p2.rocket_coyote,
+              p2.hexed,
+              p2.venom,
+              p2.doses,
+              p2.rush,
+              p2.hits,
+              p2.lunge,
+              p2.stall,
+              p2.blessed,
+              p2.lit,
+              p2.shadow,
+              p2.ambush,
+              p2.hover,
+              p2.floating,
+              p2.floated,
+              p2.down_from_ground,
+              p2.orbs_away,
+              p2.curses,
+              p2.opened,
+              p2.footholds,
+              p2.materials,
+              p2.offer,
+              p2.route,
+              p2.banked,
+              p2.goal_due,
+              p2.recoil
+            );
+          } else {
+            return p2;
+          }
+        }
       } else {
-        return p2;
+        let $22 = float_start(p2, input);
+        let $32 = input.jump_pressed && p2.air_jumps > 0 && !p2.floating;
+        if ($22 instanceof Some) {
+          let q2 = $22[0];
+          return q2;
+        } else if ($32) {
+          return new Player(
+            p2.x,
+            p2.y,
+            p2.vx,
+            air_jump_speed,
+            p2.grounded,
+            p2.on_platform,
+            p2.wall,
+            p2.facing,
+            p2.coyote,
+            0,
+            p2.air_jumps - 1,
+            min2(p2.dash_time, 0),
+            p2.carry || p2.dash_time > 0,
+            p2.dashes,
+            p2.aloft,
+            true,
+            p2.up_held,
+            p2.attack_held,
+            p2.attack_spent,
+            p2.charge,
+            p2.fling,
+            p2.attack_buffer,
+            p2.down_held,
+            true,
+            p2.dashed,
+            true,
+            p2.wall_jumped,
+            (() => {
+              let $4 = hovers(p2);
+              if ($4) {
+                return float_grace;
+              } else {
+                return 0;
+              }
+            })(),
+            p2.vaults,
+            p2.vaulting,
+            p2.struck,
+            p2.landed,
+            p2.plunged,
+            p2.encore,
+            p2.pogos,
+            p2.slam,
+            p2.conduit,
+            true,
+            p2.rebound,
+            p2.wall_coyote,
+            p2.wall_side,
+            p2.touchdown,
+            p2.poise,
+            p2.run,
+            p2.run_left,
+            p2.marks,
+            p2.crossed,
+            p2.ram,
+            p2.bashed,
+            p2.crouch,
+            p2.primed,
+            p2.sharp,
+            p2.crescendo,
+            p2.grey,
+            p2.rally,
+            p2.weapon,
+            p2.loadout,
+            p2.trained,
+            p2.class,
+            p2.allocated,
+            p2.mods,
+            p2.tree_stats,
+            p2.shield,
+            p2.block_charge,
+            p2.crash_wait,
+            p2.swings,
+            p2.risen,
+            p2.attack,
+            p2.stats,
+            p2.lvl,
+            p2.xp,
+            p2.points,
+            p2.hp,
+            p2.invuln,
+            p2.hurt,
+            p2.scalded,
+            p2.rockets,
+            p2.rocket_coyote,
+            p2.hexed,
+            p2.venom,
+            p2.doses,
+            p2.rush,
+            p2.hits,
+            p2.lunge,
+            p2.stall,
+            p2.blessed,
+            p2.lit,
+            p2.shadow,
+            p2.ambush,
+            p2.hover,
+            p2.floating,
+            p2.floated,
+            p2.down_from_ground,
+            p2.orbs_away,
+            p2.curses,
+            p2.opened,
+            p2.footholds,
+            p2.materials,
+            p2.offer,
+            p2.route,
+            p2.banked,
+            p2.goal_due,
+            p2.recoil
+          );
+        } else {
+          return p2;
+        }
       }
     }
-  } else {
-    let $22 = float_start(p2, input);
-    let $32 = input.jump_pressed && p2.air_jumps > 0 && !p2.floating;
-    if ($22 instanceof Some) {
-      let q2 = $22[0];
-      return q2;
-    } else if ($32) {
-      return new Player(
-        p2.x,
-        p2.y,
-        p2.vx,
-        air_jump_speed,
-        p2.grounded,
-        p2.on_platform,
-        p2.wall,
-        p2.facing,
-        p2.coyote,
-        0,
-        p2.air_jumps - 1,
-        min2(p2.dash_time, 0),
-        p2.carry || p2.dash_time > 0,
-        p2.dashes,
-        p2.aloft,
-        true,
-        p2.up_held,
-        p2.attack_held,
-        p2.attack_spent,
-        p2.charge,
-        p2.fling,
-        p2.attack_buffer,
-        p2.down_held,
-        true,
-        p2.dashed,
-        true,
-        p2.wall_jumped,
-        (() => {
-          let $4 = hovers(p2);
-          if ($4) {
-            return float_grace;
-          } else {
-            return 0;
-          }
-        })(),
-        p2.vaults,
-        p2.vaulting,
-        p2.struck,
-        p2.landed,
-        p2.plunged,
-        p2.encore,
-        p2.pogos,
-        p2.slam,
-        p2.conduit,
-        true,
-        p2.rebound,
-        p2.wall_coyote,
-        p2.wall_side,
-        p2.touchdown,
-        p2.poise,
-        p2.run,
-        p2.run_left,
-        p2.marks,
-        p2.crossed,
-        p2.ram,
-        p2.bashed,
-        p2.crouch,
-        p2.primed,
-        p2.sharp,
-        p2.crescendo,
-        p2.grey,
-        p2.rally,
-        p2.weapon,
-        p2.loadout,
-        p2.trained,
-        p2.class,
-        p2.allocated,
-        p2.mods,
-        p2.tree_stats,
-        p2.shield,
-        p2.block_charge,
-        p2.crash_wait,
-        p2.swings,
-        p2.risen,
-        p2.attack,
-        p2.stats,
-        p2.lvl,
-        p2.xp,
-        p2.points,
-        p2.hp,
-        p2.invuln,
-        p2.hurt,
-        p2.scalded,
-        p2.hexed,
-        p2.venom,
-        p2.doses,
-        p2.rush,
-        p2.hits,
-        p2.lunge,
-        p2.stall,
-        p2.blessed,
-        p2.lit,
-        p2.shadow,
-        p2.ambush,
-        p2.hover,
-        p2.floating,
-        p2.floated,
-        p2.down_from_ground,
-        p2.orbs_away,
-        p2.curses,
-        p2.opened,
-        p2.footholds,
-        p2.materials,
-        p2.offer,
-        p2.route,
-        p2.banked,
-        p2.goal_due,
-        p2.recoil
-      );
-    } else {
-      return p2;
-    }
-  }
+  );
 }
 __name(jump2, "jump");
 function clinging(p2, input) {
@@ -80148,6 +80708,8 @@ function vertical(p2, input, dt2) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -80313,6 +80875,8 @@ function horizontal(p2, input, dt2) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -80426,6 +80990,8 @@ function air_shot(p2) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -80706,6 +81272,22 @@ function tick2(p2, input, dt2) {
     p2.invuln - dt2,
     p2.hurt - dt2,
     p2.scalded - dt2,
+    (() => {
+      let $3 = p2.grounded;
+      if ($3) {
+        return 0;
+      } else {
+        return p2.rockets;
+      }
+    })(),
+    (() => {
+      let $3 = p2.grounded;
+      if ($3) {
+        return rocket_grace;
+      } else {
+        return p2.rocket_coyote - dt2;
+      }
+    })(),
     max3(0, p2.hexed - dt2),
     p2.venom,
     p2.doses,
@@ -80857,6 +81439,8 @@ function move_player(p2, input, level, dt2) {
         p$1.invuln,
         p$1.hurt,
         p$1.scalded,
+        p$1.rockets,
+        p$1.rocket_coyote,
         p$1.hexed,
         p$1.venom,
         p$1.doses,
@@ -80970,6 +81554,8 @@ function move_player(p2, input, level, dt2) {
     p$3.invuln,
     p$3.hurt,
     p$3.scalded,
+    p$3.rockets,
+    p$3.rocket_coyote,
     p$3.hexed,
     p$3.venom,
     p$3.doses,
@@ -81573,6 +82159,8 @@ function take_foothold(world2, id3) {
       p2.invuln,
       p2.hurt,
       p2.scalded,
+      p2.rockets,
+      p2.rocket_coyote,
       p2.hexed,
       p2.venom,
       p2.doses,
@@ -81888,6 +82476,8 @@ function shrine_hp(p2) {
       p2.invuln,
       p2.hurt,
       p2.scalded,
+      p2.rockets,
+      p2.rocket_coyote,
       p2.hexed,
       p2.venom,
       p2.doses,
@@ -82003,6 +82593,8 @@ function climb_again(world2, door) {
         p2.invuln,
         p2.hurt,
         p2.scalded,
+        p2.rockets,
+        p2.rocket_coyote,
         p2.hexed,
         p2.venom,
         p2.doses,
@@ -82573,15 +83165,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9534,
+        9661,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 316584,
-          end: 316635,
-          pattern_start: 316595,
-          pattern_end: 316603
+          start: 321611,
+          end: 321662,
+          pattern_start: 321622,
+          pattern_end: 321630
         }
       );
     }
@@ -82593,15 +83185,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9536,
+        9663,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 316700,
-          end: 316762,
-          pattern_start: 316711,
-          pattern_end: 316729
+          start: 321727,
+          end: 321789,
+          pattern_start: 321738,
+          pattern_end: 321756
         }
       );
     } else {
@@ -82611,15 +83203,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9536,
+          9663,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 316700,
-            end: 316762,
-            pattern_start: 316711,
-            pattern_end: 316729
+            start: 321727,
+            end: 321789,
+            pattern_start: 321738,
+            pattern_end: 321756
           }
         );
       } else {
@@ -83109,7 +83701,9 @@ function attack(w2) {
     return "shoot.cards";
   } else if ($1 instanceof Some) {
     let $22 = $1[0];
-    if ($22 instanceof Bolt) {
+    if ($22 instanceof Acid) {
+      return "shoot.flask";
+    } else if ($22 instanceof Bolt) {
       return "shoot.wand";
     } else if ($22 instanceof Arrow) {
       return "shoot.bow";
@@ -83776,6 +84370,9 @@ var assetlist_default = [
   ["art/audio/sfx/shoot-cards.flick-1.webm", 1179],
   ["art/audio/sfx/shoot-cards.snap-1.webm", 1050],
   ["art/audio/sfx/shoot-cards.snap-2.webm", 933],
+  ["art/audio/sfx/shoot-flask.soft-1.webm", 1635],
+  ["art/audio/sfx/shoot-flask.soft-2.webm", 1793],
+  ["art/audio/sfx/shoot-flask.soft-4.webm", 1689],
   ["art/audio/sfx/shoot-wand.grit-3.webm", 2445],
   ["art/audio/sfx/skill-bigdrip.grit-2.webm", 4356],
   ["art/audio/sfx/skill-bigdrip.grit-3.webm", 4416],
@@ -84679,6 +85276,7 @@ var SAMPLES = {
   "swing.thrust": "sfx/swing-thrust",
   "shoot.bow": "sfx/shoot-bow",
   "shoot.cards": "sfx/shoot-cards",
+  "shoot.flask": "sfx/shoot-flask",
   "shoot.wand": "sfx/shoot-wand",
   "hit.blade": "sfx/hit-blade",
   "hit.heavy": "sfx/hit-heavy",
@@ -84744,7 +85342,47 @@ var AMB_GAIN = MUSIC_GAIN / 3;
 var DUCKED = 0.25;
 var buffers = {};
 var audio = /* @__PURE__ */ __name((path) => want(path).then((u2) => fetch(u2)).then((r2) => r2.arrayBuffer()).then((b2) => ctx.decodeAudioData(b2)).catch(() => null), "audio");
+var COMMON = [
+  "jump",
+  "land",
+  "step",
+  "dash",
+  "swing.light",
+  "swing.heavy",
+  "swing.axes",
+  "swing.thrust",
+  "shoot.bow",
+  "shoot.cards",
+  "shoot.wand",
+  "hit.blade",
+  "hit.heavy",
+  "hit.arrow",
+  "hit.magic",
+  "kill",
+  "ui.move",
+  "ui.confirm",
+  "ui.back",
+  "door"
+];
+function prime(music2, amb) {
+  init();
+  if (!ctx) return;
+  const loops = [[song, music2], [bed, amb]].filter(([, name4]) => name4).map(([ch2, name4]) => [ch2, name4, `art/audio/${ch2.dir}/${name4}.webm`]);
+  const early = [...loops.map(([, , p2]) => p2), ...COMMON.flatMap((n2) => TAKES[n2] ?? [])];
+  early.forEach(want);
+  [...early].reverse().forEach(first2);
+  for (const [ch2, name4, p2] of loops) if (!ch2.loops.has(name4)) ch2.loops.set(name4, audio(p2));
+  for (const file of Object.values(TAKES).flat()) audio(file).then((b2) => {
+    if (b2) buffers[file] = b2;
+  });
+}
+__name(prime, "prime");
 function wake() {
+  init();
+  if (ctx?.state === "suspended") ctx.resume();
+}
+__name(wake, "wake");
+function init() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -84761,14 +85399,10 @@ function wake() {
     beds.connect(master);
     sfx.connect(master).connect(ctx.destination);
     setGain();
-    for (const file of Object.values(TAKES).flat()) audio(file).then((b2) => {
-      if (b2) buffers[file] = b2;
-    });
     for (const ch2 of [song, bed]) if (ch2.tune) startTune(ch2, { fade_out: 2, wait: 0, fade_in: 2 });
   }
-  if (ctx.state === "suspended") ctx.resume();
 }
-__name(wake, "wake");
+__name(init, "init");
 function hush(on2) {
   if (ctx) {
     if (on2) ctx.suspend();
@@ -86185,7 +86819,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   const edgeAt = new Map(links.map(([a2, b2], i2) => [`${a2}-${b2}`, i2]));
   function drawWay(d2, way, dashed) {
     if (!way.length) return;
-    const start2 = neighbours.get(way[0]).find((id3) => d2.owned.has(id3));
+    const near = neighbours.get(way[0]).filter((id3) => d2.owned.has(id3));
+    const start2 = near.find((id3) => byId.get(id3).kind instanceof Keystone) ?? near[0];
     const ids = start2 == null ? way : [start2, ...way];
     ctx2.save();
     ctx2.strokeStyle = GOLD;
@@ -87964,6 +88599,7 @@ __name(moveGem, "moveGem");
 
 // campscreen.js
 var AXES = [["Fighter", new Fighter()], ["Rogue", new Rogue()], ["Mage", new Mage()]];
+var campChoice = /* @__PURE__ */ __name((w2, v3) => v3 < 0 ? camp_rest(w2) : camp_train(w2, AXES[v3][1]), "campChoice");
 function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __name(() => null, "padIn") }) {
   const el2 = document.createElement("div");
   el2.id = "camp";
@@ -87977,7 +88613,7 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
       const heal = rest_amount(w2), p2 = w2.players.head;
       const why = heal > 0 ? `Heal ${heal} HP (${camp_heal}% of max).` : blocked(p2) ? "Your rules block healing." : "Nothing to heal.";
       return [
-        { title: "Rest", line: why, off: heal === 0, act: /* @__PURE__ */ __name(() => choose(camp_rest(w2), -1), "act") },
+        { title: "Rest", line: why, off: heal === 0, act: /* @__PURE__ */ __name(() => choose(campChoice(w2, -1), -1), "act") },
         { title: "Train", line: "+2 to Fighter, Rogue or Mage.", act: /* @__PURE__ */ __name(() => {
           stage = "train";
           at3 = 0;
@@ -87985,7 +88621,7 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
         }, "act") }
       ];
     }
-    return AXES.map(([name4, axis], i2) => ({ title: `+${train_gain(w2, axis)} ${name4}`, line: `Each point: ${explain(axis)}`, act: /* @__PURE__ */ __name(() => choose(camp_train(w2, axis), i2), "act") }));
+    return AXES.map(([name4, axis], i2) => ({ title: `+${train_gain(w2, axis)} ${name4}`, line: `Each point: ${explain(axis)}`, act: /* @__PURE__ */ __name(() => choose(campChoice(w2, i2), i2), "act") }));
   }
   __name(cards, "cards");
   const blocked = /* @__PURE__ */ __name((p2) => p2.mods.rules.toArray().some((r2) => ["Bloodlust", "Fasting"].includes(r2.constructor.name)), "blocked");
@@ -90045,7 +90681,7 @@ function ask2(answer) {
   $2("share-on").focus({ focusVisible: true });
 }
 __name(ask2, "ask");
-function init(log2, pick4) {
+function init2(log2, pick4) {
   for (const d2 of $2("start-info").querySelectorAll("details")) d2.addEventListener("toggle", () => {
     if (d2.open) d2.scrollIntoView({ block: "nearest" });
   });
@@ -90064,7 +90700,7 @@ function init(log2, pick4) {
     else if (what) pick4(what);
   });
 }
-__name(init, "init");
+__name(init2, "init");
 var items = /* @__PURE__ */ __name(() => [...$2("start-menu").querySelectorAll("button")], "items");
 var firstItem = /* @__PURE__ */ __name(() => items().find((b2) => !b2.hidden), "firstItem");
 function menu({ resume, quit: quit2 }) {
@@ -90118,6 +90754,8 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Alchemist: the rocket jump forgives a bottle that breaks just after you jump or a little to the side, and two bottles stack for twice the height. Boss upgrades now brew stronger poison. Acid pools merge instead of stretching, and the bottle toss is a soft, quiet sound.",
+    "Music and sound now start the moment you press a key, not a second later.",
     "The rest stop's campfire is gone: the heart shrine is what heals you there.",
     "Generated rooms no longer have one-tile plank gaps between stone blocks that looked like a broken wall: the floor there is solid now.",
     "Hunter arrows stick in the enemy they hit, or glance off with a clank; they no longer hang in the air or ride an enemy they missed.",
@@ -92329,7 +92967,7 @@ function forgedCard(ev) {
   pic.src = ART[`mat${tier}`].image.toDataURL();
   pic.alt = "";
   const words = document.createElement("div");
-  for (const [tag, text2] of [["b", ev.material], ["span", `${ev.from} \u2192 ${ev.to}`], ["i", `+${weapon_step}% damage`]]) {
+  for (const [tag, text2] of [["b", ev.material], ["span", `${ev.from} \u2192 ${ev.to}`], ["i", `+${weapon_step}% ${forged_gain(world.players.head.weapon.name)}`]]) {
     const el2 = document.createElement(tag);
     el2.textContent = text2;
     words.appendChild(el2);
@@ -92788,6 +93426,49 @@ function menderMarks(e2, ex, ey, w2, h2, tall, marks2, now) {
 }
 __name(menderMarks, "menderMarks");
 var STEPS = [{ color: "#8fd45a", dark: "#4f8a2c" }, { color: "#bcd7ee", dark: "#6f8fa8" }, { color: "#6b7b8e", dark: "#3f4a57" }];
+function puddlePath(g2) {
+  g2.beginPath();
+  g2.moveTo(6, 82);
+  g2.bezierCurveTo(4, 70, 16, 64, 28, 66);
+  g2.bezierCurveTo(40, 61, 54, 62, 64, 65);
+  g2.bezierCurveTo(76, 61, 92, 66, 91, 78);
+  g2.bezierCurveTo(92, 86, 84, 88, 74, 88);
+  g2.lineTo(20, 88);
+  g2.bezierCurveTo(10, 88, 6, 86, 6, 82);
+  g2.closePath();
+}
+__name(puddlePath, "puddlePath");
+function puddles(pools2, flying2) {
+  const faces2 = /* @__PURE__ */ new Map();
+  for (const q2 of pools2) faces2.set(q2.on, [...faces2.get(q2.on) ?? [], q2]);
+  for (const [on2, list] of faces2) {
+    const runs = [];
+    for (const q2 of list.map((q3) => ({ ...q3, a: q3.mid - q3.long / 2, b: q3.mid + q3.long / 2 })).sort((m2, n2) => m2.a - n2.a)) {
+      const last4 = runs.at(-1);
+      if (last4 && q2.a <= last4.b) {
+        last4.b = Math.max(last4.b, q2.b);
+        last4.size = Math.max(last4.size, q2.size);
+      } else runs.push(q2);
+    }
+    for (const r2 of runs) {
+      const across3 = r2.size * 88 / 96, n2 = Math.max(1, Math.ceil((r2.b - r2.a - across3) / (across3 * 0.6)) + 1);
+      const step5 = n2 > 1 ? (r2.b - r2.a - across3) / (n2 - 1) : 0, face = Number(on2.slice(1));
+      const off = r2.size * (88 / 96 - 0.5) - 0.06;
+      const place2 = /* @__PURE__ */ __name((along2, k2) => {
+        const lift2 = off - r2.size * (1 - k2) * (88 / 96 - 0.5);
+        return on2[0] === "F" ? { x: along2, y: face + lift2 } : { x: on2[0] === "R" ? face - lift2 : face + lift2, y: along2 };
+      }, "place");
+      for (let i2 = 0; i2 < n2; i2++) {
+        const along2 = n2 > 1 ? r2.a + across3 / 2 + step5 * i2 : (r2.a + r2.b) / 2;
+        const k2 = n2 > 1 ? 0.88 + 0.24 * (Math.sin(i2 * 12.9898 + r2.a * 78.233) * 43758.5453 % 1 + 1) % 1 : 1;
+        for (const art of ["puddleRim", "puddle"]) flying2[art].push({ ...place2(along2, k2), w: r2.size * k2, h: r2.size * k2, turn: r2.turn, flip: i2 % 2 === 1, z: 0.6 });
+      }
+      const shines = Math.max(1, Math.round((r2.b - r2.a) / 1.5));
+      for (let j2 = 0; j2 < shines; j2++) flying2.puddleGloss.push({ ...place2(r2.a + (r2.b - r2.a) * (j2 + 0.5) / shines, 1), w: r2.size, h: r2.size, turn: r2.turn, flip: j2 % 2 === 1, z: 0.6 });
+    }
+  }
+}
+__name(puddles, "puddles");
 function drawn(paint, px = 96) {
   const c2 = document.createElement("canvas");
   c2.width = c2.height = px;
@@ -93334,26 +94015,32 @@ var ART = {
     blob(g2, 38, 54, 7, "#e6ffd9");
   }),
   // Acid pools (TRIP-74): a low lumpy pool of acid lying on the floor, with a pale sheen and two
-  // bubbles. Drawn square and shown about three times as wide as tall, so it is drawn tall here
-  puddle: drawn((g2) => {
-    g2.lineWidth = 5;
-    g2.beginPath();
-    g2.moveTo(6, 70);
-    g2.bezierCurveTo(4, 40, 26, 30, 40, 38);
-    g2.bezierCurveTo(50, 22, 76, 26, 80, 42);
-    g2.bezierCurveTo(96, 44, 96, 80, 78, 84);
-    g2.bezierCurveTo(60, 92, 30, 92, 16, 86);
-    g2.bezierCurveTo(4, 84, 4, 76, 6, 70);
-    g2.closePath();
-    g2.fillStyle = "#7ed957";
+  // bubbles. Never stretched (TRIP-416: "super stretched out"): a long pool is a row
+  // of them overlapping, every ink rim (`puddleRim`, a band under the fills) drawn under every
+  // fill, so a row, and pools that overlap, read as one puddle with one edge
+  puddleRim: drawn((g2) => {
+    puddlePath(g2);
+    g2.lineWidth = 12;
+    g2.fillStyle = "#3b2b25";
     g2.fill();
     g2.stroke();
+  }),
+  // (the fill reaches a little past the outline's middle, so where two overlap no rim shows between)
+  puddle: drawn((g2) => {
+    puddlePath(g2);
+    g2.fillStyle = g2.strokeStyle = "#7ed957";
+    g2.lineWidth = 3;
+    g2.fill();
+    g2.stroke();
+  }),
+  // its sheen and bubbles, once along a stretch of pool rather than on every sticker of it
+  puddleGloss: drawn((g2) => {
     g2.beginPath();
-    g2.ellipse(40, 56, 20, 8, -0.1, 0, Math.PI * 2);
+    g2.ellipse(38, 74, 18, 4, -0.04, 0, Math.PI * 2);
     g2.fillStyle = "#c4f5a0";
     g2.fill();
-    g2.lineWidth = 3;
-    for (const [x2, y2, r2] of [[66, 50, 6], [74, 66, 4]]) {
+    g2.lineWidth = 2.5;
+    for (const [x2, y2, r2] of [[64, 72, 4], [72, 79, 3]]) {
       blob(g2, x2, y2, r2, "#e6ffd9");
       g2.stroke();
     }
@@ -93776,11 +94463,11 @@ var ART = {
     g2.fill();
   })
 };
-function stickers(texture, band2) {
+function stickers(texture, band2, depthWrite = true) {
   const meshes = [];
   return (items2) => {
     items2.forEach((it2, i2) => {
-      if (!meshes[i2]) scene.add(meshes[i2] = new Bs(new ha(1, 1), new es({ map: texture, transparent: true, side: p })));
+      if (!meshes[i2]) scene.add(meshes[i2] = new Bs(new ha(1, 1), new es({ map: texture, transparent: true, side: p, depthWrite })));
       const m2 = meshes[i2];
       m2.visible = true;
       m2.position.set(it2.x, it2.y, (it2.z ?? 1) + band2 * 0.02 + Math.min(i2, 99) * 2e-4);
@@ -93792,7 +94479,7 @@ function stickers(texture, band2) {
   };
 }
 __name(stickers, "stickers");
-var SHOW = Object.fromEntries(Object.keys(ART).map((k2, band2) => [k2, stickers(ART[k2], band2)]));
+var SHOW = Object.fromEntries(Object.keys(ART).map((k2, band2) => [k2, stickers(ART[k2], band2, !k2.startsWith("puddle"))]));
 function swingPart(p2) {
   const a2 = p2.attack[0], w2 = p2.weapon;
   return w2.active > 0 ? Math.min(1, Math.max(0, (a2.time * speed2(p2) - a2.windup) / w2.active)) : 1;
@@ -94091,6 +94778,7 @@ var pendAttack = false;
 var helpEl = document.getElementById("help");
 addEventListener("keydown", (e2) => {
   if (!started) {
+    wake();
     if (options2.key(e2) || e2.metaKey || e2.ctrlKey || e2.altKey || loading.state !== "ready") return;
     usingPad = false;
     key3(e2);
@@ -94470,7 +95158,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "8c64b03c6cc0" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "5bd370ba28b7" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -94527,7 +95215,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"d33f1c5"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "8c64b03c6cc0" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"37cb95d"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "5bd370ba28b7" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -95532,7 +96220,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "8c64b03c6cc0" : "dev";
+var BUILD = true ? "5bd370ba28b7" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -95816,6 +96504,7 @@ function endDeath() {
 __name(endDeath, "endDeath");
 var deathSkippable = /* @__PURE__ */ __name((now) => death && (now - death.at) / 1e3 >= DEATH.skipAfter, "deathSkippable");
 addEventListener("pointerdown", () => {
+  wake();
   if (deathSkippable(performance.now())) endDeath();
 });
 var padWas = true;
@@ -96039,7 +96728,7 @@ __name(flyIcon, "flyIcon");
 window.game.view.flights = () => ui2.querySelectorAll(".planfly").length;
 function campPick(v3) {
   const a2 = world;
-  world = v3 < 0 ? camp_rest(world) : camp_train(world, [new Fighter(), new Rogue(), new Mage()][v3]);
+  world = campChoice(world, v3);
   campPicked(v3, a2, world);
   watchNote(v3 < 0 ? "Camp: rested" : `Camp: trained ${["Fighter", "Rogue", "Mage"][v3]}`);
 }
@@ -96113,7 +96802,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "8c64b03c6cc0" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "5bd370ba28b7" : "dev"}]`);
   }
 }
 __name(frame, "frame");
@@ -96518,7 +97207,7 @@ function frameBody(now) {
   frontOfBodies(bodies);
   thornMarks(marks2, now);
   const back3 = DT * (1 - part);
-  const flying2 = Object.fromEntries(Object.keys(ART).map((k2) => [k2, []]));
+  const flying2 = Object.fromEntries(Object.keys(ART).map((k2) => [k2, []])), pools2 = [];
   for (const s2 of world.projectiles.toArray()) {
     const at3 = { x: s2.x - s2.vx * back3, y: s2.y - s2.vy * back3 };
     const art = shotArt(s2), k2 = shot_size * { dart: 2.4, hex: 1.9, stone: 1.5 }[art];
@@ -96550,11 +97239,11 @@ function frameBody(now) {
     }
     if (art === "puddle") {
       const dry = Math.min(1, s2.ttl / 0.5), wob = calm ? 0 : Math.sin(now / 260 + s2.x) * 0.04;
-      const long2 = (r2.h > r2.w ? r2.h : r2.w) * kw * dry * (1 + wob), thick = 0.5 * (0.6 + 0.4 * dry) * (1 - wob);
+      const long2 = (r2.h > r2.w ? r2.h : r2.w) * kw * dry * (1 + wob), size3 = 1.05 * (0.6 + 0.4 * dry) * (1 - wob);
       if (r2.h > r2.w) {
         const wallRight = world.level.toArray().some((b2) => !b2.one_way && Math.abs(b2.x - (r2.x + r2.w)) < 0.01 && b2.y < r2.y + r2.h && b2.y + b2.h > r2.y);
-        flying2.puddle.push({ x: wallRight ? r2.x + r2.w - 0.12 : r2.x + 0.12, y: y2, w: long2, h: thick, turn: wallRight ? Math.PI / 2 : -Math.PI / 2, z: 0.6 });
-      } else flying2.puddle.push({ x: x2, y: r2.y + 0.12, w: long2, h: thick, z: 0.6 });
+        pools2.push({ on: `${wallRight ? "R" : "L"}${(wallRight ? r2.x + r2.w : r2.x).toFixed(2)}`, mid: y2, long: long2, size: size3, turn: wallRight ? Math.PI / 2 : -Math.PI / 2 });
+      } else pools2.push({ on: `F${r2.y.toFixed(2)}`, mid: x2, long: long2, size: size3, turn: 0 });
       continue;
     }
     if (art === "shockwave" && (smites || s2.effect.constructor.name === "Hammer")) {
@@ -96614,6 +97303,7 @@ function frameBody(now) {
     const go2 = calm ? 0 : 1 - (1 - u2) ** 2, k2 = f2.size * (calm ? 1 : 0.6 + 0.5 * go2);
     flying2.puff.push({ x: f2.x + f2.side * (0.25 + f2.reach * go2), y: f2.y + k2 * 0.4 + go2 * 0.25, w: k2, h: k2 * 0.8, flip: f2.side < 0, alpha: 1 - u2, z: 0.55 - band2 * 0.02 });
   }
+  puddles(pools2, flying2);
   for (const m2 of marks2) flying2[m2.art].push(m2);
   for (const c2 of cards) flying2[c2.art].push(c2);
   for (const d2 of world.drops.toArray()) {
@@ -96782,7 +97472,7 @@ var holdEl = document.getElementById("hold");
 var startBar = document.getElementById("start-fill");
 var startText = document.getElementById("start-text");
 if (!playtest) for (const el2 of startEl.querySelectorAll("[data-playtest]")) el2.remove();
-init(changelog_default, pick3);
+init2(changelog_default, pick3);
 var nextFrame = /* @__PURE__ */ __name(() => new Promise((ok) => requestAnimationFrame(ok)), "nextFrame");
 var mb = /* @__PURE__ */ __name((n2) => (n2 / 1048576).toFixed(1), "mb");
 function showLoad(share, text2) {
@@ -96909,6 +97599,7 @@ __name(boot, "boot");
 var startKeys = /* @__PURE__ */ __name((pad) => setText(document.getElementById("start-keys"), [pad ? HINT.pad() : HINT.keys(), shareNote()].filter(Boolean).join("\n")), "startKeys");
 function ready() {
   loading.state = "ready";
+  idle3(() => prime(track(world.depth, world.cleared, false), ambience(world.depth, false)), 100);
   showLoad(1, "");
   startKeys();
   startEl.classList.add("ready");
@@ -96999,6 +97690,7 @@ function titlePad(now) {
       lastPad = gp2;
       usingPad = true;
     }
+    if (on2.some(Boolean)) wake();
     w2.armed = on2.map((o2, i2) => o2 && (w2.armed[i2] || fresh3(i2)));
     w2.on = on2;
     if (options2.pad(gp2, now)) {
