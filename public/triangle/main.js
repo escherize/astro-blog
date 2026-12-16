@@ -40751,7 +40751,7 @@ function edges(g2, n2, wall2) {
         }
       );
       _block$1 = reverse2(_pipe);
-      let fall2 = _block$1;
+      let fall3 = _block$1;
       let _block$2;
       if (wall2) {
         let _pipe$1 = when(
@@ -40771,7 +40771,7 @@ function edges(g2, n2, wall2) {
         _block$2 = List$Empty$const;
       }
       let cling = _block$2;
-      return append(fall2, cling);
+      return append(fall3, cling);
     }
   } else if (k2 === 3) {
     let $1 = support(g2, x2, y2);
@@ -40801,7 +40801,7 @@ function edges(g2, n2, wall2) {
         }
       );
       _block$1 = reverse2(_pipe);
-      let fall2 = _block$1;
+      let fall3 = _block$1;
       let _block$2;
       if (wall2) {
         let _pipe$1 = when(
@@ -40821,7 +40821,7 @@ function edges(g2, n2, wall2) {
         _block$2 = List$Empty$const;
       }
       let cling = _block$2;
-      return append(fall2, cling);
+      return append(fall3, cling);
     }
   } else {
     let $1 = support(g2, x2, y2);
@@ -42335,7 +42335,7 @@ function edges2(g2, n2, m2) {
         _block = prepend(0, List$Empty$const);
       }
       let steer = _block;
-      let fall2 = filter_map(
+      let fall3 = filter_map(
         steer,
         (d2) => {
           let $23 = clear2(g2, x2 + d2, y2 - 1) && (d2 === 0 || clear2(g2, x2 + d2, y2));
@@ -42364,7 +42364,7 @@ function edges2(g2, n2, m2) {
         _block$1 = List$Empty$const;
       }
       let cling = _block$1;
-      return append(fall2, cling);
+      return append(fall3, cling);
     }
   } else if (k2 === 3) {
     let $1 = support2(g2, x2, y2);
@@ -42381,7 +42381,7 @@ function edges2(g2, n2, m2) {
         _block = prepend(0, List$Empty$const);
       }
       let steer = _block;
-      let fall2 = filter_map(
+      let fall3 = filter_map(
         steer,
         (d2) => {
           let $23 = clear2(g2, x2 + d2, y2 - 1) && (d2 === 0 || clear2(g2, x2 + d2, y2));
@@ -42410,7 +42410,7 @@ function edges2(g2, n2, m2) {
         _block$1 = List$Empty$const;
       }
       let cling = _block$1;
-      return append(fall2, cling);
+      return append(fall3, cling);
     }
   } else {
     let $1 = support2(g2, x2, y2);
@@ -52493,10 +52493,10 @@ function player(world2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 72719,
-        end: 72753,
-        pattern_start: 72730,
-        pattern_end: 72737
+        start: 72736,
+        end: 72770,
+        pattern_start: 72747,
+        pattern_end: 72754
       }
     );
   } else {
@@ -53787,10 +53787,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 133447,
-          end: 133503,
-          pattern_start: 133458,
-          pattern_end: 133463
+          start: 133462,
+          end: 133518,
+          pattern_start: 133473,
+          pattern_end: 133478
         }
       );
     }
@@ -64127,15 +64127,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9941,
+      9982,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 330929,
-        end: 330979,
-        pattern_start: 330940,
-        pattern_end: 330947
+        start: 332092,
+        end: 332142,
+        pattern_start: 332103,
+        pattern_end: 332110
       }
     );
   } else {
@@ -68146,15 +68146,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9471,
+      9512,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 315158,
-        end: 315209,
-        pattern_start: 315169,
-        pattern_end: 315179
+        start: 316321,
+        end: 316372,
+        pattern_start: 316332,
+        pattern_end: 316342
       }
     );
   }
@@ -68199,15 +68199,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9528,
+        9569,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 316864,
-          end: 316995,
-          pattern_start: 316875,
-          pattern_end: 316888
+          start: 318027,
+          end: 318158,
+          pattern_start: 318038,
+          pattern_end: 318051
         }
       );
     }
@@ -68220,15 +68220,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9532,
+        9573,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 317002,
-          end: 317052,
-          pattern_start: 317013,
-          pattern_end: 317029
+          start: 318165,
+          end: 318215,
+          pattern_start: 318176,
+          pattern_end: 318192
         }
       );
     }
@@ -68945,7 +68945,7 @@ function spare_the_born(strikes, before, after) {
   }
 }
 __name(spare_the_born, "spare_the_born");
-function in_room(level, e2) {
+function in_room(level, x2, y2) {
   let left = fold2(
     level,
     1e9,
@@ -68967,7 +68967,7 @@ function in_room(level, e2) {
       return min2(m2, r2.y);
     }
   );
-  return level instanceof Empty || e2.x >= left && e2.x <= right && e2.y >= bottom - 2;
+  return level instanceof Empty || x2 >= left && x2 <= right && y2 >= bottom - 2;
 }
 __name(in_room, "in_room");
 function nearest(world2, x2, y2) {
@@ -69388,6 +69388,99 @@ function forge(p2, events) {
   ];
 }
 __name(forge, "forge");
+function fall2(d2, level, home3, dt2) {
+  let half = drop_size / 2;
+  let d$1 = fold2(
+    level,
+    d2,
+    (d3, r2) => {
+      let $4 = !r2.one_way && overlaps(
+        box(d3.x, d3.y, drop_size, drop_size),
+        r2
+      );
+      if ($4) {
+        let far3 = /* @__PURE__ */ __name((c2) => {
+          return absolute_value2(c2[0] - d3.x) + absolute_value2(
+            c2[1] - d3.y
+          );
+        }, "far");
+        let _block2;
+        let _pipe = prepend(
+          [d3.x, r2.y - drop_size],
+          prepend(
+            [r2.x - half, d3.y],
+            prepend([r2.x + r2.w + half, d3.y], List$Empty$const)
+          )
+        );
+        _block2 = sort(
+          _pipe,
+          (a2, b2) => {
+            return compare2(far3(a2), far3(b2));
+          }
+        );
+        let $12 = _block2;
+        let x2;
+        let y2;
+        if ($12 instanceof Empty) {
+          throw makeError(
+            "let_assert",
+            FILEPATH4,
+            "game",
+            4497,
+            "fall",
+            "Pattern match failed, no pattern matched the value.",
+            {
+              value: $12,
+              start: 144337,
+              end: 144577,
+              pattern_start: 144348,
+              pattern_end: 144361
+            }
+          );
+        } else {
+          x2 = $12.head[0];
+          y2 = $12.head[1];
+        }
+        return new Drop3(x2, y2, d3.vx, d3.vy, d3.loot);
+      } else {
+        return d3;
+      }
+    }
+  );
+  let _block;
+  let $3 = in_room(level, d$1.x, d$1.y);
+  if ($3) {
+    _block = d$1;
+  } else {
+    _block = new Drop3(home3[0], home3[1] + height2 / 2, 0, -1, d$1.loot);
+  }
+  let d$2 = _block;
+  let m2 = collide(
+    new Motion(
+      d$2.x,
+      d$2.y,
+      d$2.vx,
+      max3(d$2.vy - gravity * dt2, 0 - max_fall),
+      false,
+      false,
+      0
+    ),
+    drop_size,
+    drop_size,
+    level,
+    dt2
+  );
+  let _block$1;
+  let $1 = m2.grounded;
+  if ($1) {
+    _block$1 = approach(m2.vx, 0, 20 * dt2);
+  } else {
+    _block$1 = m2.vx;
+  }
+  let vx = _block$1;
+  return new Drop3(m2.x, m2.y, vx, m2.vy, d$2.loot);
+}
+__name(fall2, "fall");
 function loot(world2, dt2) {
   let _block;
   let _pipe = index_map(world2.players, (p2, i2) => {
@@ -69471,31 +69564,9 @@ function loot(world2, dt2) {
           acc2[1]
         ];
       } else {
-        let m2 = collide(
-          new Motion(
-            d2.x,
-            d2.y,
-            d2.vx,
-            max3(d2.vy - gravity * dt2, 0 - max_fall),
-            false,
-            false,
-            0
-          ),
-          drop_size,
-          drop_size,
-          world2.level,
-          dt2
-        );
-        let _block$2;
-        let $4 = m2.grounded;
-        if ($4) {
-          _block$2 = approach(m2.vx, 0, 20 * dt2);
-        } else {
-          _block$2 = m2.vx;
-        }
-        let vx = _block$2;
+        let p2 = player(world2);
         return [
-          prepend(new Drop3(m2.x, m2.y, vx, m2.vy, d2.loot), acc2[0]),
+          prepend(fall2(d2, world2.level, [p2.x, p2.y], dt2), acc2[0]),
           acc2[1]
         ];
       }
@@ -71321,15 +71392,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5960,
+            6001,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 195429,
-              end: 195453,
-              pattern_start: 195440,
-              pattern_end: 195445
+              start: 196592,
+              end: 196616,
+              pattern_start: 196603,
+              pattern_end: 196608
             }
           );
         }
@@ -71349,15 +71420,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5965,
+            6006,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 195630,
-              end: 195654,
-              pattern_start: 195641,
-              pattern_end: 195646
+              start: 196793,
+              end: 196817,
+              pattern_start: 196804,
+              pattern_end: 196809
             }
           );
         }
@@ -81961,8 +82032,8 @@ function step_many(world2, inputs, dt2) {
     let _pipe$202 = spare_litter(_pipe$192);
     _block$1 = filter(
       _pipe$202,
-      (_capture) => {
-        return in_room(w2.level, _capture);
+      (e2) => {
+        return in_room(w2.level, e2.x, e2.y);
       }
     );
     let enemies = _block$1;
@@ -83380,15 +83451,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9687,
+        9728,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 322432,
-          end: 322483,
-          pattern_start: 322443,
-          pattern_end: 322451
+          start: 323595,
+          end: 323646,
+          pattern_start: 323606,
+          pattern_end: 323614
         }
       );
     }
@@ -83400,15 +83471,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9689,
+        9730,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 322548,
-          end: 322610,
-          pattern_start: 322559,
-          pattern_end: 322577
+          start: 323711,
+          end: 323773,
+          pattern_start: 323722,
+          pattern_end: 323740
         }
       );
     } else {
@@ -83418,15 +83489,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9689,
+          9730,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 322548,
-            end: 322610,
-            pattern_start: 322559,
-            pattern_end: 322577
+            start: 323711,
+            end: 323773,
+            pattern_start: 323722,
+            pattern_end: 323740
           }
         );
       } else {
@@ -88426,11 +88497,11 @@ function createHitFeel(scene2) {
     if (l2.nudge && way) nudge = { ...way, px: l2.nudge, at: now };
   }
   __name(moves, "moves");
-  function fly2(colour, x2, y2, dx, dy, life, fall2, spin2, w2, h2, shape3) {
+  function fly2(colour, x2, y2, dx, dy, life, fall3, spin2, w2, h2, shape3) {
     const mesh = new Bs(shape3, new es({ color: colour, transparent: true, depthWrite: false, side: p }));
     mesh.position.set(x2, y2, 0.95);
     scene2.add(mesh);
-    bits2.push({ mesh, at: performance.now(), life, x: x2, y: y2, dx, dy, fall: fall2, spin: spin2, w: w2, h: h2, turn: Math.atan2(dy, dx) });
+    bits2.push({ mesh, at: performance.now(), life, x: x2, y: y2, dx, dy, fall: fall3, spin: spin2, w: w2, h: h2, turn: Math.atan2(dy, dx) });
   }
   __name(fly2, "fly");
   return {
@@ -90994,6 +91065,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Experience shards from a kill high in a room no longer fly out past the walls and get lost.",
     "With a controller, the Options screen shows only controller buttons.",
     "The Bandit now swings his sword when his jump slash fires, with a thin arc behind the blade in place of the big crescent. A Cache has a sign by its entrance that explains the rule, and both of its signs show the slips you have left as pips.",
     "Doors and the Castle's grass tufts now sit on the floor instead of hovering a little above it.",
@@ -95458,7 +95530,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "a4e0259213fa" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "5a98c7541877" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -95515,7 +95587,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"0fe739a"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "a4e0259213fa" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"f6218f0"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "5a98c7541877" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -96504,7 +96576,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "a4e0259213fa" : "dev";
+var BUILD = true ? "5a98c7541877" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -97086,7 +97158,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "a4e0259213fa" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "5a98c7541877" : "dev"}]`);
   }
 }
 __name(frame, "frame");
