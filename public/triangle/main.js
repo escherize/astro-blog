@@ -44558,7 +44558,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
   let grown2 = 1 + 0.3 * identity(b2.level - 1);
   if (effect instanceof JumpSlash) {
     let k2 = b2.reach * b2.slash;
-    let w2 = 2.6 * k2;
+    let w2 = 1.9 * k2;
     let _block;
     let $3 = facing > 0;
     if ($3) {
@@ -91472,6 +91472,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Jump slashes (Bandit, Bard, Berserker) only hit what the blade reaches.",
     "Visual lab: Spire ice reflects, snow sits on ledges, Castle windows frost.",
     "Visual lab: sounds pan left and right, each zone has its own echo, and the music dips when you're low on health.",
     "Visual lab: hits leave scorch marks, chips and splats that fade.",
@@ -97693,7 +97694,8 @@ var ART = {
     g2.fill();
   }),
   // a jump slash's trail (TRIP-430): a thin arc behind the blade, bulging right, faint where the
-  // swing began (the top) and bright where the blade is (the bottom), with a faint ink rim outside
+  // swing began (the top) and bright where the blade is (the bottom), with a faint ink rim outside.
+  // Its arc spans SWISH.arc of the picture's width
   swish: drawn((g2) => {
     const fade2 = /* @__PURE__ */ __name((a2) => {
       const e2 = g2.createLinearGradient(0, 6, 0, 90);
@@ -97733,6 +97735,7 @@ var ART = {
     })]
   ]))
 };
+var SWISH = { arc: [14 / 96, 66 / 96], hand: 0.44, gap: 0.13 };
 function stickers(texture, band3, depthWrite = true, mirrored2 = false) {
   const meshes = [];
   return (items2) => {
@@ -98466,7 +98469,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "7e14aeb1aac4" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "e8c3fe891404" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -98523,7 +98526,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"181f2b7"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "7e14aeb1aac4" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"350081f"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "e8c3fe891404" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -99523,7 +99526,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "7e14aeb1aac4" : "dev";
+var BUILD = true ? "e8c3fe891404" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -100111,7 +100114,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "7e14aeb1aac4" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "e8c3fe891404" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
@@ -100580,8 +100583,9 @@ function frameBody(now) {
       continue;
     }
     if (art === "swish") {
-      const q2 = o2 ?? p2, k2 = r2.h / 1.2;
-      flying2.swish.push({ x: (o2 ? o2.x : px) + q2.facing * (0.3 + 0.6 * k2), y: r2.y + r2.h * 0.75, w: 1.3 * k2, h: 1.7 * k2, flip: q2.facing < 0, alpha: Math.min(1, s2.ttl / 0.08), z: 0.58 - Object.keys(ART).indexOf("swish") * 0.02 });
+      const mid2 = o2 ? o2.x : px, k2 = r2.h / 1.2, side2 = r2.x + r2.w / 2 < mid2 ? -1 : 1;
+      const tip = (side2 > 0 ? r2.x + r2.w - mid2 : mid2 - r2.x) - SWISH.gap * k2, w2 = (tip - SWISH.hand) / (SWISH.arc[1] - SWISH.arc[0]);
+      flying2.swish.push({ x: mid2 + side2 * (SWISH.hand + w2 * (0.5 - SWISH.arc[0])), y: r2.y + r2.h * 0.75, w: w2, h: 1.7 * k2, flip: side2 < 0, alpha: Math.min(1, s2.ttl / 0.08), z: 0.58 - Object.keys(ART).indexOf("swish") * 0.02 });
       continue;
     }
     flying2[art].push(moving ? { x: x2, y: y2, w: long * kw, h: short * kh2, turn: Math.atan2(s2.vy, s2.vx) } : { x: x2, y: y2, w: r2.w * kw, h: r2.h * kh2, flip: art === "sweep" && (Math.abs(x2 - px) > 0.05 ? x2 < px : p2.facing < 0) });
