@@ -85041,6 +85041,7 @@ __name(settle, "settle");
 
 // icons.js
 var TAU = Math.PI * 2;
+var TEXT_MIN = 16;
 var GLYPHS2 = {
   // ---- bonus tiles ----
   damage: /* @__PURE__ */ __name((g2) => {
@@ -85494,10 +85495,11 @@ function drawGlyph(ctx2, name4, x2, y2, u2, col) {
       ctx2.lineWidth = w2;
     }, "thick"),
     text: /* @__PURE__ */ __name((s2, size3) => {
-      ctx2.font = `800 ${u2 * size3}px "Baloo 2"`;
+      const px = Math.max(u2 * size3, TEXT_MIN);
+      ctx2.font = `800 ${px}px "Baloo 2"`;
       ctx2.textAlign = "center";
       ctx2.textBaseline = "middle";
-      ctx2.fillText(s2, x2, y2 + u2 * 0.08);
+      ctx2.fillText(s2, x2, y2 + px * 0.055, u2 * 2);
     }, "text"),
     heartPath: /* @__PURE__ */ __name((k2) => {
       ctx2.moveTo(...P2(0, 0.85 * k2));
@@ -86088,7 +86090,6 @@ var FONTS = {
   big: '800 24px "Baloo 2"',
   effect: '800 22px "Baloo 2"',
   tag: '800 16px "Baloo 2"',
-  wee: '800 11px "Baloo 2"',
   card: '800 23px "Baloo 2"'
   // the node card's title
 };
@@ -86140,7 +86141,7 @@ var BONUS = [
   [RunCut, "speed", "upgrade"]
 ];
 var bonusOf = /* @__PURE__ */ __name((b2) => BONUS.find(([c2]) => b2 instanceof c2) ?? [null, null, "utility"], "bonusOf");
-var BONUS_R = 12;
+var BONUS_R = 13;
 var NOTABLE_R = 14;
 var ICON_AT = { rule: [0, 0.62], move: [0.22, 0.46], skill: [0.06, 0.5] };
 var heroImages = /* @__PURE__ */ new Map();
@@ -86794,6 +86795,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   __name(drawName, "drawName");
   function drawTree(d2, L2) {
     lens = L2;
+    const t2 = L2.whole ? 1 : T2, tag = L2.whole ? FONTS.tag : F2.tag;
     links.forEach(([a2, b2], i2) => {
       const on2 = d2.owned.has(a2) && d2.owned.has(b2);
       if (d2.fogged(byId.get(a2)) || d2.fogged(byId.get(b2))) ctx2.globalAlpha = 0.25;
@@ -86843,12 +86845,12 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.lineTo(bx, by);
       ctx2.stroke();
       ctx2.setLineDash([]);
-      const mx = (ax + bx) / 2, my = (ay + by) / 2, w2 = (L2.whole ? 20 : 36) * T2, h2 = (L2.whole ? 13 : 21) * T2;
+      const mx = (ax + bx) / 2, my = (ay + by) / 2, w2 = (L2.whole ? 26 : 36) * t2, h2 = (L2.whole ? 16 : 21) * t2;
       ctx2.beginPath();
       ctx2.roundRect(mx - w2 / 2, my - h2 / 2, w2, h2, h2 / 2);
       ctx2.fillStyle = OR_RED;
       ctx2.fill();
-      say("OR", mx, my + h2 * 0.3, L2.whole ? F2.wee : F2.tag, "#fff", "center");
+      say("OR", mx, my + h2 * 0.3, tag, "#fff", "center");
       ctx2.restore();
     }
     for (const n2 of nodes2) {
@@ -86899,12 +86901,12 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx2.globalAlpha = 1;
       const lv = d2.levelOf(n2);
       if (lv > 0) {
-        const bx = x2 + r2 * 0.95, by = y2 - r2 * 0.85, br2 = (L2.whole ? 7 : 11) * T2;
+        const bx = x2 + r2 * 0.95, by = y2 - r2 * 0.85, br2 = (L2.whole ? 9 : 11) * t2;
         ctx2.beginPath();
         ctx2.arc(bx, by, br2, 0, Math.PI * 2);
         ctx2.fillStyle = INK;
         ctx2.fill();
-        say(String(lv), bx, by + br2 * 0.42, L2.whole ? F2.wee : F2.tag, "#fff", "center");
+        say(String(lv), bx, by + 4.6 * t2, tag, "#fff", "center");
       }
     }
     for (const id3 of d2.route) {
@@ -91170,6 +91172,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Skill tree labels (XP, +2, \xD72, OR) are larger and readable on a Steam Deck.",
     "On a Steam Deck, the game starts with controller button prompts.",
     "Press F3 to show a frame-time meter.",
     "Plants now sway in the wind, with gusts rolling across the room, and part as you, enemies and shots pass through them (Visual lab: Foliage wind).",
@@ -96043,7 +96046,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"63b02eb"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "120151d2b1dc" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"0f19028"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "120151d2b1dc" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
