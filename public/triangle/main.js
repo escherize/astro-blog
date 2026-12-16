@@ -64091,15 +64091,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9752,
+      9754,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 323482,
-        end: 323532,
-        pattern_start: 323493,
-        pattern_end: 323500
+        start: 323656,
+        end: 323706,
+        pattern_start: 323667,
+        pattern_end: 323674
       }
     );
   } else {
@@ -68091,15 +68091,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9297,
+      9299,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 308167,
-        end: 308218,
-        pattern_start: 308178,
-        pattern_end: 308188
+        start: 308341,
+        end: 308392,
+        pattern_start: 308352,
+        pattern_end: 308362
       }
     );
   }
@@ -68144,15 +68144,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9339,
+        9341,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 309417,
-          end: 309548,
-          pattern_start: 309428,
-          pattern_end: 309441
+          start: 309591,
+          end: 309722,
+          pattern_start: 309602,
+          pattern_end: 309615
         }
       );
     }
@@ -68165,15 +68165,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9343,
+        9345,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 309555,
-          end: 309605,
-          pattern_start: 309566,
-          pattern_end: 309582
+          start: 309729,
+          end: 309779,
+          pattern_start: 309740,
+          pattern_end: 309756
         }
       );
     }
@@ -82688,7 +82688,8 @@ function calm_spot(world2) {
 }
 __name(calm_spot, "calm_spot");
 function asks_goal(world2) {
-  return player(world2).goal_due && calm_spot(world2);
+  let p2 = player(world2);
+  return p2.goal_due && p2.points > 0 && calm_spot(world2);
 }
 __name(asks_goal, "asks_goal");
 function build_points(world2) {
@@ -82909,15 +82910,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9498,
+        9500,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 314985,
-          end: 315036,
-          pattern_start: 314996,
-          pattern_end: 315004
+          start: 315159,
+          end: 315210,
+          pattern_start: 315170,
+          pattern_end: 315178
         }
       );
     }
@@ -82929,15 +82930,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9500,
+        9502,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 315101,
-          end: 315163,
-          pattern_start: 315112,
-          pattern_end: 315130
+          start: 315275,
+          end: 315337,
+          pattern_start: 315286,
+          pattern_end: 315304
         }
       );
     } else {
@@ -82947,15 +82948,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9500,
+          9502,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 315101,
-            end: 315163,
-            pattern_start: 315112,
-            pattern_end: 315130
+            start: 315275,
+            end: 315337,
+            pattern_start: 315286,
+            pattern_end: 315304
           }
         );
       } else {
@@ -90420,6 +90421,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "The skill tree no longer opens by itself at a Camp when you have no points to spend.",
     "Enemies and bosses have their own sounds now: a boar's charge, a bat's swoop, a slime's squelch, the Foreman's whistle and dynamite, the Bell-Keeper's toll, and a roar when a boss gets angry. Wall slides scrape, camp fires crackle, chests, jackpots, forging and beacons have their own sounds, the Options menu ticks, and a new zone, a boss room, a rest stop and a hidden room each get a short tune.",
     "With a plan set on the skill tree, level-ups spend along it quietly: no reminder, and the node flies into your plan. When the plan is done, the next Camp, rest stop or beacon asks for your next goal.",
     "New sounds everywhere: every effect starts the instant you act, each weapon has its own swing, wall jumps, double jumps, hard landings and footsteps have their own, the music is medieval (Hearth) with two tracks a place and a theme for each boss, and each place has a quiet ambience under it (its own slider in Options).",
@@ -94768,7 +94770,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "2758a31a108e" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "f89cd125d288" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -94825,7 +94827,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"cbe8f10"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "2758a31a108e" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"c84679d"} \xB7 built ${true ? "2026-12-15" : "?"} \xB7 sim ${true ? "f89cd125d288" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options.refresh(), () => options.say("The browser said no: press F11, or use its View menu."));
 }
@@ -95830,7 +95832,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "2758a31a108e" : "dev";
+var BUILD = true ? "f89cd125d288" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -96410,7 +96412,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "2758a31a108e" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "f89cd125d288" : "dev"}]`);
   }
 }
 __name(frame, "frame");
