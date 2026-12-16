@@ -35774,10 +35774,10 @@ var Piece = class extends CustomType {
   static {
     __name(this, "Piece");
   }
-  constructor(level, beat, gong, sign3, end) {
+  constructor(level, beat2, gong, sign3, end) {
     super();
     this.level = level;
-    this.beat = beat;
+    this.beat = beat2;
     this.gong = gong;
     this.sign = sign3;
     this.end = end;
@@ -42633,7 +42633,7 @@ function faces(g2) {
   );
 }
 __name(faces, "faces");
-function spots_with(level, entry, avoid, need, beat) {
+function spots_with(level, entry, avoid, need, beat2) {
   let g2 = grid2(level);
   let from = [truncate(entry[0]), round(entry[1])];
   let need$1 = map3(
@@ -42643,7 +42643,7 @@ function spots_with(level, entry, avoid, need, beat) {
     }
   );
   let beat$1 = map3(
-    beat,
+    beat2,
     (_capture) => {
       return reach2(g2, from, _capture);
     }
@@ -52256,7 +52256,7 @@ function hovers(p2) {
 __name(hovers, "hovers");
 function drip(before, p2) {
   let full = hover_full(p2);
-  let beat = /* @__PURE__ */ __name((left) => {
+  let beat2 = /* @__PURE__ */ __name((left) => {
     return truncate(
       divideFloat(full - left + 1e-6, drip_every)
     );
@@ -52267,7 +52267,7 @@ function drip(before, p2) {
     if ($1) {
       return new Some(Effect$BigDrop$const);
     } else {
-      let $22 = beat(p2.hover) > beat(before.hover);
+      let $22 = beat2(p2.hover) > beat2(before.hover);
       if ($22) {
         return new Some(Effect$HexDrop$const);
       } else {
@@ -66273,7 +66273,7 @@ function stamp_clock(world2) {
     } else {
       _block = List$Empty$const;
     }
-    let heart = _block;
+    let heart2 = _block;
     let shard = new Shard(par_xp(zone_at(world2.depth)));
     let _block$1;
     if (st2 instanceof Platinum) {
@@ -66281,7 +66281,7 @@ function stamp_clock(world2) {
     } else if (st2 instanceof Gold) {
       _block$1 = prepend(
         shard,
-        prepend(shard, prepend(shard, heart))
+        prepend(shard, prepend(shard, heart2))
       );
     } else if (st2 instanceof Silver) {
       _block$1 = prepend(shard, List$Empty$const);
@@ -84525,7 +84525,8 @@ var valid2 = {
   glyphs: /* @__PURE__ */ __name((v3) => GLYPHS.includes(v3), "glyphs"),
   text: /* @__PURE__ */ __name((v3) => TEXT_SIZES.includes(v3), "text"),
   shake: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "shake"),
-  rumble: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "rumble")
+  rumble: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "rumble"),
+  heartbeat: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "heartbeat")
 };
 function parseSettings(text2, systemCalm2) {
   const chosen2 = {};
@@ -84534,7 +84535,7 @@ function parseSettings(text2, systemCalm2) {
     for (const k2 of Object.keys(valid2)) if (valid2[k2](saved?.[k2])) chosen2[k2] = saved[k2];
   } catch {
   }
-  return { chosen: chosen2, calm: chosen2.calm ?? systemCalm2, dim: chosen2.dim ?? false, glyphs: chosen2.glyphs ?? "auto", text: chosen2.text ?? 100, shake: chosen2.shake ?? true, rumble: chosen2.rumble ?? true };
+  return { chosen: chosen2, calm: chosen2.calm ?? systemCalm2, dim: chosen2.dim ?? false, glyphs: chosen2.glyphs ?? "auto", text: chosen2.text ?? 100, shake: chosen2.shake ?? true, rumble: chosen2.rumble ?? true, heartbeat: chosen2.heartbeat ?? true };
 }
 __name(parseSettings, "parseSettings");
 var systemCalm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -84549,8 +84550,9 @@ var glyphs = "auto";
 var text = 100;
 var shake = true;
 var rumble = true;
+var heartbeat = true;
 function apply() {
-  ({ calm, dim, glyphs, text, shake, rumble } = parseSettings(JSON.stringify(chosen), systemCalm));
+  ({ calm, dim, glyphs, text, shake, rumble, heartbeat } = parseSettings(JSON.stringify(chosen), systemCalm));
   if (typeof document === "undefined") return;
   document.documentElement.classList.toggle("calm", calm);
   document.documentElement.classList.toggle("noflash", dim);
@@ -84571,6 +84573,7 @@ var toggleCalm = /* @__PURE__ */ __name(() => set("calm", !calm), "toggleCalm");
 var toggleDim = /* @__PURE__ */ __name(() => set("dim", !dim), "toggleDim");
 var toggleShake = /* @__PURE__ */ __name(() => set("shake", !shake), "toggleShake");
 var toggleRumble = /* @__PURE__ */ __name(() => set("rumble", !rumble), "toggleRumble");
+var toggleHeartbeat = /* @__PURE__ */ __name(() => set("heartbeat", !heartbeat), "toggleHeartbeat");
 var step3 = /* @__PURE__ */ __name((list, v3, d2) => list[(list.indexOf(v3) + d2 + list.length) % list.length], "step");
 var stepGlyphs = /* @__PURE__ */ __name((d2) => set("glyphs", step3(GLYPHS, glyphs, d2)), "stepGlyphs");
 var stepText = /* @__PURE__ */ __name((d2) => set("text", step3(TEXT_SIZES, text, d2)), "stepText");
@@ -84757,6 +84760,8 @@ var assetlist_default = [
   ["art/audio/sfx/ui-confirm.grit-1.webm", 2127],
   ["art/audio/sfx/ui-confirm.grit-2.webm", 2284],
   ["art/audio/sfx/ui-confirm.grit-3.webm", 2441],
+  ["art/audio/sfx/ui-heartbeat.storybook-1.webm", 3989],
+  ["art/audio/sfx/ui-heartbeat.storybook-3.webm", 3927],
   ["art/audio/sfx/ui-move.grit-3.webm", 1054],
   ["art/audio/sfx/ui-pause.grit-3.webm", 2738],
   ["art/audio/sfx/world-beacon.storybook-2.webm", 6445],
@@ -85859,6 +85864,8 @@ var SAMPLES = {
   warn: "sfx/foe-tell",
   "pop.orb": "sfx/pop-orb",
   // a Sorcerer's orb or bolt popping (TRIP-474): a soft boop
+  heartbeat: "sfx/ui-heartbeat",
+  // low HP (TRIP-479, lab-audio.js)
   boom: "sfx/skill-firebolt",
   "wave.shock": "sfx/skill-shockwave",
   drip: "sfx/skill-drip",
@@ -89694,16 +89701,16 @@ function heartShrine({ THREE, group: group3, x: x2, y: y2 }) {
   add4(plane2(THREE, stoneMap(THREE), SHRINE.w * k2, SHRINE.tall, x2, y2, Z2.front));
   const at3 = [x2 + (hx - SHRINE.w / 2) * k2, y2 + (SHRINE.h - hy) * k2], size3 = hr2 * 3.3 * k2;
   const glow = add4(plane2(THREE, pinkGlowMap(THREE), 2.6, 2.6, at3[0], at3[1] - 1.3, Z2.front + 0.01));
-  const heart = add4(plane2(THREE, heartMap(THREE), size3, size3, at3[0], at3[1] - size3 / 2, Z2.front + 0.02));
+  const heart2 = add4(plane2(THREE, heartMap(THREE), size3, size3, at3[0], at3[1] - size3 / 2, Z2.front + 0.02));
   let drained = 0;
   function tick3(now, dt2, spent = false) {
     drained = spent ? dt2 > 0 ? Math.min(1, drained + dt2 / 0.6) : 1 : 0;
-    const beat = 1 + Math.max(0, Math.sin(now / 1e3 * 3)) ** 4 * 0.12, u2 = drained;
-    heart.visible = u2 < 1;
-    heart.scale.setScalar(beat * (1 - u2 * 0.7));
-    heart.position.y = at3[1] + u2 * 0.8;
-    heart.material.opacity = 1 - u2;
-    glow.material.opacity = (1 - u2) * (0.75 + (beat - 1) * 2);
+    const beat2 = 1 + Math.max(0, Math.sin(now / 1e3 * 3)) ** 4 * 0.12, u2 = drained;
+    heart2.visible = u2 < 1;
+    heart2.scale.setScalar(beat2 * (1 - u2 * 0.7));
+    heart2.position.y = at3[1] + u2 * 0.8;
+    heart2.material.opacity = 1 - u2;
+    glow.material.opacity = (1 - u2) * (0.75 + (beat2 - 1) * 2);
   }
   __name(tick3, "tick");
   return { tick: tick3, tall: SHRINE.tall };
@@ -91472,6 +91479,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "A soft heartbeat plays when your health is low (Options \u2192 Audio to turn it off); the Sorcerer's orb pops come from where they pop.",
     "Jump slashes (Bandit, Bard, Berserker) only hit what the blade reaches.",
     "Visual lab: Spire ice reflects, snow sits on ledges, Castle windows frost.",
     "Visual lab: sounds pan left and right, each zone has its own echo, and the music dips when you're low on health.",
@@ -93654,6 +93662,12 @@ var DIPS = { crit: 0.8, "hit.heavy": 0.8, hurt: 0.8, last: 0.6, "boss.roar": 0.6
 var DIP_HOLD = 0.12;
 var SWELL = 1.3;
 var SWELL_HOLD = 1.4;
+var BEAT_LOW = 0.25;
+var QUICKEN = 0.1;
+var BEAT = 0.9;
+var QUICK = 0.6;
+var BEAT_FADE = 0.5;
+var beatEvery = /* @__PURE__ */ __name((hp2) => hp2 <= 0 || hp2 >= BEAT_LOW ? 0 : hp2 < QUICKEN ? QUICK : BEAT, "beatEvery");
 var ctx2 = null;
 var sfx2 = null;
 var duck2 = null;
@@ -93666,9 +93680,11 @@ var dip = null;
 var mixed = false;
 var muffle = 0;
 var room4 = { zone: -1, conv: null, wet: null, k: 1 };
+var heart = null;
+var beat = { level: 0, next: 0 };
 var irs = /* @__PURE__ */ new Map();
 var view2 = { cam: 0, half: Infinity };
-var audioSeen = { zone: -1, cutoff: 0, mixed: false, last: null, made: 0 };
+var audioSeen = { zone: -1, cutoff: 0, mixed: false, last: null, made: 0, beat: 0 };
 function wire(bus) {
   ({ ctx: ctx2, sfx: sfx2, duck: duck2, tunes: tunes2 } = bus);
   send = ctx2.createGain();
@@ -93682,6 +93698,9 @@ function wire(bus) {
   swell = ctx2.createGain();
   dip = ctx2.createGain();
   lp2.connect(swell).connect(dip).connect(tunes2);
+  heart = ctx2.createGain();
+  heart.gain.value = 0;
+  heart.connect(sfx2);
   ROOMS.forEach((_2, zone) => globalThis.requestIdleCallback?.(() => {
     if (on3("audio.reverb") && !irs.has(zone)) irs.set(zone, irBuffer(zone));
   }));
@@ -93689,6 +93708,7 @@ function wire(bus) {
 __name(wire, "wire");
 function place2(name4, at3) {
   if (!ctx2 || name4.startsWith("ui.")) return null;
+  if (name4 === "heartbeat") return heart;
   if (on3("audio.mix")) mix2(name4);
   if (at3 === void 0 || !on3("audio.spatial")) return room4.conv ? centre : null;
   const dx = at3 - view2.cam, pan = Math.round(Math.max(-1, Math.min(1, panAt(dx, view2.half) * strength2())) * 20);
@@ -93778,6 +93798,18 @@ function audioFrame(world2, camera2) {
     room4.wet.gain.setTargetAtTime(ROOMS[zone].wet * k2, ctx2.currentTime, 0.2);
     room4.k = k2;
   }
+  const every = heartbeat && on3("audio") ? beatEvery(p2.hp / max_hp3(p2)) : 0, level = every && k2, t2 = ctx2.currentTime;
+  if (level !== beat.level) {
+    heart.gain.cancelScheduledValues(t2);
+    heart.gain.setValueAtTime(heart.gain.value, t2);
+    heart.gain.linearRampToValueAtTime(level, t2 + BEAT_FADE);
+    beat.level = level;
+  }
+  if (level && t2 >= beat.next) {
+    play("heartbeat");
+    beat.next = (t2 - beat.next < every ? beat.next : t2) + every;
+  }
+  audioSeen.beat = every;
 }
 __name(audioFrame, "audioFrame");
 useLab({ wire, place: place2 });
@@ -96632,7 +96664,7 @@ var ELITE_BADGE = 0.55;
 function eliteMarks(e2, ex, ey, h2, wide, tall, barW, marks3, now) {
   const name4 = e2.elite.constructor.name, aura = `aura${name4}`;
   const cy = artOf(e2).flies ? ey + h2 / 2 : ey + tall / 2;
-  const beat = calm ? 1 : 0.85 + 0.15 * Math.sin(now / 260 + e2.id), r2 = Math.max(wide, tall) * 1.5 * beat;
+  const beat2 = calm ? 1 : 0.85 + 0.15 * Math.sin(now / 260 + e2.id), r2 = Math.max(wide, tall) * 1.5 * beat2;
   marks3.push({ art: aura, x: ex, y: cy, w: r2, h: r2, z: 0.53 - Object.keys(ART).indexOf(aura) * 0.02 });
   marks3.push({ art: `elite${name4}`, x: ex - barW / 2 - ELITE_BADGE / 2 - 0.05, y: ey + h2 + 0.3, w: ELITE_BADGE, h: ELITE_BADGE });
 }
@@ -96752,7 +96784,7 @@ function paintCard(g2, suit) {
   g2.translate(48, 48);
   g2.fillStyle = ink;
   g2.beginPath();
-  const heart = /* @__PURE__ */ __name((k2) => {
+  const heart2 = /* @__PURE__ */ __name((k2) => {
     g2.moveTo(0, 14 * k2);
     g2.bezierCurveTo(-18, 2 * k2, -15, -13 * k2, -7.5, -13 * k2);
     g2.bezierCurveTo(-3, -13 * k2, 0, -9 * k2, 0, -6 * k2);
@@ -96766,7 +96798,7 @@ function paintCard(g2, suit) {
     g2.lineTo(-6, 16);
     g2.closePath();
   }, "stem");
-  if (suit === "heart") heart(1);
+  if (suit === "heart") heart2(1);
   if (suit === "diamond") {
     g2.moveTo(0, -16);
     g2.lineTo(12, 0);
@@ -96776,7 +96808,7 @@ function paintCard(g2, suit) {
   }
   if (suit === "spade") {
     g2.translate(0, -3);
-    heart(-1);
+    heart2(-1);
     stem();
   }
   if (suit === "club") {
@@ -97949,7 +97981,7 @@ var ORB_POP_CHIPS = 5;
 var orbPops = [];
 function orbPop(ev, now) {
   const kind2 = ev.what instanceof Orb ? "Orb" : "Bolt", sparks2 = labOn("particles");
-  play("pop.orb");
+  play("pop.orb", ev.x);
   if (sparks2) particles.burst("spark", ORB_POP_CHIPS, ev.x, ev.y, 0, Math.PI * 2, parseInt(ORB_POP[kind2][0].slice(1), 16));
   const turn2 = Math.random() * Math.PI * 2, step5 = Math.PI * 2 / ORB_POP_CHIPS;
   const chips2 = sparks2 ? [] : Array.from({ length: ORB_POP_CHIPS }, (_2, k2) => ({ a: turn2 + (k2 + (Math.random() - 0.5) * 0.6) * step5, r: 0.7 + 0.45 * Math.random(), s: 0.8 + 0.4 * Math.random() }));
@@ -98526,7 +98558,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"350081f"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "e8c3fe891404" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"0058227"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "e8c3fe891404" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -98556,7 +98588,9 @@ var options2 = createOptionsScreen({ version: VERSION2, guide: hudTips.guide, so
     // (sound.js keeps them, in tenths: trip.music, trip.amb and trip.sfx, TRIP-342, TRIP-399)
     { name: "Music", level: getMusicVolume, value: /* @__PURE__ */ __name(() => `${getMusicVolume() * 10}%`, "value"), step: /* @__PURE__ */ __name((d2) => setMusicVolume(getMusicVolume() + d2), "step") },
     { name: "Ambience", level: getAmbVolume, value: /* @__PURE__ */ __name(() => `${getAmbVolume() * 10}%`, "value"), step: /* @__PURE__ */ __name((d2) => setAmbVolume(getAmbVolume() + d2), "step") },
-    { name: "Effects", level: getSfxVolume, value: /* @__PURE__ */ __name(() => `${getSfxVolume() * 10}%`, "value"), step: /* @__PURE__ */ __name((d2) => setSfxVolume(getSfxVolume() + d2), "step") }
+    { name: "Effects", level: getSfxVolume, value: /* @__PURE__ */ __name(() => `${getSfxVolume() * 10}%`, "value"), step: /* @__PURE__ */ __name((d2) => setSfxVolume(getSfxVolume() + d2), "step") },
+    { name: "Low-health heartbeat", value: /* @__PURE__ */ __name(() => onOff(heartbeat), "value"), flip: /* @__PURE__ */ __name(() => toggleHeartbeat(), "flip") }
+    // (settings.js; lab-audio.js plays it, TRIP-479)
   ],
   display: [
     { name: "Window", value: windowLabel, flip: toggleFullscreen, step: toggleFullscreen },
@@ -100640,7 +100674,7 @@ function frameBody(now) {
   for (const m2 of marks3) flying2[m2.art].push(m2);
   for (const c2 of cards) flying2[c2.art].push(c2);
   for (const d2 of world.drops.toArray()) {
-    const heart = d2.loot.constructor.name === "Heart", bob = Math.sin(now / 220 + d2.x * 3) * 0.06;
+    const heart2 = d2.loot.constructor.name === "Heart", bob = Math.sin(now / 220 + d2.x * 3) * 0.06;
     if (d2.loot.constructor.name === "Material") {
       flying2[`mat${Math.min(p2.materials, 2)}`].push({ x: d2.x, y: d2.y + 0.5 + bob * 2, w: 1, h: 1 });
       continue;
@@ -100650,7 +100684,7 @@ function frameBody(now) {
       flying2.token.push({ x: d2.x, y: d2.y + 0.55 + bob, w: 1.3 * turn2, h: 1.3 });
       continue;
     }
-    flying2[heart ? "heart" : "shard"].push({ x: d2.x, y: d2.y + drop_size / 2 + 0.05 + bob, w: heart ? 0.55 : 0.55, h: heart ? 0.55 : 0.75 });
+    flying2[heart2 ? "heart" : "shard"].push({ x: d2.x, y: d2.y + drop_size / 2 + 0.05 + bob, w: heart2 ? 0.55 : 0.55, h: heart2 ? 0.55 : 0.75 });
   }
   for (const k2 of Object.keys(ART)) SHOW[k2](flying2[k2]);
   const glide = 1 - Math.exp(-9.75 * frameDt);
