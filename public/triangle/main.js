@@ -87998,7 +87998,7 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
   const cap2 = /* @__PURE__ */ __name((text2, cls = "") => `<span class="cap ${cls}">${text2}</span>`, "cap");
   const padCap = /* @__PURE__ */ __name((n2) => cap2(buttonName(n2, padNow), ["a", "b", "x", "y"][n2] ? `face ${["a", "b", "x", "y"][n2]}` : ""), "padCap");
   const hot = /* @__PURE__ */ __name((r2) => {
-    const k2 = r2.kind === "guide" ? padNow ? buttonName(3, padNow) : "H" : typeof r2.key === "function" ? r2.key() : r2.key;
+    const k2 = r2.kind === "guide" ? padNow ? buttonName(3, padNow) : "H" : typeof r2.key === "function" ? r2.key() : padNow ? "" : r2.key;
     return k2 ? `<span class="hot">${k2}</span>` : "";
   }, "hot");
   function setting(r2) {
@@ -88040,7 +88040,7 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
     html += "</div>";
     html += `<p class="note" aria-live="polite">${note || "&nbsp;"}</p>`;
     const keyHelp = ["Arrows: move", "Enter: change", tab === "controls" && "Backspace: clear", `Esc: ${playing ? "resume" : "back"}`].filter(Boolean).join(" \xB7 ");
-    html += `<p class="keys">${padNow ? `${cap2(buttonName(0, padNow), "face a")} change ${cap2(buttonName(1, padNow), "face b")} back \xB7 ` : ""}${keyHelp}</p>` + (version && tab === "game" ? `<p class="version">${version}</p>` : "") + "</div>";
+    html += `<p class="keys">${padNow ? `${cap2(buttonName(0, padNow), "face a")} change ${cap2(buttonName(1, padNow), "face b")} back` : keyHelp}</p>` + (version && tab === "game" ? `<p class="version">${version}</p>` : "") + "</div>";
     el2.innerHTML = html;
     el2.querySelector(".cell.on")?.scrollIntoView({ block: "nearest" });
   }
@@ -90994,6 +90994,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "With a controller, the Options screen shows only controller buttons.",
     "The Bandit now swings his sword when his jump slash fires, with a thin arc behind the blade in place of the big crescent. A Cache has a sign by its entrance that explains the rule, and both of its signs show the slips you have left as pips.",
     "Doors and the Castle's grass tufts now sit on the floor instead of hovering a little above it.",
     "The wooden watchtower in the camp is gone. The camp is wider and less crowded, and the wall-jump chimney is now built from the same blocks as the rest of the game.",
@@ -95514,7 +95515,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"5f27d52"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "a4e0259213fa" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"0fe739a"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "a4e0259213fa" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
