@@ -91176,6 +91176,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Falling: the camera looks further ahead so you can see what's below you.",
     "Visual lab: particles. Hit sparks, landing dust, kill puffs, and weather in each zone (leaves, mine dust, snow).",
     "The Forest, Mine, Castle and Spire now have air: distant haze, low morning fog and mine dust, soft light shafts, and drifting clouds over the Spire (Options \u2192 Visual lab \u2192 Zone atmosphere).",
     "Visual lab: feel. Enemies squish when hit and wind up with a snap; level-ups, feats and picks spring in (off under Reduce motion).",
@@ -92161,7 +92162,11 @@ var landSquash = /* @__PURE__ */ __name((vy) => Math.min(0.3, Math.max(0, -vy - 
 var popShape = /* @__PURE__ */ __name((u2) => u2 < 0.35 ? -Math.sin(u2 / 0.35 * Math.PI) * 0.16 : Math.sin((u2 - 0.35) / 0.65 * Math.PI) * 0.1, "popShape");
 var POP = 0.11;
 var lagLean = /* @__PURE__ */ __name((vx) => Math.max(-0.16, Math.min(0.16, -vx * 0.018)), "lagLean");
-var fallLook = /* @__PURE__ */ __name((vy) => Math.min(3.5, Math.max(0, -vy - 12) * 0.35), "fallLook");
+var MID = 2.5;
+var LOOK = 6;
+var SHRINK = 3;
+var GLIDE = 9.75;
+var fallLook = /* @__PURE__ */ __name((vy, depth) => depth < 0 || vy > 0 ? 0 : Math.min(LOOK, MID - vy / GLIDE), "fallLook");
 var UP = 2;
 var bandFocus = /* @__PURE__ */ __name((base, py, grounded) => base === null || grounded ? py : Math.min(py, Math.max(base, py - UP)), "bandFocus");
 var hero = { grounded: true, vy: 0, land: { x: 0, v: 0 }, pop: 1, lag: { x: 0, v: 0 } };
@@ -92262,7 +92267,7 @@ function feelPops() {
   }
 }
 __name(feelPops, "feelPops");
-var view = { base: null, look: { x: 0, v: 0 } };
+var view = { base: null, from: 0, look: { x: 0, v: 0 } };
 function feelCameraY(p2, py, dt2, calm2, snap) {
   if (!on2("feel.camera")) {
     view.base = null;
@@ -92270,7 +92275,15 @@ function feelCameraY(p2, py, dt2, calm2, snap) {
     return py;
   }
   view.base = bandFocus(snap ? null : view.base, py, p2.grounded);
-  spring2(view.look, calm2 || p2.grounded ? 0 : fallLook(p2.vy), dt2, 0.9, 1);
+  if (p2.grounded || snap) view.from = py;
+  const was2 = view.look.x;
+  if (p2.hurt > 0) view.look.v = 0;
+  else spring2(view.look, calm2 || p2.grounded ? 0 : fallLook(p2.vy, view.from - py), dt2, 4, 1);
+  const least = was2 - SHRINK * Math.min(dt2, 0.1);
+  if (view.look.x < least) {
+    view.look.x = least;
+    view.look.v = Math.max(view.look.v, -SHRINK);
+  }
   return view.base - view.look.x;
 }
 __name(feelCameraY, "feelCameraY");
@@ -97137,7 +97150,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"1142342"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "cc2e50eecf38" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"295cf72"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "cc2e50eecf38" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
