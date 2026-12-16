@@ -31,7 +31,7 @@ function load(storage, text2) {
 __name(load, "load");
 function keepInFile(storage, bridge, Store, wait = 500) {
   if (!load(storage, bridge.save)) bridge.writeSave(saveText(storage));
-  let due = 0;
+  let due = 0, closing = false;
   const flush = /* @__PURE__ */ __name(() => {
     clearTimeout(due);
     due = 0;
@@ -41,10 +41,15 @@ function keepInFile(storage, bridge, Store, wait = 500) {
     const f2 = Store.prototype[m2];
     Store.prototype[m2] = function(...a2) {
       f2.apply(this, a2);
-      if (this === storage && (m2 === "clear" || String(a2[0]).startsWith(PREFIX)) && !due) due = setTimeout(flush, wait);
+      if (this !== storage || !(m2 === "clear" || String(a2[0]).startsWith(PREFIX))) return;
+      if (closing) flush();
+      else if (!due) due = setTimeout(flush, wait);
     };
   }
-  return flush;
+  return () => {
+    closing = true;
+    flush();
+  };
 }
 __name(keepInFile, "keepInFile");
 if (globalThis.tripDesktop) addEventListener("pagehide", keepInFile(localStorage, globalThis.tripDesktop, Storage));
@@ -88655,11 +88660,9 @@ __name(createHitFeel, "createHitFeel");
 
 // desktop.js
 var shell = /* @__PURE__ */ __name(() => globalThis.tripDesktop, "shell");
-var canQuit = /* @__PURE__ */ __name(() => !!shell(), "canQuit");
+var canQuit = /* @__PURE__ */ __name(() => typeof shell()?.quit === "function", "canQuit");
 var quit = /* @__PURE__ */ __name(() => {
-  if (!shell()) return;
-  if (typeof shell().quit === "function") shell().quit();
-  else globalThis.close?.();
+  if (canQuit()) shell().quit();
 }, "quit");
 var canFullscreen = /* @__PURE__ */ __name(() => typeof shell()?.setFullscreen === "function" || !!globalThis.document?.fullscreenEnabled, "canFullscreen");
 var isFullscreen = /* @__PURE__ */ __name(() => typeof shell()?.isFullscreen === "function" ? !!shell().isFullscreen() : !!globalThis.document?.fullscreenElement, "isFullscreen");
@@ -91066,6 +91069,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Desktop: quitting in the middle of a run now saves that run and its Delta.",
     "Visual lab (Options \u2192 Visual lab): lighting. Each zone has its own time of day; the Mine is dark, lit by your lantern, fires and spells.",
     "Experience shards from a kill high in a room no longer fly out past the walls and get lost.",
     "With a controller, the Options screen shows only controller buttons.",
@@ -95777,7 +95781,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"7772784"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "5a98c7541877" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"d350204"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "5a98c7541877" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
