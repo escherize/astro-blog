@@ -91473,6 +91473,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Enemies always draw in front of mushrooms and plants, and no longer flicker left and right.",
     "Grass and ferns redrawn: no more pixelated tufts, and no dark lines on the ends of grassy ledges.",
     "The Blocks tooltip reads more plainly.",
     "A soft heartbeat plays when your health is low (Options \u2192 Audio to turn it off); the Sorcerer's orb pops come from where they pop.",
@@ -98551,7 +98552,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"5668d58"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "6e4bd04dd7b8" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"4f2b2a6"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "6e4bd04dd7b8" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
