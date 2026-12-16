@@ -159,7 +159,10 @@
       #hp-fill { background: var(--red); }
       /* the Red Shrine (TRIP-268): the max HP it takes, greyed out at the bar's right end with its door's mark */
       #hp #hp-shrine { left: auto; right: 0; width: 0; transform: none; display: flex; align-items: center; justify-content: center; overflow: hidden;
-                       font-size: 13px; background: repeating-linear-gradient(135deg, #a39790 0 3px, #8d827c 3px 6px); box-shadow: inset 2px 0 0 var(--ink); }
+                       background: repeating-linear-gradient(135deg, #a39790 0 3px, #8d827c 3px 6px); box-shadow: inset 2px 0 0 var(--ink); }
+      /* its gate, and the room clock's clock: drawn in code (main.js --icon, TRIP-473) */
+      #hp #hp-shrine::before, #par::before { content: ""; flex: none; width: 15px; height: 15px; background: var(--icon) center / contain no-repeat; }
+      #par::before { display: inline-block; width: 13px; height: 13px; margin-right: 4px; vertical-align: -1px; }
       #hp-text { position: absolute; inset: 0; color: #fff; font: 800 15px/18px "Baloo 2", system-ui; text-align: center;
                  paint-order: stroke; -webkit-text-stroke: 3px var(--ink); }
       /* low HP: a red ring over the bar's edge pulses (opacity, not the border's colour) */
@@ -584,7 +587,7 @@
     <div id="xp"><div id="xp-fill"></div><span id="xp-text"></span></div>
     <div id="status" class="sticker">
       <div class="row"><span id="who"></span><span id="lvl"></span></div>
-      <div id="life"><div id="hp"><div id="hp-ghost"></div><div id="hp-grey"></div><div id="hp-fill"></div><div id="hp-shrine">⛩️</div><span id="hp-text"></span></div><span id="shields"></span></div>
+      <div id="life"><div id="hp"><div id="hp-ghost"></div><div id="hp-grey"></div><div id="hp-fill"></div><div id="hp-shrine"></div><span id="hp-text"></span></div><span id="shields"></span></div>
       <div id="points"></div>
       <div id="combo"><b></b><span>combo</span><i></i></div>
     </div>
