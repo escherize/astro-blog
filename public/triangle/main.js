@@ -88984,10 +88984,11 @@ function skillTip(p2, effect) {
 }
 __name(skillTip, "skillTip");
 var xpLabel = /* @__PURE__ */ __name((p2, key5) => `Lv ${p2.lvl} \xB7 ${p2.xp} / ${xp_needed(p2.lvl)} XP` + (p2.points ? ` \xB7 ${p2.points} tree point${p2.points > 1 ? "s" : ""} (${key5()})` : ""), "xpLabel");
+var blockTip = /* @__PURE__ */ __name((p2) => `Blocks ${p2.shield} of ${Math.max(p2.shield, blocks2(p2))}. Every 3 kills recharges one.`, "blockTip");
 var PIECES = [
   ["#xp", (p2) => `Level ${p2.lvl}: ${p2.xp} / ${xp_needed(p2.lvl)} XP. Each level gives a tree point.`],
   ["#hp", (p2) => `Health ${p2.hp} / ${max_hp3(p2)}. At 0 you are down.` + (rally_grey(p2) > 0 ? ` Grey ${rally_grey(p2)}: land hits soon to win it back.` : "") + (shrine_hp(p2) > 0 ? ` The Red Shrine took ${shrine_hp(p2)} max HP, until the rest stop.` : "")],
-  ["#shields", (p2) => `Blocks ${p2.shield} of ${Math.max(p2.shield, blocks2(p2))}: each stops one hit. Every 3 kills readies one.`],
+  ["#shields", blockTip],
   ["#par", (p2, w2) => {
     const c2 = w2.clock[0];
     if (!c2) return null;
@@ -88998,7 +88999,7 @@ var PIECES = [
     const f2 = dash_refill(p2);
     return `Dash: ${p2.dashes} of ${p2.mods.dashes} ready` + (p2.dashes >= p2.mods.dashes ? "." : f2 >= 1 ? ". The next comes back when you land." : `. Recharging: ${Math.round(f2 * 100)}%.`);
   }],
-  ["#mini [data-tip=block]", (p2) => `Blocks ${p2.shield} of ${Math.max(p2.shield, blocks2(p2))}: each stops one hit. Every 3 kills readies one.`],
+  ["#mini [data-tip=block]", blockTip],
   ['#mini [data-tip^="skill:"]', (p2, w2, el2) => skillTip(p2, el2.dataset.tip.slice(6))],
   ["#crouchring.on", (p2) => {
     if (p2.primed <= 0) return `Crouch: hold down ${sec(crouch_time - p2.crouch)} more for your crouch buff.`;
@@ -91479,6 +91480,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "The Blocks tooltip reads more plainly.",
     "A soft heartbeat plays when your health is low (Options \u2192 Audio to turn it off); the Sorcerer's orb pops come from where they pop.",
     "Jump slashes (Bandit, Bard, Berserker) only hit what the blade reaches.",
     "Visual lab: Spire ice reflects, snow sits on ledges, Castle windows frost.",
@@ -98558,7 +98560,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"0058227"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "e8c3fe891404" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"10d011f"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "e8c3fe891404" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
