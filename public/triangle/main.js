@@ -34615,7 +34615,7 @@ function lay(enemies, level, dt2) {
         let $3 = lying(e2);
         if ($3) {
           let half = lying_length(e2) / 2;
-          let push = fold2(
+          let push2 = fold2(
             bodies,
             0,
             (acc2, o2) => {
@@ -34660,7 +34660,7 @@ function lay(enemies, level, dt2) {
               }
             }
           } else {
-            _block = clamp2(e2.x + push, a2 + half, b2 - half);
+            _block = clamp2(e2.x + push2, a2 + half, b2 - half);
           }
           let to2 = _block;
           let x2 = approach(e2.x, to2, body_slide * dt2);
@@ -45964,7 +45964,7 @@ var Weapon = class extends CustomType {
   static {
     __name(this, "Weapon");
   }
-  constructor(name4, feel, startup, active, total, long, tall, power3, push, shot2) {
+  constructor(name4, feel, startup, active, total, long, tall, power3, push2, shot2) {
     super();
     this.name = name4;
     this.feel = feel;
@@ -45974,7 +45974,7 @@ var Weapon = class extends CustomType {
     this.long = long;
     this.tall = tall;
     this.power = power3;
-    this.push = push;
+    this.push = push2;
     this.shot = shot2;
   }
 };
@@ -49714,8 +49714,8 @@ function build2() {
             let $5 = curve(t2);
             let x2 = $5[0];
             let y2 = $5[1];
-            let push = out * sin(pi2 * t2);
-            let $6 = [x2 + nx * push, y2 + ny * push];
+            let push2 = out * sin(pi2 * t2);
+            let $6 = [x2 + nx * push2, y2 + ny * push2];
             let x$1 = $6[0];
             let y$1 = $6[1];
             let axis = axis_at(x$1, y$1);
@@ -52431,12 +52431,12 @@ function mage_levels(p2, effect) {
     (acc2, e2) => {
       let left = acc2[0];
       let mine2 = acc2[1];
-      let give = clamp(max_level - bought_level(p2, e2), 0, left);
+      let give2 = clamp(max_level - bought_level(p2, e2), 0, left);
       let $1 = isEqual(e2, effect);
       if ($1) {
-        return [left - give, give];
+        return [left - give2, give2];
       } else {
-        return [left - give, mine2];
+        return [left - give2, mine2];
       }
     }
   );
@@ -53500,7 +53500,7 @@ function vaulted(world2, targets2) {
   }
 }
 __name(vaulted, "vaulted");
-function bat_away(world2, targets2, push) {
+function bat_away(world2, targets2, push2) {
   let ids = map3(targets2, (e2) => {
     return e2.id;
   });
@@ -53515,7 +53515,7 @@ function bat_away(world2, targets2, push) {
         (e2) => {
           let $3 = contains(ids, e2.id);
           if ($3) {
-            let $1 = push(e2);
+            let $1 = push2(e2);
             let push_x = $1[0];
             let push_y = $1[1];
             return take_hit(e2, 0, push_x, push_y);
@@ -53573,11 +53573,11 @@ function bat_away(world2, targets2, push) {
   }
 }
 __name(bat_away, "bat_away");
-function hit_enemies(world2, targets2, element2, dmg, crits, push) {
+function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
   let $3 = partition(targets2, present);
   let targets$1 = $3[0];
   let graced = $3[1];
-  let world$1 = bat_away(world2, graced, push);
+  let world$1 = bat_away(world2, graced, push2);
   let $1 = vaulted(world$1, targets$1);
   let world$2 = $1[0];
   let vault_times = $1[1];
@@ -53593,7 +53593,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     }
   })();
   let slammed = /* @__PURE__ */ __name((e2) => {
-    let $23 = push(e2);
+    let $23 = push2(e2);
     let push_x = $23[0];
     let b2 = body(e2);
     let _block2;
@@ -53916,7 +53916,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
     (e2) => {
       let $33 = contains(ids, e2.id);
       if ($33) {
-        let $42 = push(e2);
+        let $42 = push2(e2);
         let push_x = $42[0];
         let push_y = $42[1];
         let _pipe2 = take_hit(
@@ -54899,7 +54899,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push) {
       let $11 = roll3(e2.id);
       let d2 = $11[1];
       let crit2 = $11[2];
-      let $12 = push(e2);
+      let $12 = push2(e2);
       let way_x = $12[0];
       let way_y = $12[1];
       return new Hit(
@@ -74515,7 +74515,7 @@ function strike(world2, a2, box3) {
     } else {
       _block$16 = [0, -5 * k2];
     }
-    let push = _block$16;
+    let push2 = _block$16;
     let _pipe$3 = hit_enemies(
       new World(
         prepend(p$3, others(world2)),
@@ -74572,7 +74572,7 @@ function strike(world2, a2, box3) {
       dmg$2,
       crits,
       (_2) => {
-        return push;
+        return push2;
       }
     );
     let _pipe$4 = afflict2(_pipe$3, ids, inflicts(p$3.weapon));
@@ -91069,6 +91069,7 @@ __name(key3, "key");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Plants now sway in the wind, with gusts rolling across the room, and part as you, enemies and shots pass through them (Visual lab: Foliage wind).",
     "Desktop: quitting in the middle of a run now saves that run and its Delta.",
     "Visual lab (Options \u2192 Visual lab): lighting. Each zone has its own time of day; the Mine is dark, lit by your lantern, fires and spells.",
     "Experience shards from a kill high in a room no longer fly out past the walls and get lost.",
@@ -91211,8 +91212,10 @@ var changelog_default = [
 // lab.js
 var STORE3 = "trip.lab";
 var LABS = [
-  { id: "lighting", name: "Lighting" }
+  { id: "lighting", name: "Lighting" },
   // lab-light.js (TRIP-437)
+  { id: "foliage", name: "Foliage wind" }
+  // lab-foliage.js (TRIP-441)
 ];
 function parseLab(text2) {
   const s2 = { off: false };
@@ -91393,6 +91396,146 @@ function createLight(THREE, renderer2, scene2) {
 }
 __name(createLight, "createLight");
 
+// build/dev/javascript/triangle_platformer/foliage.mjs
+var gust_width = 6;
+var gust_speed = 3;
+var gust_every = 9;
+var damping = 7;
+var stiffness = 90;
+function give(name4) {
+  if (name4.startsWith("grass")) {
+    return 1;
+  } else if (name4 === "drygrass") {
+    return 1;
+  } else if (name4 === "fern") {
+    return 0.8;
+  } else if (name4 === "flag") {
+    return 0.7;
+  } else if (name4 === "hang-banner") {
+    return 0.7;
+  } else if (name4 === "hang-pennant") {
+    return 0.7;
+  } else if (name4 === "clover") {
+    return 0.6;
+  } else if (name4 === "daisies") {
+    return 0.6;
+  } else if (name4 === "strawberry") {
+    return 0.6;
+  } else if (name4 === "hang-ivy") {
+    return 0.5;
+  } else if (name4 === "hang-moss") {
+    return 0.5;
+  } else if (name4 === "hang-lichen") {
+    return 0.5;
+  } else if (name4 === "ivy") {
+    return 0.4;
+  } else {
+    return 0;
+  }
+}
+__name(give, "give");
+function hangs(name4) {
+  return starts_with(name4, "hang-");
+}
+__name(hangs, "hangs");
+function fmod(a2, b2) {
+  return a2 - b2 * floor(divideFloat(a2, b2));
+}
+__name(fmod, "fmod");
+function gust(x2, t2) {
+  let span = gust_speed * gust_every;
+  let d2 = fmod(gust_speed * t2 - x2, span);
+  let $3 = d2 < gust_width;
+  if ($3) {
+    let s2 = (1 - cos(divideFloat(2 * pi2 * d2, gust_width))) / 2;
+    return s2 * s2;
+  } else {
+    return 0;
+  }
+}
+__name(gust, "gust");
+function wind(x2, t2) {
+  let breeze = 0.05 * sin(1.3 * t2 + 0.45 * x2) + 0.02 * sin(
+    2.9 * t2 + 1.1 * x2
+  );
+  return breeze + 0.16 * gust(x2, t2);
+}
+__name(wind, "wind");
+function push(dx, reach4) {
+  let away2 = absolute_value2(dx);
+  let $3 = away2 < reach4;
+  if ($3) {
+    let _block;
+    let $1 = dx < 0;
+    if ($1) {
+      _block = -1;
+    } else {
+      _block = 1;
+    }
+    let side2 = _block;
+    return side2 * 0.45 * (1 - divideFloat(away2, reach4));
+  } else {
+    return 0;
+  }
+}
+__name(push, "push");
+function spring(lean, speed3, target, dt2) {
+  let speed$1 = speed3 + (stiffness * (target - lean) - damping * speed3) * dt2;
+  return [lean + speed$1 * dt2, speed$1];
+}
+__name(spring, "spring");
+
+// lab-foliage.js
+var REACH = 0.55;
+var HERO_H = 1.6;
+var SHOT_H = 0.4;
+function createFoliage() {
+  let plants = [];
+  let on2 = false;
+  const own2 = /* @__PURE__ */ __name((yes) => {
+    on2 = yes;
+    for (const pl2 of plants) pl2.m.matrixAutoUpdate = !yes;
+  }, "own");
+  return {
+    // a piece of a room's dressing, `name` its picture's
+    plant(m2, name4) {
+      const g2 = give(name4);
+      if (g2 > 0) plants.push({ m: m2, give: g2, hang: hangs(name4), lean: 0, speed: 0 });
+    },
+    newRoom() {
+      own2(false);
+      plants = [];
+    },
+    // (for browser checks) how many plants sway, and the most any leans
+    seen: /* @__PURE__ */ __name(() => ({ on: on2, plants: plants.length, lean: Math.max(0, ...plants.map((pl2) => Math.abs(pl2.lean))) }), "seen"),
+    // after everything else has placed this frame's plants: sway them
+    draw(world2, now, dt2) {
+      if (on2 !== labOn("foliage")) own2(!on2);
+      if (!on2) return;
+      const bodies = [];
+      for (const p2 of world2.players) bodies.push(p2.x, p2.y, HERO_H);
+      for (const e2 of world2.enemies) bodies.push(e2.x, e2.y, size2(e2.kind)[1]);
+      for (const s2 of world2.projectiles) bodies.push(s2.x, s2.y - SHOT_H / 2, SHOT_H);
+      const t2 = now / 1e3, step5 = Math.min(dt2, 1 / 30);
+      for (const pl2 of plants) {
+        const { m: m2 } = pl2;
+        if (!m2.visible) continue;
+        const h2 = m2.scale.y, x2 = m2.position.x, low = m2.position.y - h2 / 2;
+        let target = calm ? 0 : wind(x2, t2);
+        for (let i2 = 0; i2 < bodies.length; i2 += 3) {
+          if (bodies[i2 + 1] < low + h2 && bodies[i2 + 1] + bodies[i2 + 2] > low) target += push(x2 - bodies[i2], REACH);
+        }
+        [pl2.lean, pl2.speed] = spring(pl2.lean, pl2.speed, target * pl2.give, step5);
+        m2.updateMatrix();
+        const e2 = m2.matrix.elements, k2 = pl2.lean * h2;
+        e2[4] += pl2.hang ? -k2 : k2;
+        e2[12] += k2 / 2;
+      }
+    }
+  };
+}
+__name(createFoliage, "createFoliage");
+
 // main.js
 var DT = 1 / 60;
 var VIEW_H = 13.5;
@@ -91403,6 +91546,7 @@ document.body.prepend(renderer.domElement);
 var scene = new rc();
 var fx = createHitFeel(scene);
 var light = createLight(three_module_min_exports, renderer, scene);
+var foliage = createFoliage();
 scene.background = new Kr(723723);
 var camera = new ba(-1, 1, 1, -1, 0.1, 100);
 camera.position.z = 50;
@@ -91896,6 +92040,7 @@ function decorate(group2, r2, open, set2, deco, doors) {
       if (front) frontDeco.push(m2);
       if (!hang) fx.plant(m2, name4);
       m2.userData.deco = name4;
+      foliage.plant(m2, name4);
       group2.add(m2);
     }
   }, "place");
@@ -92012,7 +92157,7 @@ function paintCap(g2, r2, t2, open, px, capPat, body3) {
 }
 __name(paintCap, "paintCap");
 var edgeMat = new es({ color: 3877669 });
-var HERO_H = 1.8;
+var HERO_H2 = 1.8;
 var PEDESTAL_H = 0.42;
 var STONE = 15260879;
 var GOLD2 = 14721563;
@@ -92109,7 +92254,7 @@ __name(recoloured, "recoloured");
 var heroTexture = /* @__PURE__ */ __name((name4) => stickerTexture(`heroes/${name4.toLowerCase()}`), "heroTexture");
 function sticker(path) {
   const m2 = new Bs(new ha(1, 1), new es({ map: stickerTexture(path), transparent: true, side: p }));
-  m2.scale.set(HERO_H, HERO_H, 1);
+  m2.scale.set(HERO_H2, HERO_H2, 1);
   return m2;
 }
 __name(sticker, "sticker");
@@ -93351,6 +93496,7 @@ function syncRoom() {
     const doors = door_spots(world).toArray();
     frontDeco = [];
     fx.newRoom();
+    foliage.newRoom();
     const hub2 = world.depth === 0 && !(world.trail instanceof Some);
     const floorRect = drawn2.reduce((a2, r2) => r2.y + r2.h < a2.y + a2.h ? r2 : a2);
     const painted = TILES[pal.tiles ?? pal.art], solids = drawn2.filter((r2) => painted && !r2.one_way);
@@ -93371,7 +93517,7 @@ function syncRoom() {
       const statue = n2.role instanceof Statue, cell = statue ? cells3[n2.role.keystone] : null;
       const name4 = statue ? cell.name : "Mentor", lift2 = statue ? PEDESTAL_H : 0;
       const hero = sticker(statue ? `statues/${name4.toLowerCase()}` : "heroes/mentor");
-      hero.position.set(n2.x, n2.y + lift2 + HERO_H / 2, -0.6);
+      hero.position.set(n2.x, n2.y + lift2 + HERO_H2 / 2, -0.6);
       roomGroup.add(hero);
       if (!statue) return { hero, n: n2, statue, lift: lift2, name: name4, y: hero.position.y };
       const live = new Bs(new ha(1, 1), new es({ transparent: true, side: p }));
@@ -93383,7 +93529,7 @@ function syncRoom() {
     npcLabels = npcMeshes.map(({ n: n2, lift: lift2, name: name4, parked: soon }) => {
       const mesh = nameLabel(soon ? `${name4} \xB7 coming soon` : name4, true);
       roomGroup.add(mesh);
-      return { mesh, x: n2.x, y: n2.y + lift2 + HERO_H + 0.15, n: n2 };
+      return { mesh, x: n2.x, y: n2.y + lift2 + HERO_H2 + 0.15, n: n2 };
     });
     const arrived = arrival_door(world);
     if (arrived.isOk()) {
@@ -95724,7 +95870,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "5a98c7541877" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "120151d2b1dc" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -95781,7 +95927,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"d350204"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "5a98c7541877" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"2081e4d"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "120151d2b1dc" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -96772,7 +96918,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "5a98c7541877" : "dev";
+var BUILD = true ? "120151d2b1dc" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -96966,6 +97112,7 @@ var stepMs = 0;
 var frames = 0;
 window.game.view.hitStop = () => fx.stopUntil();
 window.game.fx = fx.seen;
+window.game.foliage = foliage.seen;
 function hear(a2, b2) {
   const p2 = b2.players.head, q2 = a2.players.head;
   if (stinger(a2, b2)) play(stinger(a2, b2));
@@ -97354,7 +97501,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "5a98c7541877" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "120151d2b1dc" : "dev"}]`);
   }
 }
 __name(frame, "frame");
@@ -97914,6 +98061,7 @@ function frameBody(now) {
   const swung2 = active_hitbox(p2);
   fx.rustle(swung2 instanceof Some ? swung2[0] : null, now);
   fx.draw(now);
+  foliage.draw(world, now, frameDt);
   if (death?.number) {
     const [sx, sy] = toScreen(death.number.x, death.number.y);
     death.number.el.style.left = `${sx}px`;
@@ -97956,7 +98104,7 @@ function frameBody(now) {
       npcLabels[i2].y = s2.n.y + (s2.prop.tall ?? 2.4) + 0.3;
       return;
     }
-    const [wide, tall] = stickerSize(s2.hero.material.map.image, HERO_H), feet = s2.n.y + s2.lift;
+    const [wide, tall] = stickerSize(s2.hero.material.map.image, HERO_H2), feet = s2.n.y + s2.lift;
     s2.hero.scale.set(wide, tall, 1);
     s2.y = feet + tall / 2;
     s2.hero.position.y = s2.y;
