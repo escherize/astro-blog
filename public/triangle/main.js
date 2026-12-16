@@ -88732,6 +88732,7 @@ function skillTip(p2, effect) {
   return `${title}: ${verb} ${sec(skill_period(p2, s2))}` + (s2.timer > 0 ? ` \xB7 next in ${sec(s2.timer)}` : " \xB7 ready");
 }
 __name(skillTip, "skillTip");
+var xpLabel = /* @__PURE__ */ __name((p2, key5) => `Lv ${p2.lvl} \xB7 ${p2.xp} / ${xp_needed(p2.lvl)} XP` + (p2.points ? ` \xB7 ${p2.points} tree point${p2.points > 1 ? "s" : ""} (${key5()})` : ""), "xpLabel");
 var PIECES = [
   ["#xp", (p2) => `Level ${p2.lvl}: ${p2.xp} / ${xp_needed(p2.lvl)} XP. Each level gives a tree point.`],
   ["#hp", (p2) => `Health ${p2.hp} / ${max_hp3(p2)}. At 0 you are down.` + (rally_grey(p2) > 0 ? ` Grey ${rally_grey(p2)}: land hits soon to win it back.` : "") + (shrine_hp(p2) > 0 ? ` \u26E9\uFE0F The Red Shrine took ${shrine_hp(p2)} max HP, until the rest stop.` : "")],
@@ -91198,6 +91199,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "The XP bar shows your level and XP separately (Lv 1 \xB7 0 / 18 XP).",
     "Visual lab: lighting now has a sun or moon direction per zone, lightning in the Spire, and boss lighting (the Bell-Keeper's lantern in phase 2, the Warden's flashing tells).",
     "Fixed a rare freeze when a room's pictures loaded slowly.",
     "Falling: the camera looks further ahead so you can see what's below you.",
@@ -97269,7 +97271,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"4f9764b"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "cc2e50eecf38" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"efd240c"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "cc2e50eecf38" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -97474,7 +97476,7 @@ function drawXp(p2) {
   const need = xp_needed(p2.lvl);
   setFill(xpFill, p2.xp / need);
   xpEl.classList.toggle("owed", spend_reminder(world));
-  setText(xpText, `Lv ${p2.lvl}   ${p2.xp} / ${need} XP` + (p2.points ? `   \xB7   ${p2.points} tree point${p2.points > 1 ? "s" : ""} (${treeKey()})` : ""));
+  setText(xpText, xpLabel(p2, treeKey));
 }
 __name(drawXp, "drawXp");
 var bossEl = document.getElementById("boss");
