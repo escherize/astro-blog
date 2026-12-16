@@ -19196,7 +19196,7 @@ var Enemy = class extends CustomType {
   static {
     __name(this, "Enemy");
   }
-  constructor(id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash2, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite, bare2, phase) {
+  constructor(id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash2, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen2, halved, elite, bare2, phase) {
     super();
     this.id = id3;
     this.kind = kind2;
@@ -19230,14 +19230,14 @@ var Enemy = class extends CustomType {
     this.grace = grace;
     this.linked = linked;
     this.guard = guard2;
-    this.risen = risen;
+    this.risen = risen2;
     this.halved = halved;
     this.elite = elite;
     this.bare = bare2;
     this.phase = phase;
   }
 };
-var Enemy$Enemy = /* @__PURE__ */ __name((id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash2, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen, halved, elite, bare2, phase) => new Enemy(
+var Enemy$Enemy = /* @__PURE__ */ __name((id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash2, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen2, halved, elite, bare2, phase) => new Enemy(
   id3,
   kind2,
   x2,
@@ -19270,7 +19270,7 @@ var Enemy$Enemy = /* @__PURE__ */ __name((id3, kind2, x2, y2, vx, vy, home_x, ho
   grace,
   linked,
   guard2,
-  risen,
+  risen2,
   halved,
   elite,
   bare2,
@@ -51460,7 +51460,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks2, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen, attack2, stats2, lvl, xp3, points, hp2, invuln, hurt2, scalded, rockets, rocket_coyote, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, materials, offer, route, banked, goal_due, recoil3) {
+  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks2, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen2, attack2, stats2, lvl, xp3, points, hp2, invuln, hurt2, scalded, rockets, rocket_coyote, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, materials, offer, route, banked, goal_due, recoil3) {
     super();
     this.x = x2;
     this.y = y2;
@@ -51528,7 +51528,7 @@ var Player = class extends CustomType {
     this.block_charge = block_charge;
     this.crash_wait = crash_wait;
     this.swings = swings;
-    this.risen = risen;
+    this.risen = risen2;
     this.attack = attack2;
     this.stats = stats2;
     this.lvl = lvl;
@@ -89904,6 +89904,35 @@ __name(outline, "outline");
 var PLANK = 0.24;
 var plankDrawn = /* @__PURE__ */ __name((r2) => ({ x: r2.x, y: r2.y + r2.h - Math.min(r2.h, PLANK), w: r2.w, h: Math.min(r2.h, PLANK) }), "plankDrawn");
 
+// backdrop.js
+var FAR_W = 48;
+var FAR_H = FAR_W * 9 / 16;
+var NEAR_W = 12;
+var NEAR_H = NEAR_W * 9 / 16;
+var FAR_FOOT = 7;
+var FAR_DRIFT = 0.1;
+var NEAR_DRIFT = 0.3;
+var HUB_LIFT = 1.4;
+function cameraBox(rects2, hub2) {
+  const box3 = { x0: Math.min(...rects2.map((r2) => r2.x)), x1: Math.max(...rects2.map((r2) => r2.x + r2.w)), y0: Math.min(...rects2.map((r2) => r2.y)), y1: Math.max(...rects2.map((r2) => r2.y + r2.h)) };
+  if (!hub2) return box3;
+  const floor2 = rects2.reduce((a2, r2) => r2.y + r2.h < a2.y + a2.h ? r2 : a2);
+  return { ...box3, x0: floor2.x, x1: floor2.x + floor2.w, y0: box3.y0 + HUB_LIFT };
+}
+__name(cameraBox, "cameraBox");
+function cameraRange(box3, view3) {
+  const lo2 = box3.y0 - 1 + view3 / 2, hi2 = box3.y1 - view3 / 2;
+  return lo2 > hi2 ? [(lo2 + hi2) / 2, (lo2 + hi2) / 2] : [lo2, hi2];
+}
+__name(cameraRange, "cameraRange");
+var risen = /* @__PURE__ */ __name((y2, low, drift2) => Math.max(0, y2 - low) * (1 - drift2), "risen");
+var buried = /* @__PURE__ */ __name((foot, drift2, box3, view3) => foot + (1 - drift2) * Math.max(0, view3 / 2 - cameraRange(box3, view3)[0]), "buried");
+function farLayer(zone, box3, view3) {
+  const foot = buried(zone.farFoot ?? FAR_FOOT, FAR_DRIFT, box3, view3), [lo2, hi2] = cameraRange(box3, view3);
+  return { foot, scale: zone.farScale ?? Math.max(1, (hi2 + view3 / 2 + foot - risen(hi2, lo2, FAR_DRIFT)) / FAR_H) };
+}
+__name(farLayer, "farLayer");
+
 // delta.js
 var KEY2 = "trip.save";
 var VERSION = 1;
@@ -91436,6 +91465,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Hub: the sky above the mountain painting no longer shows a hard line.",
     "On a controller, the first A press at the title screen now starts the game.",
     "Visual lab: plants near a fire or the sun glow at their edges.",
     "Waking a Steam Deck from sleep now pauses the game instead of dropping you mid-fight.",
@@ -93393,7 +93423,7 @@ var builtDoors = null;
 var enemyMeshes = /* @__PURE__ */ new Map();
 var npcMeshes = [];
 var npcLabels = [];
-var HUB = { name: "Basecamp", bg: 15984332, solid: 16777215, oneway: 15260879, edge: 3877669, art: "hedgelands", far: "camp-far", near: "camp-near", mirror: true, farScale: 0.5, farFoot: 1.2, summit: [0.508, 0.016] };
+var HUB = { name: "Basecamp", bg: 16577249, solid: 16777215, oneway: 15260879, edge: 3877669, art: "hedgelands", far: "camp-far", near: "camp-near", mirror: true, farScale: 0.5, farFoot: 1.2, summit: [0.508, 0.016] };
 var ZONES3 = [
   { name: "Forest", bg: 14075350, solid: 16051414, oneway: 13215098, edge: 3877669, art: "hedgelands", far: "forest-far", near: "forest-near" },
   { name: "Mine", bg: 6373959, solid: 14861468, oneway: 11108954, edge: 3877669, art: "warren", far: "mine-far", near: "mine-near" },
@@ -93402,13 +93432,6 @@ var ZONES3 = [
 ];
 var zoneAt2 = /* @__PURE__ */ __name((depth) => ZONES3[Math.min(zone_at(depth), ZONES3.length - 1)], "zoneAt");
 var pal = HUB;
-var FAR_W = 48;
-var FAR_H = FAR_W * 9 / 16;
-var NEAR_W = 12;
-var NEAR_H = NEAR_W * 9 / 16;
-var FAR_FOOT = 7;
-var FAR_DRIFT = 0.1;
-var NEAR_DRIFT = 0.3;
 var FAR_WASH = 0.25;
 var backdrop = null;
 var atmos = null;
@@ -93432,20 +93455,9 @@ function backdropLayer(art, w2, h2, copies, foot, drift2, { mirror: mirror2 = fa
   return m2;
 }
 __name(backdropLayer, "backdropLayer");
-function cameraRange(box3) {
-  const lo2 = box3.y0 - 1 + VIEW_H / 2, hi2 = box3.y1 - VIEW_H / 2;
-  return lo2 > hi2 ? [(lo2 + hi2) / 2, (lo2 + hi2) / 2] : [lo2, hi2];
-}
-__name(cameraRange, "cameraRange");
-var buried = /* @__PURE__ */ __name((foot, drift2, box3) => foot + (1 - drift2) * Math.max(0, VIEW_H / 2 - cameraRange(box3)[0]), "buried");
-function reaching(h2, foot, drift2, box3) {
-  const [lo2, hi2] = cameraRange(box3);
-  return Math.max(1, (hi2 + VIEW_H / 2 + foot - (1 - drift2) * (hi2 - lo2)) / h2);
-}
-__name(reaching, "reaching");
 function zoneBackdrop(zone, box3) {
   const group3 = new jl(), wide = box3.x1 - box3.x0;
-  const farFoot = buried(zone.farFoot ?? FAR_FOOT, FAR_DRIFT, box3), s2 = zone.farScale ?? reaching(FAR_H, farFoot, FAR_DRIFT, box3);
+  const { foot: farFoot, scale: s2 } = farLayer(zone, box3, VIEW_H);
   const copies = /* @__PURE__ */ __name((w2, drift2) => 1 + 2 * Math.ceil((drift2 * wide + 2 * VIEW_H) / (2 * w2)), "copies");
   const far3 = backdropLayer(zone.far, FAR_W, FAR_H, copies(FAR_W * s2, FAR_DRIFT), farFoot, FAR_DRIFT, { scale: s2, mirror: zone.mirror });
   far3.position.z = -6;
@@ -93458,11 +93470,11 @@ function zoneBackdrop(zone, box3) {
       far3.add(flag);
     }
   }
-  const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W, NEAR_DRIFT), buried(0, NEAR_DRIFT, box3), NEAR_DRIFT, { mirror: zone.mirror });
+  const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W, NEAR_DRIFT), buried(0, NEAR_DRIFT, box3, VIEW_H), NEAR_DRIFT, { mirror: zone.mirror });
   near.position.z = -5;
   foliage.backdrop(near, zone.near);
   group3.add(far3, near);
-  return { group: group3, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3)[0], layers: [far3, near] };
+  return { group: group3, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3, VIEW_H)[0], layers: [far3, near] };
 }
 __name(zoneBackdrop, "zoneBackdrop");
 function washOver(zone, w2, h2, opacity) {
@@ -93475,7 +93487,7 @@ function driftBackdrop() {
   if (!backdrop) return;
   for (const l2 of backdrop.layers) {
     l2.position.x = backdrop.mid + (camera.position.x - backdrop.mid) * (1 - l2.userData.drift);
-    l2.position.y = l2.userData.y + Math.max(0, camera.position.y - backdrop.low) * (1 - l2.userData.drift);
+    l2.position.y = l2.userData.y + risen(camera.position.y, backdrop.low, l2.userData.drift);
   }
 }
 __name(driftBackdrop, "driftBackdrop");
@@ -95221,8 +95233,7 @@ function syncRoom() {
     for (const r2 of drawn2) if (!hub2 && !solids.includes(r2)) roomGroup.add(block2(r2));
     for (const part of shapes(hub2 ? solids.filter((r2) => r2.y + r2.h < 10) : solids)) roomGroup.add(ground(part, drawn2, doors));
     cam.focus = null;
-    roomBox = { x0: Math.min(...rs2.map((r2) => r2.x)), x1: Math.max(...rs2.map((r2) => r2.x + r2.w)), y0: Math.min(...rs2.map((r2) => r2.y)), y1: Math.max(...rs2.map((r2) => r2.y + r2.h)) };
-    if (hub2) roomBox = { ...roomBox, x0: floorRect.x, x1: floorRect.x + floorRect.w, y0: roomBox.y0 + HUB_LIFT };
+    roomBox = cameraBox(rs2, hub2);
     backdrop = pal.art ? zoneBackdrop(pal, roomBox) : null;
     if (backdrop) roomGroup.add(backdrop.group);
     atmos = buildAtmos({ THREE: three_module_min_exports, zone: pal, backdrop, group: roomGroup, box: roomBox, floor: floorRect.y + floorRect.h, view: [camera.right - camera.left, VIEW_H] });
@@ -97696,7 +97707,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"549daab"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "7e14aeb1aac4" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"53b153b"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "7e14aeb1aac4" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -98123,7 +98134,6 @@ function ownedTents() {
 }
 __name(ownedTents, "ownedTents");
 var CAMP_PX = 90;
-var HUB_LIFT = 1.4;
 function campProp(path, x2, y2, z2, k2 = 1) {
   const m2 = new Bs(new ha(1, 1), new es({ map: stickerTexture(`camp/${path}`), transparent: true, depthWrite: false }));
   m2.geometry.translate(0, 0.5, 0);
