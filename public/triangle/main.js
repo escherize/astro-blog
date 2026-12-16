@@ -88922,7 +88922,8 @@ async function setFullscreen(on3) {
 __name(setFullscreen, "setFullscreen");
 
 // pause.js
-function autoPause(win, doc, canPause, pause) {
+var SLEEP_MS = 1e3;
+function autoPause(win, doc, canPause, pause, clocks = { wall: /* @__PURE__ */ __name(() => Date.now(), "wall"), own: /* @__PURE__ */ __name(() => performance.now(), "own") }) {
   const stop = /* @__PURE__ */ __name((why) => {
     if (canPause()) pause(why);
   }, "stop");
@@ -88931,6 +88932,14 @@ function autoPause(win, doc, canPause, pause) {
     if (doc.visibilityState === "hidden") stop("focus");
   });
   win.addEventListener("gamepaddisconnected", () => stop("pad"));
+  let wall2 = clocks.wall(), own2 = clocks.own();
+  win.requestAnimationFrame(/* @__PURE__ */ __name(function frame2() {
+    const w2 = clocks.wall(), o2 = clocks.own();
+    if (w2 - wall2 - (o2 - own2) > SLEEP_MS) stop("sleep");
+    wall2 = w2;
+    own2 = o2;
+    win.requestAnimationFrame(frame2);
+  }, "frame"));
 }
 __name(autoPause, "autoPause");
 
@@ -91427,6 +91436,9 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "On a controller, the first A press at the title screen now starts the game.",
+    "Visual lab: plants near a fire or the sun glow at their edges.",
+    "Waking a Steam Deck from sleep now pauses the game instead of dropping you mid-fight.",
     "Sorcerer: aim bolts diagonally (hold up or down plus a direction); orbs and bolts pop with a soft boop and a burst.",
     "Room icons on doors, cards and the HUD are now hand-drawn stickers instead of emoji.",
     "Visual lab: every effect has a strength slider (0-200%) and a Subtle / Normal / Bold preset; effects are stronger by default.",
@@ -91722,6 +91734,7 @@ var KEY3 = {
   Spire: { dir: unit3(0.2, 1, 0.45), lit: [0.9, 0.94, 1.03], shade: [0.64, 0.67, 0.76], sky: 0.2, lantern: true }
   // night: the moon from above lights the tops; the sky stays dark
 };
+var keyDir = /* @__PURE__ */ __name((zone) => (KEY3[zone] ?? KEY3.Forest).dir, "keyDir");
 function strengthen(c2, k2) {
   const top = Math.max(...c2), to2 = top ** k2, tint2 = Math.min(1, k2);
   return c2.map((v3) => (1 - (1 - v3 / top) * tint2) * to2);
@@ -92065,6 +92078,36 @@ var BOOST2 = 1.5;
 var SWAY2 = `uniform float swayT, swayA;
 vec2 swayUv(vec2 uv) { float h = clamp(uv.y, 0.0, 1.0); return vec2(uv.x + swayA * h * h * sin(swayT * 0.9 + uv.x * 9.4), uv.y); }
 `;
+var RIM_W = 0.07;
+var RIM = 0.7;
+var FIRE = 1;
+var STRONG2 = 6;
+var FIRES = 2;
+var RIM_VERT = `uniform vec2 rimKey; uniform vec3 rimFire[${FIRES}];
+varying vec2 vKeyOff, vFireOff[${FIRES}]; varying float vFireW[${FIRES}];
+void rimWays() {
+  vec2 a = modelMatrix[0].xy, b = modelMatrix[1].xy, at = modelMatrix[3].xy;
+  mat2 toUv = mat2(b.y, -a.y, -b.x, a.x) / (a.x * b.y - b.x * a.y);
+  vKeyOff = toUv * rimKey;
+  for (int i = 0; i < ${FIRES}; i++) {
+    vec2 v = rimFire[i].xy - at; float d = dot(v, v) / (rimFire[i].z * rimFire[i].z);
+    vFireW[i] = max(1.0 - d, 0.0) * max(1.0 - d, 0.0); // (a light's pool's own falloff)
+    vFireOff[i] = toUv * normalize(v + vec2(0.0, 1e-4)) * ${RIM_W.toFixed(3)};
+  }
+}
+`;
+var RIM_FRAG = `uniform vec3 rimKeyC, rimFireC[${FIRES}];
+varying vec2 vKeyOff, vFireOff[${FIRES}]; varying float vFireW[${FIRES}];
+float rimSteps(vec2 off) { // 1 where the picture ends within half a step off this way, 0.5 within the whole step
+  return 0.5 * smoothstep(0.3, 0.7, 1.0 - texture2D(map, vMapUv + off * 0.5).a) + 0.5 * smoothstep(0.3, 0.7, 1.0 - texture2D(map, vMapUv + off).a);
+}
+vec3 rimLight() {
+  vec3 c = vec3(0.0);
+  if (rimKeyC != vec3(0.0)) c += rimKeyC * rimSteps(vKeyOff);
+  for (int i = 0; i < ${FIRES}; i++) if (vFireW[i] > 0.0) c += rimFireC[i] * vFireW[i] * rimSteps(vFireOff[i]);
+  return c;
+}
+`;
 function createFoliage() {
   let plants = [];
   const swayT = { value: 0 }, swayA = { value: 0 };
@@ -92074,11 +92117,27 @@ function createFoliage() {
     on3 = yes;
     for (const pl2 of plants) pl2.m.matrixAutoUpdate = !yes;
   }, "own");
+  const rim = {
+    rimKey: { value: new Jn() },
+    rimKeyC: { value: new Ci() },
+    rimFire: { value: Array.from({ length: FIRES }, () => new Ci(1e4, 1e4, 1)) },
+    rimFireC: { value: Array.from({ length: FIRES }, () => new Ci()) }
+  };
   return {
     // a piece of a room's dressing, `name` its picture's
     plant(m2, name4) {
       const g2 = give(name4);
-      if (g2 > 0) plants.push({ m: m2, give: g2, hang: hangs(name4), lean: 0, speed: 0 });
+      if (g2 <= 0) return;
+      plants.push({ m: m2, give: g2, hang: hangs(name4), lean: 0, speed: 0 });
+      const mat = m2.material, before = mat.onBeforeCompile;
+      mat.onBeforeCompile = (sh2, r2) => {
+        before.call(mat, sh2, r2);
+        Object.assign(sh2.uniforms, rim);
+        sh2.vertexShader = RIM_VERT + sh2.vertexShader.replace("#include <fog_vertex>", "#include <fog_vertex>\nrimWays();");
+        sh2.fragmentShader = sh2.fragmentShader.replace("void main() {", RIM_FRAG + "void main() {").replace("#include <map_fragment>", `#include <map_fragment>
+          diffuseColor.rgb += diffuseColor.rgb * rimLight() * smoothstep(0.04, 0.1, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))); // (not the ink)`);
+      };
+      mat.customProgramCacheKey = () => "foliage-rim";
     },
     newRoom() {
       own2(false);
@@ -92095,14 +92154,33 @@ function createFoliage() {
       };
       m2.material.customProgramCacheKey = () => "foliage-sway";
     },
-    // (for browser checks) how many plants sway, the most any leans, and the backdrop's sway
-    seen: /* @__PURE__ */ __name(() => ({ on: on3, plants: plants.length, lean: Math.max(0, ...plants.map((pl2) => Math.abs(pl2.lean))), sway: swayA.value }), "seen"),
-    // after everything else has placed this frame's plants: sway them
-    draw(world2, now, dt2) {
+    // (for browser checks) how many plants sway, the most any leans, the backdrop's sway, the key
+    // rim's colour and how many strong lights rim them
+    seen: /* @__PURE__ */ __name(() => ({
+      on: on3,
+      plants: plants.length,
+      lean: Math.max(0, ...plants.map((pl2) => Math.abs(pl2.lean))),
+      sway: swayA.value,
+      rim: rim.rimKeyC.value.toArray(),
+      fires: rim.rimFireC.value.filter((c2) => c2.lengthSq() > 0).length
+    }), "seen"),
+    // after everything else has placed this frame's plants in `zone` (main.js's name for it): sway them
+    // and light their rims
+    draw(world2, now, dt2, zone) {
       if (on3 !== labOn("foliage")) own2(!on3);
-      const gusty = BOOST2 * labLevel("foliage");
+      const level = labLevel("foliage"), gusty = BOOST2 * level;
       swayT.value = now / 1e3;
       swayA.value = on3 && !calm ? swayMost * gusty : 0;
+      const key5 = KEY3[zone] ?? KEY3.Forest, [kx, ky] = keyDir(zone), kl2 = Math.hypot(kx, ky);
+      rim.rimKey.value.set(kx / kl2 * RIM_W, ky / kl2 * RIM_W);
+      const gives = key5.lit.map((c2, i2) => Math.max(0, c2 - key5.shade[i2])), most2 = Math.max(...gives);
+      rim.rimKeyC.value.set(...gives.map((c2) => on3 && most2 > 0 ? c2 / most2 * RIM * level : 0));
+      const strong = on3 ? lightsOf(world2, zone).filter((L2) => L2.r >= STRONG2) : [];
+      for (let i2 = 0; i2 < FIRES; i2++) {
+        const L2 = strong[i2];
+        rim.rimFire.value[i2].set(L2?.x ?? 1e4, L2?.y ?? 1e4, L2?.r ?? 1);
+        rim.rimFireC.value[i2].set(...L2 ? L2.c.map((c2) => c2 * FIRE * level) : [0, 0, 0]);
+      }
       if (!on3) return;
       const bodies = [];
       for (const p2 of world2.players) bodies.push(p2.x, p2.y, HERO_H);
@@ -97618,7 +97696,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"13a6477"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "7e14aeb1aac4" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"549daab"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "7e14aeb1aac4" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -99779,7 +99857,7 @@ function frameBody(now) {
   const swung2 = active_hitbox(p2);
   fx.rustle(swung2 instanceof Some ? swung2[0] : null, now);
   fx.draw(now);
-  foliage.draw(world, now, frameDt);
+  foliage.draw(world, now, frameDt, pal.name);
   if (death?.number) {
     const [sx, sy] = toScreen(death.number.x, death.number.y);
     death.number.el.style.left = `${sx}px`;
@@ -100060,6 +100138,7 @@ var endRunAsked = false;
 function showTitle() {
   endRunAsked = false;
   titleWas.length = 0;
+  for (const gp2 of navigator.getGamepads()) if (gp2) titleWas[gp2.index] = padOnTitle(gp2.buttons.map((b2) => b2.pressed), []);
   startEl.classList.remove("gone");
   menu({ resume: !!run, quit: canQuit() });
   startKeys();
@@ -100096,6 +100175,7 @@ function pick4(what) {
 __name(pick4, "pick");
 var titleWas = [];
 var NEXT = 180;
+var padOnTitle = /* @__PURE__ */ __name((on3, armed) => ({ on: on3, armed, dir: 0, at: 0, steps: 0 }), "padOnTitle");
 var titleLoop = false;
 function titlePad(now) {
   if (started) {
@@ -100104,7 +100184,7 @@ function titlePad(now) {
   }
   for (const gp2 of navigator.getGamepads()) {
     if (!gp2) continue;
-    const on3 = gp2.buttons.map((b2) => b2.pressed), w2 = titleWas[gp2.index] ??= { on: on3, armed: [], dir: 0, at: 0, steps: 0 };
+    const on3 = gp2.buttons.map((b2) => b2.pressed), w2 = titleWas[gp2.index] ??= padOnTitle(on3, on3);
     const fresh3 = /* @__PURE__ */ __name((i2) => on3[i2] && !w2.on[i2], "fresh"), letGo2 = /* @__PURE__ */ __name((i2) => !on3[i2] && w2.armed[i2], "letGo");
     const [chose, goBack, startDown] = [letGo2(0) || letGo2(9), letGo2(1), fresh3(9)];
     const x2 = gp2.axes[0] ?? 0, y2 = gp2.axes[1] ?? 0;
