@@ -91465,6 +91465,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Visual lab: light pools are soft again, and dark rooms stay readable.",
     "Hub: the sky above the mountain painting no longer shows a hard line.",
     "On a controller, the first A press at the title screen now starts the game.",
     "Visual lab: plants near a fire or the sun glow at their edges.",
@@ -91770,7 +91771,12 @@ function strengthen(c2, k2) {
   return c2.map((v3) => (1 - (1 - v3 / top) * tint2) * to2);
 }
 __name(strengthen, "strengthen");
-var FLOOR = 0.3;
+var FLOOR = 0.5;
+function keyColour(c2, level, dark = 1) {
+  const s2 = strengthen(c2, BOOST * level).map((v3) => v3 * dark), top = Math.max(...s2);
+  return s2.map((v3) => v3 * Math.max(1, FLOOR / top));
+}
+__name(keyColour, "keyColour");
 var LIGHT_Z = 0.15;
 var REACH = 0.45;
 var MARCH = 0.1;
@@ -91848,7 +91854,7 @@ function createLight(THREE, renderer2, scene2) {
           if (s > len || solid >= ${REACH.toFixed(2)}) break;
           solid += texture2D(key, at - o / len * s * tile).g * h;
         }
-        gl_FragColor = vec4(c * max(d, 0.0) * max(d, 0.0) * (1.0 - smoothstep(${(0.6 * REACH).toFixed(2)}, ${REACH.toFixed(2)}, solid)), 1.0);
+        gl_FragColor = vec4(c * max(d, 0.0) * max(d, 0.0) * (1.0 - smoothstep(0.0, ${REACH.toFixed(2)}, solid)), 1.0);
       }`,
     blending: THREE.AdditiveBlending,
     depthTest: false,
@@ -91867,7 +91873,6 @@ function createLight(THREE, renderer2, scene2) {
     dir: { value: new THREE.Vector2(0, 1) },
     lit: { value: new THREE.Vector3(1, 1, 1) },
     shade: { value: new THREE.Vector3(1, 1, 1) },
-    dark: { value: 1 },
     flash: { value: 0 },
     bolt: { value: new THREE.Vector3(...BOLT) },
     sky: { value: 1 },
@@ -91878,21 +91883,20 @@ function createLight(THREE, renderer2, scene2) {
   const layer = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
     uniforms: u2,
     vertexShader: "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform sampler2D key, light; uniform vec2 size, dir; uniform vec3 lit, shade, bolt, tellC; uniform float dark, flash, sky, far; uniform vec4 tell;
+    fragmentShader: `uniform sampler2D key, light; uniform vec2 size, dir; uniform vec3 lit, shade, bolt, tellC; uniform float flash, sky, far; uniform vec4 tell;
       float top(vec3 c) { return max(max(c.r, c.g), c.b); }
       void main() {
         vec2 at = gl_FragCoord.xy / size;
         vec2 k = smoothstep(0.4, 0.6, texture2D(key, at).rg); // (reached, block: cel edges)
         vec3 l = texture2D(light, at).rgb;
         float open = sky * mix(far, 1.0, clamp(0.5 + dot(at - 0.5, dir), 0.0, 1.0));
-        vec3 b = mix(mix(shade, lit, mix(open, k.x, k.y)) * dark, bolt, flash);
+        vec3 b = mix(mix(shade, lit, mix(open, k.x, k.y)), bolt, flash);
         b = mix(b / max(top(b), 1.0), b, k.y);
         float d = length((at - tell.xy) * vec2(size.x / size.y, 1.0)) / tell.z, px = 2.0 / size.y / tell.z;
         b = mix(b, tellC, tell.w * (0.6 * smoothstep(1.0, 1.0 - px, d) + 0.4 * smoothstep(0.6, 0.6 - px, d))); // (2 cel rings)
-        float p = max(top(l), 1e-3), t = min(p, 1.0) * 3.0;
-        float q = (floor(t) + smoothstep(0.85, 1.0, fract(t))) / 3.0; // (the step's edge, a little soft)
+        float p = max(top(l), 1e-3), q = smoothstep(0.0, 1.0, p); // (the 3 cel steps' curve, eased: no edge)
         vec3 c = b + l / p * q * max(1.0 - top(b), ${LIFT.toFixed(2)} * k.y);
-        gl_FragColor = vec4(max(c, vec3(${FLOOR.toFixed(2)})) / 2.0, 1.0); // (2x modulate: 0.5 leaves it as painted)
+        gl_FragColor = vec4(c / 2.0, 1.0); // (2x modulate: 0.5 leaves it as painted)
       }`,
     blending: THREE.CustomBlending,
     blendSrc: THREE.DstColorFactor,
@@ -91952,14 +91956,14 @@ function createLight(THREE, renderer2, scene2) {
     shade2.position.set(-kx * REACH * Math.sqrt(st2), -ky * REACH * Math.sqrt(st2), 0);
     u2.size.value.copy(screen);
     u2.dir.value.set(kx, ky);
-    u2.lit.value.set(...strengthen(key5.lit, st2));
-    u2.shade.value.set(...strengthen(key5.shade, st2));
-    u2.far.value = Math.max(0, 1 - (1 - FAR) * st2);
-    u2.sky.value = key5.sky ?? 1;
     const keeper2 = keeperLit(world2), dt2 = Math.min(0.1, Math.max(0, (now - last4) / 1e3));
     last4 = now;
     darkness = fresh3 ? keeper2 ? 1 : 0 : darkness + ((keeper2 ? 1 : 0) - darkness) * Math.min(1, dt2 / 0.6);
-    u2.dark.value = 1 - (1 - BELFRY) * darkness;
+    const dark = 1 - (1 - BELFRY) * darkness;
+    u2.lit.value.set(...keyColour(key5.lit, level, dark));
+    u2.shade.value.set(...keyColour(key5.shade, level, dark));
+    u2.far.value = Math.max(0, 1 - (1 - FAR) * st2);
+    u2.sky.value = key5.sky ?? 1;
     u2.flash.value = zone === "Spire" ? 0.8 * lightning(now, calm2, dim) : 0;
     const lights = [...lightsOf(world2, zone), ...decoLights(decos())];
     u2.tell.value.w = 0;
@@ -91978,7 +91982,7 @@ function createLight(THREE, renderer2, scene2) {
       const r2 = L2.r * st2 ** 0.25 * (calm2 ? 1 : 1 + 0.04 * Math.sin(now / 70 + L2.x * 3));
       if (n2 >= MAX || Math.abs(L2.x - camera2.position.x) > vw / 2 + r2 || Math.abs(L2.y - camera2.position.y) > vh2 / 2 + r2) continue;
       discs.setMatrixAt(n2, m2.makeScale(r2, r2, 1).setPosition(L2.x, L2.y, 0));
-      discs.setColorAt(n2++, col.setRGB(...L2.c).multiplyScalar(GAIN * Math.sqrt(st2)));
+      discs.setColorAt(n2++, col.setRGB(...L2.c).multiplyScalar(GAIN * Math.sqrt(Math.min(st2, BOOST))));
     }
     discs.count = n2;
     discs.instanceMatrix.needsUpdate = true;
@@ -97707,7 +97711,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"53b153b"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "7e14aeb1aac4" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"9bff546"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "7e14aeb1aac4" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
