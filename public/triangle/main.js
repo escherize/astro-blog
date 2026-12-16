@@ -18541,7 +18541,7 @@ function collide(m2, w2, h2, level, dt2) {
   return new Motion(x2, y2, vx, vy, grounded, on_platform, wall2);
 }
 __name(collide, "collide");
-function collide_assisted(m2, w2, h2, level, dt2, reach4) {
+function collide_assisted(m2, w2, h2, level, dt2, reach5) {
   let plain = collide(m2, w2, h2, level, dt2);
   let solids2 = filter(level, (r2) => {
     return !r2.one_way;
@@ -18559,7 +18559,7 @@ function collide_assisted(m2, w2, h2, level, dt2, reach4) {
     let _pipe$1 = filter(
       _pipe,
       (d2) => {
-        return d2 !== 0 && absolute_value2(d2) <= reach4;
+        return d2 !== 0 && absolute_value2(d2) <= reach5;
       }
     );
     let _pipe$2 = sort(
@@ -32928,10 +32928,10 @@ function ball(e2) {
       ];
     }
     let $4 = _block;
-    let reach4 = $4[0];
+    let reach5 = $4[0];
     let lift2 = $4[1];
     return new Some(
-      [e2.x + e2.facing * (w2 / 2 + reach4), e2.y + ball_size / 2 + lift2]
+      [e2.x + e2.facing * (w2 / 2 + reach5), e2.y + ball_size / 2 + lift2]
     );
   } else {
     return Option$None$const;
@@ -33422,10 +33422,10 @@ function walk_to_pack(m2, enemies, level, px) {
     } else {
       _block$1 = lo2 - back_gap;
     }
-    let spot = _block$1;
-    let off = absolute_value2(spot - m2.x);
+    let spot2 = _block$1;
+    let off = absolute_value2(spot2 - m2.x);
     let go2 = off > rally_off || m2.pattern === 2 && off > rally_stop;
-    let dir = sign(spot - m2.x);
+    let dir = sign(spot2 - m2.x);
     let open = go2 && (sign(px - m2.x) !== dir || absolute_value2(
       px - m2.x
     ) >= rally_shy) && m2.grounded && m2.wall !== dir && ground_at(
@@ -34619,9 +34619,9 @@ function lay(enemies, level, dt2) {
             bodies,
             0,
             (acc2, o2) => {
-              let reach4 = half + lying_length(o2) / 2;
+              let reach5 = half + lying_length(o2) / 2;
               let dx = e2.x - o2.x;
-              let gap = reach4 - absolute_value2(dx);
+              let gap = reach5 - absolute_value2(dx);
               let $12 = o2.id !== e2.id && absolute_value2(o2.y - e2.y) < 0.05 && gap > 0;
               if ($12) {
                 let $23 = dx > 0 || dx === 0 && e2.id > o2.id;
@@ -36109,7 +36109,7 @@ function boss_room_in(zone) {
     }
     let $3 = _block;
     let boss2 = $3[0];
-    let spot = $3[1];
+    let spot2 = $3[1];
     let perches3 = $3[2];
     return new Template(
       prepend(
@@ -36123,7 +36123,7 @@ function boss_room_in(zone) {
         )
       ),
       [2, 0],
-      prepend([spot[0], spot[1], boss2], List$Empty$const),
+      prepend([spot2[0], spot2[1], boss2], List$Empty$const),
       prepend(
         [24, 0],
         prepend([21, 0], prepend([27, 0], List$Empty$const))
@@ -36857,7 +36857,7 @@ function door_fits(level, x2, y2) {
 }
 __name(door_fits, "door_fits");
 function doors_on_right(level, right, n2) {
-  let spots3 = range(
+  let spots4 = range(
     0,
     truncate(right - tunnel_end) * 2,
     List$Empty$const,
@@ -36887,9 +36887,9 @@ function doors_on_right(level, right, n2) {
       }
     }
   );
-  let $3 = length(spots3) === n2;
+  let $3 = length(spots4) === n2;
   if ($3) {
-    return new Ok(spots3);
+    return new Ok(spots4);
   } else {
     return new Error2(void 0);
   }
@@ -36946,8 +36946,8 @@ function mirror(t2) {
         length(t2.doors)
       );
       if ($1 instanceof Ok) {
-        let spots3 = $1[0];
-        return spots3;
+        let spots4 = $1[0];
+        return spots4;
       } else {
         return reverse2(
           map3(t2.doors, (d2) => {
@@ -42236,7 +42236,7 @@ function kicks2(g2, x2, y2, s2) {
     3,
     List$Empty$const,
     (acc2, j2) => {
-      let room4 = range(
+      let room5 = range(
         y2 + 2,
         y2 + j2 + 2,
         true,
@@ -42244,7 +42244,7 @@ function kicks2(g2, x2, y2, s2) {
           return ok && !solid2(g2, x2, yy);
         }
       );
-      if (room4) {
+      if (room5) {
         return append(across2(g2, x2, y2 + j2, 0 - s2, 3), acc2);
       } else {
         return acc2;
@@ -42445,7 +42445,7 @@ function edges2(g2, n2, m2) {
       let over = filter_map(
         prepend(1, prepend(2, List$Empty$const)),
         (j2) => {
-          let room4 = range(
+          let room5 = range(
             y2 + 2,
             y2 + j2 + 2,
             true,
@@ -42453,7 +42453,7 @@ function edges2(g2, n2, m2) {
               return ok && !solid2(g2, x2, yy);
             }
           );
-          let $4 = room4 && clear2(g2, x2 + k2, y2 + j2) && support2(g2, x2 + k2, y2 + j2);
+          let $4 = room5 && clear2(g2, x2 + k2, y2 + j2) && support2(g2, x2 + k2, y2 + j2);
           if ($4) {
             return new Ok(node2(x2 + k2, y2 + j2, 0));
           } else {
@@ -42714,9 +42714,9 @@ function spots2(level, entry, avoid, tier) {
   }
 }
 __name(spots2, "spots");
-function tucked_in(g2, entry, avoid, spot) {
-  let b2 = spot[0];
-  let face = spot[1];
+function tucked_in(g2, entry, avoid, spot2) {
+  let b2 = spot2[0];
+  let face = spot2[1];
   let x2 = truncate(b2.x);
   let y2 = truncate(b2.y) - 1;
   let _block;
@@ -42747,8 +42747,8 @@ function tucked_in(g2, entry, avoid, spot) {
   let lo2 = fold2(doors, entry[0], min2);
   let hi2 = fold2(doors, entry[0], max3);
   let off_path = min2(1, max3(lo2 - fx2, fx2 - hi2) / 4);
-  let bonus = /* @__PURE__ */ __name((on3, k2) => {
-    if (on3) {
+  let bonus = /* @__PURE__ */ __name((on4, k2) => {
+    if (on4) {
       return k2;
     } else {
       return 0;
@@ -43068,15 +43068,15 @@ function flash_mix(flash2, kind2) {
   } else {
     _block = 0.7;
   }
-  let mix2 = _block;
+  let mix3 = _block;
   let $3 = size2(kind2);
   let w2 = $3[0];
   let h2 = $3[1];
   let $1 = w2 * h2 > big_body;
   if ($1) {
-    return min2(mix2, big_mix);
+    return min2(mix3, big_mix);
   } else {
-    return mix2;
+    return mix3;
   }
 }
 __name(flash_mix, "flash_mix");
@@ -43454,10 +43454,10 @@ function avoidable(map5, kind2) {
     (open2, row) => {
       let _pipe = filter_map(
         row,
-        (room4) => {
-          let $1 = contains(open2, room4.lane) && !isEqual(room4.kind, kind2);
+        (room5) => {
+          let $1 = contains(open2, room5.lane) && !isEqual(room5.kind, kind2);
           if ($1) {
-            return new Ok(room4.exits);
+            return new Ok(room5.exits);
           } else {
             return new Error2(void 0);
           }
@@ -43469,8 +43469,8 @@ function avoidable(map5, kind2) {
   );
   return any(
     last4,
-    (room4) => {
-      return contains(open, room4.lane) && !isEqual(room4.kind, kind2);
+    (room5) => {
+      return contains(open, room5.lane) && !isEqual(room5.kind, kind2);
     }
   );
 }
@@ -43491,11 +43491,11 @@ function fights(map5) {
     (prev, row) => {
       return map3(
         row,
-        (room4) => {
+        (room5) => {
           let preds = filter(
             prev,
             (p2) => {
-              return contains(p2[0].exits, room4.lane);
+              return contains(p2[0].exits, room5.lane);
             }
           );
           let _block;
@@ -43514,14 +43514,14 @@ function fights(map5) {
           let lo2 = $3[0];
           let hi2 = $3[1];
           let _block$1;
-          let $1 = is_fight(room4.kind);
+          let $1 = is_fight(room5.kind);
           if ($1) {
             _block$1 = 1;
           } else {
             _block$1 = 0;
           }
           let n2 = _block$1;
-          return [room4, lo2 + n2, hi2 + n2];
+          return [room5, lo2 + n2, hi2 + n2];
         }
       );
     }
@@ -43785,15 +43785,15 @@ function arenas2(map5, seed) {
       return map_fold(
         row,
         seed2,
-        (seed3, room4) => {
+        (seed3, room5) => {
           let $1 = unit(seed3);
           let seed$12 = $1[0];
           let u2 = $1[1];
-          let $22 = room4.kind instanceof Fight && r2 >= arena_row && u2 < arena_chance;
+          let $22 = room5.kind instanceof Fight && r2 >= arena_row && u2 < arena_chance;
           if ($22) {
-            return [seed$12, new Room(room4.lane, Kind$Arena$const, room4.exits)];
+            return [seed$12, new Room(room5.lane, Kind$Arena$const, room5.exits)];
           } else {
-            return [seed$12, room4];
+            return [seed$12, room5];
           }
         }
       );
@@ -43863,9 +43863,9 @@ function pick2(r2, zone, easy, tally2, seed) {
   return [kind2, tally$1, seed$1];
 }
 __name(pick2, "pick");
-function assign(shape3, zone, easy, seed) {
+function assign(shape4, zone, easy, seed) {
   let _block;
-  let _pipe = index_map(shape3, (row, i2) => {
+  let _pipe = index_map(shape4, (row, i2) => {
     return [i2 + 1, row];
   });
   _block = map_fold(
@@ -44060,8 +44060,8 @@ function grow2(loop$row, loop$r, loop$done, loop$seed) {
       out = $1[1];
       seed$1 = $1[0][0];
       let _block;
-      let _pipe = flat_map(out, (room4) => {
-        return room4[1];
+      let _pipe = flat_map(out, (room5) => {
+        return room5[1];
       });
       let _pipe$1 = unique(_pipe);
       _block = sort(_pipe$1, compare);
@@ -44370,10 +44370,10 @@ var Boost = class extends CustomType {
   static {
     __name(this, "Boost");
   }
-  constructor(damage3, reach4, slash2, shockwave, knives, pierce, level) {
+  constructor(damage3, reach5, slash2, shockwave, knives, pierce, level) {
     super();
     this.damage = damage3;
-    this.reach = reach4;
+    this.reach = reach5;
     this.slash = slash2;
     this.shockwave = shockwave;
     this.knives = knives;
@@ -48285,8 +48285,8 @@ function foothold_rings(t2, r2, clear3) {
         if ($22 instanceof Empty) {
           return new Error2(void 0);
         } else {
-          let spots3 = $22;
-          return new Ok(spots3);
+          let spots4 = $22;
+          return new Ok(spots4);
         }
       } else {
         return new Error2(void 0);
@@ -48372,19 +48372,19 @@ function footholds_past(t2, opened, clear3, seed) {
         } else {
           let s2 = next(seed$2);
           let ring2 = nth2(pool$1, remainderInt(s2, length(pool$1)));
-          let spots3 = filter(
+          let spots4 = filter(
             ring2,
             (id3) => {
               return !contains(picks2, id3);
             }
           );
           let s22 = next(s2);
-          if (spots3 instanceof Empty) {
+          if (spots4 instanceof Empty) {
             return [picks2, used, s22];
           } else {
             return [
               prepend(
-                nth2(spots3, remainderInt(s22, length(spots3))),
+                nth2(spots4, remainderInt(s22, length(spots4))),
                 picks2
               ),
               prepend(ring2, used),
@@ -48910,7 +48910,7 @@ function along(o2, n2) {
           segments,
           [first3, identity(k2) * step5],
           (st2, s2) => {
-            let spot2 = st2[0];
+            let spot3 = st2[0];
             let left = st2[1];
             let l2 = seg_length(s2);
             let $5 = left < 0;
@@ -48924,8 +48924,8 @@ function along(o2, n2) {
             }
           }
         );
-        let spot = $4[0];
-        return spot;
+        let spot2 = $4[0];
+        return spot2;
       }
     );
   }
@@ -49227,8 +49227,8 @@ function make_room(nodes2, n2) {
     return !named(x2, y2) && all(
       nodes2,
       (m2) => {
-        let room4 = footprint(m2.kind) + footprint(n2.kind) + icon_gap;
-        return m2.id === n2.id || dist2(m2.x, m2.y, x2, y2) >= room4 * room4;
+        let room5 = footprint(m2.kind) + footprint(n2.kind) + icon_gap;
+        return m2.id === n2.id || dist2(m2.x, m2.y, x2, y2) >= room5 * room5;
       }
     );
   }, "free");
@@ -49239,7 +49239,7 @@ function make_room(nodes2, n2) {
   } else if ($1) {
     return nodes2;
   } else {
-    let spots3 = flat_map(
+    let spots4 = flat_map(
       upto2(1, 40),
       (i2) => {
         let d2 = identity(i2) * 0.1;
@@ -49252,7 +49252,7 @@ function make_room(nodes2, n2) {
         );
       }
     );
-    let $22 = find(spots3, (at3) => {
+    let $22 = find(spots4, (at3) => {
       return free(at3[0], at3[1]);
     });
     let x2;
@@ -49383,7 +49383,7 @@ function build2() {
       return adjacent(c2, _capture);
     });
   }, "degree");
-  let centre = point(1 / 3, 1 / 3, 1 / 3);
+  let centre2 = point(1 / 3, 1 / 3, 1 / 3);
   let keystones = map3(
     cs2,
     (c2) => {
@@ -49414,7 +49414,7 @@ function build2() {
       if ($32) {
         _block = [-0.6, -0.8];
       } else {
-        _block = unit2(c2.x - centre[0], c2.y - centre[1]);
+        _block = unit2(c2.x - centre2[0], c2.y - centre2[1]);
       }
       let $22 = _block;
       let ox = $22[0];
@@ -49441,7 +49441,7 @@ function build2() {
           ];
         }
       );
-      let spots3 = _block$2;
+      let spots4 = _block$2;
       let $6 = fold2(
         upto2(0, n2 - 1),
         [acc$12, List$Empty$const, outs2],
@@ -49449,7 +49449,7 @@ function build2() {
           let acc$23 = st2[0];
           let ids2 = st2[1];
           let outs$12 = st2[2];
-          let $72 = nth2(spots3, k2);
+          let $72 = nth2(spots4, k2);
           let x2 = $72[0];
           let y2 = $72[1];
           let _block$32;
@@ -49890,7 +49890,7 @@ function build2() {
       if ($22) {
         _block = [-0.6, -0.8];
       } else {
-        _block = unit2(c2.x - centre[0], c2.y - centre[1]);
+        _block = unit2(c2.x - centre2[0], c2.y - centre2[1]);
       }
       let $1 = _block;
       let dx = $1[0];
@@ -49905,7 +49905,7 @@ function build2() {
         let ry2 = $42[1];
         return [nearest2(acc$32, c2, c2.x + rx2 * 20, c2.y + ry2 * 20), rx2, ry2];
       }, "lay");
-      let room4 = /* @__PURE__ */ __name((spur) => {
+      let room5 = /* @__PURE__ */ __name((spur) => {
         return clearance(acc$32.nodes, spur[0], spur[1], spur[2], 8);
       }, "room");
       let spurs = flat_map(
@@ -49922,7 +49922,7 @@ function build2() {
       let _pipe = find(
         spurs,
         (s4) => {
-          return room4(s4) >= spur_room * spur_room;
+          return room5(s4) >= spur_room * spur_room;
         }
       );
       _block$1 = lazy_or(
@@ -49931,7 +49931,7 @@ function build2() {
           return max2(
             spurs,
             (a2, b2) => {
-              return compare2(room4(a2), room4(b2));
+              return compare2(room5(a2), room5(b2));
             }
           );
         }
@@ -50064,8 +50064,8 @@ function build2() {
       let c2 = out[0];
       let spot_id = out[1];
       let kind2 = out[2];
-      let spot = find3(acc3, spot_id);
-      let $1 = unit2(spot.x - c2.x, spot.y - c2.y);
+      let spot2 = find3(acc3, spot_id);
+      let $1 = unit2(spot2.x - c2.x, spot2.y - c2.y);
       let dx = $1[0];
       let dy = $1[1];
       let $22 = get(rings$1, c2.id);
@@ -50102,25 +50102,25 @@ function build2() {
           );
         }
       );
-      let room4 = /* @__PURE__ */ __name((way) => {
-        return clearance(acc3.nodes, spot, way[0], way[1], 4);
+      let room5 = /* @__PURE__ */ __name((way) => {
+        return clearance(acc3.nodes, spot2, way[0], way[1], 4);
       }, "room");
       let ways$1 = filter(
         ways2,
         (w2) => {
           return !inside2(
             outline2,
-            spot.x + w2[0] * 2 * spacing,
-            spot.y + w2[1] * 2 * spacing
+            spot2.x + w2[0] * 2 * spacing,
+            spot2.y + w2[1] * 2 * spacing
           ) && !covers(
             [c2.x, c2.y],
-            spot.x + w2[0] * spacing,
-            spot.y + w2[1] * spacing,
+            spot2.x + w2[0] * spacing,
+            spot2.y + w2[1] * spacing,
             node_r
           ) && !covers(
             [c2.x, c2.y],
-            spot.x + w2[0] * 2 * spacing,
-            spot.y + w2[1] * 2 * spacing,
+            spot2.x + w2[0] * 2 * spacing,
+            spot2.y + w2[1] * 2 * spacing,
             node_r
           );
         }
@@ -50129,7 +50129,7 @@ function build2() {
       let _pipe = find(
         ways$1,
         (w2) => {
-          return room4(w2) >= spur_room * spur_room;
+          return room5(w2) >= spur_room * spur_room;
         }
       );
       _block = lazy_or(
@@ -50138,7 +50138,7 @@ function build2() {
           return max2(
             ways$1,
             (a2, b2) => {
-              return compare2(room4(a2), room4(b2));
+              return compare2(room5(a2), room5(b2));
             }
           );
         }
@@ -50181,8 +50181,8 @@ function build2() {
         acc3,
         new Small(own(c2, up3, 7 + i2 % 2)),
         c2.id,
-        spot.x + rx * spacing,
-        spot.y + ry * spacing
+        spot2.x + rx * spacing,
+        spot2.y + ry * spacing
       );
       let acc$42 = $6[0];
       let plain = $6[1];
@@ -50190,13 +50190,13 @@ function build2() {
         acc$42,
         kind2,
         c2.id,
-        spot.x + rx * 2 * spacing,
-        spot.y + ry * 2 * spacing
+        spot2.x + rx * 2 * spacing,
+        spot2.y + ry * 2 * spacing
       );
       let acc$5 = $7[0];
       let end = $7[1];
       let _pipe$1 = acc$5;
-      let _pipe$2 = link2(_pipe$1, spot.id, plain.id);
+      let _pipe$2 = link2(_pipe$1, spot2.id, plain.id);
       return link2(_pipe$2, plain.id, end.id);
     }
   );
@@ -51160,12 +51160,12 @@ var ArrowStopped = class extends CustomType {
   static {
     __name(this, "ArrowStopped");
   }
-  constructor(box3, vx, vy, on3) {
+  constructor(box3, vx, vy, on4) {
     super();
     this.box = box3;
     this.vx = vx;
     this.vy = vy;
-    this.on = on3;
+    this.on = on4;
   }
 };
 var Popped = class extends CustomType {
@@ -51214,11 +51214,11 @@ var Flared = class extends CustomType {
   static {
     __name(this, "Flared");
   }
-  constructor(x2, y2, reach4) {
+  constructor(x2, y2, reach5) {
     super();
     this.x = x2;
     this.y = y2;
-    this.reach = reach4;
+    this.reach = reach5;
   }
 };
 var Haloed = class extends CustomType {
@@ -57093,7 +57093,7 @@ function zone_mix(zone) {
 }
 __name(zone_mix, "zone_mix");
 function cast(spawns, seed, depth) {
-  let mix2 = zone_mix(zone_at(depth));
+  let mix3 = zone_mix(zone_at(depth));
   let _block;
   let _pipe = absolute_value(seed * 31 + depth * 7919) % 2147483646 + 1;
   let _pipe$1 = next(_pipe);
@@ -57111,13 +57111,13 @@ function cast(spawns, seed, depth) {
       let air3 = dealt[2];
       let _block$1;
       if (kind2 instanceof Charger) {
-        _block$1 = [mix2.ground, ground3, [ground3 + 1, perch, air3]];
+        _block$1 = [mix3.ground, ground3, [ground3 + 1, perch, air3]];
       } else if (kind2 instanceof Shooter) {
-        _block$1 = [mix2.perch, perch, [ground3, perch + 1, air3]];
+        _block$1 = [mix3.perch, perch, [ground3, perch + 1, air3]];
       } else if (kind2 instanceof Bouncer) {
-        _block$1 = [mix2.air, air3, [ground3, perch, air3 + 1]];
+        _block$1 = [mix3.air, air3, [ground3, perch, air3 + 1]];
       } else if (kind2 instanceof Hexer) {
-        _block$1 = [mix2.perch, perch, [ground3, perch + 1, air3]];
+        _block$1 = [mix3.perch, perch, [ground3, perch + 1, air3]];
       } else {
         _block$1 = [List$Empty$const, 0, dealt];
       }
@@ -66386,7 +66386,7 @@ function map_doors(world2) {
   _block = sort(_pipe, (a2, b2) => {
     return compare2(a2[0], b2[0]);
   });
-  let spots3 = _block;
+  let spots4 = _block;
   let $3 = room3(world2.map, row, world2.lane);
   if ($3 instanceof Ok) {
     let here = $3[0];
@@ -66399,26 +66399,26 @@ function map_doors(world2) {
       );
       let _block$1;
       let $1 = length(rooms);
-      if (spots3 instanceof Empty) {
-        _block$1 = spots3;
+      if (spots4 instanceof Empty) {
+        _block$1 = spots4;
       } else {
-        let $22 = spots3.tail;
+        let $22 = spots4.tail;
         if ($22 instanceof Empty) {
-          _block$1 = spots3;
+          _block$1 = spots4;
         } else if ($1 === 1) {
           let mid2 = $22.head;
           _block$1 = prepend(mid2, List$Empty$const);
         } else if ($1 === 2) {
           let $32 = $22.tail;
           if ($32 instanceof Empty) {
-            _block$1 = spots3;
+            _block$1 = spots4;
           } else {
-            let a2 = spots3.head;
+            let a2 = spots4.head;
             let c2 = $32.head;
             _block$1 = prepend(a2, prepend(c2, List$Empty$const));
           }
         } else {
-          _block$1 = spots3;
+          _block$1 = spots4;
         }
       }
       let picked = _block$1;
@@ -72310,14 +72310,14 @@ function scald(world2, s2, box3, blasts) {
   let p2 = player(world2);
   let me3 = box(p2.x, p2.y, width2, height2);
   let mid2 = [p2.x, p2.y + height2 / 2];
-  let centre = [box3.x + box3.w / 2, box3.y + box3.h / 2];
+  let centre2 = [box3.x + box3.w / 2, box3.y + box3.h / 2];
   let splash = s2.effect instanceof Acid && s2.pierce && s2.wait <= 0;
   let broke = splash && s2.ttl >= splash_ttl;
   let under = any(blasts, (b2) => {
     return beneath(p2, b2);
   }) || broke && beneath(
     p2,
-    centre
+    centre2
   );
   let near = find(
     blasts,
@@ -72334,7 +72334,7 @@ function scald(world2, s2, box3, blasts) {
   } else {
     let $3 = splash && touches_core(box3, me3);
     if ($3) {
-      _block = new Some(centre);
+      _block = new Some(centre2);
     } else {
       _block = Option$None$const;
     }
@@ -72852,7 +72852,7 @@ function strikes_act(world2, me3, dt2) {
             return r2.one_way && box3.x < r2.x + r2.w && box3.x + box3.w > r2.x && before < r2.y + r2.h && box3.y + box3.h > r2.y + r2.h;
           }
         );
-        let on3 = /* @__PURE__ */ __name((e2) => {
+        let on4 = /* @__PURE__ */ __name((e2) => {
           let b2 = body(e2);
           return any(
             up_through2,
@@ -72880,7 +72880,7 @@ function strikes_act(world2, me3, dt2) {
               filter_map(
                 w3.enemies,
                 (e2) => {
-                  let $23 = on3(e2) && !contains(s2.hit, e2.id);
+                  let $23 = on4(e2) && !contains(s2.hit, e2.id);
                   if ($23) {
                     return new Ok(e2.id);
                   } else {
@@ -73840,7 +73840,7 @@ function plunging(p2) {
 __name(plunging, "plunging");
 function strike(world2, a2, box3) {
   let p2 = player(world2);
-  let room4 = targets(p2.weapon) - length(a2.hit);
+  let room5 = targets(p2.weapon) - length(a2.hit);
   let dist = /* @__PURE__ */ __name((e2) => {
     return absolute_value2(e2.x - p2.x) + absolute_value2(e2.y - p2.y);
   }, "dist");
@@ -73861,7 +73861,7 @@ function strike(world2, a2, box3) {
       return compare2(dist(e1), dist(e2));
     }
   );
-  _block = take(_pipe$2, room4);
+  _block = take(_pipe$2, room5);
   let targets2 = _block;
   if (targets2 instanceof Empty) {
     return world2;
@@ -84600,11 +84600,11 @@ function navReach(byId, edges3) {
   return 1.5 * (lens.length % 2 ? lens[mid2] : (lens[mid2 - 1] + lens[mid2]) / 2);
 }
 __name(navReach, "navReach");
-function options(from, dx, dy, { byId, neighbours, fogged, reach: reach4 }) {
+function options(from, dx, dy, { byId, neighbours, fogged, reach: reach5 }) {
   const out = [], near = neighbours.get(from.id) ?? [];
   for (const n2 of byId.values()) {
     const vx = n2.x - from.x, vy = n2.y - from.y, len = Math.hypot(vx, vy), cos2 = len ? (vx * dx + vy * dy) / len : -1;
-    if (near.includes(n2.id) ? cos2 >= 0.35 : cos2 >= 0.7 && len <= reach4 && !fogged(n2)) out.push({ id: n2.id, score: cos2 * 2 - len / 40 });
+    if (near.includes(n2.id) ? cos2 >= 0.35 : cos2 >= 0.7 && len <= reach5 && !fogged(n2)) out.push({ id: n2.id, score: cos2 * 2 - len / 40 });
   }
   return out.sort((p2, q2) => q2.score - p2.score);
 }
@@ -85518,103 +85518,103 @@ var GLYPHS2 = {
     return [Math.cos(a2) * r2, Math.sin(a2) * r2];
   })), "burst")
 };
-function drawGlyph(ctx2, name4, x2, y2, u2, col) {
+function drawGlyph(ctx3, name4, x2, y2, u2, col) {
   const draw = GLYPHS2[name4];
   if (!draw) return;
   const P2 = /* @__PURE__ */ __name((px, py) => [x2 + px * u2, y2 + py * u2], "P");
   const g2 = {
-    ctx: ctx2,
+    ctx: ctx3,
     u: u2,
     P: P2,
     line: /* @__PURE__ */ __name((...pts) => {
-      ctx2.beginPath();
-      ctx2.moveTo(...P2(...pts[0]));
-      for (const p2 of pts.slice(1)) ctx2.lineTo(...P2(...p2));
-      ctx2.stroke();
+      ctx3.beginPath();
+      ctx3.moveTo(...P2(...pts[0]));
+      for (const p2 of pts.slice(1)) ctx3.lineTo(...P2(...p2));
+      ctx3.stroke();
     }, "line"),
     shape: /* @__PURE__ */ __name((...pts) => {
-      ctx2.beginPath();
-      ctx2.moveTo(...P2(...pts[0]));
-      for (const p2 of pts.slice(1)) ctx2.lineTo(...P2(...p2));
-      ctx2.closePath();
-      ctx2.fill();
+      ctx3.beginPath();
+      ctx3.moveTo(...P2(...pts[0]));
+      for (const p2 of pts.slice(1)) ctx3.lineTo(...P2(...p2));
+      ctx3.closePath();
+      ctx3.fill();
     }, "shape"),
     ring: /* @__PURE__ */ __name((cx, cy, r2, a0 = 0, a1 = TAU, back3 = false) => {
-      ctx2.beginPath();
-      ctx2.arc(...P2(cx, cy), r2 * u2, a0, a1, back3);
-      ctx2.stroke();
+      ctx3.beginPath();
+      ctx3.arc(...P2(cx, cy), r2 * u2, a0, a1, back3);
+      ctx3.stroke();
     }, "ring"),
-    arc: /* @__PURE__ */ __name((cx, cy, r2, a0, a1, back3 = false) => ctx2.arc(...P2(cx, cy), r2 * u2, a0, a1, back3), "arc"),
-    ellipse: /* @__PURE__ */ __name((cx, cy, rx, ry) => ctx2.ellipse(...P2(cx, cy), rx * u2, ry * u2, 0, 0, TAU), "ellipse"),
+    arc: /* @__PURE__ */ __name((cx, cy, r2, a0, a1, back3 = false) => ctx3.arc(...P2(cx, cy), r2 * u2, a0, a1, back3), "arc"),
+    ellipse: /* @__PURE__ */ __name((cx, cy, rx, ry) => ctx3.ellipse(...P2(cx, cy), rx * u2, ry * u2, 0, 0, TAU), "ellipse"),
     dot: /* @__PURE__ */ __name((cx, cy, r2) => {
-      ctx2.beginPath();
-      ctx2.arc(...P2(cx, cy), r2 * u2, 0, TAU);
-      ctx2.fill();
+      ctx3.beginPath();
+      ctx3.arc(...P2(cx, cy), r2 * u2, 0, TAU);
+      ctx3.fill();
     }, "dot"),
     box: /* @__PURE__ */ __name((bx, by, w2, h2, r2) => {
-      ctx2.beginPath();
-      ctx2.roundRect(...P2(bx, by), w2 * u2, h2 * u2, r2 * u2);
-      ctx2.stroke();
+      ctx3.beginPath();
+      ctx3.roundRect(...P2(bx, by), w2 * u2, h2 * u2, r2 * u2);
+      ctx3.stroke();
     }, "box"),
     // a path built by `path`, filled (or only outlined)
     fill: /* @__PURE__ */ __name((path, outline2 = false) => {
-      ctx2.beginPath();
+      ctx3.beginPath();
       path();
-      if (outline2) ctx2.stroke();
-      else ctx2.fill();
+      if (outline2) ctx3.stroke();
+      else ctx3.fill();
     }, "fill"),
     thick: /* @__PURE__ */ __name((k2, f2) => {
-      const w2 = ctx2.lineWidth;
-      ctx2.lineWidth = w2 * k2;
+      const w2 = ctx3.lineWidth;
+      ctx3.lineWidth = w2 * k2;
       f2();
-      ctx2.lineWidth = w2;
+      ctx3.lineWidth = w2;
     }, "thick"),
     text: /* @__PURE__ */ __name((s2, size3) => {
       const px = Math.max(u2 * size3, TEXT_MIN);
-      ctx2.font = `800 ${px}px "Baloo 2"`;
-      ctx2.textAlign = "center";
-      ctx2.textBaseline = "middle";
-      ctx2.fillText(s2, x2, y2 + px * 0.055, u2 * 2);
+      ctx3.font = `800 ${px}px "Baloo 2"`;
+      ctx3.textAlign = "center";
+      ctx3.textBaseline = "middle";
+      ctx3.fillText(s2, x2, y2 + px * 0.055, u2 * 2);
     }, "text"),
     heartPath: /* @__PURE__ */ __name((k2) => {
-      ctx2.moveTo(...P2(0, 0.85 * k2));
-      ctx2.bezierCurveTo(...P2(-1.3 * k2, -0.1 * k2), ...P2(-0.6 * k2, -1.15 * k2), ...P2(0, -0.4 * k2));
-      ctx2.bezierCurveTo(...P2(0.6 * k2, -1.15 * k2), ...P2(1.3 * k2, -0.1 * k2), ...P2(0, 0.85 * k2));
+      ctx3.moveTo(...P2(0, 0.85 * k2));
+      ctx3.bezierCurveTo(...P2(-1.3 * k2, -0.1 * k2), ...P2(-0.6 * k2, -1.15 * k2), ...P2(0, -0.4 * k2));
+      ctx3.bezierCurveTo(...P2(0.6 * k2, -1.15 * k2), ...P2(1.3 * k2, -0.1 * k2), ...P2(0, 0.85 * k2));
     }, "heartPath"),
     heart: /* @__PURE__ */ __name((k2, outline2 = false) => g2.fill(() => g2.heartPath(k2), outline2), "heart"),
     // `inside` drawn only within the path `path` makes
     clip: /* @__PURE__ */ __name((path, inside5) => {
-      ctx2.save();
-      ctx2.beginPath();
+      ctx3.save();
+      ctx3.beginPath();
       path();
-      ctx2.clip();
+      ctx3.clip();
       inside5();
-      ctx2.restore();
+      ctx3.restore();
     }, "clip"),
     drop: /* @__PURE__ */ __name((cx, cy, r2) => g2.fill(() => {
-      ctx2.moveTo(...P2(cx, cy - r2));
-      ctx2.quadraticCurveTo(...P2(cx + r2 * 0.75, cy + r2 * 0.05), ...P2(cx + r2 * 0.55, cy + r2 * 0.45));
-      ctx2.arc(...P2(cx, cy + r2 * 0.4), r2 * 0.55 * u2, 0, Math.PI);
-      ctx2.quadraticCurveTo(...P2(cx - r2 * 0.75, cy + r2 * 0.05), ...P2(cx, cy - r2));
+      ctx3.moveTo(...P2(cx, cy - r2));
+      ctx3.quadraticCurveTo(...P2(cx + r2 * 0.75, cy + r2 * 0.05), ...P2(cx + r2 * 0.55, cy + r2 * 0.45));
+      ctx3.arc(...P2(cx, cy + r2 * 0.4), r2 * 0.55 * u2, 0, Math.PI);
+      ctx3.quadraticCurveTo(...P2(cx - r2 * 0.75, cy + r2 * 0.05), ...P2(cx, cy - r2));
     }), "drop"),
     spiral: /* @__PURE__ */ __name((r2) => {
-      ctx2.beginPath();
+      ctx3.beginPath();
       for (let i2 = 0; i2 <= 40; i2++) {
         const t2 = i2 / 40, a2 = t2 * Math.PI * 3.2, rr2 = r2 * (0.15 + 0.85 * t2);
         const p2 = P2(Math.cos(a2) * rr2, Math.sin(a2) * rr2);
-        i2 ? ctx2.lineTo(...p2) : ctx2.moveTo(...p2);
+        i2 ? ctx3.lineTo(...p2) : ctx3.moveTo(...p2);
       }
-      ctx2.stroke();
+      ctx3.stroke();
     }, "spiral")
   };
-  ctx2.save();
-  ctx2.fillStyle = col;
-  ctx2.strokeStyle = col;
-  ctx2.lineWidth = Math.max(1.2, u2 * 0.28);
-  ctx2.lineCap = "round";
-  ctx2.lineJoin = "round";
+  ctx3.save();
+  ctx3.fillStyle = col;
+  ctx3.strokeStyle = col;
+  ctx3.lineWidth = Math.max(1.2, u2 * 0.28);
+  ctx3.lineCap = "round";
+  ctx3.lineJoin = "round";
   draw(g2);
-  ctx2.restore();
+  ctx3.restore();
 }
 __name(drawGlyph, "drawGlyph");
 var INK = "#3b2b25";
@@ -85713,71 +85713,71 @@ var ICONS = {
 };
 var EDGE = 0.18;
 var LINE = 0.26;
-function drawIcon(ctx2, name4, x2, y2, u2) {
+function drawIcon(ctx3, name4, x2, y2, u2) {
   const pieces2 = ICONS[name4];
   if (!pieces2) return;
   const P2 = /* @__PURE__ */ __name((px, py) => [x2 + px * u2, y2 + py * u2], "P");
   let lines = false;
   const pen = {
-    move: /* @__PURE__ */ __name((px, py) => ctx2.moveTo(...P2(px, py)), "move"),
-    line: /* @__PURE__ */ __name((px, py) => ctx2.lineTo(...P2(px, py)), "line"),
-    quad: /* @__PURE__ */ __name((cx, cy, px, py) => ctx2.quadraticCurveTo(...P2(cx, cy), ...P2(px, py)), "quad"),
-    arc: /* @__PURE__ */ __name((cx, cy, r2, a0, a1, back3 = false) => ctx2.arc(...P2(cx, cy), r2 * u2, a0, a1, back3), "arc"),
+    move: /* @__PURE__ */ __name((px, py) => ctx3.moveTo(...P2(px, py)), "move"),
+    line: /* @__PURE__ */ __name((px, py) => ctx3.lineTo(...P2(px, py)), "line"),
+    quad: /* @__PURE__ */ __name((cx, cy, px, py) => ctx3.quadraticCurveTo(...P2(cx, cy), ...P2(px, py)), "quad"),
+    arc: /* @__PURE__ */ __name((cx, cy, r2, a0, a1, back3 = false) => ctx3.arc(...P2(cx, cy), r2 * u2, a0, a1, back3), "arc"),
     poly: /* @__PURE__ */ __name((...pts) => {
-      ctx2.moveTo(...P2(...pts[0]));
-      for (const q2 of pts.slice(1)) ctx2.lineTo(...P2(...q2));
-      ctx2.closePath();
+      ctx3.moveTo(...P2(...pts[0]));
+      for (const q2 of pts.slice(1)) ctx3.lineTo(...P2(...q2));
+      ctx3.closePath();
     }, "poly"),
     circle: /* @__PURE__ */ __name((cx, cy, r2) => {
-      ctx2.moveTo(...P2(cx + r2, cy));
-      ctx2.arc(...P2(cx, cy), r2 * u2, 0, TAU);
+      ctx3.moveTo(...P2(cx + r2, cy));
+      ctx3.arc(...P2(cx, cy), r2 * u2, 0, TAU);
     }, "circle"),
     ellipse: /* @__PURE__ */ __name((cx, cy, rx, ry) => {
-      ctx2.moveTo(...P2(cx + rx, cy));
-      ctx2.ellipse(...P2(cx, cy), rx * u2, ry * u2, 0, 0, TAU);
+      ctx3.moveTo(...P2(cx + rx, cy));
+      ctx3.ellipse(...P2(cx, cy), rx * u2, ry * u2, 0, 0, TAU);
     }, "ellipse"),
-    box: /* @__PURE__ */ __name((bx, by, w2, h2, r2 = 0) => ctx2.roundRect(...P2(bx, by), w2 * u2, h2 * u2, r2 * u2), "box"),
+    box: /* @__PURE__ */ __name((bx, by, w2, h2, r2 = 0) => ctx3.roundRect(...P2(bx, by), w2 * u2, h2 * u2, r2 * u2), "box"),
     lines: /* @__PURE__ */ __name((...segs) => {
       lines = true;
       for (const [a2, b2] of segs) {
-        ctx2.moveTo(...P2(...a2));
-        ctx2.lineTo(...P2(...b2));
+        ctx3.moveTo(...P2(...a2));
+        ctx3.lineTo(...P2(...b2));
       }
     }, "lines")
   };
   const trace = /* @__PURE__ */ __name((path) => {
-    ctx2.beginPath();
+    ctx3.beginPath();
     lines = false;
     path(pen);
   }, "trace");
-  ctx2.save();
-  ctx2.lineJoin = "round";
-  ctx2.lineCap = "round";
-  ctx2.strokeStyle = ctx2.fillStyle = "#fff";
-  ctx2.lineWidth = 2 * Math.max(1.5, u2 * EDGE) + Math.max(2, u2 * LINE);
+  ctx3.save();
+  ctx3.lineJoin = "round";
+  ctx3.lineCap = "round";
+  ctx3.strokeStyle = ctx3.fillStyle = "#fff";
+  ctx3.lineWidth = 2 * Math.max(1.5, u2 * EDGE) + Math.max(2, u2 * LINE);
   for (const [col, path] of pieces2) if (col !== INK) {
     trace(path);
-    ctx2.stroke();
-    ctx2.fill();
+    ctx3.stroke();
+    ctx3.fill();
   }
-  ctx2.strokeStyle = INK;
-  ctx2.lineWidth = Math.max(2, u2 * LINE);
+  ctx3.strokeStyle = INK;
+  ctx3.lineWidth = Math.max(2, u2 * LINE);
   for (const [col, path] of pieces2) {
     trace(path);
     if (col === INK) {
-      ctx2.fillStyle = INK;
+      ctx3.fillStyle = INK;
       if (lines) {
-        ctx2.lineWidth /= 2;
-        ctx2.stroke();
-        ctx2.lineWidth *= 2;
-      } else ctx2.fill();
+        ctx3.lineWidth /= 2;
+        ctx3.stroke();
+        ctx3.lineWidth *= 2;
+      } else ctx3.fill();
       continue;
     }
-    ctx2.stroke();
-    ctx2.fillStyle = col;
-    ctx2.fill("evenodd");
+    ctx3.stroke();
+    ctx3.fillStyle = col;
+    ctx3.fill("evenodd");
   }
-  ctx2.restore();
+  ctx3.restore();
 }
 __name(drawIcon, "drawIcon");
 
@@ -85957,13 +85957,20 @@ function init() {
     beds.connect(master);
     sfx.connect(master).connect(ctx.destination);
     setGain();
+    lab?.wire({ ctx, sfx, duck, tunes });
     for (const ch2 of [song, bed]) if (ch2.tune) startTune(ch2, { fade_out: 2, wait: 0, fade_in: 2 });
   }
 }
 __name(init, "init");
-function hush(on3) {
+var lab = null;
+function useLab(l2) {
+  lab = l2;
+  if (ctx) l2.wire({ ctx, sfx, duck, tunes });
+}
+__name(useLab, "useLab");
+function hush(on4) {
   if (ctx) {
-    if (on3) ctx.suspend();
+    if (on4) ctx.suspend();
     else ctx.resume();
   }
 }
@@ -86238,7 +86245,7 @@ function repeat3(n2, jitter = 0) {
   return { gain: 0.7 ** k2, pitch: 0.89 ** k2 * (1 + 0.03 * jitter) };
 }
 __name(repeat3, "repeat");
-function play(name4) {
+function play(name4, at3) {
   played[name4] = (played[name4] || 0) + 1;
   if (!ctx || ctx.state !== "running") return;
   const now = ctx.currentTime, since = now - (last2[name4] ?? -1);
@@ -86257,7 +86264,7 @@ function play(name4) {
   src.buffer = buf;
   src.playbackRate.value = sting ? 1 : pitch;
   g2.gain.value = sting ? 1 : SAMPLE_GAIN * gain;
-  src.connect(g2).connect(sting ? tunes : sfx);
+  src.connect(g2).connect(sting ? tunes : lab?.place(name4, at3) ?? sfx);
   src.start(now);
   if (sting) {
     const d2 = duck.gain;
@@ -86270,9 +86277,9 @@ function play(name4) {
 }
 __name(play, "play");
 var held = {};
-function hold(name4, on3) {
+function hold(name4, on4) {
   const h2 = held[name4];
-  if (on3 && !h2 && ctx?.state === "running") {
+  if (on4 && !h2 && ctx?.state === "running") {
     const buf = buffers[TAKES[name4]?.[0]];
     if (!buf) return;
     const src = ctx.createBufferSource(), g2 = ctx.createGain();
@@ -86283,7 +86290,7 @@ function hold(name4, on3) {
     src.start(ctx.currentTime, Math.random() * buf.duration);
     held[name4] = { src, g: g2 };
     played[name4] = (played[name4] || 0) + 1;
-  } else if (!on3 && h2) {
+  } else if (!on4 && h2) {
     const t2 = ctx.currentTime;
     h2.g.gain.setValueAtTime(h2.g.gain.value, t2);
     h2.g.gain.linearRampToValueAtTime(0, t2 + 0.1);
@@ -86417,7 +86424,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   const cv = document.createElement("canvas");
   cv.id = "tree";
   document.body.appendChild(cv);
-  const ctx2 = cv.getContext("2d");
+  const ctx3 = cv.getContext("2d");
   let open = false, focusId = null, wholeTree = false, tab = 0, kitIndex = 0;
   let numbers2 = false, onBadge = false;
   const foundCombos = /* @__PURE__ */ __name(() => {
@@ -86436,7 +86443,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   globalThis.addEventListener?.("blur", () => {
     altHeld = false;
   });
-  let view3 = { s: 1, ox: 0, oy: 0 };
+  let view4 = { s: 1, ox: 0, oy: 0 };
   let lastMove = 0, held3 = null, padPrev = {};
   let confirm = null;
   const w0 = getWorld();
@@ -86492,28 +86499,28 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return n2.kind instanceof Keystone ? INK2 : KIND[k2];
   }, "colorOf");
   const radiusOf = /* @__PURE__ */ __name((k2) => lens.whole ? R2[k2] : (k2 === "bonus" ? BONUS_R : ICON_AT[k2] ? NOTABLE_R : R2[k2] * 1.6) * lens.k, "radiusOf");
-  function nodeGlyph(n2, x2, y2, r2, col, g2 = ctx2) {
+  function nodeGlyph(n2, x2, y2, r2, col, g2 = ctx3) {
     const k2 = kindOf(n2);
     if (k2 === "bonus") drawGlyph(g2, bonusOf(n2.kind.bonus)[1], x2, y2, r2 * 0.64, col);
     else if (ICON_AT[k2]) drawGlyph(g2, icon(n2.kind.grant), x2, y2 + r2 * ICON_AT[k2][0], r2 * ICON_AT[k2][1], col);
   }
   __name(nodeGlyph, "nodeGlyph");
   const say = /* @__PURE__ */ __name((s2, x2, y2, font, color, align = "left") => {
-    ctx2.font = font;
-    ctx2.fillStyle = color;
-    ctx2.textAlign = align;
-    ctx2.fillText(s2, x2, y2);
+    ctx3.font = font;
+    ctx3.fillStyle = color;
+    ctx3.textAlign = align;
+    ctx3.fillText(s2, x2, y2);
   }, "say");
   const width3 = /* @__PURE__ */ __name((s2, font) => {
-    ctx2.font = font;
-    return ctx2.measureText(s2).width;
+    ctx3.font = font;
+    return ctx3.measureText(s2).width;
   }, "width");
   function wrap(s2, font, max4) {
-    ctx2.font = font;
+    ctx3.font = font;
     const out = [""];
     for (const word of s2.split(" ")) {
       const next3 = out[out.length - 1] ? out[out.length - 1] + " " + word : word;
-      if (ctx2.measureText(next3).width <= max4 || !out[out.length - 1]) out[out.length - 1] = next3;
+      if (ctx3.measureText(next3).width <= max4 || !out[out.length - 1]) out[out.length - 1] = next3;
       else out.push(word);
     }
     return out;
@@ -86530,7 +86537,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return s2 + "\u2026";
   }
   __name(fit, "fit");
-  function shapePath(kind2, x2, y2, r2, g2 = ctx2) {
+  function shapePath(kind2, x2, y2, r2, g2 = ctx3) {
     g2.beginPath();
     if (kind2 === "skill") {
       for (let i2 = 0; i2 < 10; i2++) {
@@ -86572,10 +86579,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   __name(nodeIcon, "nodeIcon");
   function chip(s2, x2, y2, col) {
     const cw = width3(s2, F2.chip) + 20 * T2;
-    ctx2.fillStyle = col;
-    ctx2.beginPath();
-    ctx2.roundRect(x2, y2 - 17 * T2, cw, 27 * T2, 13.5 * T2);
-    ctx2.fill();
+    ctx3.fillStyle = col;
+    ctx3.beginPath();
+    ctx3.roundRect(x2, y2 - 17 * T2, cw, 27 * T2, 13.5 * T2);
+    ctx3.fill();
     say(s2, x2 + cw / 2, y2 + 2 * T2, F2.chip, "#fff", "center");
     return cw;
   }
@@ -86586,24 +86593,24 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   function button(b2, x2, y2) {
     const gp2 = padIn2(), label3 = gp2 ? padName(b2, gp2) : b2;
     if (gp2 && BTN[b2]) {
-      ctx2.fillStyle = BTN[b2];
-      ctx2.beginPath();
-      ctx2.arc(x2 + 13 * T2, y2 - 6 * T2, 13 * T2, 0, Math.PI * 2);
-      ctx2.fill();
-      ctx2.strokeStyle = INK2;
-      ctx2.lineWidth = 2;
-      ctx2.stroke();
+      ctx3.fillStyle = BTN[b2];
+      ctx3.beginPath();
+      ctx3.arc(x2 + 13 * T2, y2 - 6 * T2, 13 * T2, 0, Math.PI * 2);
+      ctx3.fill();
+      ctx3.strokeStyle = INK2;
+      ctx3.lineWidth = 2;
+      ctx3.stroke();
       say(label3, x2 + 13 * T2, y2, F2.button, "#fff", "center");
       return 30 * T2;
     }
     const w2 = width3(label3, F2.button) + 16 * T2;
-    ctx2.fillStyle = "#fff";
-    ctx2.strokeStyle = INK2;
-    ctx2.lineWidth = 2;
-    ctx2.beginPath();
-    ctx2.roundRect(x2, y2 - 19 * T2, w2, 26 * T2, 8 * T2);
-    ctx2.fill();
-    ctx2.stroke();
+    ctx3.fillStyle = "#fff";
+    ctx3.strokeStyle = INK2;
+    ctx3.lineWidth = 2;
+    ctx3.beginPath();
+    ctx3.roundRect(x2, y2 - 19 * T2, w2, 26 * T2, 8 * T2);
+    ctx3.fill();
+    ctx3.stroke();
     say(label3, x2 + w2 / 2, y2, F2.button, INK2, "center");
     return w2 + 4 * T2;
   }
@@ -86633,78 +86640,78 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   __name(badgeLayout, "badgeLayout");
   function drawBadge(b2, x2, y2, w2) {
     const L2 = badgeLayout(b2, w2);
-    ctx2.fillStyle = INK2;
-    ctx2.beginPath();
-    ctx2.roundRect(x2, y2, L2.icon, L2.icon, 12);
-    ctx2.fill();
-    drawGlyph(ctx2, b2.icon, x2 + L2.icon / 2, y2 + L2.icon / 2, L2.icon * 0.32, GOLD2);
+    ctx3.fillStyle = INK2;
+    ctx3.beginPath();
+    ctx3.roundRect(x2, y2, L2.icon, L2.icon, 12);
+    ctx3.fill();
+    drawGlyph(ctx3, b2.icon, x2 + L2.icon / 2, y2 + L2.icon / 2, L2.icon * 0.32, GOLD2);
     say(b2.name, x2 + L2.tx, y2 + 20 * T2, F2.big, STRONG);
     say("Keystone", x2 + L2.tx + width3(b2.name, F2.big) + 10, y2 + 19 * T2, F2.small, SECTION);
     L2.line.forEach((l2, i2) => say(l2, x2 + L2.tx, y2 + (45 + i2 * 23) * T2, F2.strong, BODY));
     [["#e2f2dc", "#1d5b2a"], ["#fbe3df", "#9b2c22"]].forEach(([bg, fg], i2) => {
       const c2 = L2.chips[i2];
-      ctx2.fillStyle = bg;
-      ctx2.beginPath();
-      ctx2.roundRect(x2 + c2.x, y2 + c2.y, c2.w, c2.h, 14 * T2);
-      ctx2.fill();
+      ctx3.fillStyle = bg;
+      ctx3.beginPath();
+      ctx3.roundRect(x2 + c2.x, y2 + c2.y, c2.w, c2.h, 14 * T2);
+      ctx3.fill();
       c2.lines.forEach((l2, j2) => say(l2, x2 + c2.x + 12 * T2, y2 + c2.y + (20 + j2 * 21) * T2, F2.chip, fg));
     });
   }
   __name(drawBadge, "drawBadge");
   function card(x2, y2, w2, h2, fill = "#fff") {
-    ctx2.fillStyle = fill;
-    ctx2.strokeStyle = INK2;
-    ctx2.lineWidth = 3;
-    ctx2.beginPath();
-    ctx2.roundRect(x2, y2, w2, h2, 14);
-    ctx2.fill();
-    ctx2.stroke();
+    ctx3.fillStyle = fill;
+    ctx3.strokeStyle = INK2;
+    ctx3.lineWidth = 3;
+    ctx3.beginPath();
+    ctx3.roundRect(x2, y2, w2, h2, 14);
+    ctx3.fill();
+    ctx3.stroke();
   }
   __name(card, "card");
   function glyph(g2, x2, y2, col) {
-    ctx2.fillStyle = col;
-    ctx2.strokeStyle = col;
-    ctx2.lineWidth = 2.5;
-    ctx2.beginPath();
+    ctx3.fillStyle = col;
+    ctx3.strokeStyle = col;
+    ctx3.lineWidth = 2.5;
+    ctx3.beginPath();
     if (g2 === "heart") {
-      ctx2.moveTo(x2, y2 + 7);
-      ctx2.bezierCurveTo(x2 - 12, y2 - 2, x2 - 6, y2 - 11, x2, y2 - 4);
-      ctx2.bezierCurveTo(x2 + 6, y2 - 11, x2 + 12, y2 - 2, x2, y2 + 7);
-      ctx2.fill();
+      ctx3.moveTo(x2, y2 + 7);
+      ctx3.bezierCurveTo(x2 - 12, y2 - 2, x2 - 6, y2 - 11, x2, y2 - 4);
+      ctx3.bezierCurveTo(x2 + 6, y2 - 11, x2 + 12, y2 - 2, x2, y2 + 7);
+      ctx3.fill();
     } else if (g2 === "shield") {
-      ctx2.moveTo(x2 - 8, y2 - 8);
-      ctx2.lineTo(x2 + 8, y2 - 8);
-      ctx2.lineTo(x2 + 7, y2 + 2);
-      ctx2.lineTo(x2, y2 + 9);
-      ctx2.lineTo(x2 - 7, y2 + 2);
-      ctx2.closePath();
-      ctx2.fill();
+      ctx3.moveTo(x2 - 8, y2 - 8);
+      ctx3.lineTo(x2 + 8, y2 - 8);
+      ctx3.lineTo(x2 + 7, y2 + 2);
+      ctx3.lineTo(x2, y2 + 9);
+      ctx3.lineTo(x2 - 7, y2 + 2);
+      ctx3.closePath();
+      ctx3.fill();
     } else if (g2 === "sword") {
-      ctx2.moveTo(x2 - 7, y2 + 7);
-      ctx2.lineTo(x2 + 7, y2 - 7);
-      ctx2.stroke();
-      ctx2.beginPath();
-      ctx2.moveTo(x2 - 7, y2 - 1);
-      ctx2.lineTo(x2 - 1, y2 + 7);
-      ctx2.stroke();
+      ctx3.moveTo(x2 - 7, y2 + 7);
+      ctx3.lineTo(x2 + 7, y2 - 7);
+      ctx3.stroke();
+      ctx3.beginPath();
+      ctx3.moveTo(x2 - 7, y2 - 1);
+      ctx3.lineTo(x2 - 1, y2 + 7);
+      ctx3.stroke();
     } else {
-      ctx2.arc(x2, y2, 8, 0, Math.PI * 2);
-      ctx2.stroke();
-      ctx2.beginPath();
-      ctx2.moveTo(x2, y2);
-      ctx2.lineTo(x2, y2 - 5);
-      ctx2.moveTo(x2, y2);
-      ctx2.lineTo(x2 + 4, y2 + 2);
-      ctx2.stroke();
+      ctx3.arc(x2, y2, 8, 0, Math.PI * 2);
+      ctx3.stroke();
+      ctx3.beginPath();
+      ctx3.moveTo(x2, y2);
+      ctx3.lineTo(x2, y2 - 5);
+      ctx3.moveTo(x2, y2);
+      ctx3.lineTo(x2 + 4, y2 + 2);
+      ctx3.stroke();
     }
   }
   __name(glyph, "glyph");
   const pct2 = /* @__PURE__ */ __name((v3) => `${v3 > 0 ? "+" : ""}${Math.round(v3)}%`, "pct");
-  function mix2(f2, r2, m2) {
+  function mix3(f2, r2, m2) {
     const t2 = f2 + r2 + m2 || 1, c2 = /* @__PURE__ */ __name((a2, b2, d2) => Math.round((a2 * f2 + b2 * r2 + d2 * m2) / t2), "c");
     return `rgb(${c2(217, 79, 90)},${c2(76, 158, 95)},${c2(67, 63, 214)})`;
   }
-  __name(mix2, "mix");
+  __name(mix3, "mix");
   function derive() {
     const w2 = getWorld(), p2 = w2.players.head;
     syncNodes(w2.tree);
@@ -86906,9 +86913,9 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   function pad(gp2, now) {
     const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
     const edge = /* @__PURE__ */ __name((i2) => {
-      const on3 = pressed(i2), was2 = padPrev[i2];
-      padPrev[i2] = on3;
-      return on3 && !was2;
+      const on4 = pressed(i2), was2 = padPrev[i2];
+      padPrev[i2] = on4;
+      return on4 && !was2;
     }, "edge");
     padHeld = false;
     if (!gp2) return open;
@@ -86953,7 +86960,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return true;
   }
   __name(pad, "pad");
-  const toDesign = /* @__PURE__ */ __name((e2) => [(e2.clientX - view3.ox) / view3.s, (e2.clientY - view3.oy) / view3.s], "toDesign");
+  const toDesign = /* @__PURE__ */ __name((e2) => [(e2.clientX - view4.ox) / view4.s, (e2.clientY - view4.oy) / view4.s], "toDesign");
   let mouseNode = null;
   cv.addEventListener("mousemove", (e2) => {
     if (watching() || confirm) return;
@@ -87021,53 +87028,53 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   __name(moveCamera, "moveCamera");
   function drawName(d2, c2, L2) {
     const [x2, y2] = project(c2.x, c2.y, L2), ly = y2 + L2.nameY;
-    ctx2.globalAlpha = d2.fogged(byId.get(c2.id)) ? 0.45 : 1;
-    ctx2.font = L2.name;
-    ctx2.textAlign = "center";
-    ctx2.lineJoin = "round";
-    ctx2.strokeStyle = PANE;
-    ctx2.lineWidth = 5;
-    ctx2.strokeText(c2.name, x2, ly);
-    ctx2.fillStyle = d2.unlocked.has(c2.id) ? STRONG : "#8a7a73";
-    ctx2.fillText(c2.name, x2, ly);
-    ctx2.globalAlpha = 1;
+    ctx3.globalAlpha = d2.fogged(byId.get(c2.id)) ? 0.45 : 1;
+    ctx3.font = L2.name;
+    ctx3.textAlign = "center";
+    ctx3.lineJoin = "round";
+    ctx3.strokeStyle = PANE;
+    ctx3.lineWidth = 5;
+    ctx3.strokeText(c2.name, x2, ly);
+    ctx3.fillStyle = d2.unlocked.has(c2.id) ? STRONG : "#8a7a73";
+    ctx3.fillText(c2.name, x2, ly);
+    ctx3.globalAlpha = 1;
   }
   __name(drawName, "drawName");
   function drawTree(d2, L2) {
     lens = L2;
     const t2 = L2.whole ? 1 : T2, tag = L2.whole ? FONTS.tag : F2.tag;
     links.forEach(([a2, b2], i2) => {
-      const on3 = d2.owned.has(a2) && d2.owned.has(b2);
-      if (d2.fogged(byId.get(a2)) || d2.fogged(byId.get(b2))) ctx2.globalAlpha = 0.25;
+      const on4 = d2.owned.has(a2) && d2.owned.has(b2);
+      if (d2.fogged(byId.get(a2)) || d2.fogged(byId.get(b2))) ctx3.globalAlpha = 0.25;
       const [ax, ay] = project(byId.get(a2).x, byId.get(a2).y), [bx, by] = project(byId.get(b2).x, byId.get(b2).y);
-      ctx2.strokeStyle = on3 ? INK2 : "rgba(60,40,35,0.32)";
-      ctx2.lineWidth = on3 ? L2.whole ? 2.5 : 4 : L2.whole ? 1 : 1.6;
-      ctx2.beginPath();
-      ctx2.moveTo(ax, ay);
+      ctx3.strokeStyle = on4 ? INK2 : "rgba(60,40,35,0.32)";
+      ctx3.lineWidth = on4 ? L2.whole ? 2.5 : 4 : L2.whole ? 1 : 1.6;
+      ctx3.beginPath();
+      ctx3.moveTo(ax, ay);
       const c2 = bends[i2];
-      if (c2) ctx2.bezierCurveTo(...project(c2[0], c2[1]), ...project(c2[2], c2[3]), bx, by);
-      else ctx2.lineTo(bx, by);
-      ctx2.stroke();
-      ctx2.globalAlpha = 1;
+      if (c2) ctx3.bezierCurveTo(...project(c2[0], c2[1]), ...project(c2[2], c2[3]), bx, by);
+      else ctx3.lineTo(bx, by);
+      ctx3.stroke();
+      ctx3.globalAlpha = 1;
     });
-    ctx2.save();
-    ctx2.setLineDash(L2.whole ? [1, 3] : [2, 5]);
-    ctx2.lineCap = "round";
+    ctx3.save();
+    ctx3.setLineDash(L2.whole ? [1, 3] : [2, 5]);
+    ctx3.lineCap = "round";
     for (const [k2, id3] of spokes) {
       const K2 = byId.get(k2), n2 = byId.get(id3), [kx, ky] = project(K2.x, K2.y), [nx, ny] = project(n2.x, n2.y);
       const len = Math.hypot(nx - kx, ny - ky) || 1, ux = (nx - kx) / len, uy = (ny - ky) / len;
       const from = radiusOf("key") + 3, to2 = radiusOf(kindOf(n2)) + 3;
       if (len <= from + to2) continue;
       const can = d2.available(n2) && !d2.owned.has(id3);
-      ctx2.globalAlpha = d2.fogged(K2) ? 0.35 : 1;
-      ctx2.strokeStyle = can ? "rgba(31,159,181,0.75)" : "rgba(60,40,35,0.28)";
-      ctx2.lineWidth = L2.whole ? 1 : can ? 2.2 : 1.6;
-      ctx2.beginPath();
-      ctx2.moveTo(kx + ux * from, ky + uy * from);
-      ctx2.lineTo(nx - ux * to2, ny - uy * to2);
-      ctx2.stroke();
+      ctx3.globalAlpha = d2.fogged(K2) ? 0.35 : 1;
+      ctx3.strokeStyle = can ? "rgba(31,159,181,0.75)" : "rgba(60,40,35,0.28)";
+      ctx3.lineWidth = L2.whole ? 1 : can ? 2.2 : 1.6;
+      ctx3.beginPath();
+      ctx3.moveTo(kx + ux * from, ky + uy * from);
+      ctx3.lineTo(nx - ux * to2, ny - uy * to2);
+      ctx3.stroke();
     }
-    ctx2.restore();
+    ctx3.restore();
     const f0 = byId.get(focusId);
     const preview2 = shown2("plan") && !d2.picking && !d2.choosing && f0.id !== d2.target && !d2.available(f0) ? plan_path(d2.w, f0.id).toArray() : [];
     drawWay(d2, preview2, true);
@@ -87075,105 +87082,105 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     for (const [a2, b2] of d2.alchemy ? pairs : []) {
       const [ax, ay] = project(byId.get(a2).x, byId.get(a2).y), [bx, by] = project(byId.get(b2).x, byId.get(b2).y);
       const done3 = d2.owned.has(a2) || d2.owned.has(b2);
-      ctx2.save();
-      ctx2.globalAlpha = done3 ? 0.45 : 1;
-      ctx2.strokeStyle = OR_RED;
-      ctx2.lineWidth = L2.whole ? 1.5 : 3;
-      ctx2.setLineDash(L2.whole ? [3, 3] : [7, 6]);
-      ctx2.beginPath();
-      ctx2.moveTo(ax, ay);
-      ctx2.lineTo(bx, by);
-      ctx2.stroke();
-      ctx2.setLineDash([]);
+      ctx3.save();
+      ctx3.globalAlpha = done3 ? 0.45 : 1;
+      ctx3.strokeStyle = OR_RED;
+      ctx3.lineWidth = L2.whole ? 1.5 : 3;
+      ctx3.setLineDash(L2.whole ? [3, 3] : [7, 6]);
+      ctx3.beginPath();
+      ctx3.moveTo(ax, ay);
+      ctx3.lineTo(bx, by);
+      ctx3.stroke();
+      ctx3.setLineDash([]);
       const mx = (ax + bx) / 2, my = (ay + by) / 2, w2 = (L2.whole ? 26 : 36) * t2, h2 = (L2.whole ? 16 : 21) * t2;
-      ctx2.beginPath();
-      ctx2.roundRect(mx - w2 / 2, my - h2 / 2, w2, h2, h2 / 2);
-      ctx2.fillStyle = OR_RED;
-      ctx2.fill();
+      ctx3.beginPath();
+      ctx3.roundRect(mx - w2 / 2, my - h2 / 2, w2, h2, h2 / 2);
+      ctx3.fillStyle = OR_RED;
+      ctx3.fill();
       say("OR", mx, my + h2 * 0.3, tag, "#fff", "center");
-      ctx2.restore();
+      ctx3.restore();
     }
     for (const n2 of nodes2) {
       const [x2, y2] = project(n2.x, n2.y);
       if (x2 < L2.a.x - 30 || x2 > L2.a.x + L2.a.w + 30 || y2 < L2.a.y - 30 || y2 > L2.a.y + L2.a.h + 30) continue;
       const k2 = kindOf(n2), r2 = radiusOf(k2), has5 = d2.owned.has(n2.id), can = d2.available(n2);
       if (d2.fogged(n2) && !d2.offered(n2)) {
-        ctx2.globalAlpha = k2 === "key" ? 0.35 : 0.2;
+        ctx3.globalAlpha = k2 === "key" ? 0.35 : 0.2;
         shapePath(k2 === "key" ? "key" : "stat", x2, y2, k2 === "key" ? r2 : r2 * 0.8);
-        ctx2.fillStyle = "#b9ada4";
-        ctx2.fill();
-        ctx2.globalAlpha = 1;
+        ctx3.fillStyle = "#b9ada4";
+        ctx3.fill();
+        ctx3.globalAlpha = 1;
         continue;
       }
       const col = k2 === "key" ? d2.unlocked.has(n2.id) ? INK2 : "#9a8d86" : colorOf(n2);
       const out = d2.locked(n2);
-      ctx2.globalAlpha = out ? 0.4 : has5 || can || k2 === "key" ? 1 : ICON_AT[k2] ? 0.85 : 0.5;
+      ctx3.globalAlpha = out ? 0.4 : has5 || can || k2 === "key" ? 1 : ICON_AT[k2] ? 0.85 : 0.5;
       const taken = has5 && !can && k2 !== "key";
       shapePath(k2, x2, y2, r2);
-      ctx2.fillStyle = out ? "#d9d2cb" : has5 ? col : "#fffdf8";
-      ctx2.fill();
-      ctx2.lineWidth = can ? 3.5 : taken ? L2.whole ? 1.5 : k2 === "stat" ? 2.5 : 3.5 : k2 === "key" ? 3 : 2;
-      ctx2.strokeStyle = out ? "#9a8d86" : can ? TEAL : taken ? INK2 : col;
-      ctx2.stroke();
+      ctx3.fillStyle = out ? "#d9d2cb" : has5 ? col : "#fffdf8";
+      ctx3.fill();
+      ctx3.lineWidth = can ? 3.5 : taken ? L2.whole ? 1.5 : k2 === "stat" ? 2.5 : 3.5 : k2 === "key" ? 3 : 2;
+      ctx3.strokeStyle = out ? "#9a8d86" : can ? TEAL : taken ? INK2 : col;
+      ctx3.stroke();
       if (out) {
-        ctx2.globalAlpha = 0.8;
-        ctx2.strokeStyle = INK2;
-        ctx2.lineWidth = L2.whole ? 1.5 : 2.5;
-        ctx2.beginPath();
-        ctx2.moveTo(x2 - r2 * 0.7, y2 - r2 * 0.7);
-        ctx2.lineTo(x2 + r2 * 0.7, y2 + r2 * 0.7);
-        ctx2.stroke();
+        ctx3.globalAlpha = 0.8;
+        ctx3.strokeStyle = INK2;
+        ctx3.lineWidth = L2.whole ? 1.5 : 2.5;
+        ctx3.beginPath();
+        ctx3.moveTo(x2 - r2 * 0.7, y2 - r2 * 0.7);
+        ctx3.lineTo(x2 + r2 * 0.7, y2 + r2 * 0.7);
+        ctx3.stroke();
         if (!L2.whole) {
           const chose = byId.get(twin(d2.w.tree, n2.id)[0]), [kx, ky] = project(byId.get(n2.cell).x, byId.get(n2.cell).y);
           const len = Math.hypot(x2 - kx, y2 - ky) || 1, ux = (x2 - kx) / len, uy = (y2 - ky) / len;
-          ctx2.font = F2.small;
-          ctx2.textAlign = ux > 0.3 ? "left" : ux < -0.3 ? "right" : "center";
-          ctx2.lineJoin = "round";
-          ctx2.strokeStyle = PANE;
-          ctx2.lineWidth = 4;
+          ctx3.font = F2.small;
+          ctx3.textAlign = ux > 0.3 ? "left" : ux < -0.3 ? "right" : "center";
+          ctx3.lineJoin = "round";
+          ctx3.strokeStyle = PANE;
+          ctx3.lineWidth = 4;
           const note = `locked by ${label_brief(chose)}`, nx = x2 + ux * (r2 + 8), ny = y2 + uy * (r2 + 8) + (4 + (uy > 0.3 ? 8 : 0)) * T2;
-          ctx2.strokeText(note, nx, ny);
-          ctx2.fillStyle = SECTION;
-          ctx2.fillText(note, nx, ny);
+          ctx3.strokeText(note, nx, ny);
+          ctx3.fillStyle = SECTION;
+          ctx3.fillText(note, nx, ny);
         }
       }
       if (!L2.whole) nodeGlyph(n2, x2, y2, r2, out ? "#9a8d86" : has5 ? "#fff" : col);
-      ctx2.globalAlpha = 1;
+      ctx3.globalAlpha = 1;
       const lv = d2.levelOf(n2);
       if (lv > 0 && !L2.whole) {
         const bx = x2 + r2 * 0.95, by = y2 - r2 * 0.85, br2 = 11 * t2;
-        ctx2.beginPath();
-        ctx2.arc(bx, by, br2, 0, Math.PI * 2);
-        ctx2.fillStyle = INK2;
-        ctx2.fill();
+        ctx3.beginPath();
+        ctx3.arc(bx, by, br2, 0, Math.PI * 2);
+        ctx3.fillStyle = INK2;
+        ctx3.fill();
         say(String(lv), bx, by + 4.6 * t2, tag, "#fff", "center");
       }
     }
     for (const id3 of d2.route) {
       const n2 = byId.get(id3), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
-      ctx2.strokeStyle = GOLD2;
-      ctx2.lineWidth = id3 === d2.target ? 4 : 2.5;
+      ctx3.strokeStyle = GOLD2;
+      ctx3.lineWidth = id3 === d2.target ? 4 : 2.5;
       shapePath(k2, x2, y2, r2 + (id3 === d2.target ? 6 : 4));
-      ctx2.stroke();
+      ctx3.stroke();
     }
     drawFog(d2);
     for (const c2 of cells3) drawName(d2, c2, L2);
     for (const id3 of d2.offer) {
       const n2 = byId.get(id3), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
       const pulse2 = (Math.sin(performance.now() / 180) + 1) / 2;
-      ctx2.beginPath();
-      ctx2.arc(x2, y2, r2 + 7 + pulse2 * 6, 0, Math.PI * 2);
-      ctx2.strokeStyle = GOLD2;
-      ctx2.lineWidth = 3;
-      ctx2.globalAlpha = 1 - pulse2 * 0.6;
-      ctx2.stroke();
-      ctx2.globalAlpha = 1;
+      ctx3.beginPath();
+      ctx3.arc(x2, y2, r2 + 7 + pulse2 * 6, 0, Math.PI * 2);
+      ctx3.strokeStyle = GOLD2;
+      ctx3.lineWidth = 3;
+      ctx3.globalAlpha = 1 - pulse2 * 0.6;
+      ctx3.stroke();
+      ctx3.globalAlpha = 1;
       shapePath(k2, x2, y2, r2);
-      ctx2.fillStyle = "#fffdf8";
-      ctx2.fill();
-      ctx2.lineWidth = 3.5;
-      ctx2.strokeStyle = TEAL;
-      ctx2.stroke();
+      ctx3.fillStyle = "#fffdf8";
+      ctx3.fill();
+      ctx3.lineWidth = 3.5;
+      ctx3.strokeStyle = TEAL;
+      ctx3.stroke();
       if (!L2.whole) nodeGlyph(n2, x2, y2, r2, colorOf(n2));
     }
   }
@@ -87276,45 +87283,45 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const ly = under ? foot + 30 * T2 : top, bh2 = (18 + plan.length * 23) * T2 + askH;
     moveCamera(cur, [foot, low(mine.ch)], plan.length || goal ? ly - 22 * T2 + bh2 : null);
     card(PANE_AREA.x, PANE_AREA.y, PANE_AREA.w, PANE_AREA.h, PANE);
-    ctx2.save();
-    ctx2.beginPath();
-    ctx2.roundRect(PANE_AREA.x + 2, PANE_AREA.y + 2, PANE_AREA.w - 4, PANE_AREA.h - 4, 12);
-    ctx2.clip();
+    ctx3.save();
+    ctx3.beginPath();
+    ctx3.roundRect(PANE_AREA.x + 2, PANE_AREA.y + 2, PANE_AREA.w - 4, PANE_AREA.h - 4, 12);
+    ctx3.clip();
     drawTree(d2, paneLens());
     const [fx2, fy] = project(cur.x, cur.y), fr2 = radiusOf(kindOf(cur)) + 8;
-    ctx2.strokeStyle = INK2;
-    ctx2.lineWidth = 4;
+    ctx3.strokeStyle = INK2;
+    ctx3.lineWidth = 4;
     shapePath(kindOf(cur), fx2, fy, fr2);
-    ctx2.stroke();
-    ctx2.strokeStyle = GOLD2;
-    ctx2.lineWidth = 2.5;
+    ctx3.stroke();
+    ctx3.strokeStyle = GOLD2;
+    ctx3.lineWidth = 2.5;
     shapePath(kindOf(cur), fx2, fy, fr2 + 4);
-    ctx2.stroke();
+    ctx3.stroke();
     if (lens.whole && hubs.byId.has(cur.id)) drawName(d2, cells3.find((c3) => c3.id === cur.id), lens);
     if (hovering) {
       const [hx2, hy] = project(f2.x, f2.y);
-      ctx2.save();
-      ctx2.strokeStyle = INK2;
-      ctx2.globalAlpha = 0.55;
-      ctx2.lineWidth = 2;
-      ctx2.setLineDash([4, 4]);
+      ctx3.save();
+      ctx3.strokeStyle = INK2;
+      ctx3.globalAlpha = 0.55;
+      ctx3.lineWidth = 2;
+      ctx3.setLineDash([4, 4]);
       shapePath(kindOf(f2), hx2, hy, radiusOf(kindOf(f2)) + 8);
-      ctx2.stroke();
-      ctx2.restore();
+      ctx3.stroke();
+      ctx3.restore();
     }
-    ctx2.restore();
+    ctx3.restore();
     button("Y", yx - buttonW("Y") - 2 * T2, top);
     say(wholeTree ? "Zoom in" : "Whole tree", yx, top, F2.hint, BODY);
     let hx = PANE_AREA.x + 22;
     if (points > 0) {
       const label3 = `${pointWords(points)} to spend`, pw = width3(label3, F2.big) + 32 * T2, ph2 = 38 * T2;
-      ctx2.fillStyle = GOLD2;
-      ctx2.strokeStyle = INK2;
-      ctx2.lineWidth = 2.5;
-      ctx2.beginPath();
-      ctx2.roundRect(PANE_AREA.x + 14, top - 27 * T2, pw, ph2, ph2 / 2);
-      ctx2.fill();
-      ctx2.stroke();
+      ctx3.fillStyle = GOLD2;
+      ctx3.strokeStyle = INK2;
+      ctx3.lineWidth = 2.5;
+      ctx3.beginPath();
+      ctx3.roundRect(PANE_AREA.x + 14, top - 27 * T2, pw, ph2, ph2 / 2);
+      ctx3.fill();
+      ctx3.stroke();
       say(label3, PANE_AREA.x + 14 + 16 * T2, top + 2 * T2, F2.big, STRONG);
       hx += pw + 6;
     }
@@ -87324,21 +87331,21 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     if (!c2) return;
     if (plan.length || goal) {
       const lx = PANE_AREA.x + 22, py = ly + askH;
-      ctx2.fillStyle = "rgba(251,246,238,0.92)";
-      ctx2.beginPath();
-      ctx2.roundRect(lx - 10, ly - 22 * T2, capW, bh2, 10);
-      ctx2.fill();
+      ctx3.fillStyle = "rgba(251,246,238,0.92)";
+      ctx3.beginPath();
+      ctx3.roundRect(lx - 10, ly - 22 * T2, capW, bh2, 10);
+      ctx3.fill();
       if (goal) say(fit(ASK, F2.label, capW - 24), lx, ly + 2 * T2, F2.label, STRONG);
       if (plan.length) {
-        ctx2.save();
-        ctx2.strokeStyle = GOLD2;
-        ctx2.lineWidth = 3;
-        ctx2.setLineDash([8, 7]);
-        ctx2.beginPath();
-        ctx2.moveTo(lx, py - 6 * T2);
-        ctx2.lineTo(lx + 26, py - 6 * T2);
-        ctx2.stroke();
-        ctx2.restore();
+        ctx3.save();
+        ctx3.strokeStyle = GOLD2;
+        ctx3.lineWidth = 3;
+        ctx3.setLineDash([8, 7]);
+        ctx3.beginPath();
+        ctx3.moveTo(lx, py - 6 * T2);
+        ctx3.lineTo(lx + 26, py - 6 * T2);
+        ctx3.stroke();
+        ctx3.restore();
       }
       plan.forEach((l2, i2) => say(l2, lx + (i2 ? 0 : 36), py + i2 * 23 * T2, F2.hint, BODY));
     }
@@ -87380,43 +87387,43 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const near = neighbours.get(way[0]).filter((id3) => d2.owned.has(id3));
     const start2 = near.find((id3) => byId.get(id3).kind instanceof Keystone) ?? near[0];
     const ids = start2 == null ? way : [start2, ...way];
-    ctx2.save();
-    ctx2.strokeStyle = GOLD2;
-    ctx2.globalAlpha = dashed ? 0.85 : 1;
-    ctx2.lineCap = "round";
-    ctx2.lineWidth = dashed ? lens.whole ? 2 : 3 : lens.whole ? 3 : 5;
-    if (dashed) ctx2.setLineDash(lens.whole ? [4, 4] : [8, 7]);
+    ctx3.save();
+    ctx3.strokeStyle = GOLD2;
+    ctx3.globalAlpha = dashed ? 0.85 : 1;
+    ctx3.lineCap = "round";
+    ctx3.lineWidth = dashed ? lens.whole ? 2 : 3 : lens.whole ? 3 : 5;
+    if (dashed) ctx3.setLineDash(lens.whole ? [4, 4] : [8, 7]);
     for (let i2 = 1; i2 < ids.length; i2++) {
       const a2 = ids[i2 - 1], b2 = ids[i2], fwd = edgeAt.get(`${a2}-${b2}`), back3 = edgeAt.get(`${b2}-${a2}`);
       const c2 = bends[fwd ?? back3];
       const A3 = byId.get(a2), B3 = byId.get(b2);
-      ctx2.beginPath();
-      ctx2.moveTo(...project(A3.x, A3.y));
-      if (c2) ctx2.bezierCurveTo(...fwd != null ? [...project(c2[0], c2[1]), ...project(c2[2], c2[3])] : [...project(c2[2], c2[3]), ...project(c2[0], c2[1])], ...project(B3.x, B3.y));
-      else ctx2.lineTo(...project(B3.x, B3.y));
-      ctx2.stroke();
+      ctx3.beginPath();
+      ctx3.moveTo(...project(A3.x, A3.y));
+      if (c2) ctx3.bezierCurveTo(...fwd != null ? [...project(c2[0], c2[1]), ...project(c2[2], c2[3])] : [...project(c2[2], c2[3]), ...project(c2[0], c2[1])], ...project(B3.x, B3.y));
+      else ctx3.lineTo(...project(B3.x, B3.y));
+      ctx3.stroke();
     }
-    ctx2.restore();
+    ctx3.restore();
   }
   __name(drawWay, "drawWay");
   function drawFog(d2) {
     const now = performance.now(), t2 = burn ? (now - burn.t0) / 1e3 : 1;
     if (burn && t2 >= 1) burn = null;
     const sc2 = Math.abs(project(1, 0)[0] - project(0, 0)[0]);
-    ctx2.save();
-    ctx2.filter = `blur(${Math.max(4, sc2 * 2.5)}px)`;
-    ctx2.fillStyle = "rgba(214,205,197,0.82)";
-    ctx2.beginPath();
+    ctx3.save();
+    ctx3.filter = `blur(${Math.max(4, sc2 * 2.5)}px)`;
+    ctx3.fillStyle = "rgba(214,205,197,0.82)";
+    ctx3.beginPath();
     for (const n2 of nodes2) {
       const burning = burn && burn.cells.has(cellOf.get(n2.id));
       if (!burning && (!d2.fogged(n2) || d2.offered(n2))) continue;
       if (burning && Math.hypot(n2.x - burn.x, n2.y - burn.y) < t2 * 90) continue;
       const [x2, y2] = project(n2.x, n2.y), r2 = sc2 * 6;
-      ctx2.moveTo(x2 + r2, y2);
-      ctx2.arc(x2, y2, r2, 0, Math.PI * 2);
+      ctx3.moveTo(x2 + r2, y2);
+      ctx3.arc(x2, y2, r2, 0, Math.PI * 2);
     }
-    ctx2.fill();
-    ctx2.restore();
+    ctx3.fill();
+    ctx3.restore();
   }
   __name(drawFog, "drawFog");
   const cardOrder = /* @__PURE__ */ __name((offer) => [...offer].sort((a2, b2) => byId.get(a2).x - byId.get(b2).x), "cardOrder");
@@ -87446,16 +87453,16 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     for (const r2 of cardRects) drawFootholdCard(d2, r2, r2.id === focusId, beside2);
   }
   __name(drawFootholds, "drawFootholds");
-  function drawFootholdCard(d2, r2, on3, beside2) {
+  function drawFootholdCard(d2, r2, on4, beside2) {
     const f2 = byId.get(r2.id), K2 = byId.get(f2.cell), cls = K2.kind.name, opens2 = footholdOpens(d2.w, f2.id);
     const { x: x2, y: y2, w: w2, h: h2 } = r2, ix = x2 + 16, iw = w2 - 32;
-    card(x2, y2, w2, h2, on3 ? "#fffaf0" : "#fff");
-    if (on3) {
-      ctx2.strokeStyle = GOLD2;
-      ctx2.lineWidth = 5;
-      ctx2.beginPath();
-      ctx2.roundRect(x2 - 5, y2 - 5, w2 + 10, h2 + 10, 18);
-      ctx2.stroke();
+    card(x2, y2, w2, h2, on4 ? "#fffaf0" : "#fff");
+    if (on4) {
+      ctx3.strokeStyle = GOLD2;
+      ctx3.lineWidth = 5;
+      ctx3.beginPath();
+      ctx3.roundRect(x2 - 5, y2 - 5, w2 + 10, h2 + 10, 18);
+      ctx3.stroke();
     }
     say(`${cls}'s ring`, ix, y2 + 34 * T2, F2.big, STRONG);
     const region2 = region_name(regionOf.get(f2.id)), rw = width3(region2, F2.chip) + 20 * T2;
@@ -87465,13 +87472,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     yy += 14;
     const effect = wrap(lines[0], F2.effect, iw - 24), more2 = clamp4(lines.slice(1).flatMap((l2) => wrap(l2, F2.small, iw - 24)), 2, F2.small, iw - 24);
     const bh2 = (32 + effect.length * 24 + more2.length * 21) * T2;
-    ctx2.fillStyle = "#fdf0cf";
-    ctx2.strokeStyle = GOLD2;
-    ctx2.lineWidth = 2.5;
-    ctx2.beginPath();
-    ctx2.roundRect(ix, yy, iw, bh2, 10);
-    ctx2.fill();
-    ctx2.stroke();
+    ctx3.fillStyle = "#fdf0cf";
+    ctx3.strokeStyle = GOLD2;
+    ctx3.lineWidth = 2.5;
+    ctx3.beginPath();
+    ctx3.roundRect(ix, yy, iw, bh2, 10);
+    ctx3.fill();
+    ctx3.stroke();
     say("THIS NODE", ix + 12, yy + 20 * T2, F2.section, "#8a5a00");
     effect.forEach((l2, i2) => say(l2, ix + 12, yy + (44 + i2 * 24) * T2, F2.effect, STRONG));
     more2.forEach((l2, i2) => say(l2, ix + 12, yy + (42 + effect.length * 24 + i2 * 21) * T2, F2.small, BODY));
@@ -87484,22 +87491,22 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const [, ky] = project(K2.x, K2.y), above2 = ky - radiusOf("key") - 4 - L2.a.y, below = ky + L2.nameY + 8 - (L2.a.y + L2.a.h);
     L2.dy = Math.min(0, above2) || Math.max(0, below);
     const clear3 = new Set(opens2);
-    ctx2.save();
-    ctx2.fillStyle = PANE;
-    ctx2.beginPath();
-    ctx2.roundRect(L2.a.x, L2.a.y, L2.a.w, L2.a.h, 10);
-    ctx2.fill();
-    ctx2.clip();
+    ctx3.save();
+    ctx3.fillStyle = PANE;
+    ctx3.beginPath();
+    ctx3.roundRect(L2.a.x, L2.a.y, L2.a.w, L2.a.h, 10);
+    ctx3.fill();
+    ctx3.clip();
     const only = /* @__PURE__ */ __name((n2) => n2.id === f2.id, "only");
     drawTree({ ...d2, offer: [f2.id], offered: only, available: only, fogged: /* @__PURE__ */ __name((n2) => d2.fogged(n2) && !clear3.has(cellOf.get(n2.id)), "fogged") }, L2);
-    ctx2.restore();
-    ctx2.strokeStyle = "rgba(59,43,37,0.3)";
-    ctx2.lineWidth = 1.5;
-    ctx2.beginPath();
-    ctx2.roundRect(L2.a.x, L2.a.y, L2.a.w, L2.a.h, 10);
-    ctx2.stroke();
+    ctx3.restore();
+    ctx3.strokeStyle = "rgba(59,43,37,0.3)";
+    ctx3.lineWidth = 1.5;
+    ctx3.beginPath();
+    ctx3.roundRect(L2.a.x, L2.a.y, L2.a.w, L2.a.h, 10);
+    ctx3.stroke();
     fog.forEach((l2, i2) => say(l2, ix, fogY + i2 * 23 * T2, F2.strong, "#16707f"));
-    if (on3) {
+    if (on4) {
       const by = y2 + h2 - 18 * T2, bw = button(ctl("A", "Enter"), ix, by);
       say("Pick this foothold", ix + bw + 2 * T2, by, F2.strong, "#1d5b2a");
     }
@@ -87544,45 +87551,45 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     axisRows = [];
     const st2 = p2.stats;
     const name4 = d2.picking ? "Choose a class" : class_name(w2);
-    ctx2.fillStyle = d2.picking ? "#c9bdb3" : mix2(st2.fighter, st2.rogue, st2.mage);
-    ctx2.strokeStyle = INK2;
-    ctx2.lineWidth = 3;
-    ctx2.beginPath();
-    ctx2.roundRect(x2 + 16, 32, 104, 124, 14);
-    ctx2.fill();
-    ctx2.stroke();
+    ctx3.fillStyle = d2.picking ? "#c9bdb3" : mix3(st2.fighter, st2.rogue, st2.mage);
+    ctx3.strokeStyle = INK2;
+    ctx3.lineWidth = 3;
+    ctx3.beginPath();
+    ctx3.roundRect(x2 + 16, 32, 104, 124, 14);
+    ctx3.fill();
+    ctx3.stroke();
     const sheet = d2.picking ? null : heroSheet(name4), img = d2.picking ? null : heroImage(name4);
     const t2 = sheet?.table;
     if (t2 && sheet.img.complete && sheet.img.naturalWidth) {
       const f2 = t2.idle[Math.floor(performance.now() / 1e3 / t2.breath) % t2.idle.length];
       const [cw, ch2] = t2.cell, s2 = 104 / t2.px;
       const sx = f2 % t2.cols * cw, sy = Math.floor(f2 / t2.cols) * ch2;
-      ctx2.save();
-      ctx2.beginPath();
-      ctx2.roundRect(x2 + 17.5, 33.5, 101, 121, 12.5);
-      ctx2.clip();
-      ctx2.drawImage(sheet.img, sx, sy, cw, ch2, x2 + 68 - cw * s2 / 2, 150 - (ch2 - t2.feet) * s2, cw * s2, ch2 * s2);
-      ctx2.restore();
+      ctx3.save();
+      ctx3.beginPath();
+      ctx3.roundRect(x2 + 17.5, 33.5, 101, 121, 12.5);
+      ctx3.clip();
+      ctx3.drawImage(sheet.img, sx, sy, cw, ch2, x2 + 68 - cw * s2 / 2, 150 - (ch2 - t2.feet) * s2, cw * s2, ch2 * s2);
+      ctx3.restore();
     } else if (img && img.complete && img.naturalWidth) {
       const s2 = Math.min(94 / img.naturalWidth, 114 / img.naturalHeight), iw = img.naturalWidth * s2, ih2 = img.naturalHeight * s2;
-      ctx2.drawImage(img, x2 + 68 - iw / 2, 94 - ih2 / 2, iw, ih2);
+      ctx3.drawImage(img, x2 + 68 - iw / 2, 94 - ih2 / 2, iw, ih2);
     } else say(d2.picking ? "?" : name4[0], x2 + 68, 116, '800 60px "Baloo 2"', "#fff", "center");
     say(fit(name4, F2.name, sw - 156), x2 + 136, 32 + 32 * T2, F2.name, STRONG);
     say(`Level ${p2.lvl}`, x2 + 138, 32 + 60 * T2, F2.level, "#6b5a52");
     const need = xp_needed(p2.lvl), bx = x2 + 138, by = 32 + 70 * T2, bw = 160;
-    ctx2.fillStyle = "#efe5d8";
-    ctx2.beginPath();
-    ctx2.roundRect(bx, by, bw, 10, 5);
-    ctx2.fill();
-    ctx2.fillStyle = "#4fb3d9";
-    ctx2.beginPath();
-    ctx2.roundRect(bx, by, Math.max(4, bw * p2.xp / need), 10, 5);
-    ctx2.fill();
-    ctx2.strokeStyle = INK2;
-    ctx2.lineWidth = 1.5;
-    ctx2.beginPath();
-    ctx2.roundRect(bx, by, bw, 10, 5);
-    ctx2.stroke();
+    ctx3.fillStyle = "#efe5d8";
+    ctx3.beginPath();
+    ctx3.roundRect(bx, by, bw, 10, 5);
+    ctx3.fill();
+    ctx3.fillStyle = "#4fb3d9";
+    ctx3.beginPath();
+    ctx3.roundRect(bx, by, Math.max(4, bw * p2.xp / need), 10, 5);
+    ctx3.fill();
+    ctx3.strokeStyle = INK2;
+    ctx3.lineWidth = 1.5;
+    ctx3.beginPath();
+    ctx3.roundRect(bx, by, bw, 10, 5);
+    ctx3.stroke();
     say(`${p2.xp} / ${need} XP`, bx + bw + 8, by + 10, F2.small, SECTION);
     if (!p2.points) say(d2.picking ? "Choose a statue in the hub" : d2.target != null ? fit(`Next point: ${label_brief(byId.get(d2.route[0]))}`, F2.hint, sw - 156) : "Level up for a point", x2 + 138, 32 + 113 * T2, F2.hint, SECTION);
     const [dlo, dhi] = damage_range(p2);
@@ -87591,68 +87598,68 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     function build3(y0) {
       const tx = x2 + 30, ty = y0 + 40, ts2 = 104, th2 = ts2 * Math.sqrt(3) / 2;
       const top = [tx + ts2 / 2, ty], bl2 = [tx, ty + th2], br2 = [tx + ts2, ty + th2];
-      ctx2.beginPath();
-      ctx2.moveTo(...top);
-      ctx2.lineTo(...br2);
-      ctx2.lineTo(...bl2);
-      ctx2.closePath();
-      ctx2.fillStyle = "#f7efe6";
-      ctx2.fill();
-      ctx2.strokeStyle = INK2;
-      ctx2.lineWidth = 2;
-      ctx2.stroke();
+      ctx3.beginPath();
+      ctx3.moveTo(...top);
+      ctx3.lineTo(...br2);
+      ctx3.lineTo(...bl2);
+      ctx3.closePath();
+      ctx3.fillStyle = "#f7efe6";
+      ctx3.fill();
+      ctx3.strokeStyle = INK2;
+      ctx3.lineWidth = 2;
+      ctx3.stroke();
       const corner3 = /* @__PURE__ */ __name((pt2, col) => {
-        ctx2.fillStyle = col;
-        ctx2.beginPath();
-        ctx2.arc(pt2[0], pt2[1], 7, 0, Math.PI * 2);
-        ctx2.fill();
-        ctx2.strokeStyle = INK2;
-        ctx2.lineWidth = 1.5;
-        ctx2.stroke();
+        ctx3.fillStyle = col;
+        ctx3.beginPath();
+        ctx3.arc(pt2[0], pt2[1], 7, 0, Math.PI * 2);
+        ctx3.fill();
+        ctx3.strokeStyle = INK2;
+        ctx3.lineWidth = 1.5;
+        ctx3.stroke();
       }, "corner");
       corner3(top, RED);
       corner3(bl2, GREEN);
       corner3(br2, BLUE);
       if (tot > 0) {
         const dot = [0, 1].map((i2) => (top[i2] * st2.fighter + bl2[i2] * st2.rogue + br2[i2] * st2.mage) / tot);
-        ctx2.fillStyle = INK2;
-        ctx2.beginPath();
-        ctx2.arc(dot[0], dot[1], 7, 0, Math.PI * 2);
-        ctx2.fill();
-        ctx2.strokeStyle = GOLD2;
-        ctx2.lineWidth = 2.5;
-        ctx2.beginPath();
-        ctx2.arc(dot[0], dot[1], 11, 0, Math.PI * 2);
-        ctx2.stroke();
+        ctx3.fillStyle = INK2;
+        ctx3.beginPath();
+        ctx3.arc(dot[0], dot[1], 7, 0, Math.PI * 2);
+        ctx3.fill();
+        ctx3.strokeStyle = GOLD2;
+        ctx3.lineWidth = 2.5;
+        ctx3.beginPath();
+        ctx3.arc(dot[0], dot[1], 11, 0, Math.PI * 2);
+        ctx3.stroke();
       }
       const wt2 = weights2(p2), leanY = y0 + 34 + 16 * T2;
       axes.forEach(([n2, v3, c2, ax], i2) => {
         const yy = leanY + 22 * T2 + i2 * 38 * T2;
-        ctx2.fillStyle = c2;
-        ctx2.beginPath();
-        ctx2.arc(x2 + 170, yy - 5 * T2, 6, 0, Math.PI * 2);
-        ctx2.fill();
+        ctx3.fillStyle = c2;
+        ctx3.beginPath();
+        ctx3.arc(x2 + 170, yy - 5 * T2, 6, 0, Math.PI * 2);
+        ctx3.fill();
         say(n2, x2 + 184, yy, F2.body, BODY);
         say(String(v3), x2 + 184 + 70 * T2, yy, F2.strong, STRONG);
         axisRows.push({ name: n2, ax, col: c2, x: x2 + 160, y: yy - 22 * T2, w: sw - 160, h: 38 * T2 });
         if (d2.picking) return;
         const b2 = band(wt2, ax), every = step_every(wt2, ax), left = to_next_step(step_stats(p2), wt2, ax);
         const tag = `${band_name(b2)} \xB7 every ${every}`, gx = x2 + 184 + 98 * T2;
-        ctx2.font = F2.small;
-        const tw = ctx2.measureText(tag).width + 14 * T2;
-        ctx2.fillStyle = b2 instanceof Home ? "#9be564" : b2 instanceof Shared ? "#ffe08a" : "#ffb3b3";
-        ctx2.beginPath();
-        ctx2.roundRect(gx, yy - 16 * T2, tw, 22 * T2, 11 * T2);
-        ctx2.fill();
+        ctx3.font = F2.small;
+        const tw = ctx3.measureText(tag).width + 14 * T2;
+        ctx3.fillStyle = b2 instanceof Home ? "#9be564" : b2 instanceof Shared ? "#ffe08a" : "#ffb3b3";
+        ctx3.beginPath();
+        ctx3.roundRect(gx, yy - 16 * T2, tw, 22 * T2, 11 * T2);
+        ctx3.fill();
         say(tag, gx + 7 * T2, yy, F2.small, STRONG);
         for (let k2 = 0; k2 < every; k2++) {
-          ctx2.fillStyle = k2 < every - left ? GOLD2 : "#fff";
-          ctx2.strokeStyle = INK2;
-          ctx2.lineWidth = 1.5;
-          ctx2.beginPath();
-          ctx2.roundRect(x2 + 184 + k2 * 11, yy + 13.5 * T2 - 4.5, 9, 9, 2);
-          ctx2.fill();
-          ctx2.stroke();
+          ctx3.fillStyle = k2 < every - left ? GOLD2 : "#fff";
+          ctx3.strokeStyle = INK2;
+          ctx3.lineWidth = 1.5;
+          ctx3.beginPath();
+          ctx3.roundRect(x2 + 184 + k2 * 11, yy + 13.5 * T2 - 4.5, 9, 9, 2);
+          ctx3.fill();
+          ctx3.stroke();
         }
         const nx = x2 + 184 + every * 11 + 6;
         say(fit(`${step_name(ax)} in ${left}`, F2.small, x2 + sw - 16 - nx), nx, yy + 19 * T2, F2.small, SECTION);
@@ -87672,13 +87679,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const vw = 94 + (sw - 436) / 4;
       vitals2.forEach(([g2, v3, label3, col], i2) => {
         const vx = x2 + 16 + i2 * (vw + 8);
-        ctx2.fillStyle = "#faf5ee";
-        ctx2.strokeStyle = "rgba(59,43,37,0.25)";
-        ctx2.lineWidth = 1.5;
-        ctx2.beginPath();
-        ctx2.roundRect(vx, vy, vw, 74 * T2, 12);
-        ctx2.fill();
-        ctx2.stroke();
+        ctx3.fillStyle = "#faf5ee";
+        ctx3.strokeStyle = "rgba(59,43,37,0.25)";
+        ctx3.lineWidth = 1.5;
+        ctx3.beginPath();
+        ctx3.roundRect(vx, vy, vw, 74 * T2, 12);
+        ctx3.fill();
+        ctx3.stroke();
         glyph(g2, vx + 18, vy + 25 * T2, col);
         say(v3, vx + 32, vy + 34 * T2, F2.number, STRONG);
         say(fit(label3, F2.small, vw - 14), vx + 10, vy + 62 * T2, F2.small, SECTION);
@@ -87694,17 +87701,17 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const ki2 = tiles.length ? kitIndex % tiles.length : 0;
       const start2 = Math.max(0, Math.min(ki2 - 1, tiles.length - KIT_N));
       tiles.slice(start2, start2 + KIT_N).forEach((t3, j2) => {
-        const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 10, on3 = i2 === ki2;
-        ctx2.fillStyle = "#fff";
-        ctx2.strokeStyle = on3 ? INK2 : "rgba(59,43,37,0.35)";
-        ctx2.lineWidth = on3 ? 3 : 1.5;
-        ctx2.beginPath();
-        ctx2.roundRect(kx, ky, KW, KH, 12);
-        ctx2.fill();
-        ctx2.stroke();
+        const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 10, on4 = i2 === ki2;
+        ctx3.fillStyle = "#fff";
+        ctx3.strokeStyle = on4 ? INK2 : "rgba(59,43,37,0.35)";
+        ctx3.lineWidth = on4 ? 3 : 1.5;
+        ctx3.beginPath();
+        ctx3.roundRect(kx, ky, KW, KH, 12);
+        ctx3.fill();
+        ctx3.stroke();
         shapePath(t3.k, kx + KW / 2, ky + 20 * T2, 10 * T2);
-        ctx2.fillStyle = KIND[t3.k];
-        ctx2.fill();
+        ctx3.fillStyle = KIND[t3.k];
+        ctx3.fill();
         say(fit(t3.name, F2.strong, KW - 8), kx + KW / 2, ky + 48 * T2, F2.strong, STRONG, "center");
         say(fit(t3.sub, F2.sub, KW - 8), kx + KW / 2, ky + 65 * T2, F2.sub, SECTION, "center");
       });
@@ -87748,13 +87755,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const ty2 = y0 + 18 * T2;
       let tabX = x2 + 16;
       tabX += button(ctl("LT", "Z"), tabX, ty2 + 2 * T2) + 2;
-      const pill = /* @__PURE__ */ __name((t3, on3) => {
+      const pill = /* @__PURE__ */ __name((t3, on4) => {
         const tw = width3(t3, F2.tab) + 24 * T2;
-        ctx2.fillStyle = on3 ? INK2 : "#f1e9df";
-        ctx2.beginPath();
-        ctx2.roundRect(tabX, ty2 - 18 * T2, tw, 30 * T2, 15 * T2);
-        ctx2.fill();
-        say(t3, tabX + tw / 2, ty2 + 4 * T2, F2.tab, on3 ? "#fff" : BODY, "center");
+        ctx3.fillStyle = on4 ? INK2 : "#f1e9df";
+        ctx3.beginPath();
+        ctx3.roundRect(tabX, ty2 - 18 * T2, tw, 30 * T2, 15 * T2);
+        ctx3.fill();
+        say(t3, tabX + tw / 2, ty2 + 4 * T2, F2.tab, on4 ? "#fff" : BODY, "center");
         tabX += tw + 6;
       }, "pill");
       const all3 = tabs.reduce((s2, t3) => s2 + width3(t3, F2.tab) + 24 * T2 + 6, 0), rt2 = buttonW(ctl("RT", "C"));
@@ -87773,10 +87780,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       list.forEach(([label3, v3, raised], i2) => {
         const cx = x2 + 18 + i2 % 2 * col, cy = ty2 + 30 * T2 + Math.floor(i2 / 2) * 23 * T2;
         if (cy > bottom2) return;
-        ctx2.globalAlpha = raised ? 1 : 0.45;
+        ctx3.globalAlpha = raised ? 1 : 0.45;
         say(fit(label3, F2.body, col - 6 - (v3 ? 20 + width3(v3, F2.strong) : 0)), cx, cy, F2.body, BODY);
         say(v3, cx + col - 20, cy, F2.strong, STRONG, "right");
-        ctx2.globalAlpha = 1;
+        ctx3.globalAlpha = 1;
       });
     }
     __name(stats2, "stats");
@@ -87805,10 +87812,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     card(tx, ty, tw, th2);
     let y2 = ty + 32 * T2;
     rows2.forEach((r2, i2) => {
-      ctx2.fillStyle = r2.col;
-      ctx2.beginPath();
-      ctx2.arc(tx + 24, y2 - 6 * T2, 6, 0, Math.PI * 2);
-      ctx2.fill();
+      ctx3.fillStyle = r2.col;
+      ctx3.beginPath();
+      ctx3.arc(tx + 24, y2 - 6 * T2, 6, 0, Math.PI * 2);
+      ctx3.fill();
       say(r2.name, tx + 38, y2, F2.strong, STRONG);
       said[i2].forEach((l2, j2) => say(l2, tx + 18, y2 + (j2 + 1) * 23 * T2, F2.body, BODY));
       y2 += (30 + said[i2].length * 23) * T2;
@@ -87821,10 +87828,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const left = c2.points - spent;
     const lines = [...names.map((n2, i2) => `${i2 + 1}. ${n2}`), ...left > 0 ? [`${left} point${left > 1 ? "s" : ""} saved for next node`] : []];
     const cw = Math.min(500 * T2, PANE_AREA.w - 40), ch2 = (138 + lines.length * 25) * T2, cx = PANE_AREA.x + (PANE_AREA.w - cw) / 2, cy = PANE_AREA.y + (PANE_AREA.h - ch2) / 2;
-    ctx2.save();
-    ctx2.fillStyle = "rgba(43,29,24,0.35)";
-    ctx2.fillRect(0, 0, W2, H2);
-    ctx2.restore();
+    ctx3.save();
+    ctx3.fillStyle = "rgba(43,29,24,0.35)";
+    ctx3.fillRect(0, 0, W2, H2);
+    ctx3.restore();
     card(cx, cy, cw, ch2);
     say(fit(`Spend ${spent} point${spent > 1 ? "s" : ""} on this path?`, F2.big, cw - 44), cx + 22, cy + 40 * T2, F2.big, STRONG);
     say(`Planning ${fit(label_brief(byId.get(c2.id)), F2.body, cw - 180 * T2)} takes:`, cx + 22, cy + 70 * T2, F2.body, SECTION);
@@ -87890,11 +87897,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       cv.height = Math.round(ch2 * dpr);
     }
     const s2 = Math.min(cw / W2, ch2 / H2);
-    view3 = { s: s2, ox: (cw - W2 * s2) / 2, oy: (ch2 - H2 * s2) / 2 };
-    ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx2.fillStyle = PAGE;
-    ctx2.fillRect(0, 0, cw, ch2);
-    ctx2.setTransform(dpr * s2, 0, 0, dpr * s2, dpr * view3.ox, dpr * view3.oy);
+    view4 = { s: s2, ox: (cw - W2 * s2) / 2, oy: (ch2 - H2 * s2) / 2 };
+    ctx3.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx3.fillStyle = PAGE;
+    ctx3.fillRect(0, 0, cw, ch2);
+    ctx3.setTransform(dpr * s2, 0, 0, dpr * s2, dpr * view4.ox, dpr * view4.oy);
     if (focusId == null || !byId.has(focusId)) focusId = defaultFocus();
     const d2 = derive();
     if (asking2 && !d2.p.goal_due) asking2 = false;
@@ -87923,12 +87930,12 @@ __name(createTreeScreen, "createTreeScreen");
 var LAYERS = ["plan", "fog", "regions", "rings"];
 var KEY = "trip.disclosure";
 function reached(facts) {
-  const on3 = [];
-  if (facts.spent >= 3) on3.push("plan");
-  if (facts.fogNext) on3.push("fog");
-  if (facts.bossBeaten) on3.push("regions");
-  if (facts.runsEnded >= 1) on3.push("rings");
-  return on3;
+  const on4 = [];
+  if (facts.spent >= 3) on4.push("plan");
+  if (facts.fogNext) on4.push("fog");
+  if (facts.bossBeaten) on4.push("regions");
+  if (facts.runsEnded >= 1) on4.push("rings");
+  return on4;
 }
 __name(reached, "reached");
 function initial(saved, { playedBefore = false, unlockAll = false } = {}) {
@@ -87947,19 +87954,19 @@ function createDisclosure(storage, opts = {}) {
     saved = storage.getItem(KEY);
   } catch {
   }
-  const on3 = new Set(initial(saved, opts));
+  const on4 = new Set(initial(saved, opts));
   const save3 = /* @__PURE__ */ __name(() => {
     if (!opts.unlockAll) try {
-      storage.setItem(KEY, JSON.stringify([...on3]));
+      storage.setItem(KEY, JSON.stringify([...on4]));
     } catch {
     }
   }, "save");
   if (saved == null) save3();
   return {
-    has: /* @__PURE__ */ __name((layer) => on3.has(layer), "has"),
+    has: /* @__PURE__ */ __name((layer) => on4.has(layer), "has"),
     note(facts) {
-      const fresh3 = reached(facts).filter((l2) => !on3.has(l2));
-      fresh3.forEach((l2) => on3.add(l2));
+      const fresh3 = reached(facts).filter((l2) => !on4.has(l2));
+      fresh3.forEach((l2) => on4.add(l2));
       if (fresh3.length) save3();
       return fresh3;
     }
@@ -88166,9 +88173,9 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
     render();
   }
   __name(toTab, "toTab");
-  function showGuide(on3 = true) {
+  function showGuide(on4 = true) {
     if (playing) {
-      guiding = on3;
+      guiding = on4;
       render();
     }
   }
@@ -88239,9 +88246,9 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
   function pad(gp2, now) {
     const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
     const edge = /* @__PURE__ */ __name((i2) => {
-      const on3 = pressed(i2), was2 = padPrev[i2];
-      padPrev[i2] = on3;
-      return on3 && !was2;
+      const on4 = pressed(i2), was2 = padPrev[i2];
+      padPrev[i2] = on4;
+      return on4 && !was2;
     }, "edge");
     if (gp2) padNow = gp2;
     if (!gp2 || !open) {
@@ -88337,7 +88344,7 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
     }
     if (!open) return;
     const rs2 = rows2();
-    const on3 = /* @__PURE__ */ __name((r2, c2) => r2 === row && (rs2[r2].kind !== "bind" || c2 === col) ? " on" : "", "on");
+    const on4 = /* @__PURE__ */ __name((r2, c2) => r2 === row && (rs2[r2].kind !== "bind" || c2 === col) ? " on" : "", "on");
     const wait = /* @__PURE__ */ __name((r2, c2) => waiting && r2 === row && waiting.slot === c2 ? " wait" : "", "wait");
     const tabCaps = padNow ? [cap2(buttonName(4, padNow)), cap2(buttonName(5, padNow))] : [cap2("Q"), cap2("E")];
     let html = `<h2>Options<span class="tabs">${tabCaps[0]}${tabs().map((t2) => `<span class="tab${t2.id === tab ? " on" : ""}" data-tab="${t2.id}">${t2.name}</span>`).join("")}${tabCaps[1]}</span></h2><div class="body"><div class="grid">`;
@@ -88349,12 +88356,12 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
         html += `<span class="name">${r2.name}</span>`;
         for (let c2 = 0; c2 < 2; c2++) {
           const k2 = binds.keys[r2.id][c2];
-          html += `<span class="cell${on3(i2, c2)}${wait(i2, c2)}" data-row="${i2}" data-col="${c2}">${wait(i2, c2) ? "Press key" : k2 ? cap2(keyName(k2)) : '<span class="none">\u2014</span>'}</span>`;
+          html += `<span class="cell${on4(i2, c2)}${wait(i2, c2)}" data-row="${i2}" data-col="${c2}">${wait(i2, c2) ? "Press key" : k2 ? cap2(keyName(k2)) : '<span class="none">\u2014</span>'}</span>`;
         }
-        html += `<span class="cell${on3(i2, 2)}${wait(i2, 2)}" data-row="${i2}" data-col="2">${wait(i2, 2) ? "Press button" : binds.pad[r2.id].map(padCap).join("")}</span>`;
+        html += `<span class="cell${on4(i2, 2)}${wait(i2, 2)}" data-row="${i2}" data-col="2">${wait(i2, 2) ? "Press button" : binds.pad[r2.id].map(padCap).join("")}</span>`;
       } else if (r2.kind === "setting") {
-        html += `<span class="name">${r2.name}</span><span class="cell wide${on3(i2)}" data-row="${i2}">${setting(r2)}</span>`;
-      } else html += `<span class="cell action${on3(i2)}" data-row="${i2}">${r2.name}${hot(r2)}</span>`;
+        html += `<span class="name">${r2.name}</span><span class="cell wide${on4(i2)}" data-row="${i2}">${setting(r2)}</span>`;
+      } else html += `<span class="cell action${on4(i2)}" data-row="${i2}">${r2.name}${hot(r2)}</span>`;
     });
     html += "</div>";
     html += `<p class="note" aria-live="polite">${note || "&nbsp;"}</p>`;
@@ -88404,7 +88411,7 @@ var B2 = 1;
 var X2 = 2;
 var Y2 = 3;
 var START = 9;
-function createNoteTool({ snapshot: snapshot2, view: view3, hero: hero2, hud, save: save3, freeze }) {
+function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, save: save3, freeze }) {
   const el2 = document.createElement("div");
   el2.id = "note";
   el2.setAttribute("role", "dialog");
@@ -88457,7 +88464,7 @@ function createNoteTool({ snapshot: snapshot2, view: view3, hero: hero2, hud, sa
   }
   __name(close, "close");
   function noteOf() {
-    const v3 = view3(), id3 = [...crypto.getRandomValues(new Uint8Array(6))].map((b2) => b2.toString(16).padStart(2, "0")).join("");
+    const v3 = view4(), id3 = [...crypto.getRandomValues(new Uint8Array(6))].map((b2) => b2.toString(16).padStart(2, "0")).join("");
     const frac = box3 && [(box3[0] - v3.x) / v3.w, (box3[1] - v3.y) / v3.h, box3[2] / v3.w, box3[3] / v3.h].map((n2) => Math.round(n2 * 1e3) / 1e3);
     return [{ id: id3, tags: TAGS.filter((t2) => tags.has(t2)), text: input.value.trim(), box: frac, img: !!box3, clip: Math.round(clipMs / 100) / 10 }, { img: box3 && crop(box3, v3), clip }];
   }
@@ -88507,7 +88514,7 @@ function createNoteTool({ snapshot: snapshot2, view: view3, hero: hero2, hud, sa
   let keyHeld = false;
   const holding = /* @__PURE__ */ __name(() => keyHeld || !!pad?.buttons[X2]?.pressed || pointerTalk, "holding");
   const clampToView = /* @__PURE__ */ __name(([x2, y2]) => {
-    const v3 = view3();
+    const v3 = view4();
     return [Math.min(Math.max(x2, v3.x), v3.x + v3.w), Math.min(Math.max(y2, v3.y), v3.y + v3.h)];
   }, "clampToView");
   const span = /* @__PURE__ */ __name((a2, b2) => [Math.min(a2[0], b2[0]), Math.min(a2[1], b2[1]), Math.abs(a2[0] - b2[0]), Math.abs(a2[1] - b2[1])], "span");
@@ -88618,7 +88625,7 @@ function createNoteTool({ snapshot: snapshot2, view: view3, hero: hero2, hud, sa
     if (prev[12]) dy = -1;
     if (prev[13]) dy = 1;
     if (stage === "box") {
-      const dt2 = Math.min(0.05, (now - lastMove) / 1e3), v3 = view3(), speed3 = v3.h * 0.9;
+      const dt2 = Math.min(0.05, (now - lastMove) / 1e3), v3 = view4(), speed3 = v3.h * 0.9;
       lastMove = now;
       const dead2 = /* @__PURE__ */ __name((n2) => Math.abs(n2) < 0.2 ? 0 : n2 * Math.abs(n2), "dead");
       if (dead2(dx) || dead2(dy)) {
@@ -88677,7 +88684,7 @@ function createNoteTool({ snapshot: snapshot2, view: view3, hero: hero2, hud, sa
     if (box3) Object.assign(boxEl.style, { left: `${box3[0]}px`, top: `${box3[1]}px`, width: `${box3[2]}px`, height: `${box3[3]}px` });
     aimEl.style.display = byPad && stage === "box" ? "block" : "none";
     aimEl.style.transform = `translate(${aim[0]}px, ${aim[1]}px)`;
-    const v3 = view3();
+    const v3 = view4();
     const lookY = box3 ? box3[1] + box3[3] / 2 : byPad && stage === "box" ? aim[1] : 0;
     const top = lookY > v3.y + v3.h * 0.6;
     card.classList.toggle("top", top);
@@ -88732,9 +88739,9 @@ function createHitFeel(scene2) {
   const bits2 = [];
   const spare2 = [];
   let plants = [];
-  function rumble2(strength2, ms2) {
-    if (!rumble || !strength2) return;
-    const pad = [...navigator.getGamepads()].find(Boolean), k2 = calm ? strength2 / 2 : strength2;
+  function rumble2(strength3, ms2) {
+    if (!rumble || !strength3) return;
+    const pad = [...navigator.getGamepads()].find(Boolean), k2 = calm ? strength3 / 2 : strength3;
     pad?.vibrationActuator?.playEffect?.("dual-rumble", { duration: ms2, strongMagnitude: k2, weakMagnitude: Math.min(1, k2 * 1.2) })?.catch?.(() => {
     });
   }
@@ -88746,9 +88753,9 @@ function createHitFeel(scene2) {
     if (l2.nudge && way) nudge = { ...way, px: l2.nudge, at: now };
   }
   __name(moves, "moves");
-  function fly2(colour, x2, y2, dx, dy, life, fall3, spin2, w2, h2, shape3) {
-    const mesh = spare2.pop() ?? new Bs(shape3, new es({ transparent: true, depthWrite: false, side: p, forceSinglePass: true }));
-    mesh.geometry = shape3;
+  function fly2(colour, x2, y2, dx, dy, life, fall3, spin2, w2, h2, shape4) {
+    const mesh = spare2.pop() ?? new Bs(shape4, new es({ transparent: true, depthWrite: false, side: p, forceSinglePass: true }));
+    mesh.geometry = shape4;
     mesh.material.color.set(colour);
     mesh.material.opacity = 1;
     mesh.position.set(x2, y2, 0.95);
@@ -88768,27 +88775,27 @@ function createHitFeel(scene2) {
         shook = /* @__PURE__ */ new Set();
       }
       if (now < stopUntil) shook.add(ev.id);
-      const mix2 = flash_mix(l2.flash, e2.kind);
-      flashes.set(ev.id, { at: now, colour: l2.flash instanceof Red ? new Mi(1, 0.04, 0.03, mix2) : new Mi(1, 1, 1, mix2) });
+      const mix3 = flash_mix(l2.flash, e2.kind);
+      flashes.set(ev.id, { at: now, colour: l2.flash instanceof Red ? new Mi(1, 0.04, 0.03, mix3) : new Mi(1, 1, 1, mix3) });
       moves(ev.step, way, now);
       rumble2(l2.rumble, l2.rumble_ms);
       const [look2, colour] = chips(e2.kind, ev.plated > 0), b2 = body(e2), cx = e2.x, cy = b2.y + b2.h / 2;
-      const shape3 = look2 instanceof Drop2 ? round3 : flat2, [w2, h2] = look2 instanceof Drop2 ? [0.09, 0.09] : look2 instanceof Spark ? [0.28, 0.05] : [0.24, 0.07];
+      const shape4 = look2 instanceof Drop2 ? round3 : flat2, [w2, h2] = look2 instanceof Drop2 ? [0.09, 0.09] : look2 instanceof Spark ? [0.28, 0.05] : [0.24, 0.07];
       for (let i2 = 0; i2 < l2.chips; i2++) {
-        const a2 = Math.atan2(way.y, way.x) + (l2.chips > 1 ? (i2 / (l2.chips - 1) - 0.5) * 1.2 : 0) + (Math.random() - 0.5) * 0.3, reach4 = calm ? 0 : 0.75 + 0.35 * Math.random();
+        const a2 = Math.atan2(way.y, way.x) + (l2.chips > 1 ? (i2 / (l2.chips - 1) - 0.5) * 1.2 : 0) + (Math.random() - 0.5) * 0.3, reach5 = calm ? 0 : 0.75 + 0.35 * Math.random();
         const jitter = calm ? 0.25 : 0;
         fly2(
           colour,
           cx + (Math.random() - 0.5) * jitter,
           cy + (Math.random() - 0.5) * jitter,
-          Math.cos(a2) * reach4,
-          Math.sin(a2) * reach4,
+          Math.cos(a2) * reach5,
+          Math.sin(a2) * reach5,
           chip_time,
           look2 instanceof Drop2 && !calm ? 0.5 : 0,
           look2 instanceof Spark || calm ? 0 : 8 * (Math.random() - 0.5),
           w2,
           h2,
-          shape3
+          shape4
         );
       }
     },
@@ -88914,10 +88921,10 @@ var quit = /* @__PURE__ */ __name(() => {
 var canFullscreen = /* @__PURE__ */ __name(() => typeof shell()?.setFullscreen === "function" || !!globalThis.document?.fullscreenEnabled, "canFullscreen");
 var isFullscreen = /* @__PURE__ */ __name(() => typeof shell()?.isFullscreen === "function" ? !!shell().isFullscreen() : !!globalThis.document?.fullscreenElement, "isFullscreen");
 var windowLabel = /* @__PURE__ */ __name(() => !canFullscreen() ? "Not available" : isFullscreen() ? "Full screen" : "Windowed", "windowLabel");
-async function setFullscreen(on3) {
-  if (typeof shell()?.setFullscreen === "function") return shell().setFullscreen(on3);
-  if (on3 === isFullscreen()) return;
-  return on3 ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+async function setFullscreen(on4) {
+  if (typeof shell()?.setFullscreen === "function") return shell().setFullscreen(on4);
+  if (on4 === isFullscreen()) return;
+  return on4 ? document.documentElement.requestFullscreen() : document.exitFullscreen();
 }
 __name(setFullscreen, "setFullscreen");
 
@@ -89021,8 +89028,8 @@ function createHudTips({ getWorld }) {
   addEventListener("mouseout", (e2) => {
     if (!e2.relatedTarget) mouse = null;
   });
-  function hover(on3) {
-    const hit = on3 && mouse && pieces(getWorld()).find(({ box: b2 }) => mouse[0] >= b2.left - 3 && mouse[0] <= b2.right + 3 && mouse[1] >= b2.top - 3 && mouse[1] <= b2.bottom + 3);
+  function hover(on4) {
+    const hit = on4 && mouse && pieces(getWorld()).find(({ box: b2 }) => mouse[0] >= b2.left - 3 && mouse[0] <= b2.right + 3 && mouse[1] >= b2.top - 3 && mouse[1] <= b2.bottom + 3);
     tip.style.display = hit ? "block" : "none";
     if (!hit) return;
     if (tip.textContent !== hit.text) tip.textContent = hit.text;
@@ -89039,21 +89046,21 @@ function createHudTips({ getWorld }) {
     const lines = [];
     let end = under;
     for (const at3 of ["card", "room", "hero"]) {
-      const hero2 = at3 === "hero", room4 = at3 === "room";
+      const hero2 = at3 === "hero", room5 = at3 === "room";
       const group3 = all3.map((s2, i2) => ({ ...s2, label: labels[i2] })).filter((s2) => s2.at === at3).sort((a2, b2) => mid(a2.box) - mid(b2.box) || a2.box.left - b2.box.left);
       if (!group3.length) continue;
       const w2 = Math.max(...group3.map((s2) => s2.label.offsetWidth));
       const left = Math.min(...group3.map((s2) => s2.box.left)), right = Math.max(...group3.map((s2) => s2.box.right));
       const toRight = !hero2 || right + 60 + w2 < innerWidth - 8;
-      const x2 = room4 ? Math.max(8, Math.min(innerWidth - w2 - 8, left)) : !hero2 ? status.right + 40 : toRight ? right + 60 : left - 60 - w2;
+      const x2 = room5 ? Math.max(8, Math.min(innerWidth - w2 - 8, left)) : !hero2 ? status.right + 40 : toRight ? right + 60 : left - 60 - w2;
       const total = group3.reduce((h2, s2) => h2 + s2.label.offsetHeight + 8, 0);
-      let y2 = hero2 ? Math.max(8, Math.min(innerHeight - total - 8, (group3[0].box.top + group3.at(-1).box.bottom) / 2 - total / 2)) : room4 ? Math.max(end, ...group3.map((s2) => s2.box.bottom)) + 16 : under;
+      let y2 = hero2 ? Math.max(8, Math.min(innerHeight - total - 8, (group3[0].box.top + group3.at(-1).box.bottom) / 2 - total / 2)) : room5 ? Math.max(end, ...group3.map((s2) => s2.box.bottom)) + 16 : under;
       for (const s2 of group3) {
         s2.label.style.width = `${w2}px`;
         const h2 = s2.label.offsetHeight;
         if (at3 === "card") y2 = Math.max(y2, mid(s2.box) - h2 / 2);
         s2.label.style.transform = `translate(${x2}px, ${y2}px)`;
-        const ax = room4 ? x2 + w2 / 2 : toRight ? x2 : x2 + w2, ay = room4 ? y2 : y2 + h2 / 2;
+        const ax = room5 ? x2 + w2 / 2 : toRight ? x2 : x2 + w2, ay = room5 ? y2 : y2 + h2 / 2;
         const tx = Math.max(s2.box.left, Math.min(s2.box.right, ax)), ty = Math.max(s2.box.top, Math.min(s2.box.bottom, ay));
         lines.push(`<path d="M${ax} ${ay} L${tx} ${ty}"/><circle cx="${tx}" cy="${ty}" r="3.5"/>`);
         y2 += h2 + 8;
@@ -89261,9 +89268,9 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
     pad(gp2, now) {
       const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
       const edge = /* @__PURE__ */ __name((i2) => {
-        const on3 = pressed(i2), was2 = padPrev[i2];
-        padPrev[i2] = on3;
-        return on3 && !was2;
+        const on4 = pressed(i2), was2 = padPrev[i2];
+        padPrev[i2] = on4;
+        return on4 && !was2;
       }, "edge");
       if (!gp2 || !open) {
         if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
@@ -89920,16 +89927,16 @@ function cameraBox(rects2, hub2) {
   return { ...box3, x0: floor2.x, x1: floor2.x + floor2.w, y0: box3.y0 + HUB_LIFT };
 }
 __name(cameraBox, "cameraBox");
-function cameraRange(box3, view3) {
-  const lo2 = box3.y0 - 1 + view3 / 2, hi2 = box3.y1 - view3 / 2;
+function cameraRange(box3, view4) {
+  const lo2 = box3.y0 - 1 + view4 / 2, hi2 = box3.y1 - view4 / 2;
   return lo2 > hi2 ? [(lo2 + hi2) / 2, (lo2 + hi2) / 2] : [lo2, hi2];
 }
 __name(cameraRange, "cameraRange");
 var risen = /* @__PURE__ */ __name((y2, low, drift2) => Math.max(0, y2 - low) * (1 - drift2), "risen");
-var buried = /* @__PURE__ */ __name((foot, drift2, box3, view3) => foot + (1 - drift2) * Math.max(0, view3 / 2 - cameraRange(box3, view3)[0]), "buried");
-function farLayer(zone, box3, view3) {
-  const foot = buried(zone.farFoot ?? FAR_FOOT, FAR_DRIFT, box3, view3), [lo2, hi2] = cameraRange(box3, view3);
-  return { foot, scale: zone.farScale ?? Math.max(1, (hi2 + view3 / 2 + foot - risen(hi2, lo2, FAR_DRIFT)) / FAR_H) };
+var buried = /* @__PURE__ */ __name((foot, drift2, box3, view4) => foot + (1 - drift2) * Math.max(0, view4 / 2 - cameraRange(box3, view4)[0]), "buried");
+function farLayer(zone, box3, view4) {
+  const foot = buried(zone.farFoot ?? FAR_FOOT, FAR_DRIFT, box3, view4), [lo2, hi2] = cameraRange(box3, view4);
+  return { foot, scale: zone.farScale ?? Math.max(1, (hi2 + view4 / 2 + foot - risen(hi2, lo2, FAR_DRIFT)) / FAR_H) };
 }
 __name(farLayer, "farLayer");
 
@@ -90163,8 +90170,8 @@ function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), 
     },
     // a moment `on` happened: finish the board's feat for it, if there is one. Pays at once (a
     // death keeps it) and returns the feat, else null.
-    feat(on3) {
-      const f2 = board(s2).find((x2) => x2.on === on3);
+    feat(on4) {
+      const f2 = board(s2).find((x2) => x2.on === on4);
       if (!f2) return null;
       s2.feats.done.push(f2.id);
       s2.delta += f2.pay;
@@ -90395,10 +90402,10 @@ var Moment = class extends CustomType {
   static {
     __name(this, "Moment");
   }
-  constructor(class$, room4, zone, entered, cleared, kills, hits2, hurt2, grounded, volley2, arrows, rebound, hp2, max_hp4, combo, swept2, parried, stamp3, prize, hidden) {
+  constructor(class$, room5, zone, entered, cleared, kills, hits2, hurt2, grounded, volley2, arrows, rebound, hp2, max_hp4, combo, swept2, parried, stamp3, prize, hidden) {
     super();
     this.class = class$;
-    this.room = room4;
+    this.room = room5;
     this.zone = zone;
     this.entered = entered;
     this.cleared = cleared;
@@ -90589,8 +90596,8 @@ function fresh2() {
   return new Run2(0, 0, 0, false, 0, 0, false, List$Empty$const);
 }
 __name(fresh2, "fresh");
-function is_boss3(room4) {
-  if (room4 instanceof Boss2) {
+function is_boss3(room5) {
+  if (room5 instanceof Boss2) {
     return true;
   } else {
     return false;
@@ -90804,7 +90811,7 @@ function moment(before, after) {
       }
     }
   }
-  let room4 = _block;
+  let room5 = _block;
   let arrows = /* @__PURE__ */ __name((w2) => {
     return count(
       w2.strikes,
@@ -90824,7 +90831,7 @@ function moment(before, after) {
   }, "prize");
   return new Moment(
     class_name(after),
-    room4,
+    room5,
     zone_at(after.depth),
     after.depth !== before.depth || is_some(after.hideaway) !== is_some(
       before.hideaway
@@ -90917,7 +90924,7 @@ function tallyHtml(t2) {
   return `<h2>${esc(t2.title)}</h2>` + (t2.kept ? `<p class="kept">Kept: ${esc(t2.kept)}</p>` : "") + (t2.sub ? `<p class="dim">${esc(t2.sub)}</p>` : "") + (t2.more ?? []).map((m2) => `<p>${esc(m2)}</p>`).join("") + `<div class="tally">${rows2 || '<div class="ln"><span>Nothing cleared this time</span><b>+0</b></div>'}<div class="ln tot" style="--i:${t2.lines.length}"><span>Delta</span><span>${deltaIcon(16)}<b class="count" data-to="${t2.total}">${signed(t2.total)}</b></span></div></div><p class="bank">Banked: ${deltaIcon(14)} <b>${t2.bank}</b>${t2.note ? ` \xB7 ${esc(t2.note)}` : ""}</p>` + (t2.stamps?.length ? stampsHtml(t2.stamps) : "") + (t2.achieved?.length ? `<p class="ach">Achievement${t2.achieved.length === 1 ? "" : "s"}: <b>${t2.achieved.map(esc).join(", ")}</b></p>` : "") + (t2.near ? nearHtml(t2.near) : "") + `<p class="dim">${esc(t2.hint ?? "Esc or Enter to close")}</p>`;
 }
 __name(tallyHtml, "tallyHtml");
-var stampMarks = /* @__PURE__ */ __name((got) => got.map((on3) => on3 ? "\u2605" : "\u2606").join(""), "stampMarks");
+var stampMarks = /* @__PURE__ */ __name((got) => got.map((on4) => on4 ? "\u2605" : "\u2606").join(""), "stampMarks");
 function stampsHtml(stamps) {
   return `<p class="stamps">Stamps ${stamps.map((s2) => `<span>${esc(s2.zone)} <b>${stampMarks(s2.got)}</b></span>`).join("")}</p>`;
 }
@@ -91033,9 +91040,9 @@ function createShopScreen({ save: save3, changed, padIn: padIn2 = /* @__PURE__ *
     pad(gp2) {
       const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
       const edge = /* @__PURE__ */ __name((i2) => {
-        const on3 = pressed(i2), was2 = padPrev[i2];
-        padPrev[i2] = on3;
-        return on3 && !was2;
+        const on4 = pressed(i2), was2 = padPrev[i2];
+        padPrev[i2] = on4;
+        return on4 && !was2;
       }, "edge");
       if (!gp2 || !open) {
         if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
@@ -91096,9 +91103,9 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
     pad(gp2) {
       const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
       const edge = /* @__PURE__ */ __name((i2) => {
-        const on3 = pressed(i2), was2 = padPrev[i2];
-        padPrev[i2] = on3;
-        return on3 && !was2;
+        const on4 = pressed(i2), was2 = padPrev[i2];
+        padPrev[i2] = on4;
+        return on4 && !was2;
       }, "edge");
       if (!gp2 || !open) {
         if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
@@ -91284,9 +91291,9 @@ var askShare = /* @__PURE__ */ __name((stored, canShare2) => canShare2 && stored
 var asking = /* @__PURE__ */ __name(() => $2("start")?.classList.contains("ask") ?? false, "asking");
 function ask2(answer) {
   $2("start").classList.add("ask");
-  for (const [id3, on3] of [["share-on", true], ["share-off", false]]) $2(id3).onclick = () => {
+  for (const [id3, on4] of [["share-on", true], ["share-off", false]]) $2(id3).onclick = () => {
     $2("start").classList.remove("ask");
-    answer(on3);
+    answer(on4);
     firstItem().focus({ focusVisible: true });
   };
   $2("share-on").focus({ focusVisible: true });
@@ -91410,12 +91417,12 @@ function frameStats(ms2) {
   return { frames: s2.length, mean, p50: at3(0.5), p95: at3(0.95), p99: at3(0.99), dropped };
 }
 __name(frameStats, "frameStats");
-function createFrameMeter(lab) {
+function createFrameMeter(lab2) {
   const N2 = 300, dts = new Float64Array(N2), cpus = new Float64Array(N2);
   let el2 = null, n2 = 0, last4 = 0, next3 = 0, rec = null;
   function draw() {
     const k2 = Math.min(n2, N2), dt2 = frameStats(dts.subarray(0, k2)), cpu = frameStats(cpus.subarray(0, k2));
-    const toggles = Object.entries(lab() ?? {}).filter(([, v3]) => typeof v3 === "boolean");
+    const toggles = Object.entries(lab2() ?? {}).filter(([, v3]) => typeof v3 === "boolean");
     el2.textContent = `${dt2.mean.toFixed(1)} ms  p95 ${dt2.p95.toFixed(1)}  cpu ${cpu.mean.toFixed(1)}  ${Math.round(1e3 / (dt2.mean || 1))} fps
 lab ${toggles.length ? toggles.map(([k3, v3]) => `${k3} ${v3 ? "\u25CF" : "\u25CB"}`).join("  ") : "none"}`;
   }
@@ -91465,6 +91472,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Visual lab: sounds pan left and right, each zone has its own echo, and the music dips when you're low on health.",
     "Visual lab: hits leave scorch marks, chips and splats that fade.",
     "Visual lab: light pools are soft again, and dark rooms stay readable.",
     "Hub: the sky above the mountain painting no longer shows a hard line.",
@@ -91656,8 +91664,13 @@ var LABS = [
   // lab-particles.js (TRIP-439)
   { id: "atmosphere", name: "Zone atmosphere" },
   // lab-atmos.js (TRIP-440)
-  { id: "decals", name: "Decals" }
+  { id: "decals", name: "Decals" },
   // lab-decals.js (TRIP-469)
+  { id: "audio", name: "Audio" },
+  // lab-audio.js (TRIP-468): the group, and each of its effects
+  { id: "audio.spatial", name: "\xB7 Left and right" },
+  { id: "audio.reverb", name: "\xB7 Room echo" },
+  { id: "audio.mix", name: "\xB7 Music mix" }
 ];
 var levelled = LABS.filter(({ id: id3 }) => !id3.includes("."));
 var most = /* @__PURE__ */ __name((id3) => Math.round((LABS.find((l2) => l2.id === id3)?.max ?? 2) * 10), "most");
@@ -91909,9 +91922,9 @@ function createLight(THREE, renderer2, scene2) {
   }));
   layer.frustumCulled = false;
   scene2.add(layer);
-  let room4 = null, glowing = [];
+  let room5 = null, glowing = [];
   function newRoom(level) {
-    room4 = level;
+    room5 = level;
     const rs2 = level.toArray(), floor2 = Math.min(...rs2.map((r2) => r2.y));
     mask2.count = shade2.count = Math.min(rs2.length, BLOCKS);
     rs2.slice(0, BLOCKS).forEach((r2, i2) => {
@@ -91953,7 +91966,7 @@ function createLight(THREE, renderer2, scene2) {
     lightCam.position.y = camera2.position.y;
     lightCam.updateProjectionMatrix();
     disc.uniforms.tile.value.set(1 / vw, 1 / vh2);
-    const fresh3 = world2.level !== room4;
+    const fresh3 = world2.level !== room5;
     if (fresh3) newRoom(world2.level);
     const kl2 = Math.hypot(key5.dir[0], key5.dir[1]), kx = key5.dir[0] / kl2, ky = key5.dir[1] / kl2;
     shade2.position.set(-kx * REACH * Math.sqrt(st2), -ky * REACH * Math.sqrt(st2), 0);
@@ -92073,9 +92086,9 @@ function wind(x2, t2) {
   return breeze + 0.16 * gust(x2, t2);
 }
 __name(wind, "wind");
-function push(dx, reach4) {
+function push(dx, reach5) {
   let away3 = absolute_value2(dx);
-  let $3 = away3 < reach4;
+  let $3 = away3 < reach5;
   if ($3) {
     let _block;
     let $1 = dx < 0;
@@ -92085,7 +92098,7 @@ function push(dx, reach4) {
       _block = 1;
     }
     let side2 = _block;
-    return side2 * 0.45 * (1 - divideFloat(away3, reach4));
+    return side2 * 0.45 * (1 - divideFloat(away3, reach5));
   } else {
     return 0;
   }
@@ -92149,9 +92162,9 @@ function createFoliage() {
   let plants = [];
   const swayT = { value: 0 }, swayA = { value: 0 };
   let swayMost = 0;
-  let on3 = false;
+  let on4 = false;
   const own2 = /* @__PURE__ */ __name((yes) => {
-    on3 = yes;
+    on4 = yes;
     for (const pl2 of plants) pl2.m.matrixAutoUpdate = !yes;
   }, "own");
   const rim = {
@@ -92194,7 +92207,7 @@ function createFoliage() {
     // (for browser checks) how many plants sway, the most any leans, the backdrop's sway, the key
     // rim's colour and how many strong lights rim them
     seen: /* @__PURE__ */ __name(() => ({
-      on: on3,
+      on: on4,
       plants: plants.length,
       lean: Math.max(0, ...plants.map((pl2) => Math.abs(pl2.lean))),
       sway: swayA.value,
@@ -92204,21 +92217,21 @@ function createFoliage() {
     // after everything else has placed this frame's plants in `zone` (main.js's name for it): sway them
     // and light their rims
     draw(world2, now, dt2, zone) {
-      if (on3 !== labOn("foliage")) own2(!on3);
+      if (on4 !== labOn("foliage")) own2(!on4);
       const level = labLevel("foliage"), gusty = BOOST2 * level;
       swayT.value = now / 1e3;
-      swayA.value = on3 && !calm ? swayMost * gusty : 0;
+      swayA.value = on4 && !calm ? swayMost * gusty : 0;
       const key5 = KEY3[zone] ?? KEY3.Forest, [kx, ky] = keyDir(zone), kl2 = Math.hypot(kx, ky);
       rim.rimKey.value.set(kx / kl2 * RIM_W, ky / kl2 * RIM_W);
       const gives = key5.lit.map((c2, i2) => Math.max(0, c2 - key5.shade[i2])), most2 = Math.max(...gives);
-      rim.rimKeyC.value.set(...gives.map((c2) => on3 && most2 > 0 ? c2 / most2 * RIM * level : 0));
-      const strong = on3 ? lightsOf(world2, zone).filter((L2) => L2.r >= STRONG2) : [];
+      rim.rimKeyC.value.set(...gives.map((c2) => on4 && most2 > 0 ? c2 / most2 * RIM * level : 0));
+      const strong = on4 ? lightsOf(world2, zone).filter((L2) => L2.r >= STRONG2) : [];
       for (let i2 = 0; i2 < FIRES; i2++) {
         const L2 = strong[i2];
         rim.rimFire.value[i2].set(L2?.x ?? 1e4, L2?.y ?? 1e4, L2?.r ?? 1);
         rim.rimFireC.value[i2].set(...L2 ? L2.c.map((c2) => c2 * FIRE * level) : [0, 0, 0]);
       }
-      if (!on3) return;
+      if (!on4) return;
       const bodies = [];
       for (const p2 of world2.players) bodies.push(p2.x, p2.y, HERO_H);
       for (const e2 of world2.enemies) bodies.push(e2.x, e2.y, size2(e2.kind)[1]);
@@ -92493,8 +92506,8 @@ function normalOf(map5, now) {
     g2.drawImage(img, 0, 0, w2, h2);
     const px = g2.getImageData(0, 0, w2, h2).data;
     await breathe();
-    const reach4 = REACH3 * s2 * (img.height > 600 ? 180 / 280 : 1);
-    const steps2 = normalSteps(px, w2, h2, Math.max(2, Math.round(reach4)), map5.flipY);
+    const reach5 = REACH3 * s2 * (img.height > 600 ? 180 / 280 : 1);
+    const steps2 = normalSteps(px, w2, h2, Math.max(2, Math.round(reach5)), map5.flipY);
     let made2;
     for (let until = performance.now() + BUDGET; !(made2 = steps2.next()).done; ) {
       if (performance.now() > until) {
@@ -92618,8 +92631,8 @@ var onStage = /* @__PURE__ */ __name((m2) => {
 var hitNow = /* @__PURE__ */ __name((mat) => (mat.userData.flash?.value.w ?? 0) > 0.2 || mat.color.r > 0.9 && mat.color.g < 0.5, "hitNow");
 var toV = new Ci();
 function stickerFrame(world2, zone, now, dt2, calm2) {
-  const on3 = labOn("sticker");
-  const lights = on3 ? lightsOf(world2, zone) : [];
+  const on4 = labOn("sticker");
+  const lights = on4 ? lightsOf(world2, zone) : [];
   const hero2 = world2.players.toArray()[0], st2 = BOOST4 * labLevel("sticker");
   if (Math.floor(now / 1e3) !== Math.floor((now - dt2 * 1e3) / 1e3)) forget(now);
   for (const m2 of dressed) {
@@ -92631,9 +92644,9 @@ function stickerFrame(world2, zone, now, dt2, calm2) {
       continue;
     }
     const s2 = m2.userData.sticker, u2 = s2.u, map5 = m2.material.map;
-    u2.stOn.value = on3 && map5 ? 1 : 0;
-    s2.shadow.visible = on3 && !!map5?.image;
-    if (!on3 || !map5) continue;
+    u2.stOn.value = on4 && map5 ? 1 : 0;
+    s2.shadow.visible = on4 && !!map5?.image;
+    if (!on4 || !map5) continue;
     u2.stNormal.value = normalOf(map5, now);
     u2.stBump.value = RELIEF * st2;
     u2.stGloss.value = st2;
@@ -93057,7 +93070,7 @@ __name(pool2, "pool");
 function createParticles(scene2) {
   const sky2 = pool2(scene2, SKY_Z, capacity), fx2 = pool2(scene2, FX_Z, effects_capacity);
   let more = 1, grow3 = 1;
-  const strength2 = /* @__PURE__ */ __name(() => {
+  const strength3 = /* @__PURE__ */ __name(() => {
     more = BOOST6 * labLevel("particles");
     grow3 = more ** 0.25;
   }, "strength");
@@ -93077,7 +93090,7 @@ function createParticles(scene2) {
   let wind2 = 0, gustAt = 0, gustLeft = 0, owed = 0, clock3 = 0, depth = -1;
   function step5(was2, now) {
     if (!labOn("particles")) return;
-    strength2();
+    strength3();
     const me3 = now.players.head, then = was2.players.head, back3 = calm ? 0.5 : 1;
     const foes2 = new Map(now.enemies.toArray().map((e2) => [e2.id, e2]));
     for (const ev of now.events) {
@@ -93096,9 +93109,9 @@ function createParticles(scene2) {
   }
   __name(step5, "step");
   function frame2(world2, camera2, dt2) {
-    const on3 = labOn("particles");
-    sky2.mesh.visible = fx2.mesh.visible = on3;
-    if (!on3) {
+    const on4 = labOn("particles");
+    sky2.mesh.visible = fx2.mesh.visible = on4;
+    if (!on4) {
       if (alive2()) clear3();
       depth = -1;
       return;
@@ -93108,7 +93121,7 @@ function createParticles(scene2) {
       clear3();
       depth = world2.depth;
     }
-    strength2();
+    strength3();
     clock3 += dt2;
     const halfW = (camera2.right - camera2.left) / 2 / camera2.zoom, halfH = (camera2.top - camera2.bottom) / 2 / camera2.zoom;
     const cx = camera2.position.x, cy = camera2.position.y;
@@ -93162,11 +93175,11 @@ var ground = /* @__PURE__ */ __name((level) => level === made ? solids : (made =
 var clamp3 = /* @__PURE__ */ __name((v3, a2, b2) => Math.max(a2, Math.min(b2, v3)), "clamp");
 var inside4 = /* @__PURE__ */ __name((r2, x2, y2) => x2 > r2.x && x2 < r2.x + r2.w && y2 > r2.y && y2 < r2.y + r2.h, "inside");
 var overlap = /* @__PURE__ */ __name((p2, q2) => p2.x < q2.x + q2.w && p2.x + p2.w > q2.x && p2.y < q2.y + q2.h && p2.y + p2.h > q2.y, "overlap");
-function surface2(rects2, x2, y2, reach4, out = Math.PI / 2) {
+function surface2(rects2, x2, y2, reach5, out = Math.PI / 2) {
   let best = null;
   for (const r2 of rects2) {
     const px = clamp3(x2, r2.x, r2.x + r2.w), py = clamp3(y2, r2.y, r2.y + r2.h), d2 = Math.hypot(x2 - px, y2 - py);
-    if (d2 <= reach4 && (!best || d2 < best.d)) best = { d: d2, x: px, y: py };
+    if (d2 <= reach5 && (!best || d2 < best.d)) best = { d: d2, x: px, y: py };
   }
   if (!best) return null;
   return { x: best.x, y: best.y, turn: best.d > 1e-6 && !rects2.some((r2) => inside4(r2, x2, y2)) ? Math.atan2(y2 - best.y, x2 - best.x) : out };
@@ -93175,8 +93188,8 @@ __name(surface2, "surface");
 function marks2(was2, now) {
   if (now.depth !== was2.depth || now.level !== was2.level) return [];
   const rects2 = ground(now.level), out = [];
-  const add4 = /* @__PURE__ */ __name((kind2, size3, x2, y2, reach4, way) => {
-    const at3 = surface2(rects2, x2, y2, reach4, way);
+  const add4 = /* @__PURE__ */ __name((kind2, size3, x2, y2, reach5, way) => {
+    const at3 = surface2(rects2, x2, y2, reach5, way);
     if (at3) out.push({ kind: kind2, size: size3, x: at3.x, y: at3.y, turn: at3.turn });
   }, "add");
   const back3 = /* @__PURE__ */ __name((vx, vy) => Math.atan2(-vy, -vx), "back");
@@ -93206,12 +93219,12 @@ function marks2(was2, now) {
     else if (t2.what instanceof Rock) add4(CRACK, 1.8, t2.x, t2.y + 0.1, 1);
     else if (t2.what instanceof Hedge) add4(SCRATCH, 1.6, t2.x, t2.y + 0.1, 1);
   }
-  const centre = /* @__PURE__ */ __name((s2, p2) => {
+  const centre2 = /* @__PURE__ */ __name((s2, p2) => {
     const b2 = strike_box(s2, p2?.x ?? 0, p2?.y ?? 0);
     return { x: b2.x + b2.w / 2, y: b2.y + b2.h / 2, r: Math.max(b2.w, b2.h) / 2 };
   }, "centre");
   const players = now.players.toArray(), ready2 = /* @__PURE__ */ __name((w2) => w2.strikes.toArray().filter((s2) => s2.wait <= 0), "ready");
-  const bursts = /* @__PURE__ */ __name((w2) => ready2(w2).filter((s2) => s2.pierce && (s2.effect instanceof Firebolt || s2.effect instanceof Acid)).map((s2) => ({ s: s2, ...centre(s2, players[s2.owner]) })), "bursts");
+  const bursts = /* @__PURE__ */ __name((w2) => ready2(w2).filter((s2) => s2.pierce && (s2.effect instanceof Firebolt || s2.effect instanceof Acid)).map((s2) => ({ s: s2, ...centre2(s2, players[s2.owner]) })), "bursts");
   const old = bursts(was2);
   for (const n2 of bursts(now)) {
     if (old.some((o2) => o2.s.effect.constructor === n2.s.effect.constructor && Math.abs(o2.x - n2.x) < 1e-6 && Math.abs(o2.y - n2.y) < 1e-6)) continue;
@@ -93495,7 +93508,7 @@ function makeTextures(THREE) {
   return { fog: /* @__PURE__ */ __name(() => tex(fog, true), "fog"), haze: /* @__PURE__ */ __name(() => tex(haze, true), "haze"), shaft: tex(shaft2()), cloud: tex(cloud2()) };
 }
 __name(makeTextures, "makeTextures");
-function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group3, box: box3, floor: floor2, view: view3 }) {
+function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group3, box: box3, floor: floor2, view: view4 }) {
   const a2 = ATMOS[zone.name];
   if (!a2 || !backdrop2) return null;
   textures ??= makeTextures(THREE);
@@ -93514,7 +93527,7 @@ function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group3, box: box3
     m2.userData.ownsMap = true;
     near.add(m2);
   }
-  const wide = box3.x1 - box3.x0 + 2 * view3[0], mid2 = (box3.x0 + box3.x1) / 2;
+  const wide = box3.x1 - box3.x0 + 2 * view4[0], mid2 = (box3.x0 + box3.x1) / 2;
   (a2.fog ?? []).forEach(([color, opacity], i2) => {
     const t2 = textures.fog(), h2 = 3.2 - i2 * 1.2;
     t2.repeat.x = wide / (9 - i2 * 3);
@@ -93527,11 +93540,11 @@ function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group3, box: box3
     });
   });
   if (a2.shafts) {
-    const [color, opacity, n2] = a2.shafts, gap = view3[0] / n2, rows2 = Math.ceil(wide / gap);
+    const [color, opacity, n2] = a2.shafts, gap = view4[0] / n2, rows2 = Math.ceil(wide / gap);
     const holder = new THREE.Group();
     holder.position.z = -4.2;
     for (let i2 = 0; i2 < rows2; i2++) {
-      const w2 = 1.6 + i2 % 3 * 0.7, m2 = plane3(w2, view3[1] * 1.3, textures.shaft, color, opacity);
+      const w2 = 1.6 + i2 % 3 * 0.7, m2 = plane3(w2, view4[1] * 1.3, textures.shaft, color, opacity);
       m2.rotation.z = 0.32;
       m2.position.set(mid2 - wide / 2 + (i2 + 0.5) * gap + i2 * 7 % 5 * 0.6, 0, 0);
       holder.add(m2);
@@ -93542,7 +93555,7 @@ function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group3, box: box3
     }
     group3.add(holder);
     moving.push((dt2, t2, camera2) => {
-      holder.position.y = camera2.position.y + view3[1] * 0.08;
+      holder.position.y = camera2.position.y + view4[1] * 0.08;
     });
   }
   if (a2.clouds) {
@@ -93559,19 +93572,207 @@ function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group3, box: box3
   }
   let last4 = 0;
   return {
-    tick(now, camera2, on3, still2) {
+    tick(now, camera2, on4, still2) {
       const k2 = BOOST7 * labLevel("atmosphere");
       for (const m2 of meshes) {
-        m2.visible = on3;
+        m2.visible = on4;
         m2.material.opacity = Math.min(1, m2.userData.opacity * k2);
       }
       const dt2 = last4 ? Math.min(0.1, (now - last4) / 1e3) : 0;
       last4 = now;
-      if (on3) for (const f2 of moving) f2(still2 ? 0 : dt2, still2 ? 0 : now / 1e3, camera2, k2);
+      if (on4) for (const f2 of moving) f2(still2 ? 0 : dt2, still2 ? 0 : now / 1e3, camera2, k2);
     }
   };
 }
 __name(buildAtmos, "buildAtmos");
+
+// lab-audio.js
+var on3 = /* @__PURE__ */ __name((id3) => labOn("audio") && labOn(id3), "on");
+var strength2 = /* @__PURE__ */ __name(() => labLevel("audio"), "strength");
+var PAN = 0.65;
+var FLOOR2 = 0.4;
+var TELL2 = 0.85;
+var isTell = /* @__PURE__ */ __name((name4) => name4 === "warn" || name4.startsWith("boss."), "isTell");
+var panAt = /* @__PURE__ */ __name((dx, half) => PAN * Math.max(-1, Math.min(1, dx / half)), "panAt");
+var reach4 = /* @__PURE__ */ __name((name4, dx, half) => Math.max(isTell(name4) ? TELL2 : FLOOR2, 1 / (1 + 0.7 * Math.max(0, Math.abs(dx) - half) / half)), "reach");
+var ROOMS = [
+  { name: "Forest", len: 0.5, tone: 0.35, pre: 4e-3, echoes: [], wet: 0.3 },
+  // a small dry room
+  { name: "Mine", len: 3.2, tone: 0.12, pre: 0.02, echoes: [[0.19, 0.6], [0.38, 0.4], [0.57, 0.25]], wet: 0.5 },
+  // a long dark echo
+  { name: "Castle", len: 2.2, tone: 0.5, pre: 0.012, echoes: [[0.031, 0.4], [0.047, 0.3]], wet: 0.42 },
+  // a stone hall
+  { name: "Spire", len: 3.6, tone: 0.8, pre: 0.03, echoes: [[0.45, 0.35]], wet: 0.32 }
+  // open cold air: thin and bright, a far echo
+];
+var TAIL = 0.75;
+function impulse(room5, rate, seed = 1) {
+  const pre = Math.round(room5.pre * rate), n2 = pre + Math.round(room5.len * TAIL * rate), swell2 = Math.round(0.01 * rate);
+  const fall3 = Math.exp(-6.9 / (room5.len * rate)), dull = Math.exp(-1 / (room5.len * rate));
+  const k2 = room5.tone, click = /* @__PURE__ */ __name((level) => level / Math.sqrt(k2 / (2 - k2)), "click");
+  let s2 = seed >>> 0;
+  return [0, 1].map((side2) => {
+    const d2 = new Float32Array(n2);
+    let lo2 = 0, env = 1, pull = room5.tone, e2 = 0;
+    for (let i2 = pre; i2 < n2; i2++, env *= fall3, pull *= dull) {
+      s2 = Math.imul(s2, 1664525) + 1013904223 >>> 0;
+      lo2 += (s2 / 2 ** 31 - 1 - lo2) * pull;
+      d2[i2] = lo2 * env * (i2 - pre < swell2 ? (i2 - pre) / swell2 : 1);
+      e2 += d2[i2] * d2[i2];
+    }
+    room5.echoes.forEach(([at3, level], j2) => {
+      const a2 = click(level) * Math.sqrt(e2) * (j2 % 2 === side2 ? 1 : 0.4);
+      for (let i2 = Math.round(at3 * rate), m2 = 0, c2 = a2 * k2; i2 < n2 && m2 < 4 / k2; i2++, m2++, c2 *= 1 - k2) {
+        e2 -= d2[i2] * d2[i2];
+        d2[i2] += c2;
+        e2 += d2[i2] * d2[i2];
+      }
+    });
+    const q2 = 1 / Math.sqrt(e2);
+    for (let i2 = pre; i2 < n2; i2++) d2[i2] *= q2;
+    return d2;
+  });
+}
+__name(impulse, "impulse");
+var LOW = 0.35;
+var MUFFLED = 450;
+function cutoff(hp2, open) {
+  if (hp2 >= LOW) return open;
+  const f2 = MUFFLED * (open / MUFFLED) ** (Math.max(0, hp2) / LOW);
+  return 2 ** (Math.round(Math.log2(f2) * 12) / 12);
+}
+__name(cutoff, "cutoff");
+var DIPS = { crit: 0.8, "hit.heavy": 0.8, hurt: 0.8, last: 0.6, "boss.roar": 0.6 };
+var DIP_HOLD = 0.12;
+var SWELL = 1.3;
+var SWELL_HOLD = 1.4;
+var ctx2 = null;
+var sfx2 = null;
+var duck2 = null;
+var tunes2 = null;
+var send = null;
+var centre = null;
+var lp2 = null;
+var swell = null;
+var dip = null;
+var mixed = false;
+var muffle = 0;
+var room4 = { zone: -1, conv: null, wet: null, k: 1 };
+var irs = /* @__PURE__ */ new Map();
+var view2 = { cam: 0, half: Infinity };
+var audioSeen = { zone: -1, cutoff: 0, mixed: false, last: null, made: 0 };
+function wire(bus) {
+  ({ ctx: ctx2, sfx: sfx2, duck: duck2, tunes: tunes2 } = bus);
+  send = ctx2.createGain();
+  centre = ctx2.createGain();
+  centre.connect(sfx2);
+  centre.connect(send);
+  lp2 = ctx2.createBiquadFilter();
+  lp2.type = "lowpass";
+  lp2.Q.value = 0;
+  lp2.frequency.value = audioSeen.cutoff = muffle = ctx2.sampleRate / 2;
+  swell = ctx2.createGain();
+  dip = ctx2.createGain();
+  lp2.connect(swell).connect(dip).connect(tunes2);
+  ROOMS.forEach((_2, zone) => globalThis.requestIdleCallback?.(() => {
+    if (on3("audio.reverb") && !irs.has(zone)) irs.set(zone, irBuffer(zone));
+  }));
+}
+__name(wire, "wire");
+function place2(name4, at3) {
+  if (!ctx2 || name4.startsWith("ui.")) return null;
+  if (on3("audio.mix")) mix2(name4);
+  if (at3 === void 0 || !on3("audio.spatial")) return room4.conv ? centre : null;
+  const dx = at3 - view2.cam, pan = Math.round(Math.max(-1, Math.min(1, panAt(dx, view2.half) * strength2())) * 20);
+  const level = Math.round(reach4(name4, dx, view2.half) * 20);
+  audioSeen.last = [name4, pan / 20, level / 20];
+  return spot(pan, level);
+}
+__name(place2, "place");
+var spots3 = /* @__PURE__ */ new Map();
+function spot(pan, level) {
+  const key5 = (pan + 20) * 21 + level;
+  if (!spots3.has(key5)) {
+    const p2 = ctx2.createStereoPanner(), g2 = ctx2.createGain();
+    p2.pan.value = pan / 20;
+    g2.gain.value = level / 20;
+    p2.connect(g2).connect(sfx2);
+    p2.connect(send);
+    spots3.set(key5, p2);
+  }
+  return spots3.get(key5);
+}
+__name(spot, "spot");
+function shape2(param, level, hold2, back3) {
+  const t2 = ctx2.currentTime;
+  param.cancelScheduledValues(t2);
+  param.setTargetAtTime(level, t2, 0.02);
+  param.setTargetAtTime(1, t2 + hold2, back3);
+}
+__name(shape2, "shape");
+function mix2(name4) {
+  const k2 = strength2();
+  if (DIPS[name4]) shape2(dip.gain, Math.max(0, 1 - (1 - DIPS[name4]) * k2), DIP_HOLD, 0.25);
+  if (name4 === "clear") shape2(swell.gain, 1 + (SWELL - 1) * k2, SWELL_HOLD, 0.8);
+}
+__name(mix2, "mix");
+function irBuffer(zone) {
+  const t0 = performance.now(), sides3 = impulse(ROOMS[zone], ctx2.sampleRate, zone + 1);
+  const b2 = ctx2.createBuffer(2, sides3[0].length, ctx2.sampleRate);
+  sides3.forEach((d2, ch2) => b2.getChannelData(ch2).set(d2));
+  audioSeen.made = performance.now() - t0;
+  return b2;
+}
+__name(irBuffer, "irBuffer");
+function ringIn(zone) {
+  const t2 = ctx2.currentTime, old = room4;
+  if (old.conv) {
+    old.wet.gain.setTargetAtTime(0, t2, 0.2);
+    setTimeout(() => {
+      send.disconnect(old.conv);
+      old.wet.disconnect();
+    }, 1500);
+  }
+  room4 = { zone, conv: null, wet: null, k: 1 };
+  audioSeen.zone = zone;
+  if (zone < 0) return;
+  if (!irs.has(zone)) irs.set(zone, irBuffer(zone));
+  const conv = ctx2.createConvolver(), wet = ctx2.createGain();
+  conv.normalize = false;
+  conv.buffer = irs.get(zone);
+  wet.gain.setValueAtTime(0, t2);
+  wet.gain.setTargetAtTime(ROOMS[zone].wet * strength2(), t2, 0.2);
+  send.connect(conv).connect(wet).connect(sfx2);
+  room4 = { zone, conv, wet, k: strength2() };
+}
+__name(ringIn, "ringIn");
+function audioFrame(world2, camera2) {
+  if (!ctx2) return;
+  const p2 = world2.players.head;
+  view2.cam = camera2.position.x;
+  view2.half = (camera2.right - camera2.left) / 2 / camera2.zoom;
+  const music2 = on3("audio.mix");
+  if (music2 !== mixed) {
+    duck2.disconnect();
+    duck2.connect(music2 ? lp2 : tunes2);
+    audioSeen.mixed = mixed = music2;
+  }
+  const open = ctx2.sampleRate / 2, k2 = strength2();
+  const f2 = music2 ? Math.max(120, Math.round(open * (cutoff(p2.hp / max_hp3(p2), open) / open) ** k2)) : open;
+  if (f2 !== muffle) {
+    lp2.frequency.cancelScheduledValues(ctx2.currentTime);
+    lp2.frequency.setTargetAtTime(f2, ctx2.currentTime, 0.3);
+    audioSeen.cutoff = muffle = f2;
+  }
+  const zone = on3("audio.reverb") && world2.depth > 0 ? zone_at(world2.depth) : -1;
+  if (zone !== room4.zone) ringIn(zone);
+  else if (room4.wet && k2 !== room4.k) {
+    room4.wet.gain.setTargetAtTime(ROOMS[zone].wet * k2, ctx2.currentTime, 0.2);
+    room4.k = k2;
+  }
+}
+__name(audioFrame, "audioFrame");
+useLab({ wire, place: place2 });
 
 // main.js
 var DT2 = 1 / 60;
@@ -93593,14 +93794,14 @@ camera.position.z = 50;
 var REF_H = 760;
 var MIN_ASPECT = 1.6;
 var ui2 = document.getElementById("ui");
-var view2 = { x: 0, y: 0, w: 1, h: 1, ui: 1 };
-var uiHigh = /* @__PURE__ */ __name(() => view2.h / view2.ui, "uiHigh");
+var view3 = { x: 0, y: 0, w: 1, h: 1, ui: 1 };
+var uiHigh = /* @__PURE__ */ __name(() => view3.h / view3.ui, "uiHigh");
 function resize() {
   const w2 = innerWidth, h2 = Math.min(innerHeight, Math.round(innerWidth / MIN_ASPECT));
-  Object.assign(view2, { x: 0, y: Math.floor((innerHeight - h2) / 2), w: w2, h: h2, ui: h2 / REF_H * (text / 100) });
+  Object.assign(view3, { x: 0, y: Math.floor((innerHeight - h2) / 2), w: w2, h: h2, ui: h2 / REF_H * (text / 100) });
   renderer.setSize(w2, h2);
-  renderer.domElement.style.cssText += `;position:fixed;left:0;top:${view2.y}px`;
-  Object.assign(ui2.style, { top: `${view2.y}px`, width: `${w2 / view2.ui}px`, height: `${uiHigh()}px`, transform: `scale(${view2.ui})` });
+  renderer.domElement.style.cssText += `;position:fixed;left:0;top:${view3.y}px`;
+  Object.assign(ui2.style, { top: `${view3.y}px`, width: `${w2 / view3.ui}px`, height: `${uiHigh()}px`, transform: `scale(${view3.ui})` });
   const half = VIEW_H * w2 / h2 / 2;
   Object.assign(camera, { left: -half, right: half, top: VIEW_H / 2, bottom: -VIEW_H / 2 });
   camera.updateProjectionMatrix();
@@ -94044,7 +94245,7 @@ function decorate(group3, r2, open, set2, deco, doors) {
   const shortShare = deco.top.filter(([, tall]) => tall <= FRONT_TALL).length / deco.top.length;
   const frontChance = shortShare ? Math.min(1, FRONT_SHARE / shortShare) : 0;
   const edge = TILES[set2].round;
-  const place2 = /* @__PURE__ */ __name((list, a2, b2, y2, hang) => {
+  const place3 = /* @__PURE__ */ __name((list, a2, b2, y2, hang) => {
     for (let x2 = Math.ceil(a2) + 0.5; x2 < b2; x2 += 1) {
       const k2 = x2 + y2 * 7.31;
       if (hash(k2 * 1.37) < (hang ? 0.6 : 0.3)) continue;
@@ -94078,15 +94279,15 @@ function decorate(group3, r2, open, set2, deco, doors) {
       group3.add(m2);
     }
   }, "place");
-  for (const [a2, b2] of open.top) place2(deco.top, a2, b2, r2.y + r2.h, false);
-  for (const [a2, b2] of open.bottom) place2(deco.under, a2, b2, r2.y, true);
+  for (const [a2, b2] of open.top) place3(deco.top, a2, b2, r2.y + r2.h, false);
+  for (const [a2, b2] of open.bottom) place3(deco.under, a2, b2, r2.y, true);
 }
 __name(decorate, "decorate");
 function frontOfBodies(bodies) {
   for (const m2 of frontDeco) {
     const half = Math.abs(m2.scale.x) / 2, low = m2.position.y - m2.scale.y / 2, high = m2.position.y + m2.scale.y / 2;
-    const on3 = bodies.some((b2) => m2.position.x + half > b2.x0 && m2.position.x - half < b2.x1 && high > b2.y0 && low < b2.y1);
-    m2.position.z = on3 ? 0.05 : FRONT_Z;
+    const on4 = bodies.some((b2) => m2.position.x + half > b2.x0 && m2.position.x - half < b2.x1 && high > b2.y0 && low < b2.y1);
+    m2.position.z = on4 ? 0.05 : FRONT_Z;
   }
 }
 __name(frontOfBodies, "frontOfBodies");
@@ -94568,7 +94769,7 @@ for (const [x2, len] of [[-0.28, 0.8], [0, 1.2], [0.28, 0.8]]) {
 }
 speedLines.visible = false;
 scene.add(speedLines);
-window.game.view = { camera, me: me2, player: player2, speedLines, screen: view2 };
+window.game.view = { camera, me: me2, player: player2, speedLines, screen: view3 };
 window.game.view.enemyFrames = () => [...enemyMeshes].map(([id3, m2]) => ({ id: id3, art: m2.art, frame: m2.body.userData.frame ?? null, flip: Math.sign(m2.body.scale.x) }));
 function tint(cell) {
   const c2 = new Kr(0, 0, 0), n2 = cell.f + cell.r + cell.m;
@@ -95185,8 +95386,8 @@ function chestTexture(open) {
     g2.lineTo(260, 128);
     g2.closePath();
   };
-  for (const [shape3, w2, col] of [[lid, 30, "#fff"], [body3, 30, "#fff"], [lid, 10, INK5], [body3, 10, INK5]]) {
-    shape3();
+  for (const [shape4, w2, col] of [[lid, 30, "#fff"], [body3, 30, "#fff"], [lid, 10, INK5], [body3, 10, INK5]]) {
+    shape4();
     g2.lineJoin = "round";
     g2.lineWidth = w2;
     g2.strokeStyle = col;
@@ -95497,12 +95698,12 @@ __name(syncGongs, "syncGongs");
 var shieldTex = null;
 var chevronTex = null;
 var shieldBadge = /* @__PURE__ */ __name(() => shieldTex ??= drawn((g2) => {
-  shape2(g2, [[48, 8], [84, 20], [80, 56], [48, 88], [16, 56], [12, 20]], "#6ec6ff");
-  shape2(g2, [[48, 22], [70, 30], [67, 54], [48, 74]], "#fffaf0");
+  shape3(g2, [[48, 8], [84, 20], [80, 56], [48, 88], [16, 56], [12, 20]], "#6ec6ff");
+  shape3(g2, [[48, 22], [70, 30], [67, 54], [48, 74]], "#fffaf0");
 }), "shieldBadge");
 var chevron = /* @__PURE__ */ __name(() => chevronTex ??= drawn((g2) => {
   g2.globalAlpha = 0.55;
-  shape2(g2, [[14, 20], [52, 20], [82, 48], [52, 76], [14, 76], [44, 48]], "#fffaf0");
+  shape3(g2, [[14, 20], [52, 20], [82, 48], [52, 76], [14, 76], [44, 48]], "#fffaf0");
 }), "chevron");
 var isGong = /* @__PURE__ */ __name((e2) => gongMeshes.some((m2) => m2.id === e2.id), "isGong");
 window.game.view.gongs = () => gongMeshes.map((m2) => ({ id: m2.id, lit: m2.disc.material.map === GONG_DISC?.[1], x: m2.disc.position.x, shield: m2.shield && { shown: m2.shield.visible, ready: !!m2.shield.userData.ready } }));
@@ -95597,13 +95798,13 @@ function syncRoom() {
       const kind2 = door_kind(d2);
       const tint2 = { locked: 5592405, challenge: 12946687, shrine: 16742246 }[kind2];
       if (tint2) m2.material.color.set(tint2);
-      const room4 = doorRoom(world, d2);
-      if (room4) {
-        const badge2 = room4.kind === "Boss" ? bossFace(zone_at(world.depth), BADGE) : doorBadge(room4.kind);
+      const room5 = doorRoom(world, d2);
+      if (room5) {
+        const badge2 = room5.kind === "Boss" ? bossFace(zone_at(world.depth), BADGE) : doorBadge(room5.kind);
         badge2.position.set(d2.x, b2.y + DOOR_H * 0.62, DOOR_UI_Z);
         doorGroup.add(badge2);
-        if (room4.rows.length) {
-          const strip = aheadStrip(room4.rows), card = lookAhead(room4.rows, world.golds);
+        if (room5.rows.length) {
+          const strip = aheadStrip(room5.rows), card = lookAhead(room5.rows, world.golds);
           strip.position.set(d2.x, b2.y + DOOR_H * 0.3, DOOR_UI_Z + 0.01);
           card.position.set(d2.x, b2.y + DOOR_H * 0.3, 0.45);
           card.visible = false;
@@ -95693,7 +95894,7 @@ ui2.appendChild(speech);
 var v2 = new Ci();
 function toScreen(x2, y2) {
   v2.set(x2, y2, 0).project(camera);
-  return [(v2.x + 1) / 2 * (view2.w / view2.ui), (1 - v2.y) / 2 * uiHigh()];
+  return [(v2.x + 1) / 2 * (view3.w / view3.ui), (1 - v2.y) / 2 * uiHigh()];
 }
 __name(toScreen, "toScreen");
 function dropEnemyMesh(id3) {
@@ -96153,7 +96354,7 @@ __name(puddlePath, "puddlePath");
 function puddles(pools2, flying2) {
   const faces2 = /* @__PURE__ */ new Map();
   for (const q2 of pools2) faces2.set(q2.on, [...faces2.get(q2.on) ?? [], q2]);
-  for (const [on3, list] of faces2) {
+  for (const [on4, list] of faces2) {
     const runs = [];
     for (const q2 of list.map((q3) => ({ ...q3, a: q3.mid - q3.long / 2, b: q3.mid + q3.long / 2 })).sort((m2, n2) => m2.a - n2.a)) {
       const last4 = runs.at(-1);
@@ -96164,19 +96365,19 @@ function puddles(pools2, flying2) {
     }
     for (const r2 of runs) {
       const across3 = r2.size * 88 / 96, n2 = Math.max(1, Math.ceil((r2.b - r2.a - across3) / (across3 * 0.6)) + 1);
-      const step5 = n2 > 1 ? (r2.b - r2.a - across3) / (n2 - 1) : 0, face = Number(on3.slice(1));
+      const step5 = n2 > 1 ? (r2.b - r2.a - across3) / (n2 - 1) : 0, face = Number(on4.slice(1));
       const off = r2.size * (88 / 96 - 0.5) - 0.06;
-      const place2 = /* @__PURE__ */ __name((along2, k2) => {
+      const place3 = /* @__PURE__ */ __name((along2, k2) => {
         const lift2 = off - r2.size * (1 - k2) * (88 / 96 - 0.5);
-        return on3[0] === "F" ? { x: along2, y: face + lift2 } : { x: on3[0] === "R" ? face - lift2 : face + lift2, y: along2 };
+        return on4[0] === "F" ? { x: along2, y: face + lift2 } : { x: on4[0] === "R" ? face - lift2 : face + lift2, y: along2 };
       }, "place");
       for (let i2 = 0; i2 < n2; i2++) {
         const along2 = n2 > 1 ? r2.a + across3 / 2 + step5 * i2 : (r2.a + r2.b) / 2;
         const k2 = n2 > 1 ? 0.88 + 0.24 * (Math.sin(i2 * 12.9898 + r2.a * 78.233) * 43758.5453 % 1 + 1) % 1 : 1;
-        for (const art of ["puddleRim", "puddle"]) flying2[art].push({ ...place2(along2, k2), w: r2.size * k2, h: r2.size * k2, turn: r2.turn, flip: i2 % 2 === 1, z: 0.6 });
+        for (const art of ["puddleRim", "puddle"]) flying2[art].push({ ...place3(along2, k2), w: r2.size * k2, h: r2.size * k2, turn: r2.turn, flip: i2 % 2 === 1, z: 0.6 });
       }
       const shines = Math.max(1, Math.round((r2.b - r2.a) / 1.5));
-      for (let j2 = 0; j2 < shines; j2++) flying2.puddleGloss.push({ ...place2(r2.a + (r2.b - r2.a) * (j2 + 0.5) / shines, 1), w: r2.size, h: r2.size, turn: r2.turn, flip: j2 % 2 === 1, z: 0.6 });
+      for (let j2 = 0; j2 < shines; j2++) flying2.puddleGloss.push({ ...place3(r2.a + (r2.b - r2.a) * (j2 + 0.5) / shines, 1), w: r2.size, h: r2.size, turn: r2.turn, flip: j2 % 2 === 1, z: 0.6 });
     }
   }
 }
@@ -96201,7 +96402,7 @@ var blob = /* @__PURE__ */ __name((g2, x2, y2, r2, fill) => {
   g2.fillStyle = fill;
   g2.fill();
 }, "blob");
-var shape2 = /* @__PURE__ */ __name((g2, pts, fill) => {
+var shape3 = /* @__PURE__ */ __name((g2, pts, fill) => {
   g2.beginPath();
   pts.forEach(([x2, y2], i2) => i2 ? g2.lineTo(x2, y2) : g2.moveTo(x2, y2));
   g2.closePath();
@@ -96321,9 +96522,9 @@ var ART = {
   }),
   glint: drawn((g2) => {
     g2.lineWidth = 3;
-    shape2(g2, star2(4, 48, 48, 46, 19), "#ffe45c");
+    shape3(g2, star2(4, 48, 48, 46, 19), "#ffe45c");
     g2.lineWidth = 0;
-    shape2(g2, star2(4, 48, 48, 30, 11), "#ffffff");
+    shape3(g2, star2(4, 48, 48, 30, 11), "#ffffff");
   }),
   // a mana bolt: a bright blue dart with a tail, pointing right (it is turned to the way it flies).
   // It was a purple ball, which is the Sorcerer's orb. Drawn square and shown twice as long as tall
@@ -96354,17 +96555,17 @@ var ART = {
     blob(g2, 38, 36, 9, "#fff");
   }),
   knife: drawn((g2) => {
-    shape2(g2, [[6, 40], [28, 40], [28, 56], [6, 56]], "#7a5a3c");
-    shape2(g2, [[28, 34], [70, 34], [92, 48], [70, 62], [28, 62]], "#e6edf2");
+    shape3(g2, [[6, 40], [28, 40], [28, 56], [6, 56]], "#7a5a3c");
+    shape3(g2, [[28, 34], [70, 34], [92, 48], [70, 62], [28, 62]], "#e6edf2");
   }),
   arrow: drawn((g2) => {
-    shape2(g2, [[4, 30], [22, 40], [22, 56], [4, 66], [12, 48]], "#5fbf4a");
-    shape2(g2, [[18, 43], [70, 43], [70, 53], [18, 53]], "#c9a06a");
-    shape2(g2, [[66, 30], [94, 48], [66, 66]], "#e6edf2");
+    shape3(g2, [[4, 30], [22, 40], [22, 56], [4, 66], [12, 48]], "#5fbf4a");
+    shape3(g2, [[18, 43], [70, 43], [70, 53], [18, 53]], "#c9a06a");
+    shape3(g2, [[66, 30], [94, 48], [66, 66]], "#e6edf2");
   }),
   // a falling fire bolt: a flame with its point trailing behind
   fire: drawn((g2) => {
-    shape2(g2, [[4, 48], [40, 22], [70, 20], [90, 36], [92, 60], [70, 76], [40, 74]], "#ff7a3d");
+    shape3(g2, [[4, 48], [40, 22], [70, 20], [90, 36], [92, 60], [70, 76], [40, 74]], "#ff7a3d");
     g2.lineWidth = 0;
     g2.beginPath();
     g2.ellipse(64, 48, 20, 15, 0, 0, Math.PI * 2);
@@ -96372,7 +96573,7 @@ var ART = {
     g2.fill();
   }),
   blast: drawn((g2) => {
-    shape2(g2, star2(11, 48, 48, 44, 27), "#ff8a3d");
+    shape3(g2, star2(11, 48, 48, 44, 27), "#ff8a3d");
     g2.lineWidth = 0;
     g2.beginPath();
     star2(11, 48, 48, 28, 15, 0.28).forEach(([x2, y2], i2) => i2 ? g2.lineTo(x2, y2) : g2.moveTo(x2, y2));
@@ -96394,13 +96595,13 @@ var ART = {
   // status marks, shown over an enemy's health bar: a snowflake (chilled), a stake (rooted),
   // a down arrow (weakened) and a drop (poisoned or burning). A shape each, never colour alone.
   Chill: drawn((g2) => {
-    shape2(g2, star2(6, 48, 48, 42, 16), "#bfe6ff");
+    shape3(g2, star2(6, 48, 48, 42, 16), "#bfe6ff");
   }),
   Root: drawn((g2) => {
-    shape2(g2, [[14, 14], [82, 14], [82, 34], [60, 34], [48, 90], [36, 34], [14, 34]], "#b98d62");
+    shape3(g2, [[14, 14], [82, 14], [82, 34], [60, 34], [48, 90], [36, 34], [14, 34]], "#b98d62");
   }),
   Weak: drawn((g2) => {
-    shape2(g2, [[34, 8], [62, 8], [62, 46], [84, 46], [48, 90], [12, 46], [34, 46]], "#b79be0");
+    shape3(g2, [[34, 8], [62, 8], [62, 46], [84, 46], [48, 90], [12, 46], [34, 46]], "#b79be0");
   }),
   // Leapfrog's mark (TRIP-222): a red crosshair, the crit it promises
   Marked: drawn((g2) => {
@@ -96428,7 +96629,7 @@ var ART = {
   }),
   // stunned: not a mark over the bar, but three of these circling its head
   Stun: drawn((g2) => {
-    shape2(g2, star2(5, 48, 48, 44, 19), "#ffd84a");
+    shape3(g2, star2(5, 48, 48, 44, 19), "#ffd84a");
   }),
   // a mender's beam (TRIP-65): a green band with a bright core, ink-edged like everything else.
   // Drawn square and stretched from the mender to the friend it mends
@@ -96446,23 +96647,23 @@ var ART = {
   }),
   // a mender's mark, over its head, and the sparks its beam leaves on what it mends: a green cross
   mend: drawn((g2) => {
-    shape2(g2, [[36, 8], [60, 8], [60, 36], [88, 36], [88, 60], [60, 60], [60, 88], [36, 88], [36, 60], [8, 60], [8, 36], [36, 36]], "#5fd36e");
+    shape3(g2, [[36, 8], [60, 8], [60, 36], [88, 36], [88, 60], [60, 60], [60, 88], [36, 88], [36, 60], [8, 60], [8, 36], [36, 36]], "#5fd36e");
   }),
   // the Knight's Charge (TRIP-155): a glint on the shield when a bash is ready, cream; gold when
   // the run has made it a double (`chargeMarks`)
   shieldGlint: drawn((g2) => {
     g2.lineWidth = 5;
-    shape2(g2, star2(4, 48, 48, 44, 13, -Math.PI / 2), "#fff4d6");
+    shape3(g2, star2(4, 48, 48, 44, 13, -Math.PI / 2), "#fff4d6");
     blob(g2, 48, 48, 6, "#ffffff");
   }),
   shieldGold: drawn((g2) => {
     g2.lineWidth = 5;
-    shape2(g2, star2(4, 48, 48, 44, 13, -Math.PI / 2), "#ffc93c");
+    shape3(g2, star2(4, 48, 48, 44, 13, -Math.PI / 2), "#ffc93c");
     blob(g2, 48, 48, 6, "#fff4d6");
   }),
   spark: drawn((g2) => {
     g2.lineWidth = 4;
-    shape2(g2, [[38, 14], [58, 14], [58, 38], [82, 38], [82, 58], [58, 58], [58, 82], [38, 82], [38, 58], [14, 58], [14, 38], [38, 38]], "#c8ffcc");
+    shape3(g2, [[38, 14], [58, 14], [58, 38], [82, 38], [82, 58], [58, 58], [58, 82], [38, 82], [38, 58], [14, 58], [14, 38], [38, 38]], "#c8ffcc");
   }),
   // a linker's chain (TRIP-77): one gold link, drawn as a ring and shown flattened along the chain;
   // over the linker and on the friend it holds (`Linked`: no damage gets through), a padlock
@@ -96511,16 +96712,16 @@ var ART = {
     g2.stroke();
   }),
   Guard: drawn((g2) => {
-    shape2(g2, [[16, 12], [80, 12], [80, 46], [48, 88], [16, 46]], "#7fd6cd");
+    shape3(g2, [[16, 12], [80, 12], [80, 46], [48, 88], [16, 46]], "#7fd6cd");
     g2.lineWidth = 0;
-    shape2(g2, [[34, 26], [62, 26], [62, 44], [48, 64], [34, 44]], "#d9fffb");
+    shape3(g2, [[34, 26], [62, 26], [62, 44], [48, 64], [34, 44]], "#d9fffb");
   }),
   // a gravedigger (TRIP-79): its shovel (drawn pointing right, blade down-right), its gravestone
   // mark, the clods its dig throws, the skull rising out of the body, and the mark of a risen one
   shovel: drawn((g2) => {
     g2.lineWidth = 5;
-    shape2(g2, [[8, 10], [20, 6], [66, 62], [58, 70]], "#a0703f");
-    shape2(g2, [[54, 58], [74, 50], [92, 80], [80, 92], [52, 82]], "#aab4bc");
+    shape3(g2, [[8, 10], [20, 6], [66, 62], [58, 70]], "#a0703f");
+    shape3(g2, [[54, 58], [74, 50], [92, 80], [80, 92], [52, 82]], "#aab4bc");
   }),
   grave: drawn((g2) => {
     g2.beginPath();
@@ -96541,7 +96742,7 @@ var ART = {
     g2.stroke();
   }),
   clod: drawn((g2) => {
-    shape2(g2, [[20, 30], [60, 14], [86, 46], [62, 82], [22, 70]], "#7a5a3c");
+    shape3(g2, [[20, 30], [60, 14], [86, 46], [62, 82], [22, 70]], "#7a5a3c");
   }),
   skull: drawn((g2) => {
     g2.beginPath();
@@ -96577,10 +96778,10 @@ var ART = {
     g2.fillRect(0, 0, 96, 96);
   })])),
   eliteSwift: drawn((g2) => {
-    for (const x2 of [0, 34]) shape2(g2, [[8 + x2, 14], [30 + x2, 14], [58 + x2, 48], [30 + x2, 82], [8 + x2, 82], [36 + x2, 48]], "#5fd0ff");
+    for (const x2 of [0, 34]) shape3(g2, [[8 + x2, 14], [30 + x2, 14], [58 + x2, 48], [30 + x2, 82], [8 + x2, 82], [36 + x2, 48]], "#5fd0ff");
   }),
   eliteThorned: drawn((g2) => {
-    shape2(g2, star2(9, 48, 48, 46, 24), "#e8484f");
+    shape3(g2, star2(9, 48, 48, 46, 24), "#e8484f");
     blob(g2, 48, 48, 12, "#ffd0d0");
   }),
   eliteSplitting: drawn((g2) => {
@@ -96592,7 +96793,7 @@ var ART = {
   }),
   // warded by a hexer (magic does half): a violet shield
   Ward: drawn((g2) => {
-    shape2(g2, [[16, 12], [80, 12], [80, 46], [48, 88], [16, 46]], "#b48cf0");
+    shape3(g2, [[16, 12], [80, 12], [80, 46], [48, 88], [16, 46]], "#b48cf0");
   }),
   Poison: drawn((g2) => {
     g2.beginPath();
@@ -96607,7 +96808,7 @@ var ART = {
   // caltrops: a row of little four-point spikes. Drawn square, shown wide and low
   caltrops: drawn((g2) => {
     g2.lineWidth = 4;
-    for (const x2 of [16, 48, 80]) shape2(g2, star2(4, x2, 52, 15, 5, Math.PI / 4), "#9aa4ad");
+    for (const x2 of [16, 48, 80]) shape3(g2, star2(4, x2, 52, 15, 5, Math.PI / 4), "#9aa4ad");
   }),
   // what a kill drops: an experience shard (a gem) and a heart
   // a zone boss's material (TRIP-224), drawn in code: the Thornmother's barbs (a green burr), the
@@ -96616,7 +96817,7 @@ var ART = {
   mat0: drawn((g2) => {
     for (let i2 = 0; i2 < 7; i2++) {
       const a2 = i2 / 7 * Math.PI * 2;
-      shape2(g2, [[48 + 22 * Math.cos(a2 - 0.3), 52 + 22 * Math.sin(a2 - 0.3)], [48 + 42 * Math.cos(a2), 52 + 42 * Math.sin(a2)], [48 + 22 * Math.cos(a2 + 0.3), 52 + 22 * Math.sin(a2 + 0.3)]], STEPS2[0].dark);
+      shape3(g2, [[48 + 22 * Math.cos(a2 - 0.3), 52 + 22 * Math.sin(a2 - 0.3)], [48 + 42 * Math.cos(a2), 52 + 42 * Math.sin(a2)], [48 + 22 * Math.cos(a2 + 0.3), 52 + 22 * Math.sin(a2 + 0.3)]], STEPS2[0].dark);
     }
     g2.beginPath();
     g2.arc(48, 52, 26, 0, Math.PI * 2);
@@ -96626,7 +96827,7 @@ var ART = {
     blob(g2, 39, 43, 7, "#e4ffd0");
   }),
   mat1: drawn((g2) => {
-    shape2(g2, [[12, 26], [84, 26], [84, 74], [12, 74]], STEPS2[1].color);
+    shape3(g2, [[12, 26], [84, 26], [84, 74], [12, 74]], STEPS2[1].color);
     g2.lineWidth = 4;
     g2.beginPath();
     g2.moveTo(12, 42);
@@ -96638,19 +96839,19 @@ var ART = {
     blob(g2, 30, 50, 5, "#f4fbff");
   }),
   mat2: drawn((g2) => {
-    shape2(g2, [[10, 70], [22, 32], [86, 32], [74, 70]], STEPS2[2].color);
+    shape3(g2, [[10, 70], [22, 32], [86, 32], [74, 70]], STEPS2[2].color);
     g2.lineWidth = 0;
-    shape2(g2, [[26, 40], [78, 40], [76, 46], [24, 46]], "#a9b7c6");
+    shape3(g2, [[26, 40], [78, 40], [76, 46], [24, 46]], "#a9b7c6");
   }),
   ...Object.fromEntries([0, 1, 2].map((i2) => [`spark${i2}`, drawn((g2) => {
     g2.lineWidth = 5;
-    shape2(g2, star2(4, 48, 48, 44, 12, -Math.PI / 2), STEPS2[i2].color);
+    shape3(g2, star2(4, 48, 48, 44, 12, -Math.PI / 2), STEPS2[i2].color);
     blob(g2, 48, 48, 8, "#ffffff");
   })])),
   shard: drawn((g2) => {
-    shape2(g2, [[48, 6], [80, 40], [48, 90], [16, 40]], "#5ee0c8");
+    shape3(g2, [[48, 6], [80, 40], [48, 90], [16, 40]], "#5ee0c8");
     g2.lineWidth = 0;
-    shape2(g2, [[48, 18], [62, 40], [48, 50], [34, 40]], "#d8fff6");
+    shape3(g2, [[48, 18], [62, 40], [48, 50], [34, 40]], "#d8fff6");
   }),
   // a skill-point token (TRIP-243): the tree point's gold triangle on a cream coin, in a warm glow,
   // so it reads as a point to spend and not as a shard
@@ -96664,9 +96865,9 @@ var ART = {
     blob(g2, 48, 48, 28, "#fff6d8");
     g2.stroke();
     g2.lineWidth = 4;
-    shape2(g2, [[48, 30], [65, 60], [31, 60]], "#ffc21a");
+    shape3(g2, [[48, 30], [65, 60], [31, 60]], "#ffc21a");
     g2.lineWidth = 0;
-    shape2(g2, [[48, 37], [53, 47], [45, 47]], "#fff6c4");
+    shape3(g2, [[48, 37], [53, 47], [45, 47]], "#fff6c4");
   }),
   heart: drawn((g2) => {
     g2.beginPath();
@@ -96702,7 +96903,7 @@ var ART = {
     g2.strokeStyle = "#e0a93a";
     for (const i2 of [-2, -1, 0, 1, 2]) {
       const bx = 48 + i2 * 15, tx = 48 + i2 * 21, ty = 4 + Math.abs(i2) * 12;
-      shape2(g2, [[bx - 7, 74], [tx, ty], [bx + 7, 74]], i2 % 2 ? "#fff8d6" : "#ffe88f");
+      shape3(g2, [[bx - 7, 74], [tx, ty], [bx + 7, 74]], i2 % 2 ? "#fff8d6" : "#ffe88f");
     }
     g2.restore();
     const ring2 = /* @__PURE__ */ __name((w2, c2) => {
@@ -96721,8 +96922,8 @@ var ART = {
   ...Object.fromEntries(["spade", "heart", "club", "diamond"].map((suit) => [`card_${suit}`, drawn((g2) => paintCard(g2, suit))])),
   // the Alchemist's acid bottle (TRIP-58): a round green flask with a cork, tumbling as it flies
   bottle: drawn((g2) => {
-    shape2(g2, [[38, 8], [58, 8], [58, 22], [38, 22]], "#b98d62");
-    shape2(g2, [[40, 22], [56, 22], [56, 40], [40, 40]], "#d9f2e4");
+    shape3(g2, [[38, 8], [58, 8], [58, 22], [38, 22]], "#b98d62");
+    shape3(g2, [[40, 22], [56, 22], [56, 40], [40, 40]], "#d9f2e4");
     blob(g2, 48, 62, 28, "#7ed957");
     g2.stroke();
     blob(g2, 38, 54, 7, "#e6ffd9");
@@ -96762,7 +96963,7 @@ var ART = {
   // you (the sim's `splash_core`, TRIP-190): touch it and you are thrown, under your feet a rocket
   // jump; the rest of the splat hits enemies only. Your own acid never hurts you
   splash: drawn((g2) => {
-    shape2(g2, star2(9, 48, 48, 44, 24, 0.2), "#7ed957");
+    shape3(g2, star2(9, 48, 48, 44, 24, 0.2), "#7ed957");
     const r2 = 48 * splash_core;
     g2.beginPath();
     g2.arc(48, 48, r2 - 2, 0, Math.PI * 2);
@@ -96807,7 +97008,7 @@ var ART = {
     stem(66, 12, "#4d6b2a");
     stem(48, 2, "#6b8f34");
     for (const [x2, y2, d2] of [[24, 70, -1], [36, 46, 1], [22, 30, -1], [60, 64, 1], [72, 40, 1], [56, 24, -1], [46, 82, -1], [50, 12, 1]])
-      shape2(g2, [[x2, y2 - 5], [x2 + d2 * 16, y2 - 9], [x2, y2 + 4]], "#f1e3c2");
+      shape3(g2, [[x2, y2 - 5], [x2 + d2 * 16, y2 - 9], [x2, y2 + 4]], "#f1e3c2");
     blob(g2, 70, 20, 6, "#c0304a");
     blob(g2, 28, 56, 5, "#c0304a");
   }),
@@ -96845,7 +97046,7 @@ var ART = {
   // the Thornmother's tells over her head: her charge (an arrow the way she will go) and her squeal
   // (a piglet's snout); her roar shows a sprig of bramble
   charge: drawn((g2) => {
-    shape2(g2, [[8, 34], [56, 34], [56, 14], [90, 48], [56, 82], [56, 62], [8, 62]], "#ffd23d");
+    shape3(g2, [[8, 34], [56, 34], [56, 14], [90, 48], [56, 82], [56, 62], [8, 62]], "#ffd23d");
   }),
   snout: drawn((g2) => {
     g2.beginPath();
@@ -96869,7 +97070,7 @@ var ART = {
     g2.stroke();
   }),
   bell: drawn((g2) => {
-    shape2(g2, [[30, 20], [66, 20], [72, 56], [84, 72], [12, 72], [24, 56]], "#d9a441");
+    shape3(g2, [[30, 20], [66, 20], [72, 56], [84, 72], [12, 72], [24, 56]], "#d9a441");
     blob(g2, 48, 80, 8, "#8a5a1c");
     blob(g2, 48, 14, 7, "#8a5a1c");
   }),
@@ -96899,7 +97100,7 @@ var ART = {
     g2.stroke();
   }),
   rock: drawn((g2) => {
-    shape2(g2, [[18, 30], [44, 12], [76, 20], [88, 52], [70, 82], [32, 84], [10, 60]], "#8b8580");
+    shape3(g2, [[18, 30], [44, 12], [76, 20], [88, 52], [70, 82], [32, 84], [10, 60]], "#8b8580");
     blob(g2, 40, 34, 9, "#b9b2aa");
   }),
   shadow: drawn((g2) => {
@@ -96938,7 +97139,7 @@ var ART = {
     g2.fill();
   }),
   boom: drawn((g2) => {
-    shape2(g2, star2(11, 48, 48, 46, 26), "#ffb43d");
+    shape3(g2, star2(11, 48, 48, 46, 26), "#ffb43d");
     g2.lineWidth = 0;
     g2.beginPath();
     star2(11, 48, 48, 28, 16).forEach(([x2, y2], i2) => i2 ? g2.lineTo(x2, y2) : g2.moveTo(x2, y2));
@@ -97212,7 +97413,7 @@ var ART = {
     })],
     [`popChip${k2}`, drawn((g2) => {
       g2.lineWidth = 8;
-      shape2(g2, [[48, 6], [84, 48], [48, 90], [12, 48]], deep);
+      shape3(g2, [[48, 6], [84, 48], [48, 90], [12, 48]], deep);
     })]
   ]))
 };
@@ -97480,8 +97681,8 @@ var charge = { grade: 0, since: 0 };
 var runup = document.getElementById("runup");
 function runupMeter(p2, px, py, grade2) {
   const need = p2.hp > 0 ? charge_run(p2) : 0, full = need > 0 ? charge_double_run(p2) : 0;
-  const on3 = full > 0 && p2.run > 0;
-  runup.classList.toggle("on", on3);
+  const on4 = full > 0 && p2.run > 0;
+  runup.classList.toggle("on", on4);
   if (!full) return;
   runup.style.setProperty("--f", Math.min(1, p2.run / full));
   runup.style.setProperty("--t", need / full);
@@ -97719,7 +97920,7 @@ function numLook(cls) {
   return look2;
 }
 __name(numLook, "numLook");
-var numRes = /* @__PURE__ */ __name(() => view2.ui * (devicePixelRatio || 1), "numRes");
+var numRes = /* @__PURE__ */ __name(() => view3.ui * (devicePixelRatio || 1), "numRes");
 function numPic(text2, cls) {
   const res = numRes(), key5 = `${cls}|${text2}|${res}`;
   let pic = numPics.get(key5);
@@ -97816,10 +98017,10 @@ function drawNumbers(now) {
     for (const m2 of numMeshes) m2.visible = false;
     return;
   }
-  Object.assign(numCam, { right: view2.w / view2.ui, bottom: -uiHigh() });
+  Object.assign(numCam, { right: view3.w / view3.ui, bottom: -uiHigh() });
   numCam.updateProjectionMatrix();
   let n2 = 0;
-  const place2 = /* @__PURE__ */ __name((tex, x2, y2, w2, h2, k2, turn2, alpha) => {
+  const place3 = /* @__PURE__ */ __name((tex, x2, y2, w2, h2, k2, turn2, alpha) => {
     const m2 = numMesh(n2++);
     if (m2.material.map !== tex) {
       m2.material.map = tex;
@@ -97837,9 +98038,9 @@ function drawNumbers(now) {
     const pic = m2.pic, mx = m2.x + dx, my = m2.y + dy - pic.size / 2;
     if (m2.burst) {
       const b2 = Math.min(1, (now - m2.at) / 550), q2 = easeOut(b2), s2 = 0.3 + 1.1 * q2, a2 = b2 < 0.4 ? 1 - 0.1 * (b2 / 0.4) : 0.9 * (1 - (b2 - 0.4) / 0.6);
-      if (b2 < 1) place2(m2.burst, mx, my, 120 * s2, 120 * s2, k2, 35 * q2 * Math.PI / 180, a2 * alpha);
+      if (b2 < 1) place3(m2.burst, mx, my, 120 * s2, 120 * s2, k2, 35 * q2 * Math.PI / 180, a2 * alpha);
     }
-    place2(pic.tex, mx + (pic.w / 2 - pic.cx) * k2, my + (pic.h / 2 - pic.cy) * k2, pic.w, pic.h, k2, 0, alpha);
+    place3(pic.tex, mx + (pic.w / 2 - pic.cx) * k2, my + (pic.h / 2 - pic.cy) * k2, pic.w, pic.h, k2, 0, alpha);
   }
   for (let i2 = n2; i2 < numMeshes.length; i2++) numMeshes[i2].visible = false;
   renderer.autoClear = false;
@@ -98003,7 +98204,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"f43b0dd"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "7e14aeb1aac4" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"ee51ceb"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "7e14aeb1aac4" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -98131,9 +98332,9 @@ function dashHint(p2, px, py, dt2) {
   }
   if (p2.dash_time > 0) dashHintLeft = 0;
   if (!treeScreen.isOpen()) dashHintLeft -= dt2;
-  const on3 = dashHintLeft > 0 && !treeScreen.isOpen() && !(world.reading instanceof Some);
-  if (dashHintEl.style.display !== (on3 ? "block" : "none")) dashHintEl.style.display = on3 ? "block" : "none";
-  if (!on3) return;
+  const on4 = dashHintLeft > 0 && !treeScreen.isOpen() && !(world.reading instanceof Some);
+  if (dashHintEl.style.display !== (on4 ? "block" : "none")) dashHintEl.style.display = on4 ? "block" : "none";
+  if (!on4) return;
   setText(dashHintEl, `${controlHint("dash", 2)}: dash`);
   placeOver(dashHintEl, ...toScreen(px, py + height2 + 1.4));
 }
@@ -98287,13 +98488,13 @@ var feats = createFeatBoard({ save: delta, padIn });
 var buildBoard = /* @__PURE__ */ __name(() => campProp("board", BOARD_X, -0.05, -0.7), "buildBoard");
 function atStall(p2, fresh3) {
   if (!stall || world.depth !== 0 || shop.isOpen() || feats.isOpen() || p2.y > 1.5) return;
-  const spot = Math.abs(p2.x - STALL_X) <= 1.3 ? { x: STALL_X, h: STALL_H, title: "Shop", line: "to look. Delta buys looks, never stats.", screen: shop } : Math.abs(p2.x - BOARD_X) <= 1.2 ? { x: BOARD_X, h: 2.3, title: "Feats", line: "to read. Three goals at a time, each pays Delta.", screen: feats } : null;
-  if (!spot) return;
+  const spot2 = Math.abs(p2.x - STALL_X) <= 1.3 ? { x: STALL_X, h: STALL_H, title: "Shop", line: "to look. Delta buys looks, never stats.", screen: shop } : Math.abs(p2.x - BOARD_X) <= 1.2 ? { x: BOARD_X, h: 2.3, title: "Feats", line: "to read. Three goals at a time, each pays Delta.", screen: feats } : null;
+  if (!spot2) return;
   speech.style.display = "block";
-  setHtml(speech, `<b>${spot.title}</b><p>${controlHint("up")} ${spot.line}</p>`);
-  placeOver(speech, ...toScreen(spot.x, spot.h + 1.6));
+  setHtml(speech, `<b>${spot2.title}</b><p>${controlHint("up")} ${spot2.line}</p>`);
+  placeOver(speech, ...toScreen(spot2.x, spot2.h + 1.6));
   if (fresh3 && !watch) {
-    spot.screen.open();
+    spot2.screen.open();
     speech.style.display = "none";
   }
 }
@@ -98301,8 +98502,8 @@ __name(atStall, "atStall");
 var runFeats = [];
 var zoneFrom = null;
 var FAST_ZONE = 5 * 60;
-function feat(on3) {
-  const f2 = delta.feat(on3);
+function feat(on4) {
+  const f2 = delta.feat(on4);
   if (!f2) return;
   runFeats.push(f2);
   play("pick");
@@ -98580,8 +98781,8 @@ function showTally(extra = {}) {
   summary.classList.toggle("fell", !!t2.fell);
   summary.style.display = "block";
   summary.style.zoom = "";
-  const box3 = summary.getBoundingClientRect(), room4 = ui2.getBoundingClientRect().bottom - box3.top - 8;
-  if (box3.height > room4) summary.style.zoom = room4 / box3.height;
+  const box3 = summary.getBoundingClientRect(), room5 = ui2.getBoundingClientRect().bottom - box3.top - 8;
+  if (box3.height > room5) summary.style.zoom = room5 / box3.height;
   countUp(summary, calm);
 }
 __name(showTally, "showTally");
@@ -98642,11 +98843,11 @@ xpEl.addEventListener("animationend", (e2) => {
 });
 function drawLevelRing(x2, y2, now) {
   const u2 = (now - levelBorn) / 1e3 / LEVEL_UP.ringLive;
-  const on3 = u2 >= 0 && u2 < 1 && !death;
+  const on4 = u2 >= 0 && u2 < 1 && !death;
   const r2 = calm ? LEVEL_UP.ringCalm : LEVEL_UP.ringFrom + (LEVEL_UP.ringTo - LEVEL_UP.ringFrom) * (1 - (1 - u2) ** 3);
   for (const m2 of levelRing) {
-    m2.visible = on3;
-    if (!on3) continue;
+    m2.visible = on4;
+    if (!on4) continue;
     m2.position.set(x2, y2, m2.userData.z);
     m2.scale.setScalar(r2);
     m2.material.opacity = (1 - u2) ** 1.5;
@@ -98704,7 +98905,7 @@ __name(drawHp, "drawHp");
 var statusEl = document.getElementById("status");
 var cardBox = null;
 function fromScreen(sx, sy) {
-  v2.set(sx / (view2.w / view2.ui) * 2 - 1, 1 - sy / uiHigh() * 2, 0).unproject(camera);
+  v2.set(sx / (view3.w / view3.ui) * 2 - 1, 1 - sy / uiHigh() * 2, 0).unproject(camera);
   return [v2.x, v2.y];
 }
 __name(fromScreen, "fromScreen");
@@ -98738,10 +98939,10 @@ var SWEPT_FOR = 1800;
 var swept = { at: -1e9, kills: 0 };
 var comboShown = 0;
 function drawCombo(now) {
-  const n2 = world.combo.count, gold = now - swept.at < SWEPT_FOR, on3 = gold || n2 >= 2;
-  comboEl.classList.toggle("on", on3);
+  const n2 = world.combo.count, gold = now - swept.at < SWEPT_FOR, on4 = gold || n2 >= 2;
+  comboEl.classList.toggle("on", on4);
   comboEl.classList.toggle("swept", gold);
-  if (on3) {
+  if (on4) {
     setText(comboText, `\xD7${gold ? swept.kills : n2}`);
     setText(comboWord, gold ? `whole room +${sweep_xp(zone_at(world.depth))} XP` : `+${combo_bonus(n2 + 1)}% XP`);
   }
@@ -98803,7 +99004,7 @@ function drawMini(p2, x2, top) {
   if (key5 !== miniKey) {
     miniKey = key5;
     const svg = /* @__PURE__ */ __name((kind2, cls = "") => `<svg class="${cls}" viewBox="0 0 12 12"><path d="${SHAPE2[kind2]}"/></svg>`, "svg");
-    const pip = /* @__PURE__ */ __name((kind2, on3) => kind2 === "dash" ? `<i class="pip dash ${on3 ? "ready" : "off"}" data-tip="dash" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}${on3 ? "" : svg(kind2, "fill")}</i>` : `<i class="pip ${on3 ? "" : "off"}" data-tip="${kind2}" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}</i>`, "pip");
+    const pip = /* @__PURE__ */ __name((kind2, on4) => kind2 === "dash" ? `<i class="pip dash ${on4 ? "ready" : "off"}" data-tip="dash" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}${on4 ? "" : svg(kind2, "fill")}</i>` : `<i class="pip ${on4 ? "" : "off"}" data-tip="${kind2}" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}</i>`, "pip");
     const groups = rows2.map(([kind2, ready2, all3]) => all3 > MAX_PIPS ? pip(kind2, ready2 > 0) + `<b>${ready2}</b>` : Array.from({ length: all3 }, (_2, i2) => pip(kind2, i2 < ready2)).join(""));
     if (pies.length) groups.push(pies.map((s2) => `<i class="pip pie" data-tip="skill:${s2.name}" style="--c:${SKILL_COLOR[s2.name] ?? "#ffc23d"}"></i>`).join("") + (timed.length > MAX_PIES ? `<b>+${timed.length - MAX_PIES}</b>` : ""));
     mini.innerHTML = groups.join('<i class="gap"></i>');
@@ -99099,8 +99300,8 @@ async function sendUploads() {
   uploading = false;
 }
 __name(sendUploads, "sendUploads");
-function setSharing(on3) {
-  sharing = on3;
+function setSharing(on4) {
+  sharing = on4;
   try {
     localStorage.setItem("trip.share", sharing ? "on" : "off");
   } catch {
@@ -99116,7 +99317,7 @@ __name(toggleSharing, "toggleSharing");
 setTimeout(sendUploads, 3e3);
 var NOTES_URL = "/api/triangle-notes";
 function noteState(w2) {
-  const p2 = w2.players.head, wide = view2.w / view2.ui;
+  const p2 = w2.players.head, wide = view3.w / view3.ui;
   const seen2 = w2.enemies.toArray().filter((e2) => e2.hp > 0).filter((e2) => {
     const [x2, y2] = toScreen(e2.x, e2.y);
     return x2 >= 0 && x2 <= wide && y2 >= 0 && y2 <= uiHigh();
@@ -99170,23 +99371,23 @@ function snapshot() {
   const c2 = Object.assign(document.createElement("canvas"), { width: renderer.domElement.width, height: renderer.domElement.height });
   c2.getContext("2d").drawImage(renderer.domElement, 0, 0);
   const tree = document.getElementById("tree"), k2 = tree.width / innerWidth;
-  if (treeScreen.isOpen()) c2.getContext("2d").drawImage(tree, view2.x * k2, view2.y * k2, view2.w * k2, view2.h * k2, 0, 0, c2.width, c2.height);
+  if (treeScreen.isOpen()) c2.getContext("2d").drawImage(tree, view3.x * k2, view3.y * k2, view3.w * k2, view3.h * k2, 0, 0, c2.width, c2.height);
   return c2;
 }
 __name(snapshot, "snapshot");
 var heroOnScreen = /* @__PURE__ */ __name(() => {
   const p2 = world.players.head, [x2, y2] = toScreen(p2.x, p2.y + height2 / 2);
-  return [view2.x + x2 * view2.ui, view2.y + y2 * view2.ui];
+  return [view3.x + x2 * view3.ui, view3.y + y2 * view3.ui];
 }, "heroOnScreen");
 var notes = createNoteTool({
   snapshot,
-  view: /* @__PURE__ */ __name(() => view2, "view"),
+  view: /* @__PURE__ */ __name(() => view3, "view"),
   hero: heroOnScreen,
   hud: /* @__PURE__ */ __name(() => document.getElementById("status").getBoundingClientRect(), "hud"),
   save: saveNote,
-  freeze: /* @__PURE__ */ __name((on3) => {
-    hush(on3);
-    document.documentElement.classList.toggle("frozen", on3);
+  freeze: /* @__PURE__ */ __name((on4) => {
+    hush(on4);
+    document.documentElement.classList.toggle("frozen", on4);
     keys3.clear();
   }, "freeze")
 });
@@ -99224,10 +99425,11 @@ function hear(a2, b2) {
     if (kind2 === "Knife" && p2.dashed) continue;
     play(kind2 === "Firebolt!" ? "boom" : kind2 === "Shockwave" || kind2 === "Hammer" ? "wave.shock" : kind2 === "JumpSlash" || kind2 === "DashStrike" ? "swing.light" : kind2 === "Arrow" ? "shoot.bow" : kind2 === "HexDrop" ? "drip" : kind2 === "BigDrop" ? "bigdrip" : "cast");
   }
-  if (b2.enemies.toArray().some((e2) => telegraphing(e2)) && !a2.enemies.toArray().some((e2) => telegraphing(e2))) play("warn");
-  if (b2.kills > a2.kills) play("kill");
+  const tell = b2.enemies.toArray().find((e2) => telegraphing(e2));
+  if (tell && !a2.enemies.toArray().some((e2) => telegraphing(e2))) play("warn", tell.x);
+  if (b2.kills > a2.kills) play("kill", a2.enemies.toArray().find((e2) => e2.hp > 0 && !b2.enemies.toArray().some((f2) => f2.id === e2.id && f2.hp > 0))?.x);
   const foes2 = new Map(a2.enemies.toArray().map((e2) => [e2.id, e2]));
-  for (const e2 of b2.enemies.toArray()) if (foes2.has(e2.id) && foe(foes2.get(e2.id), e2)) play(foe(foes2.get(e2.id), e2));
+  for (const e2 of b2.enemies.toArray()) if (foes2.has(e2.id) && foe(foes2.get(e2.id), e2)) play(foe(foes2.get(e2.id), e2), e2.x);
   for (const s2 of hazards(a2.thorns, b2.thorns)) play(s2);
   if (room_cleared(b2) && !room_cleared(a2) && b2.depth > 0 && b2.depth < last_depth(b2)) play(is_boss2(b2.depth) ? "beaten" : "clear");
 }
@@ -99243,6 +99445,7 @@ function score() {
   bed2 = a2;
   hold("slide", !death && !options2.isOpen() && !treeScreen.isOpen() && sliding(world.players.head));
   hold("fire", !death && npcMeshes.some((m2) => m2.n.role instanceof Campfire));
+  audioFrame(world, camera);
 }
 __name(score, "score");
 var was = { level: null, x: 0, y: 0, enemies: /* @__PURE__ */ new Map() };
@@ -99449,7 +99652,7 @@ function watchWaits(dt2) {
   return watch.step >= watch.end;
 }
 __name(watchWaits, "watchWaits");
-function watchSkip(to2, room4, now) {
+function watchSkip(to2, room5, now) {
   if (watch.scene) {
     for (const [kind2, , v3] of watch.scene.acts) if (kind2 !== "t") watchPick(kind2, v3);
     watch.scene = null;
@@ -99461,7 +99664,7 @@ function watchSkip(to2, room4, now) {
     world = step2(world, watch.input, DT2);
     watch.step++;
     const evs = world.events.toArray();
-    if (!room4) continue;
+    if (!room5) continue;
     watchNotes(prior, world);
     if (evs.some((ev) => ev instanceof Died)) {
       world = startDeath(prior, world, now);
@@ -99497,7 +99700,7 @@ __name(planNote, "planNote");
 function flyIcon(id3) {
   const p2 = world.players.head, [sx, sy] = toScreen(p2.x, p2.y + height2 / 2);
   const pill = pointsEl.querySelector(".plan") ?? pointsEl, r2 = pill.getBoundingClientRect();
-  const tx = (r2.left + r2.width / 2) / view2.ui, ty = (r2.top + r2.height / 2 - view2.y) / view2.ui;
+  const tx = (r2.left + r2.width / 2) / view3.ui, ty = (r2.top + r2.height / 2 - view3.y) / view3.ui;
   const at3 = /* @__PURE__ */ __name((x2, y2, k2) => `translate(${x2}px, ${y2}px) translate(-50%, -50%) scale(${k2})`, "at");
   const el2 = treeScreen.nodeIcon(id3, FLY.size);
   el2.className = "planfly";
@@ -99540,7 +99743,7 @@ function drawWatch() {
   watchEl.style.display = "block";
   const { rep } = watch, m2 = Math.floor(world.time / 60), s2 = String(Math.floor(world.time % 60)).padStart(2, "0");
   const over = watch.step >= watch.end && !watch.scene;
-  const btn = /* @__PURE__ */ __name((id3, label3, on3) => `<button data-w="${id3}"${on3 ? ' class="on"' : ""}>${label3}</button>`, "btn");
+  const btn = /* @__PURE__ */ __name((id3, label3, on4) => `<button data-w="${id3}"${on4 ? ' class="on"' : ""}>${label3}</button>`, "btn");
   const onTree = treeScreen.isOpen();
   watchEl.innerHTML = `<div class="row"><b>${onTree ? `Tree${/^(Took|Class)/.test(watch.notes.at(-1) ?? "") ? ` \xB7 ${watch.notes.at(-1)}` : ""}` : `Replay: ${runTitle(watch)}`}</b>
     ${btn("pause", watch.paused ? "Play" : "Pause")}${[1, 2, 4].map((k2) => btn(`x${k2}`, `${k2}x`, watch.speed === k2)).join("")}
@@ -99677,8 +99880,8 @@ function frameBody(now) {
         const armor2 = (ev.armor < 100 ? " guard" : ev.armor > 100 ? " open" : "") + (ev.plated > 0 ? " plated" : "");
         damageText(ev.x, ev.y, ev.crit ? `${ev.damage}!` : ev.damage, (ev.crit ? "dmg crit" : "dmg") + armor2);
         const w2 = world.players.head.weapon;
-        play(ev.armor < 100 || ev.plated > 0 ? "clank" : ev.crit ? "crit" : `hit.${family(w2)}`);
-        if (ev.step === big_moment) play("last");
+        play(ev.armor < 100 || ev.plated > 0 ? "clank" : ev.crit ? "crit" : `hit.${family(w2)}`, ev.x);
+        if (ev.step === big_moment) play("last", ev.x);
         const struck = world.enemies.toArray().find((e2) => e2.id === ev.id);
         if (struck) {
           fx.hit(ev, struck, w2.shot instanceof Some, now);
@@ -99688,7 +99891,7 @@ function frameBody(now) {
       if (ev instanceof ArrowStopped && ev.on instanceof OffEnemy) {
         const e2 = world.enemies.toArray().find((e3) => e3.id === ev.on.id && overlap2(ev.box, body(e3))), b2 = e2 ? body(e2) : ev.box;
         damageText(b2.x + b2.w / 2, b2.y + b2.h, 0, "dmg guard");
-        play("clank");
+        play("clank", b2.x + b2.w / 2);
       }
       if (ev instanceof Poisoned) damageText(ev.x, ev.y, ev.damage, "dmg poison");
       if (ev instanceof Sickened) {
@@ -99701,14 +99904,14 @@ function frameBody(now) {
       }
       if (ev instanceof Detonated) {
         damageText(ev.x, ev.y, `${ev.damage}!`, "dmg crit catalyst");
-        play("crit");
+        play("crit", ev.x);
       }
       if (ev instanceof Blocked) play("block");
       if (ev instanceof Popped) orbPop(ev, now);
       if (ev instanceof Parried) {
         pops.push({ x: ev.x, y: ev.y, born: now, k: 1.6 });
         floatText(ev.x, ev.y + 0.6, "PARRY", "lvl");
-        play("parry");
+        play("parry", ev.x);
         fx.parry(now);
       }
       if (ev instanceof LevelUp) play("level");
@@ -99765,7 +99968,7 @@ function frameBody(now) {
       if (ev instanceof Clutched) floatText(world.players.head.x, world.players.head.y + 4.2, "Clutch! \xB7 a shard", "lvl clutch", 1600);
       if (ev instanceof Jackpot) jackpot2(ev, now);
       if (ev instanceof Rang) {
-        play("gong");
+        play("gong", ev.x);
         floatText(ev.x, ev.y + 4, "Gong!", "lvl", 1200);
       }
       if (ev instanceof Swept) swept = { at: now, kills: ev.kills };
@@ -100159,7 +100362,7 @@ function frameBody(now) {
   const ease = death ? 1 - Math.exp(-4 * frameDt) : sayRunOver || cam.snap ? 1 : glide;
   cam.snap = false;
   const gx = camera.position.x - cam.jolt.x, gy = camera.position.y - cam.jolt.y;
-  cam.jolt = fx.camera(now, VIEW_H / camera.zoom / view2.h);
+  cam.jolt = fx.camera(now, VIEW_H / camera.zoom / view3.h);
   camera.position.x = gx + (tx - gx) * ease + cam.jolt.x;
   camera.position.y = gy + (ty - gy) * ease + cam.jolt.y;
   const swung2 = active_hitbox(p2);
@@ -100253,7 +100456,7 @@ function frameBody(now) {
     const [sx, sy] = toScreen(near[0].x, near[0].y + npc_box(near[0]).h + 1.2), half = speech.offsetWidth / 2;
     const y2 = Math.max(sy, speech.offsetHeight + 32), hud = document.getElementById("status");
     const left = y2 - speech.offsetHeight < hud.offsetTop + hud.offsetHeight ? hud.offsetLeft + hud.offsetWidth + 12 : 8;
-    placeOver(speech, Math.min(Math.max(sx, left + half), view2.w / view2.ui - half - 8), y2);
+    placeOver(speech, Math.min(Math.max(sx, left + half), view3.w / view3.ui - half - 8), y2);
   }
   if (++frames % 15 === 0) {
     if (watch) drawWatch();
@@ -100272,7 +100475,7 @@ function frameBody(now) {
     if (route.length) pts += `<span class="pill plan">Next: ${treeScreen.nodeName(route.at(-1))} \xB7 ${plan_points(world)} pt${plan_points(world) === 1 ? "" : "s"}</span>`;
     setHtml(pointsEl, pts);
     const r2 = statusEl.getBoundingClientRect();
-    cardBox = { left: r2.left / view2.ui, right: r2.right / view2.ui, top: (r2.top - view2.y) / view2.ui, bottom: (r2.bottom - view2.y) / view2.ui };
+    cardBox = { left: r2.left / view3.ui, right: r2.right / view3.ui, top: (r2.top - view3.y) / view3.ui, bottom: (r2.bottom - view3.y) / view3.ui };
   }
   treeScreen.draw();
   requestAnimationFrame(frame);
@@ -100484,7 +100687,7 @@ function pick4(what) {
 __name(pick4, "pick");
 var titleWas = [];
 var NEXT = 180;
-var padOnTitle = /* @__PURE__ */ __name((on3, armed) => ({ on: on3, armed, dir: 0, at: 0, steps: 0 }), "padOnTitle");
+var padOnTitle = /* @__PURE__ */ __name((on4, armed) => ({ on: on4, armed, dir: 0, at: 0, steps: 0 }), "padOnTitle");
 var titleLoop = false;
 function titlePad(now) {
   if (started) {
@@ -100493,24 +100696,24 @@ function titlePad(now) {
   }
   for (const gp2 of navigator.getGamepads()) {
     if (!gp2) continue;
-    const on3 = gp2.buttons.map((b2) => b2.pressed), w2 = titleWas[gp2.index] ??= padOnTitle(on3, on3);
-    const fresh3 = /* @__PURE__ */ __name((i2) => on3[i2] && !w2.on[i2], "fresh"), letGo2 = /* @__PURE__ */ __name((i2) => !on3[i2] && w2.armed[i2], "letGo");
+    const on4 = gp2.buttons.map((b2) => b2.pressed), w2 = titleWas[gp2.index] ??= padOnTitle(on4, on4);
+    const fresh3 = /* @__PURE__ */ __name((i2) => on4[i2] && !w2.on[i2], "fresh"), letGo2 = /* @__PURE__ */ __name((i2) => !on4[i2] && w2.armed[i2], "letGo");
     const [chose, goBack, startDown] = [letGo2(0) || letGo2(9), letGo2(1), fresh3(9)];
     const x2 = gp2.axes[0] ?? 0, y2 = gp2.axes[1] ?? 0;
-    if (on3.some(Boolean) || dead(x2) || dead(y2)) {
+    if (on4.some(Boolean) || dead(x2) || dead(y2)) {
       lastPad = gp2;
       usingPad = true;
     }
-    if (on3.some(Boolean)) wake();
-    w2.armed = on3.map((o2, i2) => o2 && (w2.armed[i2] || fresh3(i2)));
-    w2.on = on3;
+    if (on4.some(Boolean)) wake();
+    w2.armed = on4.map((o2, i2) => o2 && (w2.armed[i2] || fresh3(i2)));
+    w2.on = on4;
     if (options2.pad(gp2, now)) {
       w2.armed = [];
       if (startDown) options2.start();
       continue;
     }
-    const side2 = asking() ? on3[14] || x2 < -0.5 ? -1 : on3[15] || x2 > 0.5 ? 1 : 0 : 0;
-    const dir = on3[12] || y2 < -0.5 ? -1 : on3[13] || y2 > 0.5 ? 1 : side2;
+    const side2 = asking() ? on4[14] || x2 < -0.5 ? -1 : on4[15] || x2 > 0.5 ? 1 : 0 : 0;
+    const dir = on4[12] || y2 < -0.5 ? -1 : on4[13] || y2 > 0.5 ? 1 : side2;
     if (dir && (dir !== w2.dir || now - w2.at > NEXT * (w2.steps > 1 ? 1 : 2))) {
       move2(dir);
       w2.steps = dir === w2.dir ? w2.steps + 1 : 1;
