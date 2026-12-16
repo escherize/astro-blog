@@ -35229,7 +35229,7 @@ function shot_box(s2) {
   );
 }
 __name(shot_box, "shot_box");
-function home(s2, tx, ty, most) {
+function home(s2, tx, ty, most2) {
   let speed3 = far(s2.vx, s2.vy);
   let $3 = normalize(s2.vx, s2.vy);
   let hx = $3[0];
@@ -35243,7 +35243,7 @@ function home(s2, tx, ty, most) {
   if ($22) {
     return s2;
   } else {
-    let turn2 = min2(absolute_value2(cross), most);
+    let turn2 = min2(absolute_value2(cross), most2);
     let _block;
     let $32 = cross < 0;
     if ($32) {
@@ -42116,7 +42116,7 @@ function grid2(level) {
   let cells3 = /* @__PURE__ */ __name((a2, b2) => {
     let lo2 = truncate(floor(a2));
     let hi2 = truncate(ceiling(b2));
-    let most = range(
+    let most2 = range(
       lo2,
       hi2,
       List$Empty$const,
@@ -42133,13 +42133,13 @@ function grid2(level) {
         }
       }
     );
-    if (most instanceof Empty) {
+    if (most2 instanceof Empty) {
       return prepend(
         truncate(floor((a2 + b2) / 2)),
         List$Empty$const
       );
     } else {
-      return most;
+      return most2;
     }
   }, "cells");
   let $3 = fold2(
@@ -43557,7 +43557,7 @@ function broken(map5, zone, easy) {
   }, "rows_of");
   let $3 = fights(map5);
   let fewest2 = $3[0];
-  let most = $3[1];
+  let most2 = $3[1];
   let $1 = camp_rows;
   let camp_lo = $1[0];
   let camp_hi = $1[1];
@@ -43647,7 +43647,7 @@ function broken(map5, zone, easy) {
       })
     ],
     ["no two non-Fight rooms in a row", no_two_specials(map5)],
-    ["6-8 Fights a path", fewest2 >= fewest_fights && most <= most_fights],
+    ["6-8 Fights a path", fewest2 >= fewest_fights && most2 <= most_fights],
     ["edges into the next row", edges_land(map5)],
     ["one exit goes straight on", straight_on(map5)],
     ["a fork's doors differ", forks_differ(map5)]
@@ -56916,8 +56916,8 @@ function beside_pack(t2, pack) {
       let $4 = walker(s2[2]);
       if ($4) {
         if (best2 instanceof Ok) {
-          let most = best2[0][1];
-          if (most >= n2) {
+          let most2 = best2[0][1];
+          if (most2 >= n2) {
             return best2;
           } else {
             return new Ok([s2, n2]);
@@ -83252,9 +83252,9 @@ function build_points(world2) {
         }
       }
     );
-    let levelled = filter(p2.mods.rules, levels);
-    let rule_levels = length(levelled) - length(
-      unique(levelled)
+    let levelled2 = filter(p2.mods.rules, levels);
+    let rule_levels = length(levelled2) - length(
+      unique(levelled2)
     );
     return nodes2 + (length(p2.trained) + rule_levels) * node_price;
   } else {
@@ -87830,8 +87830,8 @@ var keyName = /* @__PURE__ */ __name((c2) => {
   return named[c2] ?? c2;
 }, "keyName");
 var buttonName = /* @__PURE__ */ __name((n2, gp2) => padName(PAD_NAMES[n2] ?? `Button ${n2}`, gp2), "buttonName");
-var keyHint = /* @__PURE__ */ __name((id3, most = 1) => boundKeys(id3).slice(0, most).map(keyName).join(" / "), "keyHint");
-var padHint = /* @__PURE__ */ __name((id3, gp2, most = 2) => boundPad(id3).slice(0, most).map((n2) => buttonName(n2, gp2)).join(" / "), "padHint");
+var keyHint = /* @__PURE__ */ __name((id3, most2 = 1) => boundKeys(id3).slice(0, most2).map(keyName).join(" / "), "keyHint");
+var padHint = /* @__PURE__ */ __name((id3, gp2, most2 = 2) => boundPad(id3).slice(0, most2).map((n2) => buttonName(n2, gp2)).join(" / "), "padHint");
 function bindKey(id3, s2, code) {
   if (FIXED_KEYS[code]) return [false, `${keyName(code)} ${FIXED_KEYS[code]}. Choose another key.`];
   const old = binds.keys[id3][s2];
@@ -88803,15 +88803,15 @@ function createHudTips({ getWorld }) {
     let end = under;
     for (const at3 of ["card", "room", "hero"]) {
       const hero2 = at3 === "hero", room4 = at3 === "room";
-      const group2 = all3.map((s2, i2) => ({ ...s2, label: labels[i2] })).filter((s2) => s2.at === at3).sort((a2, b2) => mid(a2.box) - mid(b2.box) || a2.box.left - b2.box.left);
-      if (!group2.length) continue;
-      const w2 = Math.max(...group2.map((s2) => s2.label.offsetWidth));
-      const left = Math.min(...group2.map((s2) => s2.box.left)), right = Math.max(...group2.map((s2) => s2.box.right));
+      const group3 = all3.map((s2, i2) => ({ ...s2, label: labels[i2] })).filter((s2) => s2.at === at3).sort((a2, b2) => mid(a2.box) - mid(b2.box) || a2.box.left - b2.box.left);
+      if (!group3.length) continue;
+      const w2 = Math.max(...group3.map((s2) => s2.label.offsetWidth));
+      const left = Math.min(...group3.map((s2) => s2.box.left)), right = Math.max(...group3.map((s2) => s2.box.right));
       const toRight = !hero2 || right + 60 + w2 < innerWidth - 8;
       const x2 = room4 ? Math.max(8, Math.min(innerWidth - w2 - 8, left)) : !hero2 ? status.right + 40 : toRight ? right + 60 : left - 60 - w2;
-      const total = group2.reduce((h2, s2) => h2 + s2.label.offsetHeight + 8, 0);
-      let y2 = hero2 ? Math.max(8, Math.min(innerHeight - total - 8, (group2[0].box.top + group2.at(-1).box.bottom) / 2 - total / 2)) : room4 ? Math.max(end, ...group2.map((s2) => s2.box.bottom)) + 16 : under;
-      for (const s2 of group2) {
+      const total = group3.reduce((h2, s2) => h2 + s2.label.offsetHeight + 8, 0);
+      let y2 = hero2 ? Math.max(8, Math.min(innerHeight - total - 8, (group3[0].box.top + group3.at(-1).box.bottom) / 2 - total / 2)) : room4 ? Math.max(end, ...group3.map((s2) => s2.box.bottom)) + 16 : under;
+      for (const s2 of group3) {
         s2.label.style.width = `${w2}px`;
         const h2 = s2.label.offsetHeight;
         if (at3 === "card") y2 = Math.max(y2, mid(s2.box) - h2 / 2);
@@ -88845,14 +88845,14 @@ var cacheArt = /* @__PURE__ */ __name((zone) => ZONES[Math.max(0, Math.min(3, zo
 var cachePaths = /* @__PURE__ */ __name((zone) => [`cache/${cacheArt(zone)}-ground`, `cache/${cacheArt(zone)}-hang`, "cache/chain", "cache/gem"], "cachePaths");
 var plane = /* @__PURE__ */ __name((THREE, map5, w2, h2) => new THREE.Mesh(new THREE.PlaneGeometry(w2, h2), new THREE.MeshBasicMaterial({ map: map5, transparent: true })), "plane");
 function cacheHazard({ THREE, texture, kind: kind2, zone, rect: r2, roof }) {
-  const name4 = cacheArt(zone), group2 = new THREE.Group(), pivot = new THREE.Group();
-  group2.add(pivot);
+  const name4 = cacheArt(zone), group3 = new THREE.Group(), pivot = new THREE.Group();
+  group3.add(pivot);
   if (kind2 === "thorns") {
     const a3 = GROUND[name4], m3 = plane(THREE, texture(`cache/${name4}-ground`), a3.w, a3.h);
     pivot.position.set(r2.x + r2.w / 2, r2.y - DIP, 0);
     m3.position.y = a3.h / 2 - a3.sink;
     pivot.add(m3);
-    return { group: group2, pivot, hangs: false, len: 0 };
+    return { group: group3, pivot, hangs: false, len: 0 };
   }
   const a2 = HANG[name4], cx = r2.x + r2.w / 2, cy = r2.y + r2.h / 2;
   const join2 = cy + a2.mid - a2.top, len = Math.max(0, roof - join2);
@@ -88865,7 +88865,7 @@ function cacheHazard({ THREE, texture, kind: kind2, zone, rect: r2, roof }) {
     line3.position.y = -len / 2;
     pivot.add(line3);
   }
-  return { group: group2, pivot, hangs: true, len };
+  return { group: group3, pivot, hangs: true, len };
 }
 __name(cacheHazard, "cacheHazard");
 function line2(THREE, map5, w2, period2, len) {
@@ -89267,9 +89267,9 @@ var wingMap = /* @__PURE__ */ __name((THREE, fill) => canvasTexture(THREE, 64, 4
   g2.lineWidth = 4;
   g2.stroke();
 }), "wingMap");
-function campFire({ THREE, group: group2, texture, x: x2, y: y2 }) {
+function campFire({ THREE, group: group3, texture, x: x2, y: y2 }) {
   const add4 = /* @__PURE__ */ __name((m2) => {
-    group2.add(m2);
+    group3.add(m2);
     return m2;
   }, "add");
   const pitH = 2.2 * PX.firepit[1] / PX.firepit[0], pitY = y2 - 0.4;
@@ -89440,9 +89440,9 @@ var pinkGlowMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 128, 12
   g2.fillStyle = r2;
   g2.fillRect(0, 0, 128, 128);
 }), "pinkGlowMap");
-function heartShrine({ THREE, group: group2, x: x2, y: y2 }) {
+function heartShrine({ THREE, group: group3, x: x2, y: y2 }) {
   const add4 = /* @__PURE__ */ __name((m2) => {
-    group2.add(m2);
+    group3.add(m2);
     return m2;
   }, "add");
   y2 -= 0.2;
@@ -89471,10 +89471,10 @@ function summitFlag(THREE, h2) {
   return m2;
 }
 __name(summitFlag, "summitFlag");
-function buildCamp({ THREE, group: group2, texture, at: at3, still: still2, zones, tents }) {
+function buildCamp({ THREE, group: group3, texture, at: at3, still: still2, zones, tents }) {
   const movers = [];
   const add4 = /* @__PURE__ */ __name((...ms2) => {
-    group2.add(...ms2);
+    group3.add(...ms2);
     return ms2[0];
   }, "add");
   const GATE_H = 6, LINTEL = 5.2, gw = at3.gate[1] - at3.gate[0] + 5.2, gx = (at3.gate[0] + at3.gate[1]) / 2;
@@ -89501,7 +89501,7 @@ function buildCamp({ THREE, group: group2, texture, at: at3, still: still2, zone
     m2.scale.x = way;
     return m2;
   });
-  const fire = campFire({ THREE, group: group2, texture, x: at3.fire, y: 0 });
+  const fire = campFire({ THREE, group: group3, texture, x: at3.fire, y: 0 });
   const bench = add4(plane2(THREE, texture("camp/bench"), 2.6, 2.6 * PX.bench[1] / PX.bench[0], at3.bench, -0.3, Z2.prop));
   bench.rotation.z = 0.22;
   const tentMap = texture("camp/tent"), tentH = TENT_W * PX.tent[1] / PX.tent[0], pitched = /* @__PURE__ */ new Map();
@@ -89615,9 +89615,9 @@ function wallAt(r2, open, [a2, b2]) {
 __name(wallAt, "wallAt");
 function shapes(solids) {
   const e2 = 0.02, meet = /* @__PURE__ */ __name((a2, b2) => a2.x <= b2.x + b2.w + e2 && b2.x <= a2.x + a2.w + e2 && a2.y <= b2.y + b2.h + e2 && b2.y <= a2.y + a2.h + e2, "meet");
-  const group2 = solids.map((_2, i2) => i2), root = /* @__PURE__ */ __name((i2) => group2[i2] === i2 ? i2 : group2[i2] = root(group2[i2]), "root");
+  const group3 = solids.map((_2, i2) => i2), root = /* @__PURE__ */ __name((i2) => group3[i2] === i2 ? i2 : group3[i2] = root(group3[i2]), "root");
   solids.forEach((a2, i2) => solids.forEach((b2, j2) => {
-    if (j2 > i2 && meet(a2, b2)) group2[root(j2)] = root(i2);
+    if (j2 > i2 && meet(a2, b2)) group3[root(j2)] = root(i2);
   }));
   const out = /* @__PURE__ */ new Map();
   solids.forEach((r2, i2) => out.set(root(i2), [...out.get(root(i2)) ?? [], r2]));
@@ -91199,6 +91199,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Visual lab: firelight no longer shines through the ground.",
     "The XP bar shows your level and XP separately (Lv 1 \xB7 0 / 18 XP).",
     "Visual lab: lighting now has a sun or moon direction per zone, lightning in the Spire, and boss lighting (the Bell-Keeper's lantern in phase 2, the Warden's flashing tells).",
     "Fixed a rare freeze when a room's pictures loaded slowly.",
@@ -91380,12 +91381,19 @@ var LABS = [
   { id: "atmosphere", name: "Zone atmosphere" }
   // lab-atmos.js (TRIP-440)
 ];
+var levelled = LABS.filter(({ id: id3 }) => !id3.includes("."));
+var most = /* @__PURE__ */ __name((id3) => Math.round((LABS.find((l2) => l2.id === id3)?.max ?? 2) * 10), "most");
+var group2 = /* @__PURE__ */ __name((id3) => id3.split(".")[0], "group");
 function parseLab(text2) {
   const s2 = { off: false };
   try {
     const saved = JSON.parse(text2 || "null");
     if (saved?.off === true) s2.off = true;
     for (const { id: id3 } of LABS) if (saved?.[id3] === false) s2[id3] = false;
+    for (const { id: id3 } of levelled) {
+      const t2 = saved?.level?.[id3];
+      if (Number.isInteger(t2) && t2 >= 0 && t2 !== 10) (s2.level ??= {})[id3] = Math.min(t2, most(id3));
+    }
   } catch {
   }
   return s2;
@@ -91403,14 +91411,28 @@ var save2 = /* @__PURE__ */ __name(() => {
   }
 }, "save");
 var labOn = /* @__PURE__ */ __name((id3) => !state.off && state[id3] !== false, "labOn");
-var labFlags = Object.defineProperties({}, Object.fromEntries(LABS.map(({ id: id3 }) => [id3, {
-  enumerable: true,
-  get: /* @__PURE__ */ __name(() => labOn(id3), "get"),
-  set: /* @__PURE__ */ __name((v3) => {
-    if (v3) delete state[id3];
-    else state[id3] = false;
-  }, "set")
-}])));
+var labLevel = /* @__PURE__ */ __name((id3) => (state.level?.[group2(id3)] ?? 10) / 10, "labLevel");
+function setLevel(id3, tenths) {
+  const t2 = Math.max(0, Math.min(most(id3), Math.round(tenths)));
+  if (t2 === 10) delete state.level?.[id3];
+  else (state.level ??= {})[id3] = t2;
+}
+__name(setLevel, "setLevel");
+var labFlags = Object.defineProperties({}, {
+  ...Object.fromEntries(LABS.map(({ id: id3 }) => [id3, {
+    enumerable: true,
+    get: /* @__PURE__ */ __name(() => labOn(id3), "get"),
+    set: /* @__PURE__ */ __name((v3) => {
+      if (v3) delete state[id3];
+      else state[id3] = false;
+    }, "set")
+  }])),
+  level: { value: Object.defineProperties({}, Object.fromEntries(levelled.map(({ id: id3 }) => [id3, {
+    enumerable: true,
+    get: /* @__PURE__ */ __name(() => labLevel(id3), "get"),
+    set: /* @__PURE__ */ __name((v3) => setLevel(id3, v3 * 10), "set")
+  }]))) }
+});
 var labRows = /* @__PURE__ */ __name(() => [
   { name: "All lab effects", value: /* @__PURE__ */ __name(() => state.off ? "Off" : "On", "value"), flip: /* @__PURE__ */ __name(() => {
     state.off = !state.off;
@@ -91445,6 +91467,7 @@ var KEY3 = {
 var FLOOR = 0.3;
 var LIGHT_Z = 0.15;
 var REACH = 0.45;
+var MARCH = 0.1;
 var FAR = 0.5;
 var LIFT = 0.45;
 var GAIN = 2;
@@ -91503,8 +91526,23 @@ function createLight(THREE, renderer2, scene2) {
   shade2.instanceMatrix = mask2.instanceMatrix;
   [mask2.renderOrder, shade2.renderOrder] = [0, 1];
   const disc = new THREE.ShaderMaterial({
-    vertexShader: "varying vec2 v; varying vec3 c; void main() { v = uv * 2.0 - 1.0; c = instanceColor; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }",
-    fragmentShader: "varying vec2 v; varying vec3 c; void main() { float d = 1.0 - dot(v, v); gl_FragColor = vec4(c * max(d, 0.0) * max(d, 0.0), 1.0); }",
+    uniforms: { key: { value: keyRt.texture }, tile: { value: new THREE.Vector2(1, 1) } },
+    vertexShader: `varying vec2 v, at, o; varying vec3 c;
+      void main() {
+        v = uv * 2.0 - 1.0; c = instanceColor; o = position.xy * length(instanceMatrix[0].xyz);
+        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+        at = gl_Position.xy * 0.5 + 0.5;
+      }`,
+    fragmentShader: `uniform sampler2D key; uniform vec2 tile; varying vec2 v, at, o; varying vec3 c;
+      void main() {
+        float d = 1.0 - dot(v, v), len = length(o), h = max(${MARCH.toFixed(2)}, len / 64.0), solid = 0.0;
+        for (int i = 0; i < 64; i++) {
+          float s = (float(i) + 0.5) * h;
+          if (s > len || solid >= ${REACH.toFixed(2)}) break;
+          solid += texture2D(key, at - o / len * s * tile).g * h;
+        }
+        gl_FragColor = vec4(c * max(d, 0.0) * max(d, 0.0) * (1.0 - smoothstep(${(0.6 * REACH).toFixed(2)}, ${REACH.toFixed(2)}, solid)), 1.0);
+      }`,
     blending: THREE.AdditiveBlending,
     depthTest: false,
     depthWrite: false,
@@ -91584,8 +91622,8 @@ function createLight(THREE, renderer2, scene2) {
   let darkness = 0, last4 = 0;
   const m2 = new THREE.Matrix4(), col = new THREE.Color(), clear3 = new THREE.Color(), screen = new THREE.Vector2();
   function frame2(world2, zone, camera2, now, calm2) {
-    const key5 = KEY3[zone];
-    layer.visible = !!key5 && labOn("lighting");
+    const key5 = KEY3[zone], level = labLevel("lighting");
+    layer.visible = !!key5 && labOn("lighting") && level > 0;
     if (!layer.visible) return;
     renderer2.getDrawingBufferSize(screen);
     for (const [t2, d2] of [[keyRt, 2], [rt2, 4]]) {
@@ -91599,14 +91637,15 @@ function createLight(THREE, renderer2, scene2) {
     lightCam.position.x = camera2.position.x;
     lightCam.position.y = camera2.position.y;
     lightCam.updateProjectionMatrix();
+    disc.uniforms.tile.value.set(1 / vw, 1 / vh2);
     const fresh3 = world2.level !== room4;
     if (fresh3) newRoom(world2.level);
     const kl2 = Math.hypot(key5.dir[0], key5.dir[1]), kx = key5.dir[0] / kl2, ky = key5.dir[1] / kl2;
     shade2.position.set(-kx * REACH, -ky * REACH, 0);
     u2.size.value.copy(screen);
     u2.dir.value.set(kx, ky);
-    u2.lit.value.set(...key5.lit);
-    u2.shade.value.set(...key5.shade);
+    u2.lit.value.set(...key5.lit.map((v3) => v3 ** level));
+    u2.shade.value.set(...key5.shade.map((v3) => v3 ** level));
     u2.sky.value = key5.sky ?? 1;
     const keeper2 = keeperLit(world2), dt2 = Math.min(0.1, Math.max(0, (now - last4) / 1e3));
     last4 = now;
@@ -91630,7 +91669,7 @@ function createLight(THREE, renderer2, scene2) {
       if (n2 >= MAX || Math.abs(L2.x - camera2.position.x) > vw / 2 + L2.r || Math.abs(L2.y - camera2.position.y) > vh2 / 2 + L2.r) continue;
       const r2 = L2.r * (calm2 ? 1 : 1 + 0.04 * Math.sin(now / 70 + L2.x * 3));
       discs.setMatrixAt(n2, m2.makeScale(r2, r2, 1).setPosition(L2.x, L2.y, 0));
-      discs.setColorAt(n2++, col.setRGB(...L2.c).multiplyScalar(GAIN));
+      discs.setColorAt(n2++, col.setRGB(...L2.c).multiplyScalar(GAIN * level));
     }
     discs.count = n2;
     discs.instanceMatrix.needsUpdate = true;
@@ -92785,7 +92824,7 @@ function makeTextures(THREE) {
   return { fog: /* @__PURE__ */ __name(() => tex(fog, true), "fog"), haze: /* @__PURE__ */ __name(() => tex(haze, true), "haze"), shaft: tex(shaft2()), cloud: tex(cloud2()) };
 }
 __name(makeTextures, "makeTextures");
-function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group2, box: box3, floor: floor2, view: view3 }) {
+function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group3, box: box3, floor: floor2, view: view3 }) {
   const a2 = ATMOS[zone.name];
   if (!a2 || !backdrop2) return null;
   textures ??= makeTextures(THREE);
@@ -92810,7 +92849,7 @@ function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group2, box: box3
     const m2 = plane3(wide, h2, t2, color, opacity);
     m2.position.set(mid2, floor2 + h2 / 2 - 0.35, -4.6 + i2 * 2.4);
     m2.userData.ownsMap = true;
-    group2.add(m2);
+    group3.add(m2);
     moving.push((dt2) => {
       t2.offset.x = (t2.offset.x + dt2 * (0.012 + i2 * 0.01)) % 1;
     });
@@ -92829,7 +92868,7 @@ function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group2, box: box3
         m2.material.opacity = opacity * (0.7 + 0.3 * Math.sin(t2 * 0.5 + phase));
       });
     }
-    group2.add(holder);
+    group3.add(holder);
     moving.push((dt2, t2, camera2) => {
       holder.position.y = camera2.position.y + view3[1] * 0.08;
     });
@@ -93054,7 +93093,7 @@ function reaching(h2, foot, drift2, box3) {
 }
 __name(reaching, "reaching");
 function zoneBackdrop(zone, box3) {
-  const group2 = new jl(), wide = box3.x1 - box3.x0;
+  const group3 = new jl(), wide = box3.x1 - box3.x0;
   const farFoot = buried(zone.farFoot ?? FAR_FOOT, FAR_DRIFT, box3), s2 = zone.farScale ?? reaching(FAR_H, farFoot, FAR_DRIFT, box3);
   const copies = /* @__PURE__ */ __name((w2, drift2) => 1 + 2 * Math.ceil((drift2 * wide + 2 * VIEW_H) / (2 * w2)), "copies");
   const far3 = backdropLayer(zone.far, FAR_W, FAR_H, copies(FAR_W * s2, FAR_DRIFT), farFoot, FAR_DRIFT, { scale: s2, mirror: zone.mirror });
@@ -93071,8 +93110,8 @@ function zoneBackdrop(zone, box3) {
   const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W, NEAR_DRIFT), buried(0, NEAR_DRIFT, box3), NEAR_DRIFT, { mirror: zone.mirror });
   near.position.z = -5;
   foliage.backdrop(near, zone.near);
-  group2.add(far3, near);
-  return { group: group2, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3)[0], layers: [far3, near] };
+  group3.add(far3, near);
+  return { group: group3, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3)[0], layers: [far3, near] };
 }
 __name(zoneBackdrop, "zoneBackdrop");
 function washOver(zone, w2, h2, opacity) {
@@ -93280,10 +93319,10 @@ function ground(part, rs2, doors = []) {
   const m2 = new Bs(new ha(c2.width / px, c2.height / px), blockMaterial(map5));
   m2.position.set(x0 + c2.width / px / 2, y0 - c2.height / px / 2, 0);
   m2.userData.ownsMap = true;
-  const solids = rs2.filter((o2) => !o2.one_way), opens2 = part.map((r2) => openEdges(r2, solids)), group2 = new jl().add(m2);
+  const solids = rs2.filter((o2) => !o2.one_way), opens2 = part.map((r2) => openEdges(r2, solids)), group3 = new jl().add(m2);
   if (t2.deco) {
     const bottom = Math.min(...rs2.map((o2) => o2.y)), top = Math.max(...rs2.map((o2) => o2.y + o2.h));
-    part.forEach((r2, i2) => decorate(group2, r2, { top: r2.y + r2.h + 1.8 < top ? opens2[i2].top : [], bottom: r2.y > bottom ? opens2[i2].bottom : [] }, set2, t2.deco, doors));
+    part.forEach((r2, i2) => decorate(group3, r2, { top: r2.y + r2.h + 1.8 < top ? opens2[i2].top : [], bottom: r2.y > bottom ? opens2[i2].bottom : [] }, set2, t2.deco, doors));
   }
   const paint = /* @__PURE__ */ __name(([fill2, cap3]) => {
     const g2 = c2.getContext("2d");
@@ -93304,7 +93343,7 @@ function ground(part, rs2, doors = []) {
     }).finally(() => map5.userData.ready = true);
     map5.userData.files = ["fill", "cap"].map((part2) => `art/tiles/${set2}-${part2}.webp`);
   }
-  return group2;
+  return group3;
 }
 __name(ground, "ground");
 function blockTexture(c2) {
@@ -93340,7 +93379,7 @@ function decoTexture(path) {
   return decoTextures.get(path);
 }
 __name(decoTexture, "decoTexture");
-function decorate(group2, r2, open, set2, deco, doors) {
+function decorate(group3, r2, open, set2, deco, doors) {
   const DOOR_HALF = DOOR_H * 299 / 420 / 2 + 0.15;
   const onDoor = /* @__PURE__ */ __name((cx, half, y0, y1) => doors.some(([dx, dy]) => Math.abs(cx - dx) < half + DOOR_HALF && y0 < dy + DOOR_H && y1 > dy), "onDoor");
   const shortShare = deco.top.filter(([, tall]) => tall <= FRONT_TALL).length / deco.top.length;
@@ -93377,7 +93416,7 @@ function decorate(group2, r2, open, set2, deco, doors) {
       if (!hang) fx.plant(m2, name4);
       m2.userData.deco = name4;
       foliage.plant(m2, name4);
-      group2.add(m2);
+      group3.add(m2);
     }
   }, "place");
   for (const [a2, b2] of open.top) place2(deco.top, a2, b2, r2.y + r2.h, false);
@@ -93939,12 +93978,12 @@ function redShrine(x2, y2) {
   return m2;
 }
 __name(redShrine, "redShrine");
-function empty(group2) {
-  group2.traverse((o2) => {
+function empty(group3) {
+  group3.traverse((o2) => {
     if (o2.geometry) o2.geometry.dispose();
     if (o2.userData.ownsMap) o2.material.map.dispose();
   });
-  group2.clear();
+  group3.clear();
 }
 __name(empty, "empty");
 var DOOR_H = 2.3;
@@ -97271,7 +97310,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"efd240c"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "cc2e50eecf38" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"1abc8cc"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "cc2e50eecf38" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
