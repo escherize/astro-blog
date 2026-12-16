@@ -84959,10 +84959,6 @@ var assetlist_default = [
   ["art/tiles/hedgelands-cap.webp", 97148],
   ["art/tiles/hedgelands-deco/clover.webp", 19650],
   ["art/tiles/hedgelands-deco/daisies.webp", 20434],
-  ["art/tiles/hedgelands-deco/fern.webp", 19456],
-  ["art/tiles/hedgelands-deco/grass1.webp", 10598],
-  ["art/tiles/hedgelands-deco/grass2.webp", 15966],
-  ["art/tiles/hedgelands-deco/grass3.webp", 20350],
   ["art/tiles/hedgelands-deco/mushrooms.webp", 8822],
   ["art/tiles/hedgelands-deco/pebbles.webp", 6588],
   ["art/tiles/hedgelands-deco/roots1.webp", 18974],
@@ -84972,7 +84968,6 @@ var assetlist_default = [
   ["art/tiles/hedgelands-fill.webp", 61440],
   ["art/tiles/spire-cap.webp", 11320],
   ["art/tiles/spire-deco/candles.webp", 9522],
-  ["art/tiles/spire-deco/frost.webp", 11058],
   ["art/tiles/spire-deco/hang-ivy.webp", 15378],
   ["art/tiles/spire-deco/hang-moss.webp", 9414],
   ["art/tiles/spire-deco/hang-pennant.webp", 6676],
@@ -84984,7 +84979,6 @@ var assetlist_default = [
   ["art/tiles/summit-deco/cairn.webp", 12948],
   ["art/tiles/summit-deco/crystals.webp", 9440],
   ["art/tiles/summit-deco/flag.webp", 9620],
-  ["art/tiles/summit-deco/grass.webp", 20848],
   ["art/tiles/summit-deco/hang-banner.webp", 8718],
   ["art/tiles/summit-deco/hang-icicle.webp", 5690],
   ["art/tiles/summit-deco/hang-icicles.webp", 12130],
@@ -84996,7 +84990,6 @@ var assetlist_default = [
   ["art/tiles/warren-deco/crate.webp", 11476],
   ["art/tiles/warren-deco/crystal.webp", 10566],
   ["art/tiles/warren-deco/crystals.webp", 12396],
-  ["art/tiles/warren-deco/drygrass.webp", 18860],
   ["art/tiles/warren-deco/glowcaps.webp", 11390],
   ["art/tiles/warren-deco/hang-chain.webp", 9846],
   ["art/tiles/warren-deco/hang-moss.webp", 8216],
@@ -88725,8 +88718,8 @@ var NONE = new Mi(0, 0, 0, 0);
 var LEAF_TIME = 0.6;
 var RUSTLE_TIME = 0.45;
 var RUSTLE_AGAIN = 350;
-var PLANT = /grass|clover|daisies|fern|strawberry|mushrooms|glowcaps/;
-var LEAF = { drygrass: 13152368, glowcaps: 8378056, mushrooms: 13207402 };
+var PLANT = /clover|daisies|strawberry|mushrooms|glowcaps/;
+var LEAF = { glowcaps: 8378056, mushrooms: 13207402 };
 var round3 = new du(1, 10);
 var flat2 = new ha(1, 1);
 function flashable(material2) {
@@ -91480,6 +91473,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Grass and ferns redrawn: no more pixelated tufts, and no dark lines on the ends of grassy ledges.",
     "The Blocks tooltip reads more plainly.",
     "A soft heartbeat plays when your health is low (Options \u2192 Audio to turn it off); the Sorcerer's orb pops come from where they pop.",
     "Jump slashes (Bandit, Bard, Berserker) only hit what the blade reaches.",
@@ -92044,13 +92038,7 @@ var gust_every = 9;
 var damping = 7;
 var stiffness = 90;
 function give(name4) {
-  if (name4.startsWith("grass")) {
-    return 1;
-  } else if (name4 === "drygrass") {
-    return 1;
-  } else if (name4 === "fern") {
-    return 0.8;
-  } else if (name4 === "flag") {
+  if (name4 === "flag") {
     return 0.7;
   } else if (name4 === "hang-banner") {
     return 0.7;
@@ -94338,7 +94326,9 @@ __name(driftBackdrop, "driftBackdrop");
 var TILES = {
   // fill, capSpan: tiles per texture repeat; cap: the cap's height
   // round: an open corner's radius; lip: how far the cap overhangs an end; wave: how ragged the cap's
-  // foot is; shade: the outline's shadow, and the cap's edge; tufts: grass over the top. A zone's
+  // foot is; shade: the outline's shadow, and the cap's edge; tufts: the two colours of the grass over
+  // its top, a few thin blades a tuft, in every zone (TRIP-500: they took the place of the painted grass
+  // and fern, whose fine inked blades went pixelated at the size they stand on a floor). A zone's
   // colour is baked into its fill and cap (design/tiles/cut_tiles.py LOOK), not laid over them here (TRIP-311)
   // deco: painted pieces (design/tiles/cut_deco.sh) on open tops and hanging under open undersides,
   // [name, height in tiles]; about one a tile, picked by the world's x
@@ -94351,10 +94341,10 @@ var TILES = {
     lip: 0.08,
     wave: 0.07,
     shade: "#5a3a22",
-    tufts: "#5e8a3e",
+    tufts: ["#5e8a3e", "#86ad5a"],
     plank: 2,
     slab: ["#e2b072", "#b98250", "#7a4e2c"],
-    deco: { top: [["grass1", 0.7], ["grass2", 0.55], ["grass3", 0.8], ["clover", 0.65], ["daisies", 0.9], ["fern", 0.6], ["pebbles", 0.4], ["mushrooms", 0.55], ["strawberry", 0.7]], under: [["roots1", 0.75], ["roots2", 0.7], ["roots3", 0.6]] }
+    deco: { top: [["clover", 0.65], ["daisies", 0.9], ["pebbles", 0.4], ["mushrooms", 0.55], ["strawberry", 0.7]], under: [["roots1", 0.75], ["roots2", 0.7], ["roots3", 0.6]] }
   },
   warren: {
     fill: 4,
@@ -94364,9 +94354,10 @@ var TILES = {
     lip: 0.06,
     wave: 0,
     shade: "#3a2416",
+    tufts: ["#9a7f4e", "#c9ad72"],
     plank: 3,
     slab: ["#c79763", "#8f6340", "#5a3a22"],
-    deco: { top: [["crystals", 0.8], ["crystal", 0.9], ["rubble", 0.4], ["rocks", 0.45], ["stake", 0.8], ["glowcaps", 0.6], ["crate", 0.55], ["drygrass", 0.55]], under: [["hang-stalactites", 0.8], ["hang-chain", 0.9], ["hang-moss", 0.7]] }
+    deco: { top: [["crystals", 0.8], ["crystal", 0.9], ["rubble", 0.4], ["rocks", 0.45], ["stake", 0.8], ["glowcaps", 0.6], ["crate", 0.55]], under: [["hang-stalactites", 0.8], ["hang-chain", 0.9], ["hang-moss", 0.7]] }
   },
   spire: {
     fill: 4,
@@ -94376,9 +94367,10 @@ var TILES = {
     lip: 0.1,
     wave: 0,
     shade: "#4e4038",
+    tufts: ["#76876e", "#a7b69f"],
     plank: 2,
     slab: ["#d8cbb8", "#a8998a", "#6e6258"],
-    deco: { top: [["moss", 0.4], ["stone", 0.45], ["candles", 0.6], ["frost", 0.35], ["ivy", 0.25]], under: [["hang-ivy", 0.9], ["hang-pennant", 0.9], ["hang-moss", 0.7]] }
+    deco: { top: [["moss", 0.4], ["stone", 0.45], ["candles", 0.6], ["ivy", 0.25]], under: [["hang-ivy", 0.9], ["hang-pennant", 0.9], ["hang-moss", 0.7]] }
   },
   // the Spire's (internal name 'summit', as its chunks): frosted granite under a ledge of snow, ice and torn banners
   summit: {
@@ -94389,10 +94381,11 @@ var TILES = {
     lip: 0.1,
     wave: 0.04,
     shade: "#2f3a4e",
+    tufts: ["#687f90", "#a3b7c6"],
     plank: 2,
     slab: ["#f2f5f8", "#a9b3c4", "#5d6880", "#e6ecf3"],
     // snow on a dressed ledge of the granite, paler than the walls so it reads as a platform
-    deco: { top: [["crystals", 0.6], ["grass", 0.6], ["cairn", 0.7], ["rock", 0.45], ["flag", 0.9], ["pebbles", 0.35]], under: [["hang-icicles", 0.8], ["hang-icicle", 0.9], ["hang-banner", 1], ["hang-lichen", 0.7]] }
+    deco: { top: [["crystals", 0.6], ["cairn", 0.7], ["rock", 0.45], ["flag", 0.9], ["pebbles", 0.35]], under: [["hang-icicles", 0.8], ["hang-icicle", 0.9], ["hang-banner", 1], ["hang-lichen", 0.7]] }
   }
 };
 var tileImages = /* @__PURE__ */ new Map();
@@ -94683,7 +94676,7 @@ function shadeOutline(g2, t2, path, px, box3) {
 }
 __name(shadeOutline, "shadeOutline");
 function paintCap(g2, r2, t2, open, px, capPat, body3) {
-  const x0 = r2.x, x1 = r2.x + r2.w, y0 = r2.y, y1 = r2.y + r2.h, d2 = SHADE_W;
+  const x0 = r2.x, x1 = r2.x + r2.w, y1 = r2.y + r2.h, d2 = SHADE_W;
   g2.strokeStyle = t2.shade;
   g2.lineCap = "round";
   g2.lineJoin = "round";
@@ -94693,7 +94686,7 @@ function paintCap(g2, r2, t2, open, px, capPat, body3) {
     const L2 = endL ? a2 - t2.lip : a2, Rt2 = endR ? b2 + t2.lip : b2;
     const rl2 = endL ? Math.min(t2.round, capH / 2) : 0, rr2 = endR ? Math.min(t2.round, capH / 2) : 0;
     const foot = /* @__PURE__ */ __name((x2) => y1 - capH + t2.wave * wobble(x2), "foot");
-    const cap2 = new Path2D(), n2 = Math.max(2, Math.ceil((Rt2 - L2) / 0.08));
+    const cap2 = new Path2D(), base = new Path2D(), n2 = Math.max(2, Math.ceil((Rt2 - L2) / 0.08));
     cap2.moveTo(L2, y1 - rl2);
     cap2.arcTo(L2, y1, L2 + rl2, y1, rl2);
     cap2.lineTo(Rt2 - rr2, y1);
@@ -94701,6 +94694,7 @@ function paintCap(g2, r2, t2, open, px, capPat, body3) {
     for (let i2 = 0; i2 <= n2; i2++) {
       const x2 = Rt2 - (Rt2 - L2) * i2 / n2;
       cap2.lineTo(x2, foot(x2));
+      base[i2 ? "lineTo" : "moveTo"](x2, foot(x2));
     }
     cap2.closePath();
     capPat.setTransform(new DOMMatrix().translate(0, y1).scale(1 / px, -1 / px));
@@ -94708,12 +94702,9 @@ function paintCap(g2, r2, t2, open, px, capPat, body3) {
     g2.fill(cap2);
     g2.save();
     g2.clip(cap2);
-    g2.beginPath();
-    g2.rect(L2 - 1, y0, Rt2 - L2 + 2, r2.h - 0.05);
-    g2.clip();
     g2.globalAlpha = 0.6;
     g2.lineWidth = 0.1;
-    g2.stroke(cap2);
+    g2.stroke(base);
     g2.restore();
     const [wallL, wallR] = wallAt(r2, open, [a2, b2]);
     g2.save();
@@ -94721,17 +94712,17 @@ function paintCap(g2, r2, t2, open, px, capPat, body3) {
     if (wallL) shade(g2, t2, L2, 0, L2 - d2, 0, L2 - d2, foot(L2), d2, y1 - foot(L2));
     if (wallR) shade(g2, t2, Rt2, 0, Rt2 + d2, 0, Rt2, foot(Rt2), d2, y1 - foot(Rt2));
     g2.restore();
-    if (t2.tufts) for (let x2 = Math.ceil(L2 * 3) / 3; x2 < Rt2 - 0.15; x2 += 1 / 3) {
+    for (let x2 = Math.ceil(L2 * 3) / 3; x2 < Rt2 - 0.15; x2 += 1 / 3) {
       if (hash(x2) < 0.6) continue;
       const blades = 3 + Math.floor(hash(x2 + 0.3) * 3), cx = x2 + 0.15 * hash(x2 + 0.9);
       for (let i2 = 0; i2 < blades; i2++) {
-        const k2 = hash(x2 + i2 * 7.7), bx = cx + (i2 - (blades - 1) / 2) * 0.05, tall = 0.12 + 0.16 * k2, lean = (i2 - (blades - 1) / 2) * 0.05 + (k2 - 0.5) * 0.06;
+        const k2 = hash(x2 + i2 * 7.7), bx = cx + (i2 - (blades - 1) / 2) * 0.04, tall = 0.09 + 0.12 * k2, lean = (i2 - (blades - 1) / 2) * 0.04 + (k2 - 0.5) * 0.05;
         g2.beginPath();
-        g2.moveTo(bx - 0.03, y1 - 0.04);
-        g2.quadraticCurveTo(bx - 0.02 + lean * 0.3, y1 + tall * 0.6, bx + lean, y1 + tall);
-        g2.quadraticCurveTo(bx + 0.02 + lean * 0.3, y1 + tall * 0.5, bx + 0.03, y1 - 0.04);
+        g2.moveTo(bx - 0.025, y1 - 0.04);
+        g2.quadraticCurveTo(bx - 0.015 + lean * 0.3, y1 + tall * 0.6, bx + lean, y1 + tall);
+        g2.quadraticCurveTo(bx + 0.015 + lean * 0.3, y1 + tall * 0.5, bx + 0.025, y1 - 0.04);
         g2.closePath();
-        g2.fillStyle = i2 % 2 ? t2.tufts : "#86ad5a";
+        g2.fillStyle = t2.tufts[i2 % 2];
         g2.fill();
       }
     }
@@ -98503,7 +98494,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "e8c3fe891404" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "6e4bd04dd7b8" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -98560,7 +98551,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"10d011f"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "e8c3fe891404" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"5668d58"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "6e4bd04dd7b8" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -99562,7 +99553,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "e8c3fe891404" : "dev";
+var BUILD = true ? "6e4bd04dd7b8" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -100150,7 +100141,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "e8c3fe891404" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "6e4bd04dd7b8" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
