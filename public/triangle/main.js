@@ -42747,8 +42747,8 @@ function tucked_in(g2, entry, avoid, spot) {
   let lo2 = fold2(doors, entry[0], min2);
   let hi2 = fold2(doors, entry[0], max3);
   let off_path = min2(1, max3(lo2 - fx2, fx2 - hi2) / 4);
-  let bonus = /* @__PURE__ */ __name((on2, k2) => {
-    if (on2) {
+  let bonus = /* @__PURE__ */ __name((on3, k2) => {
+    if (on3) {
       return k2;
     } else {
       return 0;
@@ -51160,12 +51160,12 @@ var ArrowStopped = class extends CustomType {
   static {
     __name(this, "ArrowStopped");
   }
-  constructor(box3, vx, vy, on2) {
+  constructor(box3, vx, vy, on3) {
     super();
     this.box = box3;
     this.vx = vx;
     this.vy = vy;
-    this.on = on2;
+    this.on = on3;
   }
 };
 var Blocked = class extends CustomType {
@@ -72837,7 +72837,7 @@ function strikes_act(world2, me3, dt2) {
             return r2.one_way && box3.x < r2.x + r2.w && box3.x + box3.w > r2.x && before < r2.y + r2.h && box3.y + box3.h > r2.y + r2.h;
           }
         );
-        let on2 = /* @__PURE__ */ __name((e2) => {
+        let on3 = /* @__PURE__ */ __name((e2) => {
           let b2 = body(e2);
           return any(
             up_through2,
@@ -72865,7 +72865,7 @@ function strikes_act(world2, me3, dt2) {
               filter_map(
                 w3.enemies,
                 (e2) => {
-                  let $23 = on2(e2) && !contains(s2.hit, e2.id);
+                  let $23 = on3(e2) && !contains(s2.hit, e2.id);
                   if ($23) {
                     return new Ok(e2.id);
                   } else {
@@ -85721,9 +85721,9 @@ function init() {
   }
 }
 __name(init, "init");
-function hush(on2) {
+function hush(on3) {
   if (ctx) {
-    if (on2) ctx.suspend();
+    if (on3) ctx.suspend();
     else ctx.resume();
   }
 }
@@ -86030,9 +86030,9 @@ function play(name4) {
 }
 __name(play, "play");
 var held = {};
-function hold(name4, on2) {
+function hold(name4, on3) {
   const h2 = held[name4];
-  if (on2 && !h2 && ctx?.state === "running") {
+  if (on3 && !h2 && ctx?.state === "running") {
     const buf = buffers[TAKES[name4]?.[0]];
     if (!buf) return;
     const src = ctx.createBufferSource(), g2 = ctx.createGain();
@@ -86043,7 +86043,7 @@ function hold(name4, on2) {
     src.start(ctx.currentTime, Math.random() * buf.duration);
     held[name4] = { src, g: g2 };
     played[name4] = (played[name4] || 0) + 1;
-  } else if (!on2 && h2) {
+  } else if (!on3 && h2) {
     const t2 = ctx.currentTime;
     h2.g.gain.setValueAtTime(h2.g.gain.value, t2);
     h2.g.gain.linearRampToValueAtTime(0, t2 + 0.1);
@@ -86196,7 +86196,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   globalThis.addEventListener?.("blur", () => {
     altHeld = false;
   });
-  let view2 = { s: 1, ox: 0, oy: 0 };
+  let view3 = { s: 1, ox: 0, oy: 0 };
   let lastMove = 0, held3 = null, padPrev = {};
   let confirm = null;
   const w0 = getWorld();
@@ -86666,9 +86666,9 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   function pad(gp2, now) {
     const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
     const edge = /* @__PURE__ */ __name((i2) => {
-      const on2 = pressed(i2), was2 = padPrev[i2];
-      padPrev[i2] = on2;
-      return on2 && !was2;
+      const on3 = pressed(i2), was2 = padPrev[i2];
+      padPrev[i2] = on3;
+      return on3 && !was2;
     }, "edge");
     padHeld = false;
     if (!gp2) return open;
@@ -86713,7 +86713,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return true;
   }
   __name(pad, "pad");
-  const toDesign = /* @__PURE__ */ __name((e2) => [(e2.clientX - view2.ox) / view2.s, (e2.clientY - view2.oy) / view2.s], "toDesign");
+  const toDesign = /* @__PURE__ */ __name((e2) => [(e2.clientX - view3.ox) / view3.s, (e2.clientY - view3.oy) / view3.s], "toDesign");
   let mouseNode = null;
   cv.addEventListener("mousemove", (e2) => {
     if (watching() || confirm) return;
@@ -86797,11 +86797,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     lens = L2;
     const t2 = L2.whole ? 1 : T2, tag = L2.whole ? FONTS.tag : F2.tag;
     links.forEach(([a2, b2], i2) => {
-      const on2 = d2.owned.has(a2) && d2.owned.has(b2);
+      const on3 = d2.owned.has(a2) && d2.owned.has(b2);
       if (d2.fogged(byId.get(a2)) || d2.fogged(byId.get(b2))) ctx2.globalAlpha = 0.25;
       const [ax, ay] = project(byId.get(a2).x, byId.get(a2).y), [bx, by] = project(byId.get(b2).x, byId.get(b2).y);
-      ctx2.strokeStyle = on2 ? INK : "rgba(60,40,35,0.32)";
-      ctx2.lineWidth = on2 ? L2.whole ? 2.5 : 4 : L2.whole ? 1 : 1.6;
+      ctx2.strokeStyle = on3 ? INK : "rgba(60,40,35,0.32)";
+      ctx2.lineWidth = on3 ? L2.whole ? 2.5 : 4 : L2.whole ? 1 : 1.6;
       ctx2.beginPath();
       ctx2.moveTo(ax, ay);
       const c2 = bends[i2];
@@ -87206,11 +87206,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     for (const r2 of cardRects) drawFootholdCard(d2, r2, r2.id === focusId, beside2);
   }
   __name(drawFootholds, "drawFootholds");
-  function drawFootholdCard(d2, r2, on2, beside2) {
+  function drawFootholdCard(d2, r2, on3, beside2) {
     const f2 = byId.get(r2.id), K2 = byId.get(f2.cell), cls = K2.kind.name, opens2 = footholdOpens(d2.w, f2.id);
     const { x: x2, y: y2, w: w2, h: h2 } = r2, ix = x2 + 16, iw = w2 - 32;
-    card(x2, y2, w2, h2, on2 ? "#fffaf0" : "#fff");
-    if (on2) {
+    card(x2, y2, w2, h2, on3 ? "#fffaf0" : "#fff");
+    if (on3) {
       ctx2.strokeStyle = GOLD;
       ctx2.lineWidth = 5;
       ctx2.beginPath();
@@ -87259,7 +87259,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx2.roundRect(L2.a.x, L2.a.y, L2.a.w, L2.a.h, 10);
     ctx2.stroke();
     fog.forEach((l2, i2) => say(l2, ix, fogY + i2 * 23 * T2, F2.strong, "#16707f"));
-    if (on2) {
+    if (on3) {
       const by = y2 + h2 - 18 * T2, bw = button(ctl("A", "Enter"), ix, by);
       say("Pick this foothold", ix + bw + 2 * T2, by, F2.strong, "#1d5b2a");
     }
@@ -87454,10 +87454,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const ki2 = tiles.length ? kitIndex % tiles.length : 0;
       const start2 = Math.max(0, Math.min(ki2 - 1, tiles.length - KIT_N));
       tiles.slice(start2, start2 + KIT_N).forEach((t3, j2) => {
-        const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 10, on2 = i2 === ki2;
+        const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 10, on3 = i2 === ki2;
         ctx2.fillStyle = "#fff";
-        ctx2.strokeStyle = on2 ? INK : "rgba(59,43,37,0.35)";
-        ctx2.lineWidth = on2 ? 3 : 1.5;
+        ctx2.strokeStyle = on3 ? INK : "rgba(59,43,37,0.35)";
+        ctx2.lineWidth = on3 ? 3 : 1.5;
         ctx2.beginPath();
         ctx2.roundRect(kx, ky, KW, KH, 12);
         ctx2.fill();
@@ -87508,13 +87508,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const ty2 = y0 + 18 * T2;
       let tabX = x2 + 16;
       tabX += button(ctl("LT", "Z"), tabX, ty2 + 2 * T2) + 2;
-      const pill = /* @__PURE__ */ __name((t3, on2) => {
+      const pill = /* @__PURE__ */ __name((t3, on3) => {
         const tw = width3(t3, F2.tab) + 24 * T2;
-        ctx2.fillStyle = on2 ? INK : "#f1e9df";
+        ctx2.fillStyle = on3 ? INK : "#f1e9df";
         ctx2.beginPath();
         ctx2.roundRect(tabX, ty2 - 18 * T2, tw, 30 * T2, 15 * T2);
         ctx2.fill();
-        say(t3, tabX + tw / 2, ty2 + 4 * T2, F2.tab, on2 ? "#fff" : BODY, "center");
+        say(t3, tabX + tw / 2, ty2 + 4 * T2, F2.tab, on3 ? "#fff" : BODY, "center");
         tabX += tw + 6;
       }, "pill");
       const all3 = tabs.reduce((s2, t3) => s2 + width3(t3, F2.tab) + 24 * T2 + 6, 0), rt2 = buttonW(ctl("RT", "C"));
@@ -87650,11 +87650,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       cv.height = Math.round(ch2 * dpr);
     }
     const s2 = Math.min(cw / W2, ch2 / H2);
-    view2 = { s: s2, ox: (cw - W2 * s2) / 2, oy: (ch2 - H2 * s2) / 2 };
+    view3 = { s: s2, ox: (cw - W2 * s2) / 2, oy: (ch2 - H2 * s2) / 2 };
     ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx2.fillStyle = PAGE;
     ctx2.fillRect(0, 0, cw, ch2);
-    ctx2.setTransform(dpr * s2, 0, 0, dpr * s2, dpr * view2.ox, dpr * view2.oy);
+    ctx2.setTransform(dpr * s2, 0, 0, dpr * s2, dpr * view3.ox, dpr * view3.oy);
     if (focusId == null || !byId.has(focusId)) focusId = defaultFocus();
     const d2 = derive();
     if (asking2 && !d2.p.goal_due) asking2 = false;
@@ -87683,12 +87683,12 @@ __name(createTreeScreen, "createTreeScreen");
 var LAYERS = ["plan", "fog", "regions", "rings"];
 var KEY = "trip.disclosure";
 function reached(facts) {
-  const on2 = [];
-  if (facts.spent >= 3) on2.push("plan");
-  if (facts.fogNext) on2.push("fog");
-  if (facts.bossBeaten) on2.push("regions");
-  if (facts.runsEnded >= 1) on2.push("rings");
-  return on2;
+  const on3 = [];
+  if (facts.spent >= 3) on3.push("plan");
+  if (facts.fogNext) on3.push("fog");
+  if (facts.bossBeaten) on3.push("regions");
+  if (facts.runsEnded >= 1) on3.push("rings");
+  return on3;
 }
 __name(reached, "reached");
 function initial(saved, { playedBefore = false, unlockAll = false } = {}) {
@@ -87707,19 +87707,19 @@ function createDisclosure(storage, opts = {}) {
     saved = storage.getItem(KEY);
   } catch {
   }
-  const on2 = new Set(initial(saved, opts));
+  const on3 = new Set(initial(saved, opts));
   const save3 = /* @__PURE__ */ __name(() => {
     if (!opts.unlockAll) try {
-      storage.setItem(KEY, JSON.stringify([...on2]));
+      storage.setItem(KEY, JSON.stringify([...on3]));
     } catch {
     }
   }, "save");
   if (saved == null) save3();
   return {
-    has: /* @__PURE__ */ __name((layer) => on2.has(layer), "has"),
+    has: /* @__PURE__ */ __name((layer) => on3.has(layer), "has"),
     note(facts) {
-      const fresh3 = reached(facts).filter((l2) => !on2.has(l2));
-      fresh3.forEach((l2) => on2.add(l2));
+      const fresh3 = reached(facts).filter((l2) => !on3.has(l2));
+      fresh3.forEach((l2) => on3.add(l2));
       if (fresh3.length) save3();
       return fresh3;
     }
@@ -87926,9 +87926,9 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
     render();
   }
   __name(toTab, "toTab");
-  function showGuide(on2 = true) {
+  function showGuide(on3 = true) {
     if (playing) {
-      guiding = on2;
+      guiding = on3;
       render();
     }
   }
@@ -87999,9 +87999,9 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
   function pad(gp2, now) {
     const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
     const edge = /* @__PURE__ */ __name((i2) => {
-      const on2 = pressed(i2), was2 = padPrev[i2];
-      padPrev[i2] = on2;
-      return on2 && !was2;
+      const on3 = pressed(i2), was2 = padPrev[i2];
+      padPrev[i2] = on3;
+      return on3 && !was2;
     }, "edge");
     if (gp2) padNow = gp2;
     if (!gp2 || !open) {
@@ -88097,7 +88097,7 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
     }
     if (!open) return;
     const rs2 = rows2();
-    const on2 = /* @__PURE__ */ __name((r2, c2) => r2 === row && (rs2[r2].kind !== "bind" || c2 === col) ? " on" : "", "on");
+    const on3 = /* @__PURE__ */ __name((r2, c2) => r2 === row && (rs2[r2].kind !== "bind" || c2 === col) ? " on" : "", "on");
     const wait = /* @__PURE__ */ __name((r2, c2) => waiting && r2 === row && waiting.slot === c2 ? " wait" : "", "wait");
     const tabCaps = padNow ? [cap2(buttonName(4, padNow)), cap2(buttonName(5, padNow))] : [cap2("Q"), cap2("E")];
     let html = `<h2>Options<span class="tabs">${tabCaps[0]}${tabs().map((t2) => `<span class="tab${t2.id === tab ? " on" : ""}" data-tab="${t2.id}">${t2.name}</span>`).join("")}${tabCaps[1]}</span></h2><div class="body"><div class="grid">`;
@@ -88109,12 +88109,12 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
         html += `<span class="name">${r2.name}</span>`;
         for (let c2 = 0; c2 < 2; c2++) {
           const k2 = binds.keys[r2.id][c2];
-          html += `<span class="cell${on2(i2, c2)}${wait(i2, c2)}" data-row="${i2}" data-col="${c2}">${wait(i2, c2) ? "Press key" : k2 ? cap2(keyName(k2)) : '<span class="none">\u2014</span>'}</span>`;
+          html += `<span class="cell${on3(i2, c2)}${wait(i2, c2)}" data-row="${i2}" data-col="${c2}">${wait(i2, c2) ? "Press key" : k2 ? cap2(keyName(k2)) : '<span class="none">\u2014</span>'}</span>`;
         }
-        html += `<span class="cell${on2(i2, 2)}${wait(i2, 2)}" data-row="${i2}" data-col="2">${wait(i2, 2) ? "Press button" : binds.pad[r2.id].map(padCap).join("")}</span>`;
+        html += `<span class="cell${on3(i2, 2)}${wait(i2, 2)}" data-row="${i2}" data-col="2">${wait(i2, 2) ? "Press button" : binds.pad[r2.id].map(padCap).join("")}</span>`;
       } else if (r2.kind === "setting") {
-        html += `<span class="name">${r2.name}</span><span class="cell wide${on2(i2)}" data-row="${i2}">${setting(r2)}</span>`;
-      } else html += `<span class="cell action${on2(i2)}" data-row="${i2}">${r2.name}${hot(r2)}</span>`;
+        html += `<span class="name">${r2.name}</span><span class="cell wide${on3(i2)}" data-row="${i2}">${setting(r2)}</span>`;
+      } else html += `<span class="cell action${on3(i2)}" data-row="${i2}">${r2.name}${hot(r2)}</span>`;
     });
     html += "</div>";
     html += `<p class="note" aria-live="polite">${note || "&nbsp;"}</p>`;
@@ -88164,7 +88164,7 @@ var B2 = 1;
 var X2 = 2;
 var Y2 = 3;
 var START = 9;
-function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: save3, freeze }) {
+function createNoteTool({ snapshot: snapshot2, view: view3, hero: hero2, hud, save: save3, freeze }) {
   const el2 = document.createElement("div");
   el2.id = "note";
   el2.setAttribute("role", "dialog");
@@ -88193,7 +88193,7 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
     clip = null;
     clipMs = 0;
     micNote = "";
-    aim = clampToView(hero());
+    aim = clampToView(hero2());
     prev = pad ? pad.buttons.map((b2) => b2.pressed) : [];
     freeze(true);
     render(true);
@@ -88217,7 +88217,7 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
   }
   __name(close, "close");
   function noteOf() {
-    const v3 = view2(), id3 = [...crypto.getRandomValues(new Uint8Array(6))].map((b2) => b2.toString(16).padStart(2, "0")).join("");
+    const v3 = view3(), id3 = [...crypto.getRandomValues(new Uint8Array(6))].map((b2) => b2.toString(16).padStart(2, "0")).join("");
     const frac = box3 && [(box3[0] - v3.x) / v3.w, (box3[1] - v3.y) / v3.h, box3[2] / v3.w, box3[3] / v3.h].map((n2) => Math.round(n2 * 1e3) / 1e3);
     return [{ id: id3, tags: TAGS.filter((t2) => tags.has(t2)), text: input.value.trim(), box: frac, img: !!box3, clip: Math.round(clipMs / 100) / 10 }, { img: box3 && crop(box3, v3), clip }];
   }
@@ -88267,7 +88267,7 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
   let keyHeld = false;
   const holding = /* @__PURE__ */ __name(() => keyHeld || !!pad?.buttons[X2]?.pressed || pointerTalk, "holding");
   const clampToView = /* @__PURE__ */ __name(([x2, y2]) => {
-    const v3 = view2();
+    const v3 = view3();
     return [Math.min(Math.max(x2, v3.x), v3.x + v3.w), Math.min(Math.max(y2, v3.y), v3.y + v3.h)];
   }, "clampToView");
   const span = /* @__PURE__ */ __name((a2, b2) => [Math.min(a2[0], b2[0]), Math.min(a2[1], b2[1]), Math.abs(a2[0] - b2[0]), Math.abs(a2[1] - b2[1])], "span");
@@ -88378,7 +88378,7 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
     if (prev[12]) dy = -1;
     if (prev[13]) dy = 1;
     if (stage === "box") {
-      const dt2 = Math.min(0.05, (now - lastMove) / 1e3), v3 = view2(), speed3 = v3.h * 0.9;
+      const dt2 = Math.min(0.05, (now - lastMove) / 1e3), v3 = view3(), speed3 = v3.h * 0.9;
       lastMove = now;
       const dead2 = /* @__PURE__ */ __name((n2) => Math.abs(n2) < 0.2 ? 0 : n2 * Math.abs(n2), "dead");
       if (dead2(dx) || dead2(dy)) {
@@ -88437,7 +88437,7 @@ function createNoteTool({ snapshot: snapshot2, view: view2, hero, hud, save: sav
     if (box3) Object.assign(boxEl.style, { left: `${box3[0]}px`, top: `${box3[1]}px`, width: `${box3[2]}px`, height: `${box3[3]}px` });
     aimEl.style.display = byPad && stage === "box" ? "block" : "none";
     aimEl.style.transform = `translate(${aim[0]}px, ${aim[1]}px)`;
-    const v3 = view2();
+    const v3 = view3();
     const lookY = box3 ? box3[1] + box3[3] / 2 : byPad && stage === "box" ? aim[1] : 0;
     const top = lookY > v3.y + v3.h * 0.6;
     card.classList.toggle("top", top);
@@ -88490,6 +88490,7 @@ function createHitFeel(scene2) {
   let stopUntil = -1e9, shook = /* @__PURE__ */ new Set(), jolt = { px: 0, at: -1e9 }, nudge = { x: 0, y: 0, px: 0, at: -1e9 };
   const flashes = /* @__PURE__ */ new Map();
   const bits2 = [];
+  const spare2 = [];
   let plants = [];
   function rumble2(strength, ms2) {
     if (!rumble || !strength) return;
@@ -88506,7 +88507,10 @@ function createHitFeel(scene2) {
   }
   __name(moves, "moves");
   function fly2(colour, x2, y2, dx, dy, life, fall3, spin2, w2, h2, shape3) {
-    const mesh = new Bs(shape3, new es({ color: colour, transparent: true, depthWrite: false, side: p }));
+    const mesh = spare2.pop() ?? new Bs(shape3, new es({ transparent: true, depthWrite: false, side: p, forceSinglePass: true }));
+    mesh.geometry = shape3;
+    mesh.material.color.set(colour);
+    mesh.material.opacity = 1;
     mesh.position.set(x2, y2, 0.95);
     scene2.add(mesh);
     bits2.push({ mesh, at: performance.now(), life, x: x2, y: y2, dx, dy, fall: fall3, spin: spin2, w: w2, h: h2, turn: Math.atan2(dy, dx) });
@@ -88597,7 +88601,7 @@ function createHitFeel(scene2) {
       plants = [];
       for (const b2 of bits2.splice(0)) {
         scene2.remove(b2.mesh);
-        b2.mesh.material.dispose();
+        spare2.push(b2.mesh);
       }
     },
     // a swing's box (a Rect, or null) passing through plants sets them swaying and drops leaves
@@ -88636,7 +88640,7 @@ function createHitFeel(scene2) {
         const b2 = bits2[i2], u2 = (now - b2.at) / (b2.life * 1e3);
         if (u2 >= 1) {
           scene2.remove(b2.mesh);
-          b2.mesh.material.dispose();
+          spare2.push(b2.mesh);
           bits2.splice(i2, 1);
           continue;
         }
@@ -88670,10 +88674,10 @@ var quit = /* @__PURE__ */ __name(() => {
 var canFullscreen = /* @__PURE__ */ __name(() => typeof shell()?.setFullscreen === "function" || !!globalThis.document?.fullscreenEnabled, "canFullscreen");
 var isFullscreen = /* @__PURE__ */ __name(() => typeof shell()?.isFullscreen === "function" ? !!shell().isFullscreen() : !!globalThis.document?.fullscreenElement, "isFullscreen");
 var windowLabel = /* @__PURE__ */ __name(() => !canFullscreen() ? "Not available" : isFullscreen() ? "Full screen" : "Windowed", "windowLabel");
-async function setFullscreen(on2) {
-  if (typeof shell()?.setFullscreen === "function") return shell().setFullscreen(on2);
-  if (on2 === isFullscreen()) return;
-  return on2 ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+async function setFullscreen(on3) {
+  if (typeof shell()?.setFullscreen === "function") return shell().setFullscreen(on3);
+  if (on3 === isFullscreen()) return;
+  return on3 ? document.documentElement.requestFullscreen() : document.exitFullscreen();
 }
 __name(setFullscreen, "setFullscreen");
 
@@ -88767,8 +88771,8 @@ function createHudTips({ getWorld }) {
   addEventListener("mouseout", (e2) => {
     if (!e2.relatedTarget) mouse = null;
   });
-  function hover(on2) {
-    const hit = on2 && mouse && pieces(getWorld()).find(({ box: b2 }) => mouse[0] >= b2.left - 3 && mouse[0] <= b2.right + 3 && mouse[1] >= b2.top - 3 && mouse[1] <= b2.bottom + 3);
+  function hover(on3) {
+    const hit = on3 && mouse && pieces(getWorld()).find(({ box: b2 }) => mouse[0] >= b2.left - 3 && mouse[0] <= b2.right + 3 && mouse[1] >= b2.top - 3 && mouse[1] <= b2.bottom + 3);
     tip.style.display = hit ? "block" : "none";
     if (!hit) return;
     if (tip.textContent !== hit.text) tip.textContent = hit.text;
@@ -88785,15 +88789,15 @@ function createHudTips({ getWorld }) {
     const lines = [];
     let end = under;
     for (const at3 of ["card", "room", "hero"]) {
-      const hero = at3 === "hero", room4 = at3 === "room";
+      const hero2 = at3 === "hero", room4 = at3 === "room";
       const group2 = all3.map((s2, i2) => ({ ...s2, label: labels[i2] })).filter((s2) => s2.at === at3).sort((a2, b2) => mid(a2.box) - mid(b2.box) || a2.box.left - b2.box.left);
       if (!group2.length) continue;
       const w2 = Math.max(...group2.map((s2) => s2.label.offsetWidth));
       const left = Math.min(...group2.map((s2) => s2.box.left)), right = Math.max(...group2.map((s2) => s2.box.right));
-      const toRight = !hero || right + 60 + w2 < innerWidth - 8;
-      const x2 = room4 ? Math.max(8, Math.min(innerWidth - w2 - 8, left)) : !hero ? status.right + 40 : toRight ? right + 60 : left - 60 - w2;
+      const toRight = !hero2 || right + 60 + w2 < innerWidth - 8;
+      const x2 = room4 ? Math.max(8, Math.min(innerWidth - w2 - 8, left)) : !hero2 ? status.right + 40 : toRight ? right + 60 : left - 60 - w2;
       const total = group2.reduce((h2, s2) => h2 + s2.label.offsetHeight + 8, 0);
-      let y2 = hero ? Math.max(8, Math.min(innerHeight - total - 8, (group2[0].box.top + group2.at(-1).box.bottom) / 2 - total / 2)) : room4 ? Math.max(end, ...group2.map((s2) => s2.box.bottom)) + 16 : under;
+      let y2 = hero2 ? Math.max(8, Math.min(innerHeight - total - 8, (group2[0].box.top + group2.at(-1).box.bottom) / 2 - total / 2)) : room4 ? Math.max(end, ...group2.map((s2) => s2.box.bottom)) + 16 : under;
       for (const s2 of group2) {
         s2.label.style.width = `${w2}px`;
         const h2 = s2.label.offsetHeight;
@@ -89007,9 +89011,9 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
     pad(gp2, now) {
       const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
       const edge = /* @__PURE__ */ __name((i2) => {
-        const on2 = pressed(i2), was2 = padPrev[i2];
-        padPrev[i2] = on2;
-        return on2 && !was2;
+        const on3 = pressed(i2), was2 = padPrev[i2];
+        padPrev[i2] = on3;
+        return on3 && !was2;
       }, "edge");
       if (!gp2 || !open) {
         if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
@@ -89880,8 +89884,8 @@ function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), 
     },
     // a moment `on` happened: finish the board's feat for it, if there is one. Pays at once (a
     // death keeps it) and returns the feat, else null.
-    feat(on2) {
-      const f2 = board(s2).find((x2) => x2.on === on2);
+    feat(on3) {
+      const f2 = board(s2).find((x2) => x2.on === on3);
       if (!f2) return null;
       s2.feats.done.push(f2.id);
       s2.delta += f2.pay;
@@ -90634,7 +90638,7 @@ function tallyHtml(t2) {
   return `<h2>${esc(t2.title)}</h2>` + (t2.kept ? `<p class="kept">Kept: ${esc(t2.kept)}</p>` : "") + (t2.sub ? `<p class="dim">${esc(t2.sub)}</p>` : "") + (t2.more ?? []).map((m2) => `<p>${esc(m2)}</p>`).join("") + `<div class="tally">${rows2 || '<div class="ln"><span>Nothing cleared this time</span><b>+0</b></div>'}<div class="ln tot" style="--i:${t2.lines.length}"><span>Delta</span><span>${deltaIcon(16)}<b class="count" data-to="${t2.total}">${signed(t2.total)}</b></span></div></div><p class="bank">Banked: ${deltaIcon(14)} <b>${t2.bank}</b>${t2.note ? ` \xB7 ${esc(t2.note)}` : ""}</p>` + (t2.stamps?.length ? stampsHtml(t2.stamps) : "") + (t2.achieved?.length ? `<p class="ach">Achievement${t2.achieved.length === 1 ? "" : "s"}: <b>${t2.achieved.map(esc).join(", ")}</b></p>` : "") + (t2.near ? nearHtml(t2.near) : "") + `<p class="dim">${esc(t2.hint ?? "Esc or Enter to close")}</p>`;
 }
 __name(tallyHtml, "tallyHtml");
-var stampMarks = /* @__PURE__ */ __name((got) => got.map((on2) => on2 ? "\u2605" : "\u2606").join(""), "stampMarks");
+var stampMarks = /* @__PURE__ */ __name((got) => got.map((on3) => on3 ? "\u2605" : "\u2606").join(""), "stampMarks");
 function stampsHtml(stamps) {
   return `<p class="stamps">Stamps ${stamps.map((s2) => `<span>${esc(s2.zone)} <b>${stampMarks(s2.got)}</b></span>`).join("")}</p>`;
 }
@@ -90750,9 +90754,9 @@ function createShopScreen({ save: save3, changed, padIn: padIn2 = /* @__PURE__ *
     pad(gp2) {
       const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
       const edge = /* @__PURE__ */ __name((i2) => {
-        const on2 = pressed(i2), was2 = padPrev[i2];
-        padPrev[i2] = on2;
-        return on2 && !was2;
+        const on3 = pressed(i2), was2 = padPrev[i2];
+        padPrev[i2] = on3;
+        return on3 && !was2;
       }, "edge");
       if (!gp2 || !open) {
         if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
@@ -90813,9 +90817,9 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
     pad(gp2) {
       const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
       const edge = /* @__PURE__ */ __name((i2) => {
-        const on2 = pressed(i2), was2 = padPrev[i2];
-        padPrev[i2] = on2;
-        return on2 && !was2;
+        const on3 = pressed(i2), was2 = padPrev[i2];
+        padPrev[i2] = on3;
+        return on3 && !was2;
       }, "edge");
       if (!gp2 || !open) {
         if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
@@ -90991,9 +90995,9 @@ var askShare = /* @__PURE__ */ __name((stored, canShare2) => canShare2 && stored
 var asking = /* @__PURE__ */ __name(() => $2("start")?.classList.contains("ask") ?? false, "asking");
 function ask2(answer) {
   $2("start").classList.add("ask");
-  for (const [id3, on2] of [["share-on", true], ["share-off", false]]) $2(id3).onclick = () => {
+  for (const [id3, on3] of [["share-on", true], ["share-off", false]]) $2(id3).onclick = () => {
     $2("start").classList.remove("ask");
-    answer(on2);
+    answer(on3);
     firstItem().focus({ focusVisible: true });
   };
   $2("share-on").focus({ focusVisible: true });
@@ -91172,6 +91176,8 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Smoother frames: fewer hitches when entering rooms and during fights.",
+    "The hero lands with a springy squash, pops off the ground on a jump, and their cape and hair trail behind as they run. The camera holds steady through small hops and looks ahead down a long fall (Visual lab: Feel).",
     "Visual lab: stickers. Heroes and enemies look like real vinyl stickers: a shaded dome, a gloss highlight and a lift shadow (Options \u2192 Visual lab \u2192 Sticker relief).",
     "In the zoomed-out skill tree, class names are no longer covered by level badges.",
     "Visual lab: post. A gentle contrast grade per zone, a soft vignette, a glow on fire, coins and magic, and a soft flash on big moments.",
@@ -91330,8 +91336,13 @@ var LABS = [
   // lab-post.js (TRIP-438)
   { id: "bloom", name: "Bloom" },
   // lab-post.js (TRIP-438)
-  { id: "sticker", name: "Stickers" }
+  { id: "sticker", name: "Stickers" },
   // lab-sticker.js (TRIP-448)
+  { id: "feel", name: "Feel" },
+  // lab-feel.js (TRIP-442): the group, and each of its effects
+  { id: "feel.squash", name: "Feel \xB7 squash and stretch" },
+  { id: "feel.lag", name: "Feel \xB7 follow-through" },
+  { id: "feel.camera", name: "Feel \xB7 camera look-ahead" }
 ];
 function parseLab(text2) {
   const s2 = { off: false };
@@ -91622,9 +91633,9 @@ function createFoliage() {
   let plants = [];
   const swayT = { value: 0 }, swayA = { value: 0 };
   let swayMost = 0;
-  let on2 = false;
+  let on3 = false;
   const own2 = /* @__PURE__ */ __name((yes) => {
-    on2 = yes;
+    on3 = yes;
     for (const pl2 of plants) pl2.m.matrixAutoUpdate = !yes;
   }, "own");
   return {
@@ -91649,13 +91660,13 @@ function createFoliage() {
       m2.material.customProgramCacheKey = () => "foliage-sway";
     },
     // (for browser checks) how many plants sway, the most any leans, and the backdrop's sway
-    seen: /* @__PURE__ */ __name(() => ({ on: on2, plants: plants.length, lean: Math.max(0, ...plants.map((pl2) => Math.abs(pl2.lean))), sway: swayA.value }), "seen"),
+    seen: /* @__PURE__ */ __name(() => ({ on: on3, plants: plants.length, lean: Math.max(0, ...plants.map((pl2) => Math.abs(pl2.lean))), sway: swayA.value }), "seen"),
     // after everything else has placed this frame's plants: sway them
     draw(world2, now, dt2) {
-      if (on2 !== labOn("foliage")) own2(!on2);
+      if (on3 !== labOn("foliage")) own2(!on3);
       swayT.value = now / 1e3;
-      swayA.value = on2 && !calm ? swayMost : 0;
-      if (!on2) return;
+      swayA.value = on3 && !calm ? swayMost : 0;
+      if (!on3) return;
       const bodies = [];
       for (const p2 of world2.players) bodies.push(p2.x, p2.y, HERO_H);
       for (const e2 of world2.enemies) bodies.push(e2.x, e2.y, size2(e2.kind)[1]);
@@ -92076,9 +92087,9 @@ var onStage = /* @__PURE__ */ __name((m2) => {
 var hitNow = /* @__PURE__ */ __name((mat) => (mat.userData.flash?.value.w ?? 0) > 0.2 || mat.color.r > 0.9 && mat.color.g < 0.5, "hitNow");
 var toV = new Ci();
 function stickerFrame(world2, zone, now, dt2, calm2) {
-  const on2 = labOn("sticker");
-  const lights = on2 ? lightsOf(world2, zone) : [];
-  const hero = world2.players.toArray()[0];
+  const on3 = labOn("sticker");
+  const lights = on3 ? lightsOf(world2, zone) : [];
+  const hero2 = world2.players.toArray()[0];
   if (Math.floor(now / 1e3) !== Math.floor((now - dt2 * 1e3) / 1e3)) forget(now);
   for (const m2 of dressed) {
     if (!onStage(m2)) {
@@ -92089,9 +92100,9 @@ function stickerFrame(world2, zone, now, dt2, calm2) {
       continue;
     }
     const s2 = m2.userData.sticker, u2 = s2.u, map5 = m2.material.map;
-    u2.stOn.value = on2 && map5 ? 1 : 0;
-    s2.shadow.visible = on2 && !!map5?.image;
-    if (!on2 || !map5) continue;
+    u2.stOn.value = on3 && map5 ? 1 : 0;
+    s2.shadow.visible = on3 && !!map5?.image;
+    if (!on3 || !map5) continue;
     u2.stNormal.value = normalOf(map5, now);
     u2.stBump.value = BUMPS[bump];
     m2.getWorldPosition(toV);
@@ -92114,7 +92125,7 @@ function stickerFrame(world2, zone, now, dt2, calm2) {
     [s2.x, s2.y, s2.sx] = [toV.x, toV.y, m2.scale.x];
     u2.stSweep.value = calm2 ? -1 : sweepAt(s2.since);
     u2.stDrift.value.set(Math.sin(toV.x * 0.45) * 0.35, Math.sin(toV.y * 0.6) * 0.2);
-    const air3 = s2.own && hero && !hero.grounded ? 1 : 0;
+    const air3 = s2.own && hero2 && !hero2.grounded ? 1 : 0;
     const k2 = s2.shadow.userData.air = (s2.shadow.userData.air ?? 0) + (air3 - (s2.shadow.userData.air ?? 0)) * Math.min(1, dt2 * 10);
     const sh2 = s2.shadow.material.uniforms;
     sh2.map.value = map5;
@@ -92124,6 +92135,78 @@ function stickerFrame(world2, zone, now, dt2, calm2) {
   }
 }
 __name(stickerFrame, "stickerFrame");
+
+// lab-feel.js
+var on2 = /* @__PURE__ */ __name((id3) => labOn("feel") && labOn(id3), "on");
+function spring2(s2, to2, dt2, hz, zeta) {
+  const w2 = 2 * Math.PI * hz;
+  for (let left = Math.min(dt2, 0.1); left > 0; left -= 1 / 60) {
+    const h2 = Math.min(left, 1 / 60);
+    s2.v += (-w2 * w2 * (s2.x - to2) - 2 * zeta * w2 * s2.v) * h2;
+    s2.x += s2.v * h2;
+  }
+  return s2;
+}
+__name(spring2, "spring");
+var landSquash = /* @__PURE__ */ __name((vy) => Math.min(0.3, Math.max(0, -vy - 4) / 22 * 0.3), "landSquash");
+var popShape = /* @__PURE__ */ __name((u2) => u2 < 0.35 ? -Math.sin(u2 / 0.35 * Math.PI) * 0.16 : Math.sin((u2 - 0.35) / 0.65 * Math.PI) * 0.1, "popShape");
+var POP = 0.11;
+var lagLean = /* @__PURE__ */ __name((vx) => Math.max(-0.16, Math.min(0.16, -vx * 0.018)), "lagLean");
+var fallLook = /* @__PURE__ */ __name((vy) => Math.min(3.5, Math.max(0, -vy - 12) * 0.35), "fallLook");
+var UP = 2;
+var bandFocus = /* @__PURE__ */ __name((base, py, grounded) => base === null || grounded ? py : Math.min(py, Math.max(base, py - UP)), "bandFocus");
+var hero = { grounded: true, vy: 0, land: { x: 0, v: 0 }, pop: 1, lag: { x: 0, v: 0 } };
+function feelHero(pose, p2, dt2, calm2) {
+  const landed2 = p2.grounded && !hero.grounded, left = !p2.grounded && hero.grounded && p2.vy > 0;
+  const fell = hero.vy;
+  hero.grounded = p2.grounded;
+  hero.vy = p2.vy;
+  if (calm2) return 0;
+  if (on2("feel.squash")) {
+    if (landed2) {
+      hero.land.x = -landSquash(fell);
+      hero.land.v = 0;
+    }
+    if (left) hero.pop = 0;
+    spring2(hero.land, 0, dt2, 4.5, 0.32);
+    let k2 = hero.land.x;
+    if (hero.pop < 1) {
+      k2 += popShape(hero.pop);
+      hero.pop = Math.min(1, hero.pop + dt2 / POP);
+    }
+    if (!p2.grounded && p2.vy < -20) k2 += Math.min(0.08, (-p2.vy - 20) * 0.01);
+    pose.sy += k2;
+    pose.sx -= k2 * 0.8;
+  } else hero.land.x = hero.land.v = 0;
+  if (!on2("feel.lag")) {
+    hero.lag.x = hero.lag.v = 0;
+    return 0;
+  }
+  return spring2(hero.lag, lagLean(p2.vx), dt2, 2.6, 0.38).x;
+}
+__name(feelHero, "feelHero");
+var feelLands = /* @__PURE__ */ __name((calm2) => !calm2 && on2("feel.squash"), "feelLands");
+function shearTop(mesh, shear, wide) {
+  const pos = mesh.geometry.attributes.position;
+  const s2 = Math.abs(wide) < 0.05 ? 0 : shear / wide;
+  if (pos.getX(0) === -0.5 + s2) return;
+  pos.setX(0, -0.5 + s2);
+  pos.setX(1, 0.5 + s2);
+  pos.needsUpdate = true;
+}
+__name(shearTop, "shearTop");
+var view = { base: null, look: { x: 0, v: 0 } };
+function feelCameraY(p2, py, dt2, calm2, snap) {
+  if (!on2("feel.camera")) {
+    view.base = null;
+    view.look.x = view.look.v = 0;
+    return py;
+  }
+  view.base = bandFocus(snap ? null : view.base, py, p2.grounded);
+  spring2(view.look, calm2 || p2.grounded ? 0 : fallLook(p2.vy), dt2, 0.9, 1);
+  return view.base - view.look.x;
+}
+__name(feelCameraY, "feelCameraY");
 
 // main.js
 var DT = 1 / 60;
@@ -92143,14 +92226,14 @@ camera.position.z = 50;
 var REF_H = 760;
 var MIN_ASPECT = 1.6;
 var ui2 = document.getElementById("ui");
-var view = { x: 0, y: 0, w: 1, h: 1, ui: 1 };
-var uiHigh = /* @__PURE__ */ __name(() => view.h / view.ui, "uiHigh");
+var view2 = { x: 0, y: 0, w: 1, h: 1, ui: 1 };
+var uiHigh = /* @__PURE__ */ __name(() => view2.h / view2.ui, "uiHigh");
 function resize() {
   const w2 = innerWidth, h2 = Math.min(innerHeight, Math.round(innerWidth / MIN_ASPECT));
-  Object.assign(view, { x: 0, y: Math.floor((innerHeight - h2) / 2), w: w2, h: h2, ui: h2 / REF_H * (text / 100) });
+  Object.assign(view2, { x: 0, y: Math.floor((innerHeight - h2) / 2), w: w2, h: h2, ui: h2 / REF_H * (text / 100) });
   renderer.setSize(w2, h2);
-  renderer.domElement.style.cssText += `;position:fixed;left:0;top:${view.y}px`;
-  Object.assign(ui2.style, { top: `${view.y}px`, width: `${w2 / view.ui}px`, height: `${uiHigh()}px`, transform: `scale(${view.ui})` });
+  renderer.domElement.style.cssText += `;position:fixed;left:0;top:${view2.y}px`;
+  Object.assign(ui2.style, { top: `${view2.y}px`, width: `${w2 / view2.ui}px`, height: `${uiHigh()}px`, transform: `scale(${view2.ui})` });
   const half = VIEW_H * w2 / h2 / 2;
   Object.assign(camera, { left: -half, right: half, top: VIEW_H / 2, bottom: -VIEW_H / 2 });
   camera.updateProjectionMatrix();
@@ -92217,6 +92300,7 @@ window.game.drive = (log2, end) => drive = log2 && newDrive(log2, end);
 var meter = window.game.perf = createFrameMeter(() => window.game.lab);
 if (new URLSearchParams(location.search).has("fps")) meter.toggle();
 var box2 = /* @__PURE__ */ __name((w2, h2, color, opts = {}) => new Bs(new ks(w2, h2, 1), new es({ color, ...opts })), "box");
+var seeThrough = /* @__PURE__ */ __name((opts = {}) => new es({ transparent: true, side: p, forceSinglePass: true, ...opts }), "seeThrough");
 var player2 = box2(width2, height2, 16777215);
 scene.add(player2);
 var crescent = new Su();
@@ -92618,7 +92702,7 @@ function decorate(group2, r2, open, set2, deco, doors) {
       if (cx - tall * 0.5 < a2 || cx + tall * 0.5 > b2) continue;
       if (onDoor(cx, tall * 0.5, hang ? y2 - tall : y2 - sink, hang ? y2 : y2 + tall)) continue;
       const tex = decoTexture(`art/tiles/${set2}-deco/${name4}.webp`), flip2 = hash(k2 + 5.3) < 0.5 ? -1 : 1;
-      const m2 = new Bs(new ha(1, 1), new es({ map: tex, transparent: true, side: p }));
+      const m2 = new Bs(new ha(1, 1), seeThrough({ map: tex }));
       const fit = /* @__PURE__ */ __name(() => {
         const half = tall * tex.image.width / tex.image.height / 2, lo2 = a2 + edge + half, hi2 = b2 - edge - half;
         const at3 = Math.min(Math.max(cx, lo2), hi2);
@@ -92650,8 +92734,8 @@ __name(decorate, "decorate");
 function frontOfBodies(bodies) {
   for (const m2 of frontDeco) {
     const half = Math.abs(m2.scale.x) / 2, low = m2.position.y - m2.scale.y / 2, high = m2.position.y + m2.scale.y / 2;
-    const on2 = bodies.some((b2) => m2.position.x + half > b2.x0 && m2.position.x - half < b2.x1 && high > b2.y0 && low < b2.y1);
-    m2.position.z = on2 ? 0.05 : FRONT_Z;
+    const on3 = bodies.some((b2) => m2.position.x + half > b2.x0 && m2.position.x - half < b2.x1 && high > b2.y0 && low < b2.y1);
+    m2.position.z = on3 ? 0.05 : FRONT_Z;
   }
 }
 __name(frontOfBodies, "frontOfBodies");
@@ -92852,7 +92936,7 @@ function recoloured(src, pixel) {
 __name(recoloured, "recoloured");
 var heroTexture = /* @__PURE__ */ __name((name4) => stickerTexture(`heroes/${name4.toLowerCase()}`), "heroTexture");
 function sticker(path) {
-  const m2 = new Bs(new ha(1, 1), new es({ map: stickerTexture(path), transparent: true, side: p }));
+  const m2 = new Bs(new ha(1, 1), seeThrough({ map: stickerTexture(path) }));
   m2.scale.set(HERO_H2, HERO_H2, 1);
   return m2;
 }
@@ -93076,6 +93160,7 @@ function stickerPose(p2, dt2, framed, ducks) {
     sx += 0.12;
   }
   if (p2.grounded && !running3 && !framed) sy += Math.sin(performance.now() / 420) * 0.015;
+  if (feelLands(calm)) landed = 0;
   if (framed) {
     if (!p2.grounded) {
       const k2 = Math.min(1, Math.abs(p2.vy) / 20) * 0.06;
@@ -93121,7 +93206,7 @@ function fallPose(pose, p2, tall, part) {
   pose.sy = 1;
 }
 __name(fallPose, "fallPose");
-var me2 = new Bs(new ha(1, 1), new es({ transparent: true, side: p }));
+var me2 = new Bs(new ha(1, 1), seeThrough());
 me2.visible = false;
 scene.add(me2);
 var speedLines = new jl();
@@ -93132,7 +93217,7 @@ for (const [x2, len] of [[-0.28, 0.8], [0, 1.2], [0.28, 0.8]]) {
 }
 speedLines.visible = false;
 scene.add(speedLines);
-window.game.view = { camera, me: me2, player: player2, speedLines, screen: view };
+window.game.view = { camera, me: me2, player: player2, speedLines, screen: view2 };
 window.game.view.enemyFrames = () => [...enemyMeshes].map(([id3, m2]) => ({ id: id3, art: m2.art, frame: m2.body.userData.frame ?? null, flip: Math.sign(m2.body.scale.x) }));
 function tint(cell) {
   const c2 = new Kr(0, 0, 0), n2 = cell.f + cell.r + cell.m;
@@ -94115,15 +94200,15 @@ function syncRoom() {
       if (n2.role instanceof HeartShrine) return shrine(n2);
       const statue = n2.role instanceof Statue, cell = statue ? cells3[n2.role.keystone] : null;
       const name4 = statue ? cell.name : "Mentor", lift2 = statue ? PEDESTAL_H : 0;
-      const hero = dressSticker(sticker(statue ? `statues/${name4.toLowerCase()}` : "heroes/mentor"));
-      hero.position.set(n2.x, n2.y + lift2 + HERO_H2 / 2, -0.6);
-      roomGroup.add(hero);
-      if (!statue) return { hero, n: n2, statue, lift: lift2, name: name4, y: hero.position.y };
-      const live = new Bs(new ha(1, 1), new es({ transparent: true, side: p }));
+      const hero2 = dressSticker(sticker(statue ? `statues/${name4.toLowerCase()}` : "heroes/mentor"));
+      hero2.position.set(n2.x, n2.y + lift2 + HERO_H2 / 2, -0.6);
+      roomGroup.add(hero2);
+      if (!statue) return { hero: hero2, n: n2, statue, lift: lift2, name: name4, y: hero2.position.y };
+      const live = new Bs(new ha(1, 1), seeThrough());
       live.visible = false;
       roomGroup.add(dressSticker(live));
       const pedestal = campProp("plinth", n2.x, n2.y - 0.05, -1.2);
-      return { hero, live, pedestal, n: n2, statue, lift: lift2, name: name4, parked: parked(name4), tint: tint(cell).lerp(new Kr(16777215), 0.35), y: hero.position.y };
+      return { hero: hero2, live, pedestal, n: n2, statue, lift: lift2, name: name4, parked: parked(name4), tint: tint(cell).lerp(new Kr(16777215), 0.35), y: hero2.position.y };
     });
     npcLabels = npcMeshes.map(({ n: n2, lift: lift2, name: name4, parked: soon }) => {
       const mesh = nameLabel(soon ? `${name4} \xB7 coming soon` : name4, true);
@@ -94268,7 +94353,7 @@ ui2.appendChild(speech);
 var v2 = new Ci();
 function toScreen(x2, y2) {
   v2.set(x2, y2, 0).project(camera);
-  return [(v2.x + 1) / 2 * (view.w / view.ui), (1 - v2.y) / 2 * uiHigh()];
+  return [(v2.x + 1) / 2 * (view2.w / view2.ui), (1 - v2.y) / 2 * uiHigh()];
 }
 __name(toScreen, "toScreen");
 function dropEnemyMesh(id3) {
@@ -94728,7 +94813,7 @@ __name(puddlePath, "puddlePath");
 function puddles(pools2, flying2) {
   const faces2 = /* @__PURE__ */ new Map();
   for (const q2 of pools2) faces2.set(q2.on, [...faces2.get(q2.on) ?? [], q2]);
-  for (const [on2, list] of faces2) {
+  for (const [on3, list] of faces2) {
     const runs = [];
     for (const q2 of list.map((q3) => ({ ...q3, a: q3.mid - q3.long / 2, b: q3.mid + q3.long / 2 })).sort((m2, n2) => m2.a - n2.a)) {
       const last4 = runs.at(-1);
@@ -94739,11 +94824,11 @@ function puddles(pools2, flying2) {
     }
     for (const r2 of runs) {
       const across3 = r2.size * 88 / 96, n2 = Math.max(1, Math.ceil((r2.b - r2.a - across3) / (across3 * 0.6)) + 1);
-      const step5 = n2 > 1 ? (r2.b - r2.a - across3) / (n2 - 1) : 0, face = Number(on2.slice(1));
+      const step5 = n2 > 1 ? (r2.b - r2.a - across3) / (n2 - 1) : 0, face = Number(on3.slice(1));
       const off = r2.size * (88 / 96 - 0.5) - 0.06;
       const place2 = /* @__PURE__ */ __name((along2, k2) => {
         const lift2 = off - r2.size * (1 - k2) * (88 / 96 - 0.5);
-        return on2[0] === "F" ? { x: along2, y: face + lift2 } : { x: on2[0] === "R" ? face - lift2 : face + lift2, y: along2 };
+        return on3[0] === "F" ? { x: along2, y: face + lift2 } : { x: on3[0] === "R" ? face - lift2 : face + lift2, y: along2 };
       }, "place");
       for (let i2 = 0; i2 < n2; i2++) {
         const along2 = n2 > 1 ? r2.a + across3 / 2 + step5 * i2 : (r2.a + r2.b) / 2;
@@ -95778,7 +95863,7 @@ function stickers(texture, band2, depthWrite = true) {
   const meshes = [];
   return (items2) => {
     items2.forEach((it2, i2) => {
-      if (!meshes[i2]) scene.add(meshes[i2] = new Bs(new ha(1, 1), new es({ map: texture, transparent: true, side: p, depthWrite })));
+      if (!meshes[i2]) scene.add(meshes[i2] = new Bs(new ha(1, 1), seeThrough({ map: texture, depthWrite })));
       const m2 = meshes[i2];
       m2.visible = true;
       m2.position.set(it2.x, it2.y, (it2.z ?? 1) + band2 * 0.02 + Math.min(i2, 99) * 2e-4);
@@ -96009,8 +96094,8 @@ var charge = { grade: 0, since: 0 };
 var runup = document.getElementById("runup");
 function runupMeter(p2, px, py, grade2) {
   const need = p2.hp > 0 ? charge_run(p2) : 0, full = need > 0 ? charge_double_run(p2) : 0;
-  const on2 = full > 0 && p2.run > 0;
-  runup.classList.toggle("on", on2);
+  const on3 = full > 0 && p2.run > 0;
+  runup.classList.toggle("on", on3);
   if (!full) return;
   runup.style.setProperty("--f", Math.min(1, p2.run / full));
   runup.style.setProperty("--t", need / full);
@@ -96248,7 +96333,7 @@ function numLook(cls) {
   return look2;
 }
 __name(numLook, "numLook");
-var numRes = /* @__PURE__ */ __name(() => view.ui * (devicePixelRatio || 1), "numRes");
+var numRes = /* @__PURE__ */ __name(() => view2.ui * (devicePixelRatio || 1), "numRes");
 function numPic(text2, cls) {
   const res = numRes(), key5 = `${cls}|${text2}|${res}`;
   let pic = numPics.get(key5);
@@ -96345,7 +96430,7 @@ function drawNumbers(now) {
     for (const m2 of numMeshes) m2.visible = false;
     return;
   }
-  Object.assign(numCam, { right: view.w / view.ui, bottom: -uiHigh() });
+  Object.assign(numCam, { right: view2.w / view2.ui, bottom: -uiHigh() });
   numCam.updateProjectionMatrix();
   let n2 = 0;
   const place2 = /* @__PURE__ */ __name((tex, x2, y2, w2, h2, k2, turn2, alpha) => {
@@ -96532,7 +96617,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"1115170"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "27a8cd37cecb" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"38b621c"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "27a8cd37cecb" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -96659,9 +96744,9 @@ function dashHint(p2, px, py, dt2) {
   }
   if (p2.dash_time > 0) dashHintLeft = 0;
   if (!treeScreen.isOpen()) dashHintLeft -= dt2;
-  const on2 = dashHintLeft > 0 && !treeScreen.isOpen() && !(world.reading instanceof Some);
-  if (dashHintEl.style.display !== (on2 ? "block" : "none")) dashHintEl.style.display = on2 ? "block" : "none";
-  if (!on2) return;
+  const on3 = dashHintLeft > 0 && !treeScreen.isOpen() && !(world.reading instanceof Some);
+  if (dashHintEl.style.display !== (on3 ? "block" : "none")) dashHintEl.style.display = on3 ? "block" : "none";
+  if (!on3) return;
   setText(dashHintEl, `${controlHint("dash", 2)}: dash`);
   placeOver(dashHintEl, ...toScreen(px, py + height2 + 1.4));
 }
@@ -96821,8 +96906,8 @@ __name(atStall, "atStall");
 var runFeats = [];
 var zoneFrom = null;
 var FAST_ZONE = 5 * 60;
-function feat(on2) {
-  const f2 = delta.feat(on2);
+function feat(on3) {
+  const f2 = delta.feat(on3);
   if (!f2) return;
   runFeats.push(f2);
   play("pick");
@@ -97135,7 +97220,7 @@ var LEVEL_UP = { slow: 0.35, slowFor: 0.3, ringLive: 0.55, ringFrom: 0.6, ringTo
 var slowLeft = 0;
 var levelBorn = -1e9;
 var levelRing = [[0.8, 1.06, 3877669, 0.578], [0.86, 1, 16766287, 0.579]].map(([inner, outer, color, z2]) => {
-  const m2 = new Bs(new ed(inner, outer, 96), new es({ color, transparent: true, depthWrite: false, side: p }));
+  const m2 = new Bs(new ed(inner, outer, 96), seeThrough({ color, depthWrite: false }));
   m2.userData.z = z2;
   m2.visible = false;
   scene.add(m2);
@@ -97163,11 +97248,11 @@ xpEl.addEventListener("animationend", (e2) => {
 });
 function drawLevelRing(x2, y2, now) {
   const u2 = (now - levelBorn) / 1e3 / LEVEL_UP.ringLive;
-  const on2 = u2 >= 0 && u2 < 1 && !death;
+  const on3 = u2 >= 0 && u2 < 1 && !death;
   const r2 = calm ? LEVEL_UP.ringCalm : LEVEL_UP.ringFrom + (LEVEL_UP.ringTo - LEVEL_UP.ringFrom) * (1 - (1 - u2) ** 3);
   for (const m2 of levelRing) {
-    m2.visible = on2;
-    if (!on2) continue;
+    m2.visible = on3;
+    if (!on3) continue;
     m2.position.set(x2, y2, m2.userData.z);
     m2.scale.setScalar(r2);
     m2.material.opacity = (1 - u2) ** 1.5;
@@ -97225,7 +97310,7 @@ __name(drawHp, "drawHp");
 var statusEl = document.getElementById("status");
 var cardBox = null;
 function fromScreen(sx, sy) {
-  v2.set(sx / (view.w / view.ui) * 2 - 1, 1 - sy / uiHigh() * 2, 0).unproject(camera);
+  v2.set(sx / (view2.w / view2.ui) * 2 - 1, 1 - sy / uiHigh() * 2, 0).unproject(camera);
   return [v2.x, v2.y];
 }
 __name(fromScreen, "fromScreen");
@@ -97259,10 +97344,10 @@ var SWEPT_FOR = 1800;
 var swept = { at: -1e9, kills: 0 };
 var comboShown = 0;
 function drawCombo(now) {
-  const n2 = world.combo.count, gold = now - swept.at < SWEPT_FOR, on2 = gold || n2 >= 2;
-  comboEl.classList.toggle("on", on2);
+  const n2 = world.combo.count, gold = now - swept.at < SWEPT_FOR, on3 = gold || n2 >= 2;
+  comboEl.classList.toggle("on", on3);
   comboEl.classList.toggle("swept", gold);
-  if (on2) {
+  if (on3) {
     setText(comboText, `\xD7${gold ? swept.kills : n2}`);
     setText(comboWord, gold ? `whole room +${sweep_xp(zone_at(world.depth))} XP` : `+${combo_bonus(n2 + 1)}% XP`);
   }
@@ -97324,7 +97409,7 @@ function drawMini(p2, x2, top) {
   if (key5 !== miniKey) {
     miniKey = key5;
     const svg = /* @__PURE__ */ __name((kind2, cls = "") => `<svg class="${cls}" viewBox="0 0 12 12"><path d="${SHAPE[kind2]}"/></svg>`, "svg");
-    const pip = /* @__PURE__ */ __name((kind2, on2) => kind2 === "dash" ? `<i class="pip dash ${on2 ? "ready" : "off"}" data-tip="dash" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}${on2 ? "" : svg(kind2, "fill")}</i>` : `<i class="pip ${on2 ? "" : "off"}" data-tip="${kind2}" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}</i>`, "pip");
+    const pip = /* @__PURE__ */ __name((kind2, on3) => kind2 === "dash" ? `<i class="pip dash ${on3 ? "ready" : "off"}" data-tip="dash" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}${on3 ? "" : svg(kind2, "fill")}</i>` : `<i class="pip ${on3 ? "" : "off"}" data-tip="${kind2}" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}</i>`, "pip");
     const groups = rows2.map(([kind2, ready2, all3]) => all3 > MAX_PIPS ? pip(kind2, ready2 > 0) + `<b>${ready2}</b>` : Array.from({ length: all3 }, (_2, i2) => pip(kind2, i2 < ready2)).join(""));
     if (pies.length) groups.push(pies.map((s2) => `<i class="pip pie" data-tip="skill:${s2.name}" style="--c:${SKILL_COLOR[s2.name] ?? "#ffc23d"}"></i>`).join("") + (timed.length > MAX_PIES ? `<b>+${timed.length - MAX_PIES}</b>` : ""));
     mini.innerHTML = groups.join('<i class="gap"></i>');
@@ -97620,8 +97705,8 @@ async function sendUploads() {
   uploading = false;
 }
 __name(sendUploads, "sendUploads");
-function setSharing(on2) {
-  sharing = on2;
+function setSharing(on3) {
+  sharing = on3;
   try {
     localStorage.setItem("trip.share", sharing ? "on" : "off");
   } catch {
@@ -97637,7 +97722,7 @@ __name(toggleSharing, "toggleSharing");
 setTimeout(sendUploads, 3e3);
 var NOTES_URL = "/api/triangle-notes";
 function noteState(w2) {
-  const p2 = w2.players.head, wide = view.w / view.ui;
+  const p2 = w2.players.head, wide = view2.w / view2.ui;
   const seen2 = w2.enemies.toArray().filter((e2) => e2.hp > 0).filter((e2) => {
     const [x2, y2] = toScreen(e2.x, e2.y);
     return x2 >= 0 && x2 <= wide && y2 >= 0 && y2 <= uiHigh();
@@ -97691,23 +97776,23 @@ function snapshot() {
   const c2 = Object.assign(document.createElement("canvas"), { width: renderer.domElement.width, height: renderer.domElement.height });
   c2.getContext("2d").drawImage(renderer.domElement, 0, 0);
   const tree = document.getElementById("tree"), k2 = tree.width / innerWidth;
-  if (treeScreen.isOpen()) c2.getContext("2d").drawImage(tree, view.x * k2, view.y * k2, view.w * k2, view.h * k2, 0, 0, c2.width, c2.height);
+  if (treeScreen.isOpen()) c2.getContext("2d").drawImage(tree, view2.x * k2, view2.y * k2, view2.w * k2, view2.h * k2, 0, 0, c2.width, c2.height);
   return c2;
 }
 __name(snapshot, "snapshot");
 var heroOnScreen = /* @__PURE__ */ __name(() => {
   const p2 = world.players.head, [x2, y2] = toScreen(p2.x, p2.y + height2 / 2);
-  return [view.x + x2 * view.ui, view.y + y2 * view.ui];
+  return [view2.x + x2 * view2.ui, view2.y + y2 * view2.ui];
 }, "heroOnScreen");
 var notes = createNoteTool({
   snapshot,
-  view: /* @__PURE__ */ __name(() => view, "view"),
+  view: /* @__PURE__ */ __name(() => view2, "view"),
   hero: heroOnScreen,
   hud: /* @__PURE__ */ __name(() => document.getElementById("status").getBoundingClientRect(), "hud"),
   save: saveNote,
-  freeze: /* @__PURE__ */ __name((on2) => {
-    hush(on2);
-    document.documentElement.classList.toggle("frozen", on2);
+  freeze: /* @__PURE__ */ __name((on3) => {
+    hush(on3);
+    document.documentElement.classList.toggle("frozen", on3);
     keys3.clear();
   }, "freeze")
 });
@@ -98017,7 +98102,7 @@ __name(planNote, "planNote");
 function flyIcon(id3) {
   const p2 = world.players.head, [sx, sy] = toScreen(p2.x, p2.y + height2 / 2);
   const pill = pointsEl.querySelector(".plan") ?? pointsEl, r2 = pill.getBoundingClientRect();
-  const tx = (r2.left + r2.width / 2) / view.ui, ty = (r2.top + r2.height / 2 - view.y) / view.ui;
+  const tx = (r2.left + r2.width / 2) / view2.ui, ty = (r2.top + r2.height / 2 - view2.y) / view2.ui;
   const at3 = /* @__PURE__ */ __name((x2, y2, k2) => `translate(${x2}px, ${y2}px) translate(-50%, -50%) scale(${k2})`, "at");
   const el2 = treeScreen.nodeIcon(id3, FLY.size);
   el2.className = "planfly";
@@ -98060,7 +98145,7 @@ function drawWatch() {
   watchEl.style.display = "block";
   const { rep } = watch, m2 = Math.floor(world.time / 60), s2 = String(Math.floor(world.time % 60)).padStart(2, "0");
   const over = watch.step >= watch.end && !watch.scene;
-  const btn = /* @__PURE__ */ __name((id3, label3, on2) => `<button data-w="${id3}"${on2 ? ' class="on"' : ""}>${label3}</button>`, "btn");
+  const btn = /* @__PURE__ */ __name((id3, label3, on3) => `<button data-w="${id3}"${on3 ? ' class="on"' : ""}>${label3}</button>`, "btn");
   const onTree = treeScreen.isOpen();
   watchEl.innerHTML = `<div class="row"><b>${onTree ? `Tree${/^(Took|Class)/.test(watch.notes.at(-1) ?? "") ? ` \xB7 ${watch.notes.at(-1)}` : ""}` : `Replay: ${runTitle(watch)}`}</b>
     ${btn("pause", watch.paused ? "Play" : "Pause")}${[1, 2, 4].map((k2) => btn(`x${k2}`, `${k2}x`, watch.speed === k2)).join("")}
@@ -98356,10 +98441,12 @@ function frameBody(now) {
     const want3 = p2.facing * (FACES_LEFT.has(myClass) && !sheet ? -1 : 1);
     turn = calm ? want3 : Math.max(-1, Math.min(1, turn + Math.sign(want3 - turn) * frameDt / 0.09));
     const pose = stickerPose(p2, frameDt, !!sheet, sheet?.duck !== void 0);
+    const lean = feelHero(pose, p2, frameDt, calm || !!death || !!fl2);
     if (death) fallPose(pose, p2, tall, part);
     if (fl2) pose.dy += fl2.dy;
     const high = tall * pose.sy;
     me2.scale.set(wide * pose.sx * Math.sin(turn * Math.PI / 2), high, 1);
+    shearTop(me2, lean, me2.scale.x);
     me2.rotation.z = pose.tilt;
     const lift3 = high / 2 - (sheet ? feetLine(sheet) * pose.sy : 0);
     me2.position.set(px + pose.dx - Math.sin(pose.tilt) * lift3, py + pose.dy + Math.cos(pose.tilt) * lift3, 0.6);
@@ -98666,12 +98753,13 @@ function frameBody(now) {
   cam.focus = Math.min(Math.max(cam.focus, want2 - WINDOW / 2), want2 + WINDOW / 2);
   const tx = hold2(death ? px : cam.focus, roomBox.x0 + halfW, roomBox.x1 - halfW);
   const lift2 = boss_in_view(world, py, halfH);
-  const ty = hold2(death || !(lift2 instanceof Some) ? py + (death ? 1.5 : 3) : Math.max(py + 3, lift2[0]), roomBox.y0 - 1 + halfH, roomBox.y1 - halfH);
+  const fy = death ? py : feelCameraY(p2, py, frameDt, calm, cam.snap);
+  const ty = hold2(death || !(lift2 instanceof Some) ? fy + (death ? 1.5 : 3) : Math.max(fy + 3, lift2[0]), roomBox.y0 - 1 + halfH, roomBox.y1 - halfH);
   crossHidden(now);
   const ease = death ? 1 - Math.exp(-4 * frameDt) : sayRunOver || cam.snap ? 1 : glide;
   cam.snap = false;
   const gx = camera.position.x - cam.jolt.x, gy = camera.position.y - cam.jolt.y;
-  cam.jolt = fx.camera(now, VIEW_H / camera.zoom / view.h);
+  cam.jolt = fx.camera(now, VIEW_H / camera.zoom / view2.h);
   camera.position.x = gx + (tx - gx) * ease + cam.jolt.x;
   camera.position.y = gy + (ty - gy) * ease + cam.jolt.y;
   const swung2 = active_hitbox(p2);
@@ -98762,7 +98850,7 @@ function frameBody(now) {
     const [sx, sy] = toScreen(near[0].x, near[0].y + npc_box(near[0]).h + 1.2), half = speech.offsetWidth / 2;
     const y2 = Math.max(sy, speech.offsetHeight + 32), hud = document.getElementById("status");
     const left = y2 - speech.offsetHeight < hud.offsetTop + hud.offsetHeight ? hud.offsetLeft + hud.offsetWidth + 12 : 8;
-    placeOver(speech, Math.min(Math.max(sx, left + half), view.w / view.ui - half - 8), y2);
+    placeOver(speech, Math.min(Math.max(sx, left + half), view2.w / view2.ui - half - 8), y2);
   }
   if (++frames % 15 === 0) {
     if (watch) drawWatch();
@@ -98781,7 +98869,7 @@ function frameBody(now) {
     if (route.length) pts += `<span class="pill plan">Next: ${treeScreen.nodeName(route.at(-1))} \xB7 ${plan_points(world)} pt${plan_points(world) === 1 ? "" : "s"}</span>`;
     setHtml(pointsEl, pts);
     const r2 = statusEl.getBoundingClientRect();
-    cardBox = { left: r2.left / view.ui, right: r2.right / view.ui, top: (r2.top - view.y) / view.ui, bottom: (r2.bottom - view.y) / view.ui };
+    cardBox = { left: r2.left / view2.ui, right: r2.right / view2.ui, top: (r2.top - view2.y) / view2.ui, bottom: (r2.bottom - view2.y) / view2.ui };
   }
   treeScreen.draw();
   requestAnimationFrame(frame);
@@ -99000,24 +99088,24 @@ function titlePad(now) {
   }
   for (const gp2 of navigator.getGamepads()) {
     if (!gp2) continue;
-    const on2 = gp2.buttons.map((b2) => b2.pressed), w2 = titleWas[gp2.index] ??= { on: on2, armed: [], dir: 0, at: 0, steps: 0 };
-    const fresh3 = /* @__PURE__ */ __name((i2) => on2[i2] && !w2.on[i2], "fresh"), letGo2 = /* @__PURE__ */ __name((i2) => !on2[i2] && w2.armed[i2], "letGo");
+    const on3 = gp2.buttons.map((b2) => b2.pressed), w2 = titleWas[gp2.index] ??= { on: on3, armed: [], dir: 0, at: 0, steps: 0 };
+    const fresh3 = /* @__PURE__ */ __name((i2) => on3[i2] && !w2.on[i2], "fresh"), letGo2 = /* @__PURE__ */ __name((i2) => !on3[i2] && w2.armed[i2], "letGo");
     const [chose, goBack, startDown] = [letGo2(0) || letGo2(9), letGo2(1), fresh3(9)];
     const x2 = gp2.axes[0] ?? 0, y2 = gp2.axes[1] ?? 0;
-    if (on2.some(Boolean) || dead(x2) || dead(y2)) {
+    if (on3.some(Boolean) || dead(x2) || dead(y2)) {
       lastPad = gp2;
       usingPad = true;
     }
-    if (on2.some(Boolean)) wake();
-    w2.armed = on2.map((o2, i2) => o2 && (w2.armed[i2] || fresh3(i2)));
-    w2.on = on2;
+    if (on3.some(Boolean)) wake();
+    w2.armed = on3.map((o2, i2) => o2 && (w2.armed[i2] || fresh3(i2)));
+    w2.on = on3;
     if (options2.pad(gp2, now)) {
       w2.armed = [];
       if (startDown) options2.start();
       continue;
     }
-    const side2 = asking() ? on2[14] || x2 < -0.5 ? -1 : on2[15] || x2 > 0.5 ? 1 : 0 : 0;
-    const dir = on2[12] || y2 < -0.5 ? -1 : on2[13] || y2 > 0.5 ? 1 : side2;
+    const side2 = asking() ? on3[14] || x2 < -0.5 ? -1 : on3[15] || x2 > 0.5 ? 1 : 0 : 0;
+    const dir = on3[12] || y2 < -0.5 ? -1 : on3[13] || y2 > 0.5 ? 1 : side2;
     if (dir && (dir !== w2.dir || now - w2.at > NEXT * (w2.steps > 1 ? 1 : 2))) {
       move2(dir);
       w2.steps = dir === w2.dir ? w2.steps + 1 : 1;
