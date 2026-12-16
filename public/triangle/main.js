@@ -19887,7 +19887,9 @@ var slime_drop_x = 4;
 var flyer_swoop = 12;
 var flyer_drift = 2.5;
 var flyer_patrol = 6;
+var swoop_tell = 0.5;
 var flyer_stalk = 5;
+var drop_tell = 0.35;
 var flyer_perch = 3.2;
 var flyer_sight = 9;
 var roar_time = 1.5;
@@ -28574,6 +28576,14 @@ function flyer(e2, level, px, py, dt2, alert) {
     let gap = far(tx, ty);
     if (sees) {
       if (gap < 0.7 && cooldown <= 0 || cooldown < -1.5) {
+        let _block$2;
+        let $32 = e2.kind;
+        if ($32 instanceof Wisp) {
+          _block$2 = swoop_tell;
+        } else {
+          _block$2 = drop_tell;
+        }
+        let tell = _block$2;
         _block = new Enemy(
           e2.id,
           e2.kind,
@@ -28590,7 +28600,7 @@ function flyer(e2, level, px, py, dt2, alert) {
           e2.max_hp,
           e2.respawn,
           e2.flash,
-          new Windup(0.35),
+          new Windup(tell),
           cooldown,
           e2.pattern,
           e2.awake,
@@ -28614,9 +28624,9 @@ function flyer(e2, level, px, py, dt2, alert) {
           e2.phase
         );
       } else {
-        let $32 = normalize(tx, ty);
-        let nx = $32[0];
-        let ny = $32[1];
+        let $4 = normalize(tx, ty);
+        let nx = $4[0];
+        let ny = $4[1];
         let speed3 = flyer_stalk * min2(1, gap);
         _block = new Enemy(
           e2.id,
@@ -28675,7 +28685,7 @@ function flyer(e2, level, px, py, dt2, alert) {
         e2.max_hp,
         e2.respawn,
         e2.flash,
-        new Windup(0.5),
+        new Windup(swoop_tell),
         cooldown,
         e2.pattern,
         e2.awake,
@@ -28702,8 +28712,9 @@ function flyer(e2, level, px, py, dt2, alert) {
       let hx = e2.home_x - e2.x;
       let hy = e2.home_y - e2.y;
       let toward = sign(hx);
-      let $32 = hunter && e2.wall === toward;
-      let $4 = hunter && absolute_value2(hx) > flyer_patrol;
+      let out = absolute_value2(hx) > flyer_patrol;
+      let $32 = e2.wall === toward && (hunter || out);
+      let $4 = hunter && out;
       if ($32) {
         _block = new Enemy(
           e2.id,
@@ -91129,6 +91140,25 @@ function holdFor(files, late, since, now) {
 }
 __name(holdFor, "holdFor");
 
+// facing.js
+var FACE_HOLD = 0.2;
+var FACE_DEAD = 0.5;
+var facingStart = /* @__PURE__ */ __name((facing) => ({ face: facing, faceAt: -Infinity, want: facing, wantAt: -Infinity, clean: true }), "facingStart");
+function drawnFacing(s2, facing, dx, t2) {
+  if (facing !== s2.want) {
+    s2.clean = t2 - s2.wantAt >= FACE_HOLD;
+    s2.want = facing;
+    s2.wantAt = t2;
+  }
+  const settled = s2.clean || t2 - s2.wantAt >= FACE_HOLD;
+  if (s2.want !== s2.face && settled && t2 - s2.faceAt >= FACE_HOLD && Math.abs(dx) >= FACE_DEAD) {
+    s2.face = s2.want;
+    s2.faceAt = t2;
+  }
+  return s2.face;
+}
+__name(drawnFacing, "drawnFacing");
+
 // recolour.js
 var hsl = /* @__PURE__ */ __name((r2, gr2, b2) => {
   const hi2 = Math.max(r2, gr2, b2) / 255, lo2 = Math.min(r2, gr2, b2) / 255, l2 = (hi2 + lo2) / 2, d2 = hi2 - lo2;
@@ -91473,6 +91503,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Wisps: a smaller, coloured swoop, with a clear half-second wind-up and an arrow showing where it will go.",
     "Enemies always draw in front of mushrooms and plants, and no longer flicker left and right.",
     "Grass and ferns redrawn: no more pixelated tufts, and no dark lines on the ends of grassy ledges.",
     "The Blocks tooltip reads more plainly.",
@@ -94570,10 +94601,6 @@ function blockMaterial(map5) {
   return m2;
 }
 __name(blockMaterial, "blockMaterial");
-var FRONT_SHARE = 0.3;
-var FRONT_TALL = 0.65;
-var FRONT_Z = 0.75;
-var frontDeco = [];
 var decoTextures = /* @__PURE__ */ new Map();
 function decoTexture(path) {
   if (!decoTextures.has(path)) decoTextures.set(path, loadTexture(path));
@@ -94583,8 +94610,6 @@ __name(decoTexture, "decoTexture");
 function decorate(group3, r2, open, set2, deco, doors) {
   const DOOR_HALF = DOOR_H * 299 / 420 / 2 + 0.15;
   const onDoor = /* @__PURE__ */ __name((cx, half, y0, y1) => doors.some(([dx, dy]) => Math.abs(cx - dx) < half + DOOR_HALF && y0 < dy + DOOR_H && y1 > dy), "onDoor");
-  const shortShare = deco.top.filter(([, tall]) => tall <= FRONT_TALL).length / deco.top.length;
-  const frontChance = shortShare ? Math.min(1, FRONT_SHARE / shortShare) : 0;
   const edge = TILES[set2].round;
   const place3 = /* @__PURE__ */ __name((list, a2, b2, y2, hang) => {
     for (let x2 = Math.ceil(a2) + 0.5; x2 < b2; x2 += 1) {
@@ -94603,8 +94628,7 @@ function decorate(group3, r2, open, set2, deco, doors) {
         m2.position.x = at3;
         return lo2 <= hi2 && !onDoor(at3, half, hang ? y2 - tall : y2 - sink, hang ? y2 : y2 + tall);
       }, "fit");
-      const front = !hang && tall <= FRONT_TALL && hash(k2 + 9.9) < frontChance;
-      m2.position.set(cx, hang ? y2 + 0.04 - tall / 2 : y2 - sink + tall / 2, front ? FRONT_Z : 0.05);
+      m2.position.set(cx, hang ? y2 + 0.04 - tall / 2 : y2 - sink + tall / 2, 0.05);
       if (tex.image) m2.visible = fit();
       else {
         m2.visible = false;
@@ -94613,7 +94637,6 @@ function decorate(group3, r2, open, set2, deco, doors) {
         }, () => {
         });
       }
-      if (front) frontDeco.push(m2);
       if (!hang) fx.plant(m2, name4);
       m2.userData.deco = name4;
       foliage.plant(m2, name4);
@@ -94624,14 +94647,6 @@ function decorate(group3, r2, open, set2, deco, doors) {
   for (const [a2, b2] of open.bottom) place3(deco.under, a2, b2, r2.y, true);
 }
 __name(decorate, "decorate");
-function frontOfBodies(bodies) {
-  for (const m2 of frontDeco) {
-    const half = Math.abs(m2.scale.x) / 2, low = m2.position.y - m2.scale.y / 2, high = m2.position.y + m2.scale.y / 2;
-    const on4 = bodies.some((b2) => m2.position.x + half > b2.x0 && m2.position.x - half < b2.x1 && high > b2.y0 && low < b2.y1);
-    m2.position.z = on4 ? 0.05 : FRONT_Z;
-  }
-}
-__name(frontOfBodies, "frontOfBodies");
 function outlinePath(part, t2) {
   const path = new Path2D();
   for (const loop of outline(part)) {
@@ -96061,7 +96076,6 @@ function syncRoom() {
     const floor2 = Math.min(...rs2.map((r2) => r2.y)), DEEP = VIEW_H / 2;
     const drawn2 = rs2.map((r2) => r2.y === floor2 && !r2.one_way ? { ...r2, y: r2.y - DEEP, h: r2.h + DEEP } : r2);
     const doors = door_spots(world).toArray();
-    frontDeco = [];
     fx.newRoom();
     foliage.newRoom();
     const hub2 = world.depth === 0 && !(world.trail instanceof Some);
@@ -96266,11 +96280,15 @@ function enemyMesh(e2) {
   const bar = box2(barW, 0.12, 6732650);
   const frame2 = new Bs(new ks(barW + 0.1, 0.22, 1), edgeMat);
   roomGroup.add(body3, bar, frame2, alert);
-  return { body: body3, bar, frame: frame2, alert, w: w2, barW, h: h2, art: enemyArt(e2) };
+  return { body: body3, bar, frame: frame2, alert, w: w2, barW, h: h2, art: enemyArt(e2), facing: facingStart(e2.facing) };
 }
 __name(enemyMesh, "enemyMesh");
 var enemyMood = /* @__PURE__ */ new Map();
-function enemyPose(e2, now, dt2) {
+var tellPart = /* @__PURE__ */ __name((e2, m2) => m2?.tell > 0 ? Math.min(1, Math.max(0, 1 - e2.mode.t / m2.tell)) : 0, "tellPart");
+var WISP_SWOOP = 0.6;
+var WISP_HUES = { 1: ["#c4f2e2", "#2c9f86"], 2: ["#d3e8ff", "#3f80d8"], 3: ["#e8d8ff", "#8b52d9"] };
+var WISP_DEEP = Object.fromEntries(Object.entries(WISP_HUES).map(([tier, [, deep]]) => [tier, new Kr(deep)]));
+function enemyPose(e2, now, dt2, face) {
   const kind2 = e2.kind.constructor.name, mode = death?.idle ? "Idle" : e2.mode.constructor.name, vx = death?.idle ? 0 : e2.vx;
   let m2 = enemyMood.get(e2.id);
   if (!m2) enemyMood.set(e2.id, m2 = { mode, since: now, grounded: e2.grounded, landed: 0, kick: 0 });
@@ -96279,14 +96297,15 @@ function enemyPose(e2, now, dt2) {
     if (m2.mode === "Windup" && mode === "Charging" && kind2 === "Mender" && !calm) puffs.push({ x: e2.x + e2.facing * bonk_reach, y: e2.y, side: e2.facing, reach: 0.4, size: 0.45, live: 0.3, born: now });
     m2.mode = mode;
     m2.since = now;
+    m2.tell = mode === "Windup" ? e2.mode.t : 0;
   }
   if (e2.grounded && !m2.grounded) m2.landed = 1;
   m2.grounded = e2.grounded;
   m2.landed = Math.max(0, m2.landed - dt2 / 0.18);
   m2.kick = Math.max(0, m2.kick - dt2 / 0.2);
-  if (e2.hp <= 0) return corpse(e2) ? bodyPose(e2) : deathPose(e2);
+  if (e2.hp <= 0) return corpse(e2) ? bodyPose(e2, face) : deathPose(e2);
   if (calm || kind2 === "Dummy") return { sx: 1, sy: 1, tilt: 0, dx: 0, dy: 0 };
-  const f2 = e2.facing > 0 ? 1 : -1, t2 = (now - m2.since) / 1e3;
+  const f2 = face > 0 ? 1 : -1, t2 = (now - m2.since) / 1e3;
   let sx = 1, sy = 1, tilt = 0, dx = 0, dy = 0;
   if (kind2 === "Flyer") sy += Math.sin(now / 80 + e2.id) * 0.07;
   else if (kind2 === "Wisp") {
@@ -96355,6 +96374,18 @@ function enemyPose(e2, now, dt2) {
       sx += 0.08 * u2;
     }
   } else if ((kind2 === "Boss" || kind2 === "Thornmother") && (mode === "Windup" || mode === "Charging") && enemySheet(enemyArt(e2))) {
+  } else if (kind2 === "Wisp" && mode === "Windup") {
+    const u2 = tellPart(e2, m2);
+    sx += 0.3 * u2;
+    sy += 0.3 * u2;
+    dx += Math.sin(now / 22) * 0.05 * u2;
+  } else if (kind2 === "Wisp" && mode === "Charging") {
+    sx = sy = WISP_SWOOP;
+    tilt = f2 * Math.atan2(e2.vy, Math.abs(e2.vx));
+  } else if (kind2 === "Wisp" && mode === "Recover") {
+    const k2 = WISP_SWOOP + (1 - WISP_SWOOP) * Math.min(1, t2 / 0.15);
+    sx *= k2;
+    sy *= k2;
   } else if (mode === "Windup" && kind2 === "Mender") {
     const u2 = Math.min(1, t2 / 0.4);
     tilt += Math.sin(now / 120) * 0.12 * u2;
@@ -96430,6 +96461,8 @@ function enemyFrame(e2, s2, now) {
   const warden = kind2 === "Boss" ? wardenFrame(e2, s2, mode, t2, loop, once) : null;
   if (warden !== null) return warden;
   if (kind2 === "Mender" && (mode === "Windup" || mode === "Charging")) return s2.bonk;
+  if (kind2 === "Wisp" && mode === "Windup") return s2.windup[Math.min(s2.windup.length - 1, Math.floor(tellPart(e2, m2) * s2.windup.length))];
+  if (kind2 === "Wisp" && mode === "Charging") return s2.windup.at(-1);
   if (mode === "Windup") return loop(s2.windup, s2.fps.windup, t2);
   if (mode === "Charging" || mode === "Leaping") return once(t2);
   if (kind2 === "Bouncer" && !e2.grounded) {
@@ -96482,9 +96515,9 @@ __name(deathPose, "deathPose");
 var SINK = 0.1;
 var BODY_Z = 0.2;
 var livingOrder = /* @__PURE__ */ __name((id3) => (id3 % 97 + 97) % 97 * 5e-5, "livingOrder");
-function bodyPose(e2) {
+function bodyPose(e2, face) {
   const fade2 = calm ? 0.9 : Math.min(0.9, (e2.dead - dying_time) / 0.25 * 0.9);
-  return { sx: 0.6, sy: 0.95, tilt: (e2.facing > 0 ? 1 : -1) * (Math.PI / 2), dx: 0, dy: 0, u: 1, fade: fade2 };
+  return { sx: 0.6, sy: 0.95, tilt: (face > 0 ? 1 : -1) * (Math.PI / 2), dx: 0, dy: 0, u: 1, fade: fade2 };
 }
 __name(bodyPose, "bodyPose");
 var sowDust = /* @__PURE__ */ new Map();
@@ -96519,6 +96552,25 @@ function plateMarks(e2, ex, ey, h2, barW, marks3, now, open = e2.mode.constructo
   });
 }
 __name(plateMarks, "plateMarks");
+function wispWay(e2, px) {
+  if (e2.kind.constructor.name !== "Wisp" || e2.hp <= 0 || death?.idle) return 0;
+  const mode = e2.mode.constructor.name;
+  return Math.sign(mode === "Windup" ? px - e2.x : mode === "Charging" ? e2.vx : 0);
+}
+__name(wispWay, "wispWay");
+function wispMarks(e2, ex, ey, h2, px, py, marks3) {
+  if (death?.idle) return;
+  const mode = e2.mode.constructor.name, cy = ey + h2 / 2;
+  if (mode === "Windup") {
+    const dx = px - ex, dy = py + height2 / 2 - cy, d2 = Math.hypot(dx, dy) || 1, out = Math.max(0.6, Math.min(1.15, d2 - 0.5));
+    marks3.push({ art: "charge", x: ex + dx / d2 * out, y: cy + dy / d2 * out, w: 0.75, h: 0.75, turn: Math.atan2(dy, dx), alpha: 0.4 + 0.6 * tellPart(e2, enemyMood.get(e2.id)), z: 0.7 });
+  }
+  const v3 = Math.hypot(e2.vx, e2.vy);
+  if (mode !== "Charging" || v3 < 1) return;
+  const art = `wispTrail${e2.tier}`;
+  marks3.push({ art, x: ex - e2.vx / v3 * 0.55, y: cy - e2.vy / v3 * 0.55, w: 1, h: 1, turn: Math.atan2(e2.vy, e2.vx), alpha: 0.9, z: 0.54 - Object.keys(ART).indexOf(art) * 0.02 });
+}
+__name(wispMarks, "wispMarks");
 var wardenDust = /* @__PURE__ */ new Map();
 function wardenMarks(e2, ex, ey, w2, h2, barW, px, marks3, now) {
   plateMarks(e2, ex, ey, h2, barW, marks3, now, warden_stuck(e2));
@@ -96836,6 +96888,26 @@ var ORB_POP = { Orb: ["#6f63e8", "#a9a4ff"], Bolt: ["#2aa9ee", "#9fe0ff"] };
 var ART = {
   // the enemies' shots (stone, hex, dart) in their sawtooth danger edge (cues.js, TRIP-347)
   ...Object.fromEntries(Object.entries(THEIR_SHOTS).map(([name4, paint]) => [name4, drawn(paint)])),
+  // a wisp's swoop streak (TRIP-503, `wispMarks`): pale with a deep core, in an ink edge like a shot's,
+  // round where the wisp is and tapering away behind it (drawn pointing right)
+  ...Object.fromEntries(Object.entries(WISP_HUES).map(([tier, [pale, deep]]) => [`wispTrail${tier}`, drawn((g2) => {
+    const streak2 = /* @__PURE__ */ __name((tip, r2) => {
+      g2.beginPath();
+      g2.moveTo(tip, 48);
+      g2.quadraticCurveTo(40, 48 - r2, 68, 48 - r2);
+      g2.arc(68, 48, r2, -Math.PI / 2, Math.PI / 2);
+      g2.quadraticCurveTo(40, 48 + r2, tip, 48);
+      g2.closePath();
+    }, "streak");
+    g2.lineWidth = 4;
+    streak2(2, 16);
+    g2.fillStyle = pale;
+    g2.fill();
+    g2.stroke();
+    streak2(28, 8);
+    g2.fillStyle = deep;
+    g2.fill();
+  })])),
   // a boar's tusks mid-charge: a hard white glint (blades glance off it)
   // the boar's iron plate (TRIP-209): a riveted steel shield, lit along its top edge
   plate: drawn((g2) => {
@@ -98495,7 +98567,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "6e4bd04dd7b8" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "6a7d5b32d93b" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -98552,7 +98624,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"4f2b2a6"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "6e4bd04dd7b8" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"128390a"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "6a7d5b32d93b" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -99554,7 +99626,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "6e4bd04dd7b8" : "dev";
+var BUILD = true ? "6a7d5b32d93b" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -100142,7 +100214,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "6e4bd04dd7b8" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "6a7d5b32d93b" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
@@ -100445,7 +100517,6 @@ function frameBody(now) {
   crouchMeter(p2, px, py);
   holdMeter(p2, px, py);
   const here = /* @__PURE__ */ new Set();
-  const bodies = [];
   const gold = gilded(world);
   for (const e2 of world.enemies) {
     if (enemyMeshes.get(e2.id)?.art !== enemyArt(e2)) {
@@ -100460,7 +100531,9 @@ function frameBody(now) {
     body3.visible = (!gone || dying(e2) || lying) && !isGong(e2);
     const old = same ? was.enemies.get(e2.id) : null;
     const ex = old ? between2(old.x, e2.x, part) : e2.x, ey = old ? between2(old.y, e2.y, part) : e2.y;
-    const pose = enemyPose(e2, now, frameDt);
+    const kind2 = e2.kind.constructor.name;
+    const face = drawnFacing(enemyMeshes.get(e2.id).facing, wispWay(e2, px) || e2.facing, ex - px, world.room_time);
+    const pose = enemyPose(e2, now, frameDt, face);
     feelEnemy(pose, e2, death?.idle ? "Idle" : e2.mode.constructor.name, frameDt, calm, now);
     const small = e2.elite.constructor.name === "Splinter" ? 0.7 : 1;
     const mesh = enemyMeshes.get(e2.id), sheet = lying ? null : enemySheet(mesh.art), atlas = sheet && enemyAtlas(mesh.art);
@@ -100477,19 +100550,17 @@ function frameBody(now) {
       body3.userData.frame = f2;
       tall = sheet.fig * k2 * pose.sy;
       lift3 = sheet.below * k2 * pose.sy;
-      body3.scale.set(sheet.cell[0] * k2 * pose.sx * (e2.facing > 0 ? -1 : 1), sheet.cell[1] * k2 * pose.sy, 1);
+      body3.scale.set(sheet.cell[0] * k2 * pose.sx * (face > 0 ? -1 : 1), sheet.cell[1] * k2 * pose.sy, 1);
     } else {
       body3.userData.frame = null;
       showCell(body3, null);
     }
     const thick = lying ? lying_length(e2) * pose.sx * (img ? img.width / img.height : 1) / pose.sy : wide * pose.sx;
-    if (!atlas) body3.scale.set(thick * (e2.facing > 0 ? -1 : 1), lying ? lying_length(e2) : tall, 1);
+    if (!atlas) body3.scale.set(thick * (face > 0 ? -1 : 1), lying ? lying_length(e2) : tall, 1);
     body3.rotation.z = pose.tilt;
     const own2 = livingOrder(e2.id);
-    if (lying) {
-      body3.position.set(ex, ey + thick / 2 - SINK, BODY_Z + own2);
-      bodies.push({ x0: ex - lying_length(e2) / 2, x1: ex + lying_length(e2) / 2, y0: ey - SINK, y1: ey + thick - SINK });
-    } else if (artOf(e2).flies) body3.position.set(ex + pose.dx, ey + h2 / 2 + pose.dy + (atlas ? lift3 : 0), 0.55 + own2);
+    if (lying) body3.position.set(ex, ey + thick / 2 - SINK, BODY_Z + own2);
+    else if (artOf(e2).flies) body3.position.set(ex + pose.dx, ey + h2 / 2 + pose.dy + (atlas ? lift3 : 0), 0.55 + own2);
     else body3.position.set(ex + pose.dx - Math.sin(pose.tilt) * lift3, ey + pose.dy + Math.cos(pose.tilt) * lift3, 0.55 + own2);
     body3.position.x += fx.wobble(e2.id, now);
     const warn = e2.hp > 0 && telegraphing(e2) && !death?.idle;
@@ -100508,6 +100579,7 @@ function frameBody(now) {
       marks3.push({ art: "glint", x: ex + e2.facing * w2 * 0.62, y: ey + h2 * 0.42, w: 0.85 * k2, h: 0.85 * k2, turn: calm ? 0 : now / 200 });
     }
     body3.material.color.set(e2.flash > 0 && dim ? 16752029 : tinted);
+    if (kind2 === "Wisp" && e2.hp > 0 && e2.mode.constructor.name === "Windup" && !death?.idle) body3.material.color.lerp(WISP_DEEP[e2.tier], 0.75 * tellPart(e2, enemyMood.get(e2.id)));
     body3.material.userData.flash.value = fx.flash(dim ? null : e2.id, now);
     if (death && !death.idle && e2.id === death.killer && (dim || Math.floor((now - death.at) / 120) % 2 === 0)) body3.material.color.set(16726843);
     if (ails.includes("Stun")) {
@@ -100523,7 +100595,6 @@ function frameBody(now) {
       const k2 = (doses ? 0.85 : 0.36) * (1 + 0.3 * bite);
       marks3.push({ art: doses ? `Poison${Math.min(e2.ail.stacks, 5)}` : name4, x: ex + (i2 - (ails.length - 1) / 2) * 0.42, y: ey + h2 + 0.62 + (k2 - 0.36) / 2, w: k2, h: k2 });
     });
-    const kind2 = e2.kind.constructor.name;
     if (e2.hp > 0) healMarks(e2.id, ex, ey + h2 / 2, HEAL.them, 0.53, marks3, now);
     if (e2.hp > 0 && kind2 === "Mender") menderMarks(e2, ex, ey, w2, h2, tall, marks3, now);
     if (e2.hp > 0 && kind2 === "Linker") linkerMarks(e2, ex, ey, w2, h2, tall, marks3, now);
@@ -100531,6 +100602,7 @@ function frameBody(now) {
     if (e2.hp > 0 && kind2 === "Gravedigger") diggerMarks(e2, ex, ey, w2, h2, tall, marks3, now);
     if (e2.hp > 0 && kind2 === "Thornmother") sowMarks(e2, ex, ey, w2, h2, tall, marks3, now);
     if (e2.hp > 0 && kind2 === "Charger") plateMarks(e2, ex, ey, h2, barW, marks3, now);
+    if (e2.hp > 0 && kind2 === "Wisp") wispMarks(e2, ex, ey, h2, px, py, marks3);
     if (e2.hp > 0 && kind2 === "Foreman") foremanMarks(e2, ex, ey, w2, h2, marks3, now);
     if (e2.hp > 0 && kind2 === "Boss") wardenMarks(e2, ex, ey, w2, h2, barW, px, marks3, now);
     if (e2.hp > 0 && kind2 === "BellKeeper") keeperMarks(e2, ex, ey, w2, h2, marks3, now);
@@ -100559,7 +100631,6 @@ function frameBody(now) {
     frame2.position.set(ex, ey + h2 + 0.3, -0.05);
   }
   for (const id3 of [...enemyMeshes.keys()]) if (!here.has(id3)) dropEnemyMesh(id3);
-  frontOfBodies(bodies);
   thornMarks(marks3, now);
   const back3 = DT2 * (1 - part);
   const flying2 = Object.fromEntries(Object.keys(ART).map((k2) => [k2, []])), pools2 = [];
