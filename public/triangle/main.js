@@ -63723,7 +63723,7 @@ function apply_reward(p2, r2) {
 }
 __name(apply_reward, "apply_reward");
 function par_for(world2) {
-  let foes = length(world2.enemies) + length(
+  let foes2 = length(world2.enemies) + length(
     flatten(world2.waves)
   );
   let wide = fold2(
@@ -63735,7 +63735,7 @@ function par_for(world2) {
   );
   let cues = wave_cue * identity(length(world2.waves));
   return ceiling(
-    par_base + par_per_enemy * identity(foes) + par_per_tile * wide + cues
+    par_base + par_per_enemy * identity(foes2) + par_per_tile * wide + cues
   );
 }
 __name(par_for, "par_for");
@@ -91176,6 +91176,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Visual lab: feel. Enemies squish when hit and wind up with a snap; level-ups, feats and picks spring in (off under Reduce motion).",
     "Smoother frames: fewer hitches when entering rooms and during fights.",
     "The hero lands with a springy squash, pops off the ground on a jump, and their cape and hair trail behind as they run. The camera holds steady through small hops and looks ahead down a long fall (Visual lab: Feel).",
     "Visual lab: stickers. Heroes and enemies look like real vinyl stickers: a shaded dome, a gloss highlight and a lift shadow (Options \u2192 Visual lab \u2192 Sticker relief).",
@@ -91340,9 +91341,11 @@ var LABS = [
   // lab-sticker.js (TRIP-448)
   { id: "feel", name: "Feel" },
   // lab-feel.js (TRIP-442): the group, and each of its effects
-  { id: "feel.squash", name: "Feel \xB7 squash and stretch" },
-  { id: "feel.lag", name: "Feel \xB7 follow-through" },
-  { id: "feel.camera", name: "Feel \xB7 camera look-ahead" }
+  { id: "feel.squash", name: "\xB7 Squash" },
+  { id: "feel.lag", name: "\xB7 Follow-through" },
+  { id: "feel.enemy", name: "\xB7 Enemy squash" },
+  { id: "feel.camera", name: "\xB7 Camera" },
+  { id: "feel.pops", name: "\xB7 UI pops" }
 ];
 function parseLab(text2) {
   const s2 = { off: false };
@@ -92195,6 +92198,64 @@ function shearTop(mesh, shear, wide) {
   pos.needsUpdate = true;
 }
 __name(shearTop, "shearTop");
+var foes = /* @__PURE__ */ new Map();
+var sweep2 = 0;
+var HIT = 0.24;
+var SNAP = 0.12;
+var GO = 0.22;
+function feelEnemy(pose, e2, mode, dt2, calm2, now) {
+  if (calm2 || e2.hp <= 0 || !on2("feel.enemy")) return;
+  let f2 = foes.get(e2.id);
+  if (!f2) foes.set(e2.id, f2 = { flash: e2.flash, mode, squish: { x: 0, v: 0 }, go: { x: 0, v: 0 }, seen: now });
+  if (e2.flash > f2.flash) {
+    f2.squish.x = -HIT;
+    f2.squish.v = 0;
+  }
+  if (mode !== f2.mode && mode === "Windup") f2.squish.x = Math.min(f2.squish.x, -SNAP);
+  if (mode !== f2.mode && mode === "Charging") {
+    f2.go.x = GO;
+    f2.go.v = 0;
+  }
+  f2.flash = e2.flash;
+  f2.mode = mode;
+  f2.seen = now;
+  const k2 = spring2(f2.squish, 0, dt2, 5, 0.3).x, g2 = spring2(f2.go, 0, dt2, 3, 0.45).x;
+  pose.sy += k2 - g2 * 0.6;
+  pose.sx -= k2 * 0.8 - g2;
+  if (now - sweep2 > 1e3) {
+    sweep2 = now;
+    for (const [id3, o2] of foes) if (now - o2.seen > 1e3) foes.delete(id3);
+  }
+}
+__name(feelEnemy, "feelEnemy");
+var feelHits = /* @__PURE__ */ __name((calm2) => !calm2 && on2("feel.enemy"), "feelHits");
+var POP_CSS = `
+:root.lab-pop:not(.calm) .float.levelup { animation: lab-levelup 1.3s forwards; }
+@keyframes lab-levelup {
+  0% { transform: translate(-50%, -100%) scale(0.4); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  9% { transform: translate(-50%, -100%) scale(1.28); opacity: 1; animation-timing-function: ease-in-out; }
+  15% { transform: translate(-50%, -100%) scale(0.92); animation-timing-function: ease-in-out; }
+  21% { transform: translate(-50%, -100%) scale(1.05); animation-timing-function: ease-in-out; }
+  27% { transform: translate(-50%, -100%) scale(1); animation-timing-function: ease-in-out; }
+  70% { transform: translate(-50%, -130%); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate(-50%, -230%); opacity: 0; }
+}
+:root.lab-pop:not(.calm) .float.moved, :root.lab-pop:not(.calm) .float.combo { animation-name: lab-stamp, levelfade; animation-duration: 0.32s, var(--life, 1.8s); animation-timing-function: cubic-bezier(0.34, 1.7, 0.64, 1), linear; animation-fill-mode: none, forwards; }
+:root.lab-pop:not(.calm) .float.combo { --life: 2s; }
+@keyframes lab-stamp { from { transform: translate(-50%, -100%) scale(1.7); } }
+:root.lab-pop:not(.calm) #camp .card.on, :root.lab-pop:not(.calm) #shop .tile.on { animation: lab-pick 0.26s cubic-bezier(0.34, 1.9, 0.64, 1) both; }
+@keyframes lab-pick { from { transform: scale(0.9); } to { transform: scale(1.04); } }
+`;
+if (typeof document !== "undefined") document.head.appendChild(Object.assign(document.createElement("style"), { textContent: POP_CSS }));
+var popping = null;
+function feelPops() {
+  const want2 = on2("feel.pops");
+  if (want2 !== popping) {
+    popping = want2;
+    document.documentElement.classList.toggle("lab-pop", want2);
+  }
+}
+__name(feelPops, "feelPops");
 var view = { base: null, look: { x: 0, v: 0 } };
 function feelCameraY(p2, py, dt2, calm2, snap) {
   if (!on2("feel.camera")) {
@@ -94500,7 +94561,7 @@ function enemyPose(e2, now, dt2) {
     dx -= f2 * 0.2 * m2.kick;
     tilt += f2 * 0.15 * m2.kick;
   }
-  if (e2.flash > 0) {
+  if (e2.flash > 0 && !feelHits(calm)) {
     sx += 0.1;
     sy -= 0.08;
   }
@@ -96617,7 +96678,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"38b621c"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "27a8cd37cecb" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"5ae27d6"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "27a8cd37cecb" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -97831,8 +97892,8 @@ function hear(a2, b2) {
   }
   if (b2.enemies.toArray().some((e2) => telegraphing(e2)) && !a2.enemies.toArray().some((e2) => telegraphing(e2))) play("warn");
   if (b2.kills > a2.kills) play("kill");
-  const foes = new Map(a2.enemies.toArray().map((e2) => [e2.id, e2]));
-  for (const e2 of b2.enemies.toArray()) if (foes.has(e2.id) && foe(foes.get(e2.id), e2)) play(foe(foes.get(e2.id), e2));
+  const foes2 = new Map(a2.enemies.toArray().map((e2) => [e2.id, e2]));
+  for (const e2 of b2.enemies.toArray()) if (foes2.has(e2.id) && foe(foes2.get(e2.id), e2)) play(foe(foes2.get(e2.id), e2));
   for (const s2 of hazards(a2.thorns, b2.thorns)) play(s2);
   if (room_cleared(b2) && !room_cleared(a2) && b2.depth > 0 && b2.depth < last_depth(b2)) play(is_boss2(b2.depth) ? "beaten" : "clear");
 }
@@ -98509,6 +98570,7 @@ function frameBody(now) {
     const old = same ? was.enemies.get(e2.id) : null;
     const ex = old ? between2(old.x, e2.x, part) : e2.x, ey = old ? between2(old.y, e2.y, part) : e2.y;
     const pose = enemyPose(e2, now, frameDt);
+    feelEnemy(pose, e2, death?.idle ? "Idle" : e2.mode.constructor.name, frameDt, calm, now);
     const small = e2.elite.constructor.name === "Splinter" ? 0.7 : 1;
     const mesh = enemyMeshes.get(e2.id), sheet = lying ? null : enemySheet(mesh.art), atlas = sheet && enemyAtlas(mesh.art);
     const still2 = stickerTexture(mesh.art), map5 = atlas ?? still2;
@@ -98753,6 +98815,7 @@ function frameBody(now) {
   cam.focus = Math.min(Math.max(cam.focus, want2 - WINDOW / 2), want2 + WINDOW / 2);
   const tx = hold2(death ? px : cam.focus, roomBox.x0 + halfW, roomBox.x1 - halfW);
   const lift2 = boss_in_view(world, py, halfH);
+  feelPops();
   const fy = death ? py : feelCameraY(p2, py, frameDt, calm, cam.snap);
   const ty = hold2(death || !(lift2 instanceof Some) ? fy + (death ? 1.5 : 3) : Math.max(fy + 3, lift2[0]), roomBox.y0 - 1 + halfH, roomBox.y1 - halfH);
   crossHidden(now);
