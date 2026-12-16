@@ -86900,8 +86900,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       if (!L2.whole) nodeGlyph(n2, x2, y2, r2, out ? "#9a8d86" : has5 ? "#fff" : col);
       ctx2.globalAlpha = 1;
       const lv = d2.levelOf(n2);
-      if (lv > 0) {
-        const bx = x2 + r2 * 0.95, by = y2 - r2 * 0.85, br2 = (L2.whole ? 9 : 11) * t2;
+      if (lv > 0 && !L2.whole) {
+        const bx = x2 + r2 * 0.95, by = y2 - r2 * 0.85, br2 = 11 * t2;
         ctx2.beginPath();
         ctx2.arc(bx, by, br2, 0, Math.PI * 2);
         ctx2.fillStyle = INK;
@@ -91172,6 +91172,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "In the zoomed-out skill tree, class names are no longer covered by level badges.",
     "Visual lab: post. A gentle contrast grade per zone, a soft vignette, a glow on fire, coins and magic, and a soft flash on big moments.",
     "The trees behind the Forest sway gently in the wind (Visual lab: Foliage wind).",
     "Skill tree labels (XP, +2, \xD72, OR) are larger and readable on a Steam Deck.",
@@ -96225,7 +96226,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"611895a"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "27a8cd37cecb" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"30fd0b0"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "27a8cd37cecb" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
