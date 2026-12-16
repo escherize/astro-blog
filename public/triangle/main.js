@@ -91198,6 +91198,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Visual lab: lighting now has a sun or moon direction per zone, lightning in the Spire, and boss lighting (the Bell-Keeper's lantern in phase 2, the Warden's flashing tells).",
     "Fixed a rare freeze when a room's pictures loaded slowly.",
     "Falling: the camera looks further ahead so you can see what's below you.",
     "Visual lab: particles. Hit sparks, landing dust, kill puffs, and weather in each zone (leaves, mine dust, snow).",
@@ -91425,28 +91426,39 @@ var labRows = /* @__PURE__ */ __name(() => [
 ], "labRows");
 
 // lab-light.js
-var AMBIENT = {
-  Forest: [1, 0.97, 0.9],
-  // bright morning
-  Mine: [0.42, 0.4, 0.5],
-  // dark: your lantern and its fires light it
-  Castle: [0.9, 0.82, 0.78],
-  // dusk: a soft warm dimming, its candles lit
-  Spire: [0.66, 0.7, 0.8]
-  // night and storm: a soft cool one
+var unit3 = /* @__PURE__ */ __name((x2, y2, z2) => {
+  const l2 = Math.hypot(x2, y2, z2);
+  return [x2 / l2, y2 / l2, z2 / l2];
+}, "unit");
+var KEY3 = {
+  Forest: { dir: unit3(-0.6, 0.75, 0.5), lit: [1.04, 1, 0.89], shade: [0.92, 0.88, 0.83] },
+  // soft morning through the canopy, from the east (left: the dawn in its sky)
+  Mine: { dir: unit3(0, 1, 0.5), lit: [0.42, 0.4, 0.5], shade: [0.42, 0.4, 0.5], lantern: true },
+  // inside the mountain: no sun; your lantern and its fires light it
+  Castle: { dir: unit3(0.75, 0.55, 0.4), lit: [0.94, 0.84, 0.76], shade: [0.82, 0.76, 0.76] },
+  // dusk: the sun low in the west (right), warm; the far side cool
+  Spire: { dir: unit3(0.2, 1, 0.45), lit: [0.9, 0.94, 1.03], shade: [0.64, 0.67, 0.76], sky: 0.2, lantern: true }
+  // night: the moon from above lights the tops; the sky stays dark
 };
 var FLOOR = 0.3;
 var LIGHT_Z = 0.15;
-var DARK = 0.8;
+var REACH = 0.45;
+var FAR = 0.5;
+var LIFT = 0.45;
+var GAIN = 2;
 var WARM = [1, 0.78, 0.45];
 var LANTERN = [0.5, 0.38, 0.2];
 var SHOT = { dart: [0.35, 0.65, 0.25], hex: [0.5, 0.3, 0.65], stone: null };
 var SPELL = { Firebolt: [0.65, 0.35, 0.15], Bolt: [0.3, 0.5, 0.65], Orb: [0.4, 0.4, 0.65], HexDrop: [0.45, 0.25, 0.65], Acid: [0.3, 0.65, 0.25], Hammer: [0.65, 0.6, 0.3] };
+var BELFRY = 0.55;
+var BELL_LANTERN = [0.6, 0.45, 0.2];
+var keeperLit = /* @__PURE__ */ __name((world2) => world2.enemies.toArray().find((e2) => e2.kind instanceof BellKeeper && e2.phase >= 2 && e2.hp > 0), "keeperLit");
 function lightsOf(world2, zone) {
-  const amb = AMBIENT[zone], out = [];
-  if (!amb) return out;
-  const players = world2.players.toArray();
-  if (Math.max(...amb) <= DARK) for (const p2 of players) out.push({ x: p2.x, y: p2.y + 1, r: 4, c: LANTERN });
+  const key5 = KEY3[zone], out = [];
+  if (!key5) return out;
+  const players = world2.players.toArray(), keeper2 = keeperLit(world2);
+  if (keeper2) out.push({ x: keeper2.x, y: keeper2.y + size2(keeper2.kind)[1] * 0.85, r: 7, c: BELL_LANTERN });
+  else if (key5.lantern) for (const p2 of players) out.push({ x: p2.x, y: p2.y + 1, r: 4, c: LANTERN });
   for (const n2 of world2.npcs.toArray()) if (n2.role instanceof Campfire && !n2.role.used) out.push({ x: n2.x, y: n2.y + 0.8, r: 7, c: WARM });
   for (const s2 of world2.strikes.toArray()) {
     const c2 = SPELL[s2.effect.constructor.name], o2 = players[s2.owner] ?? players[0];
@@ -91461,13 +91473,33 @@ function lightsOf(world2, zone) {
   return out;
 }
 __name(lightsOf, "lightsOf");
-var GLOWS = { candles: { r: 2.2, c: [0.3, 0.2, 0.06] } };
+var GLOWS = { candles: { r: 2.2, c: [0.45, 0.3, 0.09] } };
 var decoLights = /* @__PURE__ */ __name((decos) => decos.filter((d2) => GLOWS[d2.name]).map((d2) => ({ x: d2.x, y: d2.y + d2.tall * 0.8, ...GLOWS[d2.name] })), "decoLights");
+var STORM = 8e3;
+var BOLT = [1.1, 1.13, 1.2];
+function lightning(now, calm2, noFlash) {
+  if (calm2 || noFlash) return 0;
+  const slot = Math.floor(now / STORM), h2 = Math.sin(slot * 127.1 + 311.7) * 43758.5453;
+  const t2 = now - slot * STORM - (h2 - Math.floor(h2)) * (STORM - 2e3);
+  if (t2 < 0 || t2 > 600) return 0;
+  return Math.min(1, Math.exp(-t2 / 70) + (t2 > 170 ? 0.7 * Math.exp(-(t2 - 170) / 110) : 0));
+}
+__name(lightning, "lightning");
+var TELL = [0.25, 0.22, 0.16];
+var TELL_FLASH = [1.25, 1.15, 0.95];
+var FLASH_R = 3.5;
+var tellFlash = /* @__PURE__ */ __name((since, noFlash) => noFlash ? 0 : Math.max(0, 1 - since / 250), "tellFlash");
 var MAX = 64;
+var BLOCKS = 1024;
 function createLight(THREE, renderer2, scene2) {
-  const rt2 = new THREE.WebGLRenderTarget(1, 1);
-  const lightScene = new THREE.Scene(), lightCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+  const keyRt = new THREE.WebGLRenderTarget(1, 1, { stencilBuffer: true }), rt2 = new THREE.WebGLRenderTarget(1, 1);
+  const keyScene = new THREE.Scene(), lightScene = new THREE.Scene(), lightCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   lightCam.position.z = 50;
+  const quad2 = new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, 0), flat3 = { depthTest: false, depthWrite: false, stencilWrite: true, stencilRef: 1 };
+  const mask2 = new THREE.InstancedMesh(quad2, new THREE.MeshBasicMaterial({ ...flat3, color: 16776960, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }), BLOCKS);
+  const shade2 = new THREE.InstancedMesh(quad2, new THREE.MeshBasicMaterial({ ...flat3, color: 65280, stencilFunc: THREE.EqualStencilFunc }), BLOCKS);
+  shade2.instanceMatrix = mask2.instanceMatrix;
+  [mask2.renderOrder, shade2.renderOrder] = [0, 1];
   const disc = new THREE.ShaderMaterial({
     vertexShader: "varying vec2 v; varying vec3 c; void main() { v = uv * 2.0 - 1.0; c = instanceColor; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }",
     fragmentShader: "varying vec2 v; varying vec3 c; void main() { float d = 1.0 - dot(v, v); gl_FragColor = vec4(c * max(d, 0.0) * max(d, 0.0), 1.0); }",
@@ -91478,27 +91510,66 @@ function createLight(THREE, renderer2, scene2) {
   });
   const discs = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), disc, MAX);
   discs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
-  discs.frustumCulled = false;
+  for (const o2 of [mask2, shade2, discs]) o2.frustumCulled = false;
+  keyScene.add(mask2, shade2);
   lightScene.add(discs);
+  const u2 = {
+    key: { value: keyRt.texture },
+    light: { value: rt2.texture },
+    size: { value: new THREE.Vector2(1, 1) },
+    dir: { value: new THREE.Vector2(0, 1) },
+    lit: { value: new THREE.Vector3(1, 1, 1) },
+    shade: { value: new THREE.Vector3(1, 1, 1) },
+    dark: { value: 1 },
+    flash: { value: 0 },
+    bolt: { value: new THREE.Vector3(...BOLT) },
+    sky: { value: 1 },
+    tell: { value: new THREE.Vector4(0, 0, 1, 0) },
+    tellC: { value: new THREE.Vector3(...TELL_FLASH) }
+  };
   const layer = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
-    uniforms: { light: { value: rt2.texture }, amb: { value: 1 }, size: { value: new THREE.Vector2(1, 1) } },
+    uniforms: u2,
     vertexShader: "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform sampler2D light; uniform float amb; uniform vec2 size;
+    fragmentShader: `uniform sampler2D key, light; uniform vec2 size, dir; uniform vec3 lit, shade, bolt, tellC; uniform float dark, flash, sky; uniform vec4 tell;
+      float top(vec3 c) { return max(max(c.r, c.g), c.b); }
       void main() {
-        vec3 l = texture2D(light, gl_FragCoord.xy / size).rgb;
-        float m = max(max(l.r, l.g), max(l.b, 1e-3)), t = clamp((m - amb) / max(1.0 - amb, 1e-3), 0.0, 1.0) * 3.0;
+        vec2 at = gl_FragCoord.xy / size;
+        vec2 k = smoothstep(0.4, 0.6, texture2D(key, at).rg); // (reached, block: cel edges)
+        vec3 l = texture2D(light, at).rgb;
+        float open = sky * mix(${FAR.toFixed(2)}, 1.0, clamp(0.5 + dot(at - 0.5, dir), 0.0, 1.0));
+        vec3 b = mix(mix(shade, lit, mix(open, k.x, k.y)) * dark, bolt, flash);
+        b = mix(b / max(top(b), 1.0), b, k.y);
+        float d = length((at - tell.xy) * vec2(size.x / size.y, 1.0)) / tell.z, px = 2.0 / size.y / tell.z;
+        b = mix(b, tellC, tell.w * (0.6 * smoothstep(1.0, 1.0 - px, d) + 0.4 * smoothstep(0.6, 0.6 - px, d))); // (2 cel rings)
+        float p = max(top(l), 1e-3), t = min(p, 1.0) * 3.0;
         float q = (floor(t) + smoothstep(0.85, 1.0, fract(t))) / 3.0; // (the step's edge, a little soft)
-        gl_FragColor = vec4(max(l * ((amb + q * (1.0 - amb)) / m), vec3(${FLOOR.toFixed(2)})), 1.0);
+        vec3 c = b + l / p * q * max(1.0 - top(b), ${LIFT.toFixed(2)} * k.y);
+        gl_FragColor = vec4(max(c, vec3(${FLOOR.toFixed(2)})) / 2.0, 1.0); // (2x modulate: 0.5 leaves it as painted)
       }`,
     blending: THREE.CustomBlending,
     blendSrc: THREE.DstColorFactor,
-    blendDst: THREE.ZeroFactor,
+    blendDst: THREE.SrcColorFactor,
     depthWrite: false,
     transparent: true
   }));
   layer.frustumCulled = false;
   scene2.add(layer);
   let room4 = null, glowing = [];
+  function newRoom(level) {
+    room4 = level;
+    const rs2 = level.toArray(), floor2 = Math.min(...rs2.map((r2) => r2.y));
+    mask2.count = shade2.count = Math.min(rs2.length, BLOCKS);
+    rs2.slice(0, BLOCKS).forEach((r2, i2) => {
+      const deep = r2.y === floor2 && !r2.one_way ? 50 : 0;
+      mask2.setMatrixAt(i2, m2.makeScale(r2.w, r2.h + deep, 1).setPosition(r2.x, r2.y - deep, 0));
+    });
+    mask2.instanceMatrix.needsUpdate = true;
+    glowing = [];
+    scene2.traverse((o2) => {
+      if (GLOWS[o2.userData.deco]) glowing.push(o2);
+    });
+  }
+  __name(newRoom, "newRoom");
   const decos = /* @__PURE__ */ __name(() => glowing.filter((o2) => o2.visible).map((o2) => {
     let x2 = 0, y2 = 0;
     for (let p2 = o2; p2; p2 = p2.parent) {
@@ -91507,16 +91578,18 @@ function createLight(THREE, renderer2, scene2) {
     }
     return { name: o2.userData.deco, x: x2, y: y2 - Math.abs(o2.scale.y) / 2, tall: Math.abs(o2.scale.y) };
   }), "decos");
-  const m2 = new THREE.Matrix4(), col = new THREE.Color(), clear3 = new THREE.Color(), size3 = new THREE.Vector2();
+  const tells = /* @__PURE__ */ new Map();
+  let darkness = 0, last4 = 0;
+  const m2 = new THREE.Matrix4(), col = new THREE.Color(), clear3 = new THREE.Color(), screen = new THREE.Vector2();
   function frame2(world2, zone, camera2, now, calm2) {
-    const amb = AMBIENT[zone];
-    layer.visible = !!amb && labOn("lighting");
+    const key5 = KEY3[zone];
+    layer.visible = !!key5 && labOn("lighting");
     if (!layer.visible) return;
-    renderer2.getDrawingBufferSize(size3);
-    const w2 = Math.max(1, Math.round(size3.x / 4)), h2 = Math.max(1, Math.round(size3.y / 4));
-    if (rt2.width !== w2 || rt2.height !== h2) rt2.setSize(w2, h2);
-    layer.material.uniforms.size.value.copy(size3);
-    layer.material.uniforms.amb.value = Math.max(...amb);
+    renderer2.getDrawingBufferSize(screen);
+    for (const [t2, d2] of [[keyRt, 2], [rt2, 4]]) {
+      const w2 = Math.max(1, Math.round(screen.x / d2)), h2 = Math.max(1, Math.round(screen.y / d2));
+      if (t2.width !== w2 || t2.height !== h2) t2.setSize(w2, h2);
+    }
     const vw = camera2.right - camera2.left, vh2 = camera2.top - camera2.bottom;
     layer.position.set(camera2.position.x, camera2.position.y, LIGHT_Z);
     layer.scale.set(vw, vh2, 1);
@@ -91524,28 +91597,50 @@ function createLight(THREE, renderer2, scene2) {
     lightCam.position.x = camera2.position.x;
     lightCam.position.y = camera2.position.y;
     lightCam.updateProjectionMatrix();
-    if (world2.level !== room4) {
-      room4 = world2.level;
-      glowing = [];
-      scene2.traverse((o2) => {
-        if (GLOWS[o2.userData.deco]) glowing.push(o2);
-      });
-    }
+    const fresh3 = world2.level !== room4;
+    if (fresh3) newRoom(world2.level);
+    const kl2 = Math.hypot(key5.dir[0], key5.dir[1]), kx = key5.dir[0] / kl2, ky = key5.dir[1] / kl2;
+    shade2.position.set(-kx * REACH, -ky * REACH, 0);
+    u2.size.value.copy(screen);
+    u2.dir.value.set(kx, ky);
+    u2.lit.value.set(...key5.lit);
+    u2.shade.value.set(...key5.shade);
+    u2.sky.value = key5.sky ?? 1;
+    const keeper2 = keeperLit(world2), dt2 = Math.min(0.1, Math.max(0, (now - last4) / 1e3));
+    last4 = now;
+    darkness = fresh3 ? keeper2 ? 1 : 0 : darkness + ((keeper2 ? 1 : 0) - darkness) * Math.min(1, dt2 / 0.6);
+    u2.dark.value = 1 - (1 - BELFRY) * darkness;
+    u2.flash.value = zone === "Spire" ? 0.8 * lightning(now, calm2, dim) : 0;
     const lights = [...lightsOf(world2, zone), ...decoLights(decos())];
+    u2.tell.value.w = 0;
+    for (const e2 of world2.enemies.toArray()) {
+      if (!(e2.kind instanceof Boss) || !(e2.mode instanceof Windup) || e2.hp <= 0) {
+        tells.delete(e2.id);
+        continue;
+      }
+      if (!tells.has(e2.id)) tells.set(e2.id, now);
+      const x2 = e2.x, y2 = e2.y + size2(e2.kind)[1] / 2, k2 = tellFlash(now - tells.get(e2.id), dim);
+      lights.push({ x: x2, y: y2, r: 6, c: TELL });
+      if (k2 > u2.tell.value.w) u2.tell.value.set((x2 - camera2.position.x) / vw + 0.5, (y2 - camera2.position.y) / vh2 + 0.5, FLASH_R / vh2, k2);
+    }
     let n2 = 0;
     for (const L2 of lights) {
       if (n2 >= MAX || Math.abs(L2.x - camera2.position.x) > vw / 2 + L2.r || Math.abs(L2.y - camera2.position.y) > vh2 / 2 + L2.r) continue;
       const r2 = L2.r * (calm2 ? 1 : 1 + 0.04 * Math.sin(now / 70 + L2.x * 3));
       discs.setMatrixAt(n2, m2.makeScale(r2, r2, 1).setPosition(L2.x, L2.y, 0));
-      discs.setColorAt(n2++, col.setRGB(...L2.c));
+      discs.setColorAt(n2++, col.setRGB(...L2.c).multiplyScalar(GAIN));
     }
     discs.count = n2;
     discs.instanceMatrix.needsUpdate = true;
     discs.instanceColor.needsUpdate = true;
     const was2 = renderer2.getRenderTarget(), wasAlpha = renderer2.getClearAlpha();
     renderer2.getClearColor(clear3);
+    renderer2.setRenderTarget(keyRt);
+    renderer2.setClearColor(col.setRGB(1, 0, 0), 1);
+    renderer2.clear();
+    renderer2.render(keyScene, lightCam);
     renderer2.setRenderTarget(rt2);
-    renderer2.setClearColor(col.setRGB(...amb), 1);
+    renderer2.setClearColor(col.setRGB(0, 0, 0), 1);
     renderer2.clear();
     renderer2.render(lightScene, lightCam);
     renderer2.setRenderTarget(was2);
@@ -91656,7 +91751,7 @@ function backdrop_sway(near) {
 __name(backdrop_sway, "backdrop_sway");
 
 // lab-foliage.js
-var REACH = 0.55;
+var REACH2 = 0.55;
 var HERO_H = 1.6;
 var SHOT_H = 0.4;
 var SWAY2 = `uniform float swayT, swayA;
@@ -91711,7 +91806,7 @@ function createFoliage() {
         const h2 = m2.scale.y, x2 = m2.position.x, low = m2.position.y - h2 / 2;
         let target = calm ? 0 : wind(x2, t2);
         for (let i2 = 0; i2 < bodies.length; i2 += 3) {
-          if (bodies[i2 + 1] < low + h2 && bodies[i2 + 1] + bodies[i2 + 2] > low) target += push(x2 - bodies[i2], REACH);
+          if (bodies[i2 + 1] < low + h2 && bodies[i2 + 1] + bodies[i2 + 2] > low) target += push(x2 - bodies[i2], REACH2);
         }
         [pl2.lean, pl2.speed] = spring(pl2.lean, pl2.speed, target * pl2.give, step5);
         m2.updateMatrix();
@@ -91869,7 +91964,7 @@ __name(createPost, "createPost");
 
 // lab-sticker-rules.js
 var MAP_SIDE = 1024;
-var REACH2 = 56;
+var REACH3 = 56;
 var DOME = 0.9;
 var INK3 = 1;
 var ROWS = 48;
@@ -91968,7 +92063,7 @@ var stickerRows = /* @__PURE__ */ __name(() => [{
 }], "stickerRows");
 var FLAT = new Bc(new Uint8Array([128, 128, 255, 255]), 1, 1);
 FLAT.needsUpdate = true;
-var KEY3 = new Ci(-0.55, 0.65, 0.52).normalize();
+var KEY4 = new Ci(-0.55, 0.65, 0.52).normalize();
 var maps = /* @__PURE__ */ new Map();
 var FORGET = 8;
 var stats = { maps: 0, bytes: 0 };
@@ -91996,7 +92091,7 @@ function normalOf(map5, now) {
     g2.drawImage(img, 0, 0, w2, h2);
     const px = g2.getImageData(0, 0, w2, h2).data;
     await breathe();
-    const reach4 = REACH2 * s2 * (img.height > 600 ? 180 / 280 : 1);
+    const reach4 = REACH3 * s2 * (img.height > 600 ? 180 / 280 : 1);
     const steps2 = normalSteps(px, w2, h2, Math.max(2, Math.round(reach4)), map5.flipY);
     let made;
     for (let until = performance.now() + BUDGET; !(made = steps2.next()).done; ) {
@@ -92077,7 +92172,7 @@ function dressSticker(mesh, own2 = false) {
     stBump: { value: 1 },
     stSweep: { value: -1 },
     stDrift: { value: new Jn() },
-    stKey: { value: KEY3 },
+    stKey: { value: KEY4 },
     stLamp: { value: new Ci(0, 0, 1) },
     stLampColor: { value: new Kr(0, 0, 0) }
   };
@@ -94379,7 +94474,7 @@ function chestTexture(open) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), W3 = 300, H3 = 256;
   c2.width = W3;
   c2.height = H3;
-  const INK4 = "#3b2b25", WOOD = "#b0703d", DARK2 = "#7f4a28", GOLD3 = "#ffc21a", GOLD_D = "#c98a12";
+  const INK4 = "#3b2b25", WOOD = "#b0703d", DARK = "#7f4a28", GOLD3 = "#ffc21a", GOLD_D = "#c98a12";
   const body3 = /* @__PURE__ */ __name(() => {
     g2.beginPath();
     g2.roundRect(40, 120, 220, 112, 14);
@@ -94432,7 +94527,7 @@ function chestTexture(open) {
       g2.stroke();
     }
   } else {
-    g2.strokeStyle = DARK2;
+    g2.strokeStyle = DARK;
     g2.lineWidth = 4;
     g2.beginPath();
     g2.moveTo(48, 108);
@@ -94451,7 +94546,7 @@ function chestTexture(open) {
   body3();
   g2.fillStyle = WOOD;
   g2.fill();
-  g2.strokeStyle = DARK2;
+  g2.strokeStyle = DARK;
   g2.lineWidth = 4;
   for (const y2 of [158, 194]) {
     g2.beginPath();
@@ -97174,7 +97269,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"daeb493"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "cc2e50eecf38" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"4f9764b"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "cc2e50eecf38" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
