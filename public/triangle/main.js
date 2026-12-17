@@ -42664,6 +42664,24 @@ var Perch = class extends CustomType {
     this.cache = cache;
   }
 };
+var More = class extends CustomType {
+  static {
+    __name(this, "More");
+  }
+  constructor($0) {
+    super();
+    this[0] = $0;
+  }
+};
+var Complete = class extends CustomType {
+  static {
+    __name(this, "Complete");
+  }
+  constructor($0) {
+    super();
+    this[0] = $0;
+  }
+};
 var chain_wide = /* @__PURE__ */ new Moves(10, 10, 10, false);
 var wall = /* @__PURE__ */ new Moves(2, 3, 3, true);
 var wide_slack = 0.5;
@@ -42687,7 +42705,7 @@ function key2(x2, y2) {
   return (y2 + 2) * 1e3 + x2 + 2;
 }
 __name(key2, "key");
-function grid2(level) {
+function empty_grid(level) {
   let _block;
   let _pipe = fold2(
     level,
@@ -42708,6 +42726,11 @@ function grid2(level) {
   );
   _block$1 = truncate(_pipe$1);
   let top = _block$1;
+  return new Grid2(new$(), new$(), w2, top);
+}
+__name(empty_grid, "empty_grid");
+function fill_grid(g2, level) {
+  let w2 = g2.w;
   let cells3 = /* @__PURE__ */ __name((a2, b2) => {
     let lo2 = truncate(floor(a2));
     let hi2 = truncate(ceiling(b2));
@@ -42739,7 +42762,7 @@ function grid2(level) {
   }, "cells");
   let $3 = fold2(
     level,
-    [new$(), new$()],
+    [g2.solids, g2.plats],
     (acc2, r2) => {
       let $1 = r2.one_way;
       if ($1) {
@@ -42777,7 +42800,11 @@ function grid2(level) {
   );
   let solids2 = $3[0];
   let plats = $3[1];
-  return new Grid2(solids2, plats, w2, top);
+  return new Grid2(solids2, plats, w2, g2.top);
+}
+__name(fill_grid, "fill_grid");
+function grid2(level) {
+  return fill_grid(empty_grid(level), level);
 }
 __name(grid2, "grid");
 function solid2(g2, x2, y2) {
@@ -43906,24 +43933,11 @@ function hermit_lines(zone) {
   }
 }
 __name(hermit_lines, "hermit_lines");
-function perches2(level, entry, avoid) {
-  let g2 = grid2(level);
-  let from = [truncate(entry[0]), round(entry[1])];
-  let climb2 = reach2(g2, from, wall);
-  let chain$1 = reach2(g2, from, chain_wide);
-  let near_chain = /* @__PURE__ */ __name((x2, y2) => {
-    return fold3(
-      chain$1,
-      false,
-      (hit, c2) => {
-        return hit || absolute_value(c2[0] - x2) <= 2 && c2[1] >= y2 - 2;
-      }
-    );
-  }, "near_chain");
+function scan(g2, avoid, climb2, near_chain, first3, end, found2) {
   return range(
-    0,
-    g2.w,
-    List$Empty$const,
+    first3,
+    end,
+    found2,
     (acc2, x2) => {
       return range(
         perch_height2,
@@ -43979,7 +43993,138 @@ function perches2(level, entry, avoid) {
     }
   );
 }
+__name(scan, "scan");
+function perches2(level, entry, avoid) {
+  let g2 = grid2(level);
+  let from = [truncate(entry[0]), round(entry[1])];
+  let climb2 = reach2(g2, from, wall);
+  let chain$1 = reach2(g2, from, chain_wide);
+  let near_chain = /* @__PURE__ */ __name((x2, y2) => {
+    return fold3(
+      chain$1,
+      false,
+      (hit, c2) => {
+        return hit || absolute_value(c2[0] - x2) <= 2 && c2[1] >= y2 - 2;
+      }
+    );
+  }, "near_chain");
+  return scan(g2, avoid, climb2, near_chain, 0, g2.w, List$Empty$const);
+}
 __name(perches2, "perches");
+function columns(g2, avoid, climb2, near, x2, found2) {
+  let $3 = x2 >= g2.w;
+  if ($3) {
+    return new Complete(found2);
+  } else {
+    return new More(
+      () => {
+        let next3 = scan(g2, avoid, climb2, near, x2, x2 + 1, found2);
+        return columns(g2, avoid, climb2, near, x2 + 1, next3);
+      }
+    );
+  }
+}
+__name(columns, "columns");
+function explore(g2, moves, stack, seen2, acc2, visit, done3) {
+  if (stack instanceof Empty) {
+    return done3(acc2);
+  } else {
+    let n2 = stack.head;
+    let rest = stack.tail;
+    return new More(
+      () => {
+        let $3 = fold2(
+          edges2(g2, n2, moves),
+          [rest, seen2],
+          (pair2, e2) => {
+            let $12 = contains2(pair2[1], e2);
+            if ($12) {
+              return pair2;
+            } else {
+              return [prepend(e2, pair2[0]), insert2(pair2[1], e2)];
+            }
+          }
+        );
+        let next3 = $3[0];
+        let seen$1 = $3[1];
+        let $1 = unnode2(n2);
+        let x2 = $1[0];
+        let y2 = $1[1];
+        return explore(g2, moves, next3, seen$1, visit(acc2, [x2, y2]), visit, done3);
+      }
+    );
+  }
+}
+__name(explore, "explore");
+function build_grid(g2, level, done3) {
+  if (level instanceof Empty) {
+    return done3(g2);
+  } else {
+    let r2 = level.head;
+    let rest = level.tail;
+    return new More(
+      () => {
+        return build_grid(
+          fill_grid(g2, prepend(r2, List$Empty$const)),
+          rest,
+          done3
+        );
+      }
+    );
+  }
+}
+__name(build_grid, "build_grid");
+function prepare_perches(level, entry, avoid) {
+  let start2 = node2(truncate(entry[0]), round(entry[1]), 0);
+  return build_grid(
+    empty_grid(level),
+    level,
+    (g2) => {
+      let seen2 = from_list2(prepend(start2, List$Empty$const));
+      return explore(
+        g2,
+        wall,
+        prepend(start2, List$Empty$const),
+        seen2,
+        new$(),
+        insert2,
+        (climb2) => {
+          let highest = /* @__PURE__ */ __name((heights, cell) => {
+            let x2 = cell[0];
+            let y2 = cell[1];
+            let old = unwrap2(get(heights, x2), y2);
+            return insert(heights, x2, max(y2, old));
+          }, "highest");
+          return explore(
+            g2,
+            chain_wide,
+            prepend(start2, List$Empty$const),
+            seen2,
+            make(),
+            highest,
+            (heights) => {
+              let near = /* @__PURE__ */ __name((x2, y2) => {
+                return range(
+                  x2 - 2,
+                  x2 + 3,
+                  false,
+                  (hit, col) => {
+                    return hit || unwrap2(
+                      get(heights, col),
+                      y2 - 3
+                    ) >= y2 - 2;
+                  }
+                );
+              }, "near");
+              return columns(g2, avoid, climb2, near, 0, List$Empty$const);
+            }
+          );
+        }
+      );
+    }
+  );
+}
+__name(prepare_perches, "prepare_perches");
 
 // build/dev/javascript/triangle_platformer/hitfeel.mjs
 var Layers = class extends CustomType {
@@ -53707,6 +53852,20 @@ var Mix = class extends CustomType {
     this.roamers = roamers;
   }
 };
+var PerchPrep = class extends CustomType {
+  static {
+    __name(this, "PerchPrep");
+  }
+  constructor(run2, depth, plot, level, avoid, work) {
+    super();
+    this.run = run2;
+    this.depth = depth;
+    this.plot = plot;
+    this.level = level;
+    this.avoid = avoid;
+    this.work = work;
+  }
+};
 var hover_time = 1;
 var base_dash_recharge = 1;
 var rogue_dash_recharge = 0.5;
@@ -54273,15 +54432,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2300,
+      2319,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 74197,
-        end: 74231,
-        pattern_start: 74208,
-        pattern_end: 74215
+        start: 74594,
+        end: 74628,
+        pattern_start: 74605,
+        pattern_end: 74612
       }
     );
   } else {
@@ -55591,15 +55750,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
         "let_assert",
         FILEPATH4,
         "game",
-        4202,
+        4221,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 135439,
-          end: 135495,
-          pattern_start: 135450,
-          pattern_end: 135455
+          start: 135836,
+          end: 135892,
+          pattern_start: 135847,
+          pattern_end: 135852
         }
       );
     }
@@ -66491,12 +66650,7 @@ function perch_xp(zone) {
   return 80 + 40 * zone;
 }
 __name(perch_xp, "perch_xp");
-function dig_perch(world2, seed) {
-  let all3 = perches2(
-    world2.level,
-    [tunnel_end + 1, 0],
-    prepend(world2.spare, world2.exits)
-  );
+function pick_perch(world2, seed, all3) {
   let $3 = unit(seed);
   let v3 = $3[1];
   let i2 = truncate(v3 * identity(length(all3)));
@@ -66563,14 +66717,78 @@ function dig_perch(world2, seed) {
     );
   }
 }
+__name(pick_perch, "pick_perch");
+function perch_origin() {
+  return [tunnel_end + 1, 0];
+}
+__name(perch_origin, "perch_origin");
+function dig_perch(world2, seed) {
+  let all3 = perches2(
+    world2.level,
+    perch_origin(),
+    prepend(world2.spare, world2.exits)
+  );
+  return pick_perch(world2, seed, all3);
+}
 __name(dig_perch, "dig_perch");
-function place_perch(world2, depth) {
+function prepared_perches(w2, prep) {
+  let $3 = w2.ahead;
+  if (prep instanceof Some && $3 instanceof Some) {
+    let $1 = prep[0].work;
+    if ($1 instanceof Complete) {
+      let run2 = prep[0].run;
+      let depth = prep[0].depth;
+      let plot = prep[0].plot;
+      let cached = $3[0][1];
+      let t2 = $3[0][2];
+      if (run2 === w2.run_seed && depth === w2.depth && isEqual(cached, plot) && !t2.extras) {
+        let level = prep[0].level;
+        let avoid = prep[0].avoid;
+        let all3 = $1[0];
+        return guard(
+          !isEqual(level, w2.level) || !isEqual(
+            avoid,
+            prepend(w2.spare, w2.exits)
+          ),
+          Option$None$const,
+          () => {
+            let $22 = drop(w2.plan, fight_index(depth));
+            if ($22 instanceof Empty) {
+              return Option$None$const;
+            } else {
+              let actual = $22.head;
+              if (isEqual(actual, plot)) {
+                return new Some(all3);
+              } else {
+                return Option$None$const;
+              }
+            }
+          }
+        );
+      } else {
+        return Option$None$const;
+      }
+    } else {
+      return Option$None$const;
+    }
+  } else {
+    return Option$None$const;
+  }
+}
+__name(prepared_perches, "prepared_perches");
+function place_perch(world2, depth, prep) {
   let $3 = unit(hollow_seed(world2.run_seed, depth * 13 + 5));
   let seed = $3[0];
   let u2 = $3[1];
   let $1 = u2 < perch_chance;
   if ($1) {
-    return dig_perch(world2, seed);
+    let $22 = prepared_perches(world2, prep);
+    if ($22 instanceof Some) {
+      let all3 = $22[0];
+      return pick_perch(world2, seed, all3);
+    } else {
+      return dig_perch(world2, seed);
+    }
   } else {
     return world2;
   }
@@ -66906,15 +67124,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      10286,
+      10309,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 343903,
-        end: 343953,
-        pattern_start: 343914,
-        pattern_end: 343921
+        start: 344460,
+        end: 344510,
+        pattern_start: 344471,
+        pattern_end: 344478
       }
     );
   } else {
@@ -68090,7 +68308,7 @@ function home2(world2) {
   );
 }
 __name(home2, "home");
-function use_door(world2, up_fresh) {
+function use_door(world2, up_fresh, prep) {
   let p2 = player(world2);
   let me3 = box(p2.x, p2.y, width2, height2);
   let material2 = any(
@@ -68184,12 +68402,26 @@ function use_door(world2, up_fresh) {
       );
     } else {
       let d2 = door[0];
-      let leaving_teachers = teaching(world2);
       let _block$1;
-      let $22 = world2.trail;
-      if ($22 instanceof Some) {
-        let t2 = $22[0];
-        _block$1 = [
+      let $1 = world2.trail;
+      let $22 = d2.reward;
+      if ($1 instanceof None && $22 instanceof Some) {
+        let $33 = $22[0];
+        if ($33 instanceof Enter && $33.kind instanceof Fight) {
+          _block$1 = prep;
+        } else {
+          _block$1 = Option$None$const;
+        }
+      } else {
+        _block$1 = Option$None$const;
+      }
+      let prep$1 = _block$1;
+      let leaving_teachers = teaching(world2);
+      let _block$2;
+      let $4 = world2.trail;
+      if ($4 instanceof Some) {
+        let t2 = $4[0];
+        _block$2 = [
           new World(
             prepend(
               new Player(
@@ -68351,11 +68583,11 @@ function use_door(world2, up_fresh) {
           t2.door
         ];
       } else {
-        _block$1 = [world2, d2];
+        _block$2 = [world2, d2];
       }
-      let $1 = _block$1;
-      let world$1 = $1[0];
-      let d$1 = $1[1];
+      let $32 = _block$2;
+      let world$1 = $32[0];
+      let d$1 = $32[1];
       let due = trail_due(world$1);
       return lazy_guard(
         !(due instanceof Empty),
@@ -68363,13 +68595,13 @@ function use_door(world2, up_fresh) {
           return enter_trail(world$1, due, d$1);
         },
         () => {
-          let _block$2;
+          let _block$3;
           if (leaving_teachers) {
-            _block$2 = List$Empty$const;
+            _block$3 = List$Empty$const;
           } else {
-            _block$2 = teachers_due(world$1);
+            _block$3 = teachers_due(world$1);
           }
-          let offer2 = _block$2;
+          let offer2 = _block$3;
           return lazy_guard(
             !(offer2 instanceof Empty),
             () => {
@@ -68381,87 +68613,87 @@ function use_door(world2, up_fresh) {
               );
               let seed = next2(world$1.seed);
               let depth = world$1.depth + 1;
-              let _block$3;
-              let $4 = world$1.depth;
-              if ($4 === 0) {
-                _block$3 = plan_run(seed);
-              } else {
-                _block$3 = [world$1.plan, seed];
-              }
-              let $32 = _block$3;
-              let plan = $32[0];
-              let seed$1 = $32[1];
               let _block$4;
-              let $5 = world$1.depth;
-              let $6 = d$1.reward;
-              if ($6 instanceof Some) {
-                let $72 = $6[0];
-                if ($72 instanceof Run) {
-                  if ($5 === 0) {
-                    let k2 = $72[0];
-                    _block$4 = k2;
-                  } else {
-                    _block$4 = world$1.difficulty;
-                  }
-                } else if ($5 === 0) {
-                  _block$4 = Difficulty$Normal$const;
-                } else {
-                  _block$4 = world$1.difficulty;
-                }
-              } else if ($5 === 0) {
-                _block$4 = Difficulty$Normal$const;
+              let $6 = world$1.depth;
+              if ($6 === 0) {
+                _block$4 = plan_run(seed);
               } else {
-                _block$4 = world$1.difficulty;
+                _block$4 = [world$1.plan, seed];
               }
-              let difficulty = _block$4;
+              let $5 = _block$4;
+              let plan = $5[0];
+              let seed$1 = $5[1];
               let _block$5;
               let $7 = world$1.depth;
               let $8 = d$1.reward;
               if ($8 instanceof Some) {
                 let $92 = $8[0];
-                if ($92 instanceof Run && $92[0] instanceof Hard) {
+                if ($92 instanceof Run) {
                   if ($7 === 0) {
-                    _block$5 = world$1.peak;
+                    let k2 = $92[0];
+                    _block$5 = k2;
                   } else {
-                    _block$5 = world$1.peak;
+                    _block$5 = world$1.difficulty;
                   }
                 } else if ($7 === 0) {
-                  _block$5 = $7;
+                  _block$5 = Difficulty$Normal$const;
                 } else {
-                  _block$5 = world$1.peak;
+                  _block$5 = world$1.difficulty;
                 }
               } else if ($7 === 0) {
-                _block$5 = $7;
+                _block$5 = Difficulty$Normal$const;
               } else {
-                _block$5 = world$1.peak;
+                _block$5 = world$1.difficulty;
               }
-              let peak = _block$5;
+              let difficulty = _block$5;
               let _block$6;
-              let $9 = d$1.reward;
-              if ($9 instanceof Some) {
-                let $102 = $9[0];
-                if ($102 instanceof Enter && $102.kind instanceof Dangerous) {
-                  _block$6 = true;
+              let $9 = world$1.depth;
+              let $10 = d$1.reward;
+              if ($10 instanceof Some) {
+                let $112 = $10[0];
+                if ($112 instanceof Run && $112[0] instanceof Hard) {
+                  if ($9 === 0) {
+                    _block$6 = world$1.peak;
+                  } else {
+                    _block$6 = world$1.peak;
+                  }
+                } else if ($9 === 0) {
+                  _block$6 = $9;
                 } else {
-                  _block$6 = false;
+                  _block$6 = world$1.peak;
+                }
+              } else if ($9 === 0) {
+                _block$6 = $9;
+              } else {
+                _block$6 = world$1.peak;
+              }
+              let peak = _block$6;
+              let _block$7;
+              let $11 = d$1.reward;
+              if ($11 instanceof Some) {
+                let $122 = $11[0];
+                if ($122 instanceof Enter && $122.kind instanceof Dangerous) {
+                  _block$7 = true;
+                } else {
+                  _block$7 = false;
                 }
               } else {
-                _block$6 = false;
+                _block$7 = false;
               }
-              let danger = _block$6;
-              let _block$7;
-              let $10 = world$1.depth;
-              if ($10 === 0) {
-                _block$7 = seed$1;
-              } else {
-                _block$7 = world$1.run_seed;
-              }
-              let run_seed = _block$7;
+              let danger = _block$7;
               let _block$8;
-              let $12 = place2(depth) === 1;
-              let $13 = d$1.reward;
-              if ($12) {
-                _block$8 = [
+              let $12 = world$1.depth;
+              if ($12 === 0) {
+                _block$8 = seed$1;
+              } else {
+                _block$8 = world$1.run_seed;
+              }
+              let run_seed = _block$8;
+              let _block$9;
+              let $14 = place2(depth) === 1;
+              let $15 = d$1.reward;
+              if ($14) {
+                _block$9 = [
                   build2(
                     run_seed,
                     zone_at(depth),
@@ -68469,27 +68701,27 @@ function use_door(world2, up_fresh) {
                   ),
                   start_lane
                 ];
-              } else if ($13 instanceof Some) {
-                let $142 = $13[0];
-                if ($142 instanceof Enter) {
-                  let lane3 = $142.lane;
-                  _block$8 = [world$1.map, lane3];
+              } else if ($15 instanceof Some) {
+                let $162 = $15[0];
+                if ($162 instanceof Enter) {
+                  let lane3 = $162.lane;
+                  _block$9 = [world$1.map, lane3];
                 } else {
-                  _block$8 = [world$1.map, world$1.lane];
+                  _block$9 = [world$1.map, world$1.lane];
                 }
               } else {
-                _block$8 = [world$1.map, world$1.lane];
+                _block$9 = [world$1.map, world$1.lane];
               }
-              let $11 = _block$8;
-              let zone_map = $11[0];
-              let lane2 = $11[1];
-              let _block$9;
+              let $13 = _block$9;
+              let zone_map = $13[0];
+              let lane2 = $13[1];
+              let _block$10;
               if (danger) {
-                _block$9 = harder_next(plan, fight_index(depth) + 1);
+                _block$10 = harder_next(plan, fight_index(depth) + 1);
               } else {
-                _block$9 = plan;
+                _block$10 = plan;
               }
-              let plan$1 = _block$9;
+              let plan$1 = _block$10;
               let world$2 = new World(
                 prepend(
                   enter_room(player(world$1), d$1.reward, depth),
@@ -68595,23 +68827,23 @@ function use_door(world2, up_fresh) {
                 world$2.reading,
                 world$2.demo
               );
-              let _block$10;
-              let $14 = is_boss2(depth);
-              let $15 = is_rest(depth);
-              let $16 = d$1.reward;
-              if ($14) {
-                _block$10 = load2(
+              let _block$11;
+              let $16 = is_boss2(depth);
+              let $17 = is_rest(depth);
+              let $18 = d$1.reward;
+              if ($16) {
+                _block$11 = load2(
                   world$3,
                   boss_room_in(zone_at(depth)),
                   depth
                 );
-              } else if ($15) {
-                _block$10 = load2(world$3, rest_room(), depth);
-              } else if ($16 instanceof Some) {
-                let $172 = $16[0];
-                if ($172 instanceof Enter) {
-                  let $18 = $172.kind;
-                  if ($18 instanceof Arena) {
+              } else if ($17) {
+                _block$11 = load2(world$3, rest_room(), depth);
+              } else if ($18 instanceof Some) {
+                let $192 = $18[0];
+                if ($192 instanceof Enter) {
+                  let $20 = $192.kind;
+                  if ($20 instanceof Arena) {
                     let _pipe = load_room(
                       world$3,
                       arena_at(run_seed, depth)[1],
@@ -68620,11 +68852,11 @@ function use_door(world2, up_fresh) {
                       arena_more
                     );
                     let _pipe$1 = make_waves(_pipe);
-                    _block$10 = start_clock(_pipe$1);
-                  } else if ($18 instanceof Camp) {
-                    _block$10 = load_camp(world$3, depth);
-                  } else if ($18 instanceof Cache) {
-                    _block$10 = load_cache(world$3, depth);
+                    _block$11 = start_clock(_pipe$1);
+                  } else if ($20 instanceof Camp) {
+                    _block$11 = load_camp(world$3, depth);
+                  } else if ($20 instanceof Cache) {
+                    _block$11 = load_cache(world$3, depth);
                   } else {
                     let _pipe = load_room(
                       world$3,
@@ -68687,9 +68919,9 @@ function use_door(world2, up_fresh) {
                     );
                     let _pipe$1 = place_hollow(_pipe, depth);
                     let _pipe$2 = place_sealed(_pipe$1, depth);
-                    let _pipe$3 = place_perch(_pipe$2, depth);
+                    let _pipe$3 = place_perch(_pipe$2, depth, prep$1);
                     let _pipe$4 = start_clock(_pipe$3);
-                    _block$10 = place_route(_pipe$4);
+                    _block$11 = place_route(_pipe$4);
                   }
                 } else {
                   let _pipe = load_room(
@@ -68753,9 +68985,9 @@ function use_door(world2, up_fresh) {
                   );
                   let _pipe$1 = place_hollow(_pipe, depth);
                   let _pipe$2 = place_sealed(_pipe$1, depth);
-                  let _pipe$3 = place_perch(_pipe$2, depth);
+                  let _pipe$3 = place_perch(_pipe$2, depth, prep$1);
                   let _pipe$4 = start_clock(_pipe$3);
-                  _block$10 = place_route(_pipe$4);
+                  _block$11 = place_route(_pipe$4);
                 }
               } else {
                 let _pipe = load_room(
@@ -68819,28 +69051,28 @@ function use_door(world2, up_fresh) {
                 );
                 let _pipe$1 = place_hollow(_pipe, depth);
                 let _pipe$2 = place_sealed(_pipe$1, depth);
-                let _pipe$3 = place_perch(_pipe$2, depth);
+                let _pipe$3 = place_perch(_pipe$2, depth, prep$1);
                 let _pipe$4 = start_clock(_pipe$3);
-                _block$10 = place_route(_pipe$4);
+                _block$11 = place_route(_pipe$4);
               }
-              let world$4 = _block$10;
-              let _block$11;
-              let $17 = d$1.reward;
-              if ($17 instanceof Some) {
-                let $18 = $17[0];
-                if ($18 instanceof Enter) {
-                  let $19 = $18.kind;
-                  if ($19 instanceof Fight) {
-                    _block$11 = world$4;
-                  } else if ($19 instanceof Arena) {
-                    _block$11 = world$4;
-                  } else if ($19 instanceof Camp) {
-                    _block$11 = world$4;
-                  } else if ($19 instanceof Cache) {
-                    _block$11 = world$4;
+              let world$4 = _block$11;
+              let _block$12;
+              let $19 = d$1.reward;
+              if ($19 instanceof Some) {
+                let $20 = $19[0];
+                if ($20 instanceof Enter) {
+                  let $21 = $20.kind;
+                  if ($21 instanceof Fight) {
+                    _block$12 = world$4;
+                  } else if ($21 instanceof Arena) {
+                    _block$12 = world$4;
+                  } else if ($21 instanceof Camp) {
+                    _block$12 = world$4;
+                  } else if ($21 instanceof Cache) {
+                    _block$12 = world$4;
                   } else {
-                    let r2 = $18;
-                    _block$11 = new World(
+                    let r2 = $20;
+                    _block$12 = new World(
                       prepend(
                         apply_reward(player(world$4), r2),
                         others(world$4)
@@ -68902,8 +69134,8 @@ function use_door(world2, up_fresh) {
                     );
                   }
                 } else {
-                  let r2 = $18;
-                  _block$11 = new World(
+                  let r2 = $20;
+                  _block$12 = new World(
                     prepend(
                       apply_reward(player(world$4), r2),
                       others(world$4)
@@ -68965,9 +69197,9 @@ function use_door(world2, up_fresh) {
                   );
                 }
               } else {
-                _block$11 = world$4;
+                _block$12 = world$4;
               }
-              let world$5 = _block$11;
+              let world$5 = _block$12;
               return new World(
                 world$5.players,
                 world$5.level,
@@ -71552,15 +71784,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9739,
+      9762,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 324940,
-        end: 324991,
-        pattern_start: 324951,
-        pattern_end: 324961
+        start: 325497,
+        end: 325548,
+        pattern_start: 325508,
+        pattern_end: 325518
       }
     );
   }
@@ -71605,15 +71837,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9796,
+        9819,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 326646,
-          end: 326777,
-          pattern_start: 326657,
-          pattern_end: 326670
+          start: 327203,
+          end: 327334,
+          pattern_start: 327214,
+          pattern_end: 327227
         }
       );
     }
@@ -71626,15 +71858,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9800,
+        9823,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 326784,
-          end: 326834,
-          pattern_start: 326795,
-          pattern_end: 326811
+          start: 327341,
+          end: 327391,
+          pattern_start: 327352,
+          pattern_end: 327368
         }
       );
     }
@@ -72557,15 +72789,15 @@ function fall2(d2, level, home3, dt2) {
             "let_assert",
             FILEPATH4,
             "game",
-            4547,
+            4566,
             "fall",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $12,
-              start: 146437,
-              end: 146677,
-              pattern_start: 146448,
-              pattern_end: 146461
+              start: 146834,
+              end: 147074,
+              pattern_start: 146845,
+              pattern_end: 146858
             }
           );
         } else {
@@ -74535,15 +74767,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6089,
+            6108,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 200243,
-              end: 200267,
-              pattern_start: 200254,
-              pattern_end: 200259
+              start: 200640,
+              end: 200664,
+              pattern_start: 200651,
+              pattern_end: 200656
             }
           );
         }
@@ -74563,15 +74795,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6094,
+            6113,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 200444,
-              end: 200468,
-              pattern_start: 200455,
-              pattern_end: 200460
+              start: 200841,
+              end: 200865,
+              pattern_start: 200852,
+              pattern_end: 200857
             }
           );
         }
@@ -76118,15 +76350,15 @@ function strikes_act(world2, me3, dt2) {
                 "let_assert",
                 FILEPATH4,
                 "game",
-                5176,
+                5195,
                 "strikes_act",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: $72,
-                  start: 168445,
-                  end: 168528,
-                  pattern_start: 168456,
-                  pattern_end: 168467
+                  start: 168842,
+                  end: 168925,
+                  pattern_start: 168853,
+                  pattern_end: 168864
                 }
               );
             }
@@ -85158,7 +85390,7 @@ function move_player(p2, input, level, dt2) {
   );
 }
 __name(move_player, "move_player");
-function step_many(world2, inputs, dt2) {
+function advance2(world2, inputs, dt2, prep) {
   let befores = world2.players;
   let inputs$1 = index_map(
     befores,
@@ -85495,7 +85727,13 @@ function step_many(world2, inputs, dt2) {
     }
   );
   let _pipe$21 = each(_pipe$20, down_fresh, turn_dial);
-  let _pipe$22 = each(_pipe$21, up_fresh, use_door);
+  let _pipe$22 = each(
+    _pipe$21,
+    up_fresh,
+    (w2, fresh3) => {
+      return use_door(w2, fresh3, prep);
+    }
+  );
   let _pipe$23 = each(_pipe$22, up_fresh, talk);
   let _pipe$24 = each(
     _pipe$23,
@@ -85625,11 +85863,24 @@ function step_many(world2, inputs, dt2) {
     }
   })(_pipe$27);
 }
+__name(advance2, "advance");
+function step_many(world2, inputs, dt2) {
+  return advance2(world2, inputs, dt2, Option$None$const);
+}
 __name(step_many, "step_many");
 function step2(world2, input, dt2) {
   return step_many(world2, prepend(input, List$Empty$const), dt2);
 }
 __name(step2, "step");
+function step_prepared(world2, input, dt2, prep) {
+  return advance2(
+    world2,
+    prepend(input, List$Empty$const),
+    dt2,
+    new Some(prep)
+  );
+}
+__name(step_prepared, "step_prepared");
 function clash(p2, n2) {
   let charge2 = any(
     charge_rules,
@@ -86411,7 +86662,8 @@ function climb_again(world2, door) {
           world2.reading,
           world2.demo
         ),
-        true
+        true,
+        Option$None$const
       );
     }
   } else {
@@ -86967,15 +87219,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9990,
+        10013,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 333428,
-          end: 333479,
-          pattern_start: 333439,
-          pattern_end: 333447
+          start: 333985,
+          end: 334036,
+          pattern_start: 333996,
+          pattern_end: 334004
         }
       );
     }
@@ -86987,15 +87239,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9992,
+        10015,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 333544,
-          end: 333606,
-          pattern_start: 333555,
-          pattern_end: 333573
+          start: 334101,
+          end: 334163,
+          pattern_start: 334112,
+          pattern_end: 334130
         }
       );
     } else {
@@ -87005,15 +87257,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9992,
+          10015,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 333544,
-            end: 333606,
-            pattern_start: 333555,
-            pattern_end: 333573
+            start: 334101,
+            end: 334163,
+            pattern_start: 334112,
+            pattern_end: 334130
           }
         );
       } else {
@@ -87304,6 +87556,79 @@ function camp_train(world2, axis) {
   }
 }
 __name(camp_train, "camp_train");
+function prepare_perch(w2) {
+  let depth = w2.depth + 1;
+  return guard(
+    w2.depth <= 0 || is_rest(depth) || is_boss2(depth),
+    Option$None$const,
+    () => {
+      let $3 = w2.ahead;
+      let $1 = drop(w2.plan, fight_index(depth));
+      if ($3 instanceof Some) {
+        if ($1 instanceof Empty) {
+          return Option$None$const;
+        } else {
+          let $22 = $1.head;
+          if ($22 instanceof Chunked) {
+            let next$1 = $22;
+            let plot = $3[0][1];
+            let t2 = $3[0][2];
+            if (isEqual(next$1, plot) && !t2.extras) {
+              let level = prepend(tunnel(), t2.level);
+              let bounded = /* @__PURE__ */ __name((r2) => {
+                return r2.x >= -4 && r2.y >= -4 && r2.x + r2.w <= 64 && r2.y + r2.h <= 64 && r2.w * r2.h <= 128;
+              }, "bounded");
+              return guard(
+                !(drop(level, 128) instanceof Empty) || !(drop(
+                  t2.doors,
+                  3
+                ) instanceof Empty) || !all(level, bounded),
+                Option$None$const,
+                () => {
+                  let avoid = prepend(spare_door(t2), t2.doors);
+                  let work = prepare_perches(
+                    level,
+                    perch_origin(),
+                    avoid
+                  );
+                  return new Some(
+                    new PerchPrep(w2.run_seed, depth, plot, level, avoid, work)
+                  );
+                }
+              );
+            } else {
+              return Option$None$const;
+            }
+          } else {
+            return Option$None$const;
+          }
+        }
+      } else {
+        return Option$None$const;
+      }
+    }
+  );
+}
+__name(prepare_perch, "prepare_perch");
+function advance_perch(p2) {
+  let $3 = p2.work;
+  if ($3 instanceof More) {
+    let next$1 = $3[0];
+    return new PerchPrep(p2.run, p2.depth, p2.plot, p2.level, p2.avoid, next$1());
+  } else {
+    return p2;
+  }
+}
+__name(advance_perch, "advance_perch");
+function perch_ready(p2) {
+  let $3 = p2.work;
+  if ($3 instanceof Complete) {
+    return true;
+  } else {
+    return false;
+  }
+}
+__name(perch_ready, "perch_ready");
 function hollow_seal(h2) {
   let $3 = h2.seal;
   if ($3 instanceof Some) {
@@ -93393,8 +93718,8 @@ function canvasTexture(THREE, w2, h2, draw) {
   return t2;
 }
 __name(canvasTexture, "canvasTexture");
-function plane2(THREE, map5, w2, h2, x2, y2, z2, opts = {}, columns = 1) {
-  const m2 = new THREE.Mesh(new THREE.PlaneGeometry(w2, h2, columns), new THREE.MeshBasicMaterial({ map: map5, transparent: true, depthWrite: false, ...opts }));
+function plane2(THREE, map5, w2, h2, x2, y2, z2, opts = {}, columns2 = 1) {
+  const m2 = new THREE.Mesh(new THREE.PlaneGeometry(w2, h2, columns2), new THREE.MeshBasicMaterial({ map: map5, transparent: true, depthWrite: false, ...opts }));
   m2.position.set(x2, y2 + h2 / 2, z2);
   if (map5?.isCanvasTexture) m2.userData.ownsMap = true;
   return m2;
@@ -95809,6 +96134,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Castle doors stutter less.",
     "Castle boars: their health bar is no longer hidden behind their ears.",
     "Mine hidden rooms: the chest is the brightest thing in the room, and the hearts no longer overlap.",
     "Spire hidden rooms: the chest is no longer buried in altar clutter.",
@@ -105047,7 +105373,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "317deb17f2b7" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "e6e9419407e9" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -105104,7 +105430,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"a2537e87"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"6869e70c"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -106186,7 +106512,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "317deb17f2b7" : "dev";
+var BUILD = true ? "e6e9419407e9" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -106772,18 +107098,65 @@ addEventListener("drop", (e2) => {
   if (url) fetch(url).then((r2) => r2.json()).then((f2) => openRunFile(f2, q2.get("run") == null ? void 0 : Number(q2.get("run")))).catch(() => watchSay("Replay could not load."));
 }
 window.game.watch = () => watch && { step: watch.step, end: watch.end, depth: world.depth, scene: !!watch.scene, notes: watch.notes, speed: watch.speed, paused: watch.paused };
+var perchJob = null;
+function currentPerch(job) {
+  return job && started && !watch && !death && !world.trail[0] && job.depth === world.depth && job.plan === world.plan && job.run === world.run_seed && job.template === world.ahead[0]?.[2];
+}
+__name(currentPerch, "currentPerch");
+function runPerchSlice(job, deadline) {
+  job.pending = null;
+  if (job !== perchJob || !currentPerch(job) || document.hidden || held2 || options2.isOpen() || treeScreen.isOpen() || deadline.timeRemaining() < 3) return;
+  const stop = performance.now() + 0.75;
+  try {
+    for (let i2 = 0; i2 < 64 && performance.now() < stop && deadline.timeRemaining() > 1.5; i2++) {
+      job.work = job.work ? advance_perch(job.work) : prepare_perch(world)[0];
+      if (!job.work || perch_ready(job.work)) {
+        job.ready = job.work;
+        job.work = null;
+        job.done = true;
+        break;
+      }
+    }
+  } catch (error) {
+    job.work = null;
+    job.done = true;
+    console.warn("Perch preparation failed", error);
+  }
+}
+__name(runPerchSlice, "runPerchSlice");
+function schedulePerch(advanced, cpu) {
+  if (!window.requestIdleCallback) return;
+  if (!currentPerch(perchJob)) {
+    if (perchJob?.pending != null) cancelIdleCallback(perchJob.pending);
+    perchJob = null;
+  }
+  const template = world.ahead[0]?.[2];
+  if (!advanced || cpu >= 12 || held2 || document.hidden) {
+    if (perchJob?.pending != null) {
+      cancelIdleCallback(perchJob.pending);
+      perchJob.pending = null;
+    }
+    return;
+  }
+  if (!template || !started || watch || death || world.trail[0]) return;
+  const job = perchJob ??= { template, depth: world.depth, run: world.run_seed, plan: world.plan };
+  if (!job.done && job.pending == null) job.pending = requestIdleCallback((d2) => runPerchSlice(job, d2));
+}
+__name(schedulePerch, "schedulePerch");
 var frameLoop = false;
 function frame(now) {
   frameLoop = started;
   if (!started) return;
   if (window.fatal?.shown) return;
   const t0 = performance.now();
+  const before = world.time;
   try {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "317deb17f2b7" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "e6e9419407e9" : "dev"}]`);
   }
+  schedulePerch(world.time !== before, performance.now() - t0);
   meter.frame(now, performance.now() - t0);
 }
 __name(frame, "frame");
@@ -106849,7 +107222,8 @@ function frameBody(now) {
     } else {
       const input = drive ? driven(drive) : [Math.round(mx * 100) / 100, Math.round(my * 100) / 100, jump4, pendJump, pendDash, pendAttack || attack2];
       recordInput(input);
-      world = step2(world, new Input(...input), DT2);
+      const prep = input[1] > 0.5 && currentPerch(perchJob) && perchJob.ready;
+      world = prep ? step_prepared(world, new Input(...input), DT2, prep) : step2(world, new Input(...input), DT2);
       if (drive) mark(drive, world);
       replay.steps++;
       track2(prior, world);
