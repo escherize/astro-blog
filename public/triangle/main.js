@@ -87298,11 +87298,11 @@ function heroSheet(name4) {
   const key5 = name4.toLowerCase(), path = `art/sprites/${key5}`;
   if (!ATLASES.has(`${path}.json`)) return null;
   if (!heroSheets.has(key5)) {
-    const sheet = { table: null, img: new Image() };
-    want(`${path}.json`).then((u2) => fetch(u2)).then((r2) => r2.ok ? r2.json() : null).then((t2) => sheet.table = t2).catch(() => {
+    const sheet2 = { table: null, img: new Image() };
+    want(`${path}.json`).then((u2) => fetch(u2)).then((r2) => r2.ok ? r2.json() : null).then((t2) => sheet2.table = t2).catch(() => {
     });
-    want(`${path}.webp`).then((u2) => sheet.img.src = u2);
-    heroSheets.set(key5, sheet);
+    want(`${path}.webp`).then((u2) => sheet2.img.src = u2);
+    heroSheets.set(key5, sheet2);
   }
   return heroSheets.get(key5);
 }
@@ -88453,9 +88453,9 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx3.roundRect(x2 + 16, 32, 104, 124, 14);
     ctx3.fill();
     ctx3.stroke();
-    const sheet = d2.picking ? null : heroSheet(name4), img = d2.picking ? null : heroImage(name4);
-    const t2 = sheet?.table;
-    if (t2 && sheet.img.complete && sheet.img.naturalWidth) {
+    const sheet2 = d2.picking ? null : heroSheet(name4), img = d2.picking ? null : heroImage(name4);
+    const t2 = sheet2?.table;
+    if (t2 && sheet2.img.complete && sheet2.img.naturalWidth) {
       const f2 = t2.idle[Math.floor(performance.now() / 1e3 / t2.breath) % t2.idle.length];
       const [cw, ch2] = t2.cell, s2 = 104 / t2.px;
       const sx = f2 % t2.cols * cw, sy = Math.floor(f2 / t2.cols) * ch2;
@@ -88463,7 +88463,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx3.beginPath();
       ctx3.roundRect(x2 + 17.5, 33.5, 101, 121, 12.5);
       ctx3.clip();
-      ctx3.drawImage(sheet.img, sx, sy, cw, ch2, x2 + 68 - cw * s2 / 2, 150 - (ch2 - t2.feet) * s2, cw * s2, ch2 * s2);
+      ctx3.drawImage(sheet2.img, sx, sy, cw, ch2, x2 + 68 - cw * s2 / 2, 150 - (ch2 - t2.feet) * s2, cw * s2, ch2 * s2);
       ctx3.restore();
     } else if (img && img.complete && img.naturalWidth) {
       const s2 = Math.min(94 / img.naturalWidth, 114 / img.naturalHeight), iw = img.naturalWidth * s2, ih2 = img.naturalHeight * s2;
@@ -92388,6 +92388,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Visual lab: heroes and foes bend like real stickers: they flip with a paper back, lift at the corners, and peel off when they die.",
     "Visual lab: softer campfire light with no hard line, and the gong no longer glows white.",
     "A clear ring puffs out under your feet when you double jump.",
     "Secret rooms come in 8 shapes now (nooks, wells, caverns, sinkholes and more), and the chest sits on the floor.",
@@ -93465,6 +93466,38 @@ var AGAIN = 1.4;
 var MOVING = 3;
 var sweepAt = /* @__PURE__ */ __name((t2) => t2 < 0 || t2 > SWEEP ? -1 : -0.3 + t2 / SWEEP * 1.6, "sweepAt");
 var sweeps = /* @__PURE__ */ __name(({ since, speed: speed3, turned: turned2, hit }) => turned2 || hit ? since > SWEEP * 0.6 : speed3 > MOVING && since > AGAIN, "sweeps");
+var TURN = 0.09;
+var turnStep = /* @__PURE__ */ __name((t2, dt2) => Math.min(1, t2 + dt2 / TURN), "turnStep");
+var turnWidth = /* @__PURE__ */ __name((t2) => Math.sin(t2 * Math.PI / 2), "turnWidth");
+var landBow = /* @__PURE__ */ __name((vy) => Math.min(1, Math.max(0, (-vy - 3) / 12)), "landBow");
+var bowAt = /* @__PURE__ */ __name((k2, t2) => t2 < 0 || k2 <= 0 ? 0 : k2 * Math.exp(-t2 / 0.13) * Math.cos(t2 * 2 * Math.PI * 3), "bowAt");
+var LIFT2 = 1.7;
+var LIFT_UP = 0.35;
+function liftAt(t2) {
+  if (t2 <= 0 || t2 >= LIFT2) return 0;
+  if (t2 < LIFT_UP) return 1 - (1 - t2 / LIFT_UP) ** 2;
+  if (t2 < 0.85) return 1;
+  const u2 = (t2 - 0.85) / (LIFT2 - 0.85);
+  return (1 - u2) ** 4 + 0.3 * Math.sin(Math.PI * Math.max(0, (u2 - 0.3) / 0.7)) ** 2;
+}
+__name(liftAt, "liftAt");
+var PEEL = 2.1;
+var smooth = /* @__PURE__ */ __name((a2, b2, t2) => {
+  const u2 = Math.min(1, Math.max(0, (t2 - a2) / (b2 - a2)));
+  return u2 * u2 * (3 - 2 * u2);
+}, "smooth");
+function peelAt(t2) {
+  const reach5 = 1.3 * smooth(0.1, 0.95, t2), fly2 = smooth(0.8, PEEL, t2);
+  return {
+    reach: reach5,
+    up: 2.6 * fly2,
+    back: 1.2 * fly2 + 0.25 * Math.sin(fly2 * Math.PI * 2),
+    spin: 0.45 * Math.sin(fly2 * Math.PI * 2.5) * fly2,
+    flip: Math.cos(fly2 * Math.PI * 2.2),
+    fade: 1 - smooth(0.6, 1, fly2)
+  };
+}
+__name(peelAt, "peelAt");
 
 // lab-sticker.js
 var RELIEF = 1.3;
@@ -93540,20 +93573,66 @@ function flipRows(d2, w2, h2) {
   return out;
 }
 __name(flipRows, "flipRows");
-var VERT_HEAD = "varying vec2 vStLocal; varying vec4 vStAxes;\n";
+var GRID = 12;
+var BEND = `uniform float stOn, stShear; uniform vec2 stTurn; uniform vec4 stBend, stCorner, stFly;
+// (lab-feel's lean, with or without the lab's stickers: the top edge stShear over, the feet put)
+vec2 stSheared(vec2 q) { return vec2(q.x + stShear * (q.y + 0.5), q.y); }
+vec3 stBent(vec2 q, vec2 size) {
+  vec3 p = vec3(stSheared(q) * size, 0.0);
+  float h = q.y + 0.5; // 0 at the feet, 1 at the top
+  p.yz += vec2(0.2, 0.3) * 4.0 * q.x * q.x * stBend.x; // a landing: its sides come up and toward you
+  p.x += stBend.y * h * h; // a lean into a run: the top goes over the most
+  p.x += stBend.z * exp(-stBend.w * 5.0) * sin(stBend.w * 40.0 - h * 2.5) * h; // a big hit: a wobble runs up it and dies away
+  // a lifted corner: past a fold line across it, the sheet rolls up round a small tube, then runs
+  // straight on at the lift's angle (right over, on a death's peel)
+  if (stCorner.w > 0.0) {
+    vec2 c = 0.5 * stCorner.xy * size;
+    float l = length(c), e = dot(p.xy, c / l) - l * (1.0 - stCorner.z), r = 0.12 * l;
+    if (e > 0.0) {
+      float a = min(e / r, stCorner.w), rest = e - a * r;
+      p.xy += c / l * (r * sin(a) + rest * cos(a) - e);
+      p.z += r * (1.0 - cos(a)) + rest * sin(a);
+    }
+  }
+  float f = stTurn.x, side = sqrt(max(0.0, 1.0 - f * f)); // the turn: f is the width it shows
+  p = vec3(p.x * f + p.z * side, p.y, p.z * f - p.x * side);
+  p.xy *= 1.0 + p.z * 0.35; // what comes toward you grows a little
+  float cs = cos(stFly.z), sn = sin(stFly.z); // flying off: swayed and carried
+  p.xy = mat2(cs, sn, -sn, cs) * p.xy + stFly.xy;
+  return p;
+}
+vec2 stSize() { return max(vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz)), vec2(1e-4)); }
+`;
+var DEPTH = 0.03;
+var VERT_HEAD = BEND + "varying vec2 vStLocal; varying vec4 vStAxes; varying vec3 vStBend;\n";
 var VERT_BODY = `vStLocal = position.xy + 0.5;
   { vec3 tx = mat3(modelMatrix) * vec3(1.0, 0.0, 0.0), ty = mat3(modelMatrix) * vec3(0.0, 1.0, 0.0);
     vStAxes = vec4(tx.xy / (length(tx) + 1e-4), ty.xy / (length(ty) + 1e-4)); }
+  vStBend = vec3(0.0, 0.0, 1.0);
+  transformed.xy = stSheared(position.xy);
+  if (stOn > 0.5) {
+    vec2 size = stSize();
+    vec3 p = stBent(position.xy, size);
+    vec3 n = cross(stBent(position.xy + vec2(0.01, 0.0), size) - p, stBent(position.xy + vec2(0.0, 0.01), size) - p);
+    n = normalize(vec3(n.x * vStAxes.xy + n.y * vStAxes.zw, n.z));
+    vStBend = n.z < 0.0 ? -n : n;
+    transformed = vec3(p.xy / size, p.z * ${DEPTH});
+  }
 `;
-var FRAG_HEAD = `uniform sampler2D stNormal; uniform float stOn, stBump, stSweep, stGloss; uniform vec2 stDrift; uniform vec3 stKey, stLamp, stLampColor;
-varying vec2 vStLocal; varying vec4 vStAxes;
+var FRAG_HEAD = `uniform sampler2D stNormal; uniform float stOn, stBump, stSweep, stGloss; uniform vec2 stDrift, stTurn; uniform vec3 stKey, stLamp, stLampColor;
+uniform vec4 stFly; varying vec2 vStLocal; varying vec4 vStAxes; varying vec3 vStBend;
 `;
 var FRAG_BODY = `#ifdef USE_MAP
+vec2 stDx = dFdx(vMapUv), stDy = dFdy(vMapUv);
+if (stOn > 0.5) {
+  if (diffuseColor.a < 0.01) discard; // (so a curl over the sheet never hides the sheet under it)
+  diffuseColor.a *= stFly.w;
+}
 if (stOn > 0.5 && diffuseColor.a > 0.05) {
   vec3 t = texture2D(stNormal, vMapUv).xyz * 2.0 - 1.0;
   t.xy *= stBump;
   vec2 nxy = t.x * vStAxes.xy + t.y * vStAxes.zw; // (turned and mirrored with the sticker)
-  vec3 n = normalize(vec3(nxy, max(t.z, 0.05)));
+  vec3 n = normalize(vec3(nxy / max(t.z, 0.05) + vStBend.xy / max(vStBend.z, 0.2), 1.0)); // (the relief's slope on the sheet's)
   float lit = dot(n, stKey) - stKey.z;
   float step_ = -smoothstep(0.05, 0.07, -lit) * 0.15 - smoothstep(0.2, 0.22, -lit) * 0.09;
   float lamp = smoothstep(0.08, 0.12, dot(n, stLamp) - stLamp.z);
@@ -93568,15 +93647,43 @@ if (stOn > 0.5 && diffuseColor.a > 0.05) {
   // a red stays as red; mixing in white would wash it out)
   vec3 glossed = outgoingLight / max(max(outgoingLight.r, outgoingLight.g), max(outgoingLight.b, 1e-3));
   outgoingLight = mix(outgoingLight, glossed, min(1.0, (sheen * 0.4 + spot * step(0.01, stBump)) * stGloss));
+  float behind = float(gl_FrontFacing != (stTurn.y > 0.0));
+  float back = max(behind, 1.0 - smoothstep(0.38, 0.44, abs(stTurn.x)));
+  float grain = fract(sin(dot(floor(vStLocal * 70.0), vec2(12.9898, 78.233))) * 43758.5453);
+  if (back > 0.01) {
+    float away = dot(vStBend, stKey) - stKey.z; // (the paper is shaded in a step too, by the sheet alone)
+    float paper = (1.0 - smoothstep(0.1, 0.12, -away) * 0.07) * (0.96 + 0.04 * grain);
+    paper *= 1.0 - behind * (1.0 - smoothstep(0.15, 0.85, vStBend.z)) * 0.22; // (a curl's roll greys where it turns away)
+    // (its cut edge, a hair darker all round: the back of a die-cut sticker, not a ghost of it)
+    float inside = min(min(textureGrad(map, vMapUv + stDx * 1.5, stDx, stDy).a, textureGrad(map, vMapUv - stDx * 1.5, stDx, stDy).a),
+      min(textureGrad(map, vMapUv + stDy * 1.5, stDx, stDy).a, textureGrad(map, vMapUv - stDy * 1.5, stDx, stDy).a));
+    outgoingLight = mix(outgoingLight, vec3(0.97, 0.95, 0.91) * mix(vec3(1.0), diffuse, 0.2) * paper * (1.0 - (1.0 - inside) * 0.3), back); // (a tint, a hurt's red, is on the art: the paper only takes a hint of it)
+  }
+  float tilt = length(vStBend.xy);
+  if (tilt > 0.03) {
+    vec2 o = -vStBend.xy / tilt * 1.6;
+    float out_ = 1.0 - textureGrad(map, vMapUv + stDx * o.x + stDy * o.y, stDx, stDy).a;
+    outgoingLight *= 1.0 - out_ * smoothstep(0.03, 0.3, tilt) * 0.4;
+  }
 }
 #endif
 `;
 var dressed = /* @__PURE__ */ new Set();
 function dressSticker(mesh, own2 = false) {
   const mat = mesh.material, before = mat.onBeforeCompile, key5 = mat.customProgramCacheKey;
-  const u2 = {
-    stNormal: { value: FLAT },
+  mesh.geometry.dispose();
+  mesh.geometry = new ha(1, 1, GRID, GRID);
+  const sheet2 = {
     stOn: { value: 0 },
+    stShear: { value: 0 },
+    stTurn: { value: new Jn(1, 1) },
+    stBend: { value: new Mi() },
+    stCorner: { value: new Mi() },
+    stFly: { value: new Mi(0, 0, 0, 1) }
+  };
+  const u2 = {
+    ...sheet2,
+    stNormal: { value: FLAT },
     stBump: { value: 1 },
     stSweep: { value: -1 },
     stGloss: { value: 1 },
@@ -93592,11 +93699,21 @@ function dressSticker(mesh, own2 = false) {
     sh2.fragmentShader = FRAG_HEAD + sh2.fragmentShader.replace("#include <opaque_fragment>", FRAG_BODY + "#include <opaque_fragment>");
   };
   mat.customProgramCacheKey = () => (key5 ? key5.call(mat) : "") + "+sticker";
+  mat.forceSinglePass = true;
   mat.needsUpdate = true;
   const shadow = new Bs(mesh.geometry, new Xs({
-    uniforms: { map: { value: null }, off: { value: new Jn() }, opacity: { value: 0 }, texel: { value: new Jn() } },
-    vertexShader: `uniform vec2 off; varying vec2 vUv;
-      void main() { vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); mv.xy += off; gl_Position = projectionMatrix * mv; }`,
+    uniforms: { ...sheet2, map: { value: null }, off: { value: new Jn() }, opacity: { value: 0 }, texel: { value: new Jn() } },
+    // (bent as the sticker is; where the sheet rises off the page, its shadow falls further off)
+    vertexShader: `${BEND} uniform vec2 off; varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        vec3 p = vec3(stSheared(position.xy), 0.0);
+        float up = 0.0;
+        if (stOn > 0.5) { vec2 size = stSize(); vec3 b = stBent(position.xy, size); p = vec3(b.xy / size, b.z * ${DEPTH}); up = clamp(b.z, 0.0, 0.4); }
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        mv.xy += off * (1.0 + up * 3.0);
+        gl_Position = projectionMatrix * mv;
+      }`,
     // (soft: the picture's outline taken 5 times, a few texels apart)
     fragmentShader: `uniform sampler2D map; uniform float opacity; uniform vec2 texel; varying vec2 vUv;
       void main() {
@@ -93612,7 +93729,30 @@ function dressSticker(mesh, own2 = false) {
   shadow.renderOrder = -1;
   shadow.visible = false;
   mesh.add(shadow);
-  mesh.userData.sticker = { u: u2, shadow, own: own2, x: null, y: null, sx: 1, since: 9, at: -1 };
+  mesh.userData.sticker = {
+    u: u2,
+    shadow,
+    own: own2,
+    x: null,
+    y: null,
+    sx: 1,
+    since: 9,
+    at: -1,
+    held: void 0,
+    t: 1,
+    vy: 0,
+    bow: 0,
+    bowAt: -1e9,
+    lean: 0,
+    big: false,
+    hitAt: -1e9,
+    still: 0,
+    wait: 2 + Math.random() * 6,
+    liftAt: -1,
+    lift: 0,
+    corner: [1, 1],
+    peel: null
+  };
   dressed.add(mesh);
   return mesh;
 }
@@ -93622,6 +93762,26 @@ var onStage = /* @__PURE__ */ __name((m2) => {
   return false;
 }, "onStage");
 var hitNow = /* @__PURE__ */ __name((mat) => (mat.userData.flash?.value.w ?? 0) > 0.2 || mat.color.r > 0.9 && mat.color.g < 0.5, "hitNow");
+var bigHit = /* @__PURE__ */ __name((mat) => {
+  const f2 = mat.userData.flash?.value;
+  return f2 ? f2.w > 0.2 && f2.y < 0.5 : mat.color.r > 0.9 && mat.color.g < 0.5;
+}, "bigHit");
+var LEAN = 0.2;
+var WOBBLE = 0.15;
+function stickerTurn(mesh, turn2) {
+  const w2 = turnWidth(turn2), s2 = mesh.userData.sticker;
+  if (!s2 || !labOn("sticker")) return w2;
+  s2.held = w2;
+  return w2 < 0 ? -1 : 1;
+}
+__name(stickerTurn, "stickerTurn");
+function peelOff(mesh, t2) {
+  const s2 = mesh.userData.sticker;
+  if (!s2 || !labOn("sticker") || labLevel("sticker") === 0) return false;
+  s2.peel = t2;
+  return true;
+}
+__name(peelOff, "peelOff");
 var toV = new Ci();
 function stickerFrame(world2, zone, now, dt2, calm2) {
   const on5 = labOn("sticker");
@@ -93660,7 +93820,9 @@ function stickerFrame(world2, zone, now, dt2, calm2) {
     const turned2 = Math.sign(m2.scale.x) !== Math.sign(s2.sx);
     s2.since += dt2;
     if (!calm2 && sweeps({ since: s2.since, speed: speed3, turned: turned2, hit: hitNow(m2.material) })) s2.since = 0;
+    const first3 = s2.x === null || dt2 <= 0, vx = first3 ? 0 : (toV.x - s2.x) / dt2, vy = first3 ? 0 : (toV.y - s2.y) / dt2;
     [s2.x, s2.y, s2.sx] = [toV.x, toV.y, m2.scale.x];
+    sheet(m2, s2, u2, { calm: calm2, now, dt: dt2, turned: turned2 && !first3, speed: speed3, vx, vy, hero: hero2 });
     u2.stSweep.value = calm2 ? -1 : sweepAt(s2.since);
     u2.stDrift.value.set(Math.sin(toV.x * 0.45) * 0.35, Math.sin(toV.y * 0.6) * 0.2);
     const air3 = s2.own && hero2 && !hero2.grounded ? 1 : 0;
@@ -93668,11 +93830,49 @@ function stickerFrame(world2, zone, now, dt2, calm2) {
     const sh2 = s2.shadow.material.uniforms;
     sh2.map.value = map5;
     sh2.off.value.set(0.06 + k2 * 0.08, -0.07 - k2 * 0.14).multiplyScalar(Math.sqrt(st2));
-    sh2.opacity.value = Math.min(0.9, (0.55 + k2 * 0.1) * st2) * (m2.material.opacity ?? 1);
+    sh2.opacity.value = Math.min(0.9, (0.55 + k2 * 0.1) * st2) * (m2.material.opacity ?? 1) * u2.stFly.value.w;
     if (map5.image?.width) sh2.texel.value.set(4 / map5.image.width, 4 / map5.image.height);
   }
 }
 __name(stickerFrame, "stickerFrame");
+function sheet(m2, s2, u2, { calm: calm2, now, dt: dt2, turned: turned2, speed: speed3, vx, vy, hero: hero2 }) {
+  const bends = labLevel("sticker");
+  if (s2.held !== void 0) u2.stTurn.value.set(Math.abs(s2.held), 1);
+  else {
+    if (turned2) s2.t = -s2.t;
+    s2.t = calm2 ? 1 : turnStep(s2.t, dt2);
+    const w2 = turnWidth(s2.t);
+    u2.stTurn.value.set(w2, w2 < 0 ? -1 : 1);
+  }
+  if (s2.vy < -5 && vy > -1 && Math.abs(vy) < 60) [s2.bow, s2.bowAt] = [landBow(s2.vy), now];
+  s2.vy = Math.abs(vy) < 60 ? vy : 0;
+  const big = bigHit(m2.material);
+  if (big && !s2.big) s2.hitAt = now;
+  s2.big = big;
+  const hit = (now - s2.hitAt) / 1e3, flat3 = Math.abs(m2.rotation.z) < 0.3;
+  const lean = s2.own || calm2 || Math.abs(vy) > 3 ? 0 : Math.max(-1, Math.min(1, vx / 8)) * LEAN * bends * Math.sign(m2.scale.x);
+  s2.lean += (lean - s2.lean) * Math.min(1, dt2 * 6);
+  u2.stBend.value.set(calm2 ? 0 : bowAt(s2.bow, (now - s2.bowAt) / 1e3) * bends, s2.lean, calm2 || hit > 0.6 ? 0 : WOBBLE * bends, hit);
+  if (s2.own || calm2 || !flat3 || speed3 > 0.3) {
+    if (s2.still > 0) [s2.still, s2.liftAt, s2.wait] = [0, -1, 2 + Math.random() * 6];
+  } else {
+    s2.still += dt2;
+    if (s2.liftAt < 0 && s2.still > s2.wait) [s2.liftAt, s2.corner] = [now, [Math.random() < 0.5 ? -1 : 1, 1]];
+    else if (s2.liftAt >= 0 && (now - s2.liftAt) / 1e3 >= LIFT2) [s2.liftAt, s2.wait] = [-1, s2.still + 3 + Math.random() * 7];
+  }
+  const want2 = s2.liftAt < 0 ? 0 : liftAt((now - s2.liftAt) / 1e3);
+  s2.lift += (want2 - s2.lift) * Math.min(1, dt2 * 12);
+  u2.stCorner.value.set(s2.corner[0], s2.corner[1], 0.75, Math.min(1.5, s2.lift * 1.2 * bends));
+  u2.stFly.value.set(0, 0, 0, 1);
+  if (s2.peel === null) return;
+  const p2 = peelAt(s2.peel), mirror2 = Math.sign(m2.scale.x) || 1, behind2 = -(hero2?.facing ?? 1) * mirror2;
+  s2.peel = null;
+  u2.stTurn.value.set(p2.flip, 1);
+  u2.stBend.value.set(0, 0, 0, 0);
+  u2.stCorner.value.set(behind2, 1, p2.reach, Math.PI);
+  u2.stFly.value.set(behind2 * p2.back * bends, p2.up * bends, p2.spin * behind2 * bends, p2.fade);
+}
+__name(sheet, "sheet");
 
 // lab-feel.js
 var on2 = /* @__PURE__ */ __name((id3) => labOn("feel") && labOn(id3), "on");
@@ -93734,12 +93934,7 @@ function feelHero(pose, p2, dt2, calm2) {
 __name(feelHero, "feelHero");
 var feelLands = /* @__PURE__ */ __name((calm2) => !calm2 && on2("feel.squash"), "feelLands");
 function shearTop(mesh, shear, wide) {
-  const pos = mesh.geometry.attributes.position;
-  const s2 = Math.abs(wide) < 0.05 ? 0 : shear / wide;
-  if (pos.getX(0) === -0.5 + s2) return;
-  pos.setX(0, -0.5 + s2);
-  pos.setX(1, 0.5 + s2);
-  pos.needsUpdate = true;
+  mesh.userData.sticker.u.stShear.value = Math.abs(wide) < 0.05 ? 0 : shear / wide;
 }
 __name(shearTop, "shearTop");
 var foes = /* @__PURE__ */ new Map();
@@ -94806,7 +95001,7 @@ useLab({ wire, place: place2 });
 
 // lab-ice.js
 var LAYER = 5;
-var DEPTH = 1.2;
+var DEPTH2 = 1.2;
 var OPACITY = 0.35;
 var ICE = [0.62, 0.78, 0.92];
 var COOL = 0.12;
@@ -94889,7 +95084,7 @@ function createIce(THREE, renderer2, scene2) {
         continue;
       }
       const p2 = m2.position, r2 = (Math.abs(m2.scale.x) + Math.abs(m2.scale.y)) / 2;
-      const near = m2.visible && inView.some(([a2, b2, y2]) => p2.x + r2 > a2 && p2.x - r2 < b2 && p2.y - r2 < y2 + DEPTH && p2.y + r2 > y2 - 0.3);
+      const near = m2.visible && inView.some(([a2, b2, y2]) => p2.x + r2 > a2 && p2.x - r2 < b2 && p2.y - r2 < y2 + DEPTH2 && p2.y + r2 > y2 - 0.3);
       if (near) {
         m2.layers.enable(LAYER);
         m2.updateMatrixWorld();
@@ -94943,7 +95138,7 @@ function createIce(THREE, renderer2, scene2) {
         seen2.tops = edges3.length;
         const pos = [], ice2 = [], index2 = [];
         edges3.forEach(([a2, b2, y2, d2], i2) => {
-          const deep = Math.min(DEPTH, d2);
+          const deep = Math.min(DEPTH2, d2);
           pos.push(a2, y2 - deep, 0, b2, y2 - deep, 0, b2, y2, 0, a2, y2, 0);
           for (let k2 = 0; k2 < 4; k2++) ice2.push(y2, deep);
           index2.push(i2 * 4, i2 * 4 + 1, i2 * 4 + 2, i2 * 4, i2 * 4 + 2, i2 * 4 + 3);
@@ -95941,7 +96136,7 @@ var ME_H = 1.6;
 var showBox = false;
 var turn = 1;
 var SOLE = 6;
-var feetLine = /* @__PURE__ */ __name((sheet) => ME_H * (sheet.feet + SOLE) / sheet.px, "feetLine");
+var feetLine = /* @__PURE__ */ __name((sheet2) => ME_H * (sheet2.feet + SOLE) / sheet2.px, "feetLine");
 var ANIMATED = /* @__PURE__ */ new Set(["Knight", "Paladin", "Wizard", "Cleric", "Thief", "Hunter", "Sorcerer", "Trickster", "Warrior", "Bandit", "Bard", "Alchemist", "Duelist", "Witch", "Cavalier"]);
 var SPRITES = {};
 var asked = /* @__PURE__ */ new Set();
@@ -96155,8 +96350,9 @@ function stickerPose(p2, dt2, framed, ducks) {
   return { sx, sy, tilt, dx, dy };
 }
 __name(stickerPose, "stickerPose");
-function fallPose(pose, p2, tall, part) {
+function fallPose(pose, p2, tall, part, now) {
   if (calm) return;
+  if (peelOff(me2, (now - death.at) / 1e3)) return Object.assign(pose, { sx: 1, sy: 1, tilt: 0, dx: 0, dy: 0 });
   const u2 = Math.min(1, (world.room_time + part * DT2 - death.from) / DEATH.fall);
   const k2 = u2 < 0.8 ? (u2 / 0.8) ** 2 : 1 - Math.sin((u2 - 0.8) / 0.2 * Math.PI) * 0.08;
   pose.tilt = p2.facing * (Math.PI / 2) * k2;
@@ -97552,11 +97748,8 @@ function showCell(body3, f2, cols, rows2) {
   body3.userData.cell = key5;
   const u0 = f2 === null ? 0 : f2 % cols / cols, u1 = f2 === null ? 1 : u0 + 1 / cols;
   const v1 = f2 === null ? 1 : 1 - Math.floor(f2 / cols) / rows2, v0 = f2 === null ? 0 : v1 - 1 / rows2;
-  const uv = body3.geometry.attributes.uv;
-  uv.setXY(0, u0, v1);
-  uv.setXY(1, u1, v1);
-  uv.setXY(2, u0, v0);
-  uv.setXY(3, u1, v0);
+  const uv = body3.geometry.attributes.uv, { widthSegments: nx = 1, heightSegments: ny = 1 } = body3.geometry.parameters;
+  for (let i2 = 0; i2 < uv.count; i2++) uv.setXY(i2, u0 + (u1 - u0) * (i2 % (nx + 1)) / nx, v1 - (v1 - v0) * Math.floor(i2 / (nx + 1)) / ny);
   uv.needsUpdate = true;
 }
 __name(showCell, "showCell");
@@ -99753,7 +99946,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"6c0f58f"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "fc1798397960" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"8e964f9"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "fc1798397960" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -100206,7 +100399,7 @@ function buildHill(rs2) {
 __name(buildHill, "buildHill");
 function liveHero(s2, p2, dt2) {
   loadSprites(s2.name);
-  const sheet = SPRITES[s2.name], atlas = sheet && stickerTexture(`sprites/${s2.name.toLowerCase()}`);
+  const sheet2 = SPRITES[s2.name], atlas = sheet2 && stickerTexture(`sprites/${s2.name.toLowerCase()}`);
   const framed = !!atlas?.userData.ready && !!atlas.image;
   const t2 = framed ? atlas : heroTexture(s2.name);
   if (s2.live.material.map !== t2) {
@@ -100215,9 +100408,9 @@ function liveHero(s2, p2, dt2) {
   }
   let wide, tall, foot = 0;
   if (framed) {
-    const f2 = sheet.idle[Math.floor((performance.now() / 1e3 + s2.n.x * 0.37) / sheet.breath) % sheet.idle.length];
-    showCell(s2.live, f2, sheet.cols, sheet.rows);
-    [wide, tall, foot] = [ME_H * sheet.cell[0] / sheet.px, ME_H * sheet.cell[1] / sheet.px, feetLine(sheet)];
+    const f2 = sheet2.idle[Math.floor((performance.now() / 1e3 + s2.n.x * 0.37) / sheet2.breath) % sheet2.idle.length];
+    showCell(s2.live, f2, sheet2.cols, sheet2.rows);
+    [wide, tall, foot] = [ME_H * sheet2.cell[0] / sheet2.px, ME_H * sheet2.cell[1] / sheet2.px, feetLine(sheet2)];
   } else {
     showCell(s2.live, null, 1, 1);
     [wide, tall] = stickerSize(t2.image, ME_H);
@@ -100226,7 +100419,7 @@ function liveHero(s2, p2, dt2) {
   const want2 = near ? Math.sign(p2.x - s2.n.x) || 1 : -1;
   s2.turn = calm ? want2 : Math.max(-1, Math.min(1, (s2.turn ?? want2) + Math.sign(want2 - (s2.turn ?? want2)) * dt2 / 0.12));
   const flip3 = FACES_LEFT.has(s2.name) && !framed ? -1 : 1;
-  s2.live.scale.set(wide * flip3 * Math.sin(s2.turn * Math.PI / 2), tall, 1);
+  s2.live.scale.set(wide * flip3 * stickerTurn(s2.live, s2.turn), tall, 1);
   s2.live.position.set(s2.n.x, s2.n.y + s2.lift + tall / 2 - foot, -0.55);
   return tall - foot;
 }
@@ -101577,35 +101770,36 @@ function frameBody(now) {
   speedLines.position.set(px, py + (calm ? 0 : Math.floor(now / 50) % 2 * 0.12), 0);
   if (myClass) {
     loadSprites(myClass);
-    const sheet = SPRITES[myClass];
-    const t2 = sheet ? stickerTexture(`sprites/${myClass.toLowerCase()}`) : heroTexture(myClass);
+    const atlas = SPRITES[myClass] && stickerTexture(`sprites/${myClass.toLowerCase()}`);
+    const sheet2 = atlas?.userData.ready && atlas.image ? SPRITES[myClass] : null;
+    const t2 = sheet2 ? atlas : heroTexture(myClass);
     if (me2.material.map !== t2) {
       me2.material.map = t2;
       me2.material.needsUpdate = true;
     }
     let wide, tall;
     const tu2 = juiceAt(training, now), fl2 = tu2 === null ? null : flourish(tu2, calm);
-    if (sheet) {
-      let f2 = spriteFrame(p2, sheet, frameDt);
-      if (fl2?.pose) f2 = fl2.pose === "land" ? sheet.land : sheet.up ?? sheet.shoot_up;
-      showCell(me2, f2, sheet.cols, sheet.rows);
-      [wide, tall] = [ME_H * sheet.cell[0] / sheet.px, ME_H * sheet.cell[1] / sheet.px];
+    if (sheet2) {
+      let f2 = spriteFrame(p2, sheet2, frameDt);
+      if (fl2?.pose) f2 = fl2.pose === "land" ? sheet2.land : sheet2.up ?? sheet2.shoot_up;
+      showCell(me2, f2, sheet2.cols, sheet2.rows);
+      [wide, tall] = [ME_H * sheet2.cell[0] / sheet2.px, ME_H * sheet2.cell[1] / sheet2.px];
       me2.userData.frame = f2;
     } else {
       showCell(me2, null, 1, 1);
       [wide, tall] = stickerSize(t2.image, ME_H);
     }
-    const want3 = p2.facing * (FACES_LEFT.has(myClass) && !sheet ? -1 : 1);
+    const want3 = p2.facing * (FACES_LEFT.has(myClass) && !sheet2 ? -1 : 1);
     turn = calm ? want3 : Math.max(-1, Math.min(1, turn + Math.sign(want3 - turn) * frameDt / 0.09));
-    const pose = stickerPose(p2, frameDt, !!sheet, sheet?.duck !== void 0);
+    const pose = stickerPose(p2, frameDt, !!sheet2, sheet2?.duck !== void 0);
     const lean = feelHero(pose, p2, frameDt, calm || !!death || !!fl2);
-    if (death) fallPose(pose, p2, tall, part);
+    if (death) fallPose(pose, p2, tall, part, now);
     if (fl2) pose.dy += fl2.dy;
     const high = tall * pose.sy;
-    me2.scale.set(wide * pose.sx * Math.sin(turn * Math.PI / 2), high, 1);
+    me2.scale.set(wide * pose.sx * stickerTurn(me2, turn), high, 1);
     shearTop(me2, lean, me2.scale.x);
     me2.rotation.z = pose.tilt;
-    const lift3 = high / 2 - (sheet ? feetLine(sheet) * pose.sy : 0);
+    const lift3 = high / 2 - (sheet2 ? feetLine(sheet2) * pose.sy : 0);
     me2.position.set(px + pose.dx - Math.sin(pose.tilt) * lift3, py + pose.dy + Math.cos(pose.tilt) * lift3, 0.6);
     me2.material.color.set(hurtFlash > 0 || death && !death.idle ? 16739179 : death ? 12103872 : p2.hexed > 0 ? 13808895 : p2.venom > 0 ? 11989154 : 16777215);
     me2.material.opacity = p2.shadow > 0 ? 0.4 : 1;
@@ -101670,7 +101864,7 @@ function frameBody(now) {
     const pose = enemyPose(e2, now, frameDt, face);
     feelEnemy(pose, e2, death?.idle ? "Idle" : e2.mode.constructor.name, frameDt, calm, now);
     const small = e2.elite.constructor.name === "Splinter" ? 0.7 : 1;
-    const mesh = enemyMeshes.get(e2.id), sheet = lying ? null : enemySheet(mesh.art), atlas = sheet && enemyAtlas(mesh.art);
+    const mesh = enemyMeshes.get(e2.id), sheet2 = lying ? null : enemySheet(mesh.art), atlas = sheet2 && enemyAtlas(mesh.art);
     const still2 = stickerTexture(mesh.art), map5 = atlas ?? still2;
     if (body3.material.map !== map5) {
       body3.material.map = map5;
@@ -101679,12 +101873,12 @@ function frameBody(now) {
     const img = still2.image, wide = w2 * artOf(e2).wide * small;
     let tall = (img ? wide * img.height / img.width : wide) * pose.sy, lift3 = tall / 2;
     if (atlas) {
-      const f2 = enemyFrame(e2, sheet, now), k2 = wide / sheet.unit;
-      showCell(body3, f2, sheet.cols, sheet.rows);
+      const f2 = enemyFrame(e2, sheet2, now), k2 = wide / sheet2.unit;
+      showCell(body3, f2, sheet2.cols, sheet2.rows);
       body3.userData.frame = f2;
-      tall = sheet.fig * k2 * pose.sy;
-      lift3 = sheet.below * k2 * pose.sy;
-      body3.scale.set(sheet.cell[0] * k2 * pose.sx * (face > 0 ? -1 : 1), sheet.cell[1] * k2 * pose.sy, 1);
+      tall = sheet2.fig * k2 * pose.sy;
+      lift3 = sheet2.below * k2 * pose.sy;
+      body3.scale.set(sheet2.cell[0] * k2 * pose.sx * (face > 0 ? -1 : 1), sheet2.cell[1] * k2 * pose.sy, 1);
     } else {
       body3.userData.frame = null;
       showCell(body3, null);
