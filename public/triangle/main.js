@@ -52917,15 +52917,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2284,
+      2285,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 73563,
-        end: 73597,
-        pattern_start: 73574,
-        pattern_end: 73581
+        start: 73621,
+        end: 73655,
+        pattern_start: 73632,
+        pattern_end: 73639
       }
     );
   } else {
@@ -54217,15 +54217,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
         "let_assert",
         FILEPATH4,
         "game",
-        4172,
+        4178,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 134394,
-          end: 134450,
-          pattern_start: 134405,
-          pattern_end: 134410
+          start: 134650,
+          end: 134706,
+          pattern_start: 134661,
+          pattern_end: 134666
         }
       );
     }
@@ -56308,15 +56308,15 @@ function arena_at(run_seed, depth) {
       "let_assert",
       FILEPATH4,
       "game",
-      1405,
+      1406,
       "arena_at",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 48120,
-        end: 48163,
-        pattern_start: 48131,
-        pattern_end: 48143
+        start: 48178,
+        end: 48221,
+        pattern_start: 48189,
+        pattern_end: 48201
       }
     );
   } else {
@@ -64904,15 +64904,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      10075,
+      10081,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 335826,
-        end: 335876,
-        pattern_start: 335837,
-        pattern_end: 335844
+        start: 336082,
+        end: 336132,
+        pattern_start: 336093,
+        pattern_end: 336100
       }
     );
   } else {
@@ -68939,15 +68939,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9605,
+      9611,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 320055,
-        end: 320106,
-        pattern_start: 320066,
-        pattern_end: 320076
+        start: 320311,
+        end: 320362,
+        pattern_start: 320322,
+        pattern_end: 320332
       }
     );
   }
@@ -68992,15 +68992,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9662,
+        9668,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 321761,
-          end: 321892,
-          pattern_start: 321772,
-          pattern_end: 321785
+          start: 322017,
+          end: 322148,
+          pattern_start: 322028,
+          pattern_end: 322041
         }
       );
     }
@@ -69013,15 +69013,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9666,
+        9672,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 321899,
-          end: 321949,
-          pattern_start: 321910,
-          pattern_end: 321926
+          start: 322155,
+          end: 322205,
+          pattern_start: 322166,
+          pattern_end: 322182
         }
       );
     }
@@ -70221,15 +70221,15 @@ function fall2(d2, level, home3, dt2) {
             "let_assert",
             FILEPATH4,
             "game",
-            4514,
+            4520,
             "fall",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $12,
-              start: 145269,
-              end: 145509,
-              pattern_start: 145280,
-              pattern_end: 145293
+              start: 145525,
+              end: 145765,
+              pattern_start: 145536,
+              pattern_end: 145549
             }
           );
         } else {
@@ -72196,15 +72196,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6030,
+            6036,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 198070,
-              end: 198094,
-              pattern_start: 198081,
-              pattern_end: 198086
+              start: 198326,
+              end: 198350,
+              pattern_start: 198337,
+              pattern_end: 198342
             }
           );
         }
@@ -72224,15 +72224,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6035,
+            6041,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 198271,
-              end: 198295,
-              pattern_start: 198282,
-              pattern_end: 198287
+              start: 198527,
+              end: 198551,
+              pattern_start: 198538,
+              pattern_end: 198543
             }
           );
         }
@@ -78728,9 +78728,12 @@ function swing(p2, input, charged2) {
         has3(p2, Rule$CalledShot$const) && p2.poise >= called_wait,
         bash_grade(p2),
         charged2,
-        !(dir instanceof Forward) && absolute_value2(input.move_x) > 0.5 && (isEqual(
-          shot(p2),
-          new Some(Effect$Arrow$const)
+        !(dir instanceof Forward) && absolute_value2(input.move_x) > 0.5 && (contains(
+          prepend(
+            new Some(Effect$Arrow$const),
+            prepend(new Some(Effect$Bolt$const), List$Empty$const)
+          ),
+          shot(p2)
         ) || has3(p2, Rule$Orbit$const))
       )
     ),
@@ -84383,15 +84386,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9821,
+        9827,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 327329,
-          end: 327380,
-          pattern_start: 327340,
-          pattern_end: 327348
+          start: 327585,
+          end: 327636,
+          pattern_start: 327596,
+          pattern_end: 327604
         }
       );
     }
@@ -84403,15 +84406,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9823,
+        9829,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 327445,
-          end: 327507,
-          pattern_start: 327456,
-          pattern_end: 327474
+          start: 327701,
+          end: 327763,
+          pattern_start: 327712,
+          pattern_end: 327730
         }
       );
     } else {
@@ -84421,15 +84424,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9823,
+          9829,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 327445,
-            end: 327507,
-            pattern_start: 327456,
-            pattern_end: 327474
+            start: 327701,
+            end: 327763,
+            pattern_start: 327712,
+            pattern_end: 327730
           }
         );
       } else {
@@ -92388,6 +92391,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "The Wizard and the Witch can aim diagonally too (hold up or down plus a direction).",
     "Visual lab: heroes and foes bend like real stickers: they flip with a paper back, lift at the corners, and peel off when they die.",
     "Visual lab: softer campfire light with no hard line, and the gong no longer glows white.",
     "A clear ring puffs out under your feet when you double jump.",
@@ -99889,7 +99893,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "fc1798397960" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "83e38b50f70f" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -99946,7 +99950,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"8e964f9"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "fc1798397960" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"4e48808"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "83e38b50f70f" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -100948,7 +100952,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "fc1798397960" : "dev";
+var BUILD = true ? "83e38b50f70f" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -101538,7 +101542,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "fc1798397960" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "83e38b50f70f" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
