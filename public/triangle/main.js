@@ -90413,11 +90413,12 @@ function campFire({ THREE, group: group3, texture, x: x2, y: y2 }) {
     return m2;
   }, "add");
   const pitH = 2.2 * PX.firepit[1] / PX.firepit[0], pitY = y2 - 0.4;
-  add4(plane2(THREE, texture("camp/firepit"), 2.2, pitH, x2, pitY, Z2.ground));
+  const pit = add4(plane2(THREE, texture("camp/firepit"), 2.2, pitH, x2, pitY, Z2.ground));
   const glow = add4(plane2(THREE, glowMap(THREE), 4, 4, x2, y2 - 1.4, Z2.glow));
   const flameH = 1.6, flame2 = add4(plane2(THREE, texture("camp/flame"), flameH * PX.flame[0] / PX.flame[1], flameH, x2, 0, Z2.ground - 0.01));
   flame2.geometry.translate(0, flameH / 2, 0);
   flame2.position.y = pitY + pitH * 0.5;
+  pit.userData.deco = flame2.userData.deco = "campfire";
   const spark = dotMap(THREE, "#ff9a2e"), puff = dotMap(THREE, "rgba(236,226,214,0.9)", true);
   const sparks2 = Array.from({ length: 10 }, (_2, i2) => {
     const m2 = add4(plane2(THREE, spark, 0.13, 0.13, x2, 0, Z2.front));
@@ -92387,6 +92388,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Visual lab: softer campfire light with no hard line, and the gong no longer glows white.",
     "A clear ring puffs out under your feet when you double jump.",
     "Secret rooms come in 8 shapes now (nooks, wells, caverns, sinkholes and more), and the chest sits on the floor.",
     "Falling leaves, snow and ash are there from the moment you enter a room, and there are fewer leaves.",
@@ -92738,6 +92740,9 @@ var REACH = 0.45;
 var MARCH = 0.1;
 var FAR = 0.5;
 var LIFT = 0.45;
+var FEATHER = 0.2;
+var THIN = 0.4;
+var NEAR = [1, 2];
 var BOOST = 1.5;
 var GAIN = 2;
 var WARM = [1, 0.78, 0.45];
@@ -92769,6 +92774,7 @@ function lightsOf(world2, zone) {
 __name(lightsOf, "lightsOf");
 var GLOWS = { candles: { r: 2.2, c: [0.45, 0.3, 0.09] } };
 var decoLights = /* @__PURE__ */ __name((decos) => decos.filter((d2) => GLOWS[d2.name]).map((d2) => ({ x: d2.x, y: d2.y + d2.tall * 0.8, ...GLOWS[d2.name] })), "decoLights");
+var ownPicture = /* @__PURE__ */ __name((name4, lit) => !!GLOWS[name4] || name4 === "campfire" && lit, "ownPicture");
 var STORM = 8e3;
 var BOLT = [1.1, 1.13, 1.2];
 function lightning(now, calm2, noFlash) {
@@ -92792,8 +92798,30 @@ function createLight(THREE, renderer2, scene2) {
   const quad2 = new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, 0), flat3 = { depthTest: false, depthWrite: false, stencilWrite: true, stencilRef: 1 };
   const mask2 = new THREE.InstancedMesh(quad2, new THREE.MeshBasicMaterial({ ...flat3, color: 16776960, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }), BLOCKS);
   const shade2 = new THREE.InstancedMesh(quad2, new THREE.MeshBasicMaterial({ ...flat3, color: 65280, stencilFunc: THREE.EqualStencilFunc }), BLOCKS);
-  shade2.instanceMatrix = mask2.instanceMatrix;
-  [mask2.renderOrder, shade2.renderOrder] = [0, 1];
+  const add4 = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthTest: false, depthWrite: false };
+  const soft = new THREE.InstancedMesh(quad2, new THREE.ShaderMaterial({
+    ...add4,
+    vertexShader: `varying vec2 p, s; // (p: tiles from the block's corner; s: its size)
+      void main() {
+        s = vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz));
+        p = position.xy * s + (position.xy * 2.0 - 1.0) * ${FEATHER.toFixed(2)};
+        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p / s, 0.0, 1.0);
+      }`,
+    fragmentShader: `varying vec2 p, s;
+      void main() { vec2 e = min(p, s - p); gl_FragColor = vec4(0.0, 0.0, smoothstep(-${FEATHER.toFixed(2)}, ${FEATHER.toFixed(2)}, min(e.x, e.y)), 0.0); }`
+  }), BLOCKS);
+  shade2.instanceMatrix = soft.instanceMatrix = mask2.instanceMatrix;
+  [mask2.renderOrder, shade2.renderOrder, soft.renderOrder] = [0, 1, 2];
+  const own2 = new THREE.ShaderMaterial({
+    ...add4,
+    blendSrc: THREE.ZeroFactor,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+    side: THREE.DoubleSide,
+    uniforms: { map: { value: null } },
+    vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "uniform sampler2D map; varying vec2 vUv; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, texture2D(map, vUv).a); }"
+  });
   const disc = new THREE.ShaderMaterial({
     uniforms: { key: { value: keyRt.texture }, tile: { value: new THREE.Vector2(1, 1) } },
     vertexShader: `varying vec2 v, at, o; varying vec3 c;
@@ -92810,7 +92838,12 @@ function createLight(THREE, renderer2, scene2) {
           if (s > len || solid >= ${REACH.toFixed(2)}) break;
           solid += texture2D(key, at - o / len * s * tile).g * h;
         }
-        gl_FragColor = vec4(c * max(d, 0.0) * max(d, 0.0) * (1.0 - smoothstep(0.0, ${REACH.toFixed(2)}, solid)), 1.0);
+        vec2 up = vec2(0.0, ${THIN.toFixed(2)} * tile.y);
+        vec4 here = texture2D(key, at);
+        float thin = here.g * (1.0 - texture2D(key, at + up).g) * (1.0 - texture2D(key, at - up).g);
+        float near = mix(1.0, 1.0 - smoothstep(${NEAR[0].toFixed(2)}, ${NEAR[1].toFixed(2)}, len), thin);
+        float through = mix(1.0, 1.0 - smoothstep(0.0, ${REACH.toFixed(2)}, solid), here.a); // (a light's own picture: lit in full)
+        gl_FragColor = vec4(c * max(d, 0.0) * max(d, 0.0) * through * near, 1.0);
       }`,
     blending: THREE.AdditiveBlending,
     depthTest: false,
@@ -92819,8 +92852,8 @@ function createLight(THREE, renderer2, scene2) {
   });
   const discs = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), disc, MAX);
   discs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
-  for (const o2 of [mask2, shade2, discs]) o2.frustumCulled = false;
-  keyScene.add(mask2, shade2);
+  for (const o2 of [mask2, shade2, soft, discs]) o2.frustumCulled = false;
+  keyScene.add(mask2, shade2, soft);
   lightScene.add(discs);
   const u2 = {
     key: { value: keyRt.texture },
@@ -92843,15 +92876,17 @@ function createLight(THREE, renderer2, scene2) {
       float top(vec3 c) { return max(max(c.r, c.g), c.b); }
       void main() {
         vec2 at = gl_FragCoord.xy / size;
-        vec2 k = smoothstep(0.4, 0.6, texture2D(key, at).rg); // (reached, block: cel edges)
+        vec4 kt = texture2D(key, at);
+        vec2 k = smoothstep(0.4, 0.6, kt.rg); // (reached, block: cel edges)
         vec3 l = texture2D(light, at).rgb;
         float open = sky * mix(far, 1.0, clamp(0.5 + dot(at - 0.5, dir), 0.0, 1.0));
-        vec3 b = mix(mix(shade, lit, mix(open, k.x, k.y)), bolt, flash);
-        b = mix(b / max(top(b), 1.0), b, k.y);
+        float y = k.y * kt.a; // (block, but a light's own picture is as the open air)
+        vec3 b = mix(mix(shade, lit, mix(open, k.x, y)), bolt, flash);
+        b = mix(b / max(top(b), 1.0), b, y);
         float d = length((at - tell.xy) * vec2(size.x / size.y, 1.0)) / tell.z, px = 2.0 / size.y / tell.z;
         b = mix(b, tellC, tell.w * (0.6 * smoothstep(1.0, 1.0 - px, d) + 0.4 * smoothstep(0.6, 0.6 - px, d))); // (2 cel rings)
         float p = max(top(l), 1e-3), q = smoothstep(0.0, 1.0, p); // (the 3 cel steps' curve, eased: no edge)
-        vec3 c = b + l / p * q * max(1.0 - top(b), ${LIFT.toFixed(2)} * k.y);
+        vec3 c = b + l / p * q * max(1.0 - top(b), ${LIFT.toFixed(2)} * y * smoothstep(0.5, 1.0, kt.b));
         gl_FragColor = vec4(c / 2.0, 1.0); // (2x modulate: 0.5 leaves it as painted)
       }`,
     blending: THREE.CustomBlending,
@@ -92862,22 +92897,39 @@ function createLight(THREE, renderer2, scene2) {
   }));
   layer.frustumCulled = false;
   scene2.add(layer);
-  let room5 = null, glowing = [];
+  let room5 = null, glowing = [], pictures = [];
   function newRoom(level) {
     room5 = level;
     const rs2 = level.toArray(), floor2 = Math.min(...rs2.map((r2) => r2.y));
-    mask2.count = shade2.count = Math.min(rs2.length, BLOCKS);
+    mask2.count = shade2.count = soft.count = Math.min(rs2.length, BLOCKS);
     rs2.slice(0, BLOCKS).forEach((r2, i2) => {
       const deep = r2.y === floor2 && !r2.one_way ? 50 : 0;
       mask2.setMatrixAt(i2, m2.makeScale(r2.w, r2.h + deep, 1).setPosition(r2.x, r2.y - deep, 0));
     });
     mask2.instanceMatrix.needsUpdate = true;
     glowing = [];
+    for (const { stand: stand2 } of pictures) keyScene.remove(stand2);
+    pictures = [];
     scene2.traverse((o2) => {
       if (GLOWS[o2.userData.deco]) glowing.push(o2);
+      if (!ownPicture(o2.userData.deco, true) || !o2.material.map) return;
+      const material2 = own2.clone(), stand2 = new THREE.Mesh(o2.geometry, material2);
+      material2.uniforms.map.value = o2.material.map;
+      Object.assign(stand2, { matrixAutoUpdate: false, matrixWorldAutoUpdate: false, renderOrder: 3 });
+      keyScene.add(stand2);
+      pictures.push({ o: o2, stand: stand2 });
     });
   }
   __name(newRoom, "newRoom");
+  function placePictures(fire) {
+    for (const { o: o2, stand: stand2 } of pictures) {
+      stand2.visible = o2.visible && ownPicture(o2.userData.deco, fire);
+      if (!stand2.visible) continue;
+      o2.updateWorldMatrix(true, false);
+      stand2.matrixWorld.copy(o2.matrixWorld);
+    }
+  }
+  __name(placePictures, "placePictures");
   const decos = /* @__PURE__ */ __name(() => glowing.filter((o2) => o2.visible).map((o2) => {
     let x2 = 0, y2 = 0;
     for (let p2 = o2; p2; p2 = p2.parent) {
@@ -92922,6 +92974,7 @@ function createLight(THREE, renderer2, scene2) {
     u2.sky.value = key5.sky ?? 1;
     u2.flash.value = zone === "Spire" ? 0.8 * lightning(now, calm2, dim) : 0;
     const lights = [...lightsOf(world2, zone), ...decoLights(decos())];
+    placePictures(world2.npcs.toArray().some((n3) => n3.role instanceof Campfire && !n3.role.used));
     u2.tell.value.w = 0;
     for (const e2 of world2.enemies.toArray()) {
       if (!(e2.kind instanceof Boss) || !(e2.mode instanceof Windup) || e2.hp <= 0) {
@@ -93252,10 +93305,16 @@ var VERT = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(positio
 var BOOST3 = 1.5;
 var away2 = /* @__PURE__ */ __name((x2, k2, none = 1) => none + (x2 - none) * k2, "away");
 var pass = /* @__PURE__ */ __name((frag, uniforms) => new Bs(quad, new Xs({ vertexShader: VERT, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false })), "pass");
+var YELLOW = [44, 66];
 var KEEP = SRGB + `uniform sampler2D src; uniform vec2 texel; uniform float threshold; varying vec2 vUv;
+float hue(vec3 c) { // (in degrees)
+  float hi = max(c.r, max(c.g, c.b)), d = hi - min(c.r, min(c.g, c.b)) + 1e-5;
+  return 60. * (hi == c.r ? mod((c.g - c.b) / d, 6.) : hi == c.g ? (c.b - c.r) / d + 2. : (c.r - c.g) / d + 4.);
+}
 vec3 keep(vec2 at) {
-  vec3 c = lin(texture2D(src, at).rgb); float hi = max(c.r, max(c.g, c.b)), key = (hi - min(c.r, min(c.g, c.b))) * hi * hi * hi;
-  return c * smoothstep(threshold, threshold + 0.25, key);
+  vec3 s = texture2D(src, at).rgb, c = lin(s); float hi = max(c.r, max(c.g, c.b)), key = (hi - min(c.r, min(c.g, c.b))) * hi * hi * hi, h = hue(s);
+  float yellow = smoothstep(${YELLOW[0] - 4}., ${YELLOW[0]}., h) * (1. - smoothstep(${YELLOW[1]}., ${YELLOW[1] + 4}., h));
+  return c * smoothstep(threshold, threshold + 0.25, key) * (1. - yellow);
 }
 void main() { gl_FragColor = vec4((keep(vUv + texel * vec2(-1., -1.)) + keep(vUv + texel * vec2(1., -1.)) + keep(vUv + texel * vec2(-1., 1.)) + keep(vUv + texel)) * 0.25, 1.); }`;
 var BLUR = `uniform sampler2D src; uniform vec2 step; varying vec2 vUv;
@@ -99694,7 +99753,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"a1248ef"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "fc1798397960" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"6c0f58f"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "fc1798397960" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
