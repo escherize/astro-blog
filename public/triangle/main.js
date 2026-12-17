@@ -18296,7 +18296,8 @@ __export(enemy_exports, {
   mend_budget: () => mend_budget,
   mend_pct: () => mend_pct,
   mend_reach: () => mend_reach,
-  mend_tick: () => mend_tick,
+  mend_recharge: () => mend_recharge,
+  mend_tell: () => mend_tell,
   next_id: () => next_id,
   pace: () => pace,
   patrol_floor: () => patrol_floor,
@@ -19931,6 +19932,7 @@ var rock_h = 3;
 var thorn_h = 1.3;
 var spawn_grace = 0.2;
 var mend_reach = 9;
+var mend_budget = 2;
 var rally_walk = 2.2;
 var rally_shy = 7;
 var rally_stop = 0.3;
@@ -19938,9 +19940,9 @@ var rally_off = 1;
 var back_gap = 1.5;
 var side_margin = 2;
 var pack_span = 6;
-var mend_pct = 32;
-var mend_tick = 0.5;
-var mend_budget = 2;
+var mend_recharge = 2;
+var mend_pct = 50;
+var mend_tell = 0.2;
 var link_reach = 9;
 var link_break = 2;
 var guard_time = 3.5;
@@ -20207,7 +20209,7 @@ function max_hp(kind2) {
   } else if (kind2 instanceof Bouncer) {
     return 30;
   } else if (kind2 instanceof Hexer) {
-    return 26;
+    return 31;
   } else if (kind2 instanceof Mender) {
     return 19;
   } else if (kind2 instanceof Linker) {
@@ -33321,7 +33323,11 @@ function in_beam(m2, e2, level) {
 }
 __name(in_beam, "in_beam");
 function mendable(m2, e2, level) {
-  return e2.hp < e2.max_hp && in_beam(m2, e2, level);
+  return e2.hp < e2.max_hp && m2.mended < mend_budget * e2.max_hp && in_beam(
+    m2,
+    e2,
+    level
+  );
 }
 __name(mendable, "mendable");
 function pack_mate(e2) {
@@ -33552,7 +33558,7 @@ function mend(enemies, level, dt2) {
     let choices = map3(
       menders,
       (m2) => {
-        let ready2 = on_field(m2) && m2.awake && (m2.pattern === 1 || m2.pattern === 2) && m2.cooldown <= 0 && m2.ail.stun <= 0;
+        let ready2 = on_field(m2) && m2.awake && (m2.pattern === 1 || m2.pattern === 2) && m2.cooldown < hair && m2.ail.stun <= 0;
         let _block;
         if (ready2) {
           let ok = filter(
@@ -33561,11 +33567,11 @@ function mend(enemies, level, dt2) {
               return mendable(m2, e2, level);
             }
           );
-          let $4 = find(ok, (e2) => {
+          let $3 = find(ok, (e2) => {
             return e2.id === m2.tether;
           });
-          if ($4 instanceof Ok) {
-            let e2 = $4[0];
+          if ($3 instanceof Ok) {
+            let e2 = $3[0];
             _block = new Some(e2);
           } else {
             _block = fold2(
@@ -33589,56 +33595,196 @@ function mend(enemies, level, dt2) {
           _block = Option$None$const;
         }
         let pick6 = _block;
-        let _block$1;
         if (pick6 instanceof Some) {
           let t2 = pick6[0];
-          if (m2.mended >= 2 * t2.max_hp) {
-            _block$1 = Option$None$const;
+          let _block$1;
+          let $3 = t2.id === m2.tether;
+          if ($3) {
+            _block$1 = m2.mend;
           } else {
-            _block$1 = pick6;
+            _block$1 = 0;
           }
-        } else {
-          _block$1 = pick6;
-        }
-        let pick$1 = _block$1;
-        let _block$2;
-        if (pick$1 instanceof Some) {
-          let t2 = pick$1[0];
-          if (t2.id === m2.tether) {
-            _block$2 = [t2.id, m2.mend, sign(t2.x - m2.x)];
-          } else {
-            let t$1 = pick$1[0];
-            _block$2 = [t$1.id, 0, sign(t$1.x - m2.x)];
-          }
-        } else {
-          _block$2 = [0, 0, m2.facing];
-        }
-        let $3 = _block$2;
-        let tether = $3[0];
-        let before = $3[1];
-        let facing = $3[2];
-        let _block$3;
-        if (tether === 0) {
-          _block$3 = 0;
-        } else {
-          _block$3 = before + dt2 * pace(m2);
-        }
-        let after = _block$3;
-        let ticks = truncate(divideFloat(after, mend_tick)) - truncate(
-          divideFloat(before, mend_tick)
-        );
-        let _block$4;
-        if (pick$1 instanceof Some) {
-          let t2 = pick$1[0];
-          _block$4 = ticks * max(
-            1,
-            globalThis.Math.trunc(t2.max_hp * mend_pct / 100)
+          let before = _block$1;
+          let mend$1 = before + dt2 * pace(m2);
+          let m$1 = new Enemy(
+            m2.id,
+            m2.kind,
+            m2.x,
+            m2.y,
+            m2.vx,
+            m2.vy,
+            m2.home_x,
+            m2.home_y,
+            sign(t2.x - m2.x),
+            m2.grounded,
+            m2.wall,
+            m2.hp,
+            m2.max_hp,
+            m2.respawn,
+            m2.flash,
+            m2.mode,
+            m2.cooldown,
+            m2.pattern,
+            m2.awake,
+            m2.tier,
+            m2.ail,
+            m2.robbed,
+            m2.ward,
+            m2.stroll,
+            m2.seed,
+            m2.tether,
+            m2.mend,
+            m2.mended,
+            m2.dead,
+            m2.grace,
+            m2.linked,
+            m2.guard,
+            m2.risen,
+            m2.halved,
+            m2.elite,
+            m2.bare,
+            m2.phase
           );
+          let $1 = mend$1 + hair >= mend_tell;
+          if ($1) {
+            let _block$2;
+            let _pipe = max(
+              1,
+              globalThis.Math.trunc(t2.max_hp * mend_pct / 100)
+            );
+            let _pipe$1 = min(_pipe, t2.max_hp - t2.hp);
+            _block$2 = min(_pipe$1, mend_budget * t2.max_hp - m$1.mended);
+            let given = _block$2;
+            let spent = new Enemy(
+              m$1.id,
+              m$1.kind,
+              m$1.x,
+              m$1.y,
+              m$1.vx,
+              m$1.vy,
+              m$1.home_x,
+              m$1.home_y,
+              m$1.facing,
+              m$1.grounded,
+              m$1.wall,
+              m$1.hp,
+              m$1.max_hp,
+              m$1.respawn,
+              m$1.flash,
+              m$1.mode,
+              mend_recharge,
+              m$1.pattern,
+              m$1.awake,
+              m$1.tier,
+              m$1.ail,
+              m$1.robbed,
+              m$1.ward,
+              m$1.stroll,
+              m$1.seed,
+              0,
+              0,
+              m$1.mended + given,
+              m$1.dead,
+              m$1.grace,
+              m$1.linked,
+              m$1.guard,
+              m$1.risen,
+              m$1.halved,
+              m$1.elite,
+              m$1.bare,
+              m$1.phase
+            );
+            return [spent, t2.id, given];
+          } else {
+            return [
+              new Enemy(
+                m$1.id,
+                m$1.kind,
+                m$1.x,
+                m$1.y,
+                m$1.vx,
+                m$1.vy,
+                m$1.home_x,
+                m$1.home_y,
+                m$1.facing,
+                m$1.grounded,
+                m$1.wall,
+                m$1.hp,
+                m$1.max_hp,
+                m$1.respawn,
+                m$1.flash,
+                m$1.mode,
+                m$1.cooldown,
+                m$1.pattern,
+                m$1.awake,
+                m$1.tier,
+                m$1.ail,
+                m$1.robbed,
+                m$1.ward,
+                m$1.stroll,
+                m$1.seed,
+                t2.id,
+                mend$1,
+                m$1.mended,
+                m$1.dead,
+                m$1.grace,
+                m$1.linked,
+                m$1.guard,
+                m$1.risen,
+                m$1.halved,
+                m$1.elite,
+                m$1.bare,
+                m$1.phase
+              ),
+              t2.id,
+              0
+            ];
+          }
         } else {
-          _block$4 = 0;
+          return [
+            new Enemy(
+              m2.id,
+              m2.kind,
+              m2.x,
+              m2.y,
+              m2.vx,
+              m2.vy,
+              m2.home_x,
+              m2.home_y,
+              m2.facing,
+              m2.grounded,
+              m2.wall,
+              m2.hp,
+              m2.max_hp,
+              m2.respawn,
+              m2.flash,
+              m2.mode,
+              m2.cooldown,
+              m2.pattern,
+              m2.awake,
+              m2.tier,
+              m2.ail,
+              m2.robbed,
+              m2.ward,
+              m2.stroll,
+              m2.seed,
+              0,
+              0,
+              m2.mended,
+              m2.dead,
+              m2.grace,
+              m2.linked,
+              m2.guard,
+              m2.risen,
+              m2.halved,
+              m2.elite,
+              m2.bare,
+              m2.phase
+            ),
+            0,
+            0
+          ];
         }
-        let given = _block$4;
-        return [m2.id, tether, after, ticks, facing, given];
       }
     );
     return map3(
@@ -33646,52 +33792,11 @@ function mend(enemies, level, dt2) {
       (e2) => {
         let _block;
         let $3 = find(choices, (c2) => {
-          return c2[0] === e2.id;
+          return c2[0].id === e2.id;
         });
         if ($3 instanceof Ok) {
-          let tether = $3[0][1];
-          let mend$1 = $3[0][2];
-          let facing = $3[0][4];
-          let given = $3[0][5];
-          _block = new Enemy(
-            e2.id,
-            e2.kind,
-            e2.x,
-            e2.y,
-            e2.vx,
-            e2.vy,
-            e2.home_x,
-            e2.home_y,
-            facing,
-            e2.grounded,
-            e2.wall,
-            e2.hp,
-            e2.max_hp,
-            e2.respawn,
-            e2.flash,
-            e2.mode,
-            e2.cooldown,
-            e2.pattern,
-            e2.awake,
-            e2.tier,
-            e2.ail,
-            e2.robbed,
-            e2.ward,
-            e2.stroll,
-            e2.seed,
-            tether,
-            mend$1,
-            e2.mended + given,
-            e2.dead,
-            e2.grace,
-            e2.linked,
-            e2.guard,
-            e2.risen,
-            e2.halved,
-            e2.elite,
-            e2.bare,
-            e2.phase
-          );
+          let updated = $3[0][0];
+          _block = updated;
         } else {
           _block = e2;
         }
@@ -33700,12 +33805,9 @@ function mend(enemies, level, dt2) {
           choices,
           0,
           (sum3, c2) => {
-            let $12 = c2[1] === e$1.id && c2[3] > 0;
+            let $12 = c2[1] === e$1.id;
             if ($12) {
-              return sum3 + c2[3] * max(
-                1,
-                globalThis.Math.trunc(e$1.max_hp * mend_pct / 100)
-              );
+              return sum3 + c2[2];
             } else {
               return sum3;
             }
@@ -34877,7 +34979,7 @@ function take_hit(e2, damage3, push_x, push_y) {
       hit$1.respawn,
       hit$1.flash,
       new Stunned(stun_time),
-      mend_break,
+      max3(e2.cooldown, mend_break),
       0,
       hit$1.awake,
       hit$1.tier,
@@ -53499,10 +53601,10 @@ function player(world2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 74279,
-        end: 74313,
-        pattern_start: 74290,
-        pattern_end: 74297
+        start: 74278,
+        end: 74312,
+        pattern_start: 74289,
+        pattern_end: 74296
       }
     );
   } else {
@@ -54817,10 +54919,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 135308,
-          end: 135364,
-          pattern_start: 135319,
-          pattern_end: 135324
+          start: 135307,
+          end: 135363,
+          pattern_start: 135318,
+          pattern_end: 135323
         }
       );
     }
@@ -57463,7 +57565,7 @@ function briefing(zone) {
           new Brief(
             Kind$Mender$const,
             "Mender",
-            "Its beam heals a friend. Hit it to break it."
+            "Hit it as the cross grows to stop its heal."
           ),
           List$Empty$const
         )
@@ -66053,10 +66155,10 @@ function nth_room(i2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 342571,
-        end: 342621,
-        pattern_start: 342582,
-        pattern_end: 342589
+        start: 342570,
+        end: 342620,
+        pattern_start: 342581,
+        pattern_end: 342588
       }
     );
   } else {
@@ -70692,10 +70794,10 @@ function cache_payoff(hits2, over_par, floor2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 323588,
-        end: 323639,
-        pattern_start: 323599,
-        pattern_end: 323609
+        start: 323587,
+        end: 323638,
+        pattern_start: 323598,
+        pattern_end: 323608
       }
     );
   }
@@ -70745,10 +70847,10 @@ function climb(world2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 325294,
-          end: 325425,
-          pattern_start: 325305,
-          pattern_end: 325318
+          start: 325293,
+          end: 325424,
+          pattern_start: 325304,
+          pattern_end: 325317
         }
       );
     }
@@ -70766,10 +70868,10 @@ function climb(world2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 325432,
-          end: 325482,
-          pattern_start: 325443,
-          pattern_end: 325459
+          start: 325431,
+          end: 325481,
+          pattern_start: 325442,
+          pattern_end: 325458
         }
       );
     }
@@ -71697,10 +71799,10 @@ function fall2(d2, level, home3, dt2) {
             "Pattern match failed, no pattern matched the value.",
             {
               value: $12,
-              start: 146183,
-              end: 146423,
-              pattern_start: 146194,
-              pattern_end: 146207
+              start: 146182,
+              end: 146422,
+              pattern_start: 146193,
+              pattern_end: 146206
             }
           );
         } else {
@@ -73675,10 +73777,10 @@ function take_damage(world2) {
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 199251,
-              end: 199275,
-              pattern_start: 199262,
-              pattern_end: 199267
+              start: 199250,
+              end: 199274,
+              pattern_start: 199261,
+              pattern_end: 199266
             }
           );
         }
@@ -73703,10 +73805,10 @@ function take_damage(world2) {
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 199452,
-              end: 199476,
-              pattern_start: 199463,
-              pattern_end: 199468
+              start: 199451,
+              end: 199475,
+              pattern_start: 199462,
+              pattern_end: 199467
             }
           );
         }
@@ -85924,10 +86026,10 @@ function npc_lines(world2, n2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 332076,
-          end: 332127,
-          pattern_start: 332087,
-          pattern_end: 332095
+          start: 332075,
+          end: 332126,
+          pattern_start: 332086,
+          pattern_end: 332094
         }
       );
     }
@@ -85944,10 +86046,10 @@ function npc_lines(world2, n2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 332192,
-          end: 332254,
-          pattern_start: 332203,
-          pattern_end: 332221
+          start: 332191,
+          end: 332253,
+          pattern_start: 332202,
+          pattern_end: 332220
         }
       );
     } else {
@@ -85962,10 +86064,10 @@ function npc_lines(world2, n2) {
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 332192,
-            end: 332254,
-            pattern_start: 332203,
-            pattern_end: 332221
+            start: 332191,
+            end: 332253,
+            pattern_start: 332202,
+            pattern_end: 332220
           }
         );
       } else {
@@ -94733,6 +94835,10 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Menders heal in one burst, then recharge. Interrupt them to stop it.",
+    "The Mine's Hexer is a little tougher.",
+    "Secret doors are marked by a small carving in the wall instead of a bright badge.",
+    "Storm lightning no longer flashes inside secret rooms.",
     "Some secret rooms now hide in tricky spots: up a wall-jump shaft or across a long gap.",
     "Fire bolts look like fire: warm light as they fall and a bright flash where they hit.",
     "Fast mana bolts read as a translucent stream instead of a row of circles.",
@@ -95216,8 +95322,8 @@ var decoLights = /* @__PURE__ */ __name((decos) => decos.filter((d2) => GLOWS[d2
 var ownPicture = /* @__PURE__ */ __name((name4, lit) => !!GLOWS[name4] || name4 === "campfire" && lit, "ownPicture");
 var STORM = 8e3;
 var BOLT = [1.1, 1.13, 1.2];
-function lightning(now, calm2, noFlash) {
-  if (calm2 || noFlash) return 0;
+function lightning(now, calm2, noFlash, hideaway) {
+  if (calm2 || noFlash || hideaway instanceof Some) return 0;
   const slot = Math.floor(now / STORM), h2 = Math.sin(slot * 127.1 + 311.7) * 43758.5453;
   const t2 = now - slot * STORM - (h2 - Math.floor(h2)) * (STORM - 2e3);
   if (t2 < 0 || t2 > 600) return 0;
@@ -95451,7 +95557,7 @@ function createLight(THREE, renderer2, scene2) {
     u2.fireTint.value.set(...amber).multiplyScalar(dim ? 1 : 2);
     u2.far.value = Math.max(0, 1 - (1 - FAR) * st2);
     u2.sky.value = key5.sky ?? 1;
-    u2.flash.value = zone === "Spire" ? 0.8 * lightning(now, calm2, dim) : 0;
+    u2.flash.value = zone === "Spire" ? 0.8 * lightning(now, calm2, dim, world2.hideaway) : 0;
     const lights = [...lightsOf(world2, zone, back3), ...decoLights(decos())];
     tails(world2, lights);
     placePictures(world2.npcs.toArray().some((n3) => n3.role instanceof Campfire && !n3.role.used));
@@ -99502,30 +99608,29 @@ var hiddenDraft = null;
 var hiddenPrize = null;
 var hiddenSign = null;
 var hiddenSaid = "";
-function crackMesh(vertical2, lit, quiet2 = false) {
+function exitCrack() {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), L2 = 192, T3 = 64;
-  c2.width = vertical2 ? T3 : L2;
-  c2.height = vertical2 ? L2 : T3;
+  c2.width = T3;
+  c2.height = L2;
   const pts = [];
   for (let i2 = 0; i2 <= 8; i2++) pts.push([i2 / 8, 0.5 + (i2 % 2 ? 0.16 : -0.16) * (i2 === 0 || i2 === 8 ? 0 : 1), 0.1 + 0.28 * Math.sin(i2 / 8 * Math.PI)]);
-  const at3 = /* @__PURE__ */ __name((u2, v3) => vertical2 ? [v3 * T3, u2 * L2] : [u2 * L2, v3 * T3], "at");
+  const at3 = /* @__PURE__ */ __name((u2, v3) => [v3 * T3, u2 * L2], "at");
   g2.beginPath();
   for (const [u2, v3, w2] of pts) g2.lineTo(...at3(u2, v3 - w2));
   for (const [u2, v3, w2] of [...pts].reverse()) g2.lineTo(...at3(u2, v3 + w2));
   g2.closePath();
-  g2.fillStyle = lit ? "#24140f" : "#5b4a43";
+  g2.fillStyle = "#24140f";
   g2.fill();
-  g2.strokeStyle = !lit ? "#a89a8c" : quiet2 ? "#cdb98f" : "#fff1a8";
-  g2.lineWidth = quiet2 ? 4 : 5;
+  g2.strokeStyle = "#fff1a8";
+  g2.lineWidth = 5;
   g2.stroke();
   const map5 = new Vh(c2);
   map5.colorSpace = Je;
-  const k2 = quiet2 ? 0.75 : 1;
-  const m2 = new Bs(new ha((vertical2 ? 0.5 : 1.5) * k2, (vertical2 ? 1.5 : 0.5) * k2), new es({ map: map5, transparent: true }));
+  const m2 = new Bs(new ha(0.5, 1.5), new es({ map: map5, transparent: true }));
   m2.userData = { ownsMap: true };
   return m2;
 }
-__name(crackMesh, "crackMesh");
+__name(exitCrack, "exitCrack");
 function crackAt(b2, face) {
   if (face === "ceiling") return { x: b2.x + b2.w / 2, y: b2.y + b2.h + 0.2, vertical: false, dx: 0, dy: -1 };
   if (face === "right") return { x: b2.x + b2.w + 0.2, y: b2.y + 0.25, vertical: true, dx: -1, dy: 0 };
@@ -99542,30 +99647,68 @@ function draft(at3, forest, quiet2 = false) {
   });
 }
 __name(draft, "draft");
-var sealTex = {};
-var sealArt = /* @__PURE__ */ __name((glyph, opened) => sealTex[glyph + opened] ??= drawn((g2) => {
-  if (!opened) {
-    g2.beginPath();
-    g2.roundRect(14, 6, 68, 84, 14);
-    g2.fillStyle = "#cfc3b4";
-    g2.fill();
-    g2.stroke();
-    g2.lineWidth = 3;
-    g2.beginPath();
-    g2.moveTo(24, 30);
-    g2.lineTo(34, 36);
-    g2.moveTo(70, 66);
-    g2.lineTo(60, 74);
-    g2.stroke();
-    g2.lineWidth = 5;
-  }
-  g2.beginPath();
-  g2.arc(48, 48, 27, 0, Math.PI * 2);
-  g2.fillStyle = glyph === "shield" ? KIND.skill : KIND.move;
-  g2.fill();
-  g2.stroke();
-  drawGlyph(g2, glyph, 48, 48, 17, "#fff");
-}), "sealArt");
+var entrancePreview = "";
+var entranceBevel = null;
+window.game.entrancePreview = (mode = "") => {
+  entrancePreview = mode === "first" || mode === "quiet" ? mode : "";
+  if (hiddenFor) hiddenFor = void 0;
+};
+function carvedEntrance(h2, at3, zone) {
+  const save3 = delta.get();
+  const glyph = hollow_seal(h2), visited = been_in(h2);
+  const locked2 = glyph && !visited;
+  const first3 = !visited && (entrancePreview ? entrancePreview === "first" : !save3.feats.done.includes("hidden") && !save3.achieved.includes("off-the-map"));
+  const x2 = at3.x - at3.dx * (locked2 ? 0.26 : 0);
+  const y2 = at3.y - at3.dy * (locked2 ? 0.26 : 0);
+  const layer = /* @__PURE__ */ __name((bevel) => {
+    const map5 = drawn((g2) => {
+      const cut = /* @__PURE__ */ __name((dx, dy) => {
+        const ink = bevel ? "#ffe6ae" : "#291811";
+        g2.save();
+        g2.translate(dx, dy);
+        g2.save();
+        g2.translate(48, 48);
+        if (!at3.vertical) g2.rotate(Math.PI / 2);
+        g2.strokeStyle = ink;
+        g2.lineWidth = locked2 ? 2 : visited ? 7 : 4;
+        g2.beginPath();
+        g2.moveTo(-7, -39);
+        g2.lineTo(2, -34);
+        g2.lineTo(2, -22);
+        if (locked2) g2.moveTo(-3, 21);
+        else {
+          g2.lineTo(-3, -5);
+          g2.lineTo(1, 2);
+          g2.lineTo(-3, 21);
+        }
+        g2.lineTo(-3, 32);
+        g2.lineTo(6, 36);
+        g2.stroke();
+        g2.restore();
+        if (glyph) {
+          const offset = visited ? 29 : 0;
+          drawGlyph(g2, glyph, 48 - at3.dx * offset, 48 + at3.dy * offset, visited ? 13 : 17, ink);
+        }
+        g2.restore();
+      }, "cut");
+      if (bevel && zone === 1) cut(-1, -1);
+      cut(0, bevel ? 1.8 : 0);
+    }, 192);
+    const mesh = new Bs(
+      new ha(1.6, 1.6),
+      new es({ map: map5, transparent: true })
+    );
+    mesh.userData.ownsMap = true;
+    mesh.position.set(x2, y2, bevel ? 0.15 : 0.16);
+    hiddenGroup.add(mesh);
+    return mesh;
+  }, "layer");
+  entranceBevel = layer(true);
+  entranceBevel.userData.first = first3;
+  layer(false);
+  if (first3) hiddenDraft = draft(at3, zone === 0, true);
+}
+__name(carvedEntrance, "carvedEntrance");
 function syncHidden(now) {
   const h2 = world.hollow instanceof Some ? world.hollow[0] : null;
   const a2 = world.hideaway instanceof Some ? world.hideaway[0] : null;
@@ -99576,31 +99719,24 @@ function syncHidden(now) {
     hiddenDraft = hiddenPrize = hiddenSign = null;
     hiddenSaid = "";
     const forest = zone_at(world.depth) === 0;
-    if (h2) {
-      const at3 = crackAt(h2.box, hollow_face(h2)), crack2 = crackMesh(at3.vertical, true, true);
-      crack2.position.set(at3.x, at3.y, 0.15);
-      hiddenGroup.add(crack2);
-      hiddenDraft = draft(at3, forest, true);
-      const seal2 = hollow_seal(h2);
-      if (seal2) {
-        const opened = been_in(h2);
-        const shape4 = opened ? new ha(0.95, 0.95) : new ha(1.2, 1.4);
-        const mark2 = new Bs(shape4, new es({ map: sealArt(seal2, opened), transparent: true }));
-        mark2.position.set(at3.x + at3.dx * (opened ? 0.55 : 0.05), at3.y + (opened ? 0.45 : 0.1), 0.2);
-        hiddenGroup.add(mark2);
-      }
-    }
+    entranceBevel = null;
+    if (h2) carvedEntrance(h2, crackAt(h2.box, hollow_face(h2)), zone_at(world.depth));
     if (a2) {
       const { w: w2, h: h3, door } = a2.room;
       const dark = box2(w2, h3, 2759960, { transparent: true, opacity: 0.88 });
       dark.position.set(w2 / 2, h3 / 2, -3);
       hiddenGroup.add(dark);
-      const at3 = crackAt(door, door.x > w2 / 2 ? "right" : "left"), crack2 = crackMesh(true, true);
+      const at3 = crackAt(door, door.x > w2 / 2 ? "right" : "left"), crack2 = exitCrack();
       at3.y = door.y + door.h / 2;
       crack2.position.set(at3.x, at3.y, 0.15);
       hiddenGroup.add(crack2);
       hiddenDraft = draft(at3, forest);
     }
+  }
+  if (entranceBevel) {
+    const p2 = world.players.head, { x: x2, y: y2 } = entranceBevel.position;
+    const distance2 = Math.hypot(p2.x - x2, p2.y + height2 / 2 - y2);
+    entranceBevel.material.opacity = calm || entranceBevel.userData.first ? 1 : Zn.clamp((6 - distance2) / 3, 0.32, 1);
   }
   if (hiddenDraft) for (const l2 of hiddenDraft) {
     const t2 = calm ? l2.phase : (now / 2400 + l2.phase) % 1, { at: at3 } = l2;
@@ -100668,19 +100804,18 @@ function eliteMarks(e2, ex, ey, h2, wide, tall, barW, marks3, now) {
 __name(eliteMarks, "eliteMarks");
 function menderMarks(e2, ex, ey, w2, h2, tall, marks3, now) {
   const bob = calm ? 0 : Math.sin(now / 300 + e2.id) * 0.08;
-  marks3.push({ art: "mend", x: ex, y: ey + tall + 0.35 + bob, w: 0.42, h: 0.42 });
+  const charge2 = Math.max(0, Math.min(1, 1 - e2.cooldown / mend_recharge));
+  const k2 = Math.min(1, e2.mend / mend_tell);
+  const cross = e2.tether ? 0.55 + 0.4 * k2 : 0.3 + 0.12 * charge2;
+  marks3.push({ art: "mend", x: ex, y: ey + Math.max(tall + 0.35, h2 + 0.6 + cross / 2) + bob, w: cross, h: cross, alpha: 0.4 + 0.6 * charge2 });
   const t2 = e2.tether ? world.enemies.toArray().find((f2) => f2.id === e2.tether && f2.hp > 0) : null;
   if (!t2) return;
   const [, th2] = size2(t2.kind);
   const fx2 = t2.x, fy = t2.y + th2 / 2, sx = ex + e2.facing * w2 * 0.45, sy = ey + h2 * 0.95;
-  const dx = fx2 - sx, dy = fy - sy, len = Math.hypot(dx, dy), turn2 = Math.atan2(dy, dx);
-  const k2 = Math.min(1, 0.4 + e2.mend / 0.5), wob = calm ? 1 : 1 + Math.sin(now / 60) * 0.12;
-  marks3.push({ art: "beam", x: (sx + fx2) / 2, y: (sy + fy) / 2, w: len, h: 0.34 * k2 * wob, turn: turn2, z: 0.5 });
+  const dx = fx2 - sx, dy = fy - sy;
   for (let i2 = 0; i2 < 3; i2++) {
-    const u2 = calm ? (i2 + 0.5) / 3 : (now / 700 + i2 / 3) % 1;
-    marks3.push({ art: "spark", x: sx + dx * u2, y: sy + dy * u2, w: 0.24, h: 0.24 });
-    const v3 = calm ? 0.5 : (now / 900 + i2 / 3) % 1;
-    marks3.push({ art: "spark", x: fx2 + (i2 - 1) * 0.35, y: fy + v3 * 1.1, w: 0.3 * (1 - v3 * 0.5), h: 0.3 * (1 - v3 * 0.5) });
+    const u2 = calm ? (i2 + 1) / 4 : (i2 + 1 + 3 * k2) / 6;
+    marks3.push({ art: "spark", x: sx + dx * u2, y: sy + dy * u2, w: 0.26, h: 0.26 });
   }
 }
 __name(menderMarks, "menderMarks");
@@ -102609,7 +102744,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "0c98d2607d19" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "f62986f43ffb" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -102666,7 +102801,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"d1019b9"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "0c98d2607d19" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"4b42720"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "f62986f43ffb" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -103722,7 +103857,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "0c98d2607d19" : "dev";
+var BUILD = true ? "f62986f43ffb" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -104318,7 +104453,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "0c98d2607d19" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "f62986f43ffb" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
