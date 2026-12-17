@@ -95809,6 +95809,8 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Mine goblins stay visible when they turn around.",
+    "Castle treasure rooms: no false floor line across the pit.",
     "Fewer room forks where both doors lead to the same kind of room.",
     "Spire treasure rooms: wind streaks no longer look like ledges.",
     "Bell-Keeper: her health bar no longer hides the attack warning.",
@@ -98245,7 +98247,7 @@ if (stOn > 0.5 && diffuseColor.a > 0.05) {
 #endif
 `;
 var dressed = /* @__PURE__ */ new Set();
-function dressSticker(mesh, own2 = false) {
+function dressSticker(mesh, own2 = false, minWidth = 0) {
   const mat = mesh.material, before = mat.onBeforeCompile, key5 = mat.customProgramCacheKey;
   mesh.geometry.dispose();
   mesh.geometry = new ha(1, 1, GRID, GRID);
@@ -98309,6 +98311,7 @@ function dressSticker(mesh, own2 = false) {
     u: u2,
     shadow,
     own: own2,
+    minWidth,
     x: null,
     y: null,
     sx: 1,
@@ -98421,8 +98424,8 @@ function sheet(m2, s2, u2, { calm: calm2, now, dt: dt2, turned: turned2, speed: 
   else {
     if (turned2) s2.t = -s2.t;
     s2.t = calm2 ? 1 : turnStep(s2.t, dt2);
-    const w2 = turnWidth(s2.t);
-    u2.stTurn.value.set(w2, w2 < 0 ? -1 : 1);
+    const w2 = turnWidth(s2.t), side2 = w2 < 0 ? -1 : 1;
+    u2.stTurn.value.set(side2 * s2.minWidth + (1 - s2.minWidth) * w2, side2);
   }
   if (s2.vy < -5 && vy > -1 && Math.abs(vy) < 60) [s2.bow, s2.bowAt] = [landBow(s2.vy), now];
   s2.vy = Math.abs(vy) < 60 ? vy : 0;
@@ -99368,6 +99371,7 @@ function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group4, box: box3
     meshes.push(m2);
     return m2;
   }, "plane");
+  let haze = null;
   if (a2.haze) {
     const w2 = near.geometry.parameters.width, nh2 = near.geometry.parameters.height, t2 = textures.haze();
     t2.repeat.x = w2 / 16;
@@ -99375,6 +99379,7 @@ function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group4, box: box3
     m2.position.set(0, -nh2 / 2 + nh2 * 0.55, -0.5);
     m2.userData.ownsMap = true;
     near.add(m2);
+    haze = m2;
   }
   const wide = box3.x1 - box3.x0 + 2 * view4[0], mid2 = (box3.x0 + box3.x1) / 2;
   (a2.fog ?? []).forEach(([color, opacity], i2) => {
@@ -99421,6 +99426,7 @@ function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group4, box: box3
   }
   let last4 = 0;
   return {
+    haze,
     tick(now, camera2, on5, still2) {
       const k2 = BOOST7 * labLevel("atmosphere");
       for (const m2 of meshes) {
@@ -100225,6 +100231,16 @@ function backdropLayer(art, w2, h2, copies, foot, drift2, { mirror: mirror2 = fa
   return m2;
 }
 __name(backdropLayer, "backdropLayer");
+function featherCastleFoot(material2) {
+  material2.onBeforeCompile = (sh2) => {
+    sh2.fragmentShader = sh2.fragmentShader.replace(
+      "#include <map_fragment>",
+      "#include <map_fragment>\ndiffuseColor.a *= smoothstep(0.0, 0.15, vMapUv.y);"
+    );
+  };
+  material2.customProgramCacheKey = () => "castle-cache-fade";
+}
+__name(featherCastleFoot, "featherCastleFoot");
 function zoneBackdrop(zone, box3) {
   const group4 = new jl(), wide = box3.x1 - box3.x0;
   const { foot: farFoot, scale: s2 } = farLayer(zone, box3, VIEW_H);
@@ -102186,6 +102202,10 @@ function syncRoom() {
     backdrop = pal.art ? zoneBackdrop(pal, roomBox) : null;
     if (backdrop) roomGroup.add(backdrop.group);
     atmos = buildAtmos({ THREE: three_module_min_exports, zone: pal, backdrop, group: roomGroup, box: roomBox, floor: floorRect.y + floorRect.h, view: [camera.right - camera.left, VIEW_H] });
+    if (pal.name === "Castle" && world.climb instanceof Some) {
+      featherCastleFoot(backdrop.layers[1].material);
+      if (atmos?.haze) featherCastleFoot(atmos.haze.material);
+    }
     ice.room({ zone: pal.name, rects: drawn2, group: roomGroup, near: backdrop?.layers[1], nearW: NEAR_W });
     snow.room({ zone: pal.name, rects: drawn2, group: roomGroup });
     if (map_room_here(world) === kind_name(new RedShrine())) roomGroup.add(redShrine(4.5, 0));
@@ -102373,7 +102393,7 @@ function enemyMesh(e2) {
   const [w2, h2] = size2(e2.kind);
   const body3 = sticker(enemyArt(e2));
   flashable(body3.material, e2.kind instanceof Boss);
-  dressSticker(body3);
+  dressSticker(body3, false, 0.8);
   ice.reflect(body3);
   const alert = nameLabel("!", false);
   alert.material.color.set(16765501);
@@ -104982,7 +105002,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"cd096e1"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"1a09e84"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
