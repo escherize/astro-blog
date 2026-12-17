@@ -19204,7 +19204,7 @@ var Enemy = class extends CustomType {
   static {
     __name(this, "Enemy");
   }
-  constructor(id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash2, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen2, halved, elite, bare2, phase) {
+  constructor(id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash2, mode, cooldown, pattern, awake2, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen2, halved, elite, bare2, phase) {
     super();
     this.id = id3;
     this.kind = kind2;
@@ -19224,7 +19224,7 @@ var Enemy = class extends CustomType {
     this.mode = mode;
     this.cooldown = cooldown;
     this.pattern = pattern;
-    this.awake = awake;
+    this.awake = awake2;
     this.tier = tier;
     this.ail = ail;
     this.robbed = robbed;
@@ -19245,7 +19245,7 @@ var Enemy = class extends CustomType {
     this.phase = phase;
   }
 };
-var Enemy$Enemy = /* @__PURE__ */ __name((id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash2, mode, cooldown, pattern, awake, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen2, halved, elite, bare2, phase) => new Enemy(
+var Enemy$Enemy = /* @__PURE__ */ __name((id3, kind2, x2, y2, vx, vy, home_x, home_y, facing, grounded, wall2, hp2, max_hp4, respawn, flash2, mode, cooldown, pattern, awake2, tier, ail, robbed, ward, stroll2, seed, tether, mend3, mended, dead2, grace, linked, guard2, risen2, halved, elite, bare2, phase) => new Enemy(
   id3,
   kind2,
   x2,
@@ -19264,7 +19264,7 @@ var Enemy$Enemy = /* @__PURE__ */ __name((id3, kind2, x2, y2, vx, vy, home_x, ho
   mode,
   cooldown,
   pattern,
-  awake,
+  awake2,
   tier,
   ail,
   robbed,
@@ -42766,8 +42766,8 @@ function tucked_in(g2, entry, avoid, spot2) {
   let lo2 = fold2(doors, entry[0], min2);
   let hi2 = fold2(doors, entry[0], max3);
   let off_path = min2(1, max3(lo2 - fx2, fx2 - hi2) / 4);
-  let bonus = /* @__PURE__ */ __name((on4, k2) => {
-    if (on4) {
+  let bonus = /* @__PURE__ */ __name((on5, k2) => {
+    if (on5) {
       return k2;
     } else {
       return 0;
@@ -51270,12 +51270,12 @@ var ArrowStopped = class extends CustomType {
   static {
     __name(this, "ArrowStopped");
   }
-  constructor(box3, vx, vy, on4) {
+  constructor(box3, vx, vy, on5) {
     super();
     this.box = box3;
     this.vx = vx;
     this.vy = vy;
-    this.on = on4;
+    this.on = on5;
   }
 };
 var Popped = class extends CustomType {
@@ -73291,7 +73291,7 @@ function strikes_act(world2, me3, dt2) {
             return r2.one_way && box3.x < r2.x + r2.w && box3.x + box3.w > r2.x && before < r2.y + r2.h && box3.y + box3.h > r2.y + r2.h;
           }
         );
-        let on4 = /* @__PURE__ */ __name((e2) => {
+        let on5 = /* @__PURE__ */ __name((e2) => {
           let b2 = body(e2);
           return any(
             up_through2,
@@ -73319,7 +73319,7 @@ function strikes_act(world2, me3, dt2) {
               filter_map(
                 w3.enemies,
                 (e2) => {
-                  let $23 = on4(e2) && !contains(s2.hit, e2.id);
+                  let $23 = on5(e2) && !contains(s2.hit, e2.id);
                   if ($23) {
                     return new Ok(e2.id);
                   } else {
@@ -86481,9 +86481,9 @@ function useLab(l2) {
   if (ctx) l2.wire({ ctx, sfx, duck, tunes });
 }
 __name(useLab, "useLab");
-function hush(on4) {
+function hush(on5) {
   if (ctx) {
-    if (on4) ctx.suspend();
+    if (on5) ctx.suspend();
     else ctx.resume();
   }
 }
@@ -86790,9 +86790,9 @@ function play(name4, at3) {
 }
 __name(play, "play");
 var held = {};
-function hold(name4, on4) {
+function hold(name4, on5) {
   const h2 = held[name4];
-  if (on4 && !h2 && ctx?.state === "running") {
+  if (on5 && !h2 && ctx?.state === "running") {
     const buf = buffers[TAKES[name4]?.[0]];
     if (!buf) return;
     const src = ctx.createBufferSource(), g2 = ctx.createGain();
@@ -86803,7 +86803,7 @@ function hold(name4, on4) {
     src.start(ctx.currentTime, Math.random() * buf.duration);
     held[name4] = { src, g: g2 };
     played[name4] = (played[name4] || 0) + 1;
-  } else if (!on4 && h2) {
+  } else if (!on5 && h2) {
     const t2 = ctx.currentTime;
     h2.g.gain.setValueAtTime(h2.g.gain.value, t2);
     h2.g.gain.linearRampToValueAtTime(0, t2 + 0.1);
@@ -87039,11 +87039,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return out;
   }
   __name(wrap, "wrap");
-  function clamp4(lines, n2, font, max4) {
+  function clamp5(lines, n2, font, max4) {
     if (lines.length <= n2) return lines;
     return [...lines.slice(0, n2 - 1), fit(lines.slice(n2 - 1).join(" "), font, max4)];
   }
-  __name(clamp4, "clamp");
+  __name(clamp5, "clamp");
   function fit(s2, font, max4) {
     if (width3(s2, font) <= max4) return s2;
     while (s2.length > 1 && width3(s2 + "\u2026", font) > max4) s2 = s2.slice(0, -1);
@@ -87143,7 +87143,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   __name(keystoneBadge, "keystoneBadge");
   function badgeLayout(b2, w2) {
     const BADGE_ICON = 64, tx = BADGE_ICON + 16;
-    const line3 = clamp4(wrap(b2.line, F2.strong, w2 - tx), 2, F2.strong, w2 - tx), top = (58 + (line3.length - 1) * 23) * T2;
+    const line3 = clamp5(wrap(b2.line, F2.strong, w2 - tx), 2, F2.strong, w2 - tx), top = (58 + (line3.length - 1) * 23) * T2;
     const words = [b2.gain, b2.cost].map((t2) => wrap(t2, F2.chip, w2 - tx - 24 * T2));
     const cw = words.map((ls2) => Math.max(...ls2.map((l2) => width3(l2, F2.chip))) + 24 * T2), ch2 = words.map((ls2) => (28 + (ls2.length - 1) * 21) * T2);
     const wrapped = tx + cw[0] + 8 + cw[1] > w2;
@@ -87426,9 +87426,9 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   function pad(gp2, now) {
     const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
     const edge = /* @__PURE__ */ __name((i2) => {
-      const on4 = pressed(i2), was2 = padPrev[i2];
-      padPrev[i2] = on4;
-      return on4 && !was2;
+      const on5 = pressed(i2), was2 = padPrev[i2];
+      padPrev[i2] = on5;
+      return on5 && !was2;
     }, "edge");
     padHeld = false;
     if (!gp2) return open;
@@ -87557,11 +87557,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     lens = L2;
     const t2 = L2.whole ? 1 : T2, tag = L2.whole ? FONTS.tag : F2.tag;
     links.forEach(([a2, b2], i2) => {
-      const on4 = d2.owned.has(a2) && d2.owned.has(b2);
+      const on5 = d2.owned.has(a2) && d2.owned.has(b2);
       if (d2.fogged(byId.get(a2)) || d2.fogged(byId.get(b2))) ctx3.globalAlpha = 0.25;
       const [ax, ay] = project(byId.get(a2).x, byId.get(a2).y), [bx, by] = project(byId.get(b2).x, byId.get(b2).y);
-      ctx3.strokeStyle = on4 ? INK2 : "rgba(60,40,35,0.32)";
-      ctx3.lineWidth = on4 ? L2.whole ? 2.5 : 4 : L2.whole ? 1 : 1.6;
+      ctx3.strokeStyle = on5 ? INK2 : "rgba(60,40,35,0.32)";
+      ctx3.lineWidth = on5 ? L2.whole ? 2.5 : 4 : L2.whole ? 1 : 1.6;
       ctx3.beginPath();
       ctx3.moveTo(ax, ay);
       const c2 = bends[i2];
@@ -87713,7 +87713,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       title = name4;
       body3 = [...wrap(rest.join(": "), F2.body, textW), ...body3];
     }
-    body3 = clamp4(body3.flatMap((l2) => wrap(l2, F2.body, textW)), lineCap, F2.body, textW);
+    body3 = clamp5(body3.flatMap((l2) => wrap(l2, F2.body, textW)), lineCap, F2.body, textW);
     let status, go2 = false, plan = null;
     const points = /* @__PURE__ */ __name((n2) => `${n2} point${n2 === 1 ? "" : "s"}`, "points"), pressA = /* @__PURE__ */ __name(() => `Press ${takeName()}`, "pressA");
     const lv = d2.levelOf(f2);
@@ -87958,7 +87958,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     say("Pick a foothold", CARD.x + 4, 14 + 32 * T2, F2.name, STRONG);
     const points = foothold_points(d2.w);
     const gift = points ? `Whichever you pick: the node is yours free, and +${pointWords(points)} buys its rule. Its class and the classes next to it come out of the fog.` : "Whichever you pick: the node is yours free, with no point. Its rule costs 1.";
-    const lines = clamp4(wrap(gift, F2.hint, W2 - 40), T2 > 1 ? 2 : 1, F2.hint, W2 - 40);
+    const lines = clamp5(wrap(gift, F2.hint, W2 - 40), T2 > 1 ? 2 : 1, F2.hint, W2 - 40);
     lines.forEach((l2, i2) => say(l2, CARD.x + 4, 14 + 62 * T2 + i2 * 23 * T2, F2.hint, BODY));
     const top = 34 + 62 * T2 + (lines.length - 1) * 23 * T2;
     cardRects = order.map((id3, i2) => ({ id: id3, x: CARD.x + i2 * (cw + CARD.gap), y: top, w: cw, h: PANE_AREA.y + PANE_AREA.h + 10 - top }));
@@ -87967,11 +87967,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     for (const r2 of cardRects) drawFootholdCard(d2, r2, r2.id === focusId, beside2);
   }
   __name(drawFootholds, "drawFootholds");
-  function drawFootholdCard(d2, r2, on4, beside2) {
+  function drawFootholdCard(d2, r2, on5, beside2) {
     const f2 = byId.get(r2.id), K2 = byId.get(f2.cell), cls = K2.kind.name, opens2 = footholdOpens(d2.w, f2.id);
     const { x: x2, y: y2, w: w2, h: h2 } = r2, ix = x2 + 16, iw = w2 - 32;
-    card(x2, y2, w2, h2, on4 ? "#fffaf0" : "#fff");
-    if (on4) {
+    card(x2, y2, w2, h2, on5 ? "#fffaf0" : "#fff");
+    if (on5) {
       ctx3.strokeStyle = GOLD2;
       ctx3.lineWidth = 5;
       ctx3.beginPath();
@@ -87986,8 +87986,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const [head, ...rest] = details(d2.w.tree, rule2).toArray(), cut = head.indexOf(": ");
     const rows2 = T2 > 1.25 ? 0 : T2 > 1 ? 1 : 2;
     yy += 14;
-    const effect = clamp4(wrap(cut > 0 ? head.slice(0, cut) : head, F2.effect, iw - 24), T2 > 1 ? 1 : 2, F2.effect, iw - 24);
-    const lines = /* @__PURE__ */ __name((l2, n2) => clamp4(l2.flatMap((s2) => wrap(s2, F2.small, iw - 24)), n2, F2.small, iw - 24), "lines");
+    const effect = clamp5(wrap(cut > 0 ? head.slice(0, cut) : head, F2.effect, iw - 24), T2 > 1 ? 1 : 2, F2.effect, iw - 24);
+    const lines = /* @__PURE__ */ __name((l2, n2) => clamp5(l2.flatMap((s2) => wrap(s2, F2.small, iw - 24)), n2, F2.small, iw - 24), "lines");
     const more2 = rows2 ? [...lines([...cut > 0 ? [head.slice(cut + 2)] : [], ...rest], rows2), ...lines([`This node: ${cardLines(d2, f2)[0]}`], 1)] : [];
     const bh2 = (32 + effect.length * 24 + more2.length * 21) * T2;
     ctx3.fillStyle = "#fdf0cf";
@@ -88002,7 +88002,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     more2.forEach((l2, i2) => say(l2, ix + 12, yy + (42 + effect.length * 24 + i2 * 21) * T2, F2.small, BODY));
     yy += bh2 + 12;
     const names = opens2.map((c2) => byId.get(c2).kind.name);
-    const fog = clamp4(wrap(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), 2, F2.strong, iw);
+    const fog = clamp5(wrap(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), 2, F2.strong, iw);
     const fogY = y2 + h2 - 44 * T2 - 12 - (fog.length - 1) * 23 * T2;
     const L2 = r2.lens = { a: { x: ix, y: yy, w: iw, h: fogY - 24 * T2 - yy }, sc: baseScale(FOOT_PANE) * FOOT_ZOOM, c: [f2.x, f2.y], dy: 0, whole: false, k: FOOT_K, name: FONTS.tag, nameY: 32 };
     lens = L2;
@@ -88024,7 +88024,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx3.roundRect(L2.a.x, L2.a.y, L2.a.w, L2.a.h, 10);
     ctx3.stroke();
     fog.forEach((l2, i2) => say(l2, ix, fogY + i2 * 23 * T2, F2.strong, "#16707f"));
-    if (on4) {
+    if (on5) {
       const by = y2 + h2 - 18 * T2, bw = button(ctl("A", "Enter"), ix, by);
       say("Pick this foothold", ix + bw + 2 * T2, by, F2.strong, "#1d5b2a");
     }
@@ -88219,10 +88219,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const ki2 = tiles.length ? kitIndex % tiles.length : 0;
       const start2 = Math.max(0, Math.min(ki2 - 1, tiles.length - KIT_N));
       tiles.slice(start2, start2 + KIT_N).forEach((t3, j2) => {
-        const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 10, on4 = i2 === ki2;
+        const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 10, on5 = i2 === ki2;
         ctx3.fillStyle = "#fff";
-        ctx3.strokeStyle = on4 ? INK2 : "rgba(59,43,37,0.35)";
-        ctx3.lineWidth = on4 ? 3 : 1.5;
+        ctx3.strokeStyle = on5 ? INK2 : "rgba(59,43,37,0.35)";
+        ctx3.lineWidth = on5 ? 3 : 1.5;
         ctx3.beginPath();
         ctx3.roundRect(kx, ky, KW, KH, 12);
         ctx3.fill();
@@ -88233,7 +88233,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         say(fit(t3.name, F2.strong, KW - 8), kx + KW / 2, ky + 48 * T2, F2.strong, STRONG, "center");
         say(fit(t3.sub, F2.sub, KW - 8), kx + KW / 2, ky + 65 * T2, F2.sub, SECTION, "center");
       });
-      if (tiles.length) clamp4(wrap(tiles[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 10 + KH + (24 + i2 * 21) * T2, F2.kit, BODY));
+      if (tiles.length) clamp5(wrap(tiles[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 10 + KH + (24 + i2 * 21) * T2, F2.kit, BODY));
     }
     __name(kit, "kit");
     const m2 = p2.mods, found2 = foundCombos(), tabs = sheetTabs();
@@ -88273,13 +88273,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const ty2 = y0 + 18 * T2;
       let tabX = x2 + 16;
       tabX += button(ctl("LT", "Z"), tabX, ty2 + 2 * T2) + 2;
-      const pill = /* @__PURE__ */ __name((t3, on4) => {
+      const pill = /* @__PURE__ */ __name((t3, on5) => {
         const tw = width3(t3, F2.tab) + 24 * T2;
-        ctx3.fillStyle = on4 ? INK2 : "#f1e9df";
+        ctx3.fillStyle = on5 ? INK2 : "#f1e9df";
         ctx3.beginPath();
         ctx3.roundRect(tabX, ty2 - 18 * T2, tw, 30 * T2, 15 * T2);
         ctx3.fill();
-        say(t3, tabX + tw / 2, ty2 + 4 * T2, F2.tab, on4 ? "#fff" : BODY, "center");
+        say(t3, tabX + tw / 2, ty2 + 4 * T2, F2.tab, on5 ? "#fff" : BODY, "center");
         tabX += tw + 6;
       }, "pill");
       const all3 = tabs.reduce((s2, t3) => s2 + width3(t3, F2.tab) + 24 * T2 + 6, 0), rt2 = buttonW(ctl("RT", "C"));
@@ -88448,12 +88448,12 @@ __name(createTreeScreen, "createTreeScreen");
 var LAYERS = ["plan", "fog", "regions", "rings"];
 var KEY = "trip.disclosure";
 function reached(facts) {
-  const on4 = [];
-  if (facts.spent >= 3) on4.push("plan");
-  if (facts.fogNext) on4.push("fog");
-  if (facts.bossBeaten) on4.push("regions");
-  if (facts.runsEnded >= 1) on4.push("rings");
-  return on4;
+  const on5 = [];
+  if (facts.spent >= 3) on5.push("plan");
+  if (facts.fogNext) on5.push("fog");
+  if (facts.bossBeaten) on5.push("regions");
+  if (facts.runsEnded >= 1) on5.push("rings");
+  return on5;
 }
 __name(reached, "reached");
 function initial(saved, { playedBefore = false, unlockAll = false } = {}) {
@@ -88472,19 +88472,19 @@ function createDisclosure(storage, opts = {}) {
     saved = storage.getItem(KEY);
   } catch {
   }
-  const on4 = new Set(initial(saved, opts));
+  const on5 = new Set(initial(saved, opts));
   const save3 = /* @__PURE__ */ __name(() => {
     if (!opts.unlockAll) try {
-      storage.setItem(KEY, JSON.stringify([...on4]));
+      storage.setItem(KEY, JSON.stringify([...on5]));
     } catch {
     }
   }, "save");
   if (saved == null) save3();
   return {
-    has: /* @__PURE__ */ __name((layer) => on4.has(layer), "has"),
+    has: /* @__PURE__ */ __name((layer) => on5.has(layer), "has"),
     note(facts) {
-      const fresh3 = reached(facts).filter((l2) => !on4.has(l2));
-      fresh3.forEach((l2) => on4.add(l2));
+      const fresh3 = reached(facts).filter((l2) => !on5.has(l2));
+      fresh3.forEach((l2) => on5.add(l2));
       if (fresh3.length) save3();
       return fresh3;
     }
@@ -88691,9 +88691,9 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
     render();
   }
   __name(toTab, "toTab");
-  function showGuide(on4 = true) {
+  function showGuide(on5 = true) {
     if (playing) {
-      guiding = on4;
+      guiding = on5;
       render();
     }
   }
@@ -88764,9 +88764,9 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
   function pad(gp2, now) {
     const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
     const edge = /* @__PURE__ */ __name((i2) => {
-      const on4 = pressed(i2), was2 = padPrev[i2];
-      padPrev[i2] = on4;
-      return on4 && !was2;
+      const on5 = pressed(i2), was2 = padPrev[i2];
+      padPrev[i2] = on5;
+      return on5 && !was2;
     }, "edge");
     if (gp2) padNow = gp2;
     if (!gp2 || !open) {
@@ -88862,7 +88862,7 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
     }
     if (!open) return;
     const rs2 = rows2();
-    const on4 = /* @__PURE__ */ __name((r2, c2) => r2 === row && (rs2[r2].kind !== "bind" || c2 === col) ? " on" : "", "on");
+    const on5 = /* @__PURE__ */ __name((r2, c2) => r2 === row && (rs2[r2].kind !== "bind" || c2 === col) ? " on" : "", "on");
     const wait = /* @__PURE__ */ __name((r2, c2) => waiting && r2 === row && waiting.slot === c2 ? " wait" : "", "wait");
     const tabCaps = padNow ? [cap2(buttonName(4, padNow)), cap2(buttonName(5, padNow))] : [cap2("Q"), cap2("E")];
     let html = `<h2>Options<span class="tabs">${tabCaps[0]}${tabs().map((t2) => `<span class="tab${t2.id === tab ? " on" : ""}" data-tab="${t2.id}">${t2.name}</span>`).join("")}${tabCaps[1]}</span></h2><div class="body"><div class="grid">`;
@@ -88874,12 +88874,12 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
         html += `<span class="name">${r2.name}</span>`;
         for (let c2 = 0; c2 < 2; c2++) {
           const k2 = binds.keys[r2.id][c2];
-          html += `<span class="cell${on4(i2, c2)}${wait(i2, c2)}" data-row="${i2}" data-col="${c2}">${wait(i2, c2) ? "Press key" : k2 ? cap2(keyName(k2)) : '<span class="none">\u2014</span>'}</span>`;
+          html += `<span class="cell${on5(i2, c2)}${wait(i2, c2)}" data-row="${i2}" data-col="${c2}">${wait(i2, c2) ? "Press key" : k2 ? cap2(keyName(k2)) : '<span class="none">\u2014</span>'}</span>`;
         }
-        html += `<span class="cell${on4(i2, 2)}${wait(i2, 2)}" data-row="${i2}" data-col="2">${wait(i2, 2) ? "Press button" : binds.pad[r2.id].map(padCap).join("")}</span>`;
+        html += `<span class="cell${on5(i2, 2)}${wait(i2, 2)}" data-row="${i2}" data-col="2">${wait(i2, 2) ? "Press button" : binds.pad[r2.id].map(padCap).join("")}</span>`;
       } else if (r2.kind === "setting") {
-        html += `<span class="name">${r2.name}</span><span class="cell wide${on4(i2)}" data-row="${i2}">${setting(r2)}</span>`;
-      } else html += `<span class="cell action${on4(i2)}" data-row="${i2}">${r2.name}${hot(r2)}</span>`;
+        html += `<span class="name">${r2.name}</span><span class="cell wide${on5(i2)}" data-row="${i2}">${setting(r2)}</span>`;
+      } else html += `<span class="cell action${on5(i2)}" data-row="${i2}">${r2.name}${hot(r2)}</span>`;
     });
     html += "</div>";
     html += `<p class="note" aria-live="polite">${note || "&nbsp;"}</p>`;
@@ -89439,10 +89439,10 @@ var quit = /* @__PURE__ */ __name(() => {
 var canFullscreen = /* @__PURE__ */ __name(() => typeof shell()?.setFullscreen === "function" || !!globalThis.document?.fullscreenEnabled, "canFullscreen");
 var isFullscreen = /* @__PURE__ */ __name(() => typeof shell()?.isFullscreen === "function" ? !!shell().isFullscreen() : !!globalThis.document?.fullscreenElement, "isFullscreen");
 var windowLabel = /* @__PURE__ */ __name(() => !canFullscreen() ? "Not available" : isFullscreen() ? "Full screen" : "Windowed", "windowLabel");
-async function setFullscreen(on4) {
-  if (typeof shell()?.setFullscreen === "function") return shell().setFullscreen(on4);
-  if (on4 === isFullscreen()) return;
-  return on4 ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+async function setFullscreen(on5) {
+  if (typeof shell()?.setFullscreen === "function") return shell().setFullscreen(on5);
+  if (on5 === isFullscreen()) return;
+  return on5 ? document.documentElement.requestFullscreen() : document.exitFullscreen();
 }
 __name(setFullscreen, "setFullscreen");
 
@@ -89547,8 +89547,8 @@ function createHudTips({ getWorld }) {
   addEventListener("mouseout", (e2) => {
     if (!e2.relatedTarget) mouse = null;
   });
-  function hover(on4) {
-    const hit = on4 && mouse && pieces(getWorld()).find(({ box: b2 }) => mouse[0] >= b2.left - 3 && mouse[0] <= b2.right + 3 && mouse[1] >= b2.top - 3 && mouse[1] <= b2.bottom + 3);
+  function hover(on5) {
+    const hit = on5 && mouse && pieces(getWorld()).find(({ box: b2 }) => mouse[0] >= b2.left - 3 && mouse[0] <= b2.right + 3 && mouse[1] >= b2.top - 3 && mouse[1] <= b2.bottom + 3);
     tip.style.display = hit ? "block" : "none";
     if (!hit) return;
     if (tip.textContent !== hit.text) tip.textContent = hit.text;
@@ -89787,9 +89787,9 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
     pad(gp2, now) {
       const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
       const edge = /* @__PURE__ */ __name((i2) => {
-        const on4 = pressed(i2), was2 = padPrev[i2];
-        padPrev[i2] = on4;
-        return on4 && !was2;
+        const on5 = pressed(i2), was2 = padPrev[i2];
+        padPrev[i2] = on5;
+        return on5 && !was2;
       }, "edge");
       if (!gp2 || !open) {
         if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
@@ -90689,8 +90689,8 @@ function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), 
     },
     // a moment `on` happened: finish the board's feat for it, if there is one. Pays at once (a
     // death keeps it) and returns the feat, else null.
-    feat(on4) {
-      const f2 = board(s2).find((x2) => x2.on === on4);
+    feat(on5) {
+      const f2 = board(s2).find((x2) => x2.on === on5);
       if (!f2) return null;
       s2.feats.done.push(f2.id);
       s2.delta += f2.pay;
@@ -91443,7 +91443,7 @@ function tallyHtml(t2) {
   return `<h2>${esc(t2.title)}</h2>` + (t2.kept ? `<p class="kept">Kept: ${esc(t2.kept)}</p>` : "") + (t2.sub ? `<p class="dim">${esc(t2.sub)}</p>` : "") + (t2.more ?? []).map((m2) => `<p>${esc(m2)}</p>`).join("") + `<div class="tally">${rows2 || '<div class="ln"><span>Nothing cleared this time</span><b>+0</b></div>'}<div class="ln tot" style="--i:${t2.lines.length}"><span>Delta</span><span>${deltaIcon(16)}<b class="count" data-to="${t2.total}">${signed(t2.total)}</b></span></div></div><p class="bank">Banked: ${deltaIcon(14)} <b>${t2.bank}</b>${t2.note ? ` \xB7 ${esc(t2.note)}` : ""}</p>` + (t2.stamps?.length ? stampsHtml(t2.stamps) : "") + (t2.achieved?.length ? `<p class="ach">Achievement${t2.achieved.length === 1 ? "" : "s"}: <b>${t2.achieved.map(esc).join(", ")}</b></p>` : "") + (t2.near ? nearHtml(t2.near) : "") + `<p class="dim">${esc(t2.hint ?? "Esc or Enter to close")}</p>`;
 }
 __name(tallyHtml, "tallyHtml");
-var stampMarks = /* @__PURE__ */ __name((got) => got.map((on4) => on4 ? "\u2605" : "\u2606").join(""), "stampMarks");
+var stampMarks = /* @__PURE__ */ __name((got) => got.map((on5) => on5 ? "\u2605" : "\u2606").join(""), "stampMarks");
 function stampsHtml(stamps) {
   return `<p class="stamps">Stamps ${stamps.map((s2) => `<span>${esc(s2.zone)} <b>${stampMarks(s2.got)}</b></span>`).join("")}</p>`;
 }
@@ -91559,9 +91559,9 @@ function createShopScreen({ save: save3, changed, padIn: padIn2 = /* @__PURE__ *
     pad(gp2) {
       const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
       const edge = /* @__PURE__ */ __name((i2) => {
-        const on4 = pressed(i2), was2 = padPrev[i2];
-        padPrev[i2] = on4;
-        return on4 && !was2;
+        const on5 = pressed(i2), was2 = padPrev[i2];
+        padPrev[i2] = on5;
+        return on5 && !was2;
       }, "edge");
       if (!gp2 || !open) {
         if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
@@ -91622,9 +91622,9 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
     pad(gp2) {
       const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
       const edge = /* @__PURE__ */ __name((i2) => {
-        const on4 = pressed(i2), was2 = padPrev[i2];
-        padPrev[i2] = on4;
-        return on4 && !was2;
+        const on5 = pressed(i2), was2 = padPrev[i2];
+        padPrev[i2] = on5;
+        return on5 && !was2;
       }, "edge");
       if (!gp2 || !open) {
         if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
@@ -91829,9 +91829,9 @@ var askShare = /* @__PURE__ */ __name((stored, canShare2) => canShare2 && stored
 var asking = /* @__PURE__ */ __name(() => $2("start")?.classList.contains("ask") ?? false, "asking");
 function ask2(answer) {
   $2("start").classList.add("ask");
-  for (const [id3, on4] of [["share-on", true], ["share-off", false]]) $2(id3).onclick = () => {
+  for (const [id3, on5] of [["share-on", true], ["share-off", false]]) $2(id3).onclick = () => {
     $2("start").classList.remove("ask");
-    answer(on4);
+    answer(on5);
     firstItem().focus({ focusVisible: true });
   };
   $2("share-on").focus({ focusVisible: true });
@@ -92010,6 +92010,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Camera: turns around fast, frames fights so you can see both sides, leans toward enemies just off-screen, and shows arrows for foes closing in (each can be switched off in Visual lab).",
     "Hard landings kick up dust to each side instead of cracking the ground.",
     "Footholds now plant the node next to a ring rule. New players get one foothold, at the second boss; once you have beaten the game, every run starts with a foothold pick and every boss gives one.",
     "Wisps: a smaller, coloured swoop, with a clear half-second wind-up and an arrow showing where it will go.",
@@ -92220,10 +92221,16 @@ var LABS = [
   { id: "audio.mix", name: "\xB7 Music mix" },
   { id: "ice", name: "Ice reflections and frost" },
   // lab-ice.js (TRIP-470)
-  { id: "snow", name: "Snow on ledges" }
+  { id: "snow", name: "Snow on ledges" },
   // lab-snow.js (TRIP-470)
+  { id: "camera", name: "Camera", plain: true },
+  // lab-camera.js (TRIP-497): the group, and each of its effects
+  { id: "camera.turn", name: "\xB7 Quick turn" },
+  { id: "camera.fight", name: "\xB7 Fight framing" },
+  { id: "camera.pull", name: "\xB7 Threat pull" },
+  { id: "camera.arrows", name: "\xB7 Edge arrows" }
 ];
-var levelled = LABS.filter(({ id: id3 }) => !id3.includes("."));
+var levelled = LABS.filter(({ id: id3, plain }) => !id3.includes(".") && !plain);
 var most = /* @__PURE__ */ __name((id3) => Math.round((LABS.find((l2) => l2.id === id3)?.max ?? 2) * 10), "most");
 var group2 = /* @__PURE__ */ __name((id3) => id3.split(".")[0], "group");
 function parseLab(text2) {
@@ -92304,7 +92311,7 @@ var labRows = /* @__PURE__ */ __name(() => [
     state.off = !state.off;
     save2();
   }, "flip") },
-  ...LABS.map(({ id: id3, name: name4 }) => id3.includes(".") ? { name: name4, value: /* @__PURE__ */ __name(() => shown(id3) ?? "On", "value"), flip: flip2(id3) } : {
+  ...LABS.map(({ id: id3, name: name4, plain }) => id3.includes(".") || plain ? { name: name4, value: /* @__PURE__ */ __name(() => shown(id3) ?? "On", "value"), flip: flip2(id3) } : {
     name: name4,
     value: /* @__PURE__ */ __name(() => shown(id3) ?? `${Math.round(labLevel(id3) * 100)}%`, "value"),
     flip: flip2(id3),
@@ -92707,9 +92714,9 @@ function createFoliage() {
   let plants = [];
   const swayT = { value: 0 }, swayA = { value: 0 };
   let swayMost = 0;
-  let on4 = false;
+  let on5 = false;
   const own2 = /* @__PURE__ */ __name((yes) => {
-    on4 = yes;
+    on5 = yes;
     for (const pl2 of plants) pl2.m.matrixAutoUpdate = !yes;
   }, "own");
   const rim = {
@@ -92752,7 +92759,7 @@ function createFoliage() {
     // (for browser checks) how many plants sway, the most any leans, the backdrop's sway, the key
     // rim's colour and how many strong lights rim them
     seen: /* @__PURE__ */ __name(() => ({
-      on: on4,
+      on: on5,
       plants: plants.length,
       lean: Math.max(0, ...plants.map((pl2) => Math.abs(pl2.lean))),
       sway: swayA.value,
@@ -92762,21 +92769,21 @@ function createFoliage() {
     // after everything else has placed this frame's plants in `zone` (main.js's name for it): sway them
     // and light their rims
     draw(world2, now, dt2, zone) {
-      if (on4 !== labOn("foliage")) own2(!on4);
+      if (on5 !== labOn("foliage")) own2(!on5);
       const level = labLevel("foliage"), gusty = BOOST2 * level;
       swayT.value = now / 1e3;
-      swayA.value = on4 && !calm ? swayMost * gusty : 0;
+      swayA.value = on5 && !calm ? swayMost * gusty : 0;
       const key5 = KEY3[zone] ?? KEY3.Forest, [kx, ky] = keyDir(zone), kl2 = Math.hypot(kx, ky);
       rim.rimKey.value.set(kx / kl2 * RIM_W, ky / kl2 * RIM_W);
       const gives = key5.lit.map((c2, i2) => Math.max(0, c2 - key5.shade[i2])), most2 = Math.max(...gives);
-      rim.rimKeyC.value.set(...gives.map((c2) => on4 && most2 > 0 ? c2 / most2 * RIM * level : 0));
-      const strong = on4 ? lightsOf(world2, zone).filter((L2) => L2.r >= STRONG2) : [];
+      rim.rimKeyC.value.set(...gives.map((c2) => on5 && most2 > 0 ? c2 / most2 * RIM * level : 0));
+      const strong = on5 ? lightsOf(world2, zone).filter((L2) => L2.r >= STRONG2) : [];
       for (let i2 = 0; i2 < FIRES; i2++) {
         const L2 = strong[i2];
         rim.rimFire.value[i2].set(L2?.x ?? 1e4, L2?.y ?? 1e4, L2?.r ?? 1);
         rim.rimFireC.value[i2].set(...L2 ? L2.c.map((c2) => c2 * FIRE * level) : [0, 0, 0]);
       }
-      if (!on4) return;
+      if (!on5) return;
       const bodies = [];
       for (const p2 of world2.players) bodies.push(p2.x, p2.y, HERO_H);
       for (const e2 of world2.enemies) bodies.push(e2.x, e2.y, size2(e2.kind)[1]);
@@ -93176,8 +93183,8 @@ var onStage = /* @__PURE__ */ __name((m2) => {
 var hitNow = /* @__PURE__ */ __name((mat) => (mat.userData.flash?.value.w ?? 0) > 0.2 || mat.color.r > 0.9 && mat.color.g < 0.5, "hitNow");
 var toV = new Ci();
 function stickerFrame(world2, zone, now, dt2, calm2) {
-  const on4 = labOn("sticker");
-  const lights = on4 ? lightsOf(world2, zone) : [];
+  const on5 = labOn("sticker");
+  const lights = on5 ? lightsOf(world2, zone) : [];
   const hero2 = world2.players.toArray()[0], st2 = BOOST4 * labLevel("sticker");
   if (Math.floor(now / 1e3) !== Math.floor((now - dt2 * 1e3) / 1e3)) forget(now);
   for (const m2 of dressed) {
@@ -93189,9 +93196,9 @@ function stickerFrame(world2, zone, now, dt2, calm2) {
       continue;
     }
     const s2 = m2.userData.sticker, u2 = s2.u, map5 = m2.material.map;
-    u2.stOn.value = on4 && map5 ? 1 : 0;
-    s2.shadow.visible = on4 && !!map5?.image;
-    if (!on4 || !map5) continue;
+    u2.stOn.value = on5 && map5 ? 1 : 0;
+    s2.shadow.visible = on5 && !!map5?.image;
+    if (!on5 || !map5) continue;
     u2.stNormal.value = normalOf(map5, now);
     u2.stBump.value = RELIEF * st2;
     u2.stGloss.value = st2;
@@ -93661,9 +93668,9 @@ function createParticles(scene2) {
   }
   __name(step5, "step");
   function frame2(world2, camera2, dt2) {
-    const on4 = labOn("particles");
-    sky2.mesh.visible = fx2.mesh.visible = on4;
-    if (!on4) {
+    const on5 = labOn("particles");
+    sky2.mesh.visible = fx2.mesh.visible = on5;
+    if (!on5) {
       if (alive2()) clear3();
       depth = -1;
       return;
@@ -94116,15 +94123,15 @@ function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group3, box: box3
   }
   let last4 = 0;
   return {
-    tick(now, camera2, on4, still2) {
+    tick(now, camera2, on5, still2) {
       const k2 = BOOST7 * labLevel("atmosphere");
       for (const m2 of meshes) {
-        m2.visible = on4;
+        m2.visible = on5;
         m2.material.opacity = Math.min(1, m2.userData.opacity * k2);
       }
       const dt2 = last4 ? Math.min(0.1, (now - last4) / 1e3) : 0;
       last4 = now;
-      if (on4) for (const f2 of moving) f2(still2 ? 0 : dt2, still2 ? 0 : now / 1e3, camera2, k2);
+      if (on5) for (const f2 of moving) f2(still2 ? 0 : dt2, still2 ? 0 : now / 1e3, camera2, k2);
     }
   };
 }
@@ -94514,13 +94521,13 @@ function createIce(THREE, renderer2, scene2) {
     },
     // each frame, after everything has moved and before the render
     frame(camera2, now, calm2) {
-      const level = labLevel("ice"), on4 = labOn("ice") && level > 0;
+      const level = labLevel("ice"), on5 = labOn("ice") && level > 0;
       if (frost) {
-        frost.visible = on4;
+        frost.visible = on5;
         frostMat.opacity = level;
       }
       if (!strips) return;
-      strips.visible = on4 && gather(camera2) > 0;
+      strips.visible = on5 && gather(camera2) > 0;
       if (!strips.visible) return;
       u2.time.value = calm2 ? 0 : now / 1e3;
       u2.strength.value = OPACITY * level;
@@ -94644,6 +94651,95 @@ function createSnow(THREE, burst4) {
 }
 __name(createSnow, "createSnow");
 
+// lab-camera.js
+var on4 = /* @__PURE__ */ __name((id3) => labOn("camera") && labOn(id3), "on");
+var clamp4 = /* @__PURE__ */ __name((v3, lo2, hi2) => Math.min(Math.max(v3, lo2), hi2), "clamp");
+var eased = /* @__PURE__ */ __name((rate, dt2) => 1 - Math.exp(-rate * dt2), "eased");
+var LEAD = 3.5;
+var WINDOW = 1.5;
+var CALM = { turn: 3, hold: 600, ease: 2.5 };
+var QUICK2 = { turn: 1, hold: 150, ease: 7 };
+var FIGHT_LEAD = 1;
+var FIGHT_IN = 12;
+var FIGHT_OUT = 15;
+var SIZE_EASE = 2;
+var PULL = 3;
+var BAND = 8;
+var HIGH2 = 7;
+var ARROW_BAND = 8;
+var CLOSING = 0.5;
+var awake = /* @__PURE__ */ __name((foes2) => foes2.filter((e2) => e2.awake && e2.hp > 0 && e2.kind?.constructor.name !== "Dummy"), "awake");
+function pullFor(foes2, edge, side2, x2, y2) {
+  let most2 = 0;
+  for (const e2 of foes2) {
+    if ((x2 - e2.x) * side2 <= 0) continue;
+    const past = (edge - e2.x) * side2;
+    most2 = Math.max(most2, clamp4((HIGH2 - Math.abs(e2.y - y2)) / 2, 0, 1) * clamp4(BAND - past, 0, PULL));
+  }
+  return most2 && -side2 * most2;
+}
+__name(pullFor, "pullFor");
+var newLead = /* @__PURE__ */ __name(() => ({ side: 1, lead: 0, size: LEAD, fight: false, turnX: null, turnAt: 0, facing: 1, facedAt: -Infinity, steady: true }), "newLead");
+function stepLead(s2, h2, foes2, box3, now, dt2, calm2, fresh3) {
+  if (fresh3) {
+    s2.facing = h2.facing;
+    s2.facedAt = -Infinity;
+  }
+  if (h2.facing !== s2.facing) {
+    s2.steady = now - s2.facedAt >= CALM.hold;
+    s2.facing = h2.facing;
+    s2.facedAt = now;
+  }
+  const quick = on4("camera.turn") && s2.steady, rule2 = quick ? QUICK2 : CALM, near = awake(foes2);
+  if (fresh3) {
+    s2.side = h2.facing;
+    s2.turnX = null;
+  } else if (h2.hurt || h2.facing === s2.side) s2.turnX = null;
+  else if (quick && h2.act) {
+    s2.side = h2.facing;
+    s2.turnX = null;
+  } else if (s2.turnX === null) {
+    s2.turnX = h2.x;
+    s2.turnAt = now;
+  } else if ((h2.x - s2.turnX) * h2.facing > rule2.turn || now - s2.turnAt > rule2.hold) {
+    s2.side = h2.facing;
+    s2.turnX = null;
+  }
+  const nearest2 = Math.min(Infinity, ...near.map((e2) => Math.hypot(e2.x - h2.x, e2.y - h2.y)));
+  if (!on4("camera.fight") || nearest2 > FIGHT_OUT) s2.fight = false;
+  else if (nearest2 <= FIGHT_IN) s2.fight = true;
+  const size3 = s2.fight ? FIGHT_LEAD : LEAD;
+  s2.size = fresh3 ? size3 : s2.size + (size3 - s2.size) * eased(SIZE_EASE, dt2);
+  let to2 = s2.side * s2.size;
+  if (on4("camera.pull") && !calm2) {
+    const lo2 = box3.x0 + box3.halfW, hi2 = box3.x1 - box3.halfW, at3 = lo2 > hi2 ? (lo2 + hi2) / 2 : clamp4(h2.x + to2, lo2, hi2);
+    to2 += pullFor(near, at3 - s2.side * box3.halfW, s2.side, h2.x, h2.y);
+  }
+  if (fresh3) s2.lead = to2;
+  else if (!h2.hurt) s2.lead += (to2 - s2.lead) * eased(rule2.ease, dt2);
+  return s2.lead;
+}
+__name(stepLead, "stepLead");
+function edgeThreats(foes2, view4, x2) {
+  if (!on4("camera.arrows")) return [];
+  const out = [];
+  for (const side2 of [-1, 1]) {
+    const edge = side2 < 0 ? view4.x0 : view4.x1;
+    let best = null, bestPast = Infinity;
+    for (const e2 of awake(foes2)) {
+      const past = (e2.x - edge) * side2;
+      const closing = Math.sign(x2 - e2.x) * e2.vx >= CLOSING;
+      if (past > 0 && past <= ARROW_BAND && past < bestPast && e2.y >= view4.y0 && e2.y <= view4.y1 && closing) {
+        best = e2;
+        bestPast = past;
+      }
+    }
+    if (best) out.push({ side: side2, foe: best, near: 1 - bestPast / ARROW_BAND });
+  }
+  return out;
+}
+__name(edgeThreats, "edgeThreats");
+
 // main.js
 var DT2 = 1 / 60;
 var VIEW_H = 13.5;
@@ -94763,12 +94859,7 @@ var signGroup = new jl();
 var beaconGroup = new jl();
 scene.add(roomGroup, doorGroup, signGroup, beaconGroup);
 var roomBox = { x0: -Infinity, x1: Infinity, y0: -Infinity, y1: Infinity };
-var CAMERA_LEAD = 3.5;
-var LEAD_TURN = 3;
-var LEAD_HOLD = 600;
-var LEAD_EASE = 2.5;
-var WINDOW = 1.5;
-var cam = { lead: 0, side: 1, turnX: null, turnAt: 0, focus: null, away: false, snap: false, jolt: { x: 0, y: 0 } };
+var cam = { ...newLead(), focus: null, away: false, snap: false, jolt: { x: 0, y: 0 } };
 var VEIL_IN = 70;
 var VEIL_OUT = 380;
 var veil = document.getElementById("veil");
@@ -97255,7 +97346,7 @@ __name(puddlePath, "puddlePath");
 function puddles(pools2, flying2) {
   const faces2 = /* @__PURE__ */ new Map();
   for (const q2 of pools2) faces2.set(q2.on, [...faces2.get(q2.on) ?? [], q2]);
-  for (const [on4, list] of faces2) {
+  for (const [on5, list] of faces2) {
     const runs = [];
     for (const q2 of list.map((q3) => ({ ...q3, a: q3.mid - q3.long / 2, b: q3.mid + q3.long / 2 })).sort((m2, n2) => m2.a - n2.a)) {
       const last4 = runs.at(-1);
@@ -97266,11 +97357,11 @@ function puddles(pools2, flying2) {
     }
     for (const r2 of runs) {
       const across3 = r2.size * 88 / 96, n2 = Math.max(1, Math.ceil((r2.b - r2.a - across3) / (across3 * 0.6)) + 1);
-      const step5 = n2 > 1 ? (r2.b - r2.a - across3) / (n2 - 1) : 0, face = Number(on4.slice(1));
+      const step5 = n2 > 1 ? (r2.b - r2.a - across3) / (n2 - 1) : 0, face = Number(on5.slice(1));
       const off = r2.size * (88 / 96 - 0.5) - 0.06;
       const place3 = /* @__PURE__ */ __name((along2, k2) => {
         const lift2 = off - r2.size * (1 - k2) * (88 / 96 - 0.5);
-        return on4[0] === "F" ? { x: along2, y: face + lift2 } : { x: on4[0] === "R" ? face - lift2 : face + lift2, y: along2 };
+        return on5[0] === "F" ? { x: along2, y: face + lift2 } : { x: on5[0] === "R" ? face - lift2 : face + lift2, y: along2 };
       }, "place");
       for (let i2 = 0; i2 < n2; i2++) {
         const along2 = n2 > 1 ? r2.a + across3 / 2 + step5 * i2 : (r2.a + r2.b) / 2;
@@ -98607,8 +98698,8 @@ var charge = { grade: 0, since: 0 };
 var runup = document.getElementById("runup");
 function runupMeter(p2, px, py, grade2) {
   const need = p2.hp > 0 ? charge_run(p2) : 0, full = need > 0 ? charge_double_run(p2) : 0;
-  const on4 = full > 0 && p2.run > 0;
-  runup.classList.toggle("on", on4);
+  const on5 = full > 0 && p2.run > 0;
+  runup.classList.toggle("on", on5);
   if (!full) return;
   runup.style.setProperty("--f", Math.min(1, p2.run / full));
   runup.style.setProperty("--t", need / full);
@@ -98974,6 +99065,55 @@ function drawNumbers(now) {
   renderer.autoClear = true;
 }
 __name(drawNumbers, "drawNumbers");
+var ARROW_PX = 36;
+var ARROW_INSET = 26;
+var arrowScene = new rc();
+var edgeArrows = [-1, 1].map((side2) => ({ side: side2, alpha: 0, y: 0, mesh: null }));
+var arrowPic = null;
+function drawArrows(foes2, x2, dt2) {
+  const c2 = camera, box3 = { x0: c2.position.x + c2.left / c2.zoom, x1: c2.position.x + c2.right / c2.zoom, y0: c2.position.y + c2.bottom / c2.zoom, y1: c2.position.y + c2.top / c2.zoom };
+  const threats = death ? [] : edgeThreats(foes2, box3, x2), wide = view3.w / view3.ui, high = uiHigh();
+  let shown2 = false;
+  for (const a2 of edgeArrows) {
+    const t2 = threats.find((t3) => t3.side === a2.side);
+    if (t2) a2.y = toScreen(t2.foe.x, t2.foe.y + size2(t2.foe.kind)[1] / 2)[1];
+    a2.alpha += ((t2 ? 0.65 + 0.35 * t2.near : 0) - a2.alpha) * (1 - Math.exp(-14 * dt2));
+    if (!t2 && a2.alpha < 0.02) {
+      if (a2.mesh) a2.mesh.visible = false;
+      continue;
+    }
+    if (!a2.mesh) {
+      arrowPic ??= drawn((g2) => {
+        const pts = [[22, 16], [80, 48], [22, 80], [36, 48]];
+        g2.save();
+        g2.lineWidth = 18;
+        g2.strokeStyle = g2.fillStyle = "#fff";
+        g2.beginPath();
+        pts.forEach(([px, py], i2) => i2 ? g2.lineTo(px, py) : g2.moveTo(px, py));
+        g2.closePath();
+        g2.fill();
+        g2.stroke();
+        g2.restore();
+        shape3(g2, pts, DANGER);
+      });
+      a2.mesh = new Bs(numQuad, new es({ map: arrowPic, transparent: true, depthTest: false, depthWrite: false }));
+      a2.mesh.rotation.z = a2.side < 0 ? Math.PI : 0;
+      a2.mesh.scale.set(ARROW_PX, ARROW_PX, 1);
+      arrowScene.add(a2.mesh);
+    }
+    a2.mesh.visible = shown2 = true;
+    a2.mesh.material.opacity = Math.min(1, a2.alpha);
+    a2.mesh.position.set(a2.side < 0 ? ARROW_INSET : wide - ARROW_INSET, -Math.min(Math.max(a2.y, high * 0.2), high - ARROW_PX), 0);
+  }
+  if (!shown2) return;
+  Object.assign(numCam, { right: wide, bottom: -high });
+  numCam.updateProjectionMatrix();
+  renderer.autoClear = false;
+  renderer.render(arrowScene, numCam);
+  renderer.autoClear = true;
+}
+__name(drawArrows, "drawArrows");
+window.game.view.arrows = () => edgeArrows.filter((a2) => a2.mesh?.visible).map((a2) => ({ side: a2.side, alpha: +a2.alpha.toFixed(2) }));
 function damageText(x2, y2, text2, cls) {
   const now = performance.now();
   for (let i2 = numbers.length - 1; i2 >= 0; i2--) if (now - numbers[i2].at > NUM_LIFE * 0.75) numbers.splice(i2, 1);
@@ -99135,7 +99275,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"9ced635"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "005d4a1f6582" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"1e12fd9"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "005d4a1f6582" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -99265,9 +99405,9 @@ function dashHint(p2, px, py, dt2) {
   }
   if (p2.dash_time > 0) dashHintLeft = 0;
   if (!treeScreen.isOpen()) dashHintLeft -= dt2;
-  const on4 = dashHintLeft > 0 && !treeScreen.isOpen() && !(world.reading instanceof Some);
-  if (dashHintEl.style.display !== (on4 ? "block" : "none")) dashHintEl.style.display = on4 ? "block" : "none";
-  if (!on4) return;
+  const on5 = dashHintLeft > 0 && !treeScreen.isOpen() && !(world.reading instanceof Some);
+  if (dashHintEl.style.display !== (on5 ? "block" : "none")) dashHintEl.style.display = on5 ? "block" : "none";
+  if (!on5) return;
   setText(dashHintEl, `${controlHint("dash", 2)}: dash`);
   placeOver(dashHintEl, ...toScreen(px, py + height2 + 1.4));
 }
@@ -99435,8 +99575,8 @@ __name(atStall, "atStall");
 var runFeats = [];
 var zoneFrom = null;
 var FAST_ZONE = 5 * 60;
-function feat(on4) {
-  const f2 = delta.feat(on4);
+function feat(on5) {
+  const f2 = delta.feat(on5);
   if (!f2) return;
   runFeats.push(f2);
   play("pick");
@@ -99776,11 +99916,11 @@ xpEl.addEventListener("animationend", (e2) => {
 });
 function drawLevelRing(x2, y2, now) {
   const u2 = (now - levelBorn) / 1e3 / LEVEL_UP.ringLive;
-  const on4 = u2 >= 0 && u2 < 1 && !death;
+  const on5 = u2 >= 0 && u2 < 1 && !death;
   const r2 = calm ? LEVEL_UP.ringCalm : LEVEL_UP.ringFrom + (LEVEL_UP.ringTo - LEVEL_UP.ringFrom) * (1 - (1 - u2) ** 3);
   for (const m2 of levelRing) {
-    m2.visible = on4;
-    if (!on4) continue;
+    m2.visible = on5;
+    if (!on5) continue;
     m2.position.set(x2, y2, m2.userData.z);
     m2.scale.setScalar(r2);
     m2.material.opacity = (1 - u2) ** 1.5;
@@ -99872,10 +100012,10 @@ var SWEPT_FOR = 1800;
 var swept = { at: -1e9, kills: 0 };
 var comboShown = 0;
 function drawCombo(now) {
-  const n2 = world.combo.count, gold = now - swept.at < SWEPT_FOR, on4 = gold || n2 >= 2;
-  comboEl.classList.toggle("on", on4);
+  const n2 = world.combo.count, gold = now - swept.at < SWEPT_FOR, on5 = gold || n2 >= 2;
+  comboEl.classList.toggle("on", on5);
   comboEl.classList.toggle("swept", gold);
-  if (on4) {
+  if (on5) {
     setText(comboText, `\xD7${gold ? swept.kills : n2}`);
     setText(comboWord, gold ? `whole room +${sweep_xp(zone_at(world.depth))} XP` : `+${combo_bonus(n2 + 1)}% XP`);
   }
@@ -99937,7 +100077,7 @@ function drawMini(p2, x2, top) {
   if (key5 !== miniKey) {
     miniKey = key5;
     const svg = /* @__PURE__ */ __name((kind2, cls = "") => `<svg class="${cls}" viewBox="0 0 12 12"><path d="${SHAPE2[kind2]}"/></svg>`, "svg");
-    const pip = /* @__PURE__ */ __name((kind2, on4) => kind2 === "dash" ? `<i class="pip dash ${on4 ? "ready" : "off"}" data-tip="dash" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}${on4 ? "" : svg(kind2, "fill")}</i>` : `<i class="pip ${on4 ? "" : "off"}" data-tip="${kind2}" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}</i>`, "pip");
+    const pip = /* @__PURE__ */ __name((kind2, on5) => kind2 === "dash" ? `<i class="pip dash ${on5 ? "ready" : "off"}" data-tip="dash" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}${on5 ? "" : svg(kind2, "fill")}</i>` : `<i class="pip ${on5 ? "" : "off"}" data-tip="${kind2}" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}</i>`, "pip");
     const groups = rows2.map(([kind2, ready2, all3]) => all3 > MAX_PIPS ? pip(kind2, ready2 > 0) + `<b>${ready2}</b>` : Array.from({ length: all3 }, (_2, i2) => pip(kind2, i2 < ready2)).join(""));
     if (pies.length) groups.push(pies.map((s2) => `<i class="pip pie" data-tip="skill:${s2.name}" style="--c:${SKILL_COLOR[s2.name] ?? "#ffc23d"}"></i>`).join("") + (timed.length > MAX_PIES ? `<b>+${timed.length - MAX_PIES}</b>` : ""));
     mini.innerHTML = groups.join('<i class="gap"></i>');
@@ -100233,8 +100373,8 @@ async function sendUploads() {
   uploading = false;
 }
 __name(sendUploads, "sendUploads");
-function setSharing(on4) {
-  sharing = on4;
+function setSharing(on5) {
+  sharing = on5;
   try {
     localStorage.setItem("trip.share", sharing ? "on" : "off");
   } catch {
@@ -100318,9 +100458,9 @@ var notes = createNoteTool({
   hero: heroOnScreen,
   hud: /* @__PURE__ */ __name(() => document.getElementById("status").getBoundingClientRect(), "hud"),
   save: saveNote,
-  freeze: /* @__PURE__ */ __name((on4) => {
-    hush(on4);
-    document.documentElement.classList.toggle("frozen", on4);
+  freeze: /* @__PURE__ */ __name((on5) => {
+    hush(on5);
+    document.documentElement.classList.toggle("frozen", on5);
     keys3.clear();
   }, "freeze")
 });
@@ -100678,7 +100818,7 @@ function drawWatch() {
   watchEl.style.display = "block";
   const { rep } = watch, m2 = Math.floor(world.time / 60), s2 = String(Math.floor(world.time % 60)).padStart(2, "0");
   const over = watch.step >= watch.end && !watch.scene;
-  const btn = /* @__PURE__ */ __name((id3, label3, on4) => `<button data-w="${id3}"${on4 ? ' class="on"' : ""}>${label3}</button>`, "btn");
+  const btn = /* @__PURE__ */ __name((id3, label3, on5) => `<button data-w="${id3}"${on5 ? ' class="on"' : ""}>${label3}</button>`, "btn");
   const onTree = treeScreen.isOpen();
   watchEl.innerHTML = `<div class="row"><b>${onTree ? `Tree${/^(Took|Class)/.test(watch.notes.at(-1) ?? "") ? ` \xB7 ${watch.notes.at(-1)}` : ""}` : `Replay: ${runTitle(watch)}`}</b>
     ${btn("pause", watch.paused ? "Play" : "Pause")}${[1, 2, 4].map((k2) => btn(`x${k2}`, `${k2}x`, watch.speed === k2)).join("")}
@@ -101275,21 +101415,9 @@ function frameBody(now) {
   }
   const halfW = (camera.right - camera.left) / 2 / camera.zoom, halfH = VIEW_H / 2 / camera.zoom;
   const hold2 = /* @__PURE__ */ __name((v3, lo2, hi2) => lo2 > hi2 ? (lo2 + hi2) / 2 : Math.min(Math.max(v3, lo2), hi2), "hold");
-  if (p2.facing === cam.side) cam.turnX = null;
-  else if (cam.turnX === null) {
-    cam.turnX = px;
-    cam.turnAt = now;
-  } else if ((px - cam.turnX) * p2.facing > LEAD_TURN || now - cam.turnAt > LEAD_HOLD) {
-    cam.side = p2.facing;
-    cam.turnX = null;
-  }
-  cam.lead += (cam.side * CAMERA_LEAD - cam.lead) * (1 - Math.exp(-LEAD_EASE * frameDt));
-  const want2 = px + cam.lead;
-  if (cam.focus === null) {
-    cam.focus = want2;
-    cam.side = p2.facing;
-    cam.lead = p2.facing * CAMERA_LEAD;
-  }
+  const foesNow = world.enemies.toArray(), fresh3 = cam.focus === null, hero2 = { x: px, y: py, facing: p2.facing, hurt: p2.hurt > 0, act: p2.dash_time > 0 || p2.attack instanceof Some };
+  const want2 = px + stepLead(cam, hero2, foesNow, { halfW, x0: roomBox.x0, x1: roomBox.x1 }, now, frameDt, calm, fresh3);
+  if (fresh3) cam.focus = want2;
   cam.focus = Math.min(Math.max(cam.focus, want2 - WINDOW / 2), want2 + WINDOW / 2);
   const tx = hold2(death ? px : cam.focus, roomBox.x0 + halfW, roomBox.x1 - halfW);
   const lift2 = boss_in_view(world, py, halfH);
@@ -101346,6 +101474,7 @@ function frameBody(now) {
   decals.frame(world, frameDt);
   ice.frame(camera, now, calm);
   post.render(scene, camera, world.depth === 0 ? -1 : zone_at(world.depth), now);
+  drawArrows(foesNow, px, frameDt);
   drawNumbers(now);
   const unlockedNow = new Set(world.unlocked.toArray());
   const mine = world.players.head.class instanceof Some ? world.players.head.class[0] : -1;
@@ -101627,7 +101756,7 @@ function pick4(what) {
 __name(pick4, "pick");
 var titleWas = [];
 var NEXT = 180;
-var padOnTitle = /* @__PURE__ */ __name((on4, armed) => ({ on: on4, armed, dir: 0, at: 0, steps: 0 }), "padOnTitle");
+var padOnTitle = /* @__PURE__ */ __name((on5, armed) => ({ on: on5, armed, dir: 0, at: 0, steps: 0 }), "padOnTitle");
 var titleLoop = false;
 function titlePad(now) {
   if (started) {
@@ -101636,24 +101765,24 @@ function titlePad(now) {
   }
   for (const gp2 of navigator.getGamepads()) {
     if (!gp2) continue;
-    const on4 = gp2.buttons.map((b2) => b2.pressed), w2 = titleWas[gp2.index] ??= padOnTitle(on4, on4);
-    const fresh3 = /* @__PURE__ */ __name((i2) => on4[i2] && !w2.on[i2], "fresh"), letGo2 = /* @__PURE__ */ __name((i2) => !on4[i2] && w2.armed[i2], "letGo");
+    const on5 = gp2.buttons.map((b2) => b2.pressed), w2 = titleWas[gp2.index] ??= padOnTitle(on5, on5);
+    const fresh3 = /* @__PURE__ */ __name((i2) => on5[i2] && !w2.on[i2], "fresh"), letGo2 = /* @__PURE__ */ __name((i2) => !on5[i2] && w2.armed[i2], "letGo");
     const [chose, goBack, startDown] = [letGo2(0) || letGo2(9), letGo2(1), fresh3(9)];
     const x2 = gp2.axes[0] ?? 0, y2 = gp2.axes[1] ?? 0;
-    if (on4.some(Boolean) || dead(x2) || dead(y2)) {
+    if (on5.some(Boolean) || dead(x2) || dead(y2)) {
       lastPad = gp2;
       usingPad = true;
     }
-    if (on4.some(Boolean)) wake();
-    w2.armed = on4.map((o2, i2) => o2 && (w2.armed[i2] || fresh3(i2)));
-    w2.on = on4;
+    if (on5.some(Boolean)) wake();
+    w2.armed = on5.map((o2, i2) => o2 && (w2.armed[i2] || fresh3(i2)));
+    w2.on = on5;
     if (options2.pad(gp2, now)) {
       w2.armed = [];
       if (startDown) options2.start();
       continue;
     }
-    const side2 = asking() ? on4[14] || x2 < -0.5 ? -1 : on4[15] || x2 > 0.5 ? 1 : 0 : 0;
-    const dir = on4[12] || y2 < -0.5 ? -1 : on4[13] || y2 > 0.5 ? 1 : side2;
+    const side2 = asking() ? on5[14] || x2 < -0.5 ? -1 : on5[15] || x2 > 0.5 ? 1 : 0 : 0;
+    const dir = on5[12] || y2 < -0.5 ? -1 : on5[13] || y2 > 0.5 ? 1 : side2;
     if (dir && (dir !== w2.dir || now - w2.at > NEXT * (w2.steps > 1 ? 1 : 2))) {
       move2(dir);
       w2.steps = dir === w2.dir ? w2.steps + 1 : 1;
