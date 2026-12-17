@@ -92391,6 +92391,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "The Mine's echo is half as strong.",
     "The Wizard and the Witch can aim diagonally too (hold up or down plus a direction).",
     "Visual lab: heroes and foes bend like real stickers: they flip with a paper back, lift at the corners, and peel off when they die.",
     "Visual lab: softer campfire light with no hard line, and the gong no longer glows white.",
@@ -94803,8 +94804,9 @@ var reach4 = /* @__PURE__ */ __name((name4, dx, half) => Math.max(isTell(name4) 
 var ROOMS = [
   { name: "Forest", len: 0.5, tone: 0.35, pre: 4e-3, echoes: [], wet: 0.3 },
   // a small dry room
-  { name: "Mine", len: 3.2, tone: 0.12, pre: 0.02, echoes: [[0.19, 0.6], [0.38, 0.4], [0.57, 0.25]], wet: 0.5 },
-  // a long dark echo
+  // a dark echo: half the level and the length it had (TRIP-522, from 0.5 and 3.2 s: "too cavernous and
+  // echoey ... tone that down by half"), so it stops 1.2 s after a sound
+  { name: "Mine", len: 1.6, tone: 0.12, pre: 0.02, echoes: [[0.19, 0.6], [0.38, 0.4], [0.57, 0.25]], wet: 0.25 },
   { name: "Castle", len: 2.2, tone: 0.5, pre: 0.012, echoes: [[0.031, 0.4], [0.047, 0.3]], wet: 0.42 },
   // a stone hall
   { name: "Spire", len: 3.6, tone: 0.8, pre: 0.03, echoes: [[0.45, 0.35]], wet: 0.32 }
@@ -99950,7 +99952,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"4e48808"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "83e38b50f70f" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"bcaf0d4"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "83e38b50f70f" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
