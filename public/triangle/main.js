@@ -38015,20 +38015,19 @@ function arenas(zone) {
   }
 }
 __name(arenas, "arenas");
-function spare_door(t2) {
+function spare_door_for(level, doors) {
   let fits2 = /* @__PURE__ */ __name((d2) => {
-    return door_fits(t2.level, d2[0], d2[1]);
+    return door_fits(level, d2[0], d2[1]);
   }, "fits");
   let _block;
-  let $3 = t2.doors;
-  let $1 = last(t2.doors);
-  if ($3 instanceof Empty) {
+  let $3 = last(doors);
+  if (doors instanceof Empty) {
     _block = List$Empty$const;
-  } else if ($1 instanceof Ok) {
-    let fx2 = $3.head[0];
-    let fy = $3.head[1];
-    let lx = $1[0][0];
-    let ly = $1[0][1];
+  } else if ($3 instanceof Ok) {
+    let fx2 = doors.head[0];
+    let fy = doors.head[1];
+    let lx = $3[0][0];
+    let ly = $3[0][1];
     _block = prepend(
       [lx + 3, ly],
       prepend(
@@ -38043,9 +38042,9 @@ function spare_door(t2) {
     _block = List$Empty$const;
   }
   let candidates = _block;
-  let $22 = find(candidates, fits2);
-  if ($22 instanceof Ok) {
-    let d2 = $22[0];
+  let $1 = find(candidates, fits2);
+  if ($1 instanceof Ok) {
+    let d2 = $1[0];
     return d2;
   } else if (candidates instanceof Empty) {
     return [0, 0];
@@ -38053,6 +38052,10 @@ function spare_door(t2) {
     let d2 = candidates.head;
     return d2;
   }
+}
+__name(spare_door_for, "spare_door_for");
+function spare_door(t2) {
+  return spare_door_for(t2.level, t2.doors);
 }
 __name(spare_door, "spare_door");
 function has_room(shelf, level, doors) {
@@ -39266,8 +39269,8 @@ var Reach = class extends CustomType {
     this.moves = moves;
   }
 };
-var tunnel2 = 10;
 var height = 8;
+var tunnel2 = 10;
 var door_rock = 3;
 var width = 10;
 var least_planks = 3;
@@ -40793,6 +40796,71 @@ function pools(zone) {
   return both_ways(path_chunks(zone));
 }
 __name(pools, "pools");
+function key(x2, y2) {
+  return (y2 + 2) * 1e3 + x2;
+}
+__name(key, "key");
+function has2(c2, k2) {
+  return has(c2, k2);
+}
+__name(has2, "has");
+function solid(g2, x2, y2) {
+  return x2 < 0 || x2 >= g2.w || y2 < 0 || y2 > g2.top || has2(
+    g2.solids,
+    key(x2, y2)
+  );
+}
+__name(solid, "solid");
+function air(g2, rows2) {
+  let mid_x = globalThis.Math.trunc(g2.w / 2);
+  let mid_y = globalThis.Math.trunc(height * rows2 / 2);
+  let open = /* @__PURE__ */ __name((x2, y2) => {
+    return !solid(g2, x2, y2) && !solid(g2, x2 + 4, y2) && !solid(g2, x2, y2 + 1) && !solid(
+      g2,
+      x2 + 4,
+      y2 + 1
+    );
+  }, "open");
+  let spots$1 = range(
+    tunnel2 + 2,
+    g2.w - 5,
+    List$Empty$const,
+    (acc2, x2) => {
+      return range(
+        2,
+        height * rows2 - 2,
+        acc2,
+        (acc3, y2) => {
+          let $4 = open(x2, y2);
+          if ($4) {
+            return prepend([x2, y2], acc3);
+          } else {
+            return acc3;
+          }
+        }
+      );
+    }
+  );
+  let far3 = /* @__PURE__ */ __name((p2) => {
+    return absolute_value(p2[0] - mid_x) + 2 * absolute_value(
+      p2[1] - mid_y
+    );
+  }, "far");
+  let $3 = sort(
+    spots$1,
+    (a2, b2) => {
+      return compare(far3(a2), far3(b2));
+    }
+  );
+  if ($3 instanceof Empty) {
+    return [identity(mid_x), identity(mid_y)];
+  } else {
+    let x2 = $3.head[0];
+    let y2 = $3.head[1];
+    return [identity(x2) + 0.5, identity(y2)];
+  }
+}
+__name(air, "air");
 function kind(ch2) {
   if (ch2 === "c") {
     return Kind$Charger$const;
@@ -40875,21 +40943,6 @@ function greedy(loop$views, loop$seen, loop$acc) {
   }
 }
 __name(greedy, "greedy");
-function key(x2, y2) {
-  return (y2 + 2) * 1e3 + x2;
-}
-__name(key, "key");
-function has2(c2, k2) {
-  return has(c2, k2);
-}
-__name(has2, "has");
-function solid(g2, x2, y2) {
-  return x2 < 0 || x2 >= g2.w || y2 < 0 || y2 > g2.top || has2(
-    g2.solids,
-    key(x2, y2)
-  );
-}
-__name(solid, "solid");
 function sight_from(loop$g, loop$x, loop$y, loop$sx, loop$sy, loop$n) {
   while (true) {
     let g2 = loop$g;
@@ -41015,43 +41068,10 @@ function spots(marks3) {
   );
 }
 __name(spots, "spots");
-function fails_first(tests, rest) {
-  let $3 = find(tests, (t2) => {
-    return !t2[1]();
-  });
-  if ($3 instanceof Ok) {
-    let why = $3[0][0];
-    return new Error2(why);
-  } else {
-    return rest();
-  }
-}
-__name(fails_first, "fails_first");
 function with$(c2, k2) {
   return insert(c2, k2, void 0);
 }
 __name(with$, "with$");
-function cells(ks2) {
-  return fold2(ks2, make(), with$);
-}
-__name(cells, "cells");
-function back(r2) {
-  return fold2(
-    r2.moves,
-    make(),
-    (d2, mv) => {
-      return insert(
-        d2,
-        mv[1],
-        prepend(
-          mv[0],
-          unwrap2(get(d2, mv[1]), List$Empty$const)
-        )
-      );
-    }
-  );
-}
-__name(back, "back");
 function back_spread(loop$back, loop$frontier, loop$seen) {
   while (true) {
     let back3 = loop$back;
@@ -41087,17 +41107,49 @@ function back_spread(loop$back, loop$frontier, loop$seen) {
   }
 }
 __name(back_spread, "back_spread");
-function no_traps(r2, goals) {
-  let escapes = back_spread(back(r2), goals, cells(goals));
-  return fold(
-    r2.seen,
-    true,
-    (ok, n2, _2) => {
-      return ok && has2(escapes, n2);
+function wall_escapes(base, walls2) {
+  let $3 = fold2(
+    walls2.moves,
+    [make(), List$Empty$const, base],
+    (acc2, move3) => {
+      let from = move3[0];
+      let to2 = move3[1];
+      let back$12 = acc2[0];
+      let starts2 = acc2[1];
+      let seen3 = acc2[2];
+      let $1 = has2(base, from);
+      if ($1) {
+        return acc2;
+      } else {
+        let $22 = has2(base, to2);
+        if ($22) {
+          let $32 = has2(seen3, from);
+          if ($32) {
+            return acc2;
+          } else {
+            return [back$12, prepend(from, starts2), with$(seen3, from)];
+          }
+        } else {
+          let prev = unwrap2(get(back$12, to2), List$Empty$const);
+          return [
+            insert(back$12, to2, prepend(from, prev)),
+            starts2,
+            seen3
+          ];
+        }
+      }
     }
   );
+  let back$1 = $3[0];
+  let starts = $3[1];
+  let seen2 = $3[2];
+  return back_spread(back$1, starts, seen2);
 }
-__name(no_traps, "no_traps");
+__name(wall_escapes, "wall_escapes");
+function cells(ks2) {
+  return fold2(ks2, make(), with$);
+}
+__name(cells, "cells");
 function node(x2, y2, k2) {
   return key(x2, y2) * 5 + k2 + 1;
 }
@@ -41400,56 +41452,34 @@ function reach(g2, from, wall2) {
   return spread(g2, from, cells(from), List$Empty$const, wall2);
 }
 __name(reach, "reach");
-function air(g2, rows2) {
-  let mid_x = globalThis.Math.trunc(g2.w / 2);
-  let mid_y = globalThis.Math.trunc(height * rows2 / 2);
-  let open = /* @__PURE__ */ __name((x2, y2) => {
-    return !solid(g2, x2, y2) && !solid(g2, x2 + 4, y2) && !solid(g2, x2, y2 + 1) && !solid(
-      g2,
-      x2 + 4,
-      y2 + 1
-    );
-  }, "open");
-  let spots$1 = range(
-    tunnel2 + 2,
-    g2.w - 5,
-    List$Empty$const,
-    (acc2, x2) => {
-      return range(
-        2,
-        height * rows2 - 2,
-        acc2,
-        (acc3, y2) => {
-          let $4 = open(x2, y2);
-          if ($4) {
-            return prepend([x2, y2], acc3);
-          } else {
-            return acc3;
-          }
-        }
+function back(r2) {
+  return fold2(
+    r2.moves,
+    make(),
+    (d2, mv) => {
+      return insert(
+        d2,
+        mv[1],
+        prepend(
+          mv[0],
+          unwrap2(get(d2, mv[1]), List$Empty$const)
+        )
       );
     }
   );
-  let far3 = /* @__PURE__ */ __name((p2) => {
-    return absolute_value(p2[0] - mid_x) + 2 * absolute_value(
-      p2[1] - mid_y
-    );
-  }, "far");
-  let $3 = sort(
-    spots$1,
-    (a2, b2) => {
-      return compare(far3(a2), far3(b2));
+}
+__name(back, "back");
+function no_traps(r2, goals) {
+  let escapes = back_spread(back(r2), goals, cells(goals));
+  return fold(
+    r2.seen,
+    true,
+    (ok, n2, _2) => {
+      return ok && has2(escapes, n2);
     }
   );
-  if ($3 instanceof Empty) {
-    return [identity(mid_x), identity(mid_y)];
-  } else {
-    let x2 = $3.head[0];
-    let y2 = $3.head[1];
-    return [identity(x2) + 0.5, identity(y2)];
-  }
 }
-__name(air, "air");
+__name(no_traps, "no_traps");
 function at2(g2, x2, y2) {
   let $3 = solid(g2, x2, y2);
   let $1 = plat2(g2, x2, y2);
@@ -41596,77 +41626,6 @@ function rects(g2, rows2) {
   );
 }
 __name(rects, "rects");
-function round_robin(loop$lists, loop$acc) {
-  while (true) {
-    let lists = loop$lists;
-    let acc2 = loop$acc;
-    let $3 = filter(lists, (l2) => {
-      return !(l2 instanceof Empty);
-    });
-    if ($3 instanceof Empty) {
-      return reverse2(acc2);
-    } else {
-      let ls2 = $3;
-      let heads = filter_map(ls2, first);
-      loop$lists = map3(
-        ls2,
-        (_capture) => {
-          return drop(_capture, 1);
-        }
-      );
-      loop$acc = append(reverse2(heads), acc2);
-    }
-  }
-}
-__name(round_robin, "round_robin");
-function marks(chunks) {
-  let per = map3(
-    chunks,
-    (p2) => {
-      let c2;
-      let r2;
-      let chunk;
-      let last4;
-      chunk = p2[1];
-      last4 = p2[2];
-      c2 = p2[0][0];
-      r2 = p2[0][1];
-      let _pipe = index_map(
-        chunk,
-        (row, j2) => {
-          return index_map(
-            row,
-            (ch2, i2) => {
-              return [tunnel2 + width * c2 + i2, height * r2 + 6 - j2, ch2];
-            }
-          );
-        }
-      );
-      let _pipe$1 = flatten(_pipe);
-      return filter(
-        _pipe$1,
-        (m2) => {
-          let $3 = m2[2];
-          if ($3 === "d") {
-            return last4;
-          } else if ($3 === "c") {
-            return true;
-          } else if ($3 === "s") {
-            return true;
-          } else if ($3 === "b") {
-            return true;
-          } else if ($3 === "h") {
-            return true;
-          } else {
-            return false;
-          }
-        }
-      );
-    }
-  );
-  return round_robin(per, List$Empty$const);
-}
-__name(marks, "marks");
 function shut_short_runs(row) {
   let $3 = fold2(
     row,
@@ -41817,151 +41776,200 @@ function stitch(cols, rows2, chunks) {
   return new Grid(solids2, plats, w2, top);
 }
 __name(stitch, "stitch");
-function check(zone, cols, rows2, chunks) {
-  let g2 = stitch(cols, rows2, chunks);
-  let marks$1 = marks(chunks);
-  let entry = node(2, 0, 0);
-  let base = reach(g2, prepend(entry, List$Empty$const), false);
-  let of2 = /* @__PURE__ */ __name((ch2) => {
-    return filter_map(
-      marks$1,
-      (m2) => {
-        let $3 = m2[2] === ch2;
-        if ($3) {
-          return new Ok([m2[0], m2[1]]);
-        } else {
-          return new Error2(void 0);
+function round_robin(loop$lists, loop$acc) {
+  while (true) {
+    let lists = loop$lists;
+    let acc2 = loop$acc;
+    let $3 = filter(lists, (l2) => {
+      return !(l2 instanceof Empty);
+    });
+    if ($3 instanceof Empty) {
+      return reverse2(acc2);
+    } else {
+      let ls2 = $3;
+      let heads = filter_map(ls2, first);
+      loop$lists = map3(
+        ls2,
+        (_capture) => {
+          return drop(_capture, 1);
         }
-      }
-    );
-  }, "of");
-  let stands = /* @__PURE__ */ __name((r2, p2) => {
-    return has2(r2.seen, node(p2[0], p2[1], 0));
-  }, "stands");
-  let doors = of2("d");
-  let goals = map3(doors, (d2) => {
-    return node(d2[0], d2[1], 0);
-  });
-  let spawns = filter(
-    marks$1,
-    (m2) => {
-      return contains(
-        prepend(
-          "c",
-          prepend(
-            "s",
-            prepend("b", prepend("h", List$Empty$const))
-          )
-        ),
-        m2[2]
-      ) && stands(base, [m2[0], m2[1]]) && (identity(m2[0]) + 0.5 >= 12.5 || m2[1] >= 6) && clear(
-        g2,
-        m2[0] - 1,
-        m2[1]
-      ) && clear(g2, m2[0] + 1, m2[1]);
+      );
+      loop$acc = append(reverse2(heads), acc2);
     }
-  );
-  let level$1 = rects(g2, rows2);
-  let door_spots2 = map3(
-    doors,
-    (d2) => {
-      return [identity(d2[0]) + 0.5, identity(d2[1])];
-    }
-  );
-  let t2 = new Template(
-    level$1,
-    [2, 0],
-    spots(spawns),
-    door_spots2,
-    List$Empty$const,
-    air(g2, rows2),
-    zone + 1,
-    List$Empty$const,
-    false
-  );
-  let first3 = prepend(
-    [
-      "doors",
-      () => {
-        return length(doors) === 2 && all(
-          door_spots2,
-          (d2) => {
-            return door_fits(level$1, d2[0], d2[1]);
-          }
-        ) && door_fits(
-          level$1,
-          spare_door(t2)[0],
-          spare_door(t2)[1]
-        );
-      }
-    ],
-    prepend(
-      [
-        "doors out of reach",
-        () => {
-          return all(
-            doors,
-            (_capture) => {
-              return stands(base, _capture);
+  }
+}
+__name(round_robin, "round_robin");
+function marks(chunks) {
+  let per = map3(
+    chunks,
+    (p2) => {
+      let c2;
+      let r2;
+      let chunk;
+      let last4;
+      chunk = p2[1];
+      last4 = p2[2];
+      c2 = p2[0][0];
+      r2 = p2[0][1];
+      let _pipe = index_map(
+        chunk,
+        (row, j2) => {
+          return index_map(
+            row,
+            (ch2, i2) => {
+              return [tunnel2 + width * c2 + i2, height * r2 + 6 - j2, ch2];
             }
           );
         }
-      ],
-      prepend(
-        [
-          "too few enemies",
-          () => {
-            return length(spawns) >= least_spawns(zone);
-          }
-        ],
-        List$Empty$const
-      )
-    )
-  );
-  return fails_first(
-    first3,
-    () => {
-      let walls2 = reach(g2, prepend(entry, List$Empty$const), true);
-      let tests = prepend(
-        ["trap", () => {
-          return no_traps(base, goals);
-        }],
-        prepend(
-          ["trap with a wall-jump", () => {
-            return no_traps(walls2, goals);
-          }],
-          prepend(
-            [
-              "ledge",
-              () => {
-                let _pipe = keys2(walls2.seen);
-                return all(
-                  _pipe,
-                  (n2) => {
-                    return unnode(n2)[2] !== 0 || has2(base.seen, n2);
-                  }
-                );
-              }
-            ],
-            List$Empty$const
-          )
-        )
       );
-      return fails_first(
-        tests,
+      let _pipe$1 = flatten(_pipe);
+      return filter(
+        _pipe$1,
+        (m2) => {
+          let $3 = m2[2];
+          if ($3 === "d") {
+            return last4;
+          } else if ($3 === "c") {
+            return true;
+          } else if ($3 === "s") {
+            return true;
+          } else if ($3 === "b") {
+            return true;
+          } else if ($3 === "h") {
+            return true;
+          } else {
+            return false;
+          }
+        }
+      );
+    }
+  );
+  return round_robin(per, List$Empty$const);
+}
+__name(marks, "marks");
+function check(zone, cols, rows2, chunks) {
+  let marks$1 = marks(chunks);
+  let doors = filter_map(
+    marks$1,
+    (m2) => {
+      let $3 = m2[2];
+      if ($3 === "d") {
+        return new Ok([m2[0], m2[1]]);
+      } else {
+        return new Error2(void 0);
+      }
+    }
+  );
+  return guard(
+    length(doors) !== 2,
+    new Error2("doors"),
+    () => {
+      let g2 = stitch(cols, rows2, chunks);
+      let level$1 = rects(g2, rows2);
+      let door_spots2 = map3(
+        doors,
+        (d2) => {
+          return [identity(d2[0]) + 0.5, identity(d2[1])];
+        }
+      );
+      let fits$1 = /* @__PURE__ */ __name((d2) => {
+        return door_fits(level$1, d2[0], d2[1]);
+      }, "fits$1");
+      return guard(
+        !all(door_spots2, fits$1) || !fits$1(
+          spare_door_for(level$1, door_spots2)
+        ),
+        new Error2("doors"),
         () => {
-          return new Ok(
-            new Template(
-              t2.level,
-              t2.entry,
-              spots(watchful(spawns, g2, base)),
-              t2.doors,
-              t2.npcs,
-              t2.air,
-              t2.tier,
-              t2.prizes,
-              t2.extras
-            )
+          let entry = node(2, 0, 0);
+          let base = reach(g2, prepend(entry, List$Empty$const), false);
+          let goals = map3(doors, (d2) => {
+            return node(d2[0], d2[1], 0);
+          });
+          return guard(
+            !all(
+              goals,
+              (_capture) => {
+                return has2(base.seen, _capture);
+              }
+            ),
+            new Error2("doors out of reach"),
+            () => {
+              let spawns = filter(
+                marks$1,
+                (m2) => {
+                  return contains(
+                    prepend(
+                      "c",
+                      prepend(
+                        "s",
+                        prepend("b", prepend("h", List$Empty$const))
+                      )
+                    ),
+                    m2[2]
+                  ) && has2(base.seen, node(m2[0], m2[1], 0)) && (identity(
+                    m2[0]
+                  ) + 0.5 >= 12.5 || m2[1] >= 6) && clear(g2, m2[0] - 1, m2[1]) && clear(
+                    g2,
+                    m2[0] + 1,
+                    m2[1]
+                  );
+                }
+              );
+              return guard(
+                length(spawns) < least_spawns(zone),
+                new Error2("too few enemies"),
+                () => {
+                  return guard(
+                    !no_traps(base, goals),
+                    new Error2("trap"),
+                    () => {
+                      let walls2 = reach(
+                        g2,
+                        prepend(entry, List$Empty$const),
+                        true
+                      );
+                      return guard(
+                        size(wall_escapes(base.seen, walls2)) !== size(
+                          walls2.seen
+                        ),
+                        new Error2("trap with a wall-jump"),
+                        () => {
+                          let _block;
+                          let _pipe = keys2(walls2.seen);
+                          _block = all(
+                            _pipe,
+                            (n2) => {
+                              return unnode(n2)[2] !== 0 || has2(base.seen, n2);
+                            }
+                          );
+                          let ledges_ok = _block;
+                          return guard(
+                            !ledges_ok,
+                            new Error2("ledge"),
+                            () => {
+                              return new Ok(
+                                new Template(
+                                  level$1,
+                                  [2, 0],
+                                  spots(watchful(spawns, g2, base)),
+                                  door_spots2,
+                                  List$Empty$const,
+                                  air(g2, rows2),
+                                  zone + 1,
+                                  List$Empty$const,
+                                  false
+                                )
+                              );
+                            }
+                          );
+                        }
+                      );
+                    }
+                  );
+                }
+              );
+            }
           );
         }
       );
@@ -42249,15 +42257,15 @@ function walk_up(cols, rows2, seed) {
           "let_assert",
           FILEPATH,
           "chunks",
-          175,
+          176,
           "walk_up",
           "Pattern match failed, no pattern matched the value.",
           {
             value: path,
-            start: 5422,
-            end: 5453,
-            pattern_start: 5433,
-            pattern_end: 5446
+            start: 5440,
+            end: 5471,
+            pattern_start: 5451,
+            pattern_end: 5464
           }
         );
       } else {
@@ -95468,6 +95476,8 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Rooms build a little faster.",
+    "Foreman: damage numbers no longer cover his dynamite warning.",
     "Earning Platinum and Clutch together shows both, one above the other.",
     "Shop: locked trims say what unlocks them.",
     "Skill tree: extending a plan shows the node it goes through and the added cost.",
@@ -104419,15 +104429,25 @@ function drawArrows(foes2, x2, dt2) {
 }
 __name(drawArrows, "drawArrows");
 window.game.view.arrows = () => edgeArrows.filter((a2) => a2.mesh?.visible).map((a2) => ({ side: a2.side, alpha: +a2.alpha.toFixed(2) }));
-function damageText(x2, y2, text2, cls) {
+function damageText(x2, y2, text2, cls, target) {
   const now = performance.now();
   for (let i2 = numbers.length - 1; i2 >= 0; i2--) if (now - numbers[i2].at > NUM_LIFE * 0.75) numbers.splice(i2, 1);
   const crit2 = cls.includes("crit"), w2 = String(text2).length * (crit2 || cls === "heal" ? 22 : 16) + 8;
   const [bx, by] = toScreen(x2, y2), live = numbers.map((m2) => numberAt(m2, now));
   const free = /* @__PURE__ */ __name((px, py) => live.every(([lx, ly, lw]) => Math.abs(lx - px) > (w2 + lw) / 2 || Math.abs(ly - py) > NUM_H), "free");
-  let sx = bx, sy = by, lane2 = 0;
+  let lanes2 = LANES;
+  if (target?.kind.constructor.name === "Foreman" && target.mode.constructor.name === "Windup" && foreman_open(target)) {
+    const side2 = target.facing > 0 ? -1 : 1, gap = crit2 ? 3 : 2;
+    const candidates = [side2 * gap, -side2 * (gap + 1), side2 * (gap + 2), -side2 * (gap + 3)];
+    const visible = candidates.filter((l2) => {
+      const x3 = bx + l2 * NUM_W, margin = w2 / 2 + NUM_W;
+      return x3 >= margin && x3 <= view3.w / view3.ui - margin;
+    });
+    if (visible.length) lanes2 = visible;
+  }
+  let lane2 = lanes2[0], sx = bx + lane2 * NUM_W, sy = by;
   search: for (let row = 0; row < 4; row++) {
-    for (const l2 of LANES) {
+    for (const l2 of lanes2) {
       if (free(bx + l2 * NUM_W, by - row * NUM_H)) {
         [sx, sy, lane2] = [bx + l2 * NUM_W, by - row * NUM_H, l2];
         break search;
@@ -104523,7 +104543,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "5584d13da422" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "4616d6d7ee39" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -104580,7 +104600,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"6f3d200"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "5584d13da422" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"70680d4"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "4616d6d7ee39" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -105650,7 +105670,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "5584d13da422" : "dev";
+var BUILD = true ? "4616d6d7ee39" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -106246,7 +106266,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "5584d13da422" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "4616d6d7ee39" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
@@ -106334,11 +106354,11 @@ function frameBody(now) {
     for (const ev of events) {
       if (ev instanceof Hit) {
         const armor2 = (ev.armor < 100 ? " guard" : ev.armor > 100 ? " open" : "") + (ev.plated > 0 ? " plated" : "");
-        damageText(ev.x, ev.y, ev.crit ? `${ev.damage}!` : ev.damage, (ev.crit ? "dmg crit" : "dmg") + armor2);
+        const struck = world.enemies.toArray().find((e2) => e2.id === ev.id);
+        damageText(ev.x, ev.y, ev.crit ? `${ev.damage}!` : ev.damage, (ev.crit ? "dmg crit" : "dmg") + armor2, struck);
         const w2 = world.players.head.weapon;
         play(ev.armor < 100 || ev.plated > 0 ? "clank" : ev.crit ? "crit" : `hit.${family(w2)}`, ev.x);
         if (ev.step === big_moment) play("last", ev.x);
-        const struck = world.enemies.toArray().find((e2) => e2.id === ev.id);
         if (struck) {
           fx.hit(ev, struck, w2.shot instanceof Some, now);
           post.hit(ev.step, now);
