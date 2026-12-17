@@ -96134,6 +96134,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Forest: falling leaves no longer look like arrows.",
     "Doors stutter a little less (ground patterns are reused between rooms).",
     "Bosses: no duplicate health strip over their heads.",
     "Castle doors stutter less.",
@@ -99134,7 +99135,8 @@ void main() {
   else d = length(p);
   if (d > 1.0) discard;
   vec3 c = vCol;
-  if ((vShape == 1.0 || vShape == 2.0 || vShape == 4.0) && d > 0.7) c = vec3(0.231, 0.169, 0.145);
+  if ((vShape == 1.0 || vShape == 4.0) && d > 0.7) c = vec3(0.231, 0.169, 0.145);
+  else if (vShape == 2.0 && d > 0.7) c = vCol * 0.88;
   else if (vShape == 5.0 && d > 0.62) c = vec3(0.66, 0.73, 0.82);
   else if (vShape == 4.0 && d < 0.4) c = min(vCol * 1.06 + 0.03, 1.0);
   // Feather Spire gusts to both ends so they never draw a flat ice step.
@@ -105483,7 +105485,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"a138a629"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"2aa1b6b8"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
