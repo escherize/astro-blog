@@ -15439,12 +15439,12 @@ function hashByReference(o2) {
   if (known !== void 0) {
     return known;
   }
-  const hash2 = referenceUID++;
+  const hash3 = referenceUID++;
   if (referenceUID === 2147483647) {
     referenceUID = 0;
   }
-  referenceMap.set(o2, hash2);
-  return hash2;
+  referenceMap.set(o2, hash3);
+  return hash3;
 }
 __name(hashByReference, "hashByReference");
 function hashMerge(a2, b2) {
@@ -15452,12 +15452,12 @@ function hashMerge(a2, b2) {
 }
 __name(hashMerge, "hashMerge");
 function hashString(s2) {
-  let hash2 = 0;
+  let hash3 = 0;
   const len = s2.length;
   for (let i2 = 0; i2 < len; i2++) {
-    hash2 = Math.imul(31, hash2) + s2.charCodeAt(i2) | 0;
+    hash3 = Math.imul(31, hash3) + s2.charCodeAt(i2) | 0;
   }
-  return hash2;
+  return hash3;
 }
 __name(hashString, "hashString");
 function hashNumber(n2) {
@@ -15542,9 +15542,9 @@ var Dict = class {
   static {
     __name(this, "Dict");
   }
-  constructor(size3, root) {
+  constructor(size3, root2) {
     this.size = size3;
-    this.root = root;
+    this.root = root2;
   }
 };
 var bits = 5;
@@ -15599,14 +15599,14 @@ var Node = class _Node {
   hashCode() {
     const data = this.data;
     const edgesStart = data.length - popcount(this.nodemap);
-    let hash2 = 0;
+    let hash3 = 0;
     for (let i2 = 0; i2 < edgesStart; i2 += 2) {
-      hash2 = hash2 + hashMerge(getHash(data[i2 + 1]), getHash(data[i2])) | 0;
+      hash3 = hash3 + hashMerge(getHash(data[i2 + 1]), getHash(data[i2])) | 0;
     }
     for (let i2 = edgesStart; i2 < data.length; ++i2) {
-      hash2 = hash2 + data[i2].hashCode() | 0;
+      hash3 = hash3 + data[i2].hashCode() | 0;
     }
-    return hash2;
+    return hash3;
   }
 };
 var emptyNode = /* @__PURE__ */ newNode(0);
@@ -15663,10 +15663,10 @@ function has(dict, key5) {
   return lookup(dict.root, key5, getHash(key5)) !== noElementMarker;
 }
 __name(has, "has");
-function lookup(node3, key5, hash2) {
+function lookup(node3, key5, hash3) {
   for (let shift = 0; shift < 32; shift += bits) {
     const data = node3.data;
-    const bit = hashbit(hash2, shift);
+    const bit = hashbit(hash3, shift);
     if (node3.nodemap & bit) {
       node3 = data[data.length - 1 - index(node3.nodemap, bit)];
     } else if (node3.datamap & bit) {
@@ -15702,11 +15702,11 @@ function fromTransient(transient) {
 }
 __name(fromTransient, "fromTransient");
 function nextGeneration(dict) {
-  const root = dict.root;
-  if (root.generation < Number.MAX_SAFE_INTEGER) {
-    return root.generation + 1;
+  const root2 = dict.root;
+  if (root2.generation < Number.MAX_SAFE_INTEGER) {
+    return root2.generation + 1;
   }
-  const queue = [root];
+  const queue = [root2];
   while (queue.length) {
     const node3 = queue.pop();
     node3.generation = 0;
@@ -15722,21 +15722,21 @@ var globalTransient = /* @__PURE__ */ toTransient(emptyDict);
 function insert(dict, key5, value) {
   globalTransient.generation = nextGeneration(dict);
   globalTransient.size = dict.size;
-  const hash2 = getHash(key5);
-  const root = insertIntoNode(globalTransient, dict.root, key5, value, hash2, 0);
-  if (root === dict.root) {
+  const hash3 = getHash(key5);
+  const root2 = insertIntoNode(globalTransient, dict.root, key5, value, hash3, 0);
+  if (root2 === dict.root) {
     return dict;
   }
-  return new Dict(globalTransient.size, root);
+  return new Dict(globalTransient.size, root2);
 }
 __name(insert, "insert");
 function destructiveTransientInsert(key5, value, transient) {
-  const hash2 = getHash(key5);
-  transient.root = insertIntoNode(transient, transient.root, key5, value, hash2, 0);
+  const hash3 = getHash(key5);
+  transient.root = insertIntoNode(transient, transient.root, key5, value, hash3, 0);
   return transient;
 }
 __name(destructiveTransientInsert, "destructiveTransientInsert");
-function insertIntoNode(transient, node3, key5, value, hash2, shift) {
+function insertIntoNode(transient, node3, key5, value, hash3, shift) {
   const data = node3.data;
   const generation = transient.generation;
   if (shift > 32) {
@@ -15748,11 +15748,11 @@ function insertIntoNode(transient, node3, key5, value, hash2, shift) {
     transient.size += 1;
     return copyAndInsertPair(node3, generation, 0, data.length, key5, value);
   }
-  const bit = hashbit(hash2, shift);
+  const bit = hashbit(hash3, shift);
   if (node3.nodemap & bit) {
     const nodeidx2 = data.length - 1 - index(node3.nodemap, bit);
     let child2 = data[nodeidx2];
-    child2 = insertIntoNode(transient, child2, key5, value, hash2, shift + bits);
+    child2 = insertIntoNode(transient, child2, key5, value, hash3, shift + bits);
     return copyAndSet(node3, generation, nodeidx2, child2);
   }
   const dataidx = Math.imul(index(node3.datamap, bit), 2);
@@ -15765,7 +15765,7 @@ function insertIntoNode(transient, node3, key5, value, hash2, shift) {
   }
   const childShift = shift + bits;
   let child = emptyNode;
-  child = insertIntoNode(transient, child, key5, value, hash2, childShift);
+  child = insertIntoNode(transient, child, key5, value, hash3, childShift);
   const key22 = data[dataidx];
   const value2 = data[dataidx + 1];
   const hash22 = getHash(key22);
@@ -15810,8 +15810,8 @@ function index(bitmap, bit) {
   return popcount(bitmap & bit - 1);
 }
 __name(index, "index");
-function hashbit(hash2, shift) {
-  return 1 << (hash2 >>> shift & mask);
+function hashbit(hash3, shift) {
+  return 1 << (hash3 >>> shift & mask);
 }
 __name(hashbit, "hashbit");
 
@@ -19172,10 +19172,10 @@ var Ailments = class extends CustomType {
   static {
     __name(this, "Ailments");
   }
-  constructor(chill, root, weak, poison, stun, stacks, venom, brew2) {
+  constructor(chill, root2, weak, poison, stun, stacks, venom, brew2) {
     super();
     this.chill = chill;
-    this.root = root;
+    this.root = root2;
     this.weak = weak;
     this.poison = poison;
     this.stun = stun;
@@ -19184,7 +19184,7 @@ var Ailments = class extends CustomType {
     this.brew = brew2;
   }
 };
-var Ailments$Ailments = /* @__PURE__ */ __name((chill, root, weak, poison, stun, stacks, venom, brew2) => new Ailments(chill, root, weak, poison, stun, stacks, venom, brew2), "Ailments$Ailments");
+var Ailments$Ailments = /* @__PURE__ */ __name((chill, root2, weak, poison, stun, stacks, venom, brew2) => new Ailments(chill, root2, weak, poison, stun, stacks, venom, brew2), "Ailments$Ailments");
 var Ailments$isAilments = /* @__PURE__ */ __name((value) => value instanceof Ailments, "Ailments$isAilments");
 var Ailments$Ailments$chill = /* @__PURE__ */ __name((value) => value.chill, "Ailments$Ailments$chill");
 var Ailments$Ailments$0 = /* @__PURE__ */ __name((value) => value.chill, "Ailments$Ailments$0");
@@ -24700,8 +24700,8 @@ function hop_off(e2, level, px) {
   let _block;
   let $3 = square_root(slam_hop * slam_hop + 2 * g2 * drop2);
   if ($3 instanceof Ok) {
-    let root = $3[0];
-    _block = divideFloat(slam_hop + root, g2);
+    let root2 = $3[0];
+    _block = divideFloat(slam_hop + root2, g2);
   } else {
     _block = divideFloat(2 * slam_hop, g2);
   }
@@ -90964,24 +90964,24 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   }
   __name(drawTeacher, "drawTeacher");
   function kitTiles(p2) {
-    const tiles = [];
+    const tiles2 = [];
     for (const s2 of p2.loadout.toArray()) {
       const when3 = when2(s2.trigger), what = name(s2.effect), lv = skill_level(p2, s2.effect);
-      tiles.push({ k: "skill", name: what[0].toUpperCase() + what.slice(1), sub: lv > 1 ? `level ${lv}` : when3, detail: `${lv > 1 ? `Level ${lv}. ` : ""}${describe(s2)}` });
+      tiles2.push({ k: "skill", name: what[0].toUpperCase() + what.slice(1), sub: lv > 1 ? `level ${lv}` : when3, detail: `${lv > 1 ? `Level ${lv}. ` : ""}${describe(s2)}` });
     }
     const m2 = p2.mods;
-    if (m2.air_jumps > 0) tiles.push({ k: "move", name: "Air jump", sub: `\xD7${m2.air_jumps}`, detail: `Jump ${m2.air_jumps === 1 ? "once" : `${m2.air_jumps} times`} in the air.` });
-    if (m2.dashes > 0) tiles.push({ k: "move", name: "Dash", sub: `\xD7${m2.dashes}`, detail: `${m2.dashes} dash charge${m2.dashes > 1 ? "s" : ""}. They refill when you land.` });
-    if (m2.wall_jump) tiles.push({ k: "move", name: "Wall-jump", sub: "move", detail: "Jump off walls." });
-    if (m2.slow_fall) tiles.push({ k: "move", name: "Slow fall", sub: "move", detail: "Hold jump while falling to drift down." });
+    if (m2.air_jumps > 0) tiles2.push({ k: "move", name: "Air jump", sub: `\xD7${m2.air_jumps}`, detail: `Jump ${m2.air_jumps === 1 ? "once" : `${m2.air_jumps} times`} in the air.` });
+    if (m2.dashes > 0) tiles2.push({ k: "move", name: "Dash", sub: `\xD7${m2.dashes}`, detail: `${m2.dashes} dash charge${m2.dashes > 1 ? "s" : ""}. They refill when you land.` });
+    if (m2.wall_jump) tiles2.push({ k: "move", name: "Wall-jump", sub: "move", detail: "Jump off walls." });
+    if (m2.slow_fall) tiles2.push({ k: "move", name: "Slow fall", sub: "move", detail: "Hold jump while falling to drift down." });
     const all3 = m2.rules.toArray(), rules = all3.filter((r2, i2) => all3.findIndex((q2) => q2.constructor === r2.constructor) === i2);
     const ks2 = keystone_rule(class_name(getWorld()))[0];
     rules.forEach((r2) => {
       const text2 = grant_name(new GrantRule(r2)), lv = rule_level(p2, r2);
       const named = text2.includes(": ");
-      tiles.push({ k: "rule", name: named ? text2.split(": ")[0] : text2.split(" ").slice(0, 2).join(" "), sub: ks2 && r2.constructor === ks2.constructor ? "keystone" : lv > 1 ? `level ${lv}` : "rule", detail: named ? text2.split(": ").slice(1).join(": ") : text2 });
+      tiles2.push({ k: "rule", name: named ? text2.split(": ")[0] : text2.split(" ").slice(0, 2).join(" "), sub: ks2 && r2.constructor === ks2.constructor ? "keystone" : lv > 1 ? `level ${lv}` : "rule", detail: named ? text2.split(": ").slice(1).join(": ") : text2 });
     });
-    return tiles;
+    return tiles2;
   }
   __name(kitTiles, "kitTiles");
   function cardLines(d2, f2) {
@@ -91152,14 +91152,14 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     }
     __name(vitals, "vitals");
     function kit(y0, named = true) {
-      const tiles = kitTiles(p2), ly = y0 + 16 * T2;
+      const tiles2 = kitTiles(p2), ly = y0 + 16 * T2;
       if (named) say("Kit", x2 + 18, ly, F2.section, SECTION);
       const KIT_N = 3, KW = (sw - 46) / 3, KH = 72 * T2;
-      if (tiles.length > KIT_N && !onBadge) say(`${tiles.length} total \xB7 ${padIn2() ? padName("X", padIn2()) : "X"} to browse`, x2 + sw - 18, ly, F2.small, SECTION, "right");
-      if (!tiles.length) say("Choose a class to get your kit.", x2 + 18, ly + 44 * T2, F2.body, SECTION);
-      const ki2 = tiles.length ? kitIndex % tiles.length : 0;
-      const start2 = Math.max(0, Math.min(ki2 - 1, tiles.length - KIT_N));
-      tiles.slice(start2, start2 + KIT_N).forEach((t2, j2) => {
+      if (tiles2.length > KIT_N && !onBadge) say(`${tiles2.length} total \xB7 ${padIn2() ? padName("X", padIn2()) : "X"} to browse`, x2 + sw - 18, ly, F2.small, SECTION, "right");
+      if (!tiles2.length) say("Choose a class to get your kit.", x2 + 18, ly + 44 * T2, F2.body, SECTION);
+      const ki2 = tiles2.length ? kitIndex % tiles2.length : 0;
+      const start2 = Math.max(0, Math.min(ki2 - 1, tiles2.length - KIT_N));
+      tiles2.slice(start2, start2 + KIT_N).forEach((t2, j2) => {
         const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 10, on5 = i2 === ki2;
         ctx3.fillStyle = "#fff";
         ctx3.strokeStyle = on5 ? INK2 : "rgba(59,43,37,0.35)";
@@ -91174,7 +91174,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         say(fit(t2.name, F2.strong, KW - 8), kx + KW / 2, ky + 48 * T2, F2.strong, STRONG, "center");
         say(fit(t2.sub, F2.sub, KW - 8), kx + KW / 2, ky + 65 * T2, F2.sub, SECTION, "center");
       });
-      if (tiles.length) clamp5(wrap(tiles[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 10 + KH + (24 + i2 * 21) * T2, F2.kit, BODY));
+      if (tiles2.length) clamp5(wrap(tiles2[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 10 + KH + (24 + i2 * 21) * T2, F2.kit, BODY));
     }
     __name(kit, "kit");
     const m2 = p2.mods, found2 = foundCombos(), tabs = sheetTabs();
@@ -93071,8 +93071,8 @@ var glowMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 128, 128, (
   g2.fillStyle = r2;
   g2.fillRect(0, 0, 128, 128);
 }), "glowMap");
-var dotMap = /* @__PURE__ */ __name((THREE, fill, soft) => canvasTexture(THREE, 64, 64, (g2) => {
-  if (soft) {
+var dotMap = /* @__PURE__ */ __name((THREE, fill, soft2) => canvasTexture(THREE, 64, 64, (g2) => {
+  if (soft2) {
     const r2 = g2.createRadialGradient(32, 32, 4, 32, 32, 30);
     r2.addColorStop(0, fill);
     r2.addColorStop(1, "rgba(240,232,224,0)");
@@ -93741,12 +93741,12 @@ function wallAt(r2, open, [a2, b2]) {
 __name(wallAt, "wallAt");
 function shapes(solids2) {
   const e2 = 0.02, meet = /* @__PURE__ */ __name((a2, b2) => a2.x <= b2.x + b2.w + e2 && b2.x <= a2.x + a2.w + e2 && a2.y <= b2.y + b2.h + e2 && b2.y <= a2.y + a2.h + e2, "meet");
-  const group4 = solids2.map((_2, i2) => i2), root = /* @__PURE__ */ __name((i2) => group4[i2] === i2 ? i2 : group4[i2] = root(group4[i2]), "root");
+  const group4 = solids2.map((_2, i2) => i2), root2 = /* @__PURE__ */ __name((i2) => group4[i2] === i2 ? i2 : group4[i2] = root2(group4[i2]), "root");
   solids2.forEach((a2, i2) => solids2.forEach((b2, j2) => {
-    if (j2 > i2 && meet(a2, b2)) group4[root(j2)] = root(i2);
+    if (j2 > i2 && meet(a2, b2)) group4[root2(j2)] = root2(i2);
   }));
   const out = /* @__PURE__ */ new Map();
-  solids2.forEach((r2, i2) => out.set(root(i2), [...out.get(root(i2)) ?? [], r2]));
+  solids2.forEach((r2, i2) => out.set(root2(i2), [...out.get(root2(i2)) ?? [], r2]));
   return [...out.values()];
 }
 __name(shapes, "shapes");
@@ -95451,6 +95451,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Secret rooms have their own look: back-wall arches and warm candle light.",
     "Light fades smoothly: no more blocky steps around fires and fire bolt hits.",
     "Bard: Downbeat now stuns a foe you hit with a downward air attack. Footholds: new players get their first one at the second boss.",
     "Linkers hop back behind their ally when you rush them.",
@@ -95812,8 +95813,8 @@ var labRows = /* @__PURE__ */ __name(() => [
 function fireboltPose(s2, roomTime, back3 = 0) {
   const age = 1.2 - s2.ttl;
   const launch = Math.round((roomTime - age) * 1e3);
-  const hash2 = Math.imul(launch + s2.owner * 31, 2654435761) >>> 0;
-  const degrees = (hash2 >>> 31 ? -1 : 1) * (5 + 4 * (hash2 >>> 16 & 32767) / 32767);
+  const hash3 = Math.imul(launch + s2.owner * 31, 2654435761) >>> 0;
+  const degrees = (hash3 >>> 31 ? -1 : 1) * (5 + 4 * (hash3 >>> 16 & 32767) / 32767);
   const angle = Math.atan2(s2.vy, s2.vx);
   const slope = Math.tan(angle + Math.PI / 2 + degrees * Math.PI / 180) - s2.vx / -s2.vy;
   const t2 = Math.min(1, Math.max(0, (age - back3) * -s2.vy / 4));
@@ -96245,10 +96246,10 @@ function createLight(THREE, renderer2, scene2) {
   const rt2 = new THREE.WebGLRenderTarget(1, 1, poolTargetOptions(THREE, renderer2.extensions));
   const keyScene = new THREE.Scene(), lightScene = new THREE.Scene(), lightCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   lightCam.position.z = 50;
-  const quad2 = new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, 0);
-  const mask2 = new THREE.InstancedMesh(quad2, new THREE.MeshBasicMaterial({ color: 65280, depthTest: false, depthWrite: false }), BLOCKS);
+  const quad3 = new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, 0);
+  const mask2 = new THREE.InstancedMesh(quad3, new THREE.MeshBasicMaterial({ color: 65280, depthTest: false, depthWrite: false }), BLOCKS);
   const add4 = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthTest: false, depthWrite: false };
-  const soft = new THREE.InstancedMesh(quad2, new THREE.ShaderMaterial({
+  const soft2 = new THREE.InstancedMesh(quad3, new THREE.ShaderMaterial({
     ...add4,
     vertexShader: `varying vec2 p, s; // (p: tiles from the block's corner; s: its size)
       void main() {
@@ -96259,8 +96260,8 @@ function createLight(THREE, renderer2, scene2) {
     fragmentShader: `varying vec2 p, s;
       void main() { vec2 e = min(p, s - p); gl_FragColor = vec4(0.0, 0.0, smoothstep(-${FEATHER.toFixed(2)}, ${FEATHER.toFixed(2)}, min(e.x, e.y)), 0.0); }`
   }), BLOCKS);
-  soft.instanceMatrix = mask2.instanceMatrix;
-  const lidQuad = quad2.clone().setAttribute("cap", new THREE.InstancedBufferAttribute(new Float32Array(BLOCKS), 1));
+  soft2.instanceMatrix = mask2.instanceMatrix;
+  const lidQuad = quad3.clone().setAttribute("cap", new THREE.InstancedBufferAttribute(new Float32Array(BLOCKS), 1));
   const lids = new THREE.InstancedMesh(lidQuad, new THREE.ShaderMaterial({
     ...add4,
     uniforms: { wave: { value: 0 } },
@@ -96276,7 +96277,7 @@ function createLight(THREE, renderer2, scene2) {
         gl_FragColor = vec4(1.0 - smoothstep(foot, foot + ${LID.toFixed(2)}, d), 0.0, 0.0, 0.0);
       }`
   }), BLOCKS);
-  [mask2.renderOrder, soft.renderOrder, lids.renderOrder] = [0, 1, 2];
+  [mask2.renderOrder, soft2.renderOrder, lids.renderOrder] = [0, 1, 2];
   const own2 = new THREE.ShaderMaterial({
     ...add4,
     blendSrc: THREE.ZeroFactor,
@@ -96325,8 +96326,8 @@ function createLight(THREE, renderer2, scene2) {
   discs.geometry.setAttribute("contact", contact);
   const tails = impactTails();
   discs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
-  for (const o2 of [mask2, soft, lids, discs]) o2.frustumCulled = false;
-  keyScene.add(mask2, soft, lids);
+  for (const o2 of [mask2, soft2, lids, discs]) o2.frustumCulled = false;
+  keyScene.add(mask2, soft2, lids);
   lightScene.add(discs);
   const u2 = {
     poolTile: { value: poolNoise(THREE) },
@@ -96385,7 +96386,7 @@ function createLight(THREE, renderer2, scene2) {
     room5 = level;
     const rs2 = level.toArray(), floor2 = Math.min(...rs2.map((r2) => r2.y));
     blocks3 = rs2;
-    mask2.count = soft.count = Math.min(rs2.length, BLOCKS);
+    mask2.count = soft2.count = Math.min(rs2.length, BLOCKS);
     rs2.slice(0, BLOCKS).forEach((r2, i2) => {
       const b2 = r2.one_way ? plankDrawn(r2) : r2, deep = r2.y === floor2 && !r2.one_way ? 50 : 0;
       mask2.setMatrixAt(i2, m2.makeScale(b2.w, b2.h + deep, 1).setPosition(b2.x, b2.y - deep, 0));
@@ -96518,9 +96519,679 @@ function createLight(THREE, renderer2, scene2) {
     renderer2.setClearColor(clear3, wasAlpha);
   }
   __name(frame2, "frame");
-  return { frame: frame2 };
+  function warmCandle(map5) {
+    if (!labOn("lighting") || labLevel("lighting") <= 0 || !map5) return;
+    const was2 = renderer2.getRenderTarget(), face = renderer2.getActiveCubeFace(), mip = renderer2.getActiveMipmapLevel();
+    const previousMap = own2.uniforms.map.value;
+    try {
+      own2.uniforms.map.value = map5;
+      renderer2.setRenderTarget(keyRt);
+      renderer2.render(new THREE.Mesh(layer.geometry, own2), lightCam);
+    } finally {
+      own2.uniforms.map.value = previousMap;
+      renderer2.setRenderTarget(was2, face, mip);
+    }
+  }
+  __name(warmCandle, "warmCandle");
+  return { frame: frame2, warmCandle };
 }
 __name(createLight, "createLight");
+
+// secretlook.js
+var PROPS = {
+  grotto: [["drip", 13.6, 7], ["glow", 8.5, 0]],
+  nook: [["candles", 1.1, 0], ["drip", 3.6, 4]],
+  well: [["sky", 5, 4], ["drip", 8.5, 24], ["candles", 1.2, 16]],
+  cavern: [["glow", 17.5, 2], ["glow", 6.6, 1], ["drip", 13.5, 13]],
+  altar: [["sky", 12, 3], ["candles", 10.45, 6], ["candles", 13.55, 6], ["banner", 8, 12], ["banner", 16, 12]],
+  chasm: [["mist", 8, 16, 3.2], ["rope", 10.8, 5.7], ["rope", 13.2, 5.7], ["drip", 12, 13]],
+  pillars: [["drip", 7, 2], ["drip", 17, 3], ["glow", 9.5, 0]],
+  sinkhole: [["mist", 8.2, 16, 2.4], ["drip", 3.6, 12], ["glow", 14.2, 0]]
+};
+var CANDLE_TALL = 0.7;
+var HALF = { glow: 0.58, candles: CANDLE_TALL * 256 / 204 / 2 };
+var BANNER_W = 1.3;
+var BANNER_L = 3.4;
+var ROPE_L = 1.6;
+var mirrored2 = /* @__PURE__ */ __name((room5) => room5.door.x > room5.w / 2, "mirrored");
+var rectsOf = /* @__PURE__ */ __name((room5) => room5.template.level.toArray(), "rectsOf");
+function propsOf(room5) {
+  const flip3 = mirrored2(room5), X4 = /* @__PURE__ */ __name((x2) => flip3 ? room5.w - x2 : x2, "X");
+  return (PROPS[room5.name] ?? []).map(([kind2, a2, b2, c2]) => {
+    if (kind2 === "mist") {
+      const [x0, x1] = flip3 ? [X4(b2), X4(a2)] : [a2, b2];
+      return { kind: kind2, x0, x1, top: c2 };
+    }
+    if (kind2 === "sky") return { kind: kind2, x: X4(a2), w: b2, from: room5.h };
+    if (kind2 === "drip" || kind2 === "banner" || kind2 === "rope") return { kind: kind2, x: X4(a2), from: b2 };
+    return { kind: kind2, x: X4(a2), y: b2 };
+  });
+}
+__name(propsOf, "propsOf");
+function landing2(rects2, x2, from) {
+  let y2 = -Infinity;
+  for (const r2 of rects2) if (x2 > r2.x && x2 < r2.x + r2.w && r2.y + r2.h <= from + 1e-6 && r2.y + r2.h > y2) y2 = r2.y + r2.h;
+  return y2;
+}
+__name(landing2, "landing");
+var LIGHT_UP = 400;
+var lightUp = /* @__PURE__ */ __name((ms2) => {
+  const t2 = Math.min(1, Math.max(0, ms2 / LIGHT_UP));
+  return 1 - (1 - t2) ** 2;
+}, "lightUp");
+var ZONE = {
+  Forest: { tint: "#55453a", cool: "#8a8aa8", shaft: [1, 0.9, 0.62], life: [0.8, 1, 0.42], glow: [["hedgelands", "mushrooms", 0.55]], flies: true, banner: "#4d6a38" },
+  Mine: { tint: "#a08676", cool: "#9a94b2", shaft: [1, 0.66, 0.36], life: [0.35, 0.95, 0.8], glow: [["warren", "glowcaps", 0.6], ["warren", "crystal", 0.75]], banner: "#6e3a28" },
+  Castle: { tint: "#5c5058", cool: "#8a88ac", shaft: [1, 0.76, 0.5], life: [1, 0.72, 0.36], glow: [["spire", "candles", 0.6]], banner: "#77303c" },
+  Spire: { tint: "#56627a", cool: "#8890b4", shaft: [0.68, 0.82, 1], life: [0.6, 0.85, 1], glow: [["summit", "crystals", 0.6]], banner: "#33507a" }
+};
+var zoneOf = /* @__PURE__ */ __name((zone) => ZONE[zone] ?? ZONE.Forest, "zoneOf");
+var CANDLE = [1, 0.72, 0.36];
+var WALL_Z = -3;
+var MIST_Z = -0.75;
+var DRIP_Z = -0.65;
+var PROP_Z = 0.05;
+var FADE_Z = 0.14;
+var GLOW_Z = 0.16;
+var PX2 = 32;
+var hash = /* @__PURE__ */ __name((x2) => {
+  const s2 = Math.sin(x2 * 127.1) * 43758.5453;
+  return s2 - Math.floor(s2);
+}, "hash");
+var rgba = /* @__PURE__ */ __name(([r2, g2, b2], a2) => `rgba(${Math.round(r2 * 255)},${Math.round(g2 * 255)},${Math.round(b2 * 255)},${a2})`, "rgba");
+function paintWall(g2, room5, zone, fill, span) {
+  const { w: w2, h: h2 } = room5, z2 = zoneOf(zone), rects2 = rectsOf(room5);
+  g2.setTransform(PX2, 0, 0, -PX2, 0, h2 * PX2);
+  if (fill) {
+    const t2 = fillTile(fill, span);
+    g2.save();
+    g2.setTransform(1, 0, 0, 1, 0, 0);
+    for (let y2 = 0; y2 < g2.canvas.height; y2 += t2.height) for (let x2 = 0; x2 < g2.canvas.width; x2 += t2.width) g2.drawImage(t2, x2, y2);
+    g2.restore();
+  } else {
+    g2.fillStyle = "#b8a48e";
+    g2.fillRect(0, 0, w2, h2);
+  }
+  g2.globalCompositeOperation = "multiply";
+  g2.fillStyle = z2.tint;
+  g2.fillRect(0, 0, w2, h2);
+  g2.globalCompositeOperation = "source-over";
+  DETAIL[zone]?.(g2, room5);
+  for (const p2 of propsOf(room5)) if (p2.kind === "banner") banner(g2, p2.x, p2.from, z2.banner);
+  soft(g2, room5, "source-over", (s2) => {
+    s2.fillStyle = "rgba(8,4,2,0.55)";
+    s2.beginPath();
+    for (const r2 of rects2) {
+      const x0 = Math.max(-1, r2.x - 0.12), y0 = Math.max(-1, r2.y - 0.22), x1 = Math.min(w2 + 1, r2.x + r2.w + 0.12), y1 = Math.min(h2 + 1, r2.y + r2.h + 0.08);
+      if (x1 > x0 && y1 > y0) s2.rect(x0, y0, x1 - x0, y1 - y0);
+    }
+    s2.fill();
+  });
+  const edge = /* @__PURE__ */ __name((x0, y0, x1, y1, a2) => {
+    const gr2 = g2.createLinearGradient(x0, y0, x1, y1);
+    gr2.addColorStop(0, `rgba(6,3,2,${a2})`);
+    gr2.addColorStop(1, "rgba(6,3,2,0)");
+    return gr2;
+  }, "edge");
+  const D2 = Math.min(3, w2 / 3, h2 / 3);
+  for (const [x0, y0, x1, y1, a2] of [[0, h2, 0, h2 - D2, 0.5], [0, 0, 0, D2, 0.25], [0, 0, D2, 0, 0.4], [w2, 0, w2 - D2, 0, 0.4]]) {
+    g2.fillStyle = edge(x0, y0, x1, y1, a2);
+    g2.fillRect(0, 0, w2, h2);
+  }
+  g2.globalCompositeOperation = "multiply";
+  g2.fillStyle = z2.cool;
+  g2.fillRect(0, 0, w2, h2);
+  g2.globalCompositeOperation = "screen";
+  const pool3 = /* @__PURE__ */ __name((x2, y2, r2, c2, a2) => {
+    const gr2 = g2.createRadialGradient(x2, y2, 0, x2, y2, r2);
+    gr2.addColorStop(0, rgba(c2, a2));
+    gr2.addColorStop(0.45, rgba(c2, a2 * 0.4));
+    gr2.addColorStop(1, rgba(c2, 0));
+    g2.fillStyle = gr2;
+    g2.fillRect(x2 - r2, y2 - r2, 2 * r2, 2 * r2);
+  }, "pool");
+  const door = room5.door, flip3 = mirrored2(room5);
+  pool3(flip3 ? w2 : 0, door.y + door.h / 2, Math.min(13, Math.max(6, w2 * 0.6)), z2.shaft, 0.42);
+  pool3(room5.prize[0], room5.prize[1] + 0.9, 2.6, [1, 0.8, 0.35], 0.3);
+  for (const p2 of propsOf(room5)) if (p2.kind === "sky") soft(g2, room5, "screen", (s2) => {
+    const gr2 = s2.createLinearGradient(0, p2.from, 0, p2.from - 9);
+    gr2.addColorStop(0, rgba(z2.shaft, 0.3));
+    gr2.addColorStop(1, rgba(z2.shaft, 0));
+    s2.fillStyle = gr2;
+    s2.fillRect(p2.x - p2.w / 2 - 0.2, p2.from - 9, p2.w + 0.4, 9.5);
+  });
+  g2.globalCompositeOperation = "source-over";
+}
+__name(paintWall, "paintWall");
+var FILL_CONTRAST = 2.2;
+var tiles = /* @__PURE__ */ new WeakMap();
+function fillTile(fill, span) {
+  const px = Math.max(8, Math.round(span * 0.7 * PX2)), got = tiles.get(fill);
+  if (got?.width === px) return got;
+  const c2 = Object.assign(document.createElement("canvas"), { width: px, height: px }), g2 = c2.getContext("2d", { willReadFrequently: true });
+  g2.imageSmoothingQuality = "high";
+  g2.drawImage(fill, 0, 0, px, px);
+  const img = g2.getImageData(0, 0, px, px), d2 = img.data, mean = [0, 0, 0];
+  for (let i2 = 0; i2 < d2.length; i2 += 4) for (let k2 = 0; k2 < 3; k2++) mean[k2] += d2[i2 + k2] / (px * px);
+  for (let i2 = 0; i2 < d2.length; i2 += 4) for (let k2 = 0; k2 < 3; k2++) d2[i2 + k2] = mean[k2] + (d2[i2 + k2] - mean[k2]) * FILL_CONTRAST;
+  g2.putImageData(img, 0, 0);
+  tiles.set(fill, c2);
+  return c2;
+}
+__name(fillTile, "fillTile");
+var SOFT = 4;
+function soft(g2, { w: w2, h: h2 }, op2, draw) {
+  const c2 = Object.assign(document.createElement("canvas"), { width: Math.ceil(w2 * SOFT), height: Math.ceil(h2 * SOFT) }), s2 = c2.getContext("2d");
+  s2.filter = "blur(2px)";
+  s2.setTransform(SOFT, 0, 0, -SOFT, 0, h2 * SOFT);
+  draw(s2);
+  g2.save();
+  g2.setTransform(1, 0, 0, 1, 0, 0);
+  g2.globalCompositeOperation = op2;
+  g2.imageSmoothingQuality = "high";
+  g2.drawImage(c2, 0, 0, g2.canvas.width, g2.canvas.height);
+  g2.restore();
+}
+__name(soft, "soft");
+var DETAIL = {
+  // soil in bands, stones in it, and roots down from the roof
+  Forest(g2, { w: w2, h: h2 }) {
+    for (let k2 = 0; k2 < Math.ceil(h2 / 3); k2++) {
+      const y0 = 1.2 + k2 * 3 + hash(k2 + 0.3) * 1.2, t2 = 0.5 + hash(k2 + 0.7) * 0.7;
+      g2.beginPath();
+      for (let x2 = 0; x2 <= w2 + 0.5; x2 += 0.5) g2.lineTo(x2, y0 + Math.sin(x2 * 0.45 + k2 * 2) * 0.35);
+      for (let x2 = w2 + 0.5; x2 >= 0; x2 -= 0.5) g2.lineTo(x2, y0 + t2 + Math.sin(x2 * 0.38 + k2) * 0.3);
+      g2.fillStyle = "rgba(24,12,6,0.33)";
+      g2.fill();
+    }
+    for (let i2 = 0; i2 < w2 * h2 * 0.12; i2++) {
+      g2.beginPath();
+      g2.ellipse(hash(i2 + 0.1) * w2, hash(i2 + 0.2) * h2, 0.12 + hash(i2 + 0.3) * 0.16, 0.08 + hash(i2 + 0.4) * 0.1, hash(i2) * 3, 0, Math.PI * 2);
+      g2.fillStyle = "rgba(255,236,210,0.11)";
+      g2.fill();
+    }
+    g2.lineCap = "round";
+    for (let i2 = 0; i2 < w2 / 3.5; i2++) root(g2, (i2 + 0.3 + hash(i2 + 5.1) * 0.5) * 3.5, h2 + 0.1, 1.6 + hash(i2 + 5.2) * 2.4, i2);
+  },
+  // the timbers that hold the roof up, and crystals in the rock
+  Mine(g2, { w: w2, h: h2 }) {
+    for (let x2 = 3.2; x2 < w2 - 0.5; x2 += 6.5) {
+      g2.fillStyle = "rgba(52,32,18,0.8)";
+      g2.fillRect(x2 - 0.24, 0, 0.48, h2);
+      g2.strokeStyle = "rgba(20,10,4,0.5)";
+      g2.lineWidth = 0.04;
+      for (const d2 of [-0.1, 0.06]) {
+        g2.beginPath();
+        g2.moveTo(x2 + d2, 0);
+        g2.lineTo(x2 + d2, h2);
+        g2.stroke();
+      }
+      g2.fillStyle = "rgba(210,150,90,0.24)";
+      g2.fillRect(x2 - 0.24, 0, 0.07, h2);
+      g2.fillStyle = "rgba(52,32,18,0.85)";
+      g2.beginPath();
+      g2.moveTo(x2 - 0.24, h2 - 1.1);
+      g2.lineTo(x2 - 1.1, h2 - 1.1);
+      g2.lineTo(x2 - 0.24, h2 - 2);
+      g2.closePath();
+      g2.fill();
+      g2.beginPath();
+      g2.moveTo(x2 + 0.24, h2 - 1.1);
+      g2.lineTo(x2 + 1.1, h2 - 1.1);
+      g2.lineTo(x2 + 0.24, h2 - 2);
+      g2.closePath();
+      g2.fill();
+    }
+    g2.fillStyle = "rgba(52,32,18,0.8)";
+    g2.fillRect(0, h2 - 1.1, w2, 0.42);
+    g2.fillStyle = "rgba(210,150,90,0.18)";
+    g2.fillRect(0, h2 - 1.1, w2, 0.06);
+    for (let i2 = 0; i2 < Math.max(2, w2 / 7); i2++) crystals(g2, hash(i2 + 2.1) * (w2 - 2) + 1, 0.8 + hash(i2 + 2.2) * (h2 - 2), i2);
+  },
+  // courses of dressed stone, and a dark arched niche or two
+  Castle(g2, { w: w2, h: h2 }) {
+    g2.lineWidth = 0.05;
+    for (let y2 = 0.75, row = 0; y2 < h2; y2 += 0.75, row++) {
+      g2.strokeStyle = "rgba(10,6,8,0.32)";
+      g2.beginPath();
+      g2.moveTo(0, y2);
+      g2.lineTo(w2, y2);
+      g2.stroke();
+      for (let x2 = row % 2 * 0.75; x2 < w2; x2 += 1.5) {
+        g2.beginPath();
+        g2.moveTo(x2, y2 - 0.75);
+        g2.lineTo(x2, y2);
+        g2.stroke();
+      }
+      g2.strokeStyle = "rgba(255,236,214,0.07)";
+      g2.beginPath();
+      g2.moveTo(0, y2 - 0.07);
+      g2.lineTo(w2, y2 - 0.07);
+      g2.stroke();
+    }
+    for (let i2 = 0; i2 < Math.max(1, Math.floor(w2 / 9)); i2++) niche(g2, (i2 + 0.5) * (w2 / Math.max(1, Math.floor(w2 / 9))) + (hash(i2 + 3.3) - 0.5) * 2, Math.min(h2 - 3.2, 2.6 + hash(i2 + 3.4) * 2));
+  },
+  // sheets of ice in the granite, cracked, frost along the roof
+  Spire(g2, { w: w2, h: h2 }) {
+    for (let i2 = 0; i2 < w2 * h2 * 0.03; i2++) {
+      const cx = hash(i2 + 4.1) * w2, cy = hash(i2 + 4.2) * h2, r2 = 0.8 + hash(i2 + 4.3) * 1.6;
+      g2.beginPath();
+      for (let k2 = 0; k2 < 6; k2++) {
+        const a2 = k2 / 6 * Math.PI * 2 + hash(i2 + k2), d2 = r2 * (0.6 + hash(i2 * 7 + k2) * 0.5);
+        g2.lineTo(cx + Math.cos(a2) * d2, cy + Math.sin(a2) * d2 * 0.8);
+      }
+      g2.closePath();
+      g2.fillStyle = "rgba(190,220,255,0.12)";
+      g2.fill();
+      g2.strokeStyle = "rgba(225,240,255,0.24)";
+      g2.lineWidth = 0.04;
+      g2.stroke();
+    }
+    g2.strokeStyle = "rgba(230,244,255,0.24)";
+    g2.lineWidth = 0.035;
+    for (let i2 = 0; i2 < w2 / 4; i2++) {
+      let x2 = hash(i2 + 6.1) * w2, y2 = hash(i2 + 6.2) * h2;
+      g2.beginPath();
+      g2.moveTo(x2, y2);
+      for (let k2 = 0; k2 < 6; k2++) {
+        x2 += (hash(i2 * 9 + k2) - 0.5) * 1.4;
+        y2 += (hash(i2 * 9 + k2 + 0.5) - 0.5) * 1.4;
+        g2.lineTo(x2, y2);
+      }
+      g2.stroke();
+    }
+    const fr2 = g2.createLinearGradient(0, h2, 0, h2 - 1.4);
+    fr2.addColorStop(0, "rgba(235,245,255,0.16)");
+    fr2.addColorStop(1, "rgba(235,245,255,0)");
+    g2.fillStyle = fr2;
+    g2.fillRect(0, h2 - 1.4, w2, 1.4);
+  }
+};
+function root(g2, x2, top, len, i2) {
+  const seg = /* @__PURE__ */ __name((x0, y0, l2, wid, s2) => {
+    const x1 = x0 + (hash(s2 + 0.1) - 0.5) * l2 * 0.5, y1 = y0 - l2;
+    g2.strokeStyle = "rgba(28,16,8,0.75)";
+    g2.lineWidth = wid;
+    g2.beginPath();
+    g2.moveTo(x0, y0);
+    g2.bezierCurveTo(x0 + (hash(s2 + 0.2) - 0.5) * 0.8, y0 - l2 * 0.4, x1 - (hash(s2 + 0.3) - 0.5) * 0.8, y1 + l2 * 0.3, x1, y1);
+    g2.stroke();
+    return [x1, y1];
+  }, "seg");
+  const [ex, ey] = seg(x2, top, len, 0.14, i2 * 13);
+  for (let k2 = 0; k2 < 3; k2++) {
+    const f2 = 0.3 + k2 * 0.22;
+    seg(x2 + (ex - x2) * f2, top - len * f2, len * (0.35 - k2 * 0.06), 0.06, i2 * 13 + k2 + 1);
+  }
+  seg(ex, ey, 0.5, 0.05, i2 * 13 + 7);
+}
+__name(root, "root");
+function crystals(g2, x2, y2, i2) {
+  const glow = g2.createRadialGradient(x2, y2 + 0.3, 0, x2, y2 + 0.3, 1.3);
+  glow.addColorStop(0, "rgba(150,120,255,0.16)");
+  glow.addColorStop(1, "rgba(150,120,255,0)");
+  g2.fillStyle = glow;
+  g2.fillRect(x2 - 1.3, y2 - 1, 2.6, 2.6);
+  for (let k2 = 0; k2 < 4; k2++) {
+    const a2 = -0.6 + k2 * 0.4 + (hash(i2 + k2) - 0.5) * 0.2, l2 = 0.4 + hash(i2 * 3 + k2) * 0.45, bx = x2 + (k2 - 1.5) * 0.14;
+    const tx = bx + Math.sin(a2) * l2, ty = y2 + Math.cos(a2) * l2, n2 = 0.08;
+    g2.beginPath();
+    g2.moveTo(bx - n2, y2);
+    g2.lineTo(tx - n2 * 0.6, ty - n2);
+    g2.lineTo(tx, ty + n2 * 0.4);
+    g2.lineTo(tx + n2 * 0.6, ty - n2);
+    g2.lineTo(bx + n2, y2);
+    g2.closePath();
+    g2.fillStyle = k2 % 2 ? "rgba(120,180,230,0.4)" : "rgba(165,125,235,0.42)";
+    g2.fill();
+    g2.strokeStyle = "rgba(230,220,255,0.3)";
+    g2.lineWidth = 0.03;
+    g2.stroke();
+  }
+}
+__name(crystals, "crystals");
+function niche(g2, x2, y2) {
+  const W3 = 1.1, H3 = 1.9;
+  g2.beginPath();
+  g2.moveTo(x2 - W3 / 2, y2);
+  g2.lineTo(x2 - W3 / 2, y2 + H3 - W3 / 2);
+  g2.arc(x2, y2 + H3 - W3 / 2, W3 / 2, Math.PI, 0, true);
+  g2.lineTo(x2 + W3 / 2, y2);
+  g2.closePath();
+  g2.fillStyle = "rgba(8,5,8,0.55)";
+  g2.fill();
+  g2.strokeStyle = "rgba(255,230,200,0.1)";
+  g2.lineWidth = 0.08;
+  g2.stroke();
+  g2.fillStyle = "rgba(255,230,200,0.08)";
+  g2.fillRect(x2 - W3 / 2 - 0.15, y2 - 0.16, W3 + 0.3, 0.16);
+}
+__name(niche, "niche");
+function banner(g2, x2, from, colour) {
+  const L2 = BANNER_L, W3 = BANNER_W, top = from - 0.15;
+  g2.fillStyle = "rgba(30,20,12,0.85)";
+  g2.fillRect(x2 - W3 / 2 - 0.15, top - 0.1, W3 + 0.3, 0.14);
+  g2.beginPath();
+  g2.moveTo(x2 - W3 / 2, top);
+  g2.lineTo(x2 + W3 / 2, top);
+  g2.lineTo(x2 + W3 / 2, top - L2);
+  g2.lineTo(x2, top - L2 + 0.5);
+  g2.lineTo(x2 - W3 / 2, top - L2);
+  g2.closePath();
+  g2.fillStyle = colour;
+  g2.globalAlpha = 0.78;
+  g2.fill();
+  g2.globalAlpha = 1;
+  const shade2 = g2.createLinearGradient(x2 - W3 / 2, 0, x2 + W3 / 2, 0);
+  shade2.addColorStop(0, "rgba(0,0,0,0.3)");
+  shade2.addColorStop(0.35, "rgba(0,0,0,0)");
+  shade2.addColorStop(0.7, "rgba(0,0,0,0.05)");
+  shade2.addColorStop(1, "rgba(0,0,0,0.35)");
+  g2.fillStyle = shade2;
+  g2.fill();
+  g2.strokeStyle = "rgba(214,170,64,0.55)";
+  g2.lineWidth = 0.05;
+  g2.beginPath();
+  g2.moveTo(x2 - W3 / 2 + 0.1, top - 0.1);
+  g2.lineTo(x2 - W3 / 2 + 0.1, top - L2 + 0.12);
+  g2.moveTo(x2 + W3 / 2 - 0.1, top - 0.1);
+  g2.lineTo(x2 + W3 / 2 - 0.1, top - L2 + 0.12);
+  g2.stroke();
+  const cy = top - L2 * 0.42, r2 = W3 * 0.3;
+  g2.beginPath();
+  g2.moveTo(x2, cy + r2);
+  g2.lineTo(x2 + r2 * 0.87, cy - r2 / 2);
+  g2.lineTo(x2 - r2 * 0.87, cy - r2 / 2);
+  g2.closePath();
+  g2.fillStyle = "rgba(214,170,64,0.72)";
+  g2.fill();
+}
+__name(banner, "banner");
+var shared = /* @__PURE__ */ new Map();
+function picture(THREE, key5, w2, h2, draw) {
+  if (shared.has(key5)) return shared.get(key5);
+  const c2 = Object.assign(document.createElement("canvas"), { width: w2, height: h2 }), g2 = c2.getContext("2d");
+  draw(g2, w2, h2);
+  const t2 = new THREE.CanvasTexture(c2);
+  t2.colorSpace = THREE.SRGBColorSpace;
+  shared.set(key5, t2);
+  return t2;
+}
+__name(picture, "picture");
+var softDot = /* @__PURE__ */ __name((THREE) => picture(THREE, "dot", 64, 64, (g2) => {
+  const r2 = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r2.addColorStop(0, "rgba(255,255,255,1)");
+  r2.addColorStop(0.35, "rgba(255,255,255,0.45)");
+  r2.addColorStop(1, "rgba(255,255,255,0)");
+  g2.fillStyle = r2;
+  g2.fillRect(0, 0, 64, 64);
+}), "softDot");
+var star2 = /* @__PURE__ */ __name((THREE) => picture(THREE, "star", 64, 64, (g2) => {
+  g2.translate(32, 32);
+  const core = g2.createRadialGradient(0, 0, 0, 0, 0, 12);
+  core.addColorStop(0, "rgba(255,255,255,1)");
+  core.addColorStop(1, "rgba(255,255,255,0)");
+  g2.fillStyle = core;
+  g2.fillRect(-14, -14, 28, 28);
+  g2.fillStyle = "#fff";
+  for (let k2 = 0; k2 < 4; k2++) {
+    g2.rotate(Math.PI / 2);
+    g2.beginPath();
+    g2.moveTo(0, -3);
+    g2.quadraticCurveTo(2, -10, 0, -31);
+    g2.quadraticCurveTo(-2, -10, 0, -3);
+    g2.fill();
+  }
+}), "star");
+var rayTex = /* @__PURE__ */ __name((THREE) => picture(THREE, "ray", 128, 64, (g2, w2, h2) => {
+  const img = g2.createImageData(w2, h2);
+  for (let y2 = 0; y2 < h2; y2++) for (let x2 = 0; x2 < w2; x2++) {
+    const u2 = x2 / (w2 - 1), v3 = y2 / (h2 - 1);
+    const across3 = Math.sin(Math.PI * v3) ** 1.6, along2 = (1 - u2) ** 1.7 * Math.min(1, u2 * 14 + 0.25);
+    const streak2 = 0.78 + 0.22 * Math.sin(v3 * 37 + Math.sin(v3 * 11) * 3);
+    const i2 = (y2 * w2 + x2) * 4;
+    img.data[i2] = img.data[i2 + 1] = img.data[i2 + 2] = 255;
+    img.data[i2 + 3] = Math.round(255 * across3 * along2 * streak2);
+  }
+  g2.putImageData(img, 0, 0);
+}), "rayTex");
+var dropTex = /* @__PURE__ */ __name((THREE) => picture(THREE, "drop", 32, 48, (g2) => {
+  g2.beginPath();
+  g2.moveTo(16, 2);
+  g2.bezierCurveTo(20, 18, 28, 26, 28, 34);
+  g2.arc(16, 34, 12, 0, Math.PI);
+  g2.bezierCurveTo(4, 26, 12, 18, 16, 2);
+  g2.fillStyle = "rgba(205,232,255,0.9)";
+  g2.fill();
+  g2.fillStyle = "rgba(255,255,255,0.95)";
+  g2.beginPath();
+  g2.ellipse(12, 33, 3, 5, -0.3, 0, Math.PI * 2);
+  g2.fill();
+}), "dropTex");
+var ringTex = /* @__PURE__ */ __name((THREE) => picture(THREE, "ring", 64, 32, (g2) => {
+  g2.strokeStyle = "rgba(220,240,255,0.9)";
+  g2.lineWidth = 3;
+  g2.beginPath();
+  g2.ellipse(32, 16, 28, 9, 0, 0, Math.PI * 2);
+  g2.stroke();
+}), "ringTex");
+var mistTex = /* @__PURE__ */ __name((THREE) => {
+  const t2 = picture(THREE, "mist", 256, 64, (g2, w2, h2) => {
+    for (let i2 = 0; i2 < 26; i2++) {
+      const x2 = hash(i2 + 8.1) * w2, y2 = h2 * (0.45 + hash(i2 + 8.2) * 0.4), r2 = 14 + hash(i2 + 8.3) * 26;
+      for (const dx of [-w2, 0, w2]) {
+        const gr2 = g2.createRadialGradient(x2 + dx, y2, 0, x2 + dx, y2, r2);
+        gr2.addColorStop(0, "rgba(255,255,255,0.22)");
+        gr2.addColorStop(1, "rgba(255,255,255,0)");
+        g2.fillStyle = gr2;
+        g2.fillRect(x2 + dx - r2, y2 - r2, 2 * r2, 2 * r2);
+      }
+    }
+    const fade2 = g2.createLinearGradient(0, 0, 0, h2);
+    fade2.addColorStop(0, "rgba(0,0,0,1)");
+    fade2.addColorStop(0.6, "rgba(0,0,0,0)");
+    g2.globalCompositeOperation = "destination-out";
+    g2.fillStyle = fade2;
+    g2.fillRect(0, 0, w2, h2);
+  });
+  t2.wrapS = THREE.RepeatWrapping;
+  return t2;
+}, "mistTex");
+function quad(THREE, a0, a1, b0, b1) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute([...a0, 0, ...a1, 0, ...b0, 0, ...b1, 0], 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 0, 1, 1, 0, 1, 1], 2));
+  const [x2, y2] = a0, turn2 = (b0[0] - x2) * (a1[1] - y2) - (b0[1] - y2) * (a1[0] - x2);
+  geo.setIndex(turn2 >= 0 ? [0, 2, 1, 1, 2, 3] : [0, 1, 2, 1, 3, 2]);
+  return geo;
+}
+__name(quad, "quad");
+var UNIT = null;
+var unit4 = /* @__PURE__ */ __name((THREE) => UNIT ??= new THREE.PlaneGeometry(1, 1), "unit");
+function createLook(THREE, { room: room5, zone, fill, span = 4, deco, now }) {
+  const { w: w2, h: h2 } = room5, z2 = zoneOf(zone), rects2 = rectsOf(room5), group4 = new THREE.Group();
+  let born = now;
+  const add4 = /* @__PURE__ */ __name((mat, geo, x2, y2, zz) => {
+    const m2 = new THREE.Mesh(geo, mat);
+    m2.position.set(x2, y2, zz);
+    group4.add(m2);
+    return m2;
+  }, "add");
+  const glowMat = /* @__PURE__ */ __name((map5, c3, opacity = 1) => new THREE.MeshBasicMaterial({ map: map5, color: new THREE.Color(...c3), transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }), "glowMat");
+  const animated = [];
+  const c2 = Object.assign(document.createElement("canvas"), { width: Math.ceil(w2 * PX2), height: Math.ceil(h2 * PX2) });
+  paintWall(c2.getContext("2d"), room5, zone, fill, span);
+  const wallMap = new THREE.CanvasTexture(c2);
+  wallMap.colorSpace = THREE.SRGBColorSpace;
+  const wall2 = add4(new THREE.MeshBasicMaterial({ map: wallMap }), new THREE.PlaneGeometry(w2, h2), w2 / 2, h2 / 2, WALL_Z);
+  wall2.userData.ownsMap = true;
+  const dark = add4(new THREE.MeshBasicMaterial({ color: 525316, transparent: true, depthWrite: false }), new THREE.PlaneGeometry(w2 + 60, h2 + 60), w2 / 2, h2 / 2, FADE_Z);
+  animated.push((t2, up3) => {
+    dark.material.opacity = 0.92 * (1 - up3);
+    dark.visible = up3 < 1;
+  });
+  const door = room5.door, flip3 = mirrored2(room5), dir = flip3 ? -1 : 1, cx = flip3 ? door.x : door.x + door.w, cy = door.y + door.h / 2;
+  const L2 = Math.min(9, w2 * 0.55), ends = [[cx, cy - 0.85], [cx, cy + 0.85], [cx + dir * L2, cy - 1.3], [cx + dir * L2, cy + 2.6]];
+  const shaft3 = add4(glowMat(rayTex(THREE), z2.shaft, 0), quad(THREE, ...ends), 0, 0, GLOW_Z);
+  animated.push((t2, up3, calm2) => {
+    shaft3.material.opacity = up3 * 0.5 * (calm2 ? 1 : 1 + 0.06 * Math.sin(t2 / 900));
+  });
+  motes(ends, z2.shaft, 14, 0.85);
+  function motes([a0, a1, b0, b1], col, n2, bright) {
+    for (let i2 = 0; i2 < n2; i2++) {
+      const m2 = add4(glowMat(softDot(THREE), col, 0), unit4(THREE), 0, 0, GLOW_Z + 5e-3);
+      const s2 = 0.09 + hash(i2 + 9.1) * 0.09, speed3 = 0.025 + hash(i2 + 9.2) * 0.03, v0 = 0.2 + hash(i2 + 9.3) * 0.6;
+      m2.scale.set(s2, s2, 1);
+      animated.push((t2, up3, calm2) => {
+        const u2 = calm2 ? hash(i2 + 9.4) * 0.8 + 0.1 : (hash(i2 + 9.4) + t2 / 1e3 * speed3) % 1;
+        const v3 = v0 + (calm2 ? 0 : Math.sin(t2 / 1300 + i2 * 2) * 0.08);
+        const lo2 = [a0[0] + (b0[0] - a0[0]) * u2, a0[1] + (b0[1] - a0[1]) * u2], hi2 = [a1[0] + (b1[0] - a1[0]) * u2, a1[1] + (b1[1] - a1[1]) * u2];
+        m2.position.set(lo2[0] + (hi2[0] - lo2[0]) * v3, lo2[1] + (hi2[1] - lo2[1]) * v3, GLOW_Z + 5e-3);
+        m2.material.opacity = up3 * bright * Math.sin(Math.PI * u2) * Math.sin(Math.PI * v3) * (calm2 ? 1 : 0.6 + 0.4 * Math.sin(t2 / 400 + i2 * 1.7));
+      });
+    }
+  }
+  __name(motes, "motes");
+  const SPOTS = [[-0.62, 1.42], [0.55, 1.5], [0, 0.95], [-0.5, 0.75], [0.48, 0.6], [0.05, 1.62]];
+  const glints = [0, 1].map(() => add4(glowMat(star2(THREE), [1, 0.93, 0.62], 0), unit4(THREE), 0, 0, GLOW_Z + 0.01));
+  let chestAt = null;
+  animated.push((t2, up3, calm2) => glints.forEach((s2, k2) => {
+    if (!chestAt) {
+      s2.visible = false;
+      return;
+    }
+    s2.visible = true;
+    const P2 = 1700, slot = Math.floor((t2 + k2 * P2 * 0.5) / P2), ph2 = (t2 + k2 * P2 * 0.5) % P2 / P2;
+    const [dx, dy] = SPOTS[calm2 ? [2, 4][k2] : Math.floor(hash(slot * 2 + k2) * SPOTS.length)];
+    const life = calm2 ? 0.55 : Math.max(0, Math.sin(Math.PI * Math.min(1, ph2 / 0.35)));
+    const size3 = 0.35 + 0.55 * life;
+    s2.position.set(chestAt.x + dx, chestAt.y + dy, GLOW_Z + 0.01);
+    s2.scale.set(size3, size3, 1);
+    s2.rotation.z = calm2 ? 0 : ph2 * 1.2;
+    s2.material.opacity = up3 * life * 0.95;
+  }));
+  function standing(set2, name4, tall, x2, y2, extra = {}) {
+    const tex = deco(set2, name4), m2 = new THREE.Mesh(unit4(THREE), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+    const sink = 0.15, fit = /* @__PURE__ */ __name(() => {
+      m2.scale.set(tall * tex.image.width / tex.image.height, tall, 1);
+      m2.visible = true;
+    }, "fit");
+    m2.position.set(x2, y2 - sink + tall / 2, PROP_Z);
+    Object.assign(m2.userData, extra);
+    if (tex.image) fit();
+    else {
+      m2.visible = false;
+      tex.userData?.loaded?.then(fit, () => {
+      });
+    }
+    group4.add(m2);
+    return m2;
+  }
+  __name(standing, "standing");
+  function halo2(x2, y2, r2, col, strength3, flicker) {
+    const m2 = add4(glowMat(softDot(THREE), col, 0), unit4(THREE), x2, y2, GLOW_Z);
+    m2.scale.set(r2 * 2, r2 * 2, 1);
+    animated.push((t2, up3, calm2) => {
+      m2.material.opacity = up3 * strength3 * (calm2 || !flicker ? 1 : 1 + 0.08 * Math.sin(t2 / 90 + x2 * 5) + 0.05 * Math.sin(t2 / 37 + x2));
+    });
+  }
+  __name(halo2, "halo");
+  const PROP = {
+    glow({ x: x2, y: y2 }) {
+      z2.glow.forEach(([set2, name4, tall], k2) => standing(set2, name4, tall, x2 + (k2 - (z2.glow.length - 1) / 2) * 0.45, y2, name4 === "candles" ? { deco: "candles" } : {}));
+      halo2(x2, y2 + 0.45, 1.7, z2.life, 0.36, zone === "Castle");
+      if (z2.flies) for (let i2 = 0; i2 < 6; i2++) {
+        const f2 = add4(glowMat(softDot(THREE), z2.life, 0), unit4(THREE), x2, y2, GLOW_Z + 5e-3);
+        f2.scale.set(0.22, 0.22, 1);
+        animated.push((t2, up3, calm2) => {
+          const s2 = calm2 ? 0 : t2 / 1e3, a2 = s2 * (0.5 + hash(i2 + 1.1) * 0.4) + i2 * 1.9;
+          f2.position.set(x2 + Math.sin(a2) * (0.6 + hash(i2 + 1.2) * 0.9), y2 + 0.9 + Math.sin(a2 * 1.7 + i2) * 0.5 + hash(i2 + 1.3) * 0.8, GLOW_Z + 5e-3);
+          f2.material.opacity = up3 * (calm2 ? 0.7 : Math.max(0, Math.sin(s2 * (1.3 + hash(i2 + 1.4)) + i2 * 2.3)) ** 2);
+        });
+      }
+    },
+    candles({ x: x2, y: y2 }) {
+      standing("spire", "candles", CANDLE_TALL, x2, y2, { deco: "candles" });
+      halo2(x2, y2 + 0.6, 1.5, CANDLE, 0.5, true);
+    },
+    sky({ x: x2, w: sw, from }) {
+      const top = from, len = Math.min(from - 0.5, 9), tilt = 0.35;
+      const ends2 = [[x2 - sw / 2, top], [x2 + sw / 2, top], [x2 - sw / 2 - 0.9 + tilt * len * 0.15, top - len], [x2 + sw / 2 + 0.9 + tilt * len * 0.15, top - len]];
+      const m2 = add4(glowMat(rayTex(THREE), z2.shaft, 0), quad(THREE, ...ends2), 0, 0, GLOW_Z);
+      animated.push((t2, up3, calm2) => {
+        m2.material.opacity = up3 * 0.4 * (calm2 ? 1 : 1 + 0.07 * Math.sin(t2 / 1100 + 1));
+      });
+      motes([ends2[0], ends2[1], ends2[2], ends2[3]], z2.shaft, 8, 0.45);
+    },
+    drip({ x: x2, from }) {
+      const to2 = landing2(rects2, x2, from), drop2 = add4(new THREE.MeshBasicMaterial({ map: dropTex(THREE), transparent: true, depthWrite: false }), new THREE.PlaneGeometry(0.13, 0.2), x2, from, DRIP_Z);
+      const ring2 = add4(new THREE.MeshBasicMaterial({ map: ringTex(THREE), transparent: true, depthWrite: false }), new THREE.PlaneGeometry(0.5, 0.16), x2, to2 + 0.04, DRIP_Z);
+      const P2 = 2600 + hash(x2) * 1400, fall3 = Math.sqrt(2 * (from - to2) / 30) * 1e3;
+      animated.push((t2, up3, calm2) => {
+        if (calm2) {
+          drop2.position.y = from - 0.12;
+          drop2.scale.setScalar(1);
+          drop2.material.opacity = 0.8 * up3;
+          ring2.visible = false;
+          return;
+        }
+        const p2 = (t2 + hash(x2 + 0.5) * P2) % P2, grow3 = P2 - fall3 - 500;
+        ring2.visible = true;
+        if (p2 < grow3) {
+          const k3 = p2 / grow3;
+          drop2.scale.setScalar(0.4 + 0.6 * k3);
+          drop2.position.y = from - 0.06 - 0.06 * k3;
+          drop2.material.opacity = 0.85 * up3;
+        } else if (p2 < grow3 + fall3) {
+          const s2 = (p2 - grow3) / 1e3;
+          drop2.scale.setScalar(1);
+          drop2.position.y = from - 0.12 - 15 * s2 * s2;
+          drop2.material.opacity = 0.85 * up3;
+        } else drop2.material.opacity = 0;
+        const after = p2 - grow3 - fall3, k2 = after / 500;
+        ring2.material.opacity = after > 0 ? up3 * 0.7 * (1 - k2) : 0;
+        ring2.scale.set(0.3 + k2, 0.3 + k2, 1);
+      });
+    },
+    mist({ x0, x1, top }) {
+      const map5 = mistTex(THREE), layers2 = [0, 1].map((k2) => {
+        const mat = new THREE.MeshBasicMaterial({ map: map5.clone(), color: new THREE.Color(...z2.shaft).lerp(new THREE.Color(0.75, 0.75, 0.8), 0.5), transparent: true, depthWrite: false });
+        mat.map.needsUpdate = true;
+        mat.map.repeat.set((x1 - x0) / 6, 1);
+        const m2 = add4(mat, new THREE.PlaneGeometry(x1 - x0, top + 0.4), (x0 + x1) / 2, (top + 0.4) / 2 - 0.2, MIST_Z + k2 * 0.01);
+        m2.userData.ownsMap = true;
+        return m2;
+      });
+      animated.push((t2, up3, calm2) => layers2.forEach((m2, k2) => {
+        m2.material.map.offset.x = calm2 ? k2 * 0.4 : (t2 / 1e3 * (k2 ? -0.012 : 0.018) + k2 * 0.4) % 1;
+        m2.material.opacity = up3 * (k2 ? 0.32 : 0.45);
+      }));
+    },
+    banner() {
+    },
+    // (painted on the wall: `paintWall`)
+    rope({ x: x2, from }) {
+      const geo = new THREE.PlaneGeometry(0.07, ROPE_L).translate(0, -ROPE_L / 2, 0);
+      const m2 = add4(new THREE.MeshBasicMaterial({ color: 4862754 }), geo, x2, from, DRIP_Z);
+      const knot = add4(new THREE.MeshBasicMaterial({ color: 4862754 }), new THREE.CircleGeometry(0.07, 10), 0, 0, DRIP_Z);
+      animated.push((t2, up3, calm2) => {
+        m2.rotation.z = calm2 ? 0 : Math.sin(t2 / 1400 + x2) * 0.09;
+        knot.position.set(x2 + Math.sin(m2.rotation.z) * ROPE_L, from - Math.cos(m2.rotation.z) * ROPE_L, DRIP_Z);
+      });
+    }
+  };
+  for (const p2 of propsOf(room5)) PROP[p2.kind](p2);
+  function frame2(t2, calm2, chest) {
+    chestAt = chest;
+    born ??= t2;
+    const up3 = lightUp(t2 - born);
+    for (const f2 of animated) f2(t2, up3, calm2);
+  }
+  __name(frame2, "frame");
+  for (const f2 of animated) f2(now ?? 0, 0, false);
+  return { group: group4, frame: frame2 };
+}
+__name(createLook, "createLook");
 
 // build/dev/javascript/triangle_platformer/foliage.mjs
 var gust_width = 6;
@@ -96807,12 +97478,12 @@ __name(flash, "flash");
 var SRGB = `vec3 lin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - 0.055, step(0.0031308, c)); }
 `;
-var quad = new ha(2, 2);
+var quad2 = new ha(2, 2);
 var still = new js();
 var VERT = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
 var BOOST3 = 1.5;
 var away2 = /* @__PURE__ */ __name((x2, k2, none = 1) => none + (x2 - none) * k2, "away");
-var pass = /* @__PURE__ */ __name((frag, uniforms) => new Bs(quad, new Xs({ vertexShader: VERT, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false })), "pass");
+var pass = /* @__PURE__ */ __name((frag, uniforms) => new Bs(quad2, new Xs({ vertexShader: VERT, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false })), "pass");
 var YELLOW = [44, 66];
 var KEEP = SRGB + `uniform sampler2D src; uniform vec2 texel; uniform float threshold; varying vec2 vUv;
 float hue(vec3 c) { // (in degrees)
@@ -96960,18 +97631,18 @@ function* blur(a2, w2, h2, r2) {
   return out;
 }
 __name(blur, "blur");
-function* normalSteps(rgba, w2, h2, radius, flipY) {
+function* normalSteps(rgba2, w2, h2, radius, flipY) {
   const n2 = w2 * h2, alpha = new Float32Array(n2), height3 = new Float32Array(n2);
   for (let i2 = 0; i2 < n2; i2++) {
     if (i2 % (ROWS * w2) === ROWS * w2 - 1) yield;
-    alpha[i2] = rgba[i2 * 4 + 3] / 255;
+    alpha[i2] = rgba2[i2 * 4 + 3] / 255;
   }
   let dome = alpha;
   for (let k2 = 0; k2 < 2; k2++) dome = yield* blur(dome, w2, h2, radius);
   yield;
   for (let i2 = 0; i2 < n2; i2++) {
     if (i2 % (ROWS * w2) === ROWS * w2 - 1) yield;
-    const a2 = alpha[i2], lum = (0.3 * rgba[i2 * 4] + 0.59 * rgba[i2 * 4 + 1] + 0.11 * rgba[i2 * 4 + 2]) / 255;
+    const a2 = alpha[i2], lum = (0.3 * rgba2[i2 * 4] + 0.59 * rgba2[i2 * 4 + 1] + 0.11 * rgba2[i2 * 4 + 2]) / 255;
     const ink = a2 * Math.min(1, Math.max(0, (0.45 - lum) / 0.3));
     const d2 = dome[i2];
     height3[i2] = d2 * d2 * (3 - 2 * d2) * DOME * radius + ink * INK5;
@@ -97761,9 +98432,9 @@ function pool2(scene2, z2, cap2, wrap) {
   const p2 = new Float32Array(cap2 * S2);
   let head = 0, alive2 = 0;
   const geo = new Mp();
-  const quad2 = new ha(1, 1);
-  geo.index = quad2.index;
-  geo.setAttribute("position", quad2.getAttribute("position"));
+  const quad3 = new ha(1, 1);
+  geo.index = quad3.index;
+  geo.setAttribute("position", quad3.getAttribute("position"));
   const a2 = new Hc(new Float32Array(cap2 * 4), 4).setUsage(En);
   const b2 = new Hc(new Float32Array(cap2 * 4), 4).setUsage(En);
   geo.setAttribute("iA", a2);
@@ -98168,9 +98839,9 @@ void main() {
 }`;
 function createDecals(THREE, scene2) {
   const ring2 = createRing();
-  const geo = new THREE.InstancedBufferGeometry(), quad2 = new THREE.PlaneGeometry(1, 1);
-  geo.index = quad2.index;
-  geo.setAttribute("position", quad2.getAttribute("position"));
+  const geo = new THREE.InstancedBufferGeometry(), quad3 = new THREE.PlaneGeometry(1, 1);
+  geo.index = quad3.index;
+  geo.setAttribute("position", quad3.getAttribute("position"));
   const a2 = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 4), 4).setUsage(THREE.DynamicDrawUsage);
   const b2 = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 4), 4).setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute("iA", a2);
@@ -99289,7 +99960,9 @@ var TILES = {
 var tileImages = /* @__PURE__ */ new Map();
 var tilesIn = /* @__PURE__ */ new Map();
 function tileImage(name4) {
-  if (!tileImages.has(name4)) tileImages.set(name4, want(`art/tiles/${name4}.webp`).then(picture).then((img) => (tilesIn.set(name4, img), img)));
+  if (!tileImages.has(name4)) tileImages.set(name4, want(`art/tiles/${name4}.webp`).then(picture2).then((img) => (tilesIn.set(name4, img), img)));
+  if (name4.endsWith("-fill")) tileImages.get(name4).then((img) => quiet(() => fillTile(img, TILES[name4.slice(0, -5)]?.fill ?? 4)), () => {
+  });
   return tileImages.get(name4);
 }
 __name(tileImage, "tileImage");
@@ -99312,13 +99985,13 @@ var bitmaps = (async () => {
     return false;
   }
 })();
-async function picture(src, flip3 = false) {
+async function picture2(src, flip3 = false) {
   if (!await bitmaps) return viaImg(src);
   const r2 = await fetch(src);
   if (!r2.ok) throw new Error(`${r2.status} ${src}`);
   return createImageBitmap(await r2.blob(), flip3 ? { imageOrientation: "flipY", premultiplyAlpha: "none" } : {});
 }
-__name(picture, "picture");
+__name(picture2, "picture");
 var isBitmap = /* @__PURE__ */ __name((img) => typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap, "isBitmap");
 var picturesOut = 0;
 var counted = /* @__PURE__ */ __name((promise) => {
@@ -99340,7 +100013,7 @@ function worldPattern(g2, img, w2, h2, px, mirror2) {
 }
 __name(worldPattern, "worldPattern");
 var wobble = /* @__PURE__ */ __name((x2) => Math.sin(x2 * 2.3) * 0.5 + Math.sin(x2 * 5.9 + 1.7) * 0.3 + Math.sin(x2 * 13.1 + 4.2) * 0.2, "wobble");
-var hash = /* @__PURE__ */ __name((x2) => {
+var hash2 = /* @__PURE__ */ __name((x2) => {
   const s2 = Math.sin(x2 * 127.1) * 43758.5453;
   return s2 - Math.floor(s2);
 }, "hash");
@@ -99361,7 +100034,7 @@ function slabTexture(set2, [top, face, under, mortar]) {
       g2.fillStyle = top;
       for (let i2 = 0; i2 < 9; i2++) {
         g2.beginPath();
-        g2.arc(8 + hash(i2 + 0.5) * 112, 12 + hash(i2 + 3.3) * 11, 0.6 + hash(i2 + 7.1), 0, 7);
+        g2.arc(8 + hash2(i2 + 0.5) * 112, 12 + hash2(i2 + 3.3) * 11, 0.6 + hash2(i2 + 7.1), 0, 7);
         g2.fill();
       }
       g2.fillStyle = mortar;
@@ -99480,12 +100153,12 @@ function decorate(group4, r2, open, set2, deco, doors) {
   const place4 = /* @__PURE__ */ __name((list, a2, b2, y2, hang) => {
     for (let x2 = Math.ceil(a2) + 0.5; x2 < b2; x2 += 1) {
       const k2 = x2 + y2 * 7.31;
-      if (hash(k2 * 1.37) < (hang ? 0.6 : 0.3)) continue;
-      const [name4, tall] = list[Math.floor(hash(k2 + 3.1) * list.length)], cx = x2 + (hash(k2 + 7.7) - 0.5) * 0.5;
-      const sink = 0.1 + 0.14 * hash(k2 + 11.3);
+      if (hash2(k2 * 1.37) < (hang ? 0.6 : 0.3)) continue;
+      const [name4, tall] = list[Math.floor(hash2(k2 + 3.1) * list.length)], cx = x2 + (hash2(k2 + 7.7) - 0.5) * 0.5;
+      const sink = 0.1 + 0.14 * hash2(k2 + 11.3);
       if (cx - tall * 0.5 < a2 || cx + tall * 0.5 > b2) continue;
       if (onDoor(cx, tall * 0.5, hang ? y2 - tall : y2 - sink, hang ? y2 : y2 + tall)) continue;
-      const tex = decoTexture(`art/tiles/${set2}-deco/${name4}.webp`), flip3 = hash(k2 + 5.3) < 0.5 ? -1 : 1;
+      const tex = decoTexture(`art/tiles/${set2}-deco/${name4}.webp`), flip3 = hash2(k2 + 5.3) < 0.5 ? -1 : 1;
       const m2 = new Bs(new ha(1, 1), seeThrough({ map: tex }));
       const fit = /* @__PURE__ */ __name(() => {
         const half = tall * tex.image.width / tex.image.height / 2, lo2 = a2 + edge + half, hi2 = b2 - edge - half;
@@ -99595,10 +100268,10 @@ function paintCap(g2, r2, t2, open, px, capPat, body3) {
     if (wallR) shade(g2, t2, Rt2, 0, Rt2 + d2, 0, Rt2, foot(Rt2), d2, y1 - foot(Rt2));
     g2.restore();
     for (let x2 = Math.ceil(L2 * 3) / 3; x2 < Rt2 - 0.15; x2 += 1 / 3) {
-      if (hash(x2) < 0.6) continue;
-      const blades = 3 + Math.floor(hash(x2 + 0.3) * 3), cx = x2 + 0.15 * hash(x2 + 0.9);
+      if (hash2(x2) < 0.6) continue;
+      const blades = 3 + Math.floor(hash2(x2 + 0.3) * 3), cx = x2 + 0.15 * hash2(x2 + 0.9);
       for (let i2 = 0; i2 < blades; i2++) {
-        const k2 = hash(x2 + i2 * 7.7), bx = cx + (i2 - (blades - 1) / 2) * 0.04, tall = 0.09 + 0.12 * k2, lean = (i2 - (blades - 1) / 2) * 0.04 + (k2 - 0.5) * 0.05;
+        const k2 = hash2(x2 + i2 * 7.7), bx = cx + (i2 - (blades - 1) / 2) * 0.04, tall = 0.09 + 0.12 * k2, lean = (i2 - (blades - 1) / 2) * 0.04 + (k2 - 0.5) * 0.05;
         g2.beginPath();
         g2.moveTo(bx - 0.025, y1 - 0.04);
         g2.quadraticCurveTo(bx - 0.015 + lean * 0.3, y1 + tall * 0.6, bx + lean, y1 + tall);
@@ -99624,7 +100297,7 @@ function loadTexture(url) {
   const t2 = new yi();
   t2.colorSpace = Je;
   t2.userData.path = url;
-  t2.userData.loaded = counted(want(url).then((u2) => picture(u2, true)).then((img) => {
+  t2.userData.loaded = counted(want(url).then((u2) => picture2(u2, true)).then((img) => {
     t2.image = img;
     t2.flipY = !isBitmap(img);
     t2.needsUpdate = true;
@@ -99677,7 +100350,7 @@ function recoloured(src, pixel) {
   const t2 = new yi();
   t2.colorSpace = Je;
   t2.userData.path = `art/${src}.webp`;
-  t2.userData.loaded = counted(want(t2.userData.path).then((u2) => picture(u2)).then(async (img) => {
+  t2.userData.loaded = counted(want(t2.userData.path).then((u2) => picture2(u2)).then(async (img) => {
     const c2 = document.createElement("canvas");
     [c2.width, c2.height] = [img.width, img.height];
     const g2 = c2.getContext("2d", { willReadFrequently: true });
@@ -100526,6 +101199,48 @@ var hiddenDraft = null;
 var hiddenPrize = null;
 var hiddenSign = null;
 var hiddenSaid = "";
+var hiddenLook = null;
+var secretAhead = null;
+var lookPending = null;
+var LOOK_STEPS = 2;
+var LOOK_NEED = [4, 6];
+var lookKey = /* @__PURE__ */ __name((room5, zone) => `${room5.name} ${mirrored2(room5)} ${zone.name}`, "lookKey");
+function lookStep(s2) {
+  if (s2.step === 0) {
+    const set2 = s2.zone.tiles ?? s2.zone.art;
+    s2.look = createLook(three_module_min_exports, { room: s2.room, zone: s2.zone.name, fill: tilesIn.get(`${set2}-fill`), span: TILES[set2]?.fill, deco: /* @__PURE__ */ __name((k2, name4) => decoTexture(`art/tiles/${k2}-deco/${name4}.webp`), "deco") });
+  } else {
+    s2.look.group.traverse((o2) => {
+      const t2 = o2.material?.map;
+      if (t2?.image && !t2.userData.sent) {
+        t2.userData.sent = true;
+        renderer.initTexture(t2);
+      }
+    });
+    const was2 = renderer.getRenderTarget();
+    renderer.setRenderTarget(null);
+    renderer.compile(s2.look.group, camera, scene);
+    renderer.setRenderTarget(was2);
+  }
+  s2.step++;
+}
+__name(lookStep, "lookStep");
+function buildAhead(h2) {
+  const room5 = h2 ? hideaway_for(h2.layout, h2.face) : null, key5 = room5 && lookKey(room5, pal);
+  if (secretAhead?.key === key5) return;
+  if (secretAhead?.look) empty(secretAhead.look.group);
+  secretAhead = key5 ? { key: key5, room: room5, zone: pal, look: null, step: 0 } : null;
+  if (!key5) return;
+  const mine = secretAhead, set2 = pal.tiles ?? pal.art;
+  const go2 = /* @__PURE__ */ __name((d2) => {
+    if (secretAhead !== mine || mine.step >= LOOK_STEPS) return;
+    if (mine.step === 0 && TILES[set2] && !tilesIn.get(`${set2}-fill`) || d2 && d2.timeRemaining() < LOOK_NEED[mine.step]) return quiet(go2);
+    lookStep(mine);
+    quiet(go2);
+  }, "go");
+  quiet(go2);
+}
+__name(buildAhead, "buildAhead");
 function exitCrack() {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), L2 = 192, T3 = 64;
   c2.width = T3;
@@ -100630,20 +101345,33 @@ __name(carvedEntrance, "carvedEntrance");
 function syncHidden(now) {
   const h2 = world.hollow instanceof Some ? world.hollow[0] : null;
   const a2 = world.hideaway instanceof Some ? world.hideaway[0] : null;
+  if (lookPending) {
+    lookStep(lookPending);
+    if (lookPending.step >= LOOK_STEPS) {
+      lookPending.look.group.visible = true;
+      lookPending = null;
+    }
+  }
   if (hiddenBuilt !== world.level || hiddenFor !== (h2 && h2.box)) {
     hiddenBuilt = world.level;
     hiddenFor = h2 && h2.box;
     empty(hiddenGroup);
-    hiddenDraft = hiddenPrize = hiddenSign = null;
+    hiddenDraft = hiddenPrize = hiddenSign = hiddenLook = lookPending = null;
     hiddenSaid = "";
     const forest = zone_at(world.depth) === 0;
     entranceBevel = null;
     if (h2) carvedEntrance(h2, crackAt(h2.box, hollow_face(h2)), zone_at(world.depth));
+    if (!a2) buildAhead(h2);
     if (a2) {
-      const { w: w2, h: h3, door } = a2.room;
-      const dark = box2(w2, h3, 2759960, { transparent: true, opacity: 0.88 });
-      dark.position.set(w2 / 2, h3 / 2, -3);
-      hiddenGroup.add(dark);
+      const { w: w2, door } = a2.room, key5 = lookKey(a2.room, pal);
+      const made3 = secretAhead?.key === key5 ? secretAhead : { key: key5, room: a2.room, zone: pal, look: null, step: 0 };
+      if (secretAhead !== made3 && secretAhead?.look) empty(secretAhead.look.group);
+      secretAhead = null;
+      if (made3.step === 0) lookStep(made3);
+      hiddenLook = made3.look;
+      hiddenLook.group.visible = made3.step >= LOOK_STEPS;
+      if (!hiddenLook.group.visible) lookPending = made3;
+      hiddenGroup.add(hiddenLook.group);
       const at3 = crackAt(door, door.x > w2 / 2 ? "right" : "left"), crack2 = exitCrack();
       at3.y = door.y + door.h / 2;
       crack2.position.set(at3.x, at3.y, 0.15);
@@ -100675,6 +101403,7 @@ function syncHidden(now) {
   if (!hiddenPrize) hiddenPrize = grottoChest(prize ?? a2.room.prize, now, spent);
   if (!prize && hiddenPrize.openedAt == null) openChest(hiddenPrize, now);
   animateChest(hiddenPrize, now);
+  hiddenLook?.frame(now, calm, prize ? hiddenPrize : null);
   const said = prize ? "prize" : spent ? "open" : "taken";
   if (said !== hiddenSaid) {
     hiddenSaid = said;
@@ -101902,7 +102631,7 @@ var shape3 = /* @__PURE__ */ __name((g2, pts, fill) => {
   g2.fill();
   g2.stroke();
 }, "shape");
-var star2 = /* @__PURE__ */ __name((n2, x2, y2, far3, near, turn2 = 0) => Array.from({ length: n2 * 2 }, (_2, i2) => {
+var star3 = /* @__PURE__ */ __name((n2, x2, y2, far3, near, turn2 = 0) => Array.from({ length: n2 * 2 }, (_2, i2) => {
   const a2 = turn2 + i2 * Math.PI / n2, r2 = i2 % 2 ? near : far3;
   return [x2 + r2 * Math.cos(a2), y2 + r2 * Math.sin(a2)];
 }), "star");
@@ -102035,9 +102764,9 @@ var ART = {
   }),
   glint: drawn((g2) => {
     g2.lineWidth = 3;
-    shape3(g2, star2(4, 48, 48, 46, 19), "#ffe45c");
+    shape3(g2, star3(4, 48, 48, 46, 19), "#ffe45c");
     g2.lineWidth = 0;
-    shape3(g2, star2(4, 48, 48, 30, 11), "#ffffff");
+    shape3(g2, star3(4, 48, 48, 30, 11), "#ffffff");
   }),
   bolt: drawn(paintManaBolt),
   orb: drawn((g2) => {
@@ -102065,10 +102794,10 @@ var ART = {
     g2.fill();
   }),
   blast: drawn((g2) => {
-    shape3(g2, star2(11, 48, 48, 44, 27), "#ff8a3d");
+    shape3(g2, star3(11, 48, 48, 44, 27), "#ff8a3d");
     g2.lineWidth = 0;
     g2.beginPath();
-    star2(11, 48, 48, 28, 15, 0.28).forEach(([x2, y2], i2) => i2 ? g2.lineTo(x2, y2) : g2.moveTo(x2, y2));
+    star3(11, 48, 48, 28, 15, 0.28).forEach(([x2, y2], i2) => i2 ? g2.lineTo(x2, y2) : g2.moveTo(x2, y2));
     g2.closePath();
     g2.fillStyle = "#ffe08a";
     g2.fill();
@@ -102087,7 +102816,7 @@ var ART = {
   // status marks, shown over an enemy's health bar: a snowflake (chilled), a stake (rooted),
   // a down arrow (weakened) and a drop (poisoned or burning). A shape each, never colour alone.
   Chill: drawn((g2) => {
-    shape3(g2, star2(6, 48, 48, 42, 16), "#bfe6ff");
+    shape3(g2, star3(6, 48, 48, 42, 16), "#bfe6ff");
   }),
   Root: drawn((g2) => {
     shape3(g2, [[14, 14], [82, 14], [82, 34], [60, 34], [48, 90], [36, 34], [14, 34]], "#b98d62");
@@ -102121,7 +102850,7 @@ var ART = {
   }),
   // stunned: not a mark over the bar, but three of these circling its head
   Stun: drawn((g2) => {
-    shape3(g2, star2(5, 48, 48, 44, 19), "#ffd84a");
+    shape3(g2, star3(5, 48, 48, 44, 19), "#ffd84a");
   }),
   // a mender's beam (TRIP-65): a green band with a bright core, ink-edged like everything else.
   // Drawn square and stretched from the mender to the friend it mends
@@ -102145,12 +102874,12 @@ var ART = {
   // the run has made it a double (`chargeMarks`)
   shieldGlint: drawn((g2) => {
     g2.lineWidth = 5;
-    shape3(g2, star2(4, 48, 48, 44, 13, -Math.PI / 2), "#fff4d6");
+    shape3(g2, star3(4, 48, 48, 44, 13, -Math.PI / 2), "#fff4d6");
     blob(g2, 48, 48, 6, "#ffffff");
   }),
   shieldGold: drawn((g2) => {
     g2.lineWidth = 5;
-    shape3(g2, star2(4, 48, 48, 44, 13, -Math.PI / 2), "#ffc93c");
+    shape3(g2, star3(4, 48, 48, 44, 13, -Math.PI / 2), "#ffc93c");
     blob(g2, 48, 48, 6, "#fff4d6");
   }),
   spark: drawn((g2) => {
@@ -102212,7 +102941,7 @@ var ART = {
   }),
   sparkWard: drawn((g2) => {
     g2.strokeStyle = "#14afad";
-    shape3(g2, star2(4, 48, 48, 44, 12), "#faffff");
+    shape3(g2, star3(4, 48, 48, 44, 12), "#faffff");
   }),
   // a gravedigger (TRIP-79): its shovel (drawn pointing right, blade down-right), its gravestone
   // mark, the clods its dig throws, the skull rising out of the body, and the mark of a risen one
@@ -102279,7 +103008,7 @@ var ART = {
     for (const x2 of [0, 34]) shape3(g2, [[8 + x2, 14], [30 + x2, 14], [58 + x2, 48], [30 + x2, 82], [8 + x2, 82], [36 + x2, 48]], "#5fd0ff");
   }),
   eliteThorned: drawn((g2) => {
-    shape3(g2, star2(9, 48, 48, 46, 24), "#e8484f");
+    shape3(g2, star3(9, 48, 48, 46, 24), "#e8484f");
     blob(g2, 48, 48, 12, "#ffd0d0");
   }),
   eliteSplitting: drawn((g2) => {
@@ -102306,7 +103035,7 @@ var ART = {
   // caltrops: a row of little four-point spikes. Drawn square, shown wide and low
   caltrops: drawn((g2) => {
     g2.lineWidth = 4;
-    for (const x2 of [16, 48, 80]) shape3(g2, star2(4, x2, 52, 15, 5, Math.PI / 4), "#9aa4ad");
+    for (const x2 of [16, 48, 80]) shape3(g2, star3(4, x2, 52, 15, 5, Math.PI / 4), "#9aa4ad");
   }),
   // what a kill drops: an experience shard (a gem) and a heart
   // a zone boss's material (TRIP-224), drawn in code: the Thornmother's barbs (a green burr), the
@@ -102343,7 +103072,7 @@ var ART = {
   }),
   ...Object.fromEntries([0, 1, 2].map((i2) => [`spark${i2}`, drawn((g2) => {
     g2.lineWidth = 5;
-    shape3(g2, star2(4, 48, 48, 44, 12, -Math.PI / 2), STEPS3[i2].color);
+    shape3(g2, star3(4, 48, 48, 44, 12, -Math.PI / 2), STEPS3[i2].color);
     blob(g2, 48, 48, 8, "#ffffff");
   })])),
   shard: drawn((g2) => {
@@ -102478,7 +103207,7 @@ var ART = {
   // you (the sim's `splash_core`, TRIP-190): touch it and you are thrown, under your feet a rocket
   // jump; the rest of the splat hits enemies only. Your own acid never hurts you
   splash: drawn((g2) => {
-    shape3(g2, star2(9, 48, 48, 44, 24, 0.2), "#7ed957");
+    shape3(g2, star3(9, 48, 48, 44, 24, 0.2), "#7ed957");
     const r2 = 48 * splash_core;
     g2.beginPath();
     g2.arc(48, 48, r2 - 2, 0, Math.PI * 2);
@@ -102654,10 +103383,10 @@ var ART = {
     g2.fill();
   }),
   boom: drawn((g2) => {
-    shape3(g2, star2(11, 48, 48, 46, 26), "#ffb43d");
+    shape3(g2, star3(11, 48, 48, 46, 26), "#ffb43d");
     g2.lineWidth = 0;
     g2.beginPath();
-    star2(11, 48, 48, 28, 16).forEach(([x2, y2], i2) => i2 ? g2.lineTo(x2, y2) : g2.moveTo(x2, y2));
+    star3(11, 48, 48, 28, 16).forEach(([x2, y2], i2) => i2 ? g2.lineTo(x2, y2) : g2.moveTo(x2, y2));
     g2.closePath();
     g2.fillStyle = "#fff1b8";
     g2.fill();
@@ -102947,13 +103676,13 @@ var ART = {
   }, 192)
 };
 var SWISH = { arc: [14 / 96, 66 / 96], hand: 0.44, gap: 0.13 };
-function stickers(texture, band3, depthWrite = true, mirrored2 = false) {
+function stickers(texture, band3, depthWrite = true, mirrored3 = false) {
   const meshes = [];
   return (items2) => {
     items2.forEach((it2, i2) => {
       if (!meshes[i2]) {
         scene.add(meshes[i2] = new Bs(new ha(1, 1), seeThrough({ map: texture, depthWrite })));
-        if (mirrored2) ice.reflect(meshes[i2]);
+        if (mirrored3) ice.reflect(meshes[i2]);
       }
       const m2 = meshes[i2];
       m2.visible = true;
@@ -103818,7 +104547,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"0fed1cd"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "5584d13da422" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"11f0973"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "5584d13da422" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -104693,7 +105422,7 @@ var glint = (() => {
   const c2 = document.createElement("canvas");
   c2.width = c2.height = 64;
   const g2 = c2.getContext("2d");
-  const star3 = /* @__PURE__ */ __name((r2, k2) => {
+  const star4 = /* @__PURE__ */ __name((r2, k2) => {
     g2.beginPath();
     for (let i2 = 0; i2 < 4; i2++) {
       const a2 = i2 * Math.PI / 2, b2 = a2 + Math.PI / 4;
@@ -104702,13 +105431,13 @@ var glint = (() => {
     }
     g2.closePath();
   }, "star");
-  star3(31, 0.22);
+  star4(31, 0.22);
   g2.fillStyle = "#3b2b25";
   g2.fill();
-  star3(26, 0.2);
+  star4(26, 0.2);
   g2.fillStyle = "#ffd75e";
   g2.fill();
-  star3(12, 0.3);
+  star4(12, 0.3);
   g2.fillStyle = "#fffbe8";
   g2.fill();
   const m2 = new Sc(new lc({ map: new Vh(c2), transparent: true, depthWrite: false }));
@@ -106177,8 +106906,8 @@ function frameBody(now) {
     const left = y2 - speech.offsetHeight < hud.offsetTop + hud.offsetHeight ? hud.offsetLeft + hud.offsetWidth + 12 : 8;
     const x2 = Math.min(Math.max(sx, left + half), view3.w / view3.ui - half - 8);
     if (k2 >= 0 && !open) {
-      const [wx, wy] = fromScreen(x2, y2), unit4 = VIEW_H / camera.zoom / uiHigh();
-      const clear3 = clearCrowns(wx, wy, half * unit4, speech.offsetHeight * unit4);
+      const [wx, wy] = fromScreen(x2, y2), unit5 = VIEW_H / camera.zoom / uiHigh();
+      const clear3 = clearCrowns(wx, wy, half * unit5, speech.offsetHeight * unit5);
       placeOver(speech, x2, toScreen(wx, clear3)[1]);
     } else placeOver(speech, x2, y2);
   }
@@ -106312,6 +107041,7 @@ async function prepare() {
     t2.userData.sent = true;
     renderer.initTexture(t2);
   }
+  if (!started && loading.state === "loading") light.warmCandle(ahead2.find((t2) => t2.image));
   loading.holds = 0;
   loading.heldMs = 0;
   last3 = performance.now();
