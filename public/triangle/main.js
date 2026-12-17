@@ -95809,6 +95809,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Forest hidden rooms: the healing hearts are easier to see.",
     "At large text sizes, achievement pop-ups no longer cover the par timer.",
     "Mine rest stop: the healing heart is easy to spot.",
     "Mine goblins stay visible when they turn around.",
@@ -100543,7 +100544,15 @@ function decoTexture(path) {
   return decoTextures.get(path);
 }
 __name(decoTexture, "decoTexture");
+function nookHearts() {
+  const away3 = world.hideaway[0];
+  if (pal.name === "Forest" && away3?.room.name === "nook" && away3.left.hollow.seal instanceof Some) {
+    return away3.room.template.prizes.head;
+  }
+}
+__name(nookHearts, "nookHearts");
 function decorate(group4, r2, open, set2, deco, doors) {
+  const hearts = nookHearts();
   const DOOR_HALF = DOOR_H * 299 / 420 / 2 + 0.15;
   const onDoor = /* @__PURE__ */ __name((cx, half, y0, y1) => doors.some(([dx, dy]) => Math.abs(cx - dx) < half + DOOR_HALF && y0 < dy + DOOR_H && y1 > dy), "onDoor");
   const edge = TILES[set2].round;
@@ -100560,6 +100569,7 @@ function decorate(group4, r2, open, set2, deco, doors) {
       const fit = /* @__PURE__ */ __name(() => {
         const half = tall * tex.image.width / tex.image.height / 2, lo2 = a2 + edge + half, hi2 = b2 - edge - half;
         const at3 = Math.min(Math.max(cx, lo2), hi2);
+        if (hearts && !hang && y2 === hearts[1] && Math.abs(at3 - hearts[0]) < half + 0.45) return false;
         m2.scale.set(flip3 * 2 * half, tall, 1);
         m2.position.x = at3;
         return lo2 <= hi2 && !onDoor(at3, half, hang ? y2 - tall : y2 - sink, hang ? y2 : y2 + tall);
@@ -105007,7 +105017,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"e614f6b"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"99f179e"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -107269,7 +107279,12 @@ function frameBody(now) {
       flying2.token.push({ x: d2.x, y: d2.y + 0.55 + bob, w: 1.3 * turn2, h: 1.3 });
       continue;
     }
-    flying2[heart2 ? "heart" : "shard"].push({ x: d2.x, y: d2.y + drop_size / 2 + 0.05 + bob, w: heart2 ? 0.55 : 0.55, h: heart2 ? 0.55 : 0.75 });
+    const spot2 = heart2 && nookHearts();
+    if (spot2 && d2.y === spot2[1] && Math.abs(d2.x - spot2[0]) < 0.16) {
+      flying2.heart.push({ x: spot2[0] + Math.sign(d2.x - spot2[0]) * 0.25, y: d2.y + 0.23, w: 0.55, h: 0.55 });
+      continue;
+    }
+    flying2[heart2 ? "heart" : "shard"].push({ x: d2.x, y: d2.y + drop_size / 2 + 0.05 + bob, w: 0.55, h: heart2 ? 0.55 : 0.75 });
   }
   for (const bolt of flying2.bolt) bolt.faded = nearHead(bolt.x, bolt.y, heads);
   const glide = 1 - Math.exp(-9.75 * frameDt);
