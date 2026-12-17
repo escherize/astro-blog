@@ -42070,12 +42070,13 @@ var Hollow = class extends CustomType {
   static {
     __name(this, "Hollow");
   }
-  constructor(box3, face, tier, spent, inside5, seal2, layout, guest2) {
+  constructor(box3, face, tier, spent, hearts, inside5, seal2, layout, guest2) {
     super();
     this.box = box3;
     this.face = face;
     this.tier = tier;
     this.spent = spent;
+    this.hearts = hearts;
     this.inside = inside5;
     this.seal = seal2;
     this.layout = layout;
@@ -42227,6 +42228,10 @@ var perch_height2 = 12;
 var seal_reach = 0.9;
 var wake_reach = 3;
 var wish_odds = 0.5;
+function been_in(h2) {
+  return !(h2.hearts instanceof None);
+}
+__name(been_in, "been_in");
 function key2(x2, y2) {
   return (y2 + 2) * 1e3 + x2 + 2;
 }
@@ -42936,6 +42941,7 @@ function find2(level, entry, avoid, tier, seed) {
         face,
         tier,
         false,
+        Option$None$const,
         false,
         Option$None$const,
         0,
@@ -43014,6 +43020,7 @@ function find_sealed(level, entry, avoid, opener, seed) {
         face,
         Tier$AnyMove$const,
         false,
+        Option$None$const,
         false,
         new Some(opener),
         0,
@@ -65439,6 +65446,7 @@ function place_sealed(world2, depth) {
             h2.face,
             h2.tier,
             h2.spent,
+            h2.hearts,
             h2.inside,
             h2.seal,
             hideaway_pick(world2.run_seed, zone, true),
@@ -65567,6 +65575,7 @@ function place_hollow(world2, depth) {
             h2.face,
             h2.tier,
             h2.spent,
+            h2.hearts,
             h2.inside,
             h2.seal,
             hideaway_pick(world2.run_seed, zone, false),
@@ -69252,12 +69261,35 @@ function go_in(world2, h2) {
       h2.face,
       h2.tier,
       h2.spent,
+      h2.hearts,
       true,
       h2.seal,
       h2.layout,
       h2.guest
     )
   );
+  let _block;
+  let $3 = h2.spent;
+  if ($3) {
+    _block = Option$None$const;
+  } else {
+    _block = new Some(hw.prize);
+  }
+  let prize = _block;
+  let _block$1;
+  let $1 = h2.hearts;
+  if ($1 instanceof Some) {
+    let spots4 = $1[0];
+    _block$1 = map3(
+      spots4,
+      (spot2) => {
+        return new Drop3(spot2[0], spot2[1], 0, 0, Loot$Heart$const);
+      }
+    );
+  } else {
+    _block$1 = prizes(t2, player(world2));
+  }
+  let drops3 = _block$1;
   return new World(
     map3(
       world2.players,
@@ -69373,10 +69405,17 @@ function go_in(world2, h2) {
     guest_foes(world2, hw, h2.guest),
     List$Empty$const,
     List$Empty$const,
-    append(
-      world2.events,
-      prepend(new Rewarded("A hidden room!"), List$Empty$const)
-    ),
+    (() => {
+      let $22 = been_in(h2);
+      if ($22) {
+        return world2.events;
+      } else {
+        return append(
+          world2.events,
+          prepend(new Rewarded("A hidden room!"), List$Empty$const)
+        );
+      }
+    })(),
     world2.depth,
     true,
     List$Empty$const,
@@ -69401,7 +69440,7 @@ function go_in(world2, h2) {
     world2.map,
     world2.lane,
     world2.run_seed,
-    prizes(t2, player(world2)),
+    drops3,
     world2.trail,
     world2.trails_done,
     Option$None$const,
@@ -69409,7 +69448,7 @@ function go_in(world2, h2) {
     world2.climb,
     world2.ahead,
     Option$None$const,
-    new Some(new Away(new Some(hw.prize), hw, left, h2.guest)),
+    new Some(new Away(prize, hw, left, h2.guest)),
     world2.hollow_zone,
     world2.sealed_zone,
     world2.waves,
@@ -69453,6 +69492,20 @@ function come_back(world2, a2) {
     _record.face,
     _record.tier,
     a2.prize instanceof None,
+    new Some(
+      (() => {
+        let _pipe = world2.drops;
+        let _pipe$1 = filter(
+          _pipe,
+          (d2) => {
+            return d2.loot instanceof Heart;
+          }
+        );
+        return map3(_pipe$1, (d2) => {
+          return [d2.x, d2.y];
+        });
+      })()
+    ),
     true,
     _record.seal,
     _record.layout,
@@ -69658,7 +69711,12 @@ function stir2(world2, a2, p2, landed2) {
       ];
     } else {
       let e$1 = sleeper[0];
-      let $1 = wakes(e$1, a2.prize instanceof None, p2, landed2);
+      let $1 = wakes(
+        e$1,
+        a2.prize instanceof None && !a2.left.hollow.spent,
+        p2,
+        landed2
+      );
       if ($1) {
         return [
           a2,
@@ -69973,36 +70031,23 @@ function hideout(world2, up_fresh, move_x, landed2) {
     let a2 = $3[0];
     return away(world2, a2, up_fresh, move_x, landed2);
   } else if ($1 instanceof Some) {
-    if ($1[0].seal instanceof Some) {
-      let h2 = $1[0];
-      let $22 = player(world2).hp > 0 && breaks(player(world2), h2);
-      if ($22) {
-        return go_in(
-          world2,
-          new Hollow(
-            h2.box,
-            h2.face,
-            h2.tier,
-            h2.spent,
-            h2.inside,
-            Option$None$const,
-            h2.layout,
-            h2.guest
-          )
-        );
-      } else {
-        return world2;
-      }
+    let h2 = $1[0];
+    let p2 = player(world2);
+    let me3 = box(p2.x, p2.y, width2, height2);
+    let _block;
+    let $22 = !(h2.seal instanceof None) && !been_in(h2);
+    if ($22) {
+      _block = breaks(p2, h2);
     } else {
-      let h2 = $1[0];
-      let p2 = player(world2);
-      let me3 = box(p2.x, p2.y, width2, height2);
-      let touching = p2.hp > 0 && overlaps(me3, h2.box);
-      let $22 = touching && !h2.inside && !h2.spent;
-      if ($22) {
-        return go_in(world2, h2);
-      } else {
-        let inside5 = touching || h2.inside && !clear_of(h2, me3);
+      _block = !h2.inside && overlaps(me3, h2.box);
+    }
+    let enter = _block;
+    let $32 = p2.hp > 0 && enter;
+    if ($32) {
+      return go_in(world2, h2);
+    } else {
+      let $4 = h2.inside && clear_of(h2, me3);
+      if ($4) {
         return new World(
           world2.players,
           world2.level,
@@ -70047,7 +70092,8 @@ function hideout(world2, up_fresh, move_x, landed2) {
               h2.face,
               h2.tier,
               h2.spent,
-              inside5,
+              h2.hearts,
+              false,
               h2.seal,
               h2.layout,
               h2.guest
@@ -70065,6 +70111,8 @@ function hideout(world2, up_fresh, move_x, landed2) {
           world2.reading,
           world2.demo
         );
+      } else {
+        return world2;
       }
     }
   } else {
@@ -85835,6 +85883,7 @@ function dig_hollow(world2, strong, seed) {
           h2.face,
           h2.tier,
           h2.spent,
+          h2.hearts,
           h2.inside,
           h2.seal,
           remainderInt(absolute_value(seed), count2()),
@@ -85913,6 +85962,7 @@ function dig_sealed(world2, bash, seed) {
           h2.face,
           h2.tier,
           h2.spent,
+          h2.hearts,
           h2.inside,
           h2.seal,
           remainderInt(absolute_value(seed), count2()),
@@ -85995,6 +86045,7 @@ function host(world2, n2) {
           h2.face,
           h2.tier,
           h2.spent,
+          h2.hearts,
           h2.inside,
           h2.seal,
           h2.layout,
@@ -87141,7 +87192,7 @@ var assetlist_default = [
   ["art/tiles/warren-deco/rubble.webp", 8444],
   ["art/tiles/warren-deco/stake.webp", 11168],
   ["art/tiles/warren-fill.webp", 56392],
-  ["art/zones/camp-far.webp", 94186],
+  ["art/zones/camp-far.webp", 83222],
   ["art/zones/camp-near.webp", 143326],
   ["art/zones/castle-far.webp", 44364],
   ["art/zones/castle-near.webp", 162980],
@@ -91755,8 +91806,8 @@ function canvasTexture(THREE, w2, h2, draw) {
   return t2;
 }
 __name(canvasTexture, "canvasTexture");
-function plane2(THREE, map5, w2, h2, x2, y2, z2, opts = {}) {
-  const m2 = new THREE.Mesh(new THREE.PlaneGeometry(w2, h2), new THREE.MeshBasicMaterial({ map: map5, transparent: true, depthWrite: false, ...opts }));
+function plane2(THREE, map5, w2, h2, x2, y2, z2, opts = {}, columns = 1) {
+  const m2 = new THREE.Mesh(new THREE.PlaneGeometry(w2, h2, columns), new THREE.MeshBasicMaterial({ map: map5, transparent: true, depthWrite: false, ...opts }));
   m2.position.set(x2, y2 + h2 / 2, z2);
   if (map5?.isCanvasTexture) m2.userData.ownsMap = true;
   return m2;
@@ -91889,41 +91940,38 @@ var bannerMap = /* @__PURE__ */ __name((THREE, fill, zone) => canvasTexture(THRE
     g2.fill();
   }
 }), "bannerMap");
-var flagMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 96, 128, (g2) => {
+var flagMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 96, 88, (g2) => {
   g2.strokeStyle = "#6b4a3a";
-  g2.lineWidth = 3;
+  g2.lineWidth = 4;
   g2.beginPath();
-  g2.moveTo(14, 126);
+  g2.moveTo(14, 86);
   g2.lineTo(14, 10);
   g2.stroke();
   g2.fillStyle = "#6b4a3a";
   g2.beginPath();
   g2.arc(14, 8, 4, 0, Math.PI * 2);
   g2.fill();
-  const pennant = /* @__PURE__ */ __name(() => {
-    g2.beginPath();
-    g2.moveTo(15, 14);
-    g2.bezierCurveTo(38, 8, 58, 22, 88, 16);
-    g2.lineTo(70, 31);
-    g2.lineTo(86, 46);
-    g2.bezierCurveTo(58, 50, 38, 38, 15, 46);
-    g2.closePath();
-  }, "pennant");
-  pennant();
-  g2.fillStyle = "#d07a6c";
-  g2.fill();
-  g2.save();
-  g2.clip();
-  g2.fillStyle = "rgba(244, 196, 182, 0.7)";
   g2.beginPath();
-  g2.moveTo(15, 14);
-  g2.bezierCurveTo(38, 8, 58, 22, 88, 16);
-  g2.lineTo(88, 24);
-  g2.bezierCurveTo(58, 30, 38, 18, 15, 24);
+  g2.moveTo(15, 16);
+  g2.bezierCurveTo(43, -1, 54, 32, 91, 15);
+  g2.quadraticCurveTo(85, 26, 72, 33);
+  g2.lineTo(88, 46);
+  g2.bezierCurveTo(57, 55, 42, 31, 15, 53);
+  g2.closePath();
+  const wash = g2.createLinearGradient(15, 0, 90, 0);
+  wash.addColorStop(0, "#b44838");
+  wash.addColorStop(0.27, "#e47d62");
+  wash.addColorStop(0.57, "#ac4138");
+  wash.addColorStop(1, "#d76a50");
+  g2.fillStyle = wash;
   g2.fill();
-  g2.restore();
-  g2.lineWidth = 2.5;
-  pennant();
+  g2.lineWidth = 3;
+  g2.stroke();
+  g2.lineWidth = 4;
+  g2.strokeStyle = "rgba(255,223,179,0.68)";
+  g2.beginPath();
+  g2.moveTo(20, 19);
+  g2.quadraticCurveTo(32, 12, 48, 22);
   g2.stroke();
 }), "flagMap");
 var wingMap = /* @__PURE__ */ __name((THREE, fill) => canvasTexture(THREE, 64, 48, (g2) => {
@@ -92278,11 +92326,47 @@ function wishingWell({ THREE, group: group4, x: x2, y: y2 }) {
 }
 __name(wishingWell, "wishingWell");
 function summitFlag(THREE, h2) {
-  const m2 = plane2(THREE, flagMap(THREE), h2 * 0.75, h2, 0, 0, 0);
-  m2.geometry.translate(h2 * 0.75 * (0.5 - 14 / 96), 0, 0);
-  return m2;
+  const pixel = h2 / 88;
+  const m2 = plane2(THREE, flagMap(THREE), 96 * pixel, h2, 0, 0, 0, {}, 12);
+  m2.geometry.translate((48 - 14) * pixel, 0, 0);
+  const { position } = m2.geometry.attributes;
+  function tick3(seconds, calm2) {
+    for (let i2 = 0; i2 < 13; i2++) {
+      const dy = pixel * flagWave(i2 * 8, seconds, calm2);
+      position.setY(i2, h2 / 2 + dy);
+      position.setY(i2 + 13, -h2 / 2 + dy);
+    }
+    position.needsUpdate = true;
+  }
+  __name(tick3, "tick");
+  return { mesh: m2, tick: tick3 };
 }
 __name(summitFlag, "summitFlag");
+function flagWave(x2, seconds, calm2) {
+  if (calm2 || x2 <= 24) return 0;
+  const u2 = (x2 - 24) / 72;
+  return 11 * u2 * Math.sin(seconds * 4 - u2 * 4.5);
+}
+__name(flagWave, "flagWave");
+function mineGlow(THREE) {
+  const map5 = canvasTexture(THREE, 128, 128, (g2) => {
+    const wash = g2.createRadialGradient(64, 64, 0, 64, 64, 62);
+    for (const [r2, alpha] of [[0, 1], [0.2, 0.88], [0.5, 0.36], [0.8, 0.04], [1, 0]]) {
+      wash.addColorStop(r2, `rgba(255,255,255,${alpha})`);
+    }
+    g2.fillStyle = wash;
+    g2.fillRect(0, 0, 128, 128);
+  });
+  const mesh = plane2(THREE, map5, 3.4, 3.4, 0, -1.7, 0, { color: 9853930, blending: THREE.AdditiveBlending });
+  function tick3(seconds, calm2, lighting) {
+    mesh.material.blending = lighting ? THREE.AdditiveBlending : THREE.NormalBlending;
+    const pulse2 = calm2 ? 1 : 1 + 0.16 * Math.sin(seconds * 1.5);
+    mesh.material.opacity = (lighting ? 0.084 * lighting : 0.128) * pulse2;
+  }
+  __name(tick3, "tick");
+  return { mesh, tick: tick3 };
+}
+__name(mineGlow, "mineGlow");
 function buildCamp({ THREE, group: group4, texture, at: at3, still: still2, zones, tents }) {
   const movers = [];
   const add4 = /* @__PURE__ */ __name((...ms2) => {
@@ -94080,6 +94164,8 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "You can step back into a secret room after leaving it.",
+    "The hub has a new mountain: a faint purple glow from the mine, and the summit flag now flaps in the wind.",
     "At the trailhead, heroes from your corner offer to teach you one of their rules for free. Walk past them all for the Purist achievement.",
     "Playtest builds remember which tester you are (enter your code under Options \u2192 Playtest).",
     "Heroes and foes cast the same shadow on grass and stone as on planks.",
@@ -97373,7 +97459,7 @@ var builtDoors = null;
 var enemyMeshes = /* @__PURE__ */ new Map();
 var npcMeshes = [];
 var npcLabels = [];
-var HUB = { name: "Basecamp", bg: 16577249, solid: 16777215, oneway: 15260879, edge: 3877669, art: "hedgelands", far: "camp-far", near: "camp-near", mirror: true, farScale: 0.5, farFoot: 1.2, summit: [0.508, 0.016] };
+var HUB = { name: "Basecamp", bg: 16577249, solid: 16777215, oneway: 15260879, edge: 3877669, art: "hedgelands", far: "camp-far", near: "camp-near", mirror: true, farScale: 0.49, nearScale: 0.72, farFoot: 1.2, summit: [977 / 1920, 21 / 1072], flagHeight: 0.84, mine: [819 / 1920, 600 / 1072] };
 var ZONES3 = [
   { name: "Forest", bg: 14075350, solid: 16051414, oneway: 13215098, edge: 3877669, art: "hedgelands", far: "forest-far", near: "forest-near" },
   { name: "Mine", bg: 6373959, solid: 14861468, oneway: 11108954, edge: 3877669, art: "warren", far: "mine-far", near: "mine-near" },
@@ -97412,19 +97498,25 @@ function zoneBackdrop(zone, box3) {
   const far3 = backdropLayer(zone.far, FAR_W, FAR_H, copies(FAR_W * s2, FAR_DRIFT), farFoot, FAR_DRIFT, { scale: s2, mirror: zone.mirror });
   far3.position.z = -6;
   far3.add(washOver(zone, FAR_W * copies(FAR_W * s2, FAR_DRIFT), FAR_H, FAR_WASH));
-  if (zone.summit && Object.keys(delta.get().best).length) {
-    const n2 = copies(FAR_W * s2, FAR_DRIFT), [u2, v3] = zone.summit;
+  const ticks = [];
+  function pin([u2, v3], make2) {
+    const n2 = copies(FAR_W * s2, FAR_DRIFT);
     for (let i2 = 0; i2 < n2; i2++) {
-      const flag = summitFlag(three_module_min_exports, 1.2);
-      flag.position.set(-FAR_W * n2 / 2 + FAR_W * (i2 + (zone.mirror && i2 % 2 ? 1 - u2 : u2)), FAR_H * (0.5 - v3), 0.2);
-      far3.add(flag);
+      const { mesh, tick: tick3 } = make2();
+      mesh.position.set(FAR_W * (i2 - n2 / 2 + (zone.mirror && i2 % 2 ? 1 - u2 : u2)), FAR_H * (0.5 - v3) + mesh.position.y, 0.2);
+      far3.add(mesh);
+      ticks.push(tick3);
     }
   }
-  const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W, NEAR_DRIFT), buried(0, NEAR_DRIFT, box3, VIEW_H), NEAR_DRIFT, { mirror: zone.mirror });
+  __name(pin, "pin");
+  if (zone.summit && Object.keys(delta.get().best).length) pin(zone.summit, () => summitFlag(three_module_min_exports, zone.flagHeight));
+  if (zone.mine) pin(zone.mine, () => mineGlow(three_module_min_exports));
+  const nearScale = zone.nearScale ?? 1;
+  const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W * nearScale, NEAR_DRIFT), buried(0, NEAR_DRIFT, box3, VIEW_H), NEAR_DRIFT, { mirror: zone.mirror, scale: nearScale });
   near.position.z = -5;
   foliage.backdrop(near, zone.near);
   group4.add(far3, near);
-  return { group: group4, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3, VIEW_H)[0], layers: [far3, near] };
+  return { group: group4, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3, VIEW_H)[0], layers: [far3, near], ticks };
 }
 __name(zoneBackdrop, "zoneBackdrop");
 function washOver(zone, w2, h2, opacity) {
@@ -97433,8 +97525,9 @@ function washOver(zone, w2, h2, opacity) {
   return wash;
 }
 __name(washOver, "washOver");
-function driftBackdrop() {
+function driftBackdrop(now, calm2) {
   if (!backdrop) return;
+  for (const tick3 of backdrop.ticks) tick3(now / 1e3, calm2, labOn("lighting") ? labLevel("lighting") : 0);
   for (const l2 of backdrop.layers) {
     l2.position.x = backdrop.mid + (camera.position.x - backdrop.mid) * (1 - l2.userData.drift);
     l2.position.y = l2.userData.y + risen(camera.position.y, backdrop.low, l2.userData.drift);
@@ -98788,20 +98881,22 @@ function draft(at3, forest, quiet2 = false) {
 }
 __name(draft, "draft");
 var sealTex = {};
-var sealArt = /* @__PURE__ */ __name((glyph) => sealTex[glyph] ??= drawn((g2) => {
-  g2.beginPath();
-  g2.roundRect(14, 6, 68, 84, 14);
-  g2.fillStyle = "#cfc3b4";
-  g2.fill();
-  g2.stroke();
-  g2.lineWidth = 3;
-  g2.beginPath();
-  g2.moveTo(24, 30);
-  g2.lineTo(34, 36);
-  g2.moveTo(70, 66);
-  g2.lineTo(60, 74);
-  g2.stroke();
-  g2.lineWidth = 5;
+var sealArt = /* @__PURE__ */ __name((glyph, opened) => sealTex[glyph + opened] ??= drawn((g2) => {
+  if (!opened) {
+    g2.beginPath();
+    g2.roundRect(14, 6, 68, 84, 14);
+    g2.fillStyle = "#cfc3b4";
+    g2.fill();
+    g2.stroke();
+    g2.lineWidth = 3;
+    g2.beginPath();
+    g2.moveTo(24, 30);
+    g2.lineTo(34, 36);
+    g2.moveTo(70, 66);
+    g2.lineTo(60, 74);
+    g2.stroke();
+    g2.lineWidth = 5;
+  }
   g2.beginPath();
   g2.arc(48, 48, 27, 0, Math.PI * 2);
   g2.fillStyle = glyph === "shield" ? KIND.skill : KIND.move;
@@ -98819,19 +98914,19 @@ function syncHidden(now) {
     hiddenDraft = hiddenPrize = hiddenSign = null;
     hiddenSaid = "";
     const forest = zone_at(world.depth) === 0;
-    const seal2 = h2 ? hollow_seal(h2) : "";
-    if (h2 && seal2) {
+    if (h2) {
       const at3 = crackAt(h2.box, hollow_face(h2)), crack2 = crackMesh(at3.vertical, true, true);
       crack2.position.set(at3.x, at3.y, 0.15);
-      const plug = new Bs(new ha(1.2, 1.4), new es({ map: sealArt(seal2), transparent: true }));
-      plug.position.set(at3.x + at3.dx * 0.05, at3.y + 0.1, 0.2);
-      hiddenGroup.add(crack2, plug);
-      hiddenDraft = draft(at3, forest, true);
-    } else if (h2) {
-      const at3 = crackAt(h2.box, hollow_face(h2)), crack2 = crackMesh(at3.vertical, !h2.spent, true);
-      crack2.position.set(at3.x, at3.y, 0.15);
       hiddenGroup.add(crack2);
-      if (!h2.spent) hiddenDraft = draft(at3, forest, true);
+      hiddenDraft = draft(at3, forest, true);
+      const seal2 = hollow_seal(h2);
+      if (seal2) {
+        const opened = been_in(h2);
+        const shape4 = opened ? new ha(0.95, 0.95) : new ha(1.2, 1.4);
+        const mark2 = new Bs(shape4, new es({ map: sealArt(seal2, opened), transparent: true }));
+        mark2.position.set(at3.x + at3.dx * (opened ? 0.55 : 0.05), at3.y + (opened ? 0.45 : 0.1), 0.2);
+        hiddenGroup.add(mark2);
+      }
     }
     if (a2) {
       const { w: w2, h: h3, door } = a2.room;
@@ -98856,16 +98951,15 @@ function syncHidden(now) {
   }
   if (!a2) return;
   const prize = a2.prize instanceof Some ? a2.prize[0] : null;
-  if (prize && hiddenPrize?.openedAt) {
-    hiddenGroup.remove(hiddenPrize.glow, hiddenPrize.chest, ...hiddenPrize.rays, ...hiddenPrize.points);
+  if (prize && hiddenPrize?.openedAt != null) {
+    hiddenGroup.remove(hiddenPrize.glow, hiddenPrize.chest, ...hiddenPrize.rays);
     hiddenPrize = null;
   }
-  if (prize && !hiddenPrize) hiddenPrize = grottoChest(prize, now);
-  if (hiddenPrize) {
-    if (!prize && !hiddenPrize.openedAt) openChest(hiddenPrize, now);
-    animateChest(hiddenPrize, now);
-  }
-  const said = prize ? "prize" : "taken";
+  const spent = a2.left.hollow.spent;
+  if (!hiddenPrize) hiddenPrize = grottoChest(prize ?? a2.room.prize, now, spent);
+  if (!prize && hiddenPrize.openedAt == null) openChest(hiddenPrize, now);
+  animateChest(hiddenPrize, now);
+  const said = prize ? "prize" : spent ? "open" : "taken";
   if (said !== hiddenSaid) {
     hiddenSaid = said;
     if (hiddenSign) {
@@ -98875,7 +98969,7 @@ function syncHidden(now) {
       hiddenSign.geometry.dispose();
     }
     const pts = `${hidden_points} tree point${hidden_points === 1 ? "" : "s"}`;
-    hiddenSign = signCard(prize ? ["A hidden room!", `The chest holds ${pts}`] : [`+${pts}`, "Walk into the crack to leave"]);
+    hiddenSign = signCard(prize ? ["A hidden room!", `The chest holds ${pts}`] : [spent ? "The chest is open" : `+${pts}`, "Walk into the crack to leave"]);
     const [sx, sy] = a2.room.sign;
     hiddenSign.position.set(sx, sy + hiddenSign.userData.tall / 2, LABEL_Z);
     hiddenGroup.add(hiddenSign);
@@ -99016,14 +99110,14 @@ function chestTexture(open) {
   return chestTextures[key5] = map5;
 }
 __name(chestTexture, "chestTexture");
-function grottoChest(at3, now) {
+function grottoChest(at3, now, spent) {
   const x2 = at3[0], y2 = at3[1] - CHEST_SINK;
   const glow = new Bs(new du(1.25, 40), new es({ color: 11569706, transparent: true, opacity: 0.4, blending: g }));
   glow.position.set(x2, y2 + CHEST_H / 2, -0.4);
-  const chest = new Bs(new ha(CHEST_W, CHEST_H), new es({ map: chestTexture(false), transparent: true }));
+  const chest = new Bs(new ha(CHEST_W, CHEST_H), new es({ map: chestTexture(spent), transparent: true }));
   chest.position.set(x2, y2 + CHEST_H / 2, -0.35);
   hiddenGroup.add(glow, chest);
-  return { x: x2, y: y2, glow, chest, born: now, openedAt: 0, rays: [] };
+  return { x: x2, y: y2, glow, chest, born: now, openedAt: spent ? now - 1e3 : null, rays: [] };
 }
 __name(grottoChest, "grottoChest");
 function openChest(c2, now) {
@@ -99044,7 +99138,7 @@ __name(openChest, "openChest");
 var chestEase = /* @__PURE__ */ __name((t2) => 1 - (1 - Math.min(1, Math.max(0, t2))) ** 3, "chestEase");
 function animateChest(c2, now) {
   const cy = c2.y + CHEST_H / 2;
-  if (!c2.openedAt) {
+  if (c2.openedAt == null) {
     c2.glow.material.opacity = 0.45 + 0.2 * Math.sin(now / 250);
     const r2 = calm ? 0 : (now - c2.born) % 2200 / 2200;
     c2.chest.rotation.z = r2 > 0.85 ? Math.sin(r2 * 80) * 0.06 : 0;
@@ -101872,7 +101966,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "3b0fa8404141" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "514d09b8b134" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -101929,7 +102023,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"372e284"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "3b0fa8404141" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"a1d03a6"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "514d09b8b134" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -102960,7 +103054,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "3b0fa8404141" : "dev";
+var BUILD = true ? "514d09b8b134" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -103556,7 +103650,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "3b0fa8404141" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "514d09b8b134" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
@@ -104162,7 +104256,7 @@ function frameBody(now) {
     camera.updateMatrixWorld();
     floatText(p2.x, p2.y + 2.5, "RUN OVER \xB7 BACK IN HUB", "hurt");
   }
-  driftBackdrop();
+  driftBackdrop(now, calm);
   atmos?.tick(now, camera, labOn("atmosphere"), calm);
   for (const a2 of aheadCards) {
     const near2 = Math.abs(p2.x - a2.x) < 1.3 && Math.abs(p2.y - a2.y) < 1.5;
