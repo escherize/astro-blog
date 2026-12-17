@@ -43069,11 +43069,11 @@ function sinkhole() {
       rock2(19, 12, 3, 1)
     ]),
     [2.6, 8],
-    [12, 0],
-    prepend([19, 8, 3], List$Empty$const),
+    [17.5, 8],
+    prepend([12, 0, 3], List$Empty$const),
     [11.8, 8.4],
     [21, 8],
-    [9, 2]
+    [19.5, 8]
   );
 }
 __name(sinkhole, "sinkhole");
@@ -43252,18 +43252,18 @@ __name(well, "well");
 function nook() {
   return new Plan(
     "nook",
-    9,
+    10,
     5,
     prepend(
-      rock2(7, 0, 2, 1),
+      rock2(6, 0, 4, 1),
       prepend(rock2(3, 4, 2, 1), List$Empty$const)
     ),
     [2.6, 0],
-    [5, 0],
-    prepend([8, 1, 2], List$Empty$const),
-    [4.5, 2.5],
-    [8, 1],
-    [8, 1]
+    [7, 1],
+    prepend([9, 1, 2], List$Empty$const),
+    [2.5, 2.5],
+    [9, 1],
+    [9, 1]
   );
 }
 __name(nook, "nook");
@@ -43286,7 +43286,7 @@ function grotto() {
       )
     ),
     [2.6, 0],
-    [10.5, 0],
+    [15, 1],
     prepend([17, 2, 3], List$Empty$const),
     [9, 4.6],
     [6.5, 0],
@@ -52582,6 +52582,8 @@ var combo_cap = 50;
 var combo_step = 10;
 var combo_window = 2.5;
 var gild_chance = 0.05;
+var surprise_draws = 2;
+var surprise_from = 1e3;
 var zone_stride = 13;
 var zone_rooms = 12;
 var height2 = 1.5;
@@ -53620,9 +53622,27 @@ function xp_pct(p2) {
   return p2.mods.xp_pct;
 }
 __name(xp_pct, "xp_pct");
-function surprise_roll(run_seed, depth, salt) {
-  let s2 = absolute_value(run_seed * 31 + depth * 7919 + salt * 104729) % 2147483646 + 1;
-  return unit(next(next(s2)))[1];
+function skip(loop$s, loop$n) {
+  while (true) {
+    let s2 = loop$s;
+    let n2 = loop$n;
+    let $3 = n2 > 0;
+    if ($3) {
+      loop$s = next(s2);
+      loop$n = n2 - 1;
+    } else {
+      return s2;
+    }
+  }
+}
+__name(skip, "skip");
+function run_roll(run_seed, n2) {
+  let s2 = absolute_value(run_seed * 31 + 104729) % 2147483646 + 1;
+  return unit(skip(s2, n2))[1];
+}
+__name(run_roll, "run_roll");
+function surprise_roll(run_seed, depth, k2) {
+  return run_roll(run_seed, surprise_from + depth * surprise_draws + k2);
 }
 __name(surprise_roll, "surprise_roll");
 function place(depth) {
@@ -53654,7 +53674,7 @@ function gilded(world2) {
   return map_room_here(world2) === kind_name(Kind$Fight$const) && surprise_roll(
     world2.run_seed,
     world2.depth,
-    1
+    0
   ) < gild_chance;
 }
 __name(gilded, "gilded");
@@ -63370,23 +63390,8 @@ function gain_xp(loop$p, loop$xp, loop$events) {
   }
 }
 __name(gain_xp, "gain_xp");
-function skip(loop$s, loop$n) {
-  while (true) {
-    let s2 = loop$s;
-    let n2 = loop$n;
-    let $3 = n2 > 0;
-    if ($3) {
-      loop$s = next(s2);
-      loop$n = n2 - 1;
-    } else {
-      return s2;
-    }
-  }
-}
-__name(skip, "skip");
 function guest_roll(run_seed, depth, k2) {
-  let s2 = absolute_value(run_seed * 31 + 104729) % 2147483646 + 1;
-  return unit(skip(s2, depth * guest_draws + k2))[1];
+  return run_roll(run_seed, depth * guest_draws + k2);
 }
 __name(guest_roll, "guest_roll");
 function guest(world2) {
@@ -65608,15 +65613,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      10218,
+      10240,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 341525,
-        end: 341575,
-        pattern_start: 341536,
-        pattern_end: 341543
+        start: 342525,
+        end: 342575,
+        pattern_start: 342536,
+        pattern_end: 342543
       }
     );
   } else {
@@ -69782,7 +69787,7 @@ function stir2(world2, a2, p2, landed2) {
 }
 __name(stir2, "stir");
 function jackpot(world2) {
-  return surprise_roll(world2.run_seed, world2.depth, 2) < jackpot_chance;
+  return surprise_roll(world2.run_seed, world2.depth, 1) < jackpot_chance;
 }
 __name(jackpot, "jackpot");
 function burst2(world2, x2, y2) {
@@ -70244,15 +70249,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9671,
+      9693,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 322542,
-        end: 322593,
-        pattern_start: 322553,
-        pattern_end: 322563
+        start: 323542,
+        end: 323593,
+        pattern_start: 323553,
+        pattern_end: 323563
       }
     );
   }
@@ -70297,15 +70302,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9728,
+        9750,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 324248,
-          end: 324379,
-          pattern_start: 324259,
-          pattern_end: 324272
+          start: 325248,
+          end: 325379,
+          pattern_start: 325259,
+          pattern_end: 325272
         }
       );
     }
@@ -70318,15 +70323,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9732,
+        9754,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 324386,
-          end: 324436,
-          pattern_start: 324397,
-          pattern_end: 324413
+          start: 325386,
+          end: 325436,
+          pattern_start: 325397,
+          pattern_end: 325413
         }
       );
     }
@@ -85476,15 +85481,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9922,
+        9944,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 331030,
-          end: 331081,
-          pattern_start: 331041,
-          pattern_end: 331049
+          start: 332030,
+          end: 332081,
+          pattern_start: 332041,
+          pattern_end: 332049
         }
       );
     }
@@ -85496,15 +85501,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9924,
+        9946,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 331146,
-          end: 331208,
-          pattern_start: 331157,
-          pattern_end: 331175
+          start: 332146,
+          end: 332208,
+          pattern_start: 332157,
+          pattern_end: 332175
         }
       );
     } else {
@@ -85514,15 +85519,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9924,
+          9946,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 331146,
-            end: 331208,
-            pattern_start: 331157,
-            pattern_end: 331175
+            start: 332146,
+            end: 332208,
+            pattern_start: 332157,
+            pattern_end: 332175
           }
         );
       } else {
@@ -90269,6 +90274,22 @@ function createDisclosure(storage, opts = {}) {
 }
 __name(createDisclosure, "createDisclosure");
 
+// cache-times.js
+function timing(run2, climb2, seconds, outcome) {
+  return { room: run2.rooms.length, par: climb2.par, seconds, hits: climb2.hits, outcome };
+}
+__name(timing, "timing");
+function cacheCollected(run2, climb2, seconds) {
+  (run2.caches ??= []).push(timing(run2, climb2, seconds, "collected"));
+}
+__name(cacheCollected, "cacheCollected");
+function cacheSnapshot(run2, pending, seconds, end) {
+  if (!pending) return run2.caches ? { caches: run2.caches.slice() } : {};
+  const row = timing(run2, pending, seconds, end === "ongoing" ? "pending" : "uncollected");
+  return { caches: [...run2.caches ?? [], row] };
+}
+__name(cacheSnapshot, "cacheSnapshot");
+
 // build.js
 var playtest = true ? true : true;
 
@@ -90797,13 +90818,14 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
   el2.innerHTML = '<canvas class="ink"></canvas><div class="box"></div><div class="aim"></div><div class="card sticker"></div>';
   document.body.appendChild(el2);
   const boxEl = el2.querySelector(".box"), aimEl = el2.querySelector(".aim"), card = el2.querySelector(".card");
-  card.innerHTML = `<p class="step"></p><div class="tags"></div><textarea name="text" rows="1" maxlength="${NOTE_CHARS}" autocomplete="off" placeholder="Type a note (optional) \xB7 Enter saves \xB7 Shift+Enter adds a line"></textarea><div class="foot"></div>`;
-  const [stepEl, tagsEl, input, footEl] = card.children;
+  card.innerHTML = `<p class="step"></p><div class="tags"></div><div class="type-hint"></div><textarea name="text" rows="1" maxlength="${NOTE_CHARS}" autocomplete="off" placeholder="Type a note (optional) \xB7 Enter saves \xB7 Shift+Enter adds a line"></textarea><div class="foot"></div>`;
+  const [stepEl, tagsEl, hint, input, footEl] = card.children;
   input.addEventListener("input", () => {
     input.style.height = "auto";
     input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`;
   });
   let open = false, byPad = false, pad = null, prev = [], drain = false;
+  let returningWithRB = false;
   let shot2 = null, box3 = null, anchor = null, aim = [0, 0], stage = "box", focus = 0, tags = /* @__PURE__ */ new Set();
   let mic = null, rec = null, recAt = 0, clip = null, clipMs = 0, micNote = "", lastMove = 0;
   const ink = el2.querySelector(".ink"), pen = ink.getContext("2d");
@@ -90863,6 +90885,7 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     open = true;
     byPad = viaPad;
     drain = false;
+    returningWithRB = false;
     dragFrom = drawing = null;
     strokes.length = 0;
     shot2 = snapshot2();
@@ -91030,7 +91053,10 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
       return true;
     }
     if (!open) return false;
-    byPad = false;
+    if (byPad && !e2.target?.closest?.("button")) {
+      byPad = false;
+      render();
+    }
     const typing = e2.target?.name === "text";
     if (e2.key === "Control") {
       if (!keyHeld) {
@@ -91066,8 +91092,13 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     }
     if (!gp2) {
       if (drawing === "pad") drawing = null;
+      if (byPad) {
+        byPad = false;
+        render();
+      }
       return true;
     }
+    if (prev[5] === false) returningWithRB = false;
     const wasPad = byPad;
     if (edge(A2) || edge(B2) || edge(5) || edge(X2) || edge(Y2) || edge(START) || edge(L3) || Math.abs(gp2.axes[0]) > 0.5 || Math.abs(gp2.axes[1]) > 0.5) byPad = true;
     if (edge(X2)) startRec();
@@ -91087,7 +91118,8 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
       const dead2 = /* @__PURE__ */ __name((n2) => Math.abs(n2) < 0.2 ? 0 : n2 * Math.abs(n2), "dead");
       const next3 = [aim[0] + dead2(dx) * speed3 * dt2, aim[1] + dead2(dy) * speed3 * dt2];
       if (stage === "draw") {
-        if (edge(B2) || edge(5)) erase(edge(5));
+        const clear3 = edge(5) && !returningWithRB;
+        if (edge(B2) || clear3) erase(clear3);
         else if (edge(Y2)) {
           drawing = null;
           stage = "tags";
@@ -91135,11 +91167,15 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
       }
       if (!dir) lastMove = 0;
       if (edge(A2)) toggle(focus);
-      if (edge(Y2) && box3) {
+      if (edge(B2)) redoBox();
+      else if (edge(5) && box3) {
+        returningWithRB = true;
         stage = "draw";
         render();
+      } else if (edge(Y2)) {
+        input.focus();
+        render();
       }
-      if (edge(B2)) redoBox();
     }
     return true;
   }
@@ -91162,19 +91198,20 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     moveAim();
     const v3 = view4();
     const lookY = box3 ? box3[1] + box3[3] / 2 : byPad && stage === "box" ? aim[1] : 0;
-    const top = lookY > v3.y + v3.h * 0.6;
+    const top = lookY > v3.y + v3.h * 0.6 || stage === "tags" && document.activeElement === input;
     card.classList.toggle("top", top);
     const half = card.offsetWidth / 2;
     card.style.left = top ? `${Math.min(Math.max(v3.x + v3.w / 2, hud().right + 16 + half), v3.x + v3.w - 16 - half)}px` : "";
     const recording = !!rec, voice = recording ? `<b class="rec">\u25CF ${secs(performance.now() - recAt)}</b>` : clip ? `Clip ${secs(clipMs)} \u2713` : micNote || "";
-    const step5 = stage === "box" ? byPad ? anchor ? `${cap2(A2, "a")} other corner \xB7 ${cap2(B2, "b")} undo` : `${cap2(A2, "a")} set a corner \xB7 ${cap2(Y2, "y")} no box \xB7 ${cap2(B2, "b")} drop note` : "Drag a box over it, or just pick tags" : stage === "draw" ? byPad ? `Hold ${cap2(A2, "a")} draw \xB7 ${cap2(B2, "b")} undo \xB7 ${capWord(5)} clear \xB7 ${cap2(Y2, "y")} tags` : 'Draw inside the box (optional) <button data-act="undo">Undo</button><button data-act="clear">Clear</button><button data-act="redo">Redo box</button>' : byPad ? `${cap2(A2, "a")} tag \xB7 ${cap2(B2, "b")} redo box${box3 ? ` \xB7 ${cap2(Y2, "y")} draw` : ""}` : "Pick tags";
+    const step5 = stage === "box" ? byPad ? anchor ? `${cap2(A2, "a")} other corner \xB7 ${cap2(B2, "b")} undo` : `${cap2(A2, "a")} set a corner \xB7 ${cap2(Y2, "y")} no box \xB7 ${cap2(B2, "b")} drop note` : "Drag a box over it, or just pick tags" : stage === "draw" ? byPad ? `Hold ${cap2(A2, "a")} draw \xB7 ${cap2(B2, "b")} undo \xB7 ${capWord(5)} clear \xB7 ${cap2(Y2, "y")} tags` : 'Draw inside the box (optional) <button data-act="undo">Undo</button><button data-act="clear">Clear</button><button data-act="redo">Redo box</button>' : byPad ? `${cap2(A2, "a")} tag \xB7 ${cap2(B2, "b")} redo box${box3 ? ` \xB7 ${capWord(5)} draw` : ""}` : "Pick tags";
     const tagsHtml = TAGS.map((t2, i2) => `<button type="button" class="tag${tags.has(t2) ? " on" : ""}${byPad && stage === "tags" && i2 === focus ? " focus" : ""}" data-tag="${i2}">${t2}</button>`).join("");
     const talk2 = byPad ? `Hold ${cap2(X2, "x")} to talk` : '<button type="button" class="talk" data-act="talk">Hold to talk</button><span class="cap">Ctrl</span>';
     const save4 = byPad ? `${capWord(START)} save` : '<button type="button" class="save" data-act="save">Save</button><button type="button" class="drop" data-act="drop">Drop</button>';
     stepEl.innerHTML = step5;
     tagsEl.innerHTML = tagsHtml;
     footEl.innerHTML = `<span class="voice">${talk2}<span class="said">${voice}</span></span><span class="end">${save4}</span>`;
-    input.hidden = byPad;
+    input.hidden = byPad && stage !== "tags";
+    hint.innerHTML = byPad && stage === "tags" ? `${cap2(Y2, "y")} Type a note \xB7 Steam+X opens the keyboard on Deck` : "";
     if (fresh3) {
       input.value = "";
       input.style.height = "";
@@ -94194,6 +94231,9 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "On a Deck, press Y in the note panel to type a note (Steam+X brings up the keyboard).",
+    "Secret-room chests sit up on a ledge: hop up to claim them.",
+    "Castle: floating planks match the warm stone around them.",
     "Skill map: a smaller class card shows what you need, at either zoom.",
     "The dash icon over your head no longer throbs at high cast speed.",
     "Small secret rooms frame you better, with less empty floor and no jolt when you land.",
@@ -97618,7 +97658,8 @@ var TILES = {
     shade: "#4e4038",
     tufts: ["#76876e", "#a7b69f"],
     plank: 2,
-    slab: ["#d8cbb8", "#a8998a", "#6e6258"],
+    slab: ["#e2caa7", "#b1987b", "#746152"],
+    // Castle cornice warmth at the original luma (the key leaves planks as painted)
     deco: { top: [["moss", 0.4], ["stone", 0.45], ["candles", 0.6], ["ivy", 0.25]], under: [["hang-ivy", 0.9], ["hang-pennant", 0.9], ["hang-moss", 0.7]] }
   },
   // the Spire's (internal name 'summit', as its chunks): frosted granite under a ledge of snow, ice and torn banners
@@ -102004,7 +102045,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "514d09b8b134" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "3561f40c8d63" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -102061,7 +102102,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"3a55960"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "514d09b8b134" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"34c9b9c"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "3561f40c8d63" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -102989,6 +103030,7 @@ function track2(before, after) {
   if (before.climb instanceof Some && before.climb[0].prize instanceof Some && after.climb instanceof Some && !(after.climb[0].prize instanceof Some)) {
     feat("cache");
     stamp2("cache", after.depth);
+    if (run) cacheCollected(run, after.climb[0], after.room_time);
   }
   if (after.depth === 0 && !(after.trail instanceof Some) && atop_hub_chimney(after.players.head.x, after.players.head.y)) feat("chimney");
   for (const ev of after.events.toArray()) {
@@ -103019,9 +103061,11 @@ function track2(before, after) {
 }
 __name(track2, "track");
 function runRecord(end, w2) {
+  const pending = w2.climb instanceof Some && w2.climb[0].prize instanceof Some ? w2.climb[0] : null;
   const p2 = w2.players.head, count3 = /* @__PURE__ */ __name((xs2) => xs2.reduce((m2, x2) => ({ ...m2, [x2]: (m2[x2] ?? 0) + 1 }), {}), "count");
   return {
     ...run,
+    ...cacheSnapshot(run, pending, w2.room_time, end),
     end,
     room: w2.depth,
     seconds: Math.round(w2.time),
@@ -103099,7 +103143,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "514d09b8b134" : "dev";
+var BUILD = true ? "3561f40c8d63" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -103695,7 +103739,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "514d09b8b134" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "3561f40c8d63" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
