@@ -96134,6 +96134,8 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Castle: overlapping armored boars each show their own shield.",
+    "Spire: banner tails no longer hide arrows in flight.",
     "Forest: falling leaves no longer look like arrows.",
     "Doors stutter a little less (ground patterns are reused between rooms).",
     "Bosses: no duplicate health strip over their heads.",
@@ -100604,6 +100606,15 @@ function zoneBackdrop(zone, box3) {
   const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W * nearScale, NEAR_DRIFT), buried(0, NEAR_DRIFT, box3, VIEW_H), NEAR_DRIFT, { mirror: zone.mirror, scale: nearScale, opacity: lowPlank ? 0.65 : 1 });
   near.position.z = -5;
   if (zone.name === "Mine" && world.climb instanceof Some) near.material.opacity = 0.25;
+  if (zone.name === "Spire" && is_boss2(world.depth)) {
+    near.material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>", `
+        #include <map_fragment>
+        float cloth = fract(vMapUv.x * 2.0 + 0.15);
+        diffuseColor.a *= 1.0 - 0.85 * smoothstep(0.12, 0.43, cloth) * smoothstep(0.47, 0.49, vMapUv.y);
+      `);
+    };
+  }
   foliage.backdrop(near, zone.near);
   group4.add(far3, near);
   return { group: group4, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3, VIEW_H)[0], layers: [far3, near], ticks };
@@ -103141,6 +103152,7 @@ function plateMarks(e2, ex, ey, h2, barW, marks3, now, open = e2.mode.constructo
   const rattle = loose2 && !calm ? Math.sin(now / 45) * 0.1 : 0;
   marks3.push({
     art: "plate",
+    charger: e2.kind.constructor.name === "Charger",
     x: ex + barW / 2 + k2 / 2 + 0.06,
     y: ey + h2 + 0.3 - (loose2 ? 0.08 : 0),
     w: k2,
@@ -104577,6 +104589,57 @@ var ART = {
   }, 192)
 };
 var SWISH = { arc: [14 / 96, 66 / 96], hand: 0.44, gap: 0.13 };
+function staggerPlates(plates, marks3) {
+  const row = plates.filter((p2) => p2.charger).sort((a2, b2) => a2.x - b2.x);
+  const touches2 = /* @__PURE__ */ __name((q2, x2, y2) => Math.abs(x2 - q2.x) < q2.w - 1e-9 && Math.abs(y2 - q2.y) < q2.h, "touches");
+  let toast;
+  function clear3(p2, x2, y2) {
+    const r2 = p2.w / 2, { position, zoom } = camera;
+    if (x2 - r2 < position.x + camera.left / zoom || x2 + r2 > position.x + camera.right / zoom || y2 - r2 < position.y + camera.bottom / zoom || y2 + r2 > chargerCeiling(x2, r2)) return false;
+    const overlaps3 = /* @__PURE__ */ __name((cx, cy, w2, h2) => Math.abs(x2 - cx) < r2 + w2 / 2 && Math.abs(y2 - cy) < r2 + h2 / 2, "overlaps");
+    for (const q2 of plates) if (q2 !== p2 && touches2(q2, x2, y2)) return false;
+    for (const m2 of marks3) {
+      if (!/^(Poison|Chill|Root|Weak|Stun|Ward|Linked|Risen|Marked|elite)/.test(m2.art)) continue;
+      if (overlaps3(m2.x, m2.y, m2.art.startsWith("Poison") ? m2.w * 0.54 : m2.w, m2.h)) return false;
+    }
+    for (const { bar, frame: frame2, barW, alert } of enemyMeshes.values()) {
+      if (bar.visible && overlaps3(
+        frame2.position.x,
+        frame2.position.y,
+        barW + (frame2.visible ? 0.1 : 0),
+        frame2.visible ? 0.22 : 0.12
+      )) return false;
+      if (alert.visible && overlaps3(
+        alert.position.x,
+        alert.position.y,
+        alert.geometry.parameters.width * alert.scale.x,
+        alert.geometry.parameters.height * alert.scale.y
+      )) return false;
+    }
+    if (toasts.childElementCount) {
+      toast ??= toasts.getBoundingClientRect();
+      const unit5 = view3.h * zoom / VIEW_H;
+      const sx = view3.x + view3.w / 2 + (x2 - position.x) * unit5, sy = view3.y + view3.h / 2 - (y2 - position.y) * unit5;
+      if (sx + r2 * unit5 > toast.left && sx - r2 * unit5 < toast.right && sy + r2 * unit5 > toast.top && sy - r2 * unit5 < toast.bottom) return false;
+    }
+    return true;
+  }
+  __name(clear3, "clear");
+  for (let i2 = 1; i2 < row.length; i2++) {
+    const p2 = row[i2];
+    let right = p2.x;
+    for (let j2 = 0; j2 < i2; j2++) {
+      const q2 = row[j2];
+      if (touches2(q2, p2.x, p2.y)) right = Math.max(right, q2.x + p2.w);
+    }
+    if (right === p2.x) continue;
+    const step5 = p2.h + 0.04;
+    if (clear3(p2, right, p2.y)) p2.x = right;
+    else if (clear3(p2, p2.x, p2.y - step5)) p2.y -= step5;
+    else if (clear3(p2, p2.x, p2.y + step5)) p2.y += step5;
+  }
+}
+__name(staggerPlates, "staggerPlates");
 function stickers(texture, band3, depthWrite = true, mirrored3 = false) {
   const meshes = [];
   return (items2) => {
@@ -105485,7 +105548,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"2aa1b6b8"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"89801598"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -107868,6 +107931,7 @@ function frameBody(now) {
     if ((frames + 1) % 15 === 0) drawHudLabels(p2);
     clearKeeperTells(keeperAlert, flying2.bell);
   }
+  if (flying2.plate.length > 1) staggerPlates(flying2.plate, marks3);
   for (const k2 of Object.keys(ART)) SHOW[k2](flying2[k2]);
   const swung2 = active_hitbox(p2);
   fx.rustle(swung2 instanceof Some ? swung2[0] : null, now);
