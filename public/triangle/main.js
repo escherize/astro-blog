@@ -96134,6 +96134,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Doors stutter a little less (ground patterns are reused between rooms).",
     "Bosses: no duplicate health strip over their heads.",
     "Castle doors stutter less.",
     "Castle boars: their health bar is no longer hidden behind their ears.",
@@ -100730,18 +100731,69 @@ var counted = /* @__PURE__ */ __name((promise) => {
   }).finally(() => picturesOut--);
   return promise;
 }, "counted");
-function worldPattern(g2, img, w2, h2, px, mirror2) {
+var groundPatterns = [];
+var patternPixelLimit = 524288;
+var patternPixels = 0;
+function worldPattern(g2, img, w2, h2, px, mirror2, top = 0, local = null) {
+  const width3 = Math.round(w2 * px * (mirror2 ? 2 : 1)), height3 = Math.round(h2 * px);
+  const pixels = width3 * height3;
+  if (Number.isFinite(top) && isBitmap(img) && img.width && img.height && [w2, h2, px].every((n2) => Number.isFinite(n2) && n2 > 0) && width3 > 0 && height3 > 0 && pixels <= patternPixelLimit && typeof mirror2 === "boolean") {
+    try {
+      const attrs = g2.getContextAttributes?.();
+      if (attrs?.alpha && attrs.colorSpace === "srgb" && (!attrs.colorType || attrs.colorType === "unorm8")) {
+        return cachedWorldPattern(img, w2, h2, px, mirror2, top, width3, height3, pixels);
+      }
+    } catch {
+    }
+  }
+  const p2 = local?.pattern ?? buildWorldPattern(g2, img, w2, h2, px, mirror2);
+  if (local) local.pattern = p2;
+  if (mirror2) p2.setTransform(new DOMMatrix().translate(0, top).scale(1 / px, -1 / px));
+  return p2;
+}
+__name(worldPattern, "worldPattern");
+function cachedWorldPattern(img, w2, h2, px, mirror2, top, width3, height3, pixels) {
+  let source;
+  for (let i2 = groundPatterns.length - 1; i2 >= 0; i2--) {
+    const e2 = groundPatterns[i2];
+    if (e2.img !== img || e2.w !== w2 || e2.h !== h2 || e2.px !== px || e2.mirror !== mirror2 || e2.width !== width3 || e2.height !== height3) continue;
+    if (e2.top === top) {
+      groundPatterns.splice(i2, 1);
+      groundPatterns.push(e2);
+      return e2.pattern;
+    }
+    source = e2.source;
+  }
+  source ??= patternSource(img, w2, h2, px, mirror2);
+  const cg = source.getContext("2d");
+  const pattern = cg.createPattern(source, mirror2 ? "repeat-x" : "repeat");
+  pattern.setTransform(new DOMMatrix().translate(0, top).scale(1 / px, -1 / px));
+  if (cg.isContextLost?.()) throw new Error("Ground pattern context lost");
+  while (groundPatterns.length >= 16 || patternPixels + pixels > patternPixelLimit) {
+    patternPixels -= groundPatterns.shift().pixels;
+  }
+  groundPatterns.push({ img, w: w2, h: h2, px, mirror: mirror2, top, width: width3, height: height3, pixels, source, pattern });
+  patternPixels += pixels;
+  return pattern;
+}
+__name(cachedWorldPattern, "cachedWorldPattern");
+function patternSource(img, w2, h2, px, mirror2) {
   const c2 = Object.assign(document.createElement("canvas"), { width: Math.round(w2 * px * (mirror2 ? 2 : 1)), height: Math.round(h2 * px) }), cg = c2.getContext("2d");
   cg.drawImage(img, 0, 0, w2 * px, h2 * px);
   if (mirror2) {
     cg.scale(-1, 1);
     cg.drawImage(img, -2 * w2 * px, 0, w2 * px, h2 * px);
   }
+  return c2;
+}
+__name(patternSource, "patternSource");
+function buildWorldPattern(g2, img, w2, h2, px, mirror2) {
+  const c2 = patternSource(img, w2, h2, px, mirror2);
   const p2 = g2.createPattern(c2, mirror2 ? "repeat-x" : "repeat");
   p2.setTransform(new DOMMatrix().scale(1 / px, -1 / px));
   return p2;
 }
-__name(worldPattern, "worldPattern");
+__name(buildWorldPattern, "buildWorldPattern");
 var wobble = /* @__PURE__ */ __name((x2) => Math.sin(x2 * 2.3) * 0.5 + Math.sin(x2 * 5.9 + 1.7) * 0.3 + Math.sin(x2 * 13.1 + 4.2) * 0.2, "wobble");
 var hash2 = /* @__PURE__ */ __name((x2) => {
   const s2 = Math.sin(x2 * 127.1) * 43758.5453;
@@ -100836,12 +100888,12 @@ function ground2(part, rs2, doors = []) {
   const paint = /* @__PURE__ */ __name(([fill2, cap3]) => {
     const g2 = c2.getContext("2d");
     g2.setTransform(px, 0, 0, -px, -x0 * px, y0 * px);
-    const fillPat = worldPattern(g2, fill2, t2.fill, t2.fill, px, false), capPat = worldPattern(g2, cap3, t2.capSpan, t2.cap, px, true);
+    const fillPat = worldPattern(g2, fill2, t2.fill, t2.fill, px, false), strip = { img: cap3 };
     const body3 = outlinePath(part, t2);
     g2.fillStyle = fillPat;
     g2.fill(body3);
     shadeOutline(g2, t2, body3, px, [x0 - 1, y0 - h2 - 1, w2 + 2, h2 + 2]);
-    part.forEach((r2, i2) => paintCap(g2, r2, t2, opens2[i2], px, capPat, body3));
+    part.forEach((r2, i2) => paintCap(g2, r2, t2, opens2[i2], px, strip, body3));
     map5.needsUpdate = true;
   }, "paint");
   const fill = tilesIn.get(`${set2}-fill`), cap2 = tilesIn.get(`${set2}-cap`);
@@ -100977,7 +101029,7 @@ function shadeOutline(g2, t2, path, px, box3) {
   g2.restore();
 }
 __name(shadeOutline, "shadeOutline");
-function paintCap(g2, r2, t2, open, px, capPat, body3) {
+function paintCap(g2, r2, t2, open, px, strip, body3) {
   const x0 = r2.x, x1 = r2.x + r2.w, y1 = r2.y + r2.h, d2 = SHADE_W;
   g2.strokeStyle = t2.shade;
   g2.lineCap = "round";
@@ -100999,7 +101051,7 @@ function paintCap(g2, r2, t2, open, px, capPat, body3) {
       base[i2 ? "lineTo" : "moveTo"](x2, foot(x2));
     }
     cap2.closePath();
-    capPat.setTransform(new DOMMatrix().translate(0, y1).scale(1 / px, -1 / px));
+    const capPat = worldPattern(g2, strip.img, t2.capSpan, t2.cap, px, true, y1, strip);
     g2.fillStyle = capPat;
     g2.fill(cap2);
     g2.save();
@@ -105431,7 +105483,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"47ba381e"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"a138a629"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
