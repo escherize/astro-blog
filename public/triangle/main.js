@@ -95487,6 +95487,8 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Thornmother: the damage from her charge shows clearly above her thorns.",
+    "Forest: background pines no longer look like spikes on low planks.",
     "Warden: his flail stays visible when you hit him mid-charge.",
     "Rooms build a little faster.",
     "Foreman: damage numbers no longer cover his dynamite warning.",
@@ -99914,7 +99916,8 @@ function zoneBackdrop(zone, box3) {
   if (zone.summit && Object.keys(delta.get().best).length) pin(zone.summit, () => summitFlag(three_module_min_exports, zone.flagHeight));
   if (zone.mine) pin(zone.mine, () => mineGlow(three_module_min_exports));
   const nearScale = zone.nearScale ?? 1;
-  const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W * nearScale, NEAR_DRIFT), buried(0, NEAR_DRIFT, box3, VIEW_H), NEAR_DRIFT, { mirror: zone.mirror, scale: nearScale });
+  const lowPlank = zone.name === "Forest" && in_arena(world) && world.level.toArray().some((r2) => r2.one_way && r2.y + r2.h === 2.5);
+  const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W * nearScale, NEAR_DRIFT), buried(0, NEAR_DRIFT, box3, VIEW_H), NEAR_DRIFT, { mirror: zone.mirror, scale: nearScale, opacity: lowPlank ? 0.65 : 1 });
   near.position.z = -5;
   if (zone.name === "Mine" && world.climb instanceof Some) near.material.opacity = 0.25;
   foliage.backdrop(near, zone.near);
@@ -104612,7 +104615,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"86f1d86"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "4616d6d7ee39" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"6179222"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "4616d6d7ee39" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -106419,7 +106422,12 @@ function frameBody(now) {
       if (ev instanceof Rewarded && ev.label === "Rested") play("rested");
       if (ev instanceof LevelUp) floatText(world.players.head.x, world.players.head.y + 3, `LEVEL ${ev.level}`, "lvl levelup", LEVEL_UP.banner);
       if (ev instanceof Hurt) {
-        const y2 = death ? ev.y + 0.6 : ev.y, el2 = floatText(ev.x, y2, `-${ev.damage}`, death ? "hurt fatal" : "hurt");
+        let y2 = death ? ev.y + 0.6 : ev.y;
+        if (!death && world.enemies.toArray().some((e2) => e2.kind.constructor.name === "Thornmother" && e2.mode.constructor.name === "Charging" && e2.vx !== 0 && overlap2({ x: ev.x - width2 / 2, y: ev.y - height2, w: width2, h: height2 }, body(e2)))) {
+          const lift3 = dashHintEl.style.display === "block" ? 2.5 : 1.25;
+          if (toScreen(ev.x, y2 + lift3)[1] > 200) y2 += lift3;
+        }
+        const el2 = floatText(ev.x, y2, `-${ev.damage}`, death ? "hurt fatal" : "hurt");
         if (death) death.number = { el: el2, x: ev.x, y: y2 };
         onHurt();
       }
