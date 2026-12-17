@@ -93278,7 +93278,8 @@ __name(holdFor, "holdFor");
 var FACE_HOLD = 0.2;
 var FACE_DEAD = 0.5;
 var facingStart = /* @__PURE__ */ __name((facing) => ({ face: facing, faceAt: -Infinity, want: facing, wantAt: -Infinity, clean: true }), "facingStart");
-function drawnFacing(s2, facing, dx, t2) {
+function drawnFacing(s2, facing, dx, t2, alive2 = true) {
+  if (!alive2) return s2.face;
   if (facing !== s2.want) {
     s2.clean = t2 - s2.wantAt >= FACE_HOLD;
     s2.want = facing;
@@ -93637,6 +93638,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Defeated enemies now lie flat on the ground instead of floating on their sides.",
     "Sorcerer: the fire bolt reloads half as fast; watch the circle fill.",
     "Playtest notes: circle or draw on the picture before you save (mouse, or hold A on a pad).",
     "Secret rooms sometimes hold a visitor (1 in 10): a Hermit with a tip about the boss, a wishing well to bet your XP double or nothing, or a sleeping elite guarding the chest.",
@@ -95191,6 +95193,30 @@ function sheet(m2, s2, u2, { calm: calm2, now, dt: dt2, turned: turned2, speed: 
   u2.stFly.value.set(behind2 * p2.back * bends, p2.up * bends, p2.spin * behind2 * bends, p2.fade);
 }
 __name(sheet, "sheet");
+
+// bodies.js
+var ROLLS = /* @__PURE__ */ new Set(["Charger", "Piglet", "Thornmother", "Bouncer", "Crawler", "Flyer"]);
+var FLAT2 = 0.6;
+var SINK = 0.1;
+function lyingPose(kind2, facing, length3, aspect) {
+  const f2 = facing > 0 ? -1 : 1;
+  if (ROLLS.has(kind2)) {
+    const thick2 = length3 / aspect * FLAT2;
+    return { w: f2 * length3, h: thick2, tilt: Math.PI, thick: thick2 };
+  }
+  const thick = length3 * aspect * FLAT2;
+  return { w: f2 * thick, h: length3, tilt: -f2 * (Math.PI / 2), thick };
+}
+__name(lyingPose, "lyingPose");
+function bodyFade(e2, m2, calm2) {
+  if (!e2.grounded) {
+    m2.down = null;
+    return 0;
+  }
+  m2.down ??= e2.dead;
+  return calm2 ? 0.9 : Math.min(0.9, (e2.dead - m2.down) / 0.25 * 0.9);
+}
+__name(bodyFade, "bodyFade");
 
 // lab-feel.js
 var on2 = /* @__PURE__ */ __name((id3) => labOn("feel") && labOn(id3), "on");
@@ -98904,7 +98930,8 @@ function enemyPose(e2, now, dt2, face) {
   m2.grounded = e2.grounded;
   m2.landed = Math.max(0, m2.landed - dt2 / 0.18);
   m2.kick = Math.max(0, m2.kick - dt2 / 0.2);
-  if (e2.hp <= 0) return corpse(e2) ? bodyPose(e2, face) : deathPose(e2);
+  if (e2.hp > 0) m2.down = null;
+  if (e2.hp <= 0) return corpse(e2) ? bodyPose(e2, m2) : deathPose(e2);
   if (calm || kind2 === "Dummy") return { sx: 1, sy: 1, tilt: 0, dx: 0, dy: 0 };
   const f2 = face > 0 ? 1 : -1, t2 = (now - m2.since) / 1e3;
   let sx = 1, sy = 1, tilt = 0, dx = 0, dy = 0;
@@ -99110,12 +99137,11 @@ function deathPose(e2) {
   return { sx: 1 + 0.35 * q2 + 0.45 * b2, sy: 1 - 0.4 * q2 + 0.15 * b2, tilt: 0, dx: 0, dy: 0, u: u2, fade: fade2 };
 }
 __name(deathPose, "deathPose");
-var SINK = 0.1;
 var BODY_Z = 0.2;
 var livingOrder = /* @__PURE__ */ __name((id3) => (id3 % 97 + 97) % 97 * 5e-5, "livingOrder");
-function bodyPose(e2, face) {
-  const fade2 = calm ? 0.9 : Math.min(0.9, (e2.dead - dying_time) / 0.25 * 0.9);
-  return { sx: 0.6, sy: 0.95, tilt: (face > 0 ? 1 : -1) * (Math.PI / 2), dx: 0, dy: 0, u: 1, fade: fade2 };
+function bodyPose(e2, m2) {
+  const fade2 = bodyFade(e2, m2, calm);
+  return { sx: 1, sy: 1, tilt: 0, dx: 0, dy: 0, u: 1, fade: fade2 };
 }
 __name(bodyPose, "bodyPose");
 var sowDust = /* @__PURE__ */ new Map();
@@ -101331,7 +101357,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"e2744cc"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "8aed0bd981f0" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"57c9277"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "8aed0bd981f0" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -103241,14 +103267,14 @@ function frameBody(now) {
     }
     here.add(e2.id);
     const { body: body3, bar, frame: frame2, alert, barW, w: w2, h: h2 } = enemyMeshes.get(e2.id);
-    const gone = e2.hp <= 0, lying = gone && corpse(e2);
+    const gone = e2.hp <= 0, lying = gone && corpse(e2) && e2.grounded;
     bar.visible = !gone && !isGong(e2);
     frame2.visible = bar.visible && is_elite(e2);
     body3.visible = (!gone || dying(e2) || lying) && !isGong(e2);
     const old = same ? was.enemies.get(e2.id) : null;
     const ex = old ? between2(old.x, e2.x, part) : e2.x, ey = old ? between2(old.y, e2.y, part) : e2.y;
     const kind2 = e2.kind.constructor.name;
-    const face = drawnFacing(enemyMeshes.get(e2.id).facing, wispWay(e2, px) || e2.facing, ex - px, world.room_time);
+    const face = drawnFacing(enemyMeshes.get(e2.id).facing, wispWay(e2, px) || e2.facing, ex - px, world.room_time, !gone);
     const pose = enemyPose(e2, now, frameDt, face);
     const sleeps = asleep(world, e2);
     if (sleeps) Object.assign(pose, { sx: 1.05, sy: calm ? 0.92 : 0.92 + 0.035 * Math.sin(now / 900 + e2.id), tilt: 0, dx: 0, dy: 0 });
@@ -103273,11 +103299,13 @@ function frameBody(now) {
       body3.userData.frame = null;
       showCell(body3, null);
     }
-    const thick = lying ? lying_length(e2) * pose.sx * (img ? img.width / img.height : 1) / pose.sy : wide * pose.sx;
-    if (!atlas) body3.scale.set(thick * (face > 0 ? -1 : 1), lying ? lying_length(e2) : tall, 1);
-    body3.rotation.z = pose.tilt;
+    const flat3 = lying && lyingPose(e2.kind.constructor.name, face, lying_length(e2), img ? img.width / img.height : 1);
+    const thick = flat3 ? flat3.thick : wide * pose.sx;
+    if (flat3) body3.scale.set(flat3.w, flat3.h, 1);
+    else if (!atlas) body3.scale.set(thick * (face > 0 ? -1 : 1), tall, 1);
+    body3.rotation.z = flat3 ? flat3.tilt : pose.tilt;
     const own2 = livingOrder(e2.id);
-    if (lying) body3.position.set(ex, ey + thick / 2 - SINK, BODY_Z + own2);
+    if (lying) body3.position.set(ex, e2.y + thick / 2 - SINK, BODY_Z + own2);
     else if (artOf(e2).flies) body3.position.set(ex + pose.dx, ey + h2 / 2 + pose.dy + (atlas ? lift3 : 0), 0.55 + own2);
     else body3.position.set(ex + pose.dx - Math.sin(pose.tilt) * lift3, ey + pose.dy + Math.cos(pose.tilt) * lift3, 0.55 + own2);
     body3.position.x += fx.wobble(e2.id, now);
