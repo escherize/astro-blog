@@ -123,16 +123,47 @@ test('a note uploads on its own, keyed by its id, kept once, counted apart from 
   assert.equal(e.counts.m.get(`2026-11-28/${'a'.repeat(32)}/notes`)?.data, 1);
 });
 
-test('a playtest link\'s tester name is kept beside the install; anything but a name is dropped, the run kept (TRIP-388)', async () => {
-  const kept = async (tester) => {
-    const e = env();
-    assert.equal((await post({ ...upload(), ...(tester !== undefined && { tester }) }, e)).status, 201);
-    return [...e.store.m.values()][0].data;
-  };
-  const named = await kept('sam');
-  assert.equal(named.tester, 'sam');
-  assert.deepEqual(Object.keys(named), ['install', 'tester', 'build', 'received', 'run', 'replay']);
-  assert.equal('tester' in (await kept(undefined)), false, 'no name sent: none stored');
-  for (const bad of ['sam@example.com', 'Sam Smith', 'x'.repeat(25), '', 42, { name: 'sam' }])
-    assert.equal('tester' in (await kept(bad)), false, JSON.stringify(bad));
+async function saved(body) {
+  const e = env();
+  const response = await post(body, e);
+  assert.equal(response.status, 201);
+  assert.deepEqual(await response.json(), { ok: true });
+  return [...e.store.m.values()][0].data;
+}
+
+test('all game group formats survive on uploads and standalone notes', async () => {
+  for (const tester of ['owner', 'anon', 't2', 't9', 't10', 't' + '9'.repeat(23)]) {
+    const body = upload({ end: 'note' });
+    body.run.testerCodes = 1;
+    body.run.notes = [{ id: 'abcdef12', tester }];
+    const data = await saved({ ...body, tester });
+    assert.equal(data.tester, tester);
+    assert.deepEqual(data.run, body.run);
+  }
+});
+
+test('legacy, missing and malformed labels become anon without dropping the upload', async () => {
+  for (const tester of [undefined, null, '', 'legacy_tag', 'OWNER', ' owner', 't0', 't1',
+    't02', 't' + '1'.repeat(24), 2, ['owner'], { tester: 't2' }]) {
+    const body = upload({ v: 1 });
+    body.run.notes = [{ tester, text: 'synthetic' }];
+    const data = await saved({ ...body, tester });
+    assert.equal(data.tester, 'anon');
+    assert.deepEqual(data.run.notes, [{ tester: 'anon', text: 'synthetic' }]);
+    assert.equal('testerCodes' in data.run, false);
+  }
+});
+
+test('mixed checkpoint labels are independent throughout the stored record', async () => {
+  const body = upload({ end: 'ongoing' });
+  body.tester = 'owner';
+  body.run.tester = 'legacy_tag';
+  body.run.notes = [{ tester: 't3' }, {}, null, { tester: 'legacy_tag' }];
+  body.replay.extra = [{ nested: { tester: 'legacy_tag', keep: true } }];
+  const data = await saved(body);
+  assert.equal(data.tester, 'owner');
+  assert.equal(data.run.tester, 'anon');
+  assert.deepEqual(data.run.notes, [{ tester: 't3' }, { tester: 'anon' }, null, { tester: 'anon' }]);
+  assert.deepEqual(data.replay.extra, [{ nested: { tester: 'anon', keep: true } }]);
+  assert.ok(!JSON.stringify(data).includes('legacy_tag'));
 });

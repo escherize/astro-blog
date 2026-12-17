@@ -8,10 +8,8 @@
 // finished run. A playtest note is sent the moment it is written as a record of its own (run.end
 // 'note', run.notes holding just it, the replay without inputs), under <build>/<day>/<install>/note-<note id>,
 // and kept once. "triangle-runs-counts" holds how many runs (and, apart, notes) each install began storing each day.
-// Nothing about the sender is stored: no IP, no headers. `install` is a random id the game made;
-// `tester`, only from a playtest build opened by a link that names its tester (?tester=sam, the game's
-// notes.js testerName, TRIP-388), is that name. It is kept only if it is such a name (lower case
-// letters, digits, - and _, up to 24); anything else is dropped and the run kept.
+// Nothing about the sender is stored: no IP, no headers. `install` is a random id the game made.
+// Tester groups are unverified feedback hints only. They establish neither authorship nor permission.
 // Abuse stays cheap: Netlify drops more than 10 posts a minute from one IP (that check is Netlify's,
 // and we never see the IP), a body is at most 1 MB, an install gets 40 runs a day (a run's
 // checkpoints and end count once), and a retry of a run already finished writes nothing.
@@ -21,11 +19,33 @@ const MAX_BYTES = 1_000_000;
 const PER_INSTALL_PER_DAY = 40;
 const ENDS = ['died', 'won', 'left', 'ongoing', 'note'];
 const DAY_MS = 86_400_000;
-const TESTER = /^[a-z0-9_-]{1,24}$/;
+// Match the game's testers.js, including the full range of numbered groups.
+const GROUP = /^(?:owner|anon|t(?:[2-9]|[1-9][0-9]{1,22}))$/;
+const group = (value) => typeof value === 'string' && GROUP.test(value) ? value : 'anon';
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const isInt = (n) => Number.isInteger(n) && n >= 0;
 const isObj = (o) => o !== null && typeof o === 'object' && !Array.isArray(o);
+
+// The admin export returns the stored JSON verbatim. Visit even unknown fields
+// in the record, without relying on the call stack for deeply nested JSON.
+function normalizeTesters(body) {
+  const pending = [body];
+  while (pending.length) {
+    const item = pending.pop();
+    for (const [key, value] of Object.entries(item)) {
+      if (key === 'tester') item[key] = group(value);
+      else if (value !== null && typeof value === 'object') pending.push(value);
+    }
+  }
+  // Older clients can omit labels. Never infer a note's group from the uploader.
+  body.tester ??= 'anon';
+  if (Array.isArray(body.run.notes)) {
+    for (const note of body.run.notes) {
+      if (isObj(note)) note.tester ??= 'anon';
+    }
+  }
+}
 
 // the reason an upload is refused, or null if it is fine
 export function invalid(body) {
@@ -73,8 +93,10 @@ export async function handle(req, { store, counts, now = new Date() }) {
     if (!prior && count >= PER_INSTALL_PER_DAY) return json(429, { error: 'enough runs from this install today' });
     // only the steps this run needs: a replay plays from step 0 up to run.to
     const kept = { ...replay, log: replay.log.filter((e) => e[1] < run.to) };
+    const record = { install, tester, build, received: now.toISOString(), run, replay: kept };
+    normalizeTesters(record);
     // (written only if the key is as read: two uploads of one run at once do not undo each other)
-    const res = await store.setJSON(key, { install, ...(typeof tester === 'string' && TESTER.test(tester) && { tester }), build, received: now.toISOString(), run, replay: kept }, prior ? { onlyIfMatch: prior.etag } : { onlyIfNew: true });
+    const res = await store.setJSON(key, record, prior ? { onlyIfMatch: prior.etag } : { onlyIfNew: true });
     if (res.modified && !prior) await counts.setJSON(countKey, count + 1);
     return json(res.modified ? 201 : 200, { ok: true });
   }
