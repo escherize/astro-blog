@@ -48110,12 +48110,12 @@ var Shatter = class extends CustomType {
   }
 };
 var Rule$Shatter$const = new Shatter();
-var Tempo = class extends CustomType {
+var Trailblazer = class extends CustomType {
   static {
-    __name(this, "Tempo");
+    __name(this, "Trailblazer");
   }
 };
-var Rule$Tempo$const = new Tempo();
+var Rule$Trailblazer$const = new Trailblazer();
 var Flask = class extends CustomType {
   static {
     __name(this, "Flask");
@@ -48685,7 +48685,7 @@ function kit_rules(name4) {
   } else if (name4 === "Alchemist") {
     _block = prepend(Rule$Flask$const, List$Empty$const);
   } else if (name4 === "Bard") {
-    _block = prepend(Rule$Tempo$const, List$Empty$const);
+    _block = prepend(Rule$Trailblazer$const, List$Empty$const);
   } else {
     _block = List$Empty$const;
   }
@@ -48891,7 +48891,7 @@ function star(name4) {
   if (name4 === "Alchemist") {
     return new GrantSkill(acid_bottle);
   } else if (name4 === "Bard") {
-    return new GrantRule(Rule$Tempo$const);
+    return new GrantRule(Rule$Trailblazer$const);
   } else {
     return new GrantSkill(spec(name4).skill);
   }
@@ -48938,15 +48938,15 @@ function signature_node(t2, keystone) {
         "let_assert",
         FILEPATH3,
         "tree",
-        742,
+        736,
         "signature_node",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $3,
-          start: 28402,
-          end: 28458,
-          pattern_start: 28413,
-          pattern_end: 28428
+          start: 28070,
+          end: 28126,
+          pattern_start: 28081,
+          pattern_end: 28096
         }
       );
     } else {
@@ -48957,15 +48957,15 @@ function signature_node(t2, keystone) {
       "let_assert",
       FILEPATH3,
       "tree",
-      742,
+      736,
       "signature_node",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 28402,
-        end: 28458,
-        pattern_start: 28413,
-        pattern_end: 28428
+        start: 28070,
+        end: 28126,
+        pattern_start: 28081,
+        pattern_end: 28096
       }
     );
   }
@@ -49114,7 +49114,7 @@ function grant_name(g2) {
     } else if ($3 instanceof BlastJump) {
       return "Blast jump: Your own splash throws you twice as high.";
     } else if ($3 instanceof Downbeat) {
-      return "Downbeat: A Tempo hit also stuns for 0.5s.";
+      return "Downbeat: Hit a foe with a downward air attack: stun 0.5s";
     } else if ($3 instanceof AirShot2) {
       return "Air shot: Each attack you start in the air stops your fall for 0.1s. Keep shooting to fall slower.";
     } else if ($3 instanceof CalledShot) {
@@ -49131,8 +49131,8 @@ function grant_name(g2) {
       return "Duel: +50% damage with 1 enemy within 6 tiles. \u221220% with 3 or more.";
     } else if ($3 instanceof Shatter) {
       return "Shatter: A hit on a chilled enemy ends the chill and deals +80% damage. Your chills last 3s, not the whole room.";
-    } else if ($3 instanceof Tempo) {
-      return "Tempo: Hits within 0.3s of landing deal double. Other hits on the ground deal \u221210%.";
+    } else if ($3 instanceof Trailblazer) {
+      return "Trailblazer: Get a foothold from each boss in zones 1, 2 and 3.";
     } else if ($3 instanceof Flask) {
       return "Acid flask: Lob poison acid. Move to aim. Your acid never hurts you. Drop one at your feet (down + attack) to rocket jump.";
     } else if ($3 instanceof RicochetFlask) {
@@ -49437,15 +49437,15 @@ function nth2(items2, i2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      961,
+      955,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 37136,
-        end: 37188,
-        pattern_start: 37147,
-        pattern_end: 37152
+        start: 36804,
+        end: 36856,
+        pattern_start: 36815,
+        pattern_end: 36820
       }
     );
   }
@@ -49860,15 +49860,15 @@ function facing_among(x2, y2, cx, cy, allowed) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1297,
+      1291,
       "facing_among",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 46754,
-        end: 46897,
-        pattern_start: 46765,
-        pattern_end: 46773
+        start: 46422,
+        end: 46565,
+        pattern_start: 46433,
+        pattern_end: 46441
       }
     );
   }
@@ -50210,15 +50210,15 @@ function along(o2, n2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1509,
+      1503,
       "along",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 53715,
-        end: 53752,
-        pattern_start: 53726,
-        pattern_end: 53741
+        start: 53383,
+        end: 53420,
+        pattern_start: 53394,
+        pattern_end: 53409
       }
     );
   } else {
@@ -50268,15 +50268,15 @@ function along(o2, n2) {
             "let_assert",
             FILEPATH3,
             "tree",
-            1520,
+            1514,
             "along",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $32,
-              start: 54164,
-              end: 54414,
-              pattern_start: 54175,
-              pattern_end: 54191
+              start: 53832,
+              end: 54082,
+              pattern_start: 53843,
+              pattern_end: 53859
             }
           );
         }
@@ -50456,15 +50456,15 @@ function stand_in(c2, slot) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1622,
+      1616,
       "stand_in",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $1,
-        start: 57411,
-        end: 57560,
-        pattern_start: 57422,
-        pattern_end: 57427
+        start: 57079,
+        end: 57228,
+        pattern_start: 57090,
+        pattern_end: 57095
       }
     );
   }
@@ -50525,15 +50525,15 @@ function small_for(acc2, axis, for$) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1660,
+      1654,
       "small_for",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 58761,
-        end: 58925,
-        pattern_start: 58772,
-        pattern_end: 58781
+        start: 58429,
+        end: 58593,
+        pattern_start: 58440,
+        pattern_end: 58449
       }
     );
   }
@@ -50594,15 +50594,15 @@ function find3(acc2, id3) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1702,
+      1696,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 60147,
-        end: 60208,
-        pattern_start: 60158,
-        pattern_end: 60163
+        start: 59815,
+        end: 59876,
+        pattern_start: 59826,
+        pattern_end: 59831
       }
     );
   }
@@ -50685,15 +50685,15 @@ function make_room(nodes2, n2) {
         "let_assert",
         FILEPATH3,
         "tree",
-        2182,
+        2176,
         "make_room",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 78252,
-          end: 78322,
-          pattern_start: 78263,
-          pattern_end: 78274
+          start: 77920,
+          end: 77990,
+          pattern_start: 77931,
+          pattern_end: 77942
         }
       );
     }
@@ -50719,15 +50719,15 @@ function inside2(outline2, x2, y2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      2224,
+      2218,
       "inside",
       "Pattern match failed, no pattern matched the value.",
       {
         value: outline2,
-        start: 79511,
-        end: 79547,
-        pattern_start: 79522,
-        pattern_end: 79537
+        start: 79179,
+        end: 79215,
+        pattern_start: 79190,
+        pattern_end: 79205
       }
     );
   } else {
@@ -51028,15 +51028,15 @@ function build3() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1799,
+        1793,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 63941,
-          end: 63987,
-          pattern_start: 63952,
-          pattern_end: 63960
+          start: 63609,
+          end: 63655,
+          pattern_start: 63620,
+          pattern_end: 63628
         }
       );
     }
@@ -51061,15 +51061,15 @@ function build3() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1800,
+        1794,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 63992,
-          end: 64166,
-          pattern_start: 64003,
-          pattern_end: 64010
+          start: 63660,
+          end: 63834,
+          pattern_start: 63671,
+          pattern_end: 63678
         }
       );
     } else {
@@ -51158,15 +51158,15 @@ function build3() {
                 "let_assert",
                 FILEPATH3,
                 "tree",
-                1862,
+                1856,
                 "build",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: ids2,
-                  start: 66662,
-                  end: 66689,
-                  pattern_start: 66673,
-                  pattern_end: 66683
+                  start: 66330,
+                  end: 66357,
+                  pattern_start: 66341,
+                  pattern_end: 66351
                 }
               );
             } else {
@@ -51183,15 +51183,15 @@ function build3() {
             "let_assert",
             FILEPATH3,
             "tree",
-            1865,
+            1859,
             "build",
             "Pattern match failed, no pattern matched the value.",
             {
               value: ids,
-              start: 66769,
-              end: 66796,
-              pattern_start: 66780,
-              pattern_end: 66790
+              start: 66437,
+              end: 66464,
+              pattern_start: 66448,
+              pattern_end: 66458
             }
           );
         } else {
@@ -51369,15 +51369,15 @@ function build3() {
           "let_assert",
           FILEPATH3,
           "tree",
-          1947,
+          1941,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 70205,
-            end: 70425,
-            pattern_start: 70216,
-            pattern_end: 70236
+            start: 69873,
+            end: 70093,
+            pattern_start: 69884,
+            pattern_end: 69904
           }
         );
       }
@@ -51497,15 +51497,15 @@ function build3() {
           "let_assert",
           FILEPATH3,
           "tree",
-          2032,
+          2026,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 73643,
-            end: 73686,
-            pattern_start: 73654,
-            pattern_end: 73662
+            start: 73311,
+            end: 73354,
+            pattern_start: 73322,
+            pattern_end: 73330
           }
         );
       }
@@ -51574,15 +51574,15 @@ function build3() {
           "let_assert",
           FILEPATH3,
           "tree",
-          2063,
+          2057,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $32,
-            start: 74614,
-            end: 74825,
-            pattern_start: 74625,
-            pattern_end: 74638
+            start: 74282,
+            end: 74493,
+            pattern_start: 74293,
+            pattern_end: 74306
           }
         );
       }
@@ -52438,7 +52438,7 @@ function icon(g2) {
       return "duel";
     } else if (r2 instanceof Shatter) {
       return "snowflake";
-    } else if (r2 instanceof Tempo) {
+    } else if (r2 instanceof Trailblazer) {
       return "note";
     } else if (r2 instanceof Flask) {
       return "rule";
@@ -53564,7 +53564,6 @@ var rocket_reach = 1;
 var knockdown = 0.75;
 var encore_stun = 0.75;
 var downbeat_stun = 0.5;
-var tempo_window = 0.3;
 var sharp_mult = 2;
 var venom_keep = 0.85;
 var ram_side_keep = 0.75;
@@ -53577,7 +53576,6 @@ var aegis_keep = 0.75;
 var crash_keep = 0.8;
 var smite_bonus = 1.5;
 var crescendo_cold = 0.9;
-var tempo_ground = 0.9;
 var recoil = 0.33;
 var pogo_speed = 15;
 var hard_windup = 0.9;
@@ -53937,15 +53935,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2305,
+      2300,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 74477,
-        end: 74511,
-        pattern_start: 74488,
-        pattern_end: 74495
+        start: 74183,
+        end: 74217,
+        pattern_start: 74194,
+        pattern_end: 74201
       }
     );
   } else {
@@ -55255,15 +55253,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
         "let_assert",
         FILEPATH4,
         "game",
-        4205,
+        4202,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 135715,
-          end: 135771,
-          pattern_start: 135726,
-          pattern_end: 135731
+          start: 135425,
+          end: 135481,
+          pattern_start: 135436,
+          pattern_end: 135441
         }
       );
     }
@@ -57358,15 +57356,15 @@ function arena_at(run_seed, depth) {
       "let_assert",
       FILEPATH4,
       "game",
-      1418,
+      1415,
       "arena_at",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 48593,
-        end: 48636,
-        pattern_start: 48604,
-        pattern_end: 48616
+        start: 48425,
+        end: 48468,
+        pattern_start: 48436,
+        pattern_end: 48448
       }
     );
   } else {
@@ -66578,15 +66576,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      10318,
+      10286,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 345259,
-        end: 345309,
-        pattern_start: 345270,
-        pattern_end: 345277
+        start: 343889,
+        end: 343939,
+        pattern_start: 343900,
+        pattern_end: 343907
       }
     );
   } else {
@@ -69420,9 +69418,9 @@ function check_clear(world2) {
         } else {
           _block$32 = [p2, events2];
         }
-        let $72 = _block$32;
-        let p$1 = $72[0];
-        let events$12 = $72[1];
+        let $7 = _block$32;
+        let p$1 = $7[0];
+        let events$12 = $7[1];
         let _block$42;
         let $9 = world2.depth > 0;
         if ($9) {
@@ -69553,173 +69551,180 @@ function check_clear(world2) {
     let events$1 = reverse2(events);
     let zone_boss = is_boss2(world2.depth) && world2.depth !== last_depth(world2);
     let _block$2;
-    let $6 = zone_boss && (world2.won || zone_at(world2.depth) === 1);
-    if ($6) {
+    if (zone_boss) {
       _block$2 = map3(
         players,
         (p2) => {
-          return new Player(
-            p2.x,
-            p2.y,
-            p2.vx,
-            p2.vy,
-            p2.grounded,
-            p2.on_platform,
-            p2.wall,
-            p2.facing,
-            p2.coyote,
-            p2.jump_buffer,
-            p2.air_jumps,
-            p2.dash_time,
-            p2.carry,
-            p2.dashes,
-            p2.aloft,
-            p2.can_cut,
-            p2.up_held,
-            p2.attack_held,
-            p2.attack_spent,
-            p2.charge,
-            p2.fling,
-            p2.attack_buffer,
-            p2.down_held,
-            p2.jumped,
-            p2.dashed,
-            p2.air_jumped,
-            p2.wall_jumped,
-            p2.float_grace_left,
-            p2.vaults,
-            p2.vaulting,
-            p2.struck,
-            p2.landed,
-            p2.plunged,
-            p2.encore,
-            p2.pogos,
-            p2.slam,
-            p2.conduit,
-            p2.quick,
-            p2.rebound,
-            p2.wall_coyote,
-            p2.wall_side,
-            p2.touchdown,
-            p2.poise,
-            p2.run,
-            p2.run_left,
-            p2.marks,
-            p2.crossed,
-            p2.ram,
-            p2.bashed,
-            p2.crouch,
-            p2.primed,
-            p2.sharp,
-            p2.crescendo,
-            p2.grey,
-            p2.rally,
-            p2.weapon,
-            p2.loadout,
-            p2.trained,
-            p2.class,
-            p2.allocated,
-            p2.mods,
-            p2.tree_stats,
-            p2.shield,
-            p2.block_charge,
-            p2.crash_wait,
-            p2.swings,
-            p2.risen,
-            p2.attack,
-            p2.stats,
-            p2.lvl,
-            p2.xp,
-            p2.points,
-            p2.hp,
-            p2.invuln,
-            p2.hurt,
-            p2.scalded,
-            p2.rockets,
-            p2.rocket_coyote,
-            p2.hexed,
-            p2.venom,
-            p2.doses,
-            p2.rush,
-            p2.hits,
-            p2.lunge,
-            p2.stall,
-            p2.blessed,
-            p2.lit,
-            p2.shadow,
-            p2.ambush,
-            p2.hover,
-            p2.floating,
-            p2.floated,
-            p2.down_from_ground,
-            p2.orbs_away,
-            p2.curses,
-            p2.opened,
-            p2.footholds,
-            p2.materials,
-            footholds_past(
-              world2.tree,
-              p2.opened,
-              clear_cells(
-                new World(
-                  prepend(p2, List$Empty$const),
-                  world2.level,
-                  world2.enemies,
-                  world2.projectiles,
-                  world2.strikes,
-                  world2.events,
-                  world2.depth,
-                  world2.cleared,
-                  world2.doors,
-                  world2.exits,
-                  world2.spare,
-                  world2.seed,
-                  world2.tree,
-                  world2.unlocked,
-                  world2.npcs,
-                  world2.time,
-                  world2.kills,
-                  world2.room_time,
-                  world2.safe_x,
-                  world2.sealed,
-                  world2.plan,
-                  world2.difficulty,
-                  world2.hard_open,
-                  world2.won,
-                  world2.peak,
-                  world2.peaks_open,
-                  world2.danger,
-                  world2.map,
-                  world2.lane,
-                  world2.run_seed,
-                  world2.drops,
-                  world2.trail,
-                  world2.trails_done,
-                  world2.beacon,
-                  world2.thorns,
-                  world2.climb,
-                  world2.ahead,
-                  world2.hollow,
-                  world2.hideaway,
-                  world2.hollow_zone,
-                  world2.sealed_zone,
-                  world2.waves,
-                  world2.wave_in,
-                  world2.clock,
-                  world2.golds,
-                  world2.fell,
-                  world2.combo,
-                  world2.reading,
-                  world2.demo
-                )
-              ),
-              next2(seed)
-            ),
-            p2.route,
-            p2.banked,
-            p2.goal_due,
-            p2.recoil
+          let $62 = zone_at(world2.depth) === 1 || has3(
+            p2,
+            Rule$Trailblazer$const
           );
+          if ($62) {
+            return new Player(
+              p2.x,
+              p2.y,
+              p2.vx,
+              p2.vy,
+              p2.grounded,
+              p2.on_platform,
+              p2.wall,
+              p2.facing,
+              p2.coyote,
+              p2.jump_buffer,
+              p2.air_jumps,
+              p2.dash_time,
+              p2.carry,
+              p2.dashes,
+              p2.aloft,
+              p2.can_cut,
+              p2.up_held,
+              p2.attack_held,
+              p2.attack_spent,
+              p2.charge,
+              p2.fling,
+              p2.attack_buffer,
+              p2.down_held,
+              p2.jumped,
+              p2.dashed,
+              p2.air_jumped,
+              p2.wall_jumped,
+              p2.float_grace_left,
+              p2.vaults,
+              p2.vaulting,
+              p2.struck,
+              p2.landed,
+              p2.plunged,
+              p2.encore,
+              p2.pogos,
+              p2.slam,
+              p2.conduit,
+              p2.quick,
+              p2.rebound,
+              p2.wall_coyote,
+              p2.wall_side,
+              p2.touchdown,
+              p2.poise,
+              p2.run,
+              p2.run_left,
+              p2.marks,
+              p2.crossed,
+              p2.ram,
+              p2.bashed,
+              p2.crouch,
+              p2.primed,
+              p2.sharp,
+              p2.crescendo,
+              p2.grey,
+              p2.rally,
+              p2.weapon,
+              p2.loadout,
+              p2.trained,
+              p2.class,
+              p2.allocated,
+              p2.mods,
+              p2.tree_stats,
+              p2.shield,
+              p2.block_charge,
+              p2.crash_wait,
+              p2.swings,
+              p2.risen,
+              p2.attack,
+              p2.stats,
+              p2.lvl,
+              p2.xp,
+              p2.points,
+              p2.hp,
+              p2.invuln,
+              p2.hurt,
+              p2.scalded,
+              p2.rockets,
+              p2.rocket_coyote,
+              p2.hexed,
+              p2.venom,
+              p2.doses,
+              p2.rush,
+              p2.hits,
+              p2.lunge,
+              p2.stall,
+              p2.blessed,
+              p2.lit,
+              p2.shadow,
+              p2.ambush,
+              p2.hover,
+              p2.floating,
+              p2.floated,
+              p2.down_from_ground,
+              p2.orbs_away,
+              p2.curses,
+              p2.opened,
+              p2.footholds,
+              p2.materials,
+              footholds_past(
+                world2.tree,
+                p2.opened,
+                clear_cells(
+                  new World(
+                    prepend(p2, List$Empty$const),
+                    world2.level,
+                    world2.enemies,
+                    world2.projectiles,
+                    world2.strikes,
+                    world2.events,
+                    world2.depth,
+                    world2.cleared,
+                    world2.doors,
+                    world2.exits,
+                    world2.spare,
+                    world2.seed,
+                    world2.tree,
+                    world2.unlocked,
+                    world2.npcs,
+                    world2.time,
+                    world2.kills,
+                    world2.room_time,
+                    world2.safe_x,
+                    world2.sealed,
+                    world2.plan,
+                    world2.difficulty,
+                    world2.hard_open,
+                    world2.won,
+                    world2.peak,
+                    world2.peaks_open,
+                    world2.danger,
+                    world2.map,
+                    world2.lane,
+                    world2.run_seed,
+                    world2.drops,
+                    world2.trail,
+                    world2.trails_done,
+                    world2.beacon,
+                    world2.thorns,
+                    world2.climb,
+                    world2.ahead,
+                    world2.hollow,
+                    world2.hideaway,
+                    world2.hollow_zone,
+                    world2.sealed_zone,
+                    world2.waves,
+                    world2.wave_in,
+                    world2.clock,
+                    world2.golds,
+                    world2.fell,
+                    world2.combo,
+                    world2.reading,
+                    world2.demo
+                  )
+                ),
+                next2(seed)
+              ),
+              p2.route,
+              p2.banked,
+              p2.goal_due,
+              p2.recoil
+            );
+          } else {
+            return p2;
+          }
         }
       );
     } else {
@@ -69727,13 +69732,13 @@ function check_clear(world2) {
     }
     let players$1 = _block$2;
     let _block$3;
-    let $7 = zone_boss && any(
+    let $6 = zone_boss && any(
       players$1,
       (p2) => {
         return !(p2.offer instanceof Empty);
       }
     );
-    if ($7) {
+    if ($6) {
       _block$3 = new Some(beacon_spot(world2));
     } else {
       _block$3 = world2.beacon;
@@ -69741,9 +69746,9 @@ function check_clear(world2) {
     let beacon2 = _block$3;
     let _block$4;
     if (zone_boss) {
-      let $8 = beacon_spot(world2);
-      let x2 = $8[0];
-      let y2 = $8[1];
+      let $7 = beacon_spot(world2);
+      let x2 = $7[0];
+      let y2 = $7[1];
       _block$4 = prepend(
         new Drop3(x2, y2 + 1, 0, 8, Loot$Material$const),
         world2.drops
@@ -71217,15 +71222,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9771,
+      9739,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 326276,
-        end: 326327,
-        pattern_start: 326287,
-        pattern_end: 326297
+        start: 324926,
+        end: 324977,
+        pattern_start: 324937,
+        pattern_end: 324947
       }
     );
   }
@@ -71270,15 +71275,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9828,
+        9796,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 327982,
-          end: 328113,
-          pattern_start: 327993,
-          pattern_end: 328006
+          start: 326632,
+          end: 326763,
+          pattern_start: 326643,
+          pattern_end: 326656
         }
       );
     }
@@ -71291,15 +71296,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9832,
+        9800,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 328120,
-          end: 328170,
-          pattern_start: 328131,
-          pattern_end: 328147
+          start: 326770,
+          end: 326820,
+          pattern_start: 326781,
+          pattern_end: 326797
         }
       );
     }
@@ -72222,15 +72227,15 @@ function fall2(d2, level, home3, dt2) {
             "let_assert",
             FILEPATH4,
             "game",
-            4550,
+            4547,
             "fall",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $12,
-              start: 146713,
-              end: 146953,
-              pattern_start: 146724,
-              pattern_end: 146737
+              start: 146423,
+              end: 146663,
+              pattern_start: 146434,
+              pattern_end: 146447
             }
           );
         } else {
@@ -74200,15 +74205,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6092,
+            6089,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 200519,
-              end: 200543,
-              pattern_start: 200530,
-              pattern_end: 200535
+              start: 200229,
+              end: 200253,
+              pattern_start: 200240,
+              pattern_end: 200245
             }
           );
         }
@@ -74228,15 +74233,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6097,
+            6094,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 200720,
-              end: 200744,
-              pattern_start: 200731,
-              pattern_end: 200736
+              start: 200430,
+              end: 200454,
+              pattern_start: 200441,
+              pattern_end: 200446
             }
           );
         }
@@ -75783,15 +75788,15 @@ function strikes_act(world2, me3, dt2) {
                 "let_assert",
                 FILEPATH4,
                 "game",
-                5179,
+                5176,
                 "strikes_act",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: $72,
-                  start: 168721,
-                  end: 168804,
-                  pattern_start: 168732,
-                  pattern_end: 168743
+                  start: 168431,
+                  end: 168514,
+                  pattern_start: 168442,
+                  pattern_end: 168453
                 }
               );
             }
@@ -76566,10 +76571,6 @@ function pricked(world2, targets2) {
   }
 }
 __name(pricked, "pricked");
-function on_tempo(p2) {
-  return has3(p2, Rule$Tempo$const) && p2.grounded && p2.touchdown <= tempo_window && p2.dash_time <= 0;
-}
-__name(on_tempo, "on_tempo");
 function charged_times(rule2) {
   if (rule2 instanceof ChargedBolt) {
     return 3;
@@ -76639,30 +76640,16 @@ function surge(p2) {
   ) - 0.5;
   let still2 = p2.dash_time <= 0 && absolute_value2(p2.vx) < 0.5;
   let _block;
-  let $3 = has3(p2, Rule$Tempo$const);
-  let $1 = p2.grounded;
-  if ($3 && $1) {
-    let $23 = on_tempo(p2);
-    if ($23) {
-      _block = 2;
-    } else {
-      _block = tempo_ground;
-    }
+  let $3 = has3(p2, Rule$Crescendo$const);
+  if ($3) {
+    _block = crescendo_cold + 0.05 * identity(p2.crescendo);
   } else {
     _block = 1;
   }
-  let tempo = _block;
-  let _block$1;
-  let $22 = has3(p2, Rule$Crescendo$const);
-  if ($22) {
-    _block$1 = crescendo_cold + 0.05 * identity(p2.crescendo);
-  } else {
-    _block$1 = 1;
-  }
-  let crescendo = _block$1;
-  return tempo * crescendo * (() => {
-    let $32 = p2.blessed > 0;
-    if ($32) {
+  let crescendo = _block;
+  return crescendo * (() => {
+    let $1 = p2.blessed > 0;
+    if ($1) {
       return smite_bonus;
     } else {
       return 1;
@@ -76678,8 +76665,8 @@ function surge(p2) {
     aegis_keep,
     true
   ) * when3(Rule$Aerialist$const, 1.4, 0.7, !p2.grounded) * (() => {
-    let $32 = has3(p2, Rule$Momentum$const);
-    if ($32) {
+    let $1 = has3(p2, Rule$Momentum$const);
+    if ($1) {
       if (fast) {
         return momentum_fast;
       } else if (still2) {
@@ -76691,17 +76678,17 @@ function surge(p2) {
       return 1;
     }
   })() * (() => {
-    let $32 = has3(p2, Rule$Slipstream$const);
-    if ($32) {
+    let $1 = has3(p2, Rule$Slipstream$const);
+    if ($1) {
       return slipstream(slip_step(p2));
     } else {
       return 1;
     }
   })() * (() => {
-    let $32 = corner2(p2);
-    if ($32 instanceof FighterCorner && !p2.grounded) {
+    let $1 = corner2(p2);
+    if ($1 instanceof FighterCorner && !p2.grounded) {
       return air_bonus;
-    } else if ($32 instanceof RogueCorner && p2.dash_time > 0 - 0.5) {
+    } else if ($1 instanceof RogueCorner && p2.dash_time > 0 - 0.5) {
       return dash_edge_bonus;
     } else {
       return 1;
@@ -77534,7 +77521,10 @@ function strike(world2, a2, box3) {
       _pipe$6,
       ids,
       (() => {
-        let $14 = has3(p$3, Rule$Downbeat$const) && on_tempo(p$3);
+        let $14 = a2.dir instanceof Down && !p$3.grounded && has3(
+          p$3,
+          Rule$Downbeat$const
+        );
         if ($14) {
           return new Some([Status$Stun$const, downbeat_stun]);
         } else {
@@ -86647,15 +86637,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10022,
+        9990,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 334764,
-          end: 334815,
-          pattern_start: 334775,
-          pattern_end: 334783
+          start: 333414,
+          end: 333465,
+          pattern_start: 333425,
+          pattern_end: 333433
         }
       );
     }
@@ -86667,15 +86657,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10024,
+        9992,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 334880,
-          end: 334942,
-          pattern_start: 334891,
-          pattern_end: 334909
+          start: 333530,
+          end: 333592,
+          pattern_start: 333541,
+          pattern_end: 333559
         }
       );
     } else {
@@ -86685,15 +86675,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          10024,
+          9992,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 334880,
-            end: 334942,
-            pattern_start: 334891,
-            pattern_end: 334909
+            start: 333530,
+            end: 333592,
+            pattern_start: 333541,
+            pattern_end: 333559
           }
         );
       } else {
@@ -95461,6 +95451,8 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Light fades smoothly: no more blocky steps around fires and fire bolt hits.",
+    "Bard: Downbeat now stuns a foe you hit with a downward air attack. Footholds: new players get their first one at the second boss.",
     "Linkers hop back behind their ally when you rush them.",
     "Totems shield nearby foes completely. Break the Totem first.",
     "Menders heal in one burst, then recharge. Interrupt them to stop it.",
@@ -95873,6 +95865,290 @@ function impactTails() {
 }
 __name(impactTails, "impactTails");
 
+// lab-pool.js
+function poolTargetOptions(THREE, extensions) {
+  const half = extensions.has("EXT_color_buffer_float") || extensions.has("EXT_color_buffer_half_float");
+  return { type: half ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false };
+}
+__name(poolTargetOptions, "poolTargetOptions");
+function impactRayLift(light2, blocks3, reach5) {
+  if (light2.age === void 0 || light2.fire === void 0) return 0;
+  const { x: x2, y: y2 } = light2;
+  for (const floor2 of blocks3) {
+    const top = floor2.y + floor2.h;
+    if (floor2.one_way || x2 < floor2.x || x2 > floor2.x + floor2.w || y2 < floor2.y || top - y2 > 0.25 || y2 - top > 0.15) continue;
+    if (blocks3.some((b2) => b2 !== floor2 && x2 >= b2.x && x2 <= b2.x + b2.w && b2.y < top + reach5 && b2.y + b2.h > top)) return 0;
+    return top + reach5 - y2;
+  }
+  return 0;
+}
+__name(impactRayLift, "impactRayLift");
+function poolNoise(THREE) {
+  const ranks = new Uint8Array([
+    106,
+    222,
+    159,
+    102,
+    211,
+    87,
+    242,
+    18,
+    57,
+    133,
+    72,
+    245,
+    185,
+    20,
+    235,
+    173,
+    201,
+    25,
+    74,
+    237,
+    52,
+    188,
+    117,
+    145,
+    179,
+    231,
+    10,
+    115,
+    163,
+    212,
+    65,
+    37,
+    243,
+    122,
+    143,
+    12,
+    168,
+    29,
+    66,
+    206,
+    89,
+    38,
+    198,
+    85,
+    54,
+    132,
+    99,
+    154,
+    83,
+    55,
+    189,
+    232,
+    112,
+    137,
+    251,
+    6,
+    158,
+    126,
+    239,
+    174,
+    32,
+    255,
+    0,
+    183,
+    21,
+    165,
+    97,
+    45,
+    215,
+    80,
+    192,
+    104,
+    223,
+    63,
+    16,
+    144,
+    217,
+    109,
+    139,
+    224,
+    116,
+    249,
+    203,
+    4,
+    155,
+    59,
+    30,
+    171,
+    46,
+    119,
+    193,
+    92,
+    67,
+    199,
+    51,
+    73,
+    153,
+    36,
+    134,
+    88,
+    180,
+    227,
+    129,
+    236,
+    84,
+    152,
+    244,
+    41,
+    160,
+    11,
+    172,
+    207,
+    15,
+    186,
+    64,
+    213,
+    113,
+    17,
+    94,
+    191,
+    3,
+    209,
+    23,
+    111,
+    228,
+    131,
+    247,
+    100,
+    226,
+    110,
+    238,
+    24,
+    149,
+    254,
+    43,
+    162,
+    68,
+    121,
+    176,
+    76,
+    184,
+    28,
+    82,
+    47,
+    170,
+    79,
+    141,
+    50,
+    175,
+    75,
+    202,
+    136,
+    230,
+    48,
+    250,
+    146,
+    56,
+    200,
+    123,
+    147,
+    216,
+    33,
+    196,
+    93,
+    221,
+    124,
+    14,
+    103,
+    26,
+    167,
+    96,
+    9,
+    220,
+    105,
+    241,
+    2,
+    58,
+    130,
+    246,
+    7,
+    157,
+    60,
+    240,
+    181,
+    214,
+    77,
+    204,
+    135,
+    39,
+    161,
+    70,
+    182,
+    114,
+    166,
+    71,
+    107,
+    205,
+    35,
+    91,
+    148,
+    53,
+    128,
+    31,
+    234,
+    177,
+    86,
+    19,
+    210,
+    27,
+    233,
+    42,
+    178,
+    138,
+    229,
+    118,
+    1,
+    248,
+    190,
+    101,
+    62,
+    120,
+    252,
+    151,
+    98,
+    187,
+    142,
+    90,
+    253,
+    13,
+    69,
+    194,
+    164,
+    81,
+    22,
+    169,
+    218,
+    5,
+    197,
+    49,
+    225,
+    8,
+    61,
+    195,
+    34,
+    127,
+    156,
+    40,
+    219,
+    108,
+    208,
+    150,
+    44,
+    95,
+    140,
+    78,
+    125
+  ]);
+  const tile = new THREE.DataTexture(ranks, 16, 16, THREE.RedFormat);
+  tile.wrapS = tile.wrapT = THREE.RepeatWrapping;
+  tile.needsUpdate = true;
+  return tile;
+}
+__name(poolNoise, "poolNoise");
+
 // lab-light.js
 var unit3 = /* @__PURE__ */ __name((x2, y2, z2) => {
   const l2 = Math.hypot(x2, y2, z2);
@@ -95965,7 +96241,8 @@ var tellFlash = /* @__PURE__ */ __name((since, noFlash) => noFlash ? 0 : Math.ma
 var MAX = 64;
 var BLOCKS = 1024;
 function createLight(THREE, renderer2, scene2) {
-  const keyRt = new THREE.WebGLRenderTarget(1, 1), rt2 = new THREE.WebGLRenderTarget(1, 1);
+  const keyRt = new THREE.WebGLRenderTarget(1, 1);
+  const rt2 = new THREE.WebGLRenderTarget(1, 1, poolTargetOptions(THREE, renderer2.extensions));
   const keyScene = new THREE.Scene(), lightScene = new THREE.Scene(), lightCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   lightCam.position.z = 50;
   const quad2 = new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, 0);
@@ -96012,26 +96289,29 @@ function createLight(THREE, renderer2, scene2) {
   });
   const disc = new THREE.ShaderMaterial({
     uniforms: { key: { value: keyRt.texture }, tile: { value: new THREE.Vector2(1, 1) }, texel: { value: 0.1 } },
-    vertexShader: `attribute float fire; varying vec2 v, at, o; varying vec4 c;
+    vertexShader: `attribute float fire; attribute vec2 contact; varying float shoulder; varying vec2 v, at, o, ray; varying vec4 c;
       void main() {
         v = uv * 2.0 - 1.0; c = vec4(instanceColor, fire); o = position.xy * length(instanceMatrix[0].xyz);
+        ray = o - vec2(0.0, contact.x); shoulder = contact.y;
         gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
         at = gl_Position.xy * 0.5 + 0.5;
       }`,
-    fragmentShader: `uniform sampler2D key; uniform vec2 tile; uniform float texel; varying vec2 v, at, o; varying vec4 c;
+    fragmentShader: `uniform sampler2D key; uniform vec2 tile; uniform float texel; varying float shoulder; varying vec2 v, at, o, ray; varying vec4 c;
       void main() {
-        float d = 1.0 - dot(v, v), len = length(o), h = max(texel, len / ${STEPS}.0), solid = 0.0;
+        float u = dot(v, v), d = max(1.0 - u, 0.0), len = length(ray), h = max(texel, len / ${STEPS}.0), solid = 0.0;
         for (int i = 0; i < ${STEPS}; i++) {
           float s = (float(i) + 0.5) * h;
           if (s > len || solid >= ${REACH.toFixed(2)}) break;
-          solid += texture2D(key, at - o / len * s * tile).g * h;
+          solid += texture2D(key, at - ray / len * s * tile).g * h;
         }
         vec2 up = vec2(0.0, ${THIN.toFixed(2)} * tile.y);
         vec4 here = texture2D(key, at);
         float thin = here.g * (1.0 - texture2D(key, at + up).g) * (1.0 - texture2D(key, at - up).g);
-        float near = mix(1.0, 1.0 - smoothstep(${NEAR[0].toFixed(2)}, ${NEAR[1].toFixed(2)}, len), thin);
+        float near = mix(1.0, 1.0 - smoothstep(${NEAR[0].toFixed(2)}, ${NEAR[1].toFixed(2)}, length(o)), thin);
         float through = mix(1.0, 1.0 - smoothstep(0.0, ${REACH.toFixed(2)}, solid), here.a); // (a light's own picture: lit in full)
-        gl_FragColor = c * max(d, 0.0) * max(d, 0.0) * through * near;
+        // Keep the bright shoulder visible outside the blast sprite. For impacts
+        // (1-u)^2 (1+1.8u+1.1u^2) falls strictly to zero, with slope zero at the rim.
+        gl_FragColor = c * d * d * (1.0 + shoulder * u * (1.8 + 1.1 * u)) * through * near;
       }`,
     // RGB still adds one-for-one. Fire uses MAX in alpha, never the sum.
     ...add4,
@@ -96041,12 +96321,15 @@ function createLight(THREE, renderer2, scene2) {
   const discs = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), disc, MAX);
   const fire = new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1);
   discs.geometry.setAttribute("fire", fire);
+  const contact = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 2), 2);
+  discs.geometry.setAttribute("contact", contact);
   const tails = impactTails();
   discs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
   for (const o2 of [mask2, soft, lids, discs]) o2.frustumCulled = false;
   keyScene.add(mask2, soft, lids);
   lightScene.add(discs);
   const u2 = {
+    poolTile: { value: poolNoise(THREE) },
     key: { value: keyRt.texture },
     light: { value: rt2.texture },
     size: { value: new THREE.Vector2(1, 1) },
@@ -96065,14 +96348,14 @@ function createLight(THREE, renderer2, scene2) {
   const layer = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
     uniforms: u2,
     vertexShader: "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform sampler2D key, light; uniform vec2 size, dir; uniform vec3 lit, shade, topC, bolt, tellC, fireTint; uniform float flash, sky, far; uniform vec4 tell;
+    fragmentShader: `uniform sampler2D key, poolTile; uniform highp sampler2D light; uniform vec2 size, dir; uniform vec3 lit, shade, topC, bolt, tellC, fireTint; uniform float flash, sky, far; uniform vec4 tell;
       float top(vec3 c) { return max(max(c.r, c.g), c.b); }
       void main() {
         vec2 at = gl_FragCoord.xy / size;
         vec4 kt = texture2D(key, at);
         float k = smoothstep(0.4, 0.6, kt.g); // (block: a cel edge)
         vec4 pool = texture2D(light, at);
-        vec3 l = pool.rgb;
+        vec3 l = min(pool.rgb, vec3(1.0)); // preserve byte saturation for additive RGB only
         float open = sky * mix(far, 1.0, clamp(0.5 + dot(at - 0.5, dir), 0.0, 1.0));
         float y = k * kt.a; // (block, but a light's own picture is as the open air)
         vec3 b = mix(mix(mix(shade, lit, open * (1.0 - y)), topC, kt.r * y), bolt, flash);
@@ -96083,6 +96366,10 @@ function createLight(THREE, renderer2, scene2) {
         vec3 c = b + l / p * q * max(1.0 - top(b), ${LIFT.toFixed(2)} * y * smoothstep(0.5, 1.0, kt.b));
         // A local amber lift, limited over already bright lanterns and sky.
         c += fireTint * pool.a * max(0.14, 1.0 - top(c));
+        // Screen-locked, one code peak to peak. Taper with the combined local lift
+        // so unlit areas stay unchanged and no sample can darken the base.
+        float jitter = texture2D(poolTile, gl_FragCoord.xy / 16.0).r - 0.5;
+        c += jitter * min(c - b, vec3(1.0 / 255.0));
         gl_FragColor = vec4(c / 2.0, 1.0); // (2x modulate: 0.5 leaves it as painted)
       }`,
     blending: THREE.CustomBlending,
@@ -96093,10 +96380,11 @@ function createLight(THREE, renderer2, scene2) {
   }));
   layer.frustumCulled = false;
   scene2.add(layer);
-  let room5 = null, glowing = [], pictures = [];
+  let room5 = null, blocks3 = [], glowing = [], pictures = [];
   function newRoom(level, key5) {
     room5 = level;
     const rs2 = level.toArray(), floor2 = Math.min(...rs2.map((r2) => r2.y));
+    blocks3 = rs2;
     mask2.count = soft.count = Math.min(rs2.length, BLOCKS);
     rs2.slice(0, BLOCKS).forEach((r2, i2) => {
       const b2 = r2.one_way ? plankDrawn(r2) : r2, deep = r2.y === floor2 && !r2.one_way ? 50 : 0;
@@ -96203,12 +96491,15 @@ function createLight(THREE, renderer2, scene2) {
     let n2 = 0;
     for (const L2 of lights) {
       const flicker = calm2 || L2.steady ? 1 : 1 + 0.04 * Math.sin(now / 70 + L2.x * 3);
-      const r2 = L2.fire !== void 0 ? L2.r : L2.r * st2 ** 0.25 * flicker;
+      const impact2 = L2.fire !== void 0 && L2.age !== void 0;
+      const r2 = impact2 ? 1.5 : L2.fire !== void 0 ? L2.r : L2.r * st2 ** 0.25 * flicker;
       if (n2 >= MAX || Math.abs(L2.x - camera2.position.x) > vw / 2 + r2 || Math.abs(L2.y - camera2.position.y) > vh2 / 2 + r2) continue;
       discs.setMatrixAt(n2, m2.makeScale(r2, r2, 1).setPosition(L2.x, L2.y, 0));
+      contact.setXY(n2, impactRayLift(L2, blocks3, REACH), impact2 ? 1 : 0);
       fire.setX(n2, (L2.fire ?? 0) * Math.min(1, level, dim ? 0.6 : 1));
       discs.setColorAt(n2++, L2.fire !== void 0 ? col.setRGB(0, 0, 0) : col.setRGB(...L2.c).multiplyScalar(GAIN * Math.sqrt(Math.min(st2, BOOST))));
     }
+    contact.needsUpdate = true;
     fire.needsUpdate = true;
     discs.count = n2;
     discs.instanceMatrix.needsUpdate = true;
@@ -103470,7 +103761,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "135f5c9be557" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "5584d13da422" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -103527,7 +103818,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"8dce5f0"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "135f5c9be557" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"0fed1cd"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "5584d13da422" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -104583,7 +104874,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "135f5c9be557" : "dev";
+var BUILD = true ? "5584d13da422" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -105179,7 +105470,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "135f5c9be557" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "5584d13da422" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
