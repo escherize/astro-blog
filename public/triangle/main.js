@@ -94866,6 +94866,7 @@ __name(countUp, "countUp");
 
 // shopscreen.js
 var COLS = 6;
+var featHint = { chimney: "Climb chimney", win: "Win a run" };
 var esc2 = /* @__PURE__ */ __name((s2) => String(s2).replace(/[&<>"]/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c2]), "esc");
 function createShopScreen({ save: save3, changed, padIn: padIn2 = /* @__PURE__ */ __name(() => null, "padIn") }) {
   const el2 = document.createElement("div");
@@ -94885,7 +94886,7 @@ function createShopScreen({ save: save3, changed, padIn: padIn2 = /* @__PURE__ *
   function tile(it2, i2) {
     const st2 = state2(it2);
     const face = it2.slot === "palette" ? `<i class="sw" style="background:${it2.swatch}"></i>` : `<i class="sw trim" style="border-color:${it2.color}"></i>`;
-    const price = st2 === "worn" ? "Worn" : st2 === "owned" ? "Owned" : st2 === "feat" ? "Feat" : `${deltaIcon(12)}${it2.price}`;
+    const price = st2 === "worn" ? "Worn" : st2 === "owned" ? "Owned" : st2 === "feat" ? featHint[it2.feat] : `${deltaIcon(12)}${it2.price}`;
     const tag = it2.price == null ? "Feat" : { palette: "Palette", trim: "Trim" }[it2.slot];
     return `<button data-i="${i2}" class="tile ${st2}${i2 === at3 ? " on" : ""}"><span class="tag">${tag}</span>${face}<b>${esc2(it2.name)}</b><span class="price">${price}</span></button>`;
   }
@@ -95467,6 +95468,8 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Earning Platinum and Clutch together shows both, one above the other.",
+    "Shop: locked trims say what unlocks them.",
     "Skill tree: extending a plan shows the node it goes through and the added cost.",
     "Secret rooms remind you to grab the loose +1 before you leave.",
     "Mine treasure rooms: the background rails no longer look like a floor across the gap.",
@@ -104577,7 +104580,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"7139449"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "5584d13da422" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"6f3d200"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "5584d13da422" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -105384,13 +105387,27 @@ function stampText(ev, now) {
     } catch {
     }
     play("platinum");
-    if (!seen2) floatText(x2, y2 + 4.6, "Platinum!", "lvl levelup platinum", LEVEL_UP.banner);
-    else floatText(x2, y2 + 3, `PLATINUM ${t2} \xB7 a skill point`, "lvl platinum", 1600);
+    if (!seen2) return floatText(x2, y2 + 4.6, "Platinum!", "lvl levelup platinum", LEVEL_UP.banner);
+    floatText(x2, y2 + 3, `PLATINUM ${t2} \xB7 a skill point`, "lvl platinum", 1600);
   } else if (ev.stamp instanceof Gold) floatText(x2, y2 + 3, `GOLD ${t2} \xB7 3 shards and a heart`, "lvl", 1600);
   else if (ev.stamp instanceof Silver) floatText(x2, y2 + 3, `SILVER ${t2} \xB7 a shard`, "lvl", 1600);
   else floatText(x2, y2 + 3, `${t2}: over par`, "npc", 1200);
 }
 __name(stampText, "stampText");
+function stackPlatinum(banner2, clutch2) {
+  const { x: x2, y: y2 } = world.players.head;
+  const [sx, feet] = toScreen(x2, y2);
+  const left = Zn.clamp(sx, 160, view3.w / view3.ui - 160);
+  const above2 = parseFloat(banner2.style.top) - 60;
+  const top = Zn.clamp(above2 < 150 ? feet + 120 : above2, 150, uiHigh() - 96);
+  for (const line3 of [banner2, clutch2]) {
+    line3.style.whiteSpace = "nowrap";
+    line3.style.left = `${left}px`;
+  }
+  banner2.style.top = `${top}px`;
+  clutch2.style.top = `${top + 84}px`;
+}
+__name(stackPlatinum, "stackPlatinum");
 var mini = document.getElementById("mini");
 var SHAPE2 = {
   jump: "M6 1.5 L11 10.5 H1 Z",
@@ -106312,6 +106329,7 @@ function frameBody(now) {
     pendJump = pendDash = pendAttack = false;
     acc -= DT2;
     const events = world.events;
+    let firstPlatinum;
     if (events.toArray().some((ev) => ev instanceof Died)) world = startDeath(prior, world, now);
     for (const ev of events) {
       if (ev instanceof Hit) {
@@ -106399,14 +106417,17 @@ function frameBody(now) {
         arrive(ev.left === 1 ? "Final wave" : "Next wave", ev.left === 1 ? "" : `${ev.left} waves to go`);
       }
       if (ev instanceof Said) floatText(world.players.head.x, world.players.head.y + 2.5, ev.text, "lvl");
-      if (ev instanceof Stamped) stampText(ev, now);
+      if (ev instanceof Stamped) firstPlatinum = stampText(ev, now);
       if (ev instanceof Rewarded && ev.label.includes("tree point")) popTokens(now);
       if (ev instanceof GotToken) {
         play("token");
         floatText(world.players.head.x, world.players.head.y + 2.5, "+1 skill point", "lvl token");
         pointsFrom ??= "Skill point";
       }
-      if (ev instanceof Clutched) floatText(world.players.head.x, world.players.head.y + 4.2, "Clutch! \xB7 a shard", "lvl clutch", 1600);
+      if (ev instanceof Clutched) {
+        const clutch2 = floatText(world.players.head.x, world.players.head.y + 4.2, "Clutch! \xB7 a shard", "lvl clutch", 1600);
+        if (firstPlatinum) stackPlatinum(firstPlatinum, clutch2);
+      }
       if (ev instanceof Jackpot) jackpot2(ev, now);
       if (ev instanceof Wished) wished(ev, now);
       if (ev instanceof Rang) {
