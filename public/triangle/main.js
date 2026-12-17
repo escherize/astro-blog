@@ -88551,14 +88551,12 @@ var T2 = 0;
 var F2;
 var SHEET_W;
 var PANE_AREA;
-var WHOLE_AREA;
 function setTextSize(t2) {
   if (t2 === T2) return;
   T2 = t2;
   F2 = Object.fromEntries(Object.entries(FONTS).map(([k2, f2]) => [k2, f2.replace(/\d+px/, (n2) => `${Math.round(parseInt(n2) * t2)}px`)]));
   SHEET_W = Math.round(436 + (t2 - 1) * 262);
   PANE_AREA = { x: 32 + SHEET_W, y: 16, w: W2 - 48 - SHEET_W, h: 720 - 64 * (t2 - 1) };
-  WHOLE_AREA = { ...PANE_AREA, h: PANE_AREA.h - WHOLE_CARD_H * t2 - 20 };
 }
 __name(setTextSize, "setTextSize");
 setTextSize(1);
@@ -88830,13 +88828,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   }
   __name(keystoneBadge, "keystoneBadge");
   function badgeLayout(b2, w2) {
-    const BADGE_ICON = 64, tx = BADGE_ICON + 16;
-    const line3 = clamp5(wrap(b2.line, F2.strong, w2 - tx), 2, F2.strong, w2 - tx), top = (58 + (line3.length - 1) * 23) * T2;
+    const BADGE_ICON = 48 * T2, tx = BADGE_ICON + 12 * T2;
+    const line3 = wrap(b2.line, F2.strong, w2 - tx), top = (50 + (line3.length - 1) * 22) * T2;
     const words = [b2.gain, b2.cost].map((t2) => wrap(t2, F2.chip, w2 - tx - 24 * T2));
-    const cw = words.map((ls2) => Math.max(...ls2.map((l2) => width3(l2, F2.chip))) + 24 * T2), ch2 = words.map((ls2) => (28 + (ls2.length - 1) * 21) * T2);
+    const cw = words.map((ls2) => Math.max(...ls2.map((l2) => width3(l2, F2.chip))) + 24 * T2), ch2 = words.map((ls2) => (25 + (ls2.length - 1) * 21) * T2);
     const wrapped = tx + cw[0] + 8 + cw[1] > w2;
-    const chips2 = [[0, top], wrapped ? [0, top + ch2[0] + 6 * T2] : [cw[0] + 8, top]].map(([dx, dy], i2) => ({ x: tx + dx, y: dy, w: cw[i2], h: ch2[i2], lines: words[i2] }));
-    return { icon: BADGE_ICON, tx, line: line3, chips: chips2, h: Math.max(...chips2.map((c2) => c2.y + c2.h)) + 14 };
+    const chips2 = [[0, top], wrapped ? [0, top + ch2[0] + 4 * T2] : [cw[0] + 8, top]].map(([dx, dy], i2) => ({ x: tx + dx, y: dy, w: cw[i2], h: ch2[i2], lines: words[i2] }));
+    return { icon: BADGE_ICON, tx, line: line3, chips: chips2, h: Math.max(...chips2.map((c2) => c2.y + c2.h)) };
   }
   __name(badgeLayout, "badgeLayout");
   function drawBadge(b2, x2, y2, w2) {
@@ -88847,15 +88845,16 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx3.fill();
     drawGlyph(ctx3, b2.icon, x2 + L2.icon / 2, y2 + L2.icon / 2, L2.icon * 0.32, GOLD2);
     say(b2.name, x2 + L2.tx, y2 + 20 * T2, F2.big, STRONG);
-    say("Keystone", x2 + L2.tx + width3(b2.name, F2.big) + 10, y2 + 19 * T2, F2.small, SECTION);
-    L2.line.forEach((l2, i2) => say(l2, x2 + L2.tx, y2 + (45 + i2 * 23) * T2, F2.strong, BODY));
+    const labelX = L2.tx + width3(b2.name, F2.big) + 10;
+    if (labelX + width3("Keystone", F2.small) <= w2) say("Keystone", x2 + labelX, y2 + 19 * T2, F2.small, SECTION);
+    L2.line.forEach((l2, i2) => say(l2, x2 + L2.tx, y2 + (41 + i2 * 22) * T2, F2.strong, BODY));
     [["#e2f2dc", "#1d5b2a"], ["#fbe3df", "#9b2c22"]].forEach(([bg, fg], i2) => {
       const c2 = L2.chips[i2];
       ctx3.fillStyle = bg;
       ctx3.beginPath();
       ctx3.roundRect(x2 + c2.x, y2 + c2.y, c2.w, c2.h, 14 * T2);
       ctx3.fill();
-      c2.lines.forEach((l2, j2) => say(l2, x2 + c2.x + 12 * T2, y2 + c2.y + (20 + j2 * 21) * T2, F2.chip, fg));
+      c2.lines.forEach((l2, j2) => say(l2, x2 + c2.x + 12 * T2, y2 + c2.y + (18 + j2 * 21) * T2, F2.chip, fg));
     });
   }
   __name(drawBadge, "drawBadge");
@@ -89229,13 +89228,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       hoverId = null;
     }
   });
-  let lens;
+  let lens, wholeCardHeight = WHOLE_CARD_H;
   function baseScale(a2 = PANE_AREA) {
     return Math.min(a2.w / (bounds.x1 - bounds.x0), a2.h / (bounds.y1 - bounds.y0));
   }
   __name(baseScale, "baseScale");
   function paneLens() {
-    const a2 = wholeTree ? WHOLE_AREA : PANE_AREA;
+    const a2 = wholeTree ? { ...PANE_AREA, h: PANE_AREA.h - wholeCardHeight - 28 } : PANE_AREA;
     if (wholeTree) return { a: a2, sc: baseScale(a2) * 0.92, c: [(bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2], dy: 0, whole: true, k: 1, name: F2.tag, nameY: 11 + 16 * T2 };
     const sc2 = baseScale(a2) * ZOOM;
     return { a: a2, sc: sc2, c: cam2, dy: 0, whole: false, k: 1, name: FONTS.label.replace(/\d+px/, `${Math.min(21 * T2, 2.1 * sc2)}px`), nameY: Math.min(25 + 21 * T2, 4.6 * sc2) };
@@ -89258,10 +89257,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     if (down > 0) cam2 = [cam2[0], cam2[1] + down / sc2];
   }
   __name(moveCamera, "moveCamera");
-  function drawName(d2, c2, L2) {
-    const [x2, y2] = project(c2.x, c2.y, L2), ly = y2 + L2.nameY;
+  function drawName(d2, c2, L2, nameY = L2.nameY, font = L2.name, nameX = 0) {
+    const [cx, y2] = project(c2.x, c2.y, L2), x2 = cx + nameX, ly = y2 + nameY;
     ctx3.globalAlpha = d2.fogged(byId.get(c2.id)) ? 0.45 : 1;
-    ctx3.font = L2.name;
+    ctx3.font = font;
     ctx3.textAlign = "center";
     ctx3.lineJoin = "round";
     ctx3.strokeStyle = PANE;
@@ -89272,6 +89271,35 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx3.globalAlpha = 1;
   }
   __name(drawName, "drawName");
+  function drawWholeNames(d2, L2) {
+    const focused = hubs.byId.has(focusId) ? focusId : cellOf.get(focusId);
+    const priority = /* @__PURE__ */ __name((c2) => c2.id === focused ? 0 : d2.fogged(byId.get(c2.id)) ? 2 : 1, "priority");
+    const positions = [...cells3].sort((a2, b2) => priority(a2) - priority(b2)).map((c2) => ({ c: c2, at: project(c2.x, c2.y, L2) }));
+    const placed = [], halo2 = 3, r2 = R2.key + 2;
+    const overlaps3 = /* @__PURE__ */ __name((a2, b2) => a2.x < b2.x + b2.w && a2.x + a2.w > b2.x && a2.y < b2.y + b2.h && a2.y + a2.h > b2.y, "overlaps");
+    const inside5 = /* @__PURE__ */ __name((b2) => b2.x >= L2.a.x && b2.x + b2.w <= L2.a.x + L2.a.w && b2.y >= L2.a.y && b2.y + b2.h <= L2.a.y + L2.a.h, "inside");
+    for (const { c: c2, at: [x2, y2] } of positions) {
+      const box3 = /* @__PURE__ */ __name(({ dx, dy, size: size3, font }) => {
+        const w2 = width3(c2.name, font) + halo2 * 2;
+        return { x: x2 + dx - w2 / 2, y: y2 + dy - 0.8 * size3 - halo2, w: w2, h: size3 + halo2 * 2 };
+      }, "box");
+      const fits2 = /* @__PURE__ */ __name((candidate) => {
+        const b2 = box3(candidate);
+        return inside5(b2) && !placed.some((p2) => overlaps3(b2, p2)) && !positions.some(({ c: other, at: [ox, oy] }) => other.id !== c2.id && overlaps3(b2, { x: ox - r2, y: oy - r2, w: 2 * r2, h: 2 * r2 }));
+      }, "fits");
+      const fonts = [{ size: 16 * T2, font: L2.name }];
+      if (c2.id !== focused && T2 > 1) fonts.push({ size: 16, font: FONTS.tag });
+      const candidates = fonts.flatMap(({ size: size3, font }) => {
+        const side2 = r2 + halo2 * 2 + width3(c2.name, font) / 2;
+        return [[0, 11 + size3], [0, -r2 - halo2 - 0.2 * size3], [-side2, 0.3 * size3], [side2, 0.3 * size3]].map(([dx, dy]) => ({ dx, dy, size: size3, font }));
+      });
+      const chosen2 = candidates.find(fits2) ?? (c2.id === focused ? candidates.find((p2) => inside5(box3(p2))) : null);
+      if (!chosen2) continue;
+      placed.push(box3(chosen2));
+      drawName(d2, c2, L2, chosen2.dy, chosen2.font, chosen2.dx);
+    }
+  }
+  __name(drawWholeNames, "drawWholeNames");
   function drawTree(d2, L2) {
     lens = L2;
     const t2 = L2.whole ? 1 : T2, tag = L2.whole ? FONTS.tag : F2.tag;
@@ -89396,7 +89424,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx3.stroke();
     }
     drawFog(d2);
-    for (const c2 of cells3) drawName(d2, c2, L2);
+    if (!L2.whole) for (const c2 of cells3) drawName(d2, c2, L2);
     for (const id3 of d2.offer) {
       const n2 = byId.get(id3), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
       const pulse2 = (Math.sin(performance.now() / 180) + 1) / 2;
@@ -89420,11 +89448,12 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   function nodeCard(d2, f2, hovering) {
     const lines = cardLines(d2, f2);
     let title = lines[0];
-    const fog = d2.fogged(f2) && !d2.offered(f2), short = wholeCard();
+    const fog = d2.fogged(f2) && !d2.offered(f2), statue = f2.kind instanceof Keystone;
+    const short = wholeTree && !more() && !statue;
     const badge2 = !short && !fog && !!keystoneBadge(f2);
     const kb = badge2 && !numbers2 && !more() ? keystoneBadge(f2) : null;
     let body3 = kb ? [] : lines.slice(1).filter((l2) => l2 !== "Class");
-    const cw = Math.min(CARD_W * T2, PANE_AREA.w - 40), textW = cw - (CARD_W - CARD_TEXT) * T2;
+    const cw = Math.min((kb ? 560 : CARD_W) * T2, PANE_AREA.w - 40), textW = cw - (CARD_W - CARD_TEXT) * T2;
     const bh2 = kb ? badgeLayout(kb, cw - 36).h : 0;
     const lineCap = Math.min(14, Math.floor((PANE_AREA.h - (72 + 80) * T2 - bh2) / (23 * T2)));
     if (kindOf(f2) === "rule" && title.includes(": ")) {
@@ -89448,8 +89477,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         go2 = true;
       } else status = `Need ${price} points`;
     } else if (f2.kind instanceof Keystone) {
-      const [have, of2] = ring_progress(d2.w.tree, d2.p.allocated, f2.id);
-      status = parked(f2.kind.name) ? "Coming soon" : d2.picking ? d2.unlocked.has(f2.id) ? (go2 = true, `Choose ${f2.kind.name}`) : "Locked" : shown2("rings") ? `Ring ${have}/${of2}${d2.unlocked.has(f2.id) ? " \xB7 unlocked" : ""}` : f2.id === d2.p.class[0] ? "Your class" : "";
+      status = parked(f2.kind.name) ? "Coming soon" : d2.picking ? d2.unlocked.has(f2.id) ? (go2 = true, `Choose ${f2.kind.name}`) : "Locked" : f2.id === d2.p.class[0] ? "Your class" : "";
     } else if (d2.picking) status = "Pick a class first";
     else if (d2.available(f2)) {
       status = `Take${priced}`;
@@ -89485,19 +89513,20 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       go2 = false;
     }
     if (wholeTree && hubs.byId.has(f2.id) && !d2.offered(f2) && !hovering) {
-      status = "Zoom in";
-      go2 = true;
+      if (!status) {
+        status = "Zoom in";
+        go2 = true;
+      } else go2 = false;
     }
     if (hovering && !fog) {
       plan = null;
       go2 = false;
     }
     if (short && !d2.offered(f2) && !fog) body3 = [];
-    const ch2 = short ? WHOLE_CARD_H * T2 : (72 + Math.max(body3.length, kb ? 0 : 1) * 23) * T2 + bh2;
+    const ch2 = short ? WHOLE_CARD_H * T2 : kb ? 56 * T2 + bh2 : (72 + Math.max(body3.length, 1) * 23) * T2;
     return { title, body: body3, kb, bh: bh2, badge: badge2, fog, status, go: go2, plan, cw, ch: ch2 };
   }
   __name(nodeCard, "nodeCard");
-  const wholeCard = /* @__PURE__ */ __name(() => wholeTree && !more(), "wholeCard");
   let pinned = null;
   function drawPane(d2) {
     const id3 = cardId = pointing ? mouseNode ?? (more() ? cardId : null) : hoverId != null && byId.has(hoverId) ? hoverId : focusId;
@@ -89505,6 +89534,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const cur = byId.get(focusId), mine = nodeCard(d2, cur, false);
     let c2 = f2 && (hovering ? nodeCard(d2, f2, true) : mine);
     onBadge = !!c2?.badge;
+    wholeCardHeight = cur.kind instanceof Keystone ? mine.ch : WHOLE_CARD_H * T2;
     const top = PANE_AREA.y + 15 + 21 * T2, foot = top + 14 * T2;
     const low = /* @__PURE__ */ __name((h2) => PANE_AREA.y + PANE_AREA.h - h2 - 20, "low");
     const yw = width3(wholeTree ? "Zoom in" : "Whole tree", F2.hint), yx = PANE_AREA.x + PANE_AREA.w - 22 - yw;
@@ -89529,7 +89559,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx3.lineWidth = 2.5;
     shapePath(kindOf(cur), fx2, fy, fr2 + 4);
     ctx3.stroke();
-    if (lens.whole && hubs.byId.has(cur.id)) drawName(d2, cells3.find((c3) => c3.id === cur.id), lens);
+    if (lens.whole) drawWholeNames(d2, lens);
     if (hovering) {
       const [hx2, hy] = project(f2.x, f2.y);
       ctx3.save();
@@ -89593,10 +89623,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     }
     const { cw, ch: ch2, kb, body: body3, status, go: go2 } = c2;
     card(cx, cy, cw, ch2);
-    if (kb) drawBadge(kb, cx + 18, cy + 54 * T2, cw - 36);
+    if (kb) drawBadge(kb, cx + 18, cy + 44 * T2, cw - 36);
     const take4 = ctl("A", "Enter"), tw = buttonW(take4) + 6 * T2;
     const sx = go2 ? Math.min(cx + cw - 160 * T2, cx + cw - 18 - width3(status, F2.strong) - tw) : cx + cw - 18 - width3(status, F2.strong);
-    say(fit(c2.title, F2.card, Math.min(cw - 180 * T2, sx - cx - 30)), cx + 18, cy + 36 * T2, F2.card, STRONG);
+    say(fit(c2.title, F2.card, sx - cx - 30), cx + 18, cy + 36 * T2, F2.card, STRONG);
     const kw = kb ? -8 : chip(KIND_NAME[kindOf(f2)], cx + 18, cy + 66 * T2, colorOf(f2));
     body3.forEach((l2, i2) => say(fit(l2, F2.body, cw - kw - 50), cx + 26 + kw, cy + 67 * T2 + i2 * 23 * T2, F2.body, BODY));
     if (go2) {
@@ -94164,6 +94194,9 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Skill map: a smaller class card shows what you need, at either zoom.",
+    "The dash icon over your head no longer throbs at high cast speed.",
+    "Small secret rooms frame you better, with less empty floor and no jolt when you land.",
     "You can step back into a secret room after leaving it.",
     "The hub has a new mountain: a faint purple glow from the mine, and the summit flag now flaps in the wind.",
     "At the trailhead, heroes from your corner offer to teach you one of their rules for free. Walk past them all for the Purist achievement.",
@@ -97311,6 +97344,11 @@ function edgeThreats(foes2, view4, x2) {
   return out;
 }
 __name(edgeThreats, "edgeThreats");
+function hideawayAim(aim, height3, halfH) {
+  const spare2 = 2 * halfH - height3 - 2 - 3.5;
+  return spare2 >= 0 ? halfH - 2 - spare2 / 2 : aim;
+}
+__name(hideawayAim, "hideawayAim");
 
 // main.js
 var DT2 = 1 / 60;
@@ -102023,7 +102061,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"a1d03a6"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "514d09b8b134" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"3a55960"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "514d09b8b134" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -102832,7 +102870,8 @@ var PIP_COLOR = { jump: "#1f9fb5", dash: "#3aa5ee", block: "#e0a21b" };
 var SKILL_COLOR = { Rush: "#4f9e3f", Firebolt: "#ff7a3d", Bolt: "#2aa9ee", HexDrop: "#9b4fe0", Orb: "#8b8ff5", Knife: "#5fbf4a", Caltrops: "#9aa4ad", Acid: "#7ed957", Arrow: "#5fbf4a", Heal: "#ef6b9a", Hammer: "#ffe27a", Shadowstep: "#6b5b95" };
 var MAX_PIPS = 3;
 var MAX_PIES = 4;
-var miniKey = "";
+var miniKey = null;
+var pieKey = null;
 function drawMini(p2, x2, top) {
   const conduit = p2.mods.rules.toArray().some((r2) => r2.constructor.name === "Conduit");
   const timed = p2.loadout.toArray().filter((s2) => s2.trigger.period !== void 0 || s2.effect.constructor.name === "Shadowstep").map((s2) => {
@@ -102848,14 +102887,20 @@ function drawMini(p2, x2, top) {
   if (p2.rush > 0) timed.unshift({ name: "Rush", left: p2.rush, filled: Math.min(1, p2.rush / (rush_time * skill_haste(p2))) });
   const pies = timed.slice(0, MAX_PIES);
   const rows2 = [["jump", p2.air_jumps, Math.max(p2.air_jumps, p2.mods.air_jumps)], ["dash", p2.dashes, p2.mods.dashes], ["block", p2.shield, Math.max(p2.shield, blocks2(p2))]].filter((r2) => r2[2] > 0);
-  const key5 = rows2.map((r2) => r2[1] + "/" + r2[2]).join("|") + "|" + pies.map((s2) => s2.name).join(",") + "|" + timed.length;
+  const key5 = rows2.map((r2) => r2.join("/")).join("|");
   if (key5 !== miniKey) {
     miniKey = key5;
     const svg = /* @__PURE__ */ __name((kind2, cls = "") => `<svg class="${cls}" viewBox="0 0 12 12"><path d="${SHAPE2[kind2]}"/></svg>`, "svg");
     const pip = /* @__PURE__ */ __name((kind2, on5) => kind2 === "dash" ? `<i class="pip dash ${on5 ? "ready" : "off"}" data-tip="dash" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}${on5 ? "" : svg(kind2, "fill")}</i>` : `<i class="pip ${on5 ? "" : "off"}" data-tip="${kind2}" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}</i>`, "pip");
     const groups = rows2.map(([kind2, ready2, all3]) => all3 > MAX_PIPS ? pip(kind2, ready2 > 0) + `<b>${ready2}</b>` : Array.from({ length: all3 }, (_2, i2) => pip(kind2, i2 < ready2)).join(""));
-    if (pies.length) groups.push(pies.map((s2) => `<i class="pip pie" data-tip="skill:${s2.name}" style="--c:${SKILL_COLOR[s2.name] ?? "#ffc23d"}"></i>`).join("") + (timed.length > MAX_PIES ? `<b>+${timed.length - MAX_PIES}</b>` : ""));
-    mini.innerHTML = groups.join('<i class="gap"></i>');
+    mini.innerHTML = groups.join('<i class="gap"></i>') + '<span class="pies" style="display:contents"></span>';
+    pieKey = null;
+  }
+  const order = pies.map((s2) => s2.name).join(",") + "|" + timed.length;
+  if (order !== pieKey) {
+    pieKey = order;
+    const gap = rows2.length && pies.length ? '<i class="gap"></i>' : "";
+    mini.querySelector(".pies").innerHTML = gap + pies.map((s2) => `<i class="pip pie" data-tip="skill:${s2.name}" style="--c:${SKILL_COLOR[s2.name] ?? "#ffc23d"}"></i>`).join("") + (timed.length > MAX_PIES ? `<b>+${timed.length - MAX_PIES}</b>` : "");
   }
   const refill = dash_refill(p2);
   mini.querySelectorAll(".dash.off").forEach((el2) => {
@@ -104234,7 +104279,9 @@ function frameBody(now) {
   const lift2 = boss_in_view(world, py, halfH);
   feelPops();
   const fy = death ? py : feelCameraY(p2, py, frameDt, calm, cam.snap);
-  const ty = hold2(death || !(lift2 instanceof Some) ? fy + (death ? 1.5 : 3) : Math.max(fy + 3, lift2[0]), roomBox.y0 - 1 + halfH, roomBox.y1 - halfH);
+  const aim = death ? py + 1.5 : lift2 instanceof Some ? Math.max(fy + 3, lift2[0]) : fy + 3;
+  const targetY = !death && world.hideaway instanceof Some ? hideawayAim(aim, world.hideaway[0].room.h, halfH) : aim;
+  const ty = hold2(targetY, roomBox.y0 - 1 + halfH, roomBox.y1 - halfH);
   crossHidden(now);
   const ease = death ? 1 - Math.exp(-4 * frameDt) : sayRunOver || cam.snap ? 1 : glide;
   cam.snap = false;
