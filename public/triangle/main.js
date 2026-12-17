@@ -95487,6 +95487,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Spire treasure rooms: wind streaks no longer look like ledges.",
     "Bell-Keeper: her health bar no longer hides the attack warning.",
     "Castle: the well room no longer shows a fake doorway at the end of a plank.",
     "Thornmother: the damage from her charge shows clearly above her thorns.",
@@ -98407,6 +98408,7 @@ var SPARK = 3;
 var PUFF = 4;
 var SNOW = 5;
 var STREAK = 6;
+var WIND = 7;
 var PRESETS2 = {
   spark: { shape: SPARK, colours: [16774864, 16766042], size: [0.42, 0.12], life: [0.16, 0.3], speed: [5, 10], grav: -4, drag: 5, align: 1 },
   air: { shape: STREAK, colours: [14673388], size: [0.6, 0.3], life: [0.2, 0.3], speed: [5, 7], grav: 0, drag: 7, align: 1 },
@@ -98421,7 +98423,7 @@ var PRESETS2 = {
   mote: { sky: 1, fill: 1, shape: DOT, colours: [16770984, 16176266], size: [0.09, 0.09], life: [3, 5], speed: [0.05, 0.25], grav: 0, drag: 0, sway: 0.25 },
   ash: { sky: 1, fill: 1, shape: CHIP, colours: [10129288, 12103077], size: [0.16, 0.12], speed: [1.2, 1.6], grav: -1.4, drag: 1, sway: 0.5, spin: 1.2 },
   snow: { sky: 1, fill: 1, shape: SNOW, colours: [16777215], size: [0.13, 0.13], speed: [2.1, 2.7], grav: -2.4, drag: 1, sway: 0.4 },
-  streak: { sky: 1, shape: STREAK, colours: [16777215], size: [1.4, 1.4], life: [0.35, 0.6], speed: [16, 22], grav: 0, drag: 0, align: 1 }
+  streak: { sky: 1, shape: WIND, colours: [16777215], size: [1.4, 1.4], life: [0.35, 0.6], speed: [16, 22], grav: 0, drag: 0, align: 1 }
 };
 var WEATHER = /* @__PURE__ */ new Map([[Leaves, "leaf"], [Motes, "mote"], [Ash, "ash"], [Snow, "snow"]]);
 var GUST = { every: [7, 12], time: 1.6, wind: -9, streaks: 18, most: 128 };
@@ -98454,7 +98456,7 @@ attribute vec4 iB; // r, g, b, shape + alpha (alpha in the fraction)
 varying vec2 vP; varying vec3 vCol; varying float vShape, vAlpha;
 void main() {
   float shape = floor(iB.a), w = 1.0;
-  if (shape == 1.0) w = 0.45; else if (shape == 2.0) w = 0.5; else if (shape == 3.0) w = 0.22; else if (shape == 6.0) w = 0.06;
+  if (shape == 1.0) w = 0.45; else if (shape == 2.0) w = 0.5; else if (shape == 3.0) w = 0.22; else if (shape >= 6.0) w = 0.06;
   vec2 q = position.xy * vec2(1.0, w) * iA.z, cs = vec2(cos(iA.w), sin(iA.w));
   vec2 at = vec2(q.x * cs.x - q.y * cs.y, q.x * cs.y + q.y * cs.x) + iA.xy;
   vP = position.xy * 2.0; vCol = iB.rgb; vShape = shape; vAlpha = fract(iB.a) / 0.999;
@@ -98473,7 +98475,9 @@ void main() {
   if ((vShape == 1.0 || vShape == 2.0 || vShape == 4.0) && d > 0.7) c = vec3(0.231, 0.169, 0.145);
   else if (vShape == 5.0 && d > 0.62) c = vec3(0.66, 0.73, 0.82);
   else if (vShape == 4.0 && d < 0.4) c = min(vCol * 1.06 + 0.03, 1.0);
-  gl_FragColor = vec4(c, vAlpha);
+  // Feather Spire gusts to both ends so they never draw a flat ice step.
+  float alpha = vShape == 7.0 ? vAlpha * 0.65 * (1.0 - d) : vAlpha;
+  gl_FragColor = vec4(c, alpha);
 }`;
 var rand = /* @__PURE__ */ __name((a2, b2) => a2 + Math.random() * (b2 - a2), "rand");
 var mod = /* @__PURE__ */ __name((a2, n2) => (a2 % n2 + n2) % n2, "mod");
@@ -104655,7 +104659,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"dbc53f0"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "4616d6d7ee39" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"98fb958"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "4616d6d7ee39" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
