@@ -35623,6 +35623,15 @@ var WishingWell = class extends CustomType {
   }
 };
 var Role$WishingWell$const = new WishingWell();
+var Teacher = class extends CustomType {
+  static {
+    __name(this, "Teacher");
+  }
+  constructor(foothold) {
+    super();
+    this.foothold = foothold;
+  }
+};
 var AirJump = class extends CustomType {
   static {
     __name(this, "AirJump");
@@ -35924,6 +35933,10 @@ var furnish_most = 2;
 var climb_x = 10;
 var section_rise = 16;
 var climb_sections = 2;
+var teacher_spots = /* @__PURE__ */ prepend(
+  6,
+  prepend(10.5, prepend(15, List$Empty$const))
+);
 var all_moves = /* @__PURE__ */ toList([
   Move$WallJump$const,
   Move$Dash$const,
@@ -38339,6 +38352,25 @@ function trailhead(moves) {
   );
 }
 __name(trailhead, "trailhead");
+function teachers_room() {
+  return new Trailhead(
+    new Template(
+      walls(23, 20),
+      [2, 0],
+      List$Empty$const,
+      prepend([20, 0], List$Empty$const),
+      List$Empty$const,
+      [0, 0],
+      0,
+      List$Empty$const,
+      false
+    ),
+    List$Empty$const,
+    List$Empty$const,
+    List$Empty$const
+  );
+}
+__name(teachers_room, "teachers_room");
 function opens_door(move3) {
   return move3 instanceof Charge2;
 }
@@ -48968,9 +49000,13 @@ function footholds_past(t2, opened, clear3, seed) {
 __name(footholds_past, "footholds_past");
 function home_footholds(t2, home3, seed) {
   let r2 = region_of_cell(t2, home3);
+  let count3 = min(
+    3,
+    length(foothold_spots(t2, r2, prepend(home3, List$Empty$const)))
+  );
   return pick_footholds(
     t2,
-    prepend(r2, prepend(r2, prepend(r2, List$Empty$const))),
+    repeat(r2, count3),
     prepend(home3, List$Empty$const),
     seed
   );
@@ -49017,15 +49053,15 @@ function facing_among(x2, y2, cx, cy, allowed) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1295,
+      1297,
       "facing_among",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 46591,
-        end: 46734,
-        pattern_start: 46602,
-        pattern_end: 46610
+        start: 46754,
+        end: 46897,
+        pattern_start: 46765,
+        pattern_end: 46773
       }
     );
   }
@@ -49367,15 +49403,15 @@ function along(o2, n2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1507,
+      1509,
       "along",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 53552,
-        end: 53589,
-        pattern_start: 53563,
-        pattern_end: 53578
+        start: 53715,
+        end: 53752,
+        pattern_start: 53726,
+        pattern_end: 53741
       }
     );
   } else {
@@ -49425,15 +49461,15 @@ function along(o2, n2) {
             "let_assert",
             FILEPATH3,
             "tree",
-            1518,
+            1520,
             "along",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $32,
-              start: 54001,
-              end: 54251,
-              pattern_start: 54012,
-              pattern_end: 54028
+              start: 54164,
+              end: 54414,
+              pattern_start: 54175,
+              pattern_end: 54191
             }
           );
         }
@@ -49613,15 +49649,15 @@ function stand_in(c2, slot) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1620,
+      1622,
       "stand_in",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $1,
-        start: 57248,
-        end: 57397,
-        pattern_start: 57259,
-        pattern_end: 57264
+        start: 57411,
+        end: 57560,
+        pattern_start: 57422,
+        pattern_end: 57427
       }
     );
   }
@@ -49682,15 +49718,15 @@ function small_for(acc2, axis, for$) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1658,
+      1660,
       "small_for",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 58598,
-        end: 58762,
-        pattern_start: 58609,
-        pattern_end: 58618
+        start: 58761,
+        end: 58925,
+        pattern_start: 58772,
+        pattern_end: 58781
       }
     );
   }
@@ -49751,15 +49787,15 @@ function find3(acc2, id3) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1700,
+      1702,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 59984,
-        end: 60045,
-        pattern_start: 59995,
-        pattern_end: 6e4
+        start: 60147,
+        end: 60208,
+        pattern_start: 60158,
+        pattern_end: 60163
       }
     );
   }
@@ -49842,15 +49878,15 @@ function make_room(nodes2, n2) {
         "let_assert",
         FILEPATH3,
         "tree",
-        2180,
+        2182,
         "make_room",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 78089,
-          end: 78159,
-          pattern_start: 78100,
-          pattern_end: 78111
+          start: 78252,
+          end: 78322,
+          pattern_start: 78263,
+          pattern_end: 78274
         }
       );
     }
@@ -49876,15 +49912,15 @@ function inside2(outline2, x2, y2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      2222,
+      2224,
       "inside",
       "Pattern match failed, no pattern matched the value.",
       {
         value: outline2,
-        start: 79348,
-        end: 79384,
-        pattern_start: 79359,
-        pattern_end: 79374
+        start: 79511,
+        end: 79547,
+        pattern_start: 79522,
+        pattern_end: 79537
       }
     );
   } else {
@@ -50185,15 +50221,15 @@ function build3() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1797,
+        1799,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 63778,
-          end: 63824,
-          pattern_start: 63789,
-          pattern_end: 63797
+          start: 63941,
+          end: 63987,
+          pattern_start: 63952,
+          pattern_end: 63960
         }
       );
     }
@@ -50218,15 +50254,15 @@ function build3() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1798,
+        1800,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 63829,
-          end: 64003,
-          pattern_start: 63840,
-          pattern_end: 63847
+          start: 63992,
+          end: 64166,
+          pattern_start: 64003,
+          pattern_end: 64010
         }
       );
     } else {
@@ -50315,15 +50351,15 @@ function build3() {
                 "let_assert",
                 FILEPATH3,
                 "tree",
-                1860,
+                1862,
                 "build",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: ids2,
-                  start: 66499,
-                  end: 66526,
-                  pattern_start: 66510,
-                  pattern_end: 66520
+                  start: 66662,
+                  end: 66689,
+                  pattern_start: 66673,
+                  pattern_end: 66683
                 }
               );
             } else {
@@ -50340,15 +50376,15 @@ function build3() {
             "let_assert",
             FILEPATH3,
             "tree",
-            1863,
+            1865,
             "build",
             "Pattern match failed, no pattern matched the value.",
             {
               value: ids,
-              start: 66606,
-              end: 66633,
-              pattern_start: 66617,
-              pattern_end: 66627
+              start: 66769,
+              end: 66796,
+              pattern_start: 66780,
+              pattern_end: 66790
             }
           );
         } else {
@@ -50526,15 +50562,15 @@ function build3() {
           "let_assert",
           FILEPATH3,
           "tree",
-          1945,
+          1947,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 70042,
-            end: 70262,
-            pattern_start: 70053,
-            pattern_end: 70073
+            start: 70205,
+            end: 70425,
+            pattern_start: 70216,
+            pattern_end: 70236
           }
         );
       }
@@ -50654,15 +50690,15 @@ function build3() {
           "let_assert",
           FILEPATH3,
           "tree",
-          2030,
+          2032,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 73480,
-            end: 73523,
-            pattern_start: 73491,
-            pattern_end: 73499
+            start: 73643,
+            end: 73686,
+            pattern_start: 73654,
+            pattern_end: 73662
           }
         );
       }
@@ -50731,15 +50767,15 @@ function build3() {
           "let_assert",
           FILEPATH3,
           "tree",
-          2061,
+          2063,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $32,
-            start: 74451,
-            end: 74662,
-            pattern_start: 74462,
-            pattern_end: 74475
+            start: 74614,
+            end: 74825,
+            pattern_start: 74625,
+            pattern_end: 74638
           }
         );
       }
@@ -52652,7 +52688,6 @@ var bare = /* @__PURE__ */ new Mods(
   0,
   List$Empty$const
 );
-var start_beacon = [6, 0];
 var red_shrine_points = 1;
 var dangerous_points = 1;
 var par_per_tile = 0.15;
@@ -53093,15 +53128,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2297,
+      2302,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 74e3,
-        end: 74034,
-        pattern_start: 74011,
-        pattern_end: 74018
+        start: 74258,
+        end: 74292,
+        pattern_start: 74269,
+        pattern_end: 74276
       }
     );
   } else {
@@ -54393,15 +54428,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
         "let_assert",
         FILEPATH4,
         "game",
-        4190,
+        4195,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 135029,
-          end: 135085,
-          pattern_start: 135040,
-          pattern_end: 135045
+          start: 135287,
+          end: 135343,
+          pattern_start: 135298,
+          pattern_end: 135303
         }
       );
     }
@@ -56484,15 +56519,15 @@ function arena_at(run_seed, depth) {
       "let_assert",
       FILEPATH4,
       "game",
-      1414,
+      1416,
       "arena_at",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 48457,
-        end: 48500,
-        pattern_start: 48468,
-        pattern_end: 48480
+        start: 48553,
+        end: 48596,
+        pattern_start: 48564,
+        pattern_end: 48576
       }
     );
   } else {
@@ -56996,6 +57031,15 @@ function boss_name(zone) {
   }
 }
 __name(boss_name, "boss_name");
+function teaching(world2) {
+  let $3 = world2.trail;
+  if ($3 instanceof Some && $3[0].moves instanceof Empty) {
+    return true;
+  } else {
+    return false;
+  }
+}
+__name(teaching, "teaching");
 function in_arena(world2) {
   return map_room_here(world2) === kind_name(Kind$Arena$const);
 }
@@ -57006,8 +57050,11 @@ function arrival_note(world2) {
     return "At the top: " + boss_name(zone_at(world2.depth));
   } else {
     let $1 = in_arena(world2);
+    let $22 = teaching(world2);
     if ($1) {
       return "Arena \xB7 " + to_string(length(world2.waves) + 1) + " waves";
+    } else if ($22) {
+      return "Learn a secret, or walk on through the gate";
     } else {
       return "";
     }
@@ -64808,185 +64855,6 @@ function talk(world2, up_fresh) {
   }
 }
 __name(talk, "talk");
-function next2(seed) {
-  return next(seed);
-}
-__name(next2, "next");
-function start_pick(world2) {
-  let p2 = player(world2);
-  let $3 = world2.won;
-  let $1 = p2.class;
-  if ($3 && $1 instanceof Some) {
-    let home$1 = $1[0];
-    let $22 = home_footholds(world2.tree, home$1, next2(world2.seed));
-    if ($22 instanceof Empty) {
-      return world2;
-    } else {
-      let offer = $22;
-      return new World(
-        prepend(
-          new Player(
-            p2.x,
-            p2.y,
-            p2.vx,
-            p2.vy,
-            p2.grounded,
-            p2.on_platform,
-            p2.wall,
-            p2.facing,
-            p2.coyote,
-            p2.jump_buffer,
-            p2.air_jumps,
-            p2.dash_time,
-            p2.carry,
-            p2.dashes,
-            p2.aloft,
-            p2.can_cut,
-            p2.up_held,
-            p2.attack_held,
-            p2.attack_spent,
-            p2.charge,
-            p2.fling,
-            p2.attack_buffer,
-            p2.down_held,
-            p2.jumped,
-            p2.dashed,
-            p2.air_jumped,
-            p2.wall_jumped,
-            p2.float_grace_left,
-            p2.vaults,
-            p2.vaulting,
-            p2.struck,
-            p2.landed,
-            p2.plunged,
-            p2.encore,
-            p2.pogos,
-            p2.slam,
-            p2.conduit,
-            p2.quick,
-            p2.rebound,
-            p2.wall_coyote,
-            p2.wall_side,
-            p2.touchdown,
-            p2.poise,
-            p2.run,
-            p2.run_left,
-            p2.marks,
-            p2.crossed,
-            p2.ram,
-            p2.bashed,
-            p2.crouch,
-            p2.primed,
-            p2.sharp,
-            p2.crescendo,
-            p2.grey,
-            p2.rally,
-            p2.weapon,
-            p2.loadout,
-            p2.trained,
-            p2.class,
-            p2.allocated,
-            p2.mods,
-            p2.tree_stats,
-            p2.shield,
-            p2.block_charge,
-            p2.crash_wait,
-            p2.swings,
-            p2.risen,
-            p2.attack,
-            p2.stats,
-            p2.lvl,
-            p2.xp,
-            p2.points,
-            p2.hp,
-            p2.invuln,
-            p2.hurt,
-            p2.scalded,
-            p2.rockets,
-            p2.rocket_coyote,
-            p2.hexed,
-            p2.venom,
-            p2.doses,
-            p2.rush,
-            p2.hits,
-            p2.lunge,
-            p2.stall,
-            p2.blessed,
-            p2.lit,
-            p2.shadow,
-            p2.ambush,
-            p2.hover,
-            p2.floating,
-            p2.floated,
-            p2.down_from_ground,
-            p2.orbs_away,
-            p2.curses,
-            p2.opened,
-            p2.footholds,
-            p2.materials,
-            offer,
-            p2.route,
-            p2.banked,
-            p2.goal_due,
-            p2.recoil
-          ),
-          others(world2)
-        ),
-        world2.level,
-        world2.enemies,
-        world2.projectiles,
-        world2.strikes,
-        world2.events,
-        world2.depth,
-        world2.cleared,
-        world2.doors,
-        world2.exits,
-        world2.spare,
-        world2.seed,
-        world2.tree,
-        world2.unlocked,
-        world2.npcs,
-        world2.time,
-        world2.kills,
-        world2.room_time,
-        world2.safe_x,
-        world2.sealed,
-        world2.plan,
-        world2.difficulty,
-        world2.hard_open,
-        world2.won,
-        world2.peak,
-        world2.peaks_open,
-        world2.danger,
-        world2.map,
-        world2.lane,
-        world2.run_seed,
-        world2.drops,
-        world2.trail,
-        world2.trails_done,
-        new Some(start_beacon),
-        world2.thorns,
-        world2.climb,
-        world2.ahead,
-        world2.hollow,
-        world2.hideaway,
-        world2.hollow_zone,
-        world2.sealed_zone,
-        world2.waves,
-        world2.wave_in,
-        world2.clock,
-        world2.golds,
-        world2.fell,
-        world2.combo,
-        world2.reading,
-        world2.demo
-      );
-    }
-  } else {
-    return world2;
-  }
-}
-__name(start_pick, "start_pick");
 function reward_label(r2) {
   if (r2 instanceof Some) {
     let $3 = r2[0];
@@ -65408,6 +65276,10 @@ function guest_pick(run_seed, depth) {
   );
 }
 __name(guest_pick, "guest_pick");
+function next2(seed) {
+  return next(seed);
+}
+__name(next2, "next");
 function shuffle(items2, seed) {
   let $3 = map_fold(
     items2,
@@ -65727,15 +65599,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      10138,
+      10218,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 338029,
-        end: 338079,
-        pattern_start: 338040,
-        pattern_end: 338047
+        start: 341525,
+        end: 341575,
+        pattern_start: 341536,
+        pattern_end: 341543
       }
     );
   } else {
@@ -66303,8 +66175,16 @@ function shut(gongs) {
   );
 }
 __name(shut, "shut");
+function trail_room(moves) {
+  if (moves instanceof Empty) {
+    return teachers_room();
+  } else {
+    return trailhead(moves);
+  }
+}
+__name(trail_room, "trail_room");
 function enter_trail(world2, moves, d2) {
-  let th2 = trailhead(moves);
+  let th2 = trail_room(moves);
   let t2 = th2.template;
   let gongs = index_map(
     th2.gongs,
@@ -66533,6 +66413,191 @@ function enter_trail(world2, moves, d2) {
   );
 }
 __name(enter_trail, "enter_trail");
+function enter_teachers(world2, offer, d2) {
+  let w2 = enter_trail(world2, List$Empty$const, d2);
+  return new World(
+    prepend(
+      (() => {
+        let _record = player(w2);
+        return new Player(
+          _record.x,
+          _record.y,
+          _record.vx,
+          _record.vy,
+          _record.grounded,
+          _record.on_platform,
+          _record.wall,
+          _record.facing,
+          _record.coyote,
+          _record.jump_buffer,
+          _record.air_jumps,
+          _record.dash_time,
+          _record.carry,
+          _record.dashes,
+          _record.aloft,
+          _record.can_cut,
+          _record.up_held,
+          _record.attack_held,
+          _record.attack_spent,
+          _record.charge,
+          _record.fling,
+          _record.attack_buffer,
+          _record.down_held,
+          _record.jumped,
+          _record.dashed,
+          _record.air_jumped,
+          _record.wall_jumped,
+          _record.float_grace_left,
+          _record.vaults,
+          _record.vaulting,
+          _record.struck,
+          _record.landed,
+          _record.plunged,
+          _record.encore,
+          _record.pogos,
+          _record.slam,
+          _record.conduit,
+          _record.quick,
+          _record.rebound,
+          _record.wall_coyote,
+          _record.wall_side,
+          _record.touchdown,
+          _record.poise,
+          _record.run,
+          _record.run_left,
+          _record.marks,
+          _record.crossed,
+          _record.ram,
+          _record.bashed,
+          _record.crouch,
+          _record.primed,
+          _record.sharp,
+          _record.crescendo,
+          _record.grey,
+          _record.rally,
+          _record.weapon,
+          _record.loadout,
+          _record.trained,
+          _record.class,
+          _record.allocated,
+          _record.mods,
+          _record.tree_stats,
+          _record.shield,
+          _record.block_charge,
+          _record.crash_wait,
+          _record.swings,
+          _record.risen,
+          _record.attack,
+          _record.stats,
+          _record.lvl,
+          _record.xp,
+          _record.points,
+          _record.hp,
+          _record.invuln,
+          _record.hurt,
+          _record.scalded,
+          _record.rockets,
+          _record.rocket_coyote,
+          _record.hexed,
+          _record.venom,
+          _record.doses,
+          _record.rush,
+          _record.hits,
+          _record.lunge,
+          _record.stall,
+          _record.blessed,
+          _record.lit,
+          _record.shadow,
+          _record.ambush,
+          _record.hover,
+          _record.floating,
+          _record.floated,
+          _record.down_from_ground,
+          _record.orbs_away,
+          _record.curses,
+          _record.opened,
+          _record.footholds,
+          _record.materials,
+          offer,
+          _record.route,
+          _record.banked,
+          _record.goal_due,
+          _record.recoil
+        );
+      })(),
+      others(w2)
+    ),
+    w2.level,
+    w2.enemies,
+    w2.projectiles,
+    w2.strikes,
+    w2.events,
+    w2.depth,
+    w2.cleared,
+    w2.doors,
+    w2.exits,
+    w2.spare,
+    w2.seed,
+    w2.tree,
+    w2.unlocked,
+    map22(
+      teacher_spots,
+      offer,
+      (x2, f2) => {
+        return new Npc(x2, 0, new Teacher(f2));
+      }
+    ),
+    w2.time,
+    w2.kills,
+    w2.room_time,
+    w2.safe_x,
+    w2.sealed,
+    w2.plan,
+    w2.difficulty,
+    w2.hard_open,
+    w2.won,
+    w2.peak,
+    w2.peaks_open,
+    w2.danger,
+    w2.map,
+    w2.lane,
+    w2.run_seed,
+    w2.drops,
+    w2.trail,
+    w2.trails_done,
+    w2.beacon,
+    w2.thorns,
+    w2.climb,
+    w2.ahead,
+    w2.hollow,
+    w2.hideaway,
+    w2.hollow_zone,
+    w2.sealed_zone,
+    w2.waves,
+    w2.wave_in,
+    w2.clock,
+    w2.golds,
+    w2.fell,
+    w2.combo,
+    w2.reading,
+    w2.demo
+  );
+}
+__name(enter_teachers, "enter_teachers");
+function teachers_due(world2) {
+  let p2 = player(world2);
+  let $3 = world2.depth;
+  let $1 = world2.won;
+  let $22 = p2.class;
+  let $32 = p2.footholds;
+  if ($1 && $22 instanceof Some && $32 instanceof Empty && $3 === 0) {
+    let home$1 = $22[0];
+    return home_footholds(world2.tree, home$1, next2(world2.seed));
+  } else {
+    return List$Empty$const;
+  }
+}
+__name(teachers_due, "teachers_due");
 function trail_due(world2) {
   let p2 = player(world2);
   let _block;
@@ -66727,7 +66792,9 @@ function use_door(world2, up_fresh) {
       return d2.loot instanceof Material;
     }
   );
-  let ready2 = (world2.depth > 0 || !(p2.class instanceof None)) && p2.offer instanceof Empty && !material2;
+  let ready2 = (world2.depth > 0 || !(p2.class instanceof None)) && (p2.offer instanceof Empty || teaching(
+    world2
+  )) && !material2;
   let _block;
   let $3 = world2.cleared && up_fresh && ready2;
   if ($3) {
@@ -66810,13 +66877,121 @@ function use_door(world2, up_fresh) {
       );
     } else {
       let d2 = door[0];
+      let leaving_teachers = teaching(world2);
       let _block$1;
       let $22 = world2.trail;
       if ($22 instanceof Some) {
         let t2 = $22[0];
         _block$1 = [
           new World(
-            world2.players,
+            prepend(
+              new Player(
+                p2.x,
+                p2.y,
+                p2.vx,
+                p2.vy,
+                p2.grounded,
+                p2.on_platform,
+                p2.wall,
+                p2.facing,
+                p2.coyote,
+                p2.jump_buffer,
+                p2.air_jumps,
+                p2.dash_time,
+                p2.carry,
+                p2.dashes,
+                p2.aloft,
+                p2.can_cut,
+                p2.up_held,
+                p2.attack_held,
+                p2.attack_spent,
+                p2.charge,
+                p2.fling,
+                p2.attack_buffer,
+                p2.down_held,
+                p2.jumped,
+                p2.dashed,
+                p2.air_jumped,
+                p2.wall_jumped,
+                p2.float_grace_left,
+                p2.vaults,
+                p2.vaulting,
+                p2.struck,
+                p2.landed,
+                p2.plunged,
+                p2.encore,
+                p2.pogos,
+                p2.slam,
+                p2.conduit,
+                p2.quick,
+                p2.rebound,
+                p2.wall_coyote,
+                p2.wall_side,
+                p2.touchdown,
+                p2.poise,
+                p2.run,
+                p2.run_left,
+                p2.marks,
+                p2.crossed,
+                p2.ram,
+                p2.bashed,
+                p2.crouch,
+                p2.primed,
+                p2.sharp,
+                p2.crescendo,
+                p2.grey,
+                p2.rally,
+                p2.weapon,
+                p2.loadout,
+                p2.trained,
+                p2.class,
+                p2.allocated,
+                p2.mods,
+                p2.tree_stats,
+                p2.shield,
+                p2.block_charge,
+                p2.crash_wait,
+                p2.swings,
+                p2.risen,
+                p2.attack,
+                p2.stats,
+                p2.lvl,
+                p2.xp,
+                p2.points,
+                p2.hp,
+                p2.invuln,
+                p2.hurt,
+                p2.scalded,
+                p2.rockets,
+                p2.rocket_coyote,
+                p2.hexed,
+                p2.venom,
+                p2.doses,
+                p2.rush,
+                p2.hits,
+                p2.lunge,
+                p2.stall,
+                p2.blessed,
+                p2.lit,
+                p2.shadow,
+                p2.ambush,
+                p2.hover,
+                p2.floating,
+                p2.floated,
+                p2.down_from_ground,
+                p2.orbs_away,
+                p2.curses,
+                p2.opened,
+                p2.footholds,
+                p2.materials,
+                List$Empty$const,
+                p2.route,
+                p2.banked,
+                p2.goal_due,
+                p2.recoil
+              ),
+              others(world2)
+            ),
             world2.level,
             world2.enemies,
             world2.projectiles,
@@ -66881,247 +67056,398 @@ function use_door(world2, up_fresh) {
           return enter_trail(world$1, due, d$1);
         },
         () => {
-          let breather = map_room_here(world$1) === kind_name(
-            Kind$Dangerous$const
-          );
-          let seed = next2(world$1.seed);
-          let depth = world$1.depth + 1;
           let _block$2;
-          let $4 = world$1.depth;
-          if ($4 === 0) {
-            _block$2 = plan_run(seed);
+          if (leaving_teachers) {
+            _block$2 = List$Empty$const;
           } else {
-            _block$2 = [world$1.plan, seed];
+            _block$2 = teachers_due(world$1);
           }
-          let $32 = _block$2;
-          let plan = $32[0];
-          let seed$1 = $32[1];
-          let _block$3;
-          let $5 = world$1.depth;
-          let $6 = d$1.reward;
-          if ($6 instanceof Some) {
-            let $72 = $6[0];
-            if ($72 instanceof Run) {
-              if ($5 === 0) {
-                let k2 = $72[0];
-                _block$3 = k2;
+          let offer = _block$2;
+          return lazy_guard(
+            !(offer instanceof Empty),
+            () => {
+              return enter_teachers(world$1, offer, d$1);
+            },
+            () => {
+              let breather = map_room_here(world$1) === kind_name(
+                Kind$Dangerous$const
+              );
+              let seed = next2(world$1.seed);
+              let depth = world$1.depth + 1;
+              let _block$3;
+              let $4 = world$1.depth;
+              if ($4 === 0) {
+                _block$3 = plan_run(seed);
               } else {
-                _block$3 = world$1.difficulty;
+                _block$3 = [world$1.plan, seed];
               }
-            } else if ($5 === 0) {
-              _block$3 = Difficulty$Normal$const;
-            } else {
-              _block$3 = world$1.difficulty;
-            }
-          } else if ($5 === 0) {
-            _block$3 = Difficulty$Normal$const;
-          } else {
-            _block$3 = world$1.difficulty;
-          }
-          let difficulty = _block$3;
-          let _block$4;
-          let $7 = world$1.depth;
-          let $8 = d$1.reward;
-          if ($8 instanceof Some) {
-            let $92 = $8[0];
-            if ($92 instanceof Run && $92[0] instanceof Hard) {
-              if ($7 === 0) {
-                _block$4 = world$1.peak;
+              let $32 = _block$3;
+              let plan = $32[0];
+              let seed$1 = $32[1];
+              let _block$4;
+              let $5 = world$1.depth;
+              let $6 = d$1.reward;
+              if ($6 instanceof Some) {
+                let $72 = $6[0];
+                if ($72 instanceof Run) {
+                  if ($5 === 0) {
+                    let k2 = $72[0];
+                    _block$4 = k2;
+                  } else {
+                    _block$4 = world$1.difficulty;
+                  }
+                } else if ($5 === 0) {
+                  _block$4 = Difficulty$Normal$const;
+                } else {
+                  _block$4 = world$1.difficulty;
+                }
+              } else if ($5 === 0) {
+                _block$4 = Difficulty$Normal$const;
               } else {
-                _block$4 = world$1.peak;
+                _block$4 = world$1.difficulty;
               }
-            } else if ($7 === 0) {
-              _block$4 = $7;
-            } else {
-              _block$4 = world$1.peak;
-            }
-          } else if ($7 === 0) {
-            _block$4 = $7;
-          } else {
-            _block$4 = world$1.peak;
-          }
-          let peak = _block$4;
-          let _block$5;
-          let $9 = d$1.reward;
-          if ($9 instanceof Some) {
-            let $102 = $9[0];
-            if ($102 instanceof Enter && $102.kind instanceof Dangerous) {
-              _block$5 = true;
-            } else {
-              _block$5 = false;
-            }
-          } else {
-            _block$5 = false;
-          }
-          let danger = _block$5;
-          let _block$6;
-          let $10 = world$1.depth;
-          if ($10 === 0) {
-            _block$6 = seed$1;
-          } else {
-            _block$6 = world$1.run_seed;
-          }
-          let run_seed = _block$6;
-          let _block$7;
-          let $12 = place(depth) === 1;
-          let $13 = d$1.reward;
-          if ($12) {
-            _block$7 = [
-              build2(run_seed, zone_at(depth), difficulty instanceof Easy),
-              start_lane
-            ];
-          } else if ($13 instanceof Some) {
-            let $142 = $13[0];
-            if ($142 instanceof Enter) {
-              let lane3 = $142.lane;
-              _block$7 = [world$1.map, lane3];
-            } else {
-              _block$7 = [world$1.map, world$1.lane];
-            }
-          } else {
-            _block$7 = [world$1.map, world$1.lane];
-          }
-          let $11 = _block$7;
-          let zone_map = $11[0];
-          let lane2 = $11[1];
-          let _block$8;
-          if (danger) {
-            _block$8 = harder_next(plan, fight_index(depth) + 1);
-          } else {
-            _block$8 = plan;
-          }
-          let plan$1 = _block$8;
-          let world$2 = new World(
-            prepend(
-              enter_room(player(world$1), d$1.reward, depth),
-              others(world$1)
-            ),
-            world$1.level,
-            world$1.enemies,
-            world$1.projectiles,
-            world$1.strikes,
-            world$1.events,
-            world$1.depth,
-            world$1.cleared,
-            world$1.doors,
-            world$1.exits,
-            world$1.spare,
-            world$1.seed,
-            world$1.tree,
-            world$1.unlocked,
-            world$1.npcs,
-            world$1.time,
-            world$1.kills,
-            world$1.room_time,
-            world$1.safe_x,
-            world$1.sealed,
-            plan$1,
-            difficulty,
-            world$1.hard_open,
-            world$1.won,
-            peak,
-            world$1.peaks_open,
-            danger,
-            zone_map,
-            lane2,
-            run_seed,
-            world$1.drops,
-            world$1.trail,
-            world$1.trails_done,
-            world$1.beacon,
-            world$1.thorns,
-            world$1.climb,
-            world$1.ahead,
-            world$1.hollow,
-            world$1.hideaway,
-            world$1.hollow_zone,
-            world$1.sealed_zone,
-            world$1.waves,
-            world$1.wave_in,
-            world$1.clock,
-            world$1.golds,
-            world$1.fell,
-            world$1.combo,
-            world$1.reading,
-            world$1.demo
-          );
-          let world$3 = new World(
-            world$2.players,
-            world$2.level,
-            world$2.enemies,
-            world$2.projectiles,
-            world$2.strikes,
-            world$2.events,
-            world$2.depth,
-            world$2.cleared,
-            world$2.doors,
-            world$2.exits,
-            world$2.spare,
-            seed$1,
-            world$2.tree,
-            world$2.unlocked,
-            world$2.npcs,
-            world$2.time,
-            world$2.kills,
-            world$2.room_time,
-            world$2.safe_x,
-            world$2.sealed,
-            world$2.plan,
-            world$2.difficulty,
-            world$2.hard_open,
-            world$2.won,
-            world$2.peak,
-            world$2.peaks_open,
-            world$2.danger,
-            world$2.map,
-            world$2.lane,
-            world$2.run_seed,
-            world$2.drops,
-            world$2.trail,
-            world$2.trails_done,
-            world$2.beacon,
-            world$2.thorns,
-            world$2.climb,
-            world$2.ahead,
-            world$2.hollow,
-            world$2.hideaway,
-            world$2.hollow_zone,
-            world$2.sealed_zone,
-            world$2.waves,
-            world$2.wave_in,
-            world$2.clock,
-            world$2.golds,
-            world$2.fell,
-            world$2.combo,
-            world$2.reading,
-            world$2.demo
-          );
-          let _block$9;
-          let $14 = is_boss2(depth);
-          let $15 = is_rest(depth);
-          let $16 = d$1.reward;
-          if ($14) {
-            _block$9 = load2(world$3, boss_room_in(zone_at(depth)), depth);
-          } else if ($15) {
-            _block$9 = load2(world$3, rest_room(), depth);
-          } else if ($16 instanceof Some) {
-            let $172 = $16[0];
-            if ($172 instanceof Enter) {
-              let $18 = $172.kind;
-              if ($18 instanceof Arena) {
-                let _pipe = load_room(
+              let difficulty = _block$4;
+              let _block$5;
+              let $7 = world$1.depth;
+              let $8 = d$1.reward;
+              if ($8 instanceof Some) {
+                let $92 = $8[0];
+                if ($92 instanceof Run && $92[0] instanceof Hard) {
+                  if ($7 === 0) {
+                    _block$5 = world$1.peak;
+                  } else {
+                    _block$5 = world$1.peak;
+                  }
+                } else if ($7 === 0) {
+                  _block$5 = $7;
+                } else {
+                  _block$5 = world$1.peak;
+                }
+              } else if ($7 === 0) {
+                _block$5 = $7;
+              } else {
+                _block$5 = world$1.peak;
+              }
+              let peak = _block$5;
+              let _block$6;
+              let $9 = d$1.reward;
+              if ($9 instanceof Some) {
+                let $102 = $9[0];
+                if ($102 instanceof Enter && $102.kind instanceof Dangerous) {
+                  _block$6 = true;
+                } else {
+                  _block$6 = false;
+                }
+              } else {
+                _block$6 = false;
+              }
+              let danger = _block$6;
+              let _block$7;
+              let $10 = world$1.depth;
+              if ($10 === 0) {
+                _block$7 = seed$1;
+              } else {
+                _block$7 = world$1.run_seed;
+              }
+              let run_seed = _block$7;
+              let _block$8;
+              let $12 = place(depth) === 1;
+              let $13 = d$1.reward;
+              if ($12) {
+                _block$8 = [
+                  build2(
+                    run_seed,
+                    zone_at(depth),
+                    difficulty instanceof Easy
+                  ),
+                  start_lane
+                ];
+              } else if ($13 instanceof Some) {
+                let $142 = $13[0];
+                if ($142 instanceof Enter) {
+                  let lane3 = $142.lane;
+                  _block$8 = [world$1.map, lane3];
+                } else {
+                  _block$8 = [world$1.map, world$1.lane];
+                }
+              } else {
+                _block$8 = [world$1.map, world$1.lane];
+              }
+              let $11 = _block$8;
+              let zone_map = $11[0];
+              let lane2 = $11[1];
+              let _block$9;
+              if (danger) {
+                _block$9 = harder_next(plan, fight_index(depth) + 1);
+              } else {
+                _block$9 = plan;
+              }
+              let plan$1 = _block$9;
+              let world$2 = new World(
+                prepend(
+                  enter_room(player(world$1), d$1.reward, depth),
+                  others(world$1)
+                ),
+                world$1.level,
+                world$1.enemies,
+                world$1.projectiles,
+                world$1.strikes,
+                world$1.events,
+                world$1.depth,
+                world$1.cleared,
+                world$1.doors,
+                world$1.exits,
+                world$1.spare,
+                world$1.seed,
+                world$1.tree,
+                world$1.unlocked,
+                world$1.npcs,
+                world$1.time,
+                world$1.kills,
+                world$1.room_time,
+                world$1.safe_x,
+                world$1.sealed,
+                plan$1,
+                difficulty,
+                world$1.hard_open,
+                world$1.won,
+                peak,
+                world$1.peaks_open,
+                danger,
+                zone_map,
+                lane2,
+                run_seed,
+                world$1.drops,
+                world$1.trail,
+                world$1.trails_done,
+                world$1.beacon,
+                world$1.thorns,
+                world$1.climb,
+                world$1.ahead,
+                world$1.hollow,
+                world$1.hideaway,
+                world$1.hollow_zone,
+                world$1.sealed_zone,
+                world$1.waves,
+                world$1.wave_in,
+                world$1.clock,
+                world$1.golds,
+                world$1.fell,
+                world$1.combo,
+                world$1.reading,
+                world$1.demo
+              );
+              let world$3 = new World(
+                world$2.players,
+                world$2.level,
+                world$2.enemies,
+                world$2.projectiles,
+                world$2.strikes,
+                world$2.events,
+                world$2.depth,
+                world$2.cleared,
+                world$2.doors,
+                world$2.exits,
+                world$2.spare,
+                seed$1,
+                world$2.tree,
+                world$2.unlocked,
+                world$2.npcs,
+                world$2.time,
+                world$2.kills,
+                world$2.room_time,
+                world$2.safe_x,
+                world$2.sealed,
+                world$2.plan,
+                world$2.difficulty,
+                world$2.hard_open,
+                world$2.won,
+                world$2.peak,
+                world$2.peaks_open,
+                world$2.danger,
+                world$2.map,
+                world$2.lane,
+                world$2.run_seed,
+                world$2.drops,
+                world$2.trail,
+                world$2.trails_done,
+                world$2.beacon,
+                world$2.thorns,
+                world$2.climb,
+                world$2.ahead,
+                world$2.hollow,
+                world$2.hideaway,
+                world$2.hollow_zone,
+                world$2.sealed_zone,
+                world$2.waves,
+                world$2.wave_in,
+                world$2.clock,
+                world$2.golds,
+                world$2.fell,
+                world$2.combo,
+                world$2.reading,
+                world$2.demo
+              );
+              let _block$10;
+              let $14 = is_boss2(depth);
+              let $15 = is_rest(depth);
+              let $16 = d$1.reward;
+              if ($14) {
+                _block$10 = load2(
                   world$3,
-                  arena_at(run_seed, depth)[1],
-                  depth,
-                  breather,
-                  arena_more
+                  boss_room_in(zone_at(depth)),
+                  depth
                 );
-                let _pipe$1 = make_waves(_pipe);
-                _block$9 = start_clock(_pipe$1);
-              } else if ($18 instanceof Camp) {
-                _block$9 = load_camp(world$3, depth);
-              } else if ($18 instanceof Cache) {
-                _block$9 = load_cache(world$3, depth);
+              } else if ($15) {
+                _block$10 = load2(world$3, rest_room(), depth);
+              } else if ($16 instanceof Some) {
+                let $172 = $16[0];
+                if ($172 instanceof Enter) {
+                  let $18 = $172.kind;
+                  if ($18 instanceof Arena) {
+                    let _pipe = load_room(
+                      world$3,
+                      arena_at(run_seed, depth)[1],
+                      depth,
+                      breather,
+                      arena_more
+                    );
+                    let _pipe$1 = make_waves(_pipe);
+                    _block$10 = start_clock(_pipe$1);
+                  } else if ($18 instanceof Camp) {
+                    _block$10 = load_camp(world$3, depth);
+                  } else if ($18 instanceof Cache) {
+                    _block$10 = load_cache(world$3, depth);
+                  } else {
+                    let _pipe = load_room(
+                      world$3,
+                      room_template(
+                        new World(
+                          world$3.players,
+                          world$3.level,
+                          world$3.enemies,
+                          world$3.projectiles,
+                          world$3.strikes,
+                          world$3.events,
+                          depth,
+                          world$3.cleared,
+                          world$3.doors,
+                          world$3.exits,
+                          world$3.spare,
+                          world$3.seed,
+                          world$3.tree,
+                          world$3.unlocked,
+                          world$3.npcs,
+                          world$3.time,
+                          world$3.kills,
+                          world$3.room_time,
+                          world$3.safe_x,
+                          world$3.sealed,
+                          world$3.plan,
+                          world$3.difficulty,
+                          world$3.hard_open,
+                          world$3.won,
+                          world$3.peak,
+                          world$3.peaks_open,
+                          world$3.danger,
+                          world$3.map,
+                          world$3.lane,
+                          world$3.run_seed,
+                          world$3.drops,
+                          world$3.trail,
+                          world$3.trails_done,
+                          world$3.beacon,
+                          world$3.thorns,
+                          world$3.climb,
+                          world$3.ahead,
+                          world$3.hollow,
+                          world$3.hideaway,
+                          world$3.hollow_zone,
+                          world$3.sealed_zone,
+                          world$3.waves,
+                          world$3.wave_in,
+                          world$3.clock,
+                          world$3.golds,
+                          world$3.fell,
+                          world$3.combo,
+                          world$3.reading,
+                          world$3.demo
+                        )
+                      ),
+                      depth,
+                      breather,
+                      0
+                    );
+                    let _pipe$1 = place_hollow(_pipe, depth);
+                    let _pipe$2 = place_sealed(_pipe$1, depth);
+                    let _pipe$3 = place_perch(_pipe$2, depth);
+                    _block$10 = start_clock(_pipe$3);
+                  }
+                } else {
+                  let _pipe = load_room(
+                    world$3,
+                    room_template(
+                      new World(
+                        world$3.players,
+                        world$3.level,
+                        world$3.enemies,
+                        world$3.projectiles,
+                        world$3.strikes,
+                        world$3.events,
+                        depth,
+                        world$3.cleared,
+                        world$3.doors,
+                        world$3.exits,
+                        world$3.spare,
+                        world$3.seed,
+                        world$3.tree,
+                        world$3.unlocked,
+                        world$3.npcs,
+                        world$3.time,
+                        world$3.kills,
+                        world$3.room_time,
+                        world$3.safe_x,
+                        world$3.sealed,
+                        world$3.plan,
+                        world$3.difficulty,
+                        world$3.hard_open,
+                        world$3.won,
+                        world$3.peak,
+                        world$3.peaks_open,
+                        world$3.danger,
+                        world$3.map,
+                        world$3.lane,
+                        world$3.run_seed,
+                        world$3.drops,
+                        world$3.trail,
+                        world$3.trails_done,
+                        world$3.beacon,
+                        world$3.thorns,
+                        world$3.climb,
+                        world$3.ahead,
+                        world$3.hollow,
+                        world$3.hideaway,
+                        world$3.hollow_zone,
+                        world$3.sealed_zone,
+                        world$3.waves,
+                        world$3.wave_in,
+                        world$3.clock,
+                        world$3.golds,
+                        world$3.fell,
+                        world$3.combo,
+                        world$3.reading,
+                        world$3.demo
+                      )
+                    ),
+                    depth,
+                    breather,
+                    0
+                  );
+                  let _pipe$1 = place_hollow(_pipe, depth);
+                  let _pipe$2 = place_sealed(_pipe$1, depth);
+                  let _pipe$3 = place_perch(_pipe$2, depth);
+                  _block$10 = start_clock(_pipe$3);
+                }
               } else {
                 let _pipe = load_room(
                   world$3,
@@ -67185,337 +67511,208 @@ function use_door(world2, up_fresh) {
                 let _pipe$1 = place_hollow(_pipe, depth);
                 let _pipe$2 = place_sealed(_pipe$1, depth);
                 let _pipe$3 = place_perch(_pipe$2, depth);
-                _block$9 = start_clock(_pipe$3);
+                _block$10 = start_clock(_pipe$3);
               }
-            } else {
-              let _pipe = load_room(
-                world$3,
-                room_template(
-                  new World(
-                    world$3.players,
-                    world$3.level,
-                    world$3.enemies,
-                    world$3.projectiles,
-                    world$3.strikes,
-                    world$3.events,
-                    depth,
-                    world$3.cleared,
-                    world$3.doors,
-                    world$3.exits,
-                    world$3.spare,
-                    world$3.seed,
-                    world$3.tree,
-                    world$3.unlocked,
-                    world$3.npcs,
-                    world$3.time,
-                    world$3.kills,
-                    world$3.room_time,
-                    world$3.safe_x,
-                    world$3.sealed,
-                    world$3.plan,
-                    world$3.difficulty,
-                    world$3.hard_open,
-                    world$3.won,
-                    world$3.peak,
-                    world$3.peaks_open,
-                    world$3.danger,
-                    world$3.map,
-                    world$3.lane,
-                    world$3.run_seed,
-                    world$3.drops,
-                    world$3.trail,
-                    world$3.trails_done,
-                    world$3.beacon,
-                    world$3.thorns,
-                    world$3.climb,
-                    world$3.ahead,
-                    world$3.hollow,
-                    world$3.hideaway,
-                    world$3.hollow_zone,
-                    world$3.sealed_zone,
-                    world$3.waves,
-                    world$3.wave_in,
-                    world$3.clock,
-                    world$3.golds,
-                    world$3.fell,
-                    world$3.combo,
-                    world$3.reading,
-                    world$3.demo
-                  )
-                ),
-                depth,
-                breather,
-                0
-              );
-              let _pipe$1 = place_hollow(_pipe, depth);
-              let _pipe$2 = place_sealed(_pipe$1, depth);
-              let _pipe$3 = place_perch(_pipe$2, depth);
-              _block$9 = start_clock(_pipe$3);
-            }
-          } else {
-            let _pipe = load_room(
-              world$3,
-              room_template(
-                new World(
-                  world$3.players,
-                  world$3.level,
-                  world$3.enemies,
-                  world$3.projectiles,
-                  world$3.strikes,
-                  world$3.events,
-                  depth,
-                  world$3.cleared,
-                  world$3.doors,
-                  world$3.exits,
-                  world$3.spare,
-                  world$3.seed,
-                  world$3.tree,
-                  world$3.unlocked,
-                  world$3.npcs,
-                  world$3.time,
-                  world$3.kills,
-                  world$3.room_time,
-                  world$3.safe_x,
-                  world$3.sealed,
-                  world$3.plan,
-                  world$3.difficulty,
-                  world$3.hard_open,
-                  world$3.won,
-                  world$3.peak,
-                  world$3.peaks_open,
-                  world$3.danger,
-                  world$3.map,
-                  world$3.lane,
-                  world$3.run_seed,
-                  world$3.drops,
-                  world$3.trail,
-                  world$3.trails_done,
-                  world$3.beacon,
-                  world$3.thorns,
-                  world$3.climb,
-                  world$3.ahead,
-                  world$3.hollow,
-                  world$3.hideaway,
-                  world$3.hollow_zone,
-                  world$3.sealed_zone,
-                  world$3.waves,
-                  world$3.wave_in,
-                  world$3.clock,
-                  world$3.golds,
-                  world$3.fell,
-                  world$3.combo,
-                  world$3.reading,
-                  world$3.demo
-                )
-              ),
-              depth,
-              breather,
-              0
-            );
-            let _pipe$1 = place_hollow(_pipe, depth);
-            let _pipe$2 = place_sealed(_pipe$1, depth);
-            let _pipe$3 = place_perch(_pipe$2, depth);
-            _block$9 = start_clock(_pipe$3);
-          }
-          let world$4 = _block$9;
-          let _block$10;
-          let $17 = d$1.reward;
-          if ($17 instanceof Some) {
-            let $18 = $17[0];
-            if ($18 instanceof Enter) {
-              let $19 = $18.kind;
-              if ($19 instanceof Fight) {
-                _block$10 = world$4;
-              } else if ($19 instanceof Arena) {
-                _block$10 = world$4;
-              } else if ($19 instanceof Camp) {
-                _block$10 = world$4;
-              } else if ($19 instanceof Cache) {
-                _block$10 = world$4;
-              } else {
-                let r2 = $18;
-                _block$10 = new World(
-                  prepend(apply_reward(player(world$4), r2), others(world$4)),
-                  world$4.level,
-                  world$4.enemies,
-                  world$4.projectiles,
-                  world$4.strikes,
-                  append(
-                    world$4.events,
+              let world$4 = _block$10;
+              let _block$11;
+              let $17 = d$1.reward;
+              if ($17 instanceof Some) {
+                let $18 = $17[0];
+                if ($18 instanceof Enter) {
+                  let $19 = $18.kind;
+                  if ($19 instanceof Fight) {
+                    _block$11 = world$4;
+                  } else if ($19 instanceof Arena) {
+                    _block$11 = world$4;
+                  } else if ($19 instanceof Camp) {
+                    _block$11 = world$4;
+                  } else if ($19 instanceof Cache) {
+                    _block$11 = world$4;
+                  } else {
+                    let r2 = $18;
+                    _block$11 = new World(
+                      prepend(
+                        apply_reward(player(world$4), r2),
+                        others(world$4)
+                      ),
+                      world$4.level,
+                      world$4.enemies,
+                      world$4.projectiles,
+                      world$4.strikes,
+                      append(
+                        world$4.events,
+                        prepend(
+                          new Rewarded(reward_label(new Some(r2))),
+                          List$Empty$const
+                        )
+                      ),
+                      world$4.depth,
+                      world$4.cleared,
+                      world$4.doors,
+                      world$4.exits,
+                      world$4.spare,
+                      world$4.seed,
+                      world$4.tree,
+                      world$4.unlocked,
+                      world$4.npcs,
+                      world$4.time,
+                      world$4.kills,
+                      world$4.room_time,
+                      world$4.safe_x,
+                      world$4.sealed,
+                      world$4.plan,
+                      world$4.difficulty,
+                      world$4.hard_open,
+                      world$4.won,
+                      world$4.peak,
+                      world$4.peaks_open,
+                      world$4.danger,
+                      world$4.map,
+                      world$4.lane,
+                      world$4.run_seed,
+                      world$4.drops,
+                      world$4.trail,
+                      world$4.trails_done,
+                      world$4.beacon,
+                      world$4.thorns,
+                      world$4.climb,
+                      world$4.ahead,
+                      world$4.hollow,
+                      world$4.hideaway,
+                      world$4.hollow_zone,
+                      world$4.sealed_zone,
+                      world$4.waves,
+                      world$4.wave_in,
+                      world$4.clock,
+                      world$4.golds,
+                      world$4.fell,
+                      world$4.combo,
+                      world$4.reading,
+                      world$4.demo
+                    );
+                  }
+                } else {
+                  let r2 = $18;
+                  _block$11 = new World(
                     prepend(
-                      new Rewarded(reward_label(new Some(r2))),
-                      List$Empty$const
-                    )
-                  ),
-                  world$4.depth,
-                  world$4.cleared,
-                  world$4.doors,
-                  world$4.exits,
-                  world$4.spare,
-                  world$4.seed,
-                  world$4.tree,
-                  world$4.unlocked,
-                  world$4.npcs,
-                  world$4.time,
-                  world$4.kills,
-                  world$4.room_time,
-                  world$4.safe_x,
-                  world$4.sealed,
-                  world$4.plan,
-                  world$4.difficulty,
-                  world$4.hard_open,
-                  world$4.won,
-                  world$4.peak,
-                  world$4.peaks_open,
-                  world$4.danger,
-                  world$4.map,
-                  world$4.lane,
-                  world$4.run_seed,
-                  world$4.drops,
-                  world$4.trail,
-                  world$4.trails_done,
-                  world$4.beacon,
-                  world$4.thorns,
-                  world$4.climb,
-                  world$4.ahead,
-                  world$4.hollow,
-                  world$4.hideaway,
-                  world$4.hollow_zone,
-                  world$4.sealed_zone,
-                  world$4.waves,
-                  world$4.wave_in,
-                  world$4.clock,
-                  world$4.golds,
-                  world$4.fell,
-                  world$4.combo,
-                  world$4.reading,
-                  world$4.demo
-                );
+                      apply_reward(player(world$4), r2),
+                      others(world$4)
+                    ),
+                    world$4.level,
+                    world$4.enemies,
+                    world$4.projectiles,
+                    world$4.strikes,
+                    append(
+                      world$4.events,
+                      prepend(
+                        new Rewarded(reward_label(new Some(r2))),
+                        List$Empty$const
+                      )
+                    ),
+                    world$4.depth,
+                    world$4.cleared,
+                    world$4.doors,
+                    world$4.exits,
+                    world$4.spare,
+                    world$4.seed,
+                    world$4.tree,
+                    world$4.unlocked,
+                    world$4.npcs,
+                    world$4.time,
+                    world$4.kills,
+                    world$4.room_time,
+                    world$4.safe_x,
+                    world$4.sealed,
+                    world$4.plan,
+                    world$4.difficulty,
+                    world$4.hard_open,
+                    world$4.won,
+                    world$4.peak,
+                    world$4.peaks_open,
+                    world$4.danger,
+                    world$4.map,
+                    world$4.lane,
+                    world$4.run_seed,
+                    world$4.drops,
+                    world$4.trail,
+                    world$4.trails_done,
+                    world$4.beacon,
+                    world$4.thorns,
+                    world$4.climb,
+                    world$4.ahead,
+                    world$4.hollow,
+                    world$4.hideaway,
+                    world$4.hollow_zone,
+                    world$4.sealed_zone,
+                    world$4.waves,
+                    world$4.wave_in,
+                    world$4.clock,
+                    world$4.golds,
+                    world$4.fell,
+                    world$4.combo,
+                    world$4.reading,
+                    world$4.demo
+                  );
+                }
+              } else {
+                _block$11 = world$4;
               }
-            } else {
-              let r2 = $18;
-              _block$10 = new World(
-                prepend(apply_reward(player(world$4), r2), others(world$4)),
-                world$4.level,
-                world$4.enemies,
-                world$4.projectiles,
-                world$4.strikes,
+              let world$5 = _block$11;
+              return new World(
+                world$5.players,
+                world$5.level,
+                world$5.enemies,
+                world$5.projectiles,
+                world$5.strikes,
                 append(
-                  world$4.events,
-                  prepend(
-                    new Rewarded(reward_label(new Some(r2))),
-                    List$Empty$const
-                  )
+                  world$5.events,
+                  prepend(new EnteredRoom(depth), List$Empty$const)
                 ),
-                world$4.depth,
-                world$4.cleared,
-                world$4.doors,
-                world$4.exits,
-                world$4.spare,
-                world$4.seed,
-                world$4.tree,
-                world$4.unlocked,
-                world$4.npcs,
-                world$4.time,
-                world$4.kills,
-                world$4.room_time,
-                world$4.safe_x,
-                world$4.sealed,
-                world$4.plan,
-                world$4.difficulty,
-                world$4.hard_open,
-                world$4.won,
-                world$4.peak,
-                world$4.peaks_open,
-                world$4.danger,
-                world$4.map,
-                world$4.lane,
-                world$4.run_seed,
-                world$4.drops,
-                world$4.trail,
-                world$4.trails_done,
-                world$4.beacon,
-                world$4.thorns,
-                world$4.climb,
-                world$4.ahead,
-                world$4.hollow,
-                world$4.hideaway,
-                world$4.hollow_zone,
-                world$4.sealed_zone,
-                world$4.waves,
-                world$4.wave_in,
-                world$4.clock,
-                world$4.golds,
-                world$4.fell,
-                world$4.combo,
-                world$4.reading,
-                world$4.demo
+                world$5.depth,
+                world$5.cleared,
+                world$5.doors,
+                world$5.exits,
+                world$5.spare,
+                world$5.seed,
+                world$5.tree,
+                world$5.unlocked,
+                world$5.npcs,
+                world$5.time,
+                world$5.kills,
+                world$5.room_time,
+                world$5.safe_x,
+                world$5.sealed,
+                world$5.plan,
+                world$5.difficulty,
+                world$5.hard_open,
+                world$5.won,
+                world$5.peak,
+                world$5.peaks_open,
+                world$5.danger,
+                world$5.map,
+                world$5.lane,
+                world$5.run_seed,
+                world$5.drops,
+                world$5.trail,
+                world$5.trails_done,
+                world$5.beacon,
+                world$5.thorns,
+                world$5.climb,
+                world$5.ahead,
+                world$5.hollow,
+                world$5.hideaway,
+                world$5.hollow_zone,
+                world$5.sealed_zone,
+                world$5.waves,
+                world$5.wave_in,
+                world$5.clock,
+                world$5.golds,
+                world$5.fell,
+                world$5.combo,
+                world$5.reading,
+                world$5.demo
               );
             }
-          } else {
-            _block$10 = world$4;
-          }
-          let world$5 = _block$10;
-          let _block$11;
-          if (depth === 1) {
-            _block$11 = start_pick(world$5);
-          } else {
-            _block$11 = world$5;
-          }
-          let world$6 = _block$11;
-          return new World(
-            world$6.players,
-            world$6.level,
-            world$6.enemies,
-            world$6.projectiles,
-            world$6.strikes,
-            append(
-              world$6.events,
-              prepend(new EnteredRoom(depth), List$Empty$const)
-            ),
-            world$6.depth,
-            world$6.cleared,
-            world$6.doors,
-            world$6.exits,
-            world$6.spare,
-            world$6.seed,
-            world$6.tree,
-            world$6.unlocked,
-            world$6.npcs,
-            world$6.time,
-            world$6.kills,
-            world$6.room_time,
-            world$6.safe_x,
-            world$6.sealed,
-            world$6.plan,
-            world$6.difficulty,
-            world$6.hard_open,
-            world$6.won,
-            world$6.peak,
-            world$6.peaks_open,
-            world$6.danger,
-            world$6.map,
-            world$6.lane,
-            world$6.run_seed,
-            world$6.drops,
-            world$6.trail,
-            world$6.trails_done,
-            world$6.beacon,
-            world$6.thorns,
-            world$6.climb,
-            world$6.ahead,
-            world$6.hollow,
-            world$6.hideaway,
-            world$6.hollow_zone,
-            world$6.sealed_zone,
-            world$6.waves,
-            world$6.wave_in,
-            world$6.clock,
-            world$6.golds,
-            world$6.fell,
-            world$6.combo,
-            world$6.reading,
-            world$6.demo
           );
         }
       );
@@ -69999,15 +70196,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9633,
+      9671,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 321044,
-        end: 321095,
-        pattern_start: 321055,
-        pattern_end: 321065
+        start: 322542,
+        end: 322593,
+        pattern_start: 322553,
+        pattern_end: 322563
       }
     );
   }
@@ -70052,15 +70249,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9690,
+        9728,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 322750,
-          end: 322881,
-          pattern_start: 322761,
-          pattern_end: 322774
+          start: 324248,
+          end: 324379,
+          pattern_start: 324259,
+          pattern_end: 324272
         }
       );
     }
@@ -70073,15 +70270,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9694,
+        9732,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 322888,
-          end: 322938,
-          pattern_start: 322899,
-          pattern_end: 322915
+          start: 324386,
+          end: 324436,
+          pattern_start: 324397,
+          pattern_end: 324413
         }
       );
     }
@@ -71004,15 +71201,15 @@ function fall2(d2, level, home3, dt2) {
             "let_assert",
             FILEPATH4,
             "game",
-            4532,
+            4537,
             "fall",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $12,
-              start: 145904,
-              end: 146144,
-              pattern_start: 145915,
-              pattern_end: 145928
+              start: 146162,
+              end: 146402,
+              pattern_start: 146173,
+              pattern_end: 146186
             }
           );
         } else {
@@ -72982,15 +73179,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6055,
+            6060,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 198972,
-              end: 198996,
-              pattern_start: 198983,
-              pattern_end: 198988
+              start: 199230,
+              end: 199254,
+              pattern_start: 199241,
+              pattern_end: 199246
             }
           );
         }
@@ -73010,15 +73207,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6060,
+            6065,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 199173,
-              end: 199197,
-              pattern_start: 199184,
-              pattern_end: 199189
+              start: 199431,
+              end: 199455,
+              pattern_start: 199442,
+              pattern_end: 199447
             }
           );
         }
@@ -84272,7 +84469,7 @@ function take_foothold(world2, id3) {
 __name(take_foothold, "take_foothold");
 function trailhead2(world2) {
   return map(world2.trail, (t2) => {
-    return trailhead(t2.moves);
+    return trail_room(t2.moves);
   });
 }
 __name(trailhead2, "trailhead");
@@ -85145,6 +85342,42 @@ function attack_hint(world2, swung2) {
   );
 }
 __name(attack_hint, "attack_hint");
+function teacher_line(name4) {
+  if (name4 === "Warrior") {
+    return "Swing big, land hard. Let me show you how a Warrior hits.";
+  } else if (name4 === "Cavalier") {
+    return "Speed is a weapon. Let me show you how a Cavalier keeps it.";
+  } else if (name4 === "Knight") {
+    return "Shield up, head down. Let me show you how a Knight fights.";
+  } else if (name4 === "Thief") {
+    return "In and out before they turn. Let me show you how a Thief works.";
+  } else if (name4 === "Bandit") {
+    return "Strike first. Let me show you how a Bandit opens a fight.";
+  } else if (name4 === "Trickster") {
+    return "Walls are friends. Let me show you how a Trickster moves.";
+  } else if (name4 === "Hunter") {
+    return "Keep your distance. Let me show you how a Hunter shoots.";
+  } else if (name4 === "Wizard") {
+    return "Let the spells do the work. Here is how a Wizard casts.";
+  } else if (name4 === "Cleric") {
+    return "Faith hits hard. Let me show you how a Cleric swings.";
+  } else if (name4 === "Witch") {
+    return "Let me show you how a Witch holds a charge.";
+  } else if (name4 === "Sorcerer") {
+    return "Keep your orbs close. Let me show you how a Sorcerer spins.";
+  } else if (name4 === "Bard") {
+    return "It's all rhythm. Let me show you how a Bard keeps time.";
+  } else if (name4 === "Duelist") {
+    return "Wait for their move. Let me show you how a Duelist answers.";
+  } else if (name4 === "Paladin") {
+    return "Stand firm, hit back. Let me show you how a Paladin holds.";
+  } else if (name4 === "Alchemist") {
+    return "Mix it right and it pops. Let me show you an Alchemist's trick.";
+  } else {
+    return "Let me show you a trick or two.";
+  }
+}
+__name(teacher_line, "teacher_line");
 function kit_move(name4) {
   let m2 = kit_mods(name4);
   let $3 = m2.dashes;
@@ -85195,15 +85428,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9884,
+        9922,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 329532,
-          end: 329583,
-          pattern_start: 329543,
-          pattern_end: 329551
+          start: 331030,
+          end: 331081,
+          pattern_start: 331041,
+          pattern_end: 331049
         }
       );
     }
@@ -85215,15 +85448,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9886,
+        9924,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 329648,
-          end: 329710,
-          pattern_start: 329659,
-          pattern_end: 329677
+          start: 331146,
+          end: 331208,
+          pattern_start: 331157,
+          pattern_end: 331175
         }
       );
     } else {
@@ -85233,15 +85466,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9886,
+          9924,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 329648,
-            end: 329710,
-            pattern_start: 329659,
-            pattern_end: 329677
+            start: 331146,
+            end: 331208,
+            pattern_start: 331157,
+            pattern_end: 331175
           }
         );
       } else {
@@ -85332,7 +85565,7 @@ function npc_lines(world2, n2) {
         )
       );
     }
-  } else {
+  } else if ($3 instanceof WishingWell) {
     let xp3 = player(world2).xp;
     let n$1 = to_string;
     let $1 = guest(world2);
@@ -85395,6 +85628,46 @@ function npc_lines(world2, n2) {
         prepend(
           "Your XP bar is empty: no shards to throw.",
           List$Empty$const
+        )
+      );
+    }
+  } else {
+    let f2 = $3.foothold;
+    let _block;
+    let $1 = find(
+      world2.tree.cells,
+      (c2) => {
+        return c2.id === cell_of(world2.tree, f2);
+      }
+    );
+    if ($1 instanceof Ok) {
+      let c2 = $1[0];
+      _block = c2.name;
+    } else {
+      _block = "Teacher";
+    }
+    let name4 = _block;
+    let p2 = player(world2);
+    let $22 = p2.offer;
+    let $32 = contains(p2.footholds, f2);
+    if ($22 instanceof Empty) {
+      if ($32) {
+        return prepend(
+          name4,
+          prepend("Use it well. Off you go!", List$Empty$const)
+        );
+      } else {
+        return prepend(
+          name4,
+          prepend("Next time, then. Off you go!", List$Empty$const)
+        );
+      }
+    } else {
+      return prepend(
+        name4,
+        prepend(
+          teacher_line(name4),
+          prepend("{up}: hear the secret", List$Empty$const)
         )
       );
     }
@@ -88302,6 +88575,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   document.body.appendChild(cv);
   const ctx3 = cv.getContext("2d");
   let open = false, focusId = null, wholeTree = false, tab = 0, kitIndex = 0;
+  let teacher = null;
   let numbers2 = false, onBadge = false;
   const foundCombos = /* @__PURE__ */ __name(() => {
     const ids = combos2();
@@ -88597,7 +88871,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const levelOf = /* @__PURE__ */ __name((n2) => node_level(w2, n2.id), "levelOf");
     const locked2 = /* @__PURE__ */ __name((n2) => !picking && locked(w2.tree, p2.allocated, n2.id), "locked");
     const canLevel = /* @__PURE__ */ __name((n2) => !picking && p2.points >= cost(w2, n2.id) && can_level(w2, n2.id), "canLevel");
-    const offer = picking ? [] : p2.offer.toArray(), choosing = offer.length > 0;
+    const offer = picking || teaching(w2) && !teacher ? [] : p2.offer.toArray().filter((id3) => !teacher || id3 === teacher.id), choosing = offer.length > 0;
     const offered = /* @__PURE__ */ __name((n2) => offer.includes(n2.id), "offered");
     const fogCache = /* @__PURE__ */ new Map();
     const fogged = /* @__PURE__ */ __name((n2) => {
@@ -88642,8 +88916,12 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const after2 = take_foothold(w2, n2.id);
       setWorld(after2, ["f", n2.id]);
       play("beacon");
+      if (teacher) {
+        toggle();
+        return;
+      }
       burn = { cells: new Set(opens2), x: n2.x, y: n2.y, t0: performance.now() };
-      teaching = `${opens2.length ? opens2.map((c2) => byId.get(c2).kind.name).join(", ") + " out of the fog" : "Taken"}${gift ? ` \xB7 +${pointWords(gift)}` : ""}`;
+      teaching2 = `${opens2.length ? opens2.map((c2) => byId.get(c2).kind.name).join(", ") + " out of the fog" : "Taken"}${gift ? ` \xB7 +${pointWords(gift)}` : ""}`;
       if (asking2) asking2 = true;
       wholeTree = false;
       focusId = n2.id;
@@ -88695,7 +88973,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   let focusFor, ownedBefore = 0;
   function toggle() {
     open = !open;
-    teaching = false;
+    teacher = null;
+    teaching2 = false;
     asking2 = false;
     pointing = false;
     confirm = null;
@@ -88717,7 +88996,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const { offer } = derive();
     if (!offer.length) return false;
     if (!offer.includes(focusId)) focusId = cardOrder(offer)[0];
-    teaching = false;
+    teaching2 = false;
     graceUntil = performance.now() + 400;
     return true;
   }
@@ -88727,6 +89006,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     else chooseFoothold();
   }
   __name(beacon2, "beacon");
+  function hear2(id3, name4, says) {
+    if (!open) toggle();
+    teacher = { id: id3, name: name4, says };
+    focusId = id3;
+    graceUntil = performance.now() + 400;
+  }
+  __name(hear2, "hear");
   const ASK = "Plan done: pick your next goal";
   let asking2 = false;
   function ask3() {
@@ -88735,7 +89021,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     graceUntil = performance.now() + 400;
   }
   __name(ask3, "ask");
-  let teaching = false, graceUntil = 0;
+  let teaching2 = false, graceUntil = 0;
   function teach(line3) {
     if (!open) toggle();
     const { w: w2, p: p2, owned: owned2 } = derive();
@@ -88746,7 +89032,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const best = pool3.sort((a2, b2) => near(a2) - near(b2))[0];
     if (best) focusId = best.id;
     cam2 = null;
-    teaching = line3;
+    teaching2 = line3;
     graceUntil = performance.now() + 400;
   }
   __name(teach, "teach");
@@ -88769,6 +89055,15 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     if (c2 === "Escape" || treeKeys().includes(c2)) {
       e2.preventDefault();
       toggle();
+      return true;
+    }
+    if (teacher) {
+      if (["ArrowLeft", "KeyA", "ArrowRight", "KeyD", "ArrowDown", "KeyS"].includes(c2)) {
+        toggle();
+        return false;
+      }
+      if ((c2 === "Enter" || c2 === "Space" || c2 === "KeyJ") && !e2.repeat) take3();
+      e2.preventDefault();
       return true;
     }
     const dirs = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1] };
@@ -88809,6 +89104,16 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       if (use(0)) answer(true);
       else if (use(1)) answer(false);
       return true;
+    }
+    if (teacher) {
+      const x2 = pressed(14) || pressed(15) ? 1 : Math.abs(gp2.axes[0] ?? 0), down = pressed(13) || (gp2.axes[1] ?? 0) > 0.5;
+      if (use(0)) take3();
+      else if (use(1)) toggle();
+      else if ((x2 > 0.5 || down) && now > graceUntil) {
+        toggle();
+        return false;
+      }
+      return open;
     }
     if (use(0)) take3();
     if (use(1)) toggle();
@@ -89154,7 +89459,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const yw = width3(wholeTree ? "Zoom in" : "Whole tree", F2.hint), yx = PANE_AREA.x + PANE_AREA.w - 22 - yw;
     const goal = asking2 === true, points = d2.picking ? 0 : d2.p.points, under = points > 0 || goal;
     const capW = under ? mine.cw : Math.min(mine.cw, yx - buttonW("Y") - 2 * T2 - 14 - (PANE_AREA.x + 12));
-    const plan = c2?.plan && !c2.fog && (!teaching || goal) ? wrap(c2.plan, F2.hint, capW - 46 - 28 * T2) : [];
+    const plan = c2?.plan && !c2.fog && (!teaching2 || goal) ? wrap(c2.plan, F2.hint, capW - 46 - 28 * T2) : [];
     const askH = goal ? (plan.length ? 32 : 16) * T2 : 0;
     const ly = under ? foot + 30 * T2 : top, bh2 = (18 + plan.length * 23) * T2 + askH;
     moveCamera(cur, [foot, low(mine.ch)], plan.length || goal ? ly - 22 * T2 + bh2 : null);
@@ -89201,7 +89506,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       say(label3, PANE_AREA.x + 14 + 16 * T2, top + 2 * T2, F2.big, STRONG);
       hx += pw + 6;
     }
-    if (teaching) say(fit(teaching, F2.label, yx - buttonW("Y") - 24 * T2 - hx), hx, top, F2.label, STRONG);
+    if (teaching2) say(fit(teaching2, F2.label, yx - buttonW("Y") - 24 * T2 - hx), hx, top, F2.label, STRONG);
     const L2 = lens;
     pinned = { at: /* @__PURE__ */ __name((tx, ty) => project(tx, ty, L2), "at"), id: null };
     if (!c2) return;
@@ -89389,10 +89694,28 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     fog.forEach((l2, i2) => say(l2, ix, fogY + i2 * 23 * T2, F2.strong, "#16707f"));
     if (on5) {
       const by = y2 + h2 - 18 * T2, bw = button(ctl("A", "Enter"), ix, by);
-      say("Pick this foothold", ix + bw + 2 * T2, by, F2.strong, "#1d5b2a");
+      say(teacher ? "Learn this" : "Pick this foothold", ix + bw + 2 * T2, by, F2.strong, "#1d5b2a");
     }
   }
   __name(drawFootholdCard, "drawFootholdCard");
+  function drawTeacher(d2) {
+    const cw = Math.min(600 * T2, W2 - 40), x2 = (W2 - cw) / 2, tw = cw - 32 - 104 - 16;
+    const says = clamp5(wrap(teacher.says, F2.body, tw), 3, F2.body, tw);
+    const gift = clamp5(wrap("Learn it: the node is yours free, with no point. Its rule costs 1.", F2.hint, tw), 2, F2.hint, tw);
+    const hh2 = Math.max(124, (40 + says.length * 24 + 8 + gift.length * 22) * T2) + 32;
+    card(x2, 16, cw, hh2, "#fffaf0");
+    const K2 = byId.get(byId.get(teacher.id).cell), c2 = cells3.find((k2) => k2.id === K2.id);
+    portrait(teacher.name, x2 + 16, 32, mix3(c2.f, c2.r, c2.m));
+    const tx = x2 + 16 + 104 + 16;
+    say(fit(teacher.name, F2.name, tw), tx, 32 + 30 * T2, F2.name, STRONG);
+    says.forEach((l2, i2) => say(l2, tx, 32 + (58 + i2 * 24) * T2, F2.body, STRONG));
+    gift.forEach((l2, i2) => say(l2, tx, 32 + (66 + says.length * 24 + i2 * 22) * T2, F2.hint, BODY));
+    const top = 16 + hh2 + 12, r2 = { id: teacher.id, x: x2, y: top, w: cw, h: PANE_AREA.y + PANE_AREA.h + 10 - top };
+    cardRects = [r2];
+    const ring2 = `${K2.kind.name}'s ring`, region2 = region_name(regionOf.get(teacher.id));
+    drawFootholdCard(d2, r2, true, width3(ring2, F2.big) + 12 + width3(region2, F2.chip) + 20 * T2 <= cw - 32);
+  }
+  __name(drawTeacher, "drawTeacher");
   function kitTiles(p2) {
     const tiles = [];
     for (const s2 of p2.loadout.toArray()) {
@@ -89422,6 +89745,32 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return [...lines, band_note(weights2(d2.p), f2.kind.bonus[0])];
   }
   __name(cardLines, "cardLines");
+  function portrait(name4, x2, y2, fill) {
+    ctx3.fillStyle = fill;
+    ctx3.strokeStyle = INK2;
+    ctx3.lineWidth = 3;
+    ctx3.beginPath();
+    ctx3.roundRect(x2, y2, 104, 124, 14);
+    ctx3.fill();
+    ctx3.stroke();
+    const sheet2 = name4 && heroSheet(name4), img = name4 && heroImage(name4);
+    const t2 = sheet2?.table;
+    if (t2 && sheet2.img.complete && sheet2.img.naturalWidth) {
+      const f2 = t2.idle[Math.floor(performance.now() / 1e3 / t2.breath) % t2.idle.length];
+      const [cw, ch2] = t2.cell, s2 = 104 / t2.px;
+      const sx = f2 % t2.cols * cw, sy = Math.floor(f2 / t2.cols) * ch2;
+      ctx3.save();
+      ctx3.beginPath();
+      ctx3.roundRect(x2 + 1.5, y2 + 1.5, 101, 121, 12.5);
+      ctx3.clip();
+      ctx3.drawImage(sheet2.img, sx, sy, cw, ch2, x2 + 52 - cw * s2 / 2, y2 + 118 - (ch2 - t2.feet) * s2, cw * s2, ch2 * s2);
+      ctx3.restore();
+    } else if (img && img.complete && img.naturalWidth) {
+      const s2 = Math.min(94 / img.naturalWidth, 114 / img.naturalHeight), iw = img.naturalWidth * s2, ih2 = img.naturalHeight * s2;
+      ctx3.drawImage(img, x2 + 52 - iw / 2, y2 + 62 - ih2 / 2, iw, ih2);
+    } else say(name4 ? name4[0] : "?", x2 + 52, y2 + 84, '800 60px "Baloo 2"', "#fff", "center");
+  }
+  __name(portrait, "portrait");
   const sheetHead = /* @__PURE__ */ __name(() => Math.max(156, 32 + 122 * T2), "sheetHead");
   const SECTION_H = { build: /* @__PURE__ */ __name(() => 34 + 146 * T2, "build"), vitals: /* @__PURE__ */ __name(() => 10 + 74 * T2, "vitals"), kit: /* @__PURE__ */ __name(() => 28 + 154 * T2, "kit"), stats: /* @__PURE__ */ __name(() => 123 * T2, "stats") };
   const paged = /* @__PURE__ */ __name(() => sheetHead() + Object.values(SECTION_H).reduce((s2, h2) => s2 + h2(), 0) > 16 + PANE_AREA.h, "paged");
@@ -89432,29 +89781,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     axisRows = [];
     const st2 = p2.stats;
     const name4 = d2.picking ? "Choose a class" : class_name(w2);
-    ctx3.fillStyle = d2.picking ? "#c9bdb3" : mix3(st2.fighter, st2.rogue, st2.mage);
-    ctx3.strokeStyle = INK2;
-    ctx3.lineWidth = 3;
-    ctx3.beginPath();
-    ctx3.roundRect(x2 + 16, 32, 104, 124, 14);
-    ctx3.fill();
-    ctx3.stroke();
-    const sheet2 = d2.picking ? null : heroSheet(name4), img = d2.picking ? null : heroImage(name4);
-    const t2 = sheet2?.table;
-    if (t2 && sheet2.img.complete && sheet2.img.naturalWidth) {
-      const f2 = t2.idle[Math.floor(performance.now() / 1e3 / t2.breath) % t2.idle.length];
-      const [cw, ch2] = t2.cell, s2 = 104 / t2.px;
-      const sx = f2 % t2.cols * cw, sy = Math.floor(f2 / t2.cols) * ch2;
-      ctx3.save();
-      ctx3.beginPath();
-      ctx3.roundRect(x2 + 17.5, 33.5, 101, 121, 12.5);
-      ctx3.clip();
-      ctx3.drawImage(sheet2.img, sx, sy, cw, ch2, x2 + 68 - cw * s2 / 2, 150 - (ch2 - t2.feet) * s2, cw * s2, ch2 * s2);
-      ctx3.restore();
-    } else if (img && img.complete && img.naturalWidth) {
-      const s2 = Math.min(94 / img.naturalWidth, 114 / img.naturalHeight), iw = img.naturalWidth * s2, ih2 = img.naturalHeight * s2;
-      ctx3.drawImage(img, x2 + 68 - iw / 2, 94 - ih2 / 2, iw, ih2);
-    } else say(d2.picking ? "?" : name4[0], x2 + 68, 116, '800 60px "Baloo 2"', "#fff", "center");
+    portrait(d2.picking ? null : name4, x2 + 16, 32, d2.picking ? "#c9bdb3" : mix3(st2.fighter, st2.rogue, st2.mage));
     say(fit(name4, F2.name, sw - 156), x2 + 136, 32 + 32 * T2, F2.name, STRONG);
     say(`Level ${p2.lvl}`, x2 + 138, 32 + 60 * T2, F2.level, "#6b5a52");
     const need = xp_needed(p2.lvl), bx = x2 + 138, by = 32 + 70 * T2, bw = 160;
@@ -89581,7 +89908,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       if (!tiles.length) say("Choose a class to get your kit.", x2 + 18, ly + 44 * T2, F2.body, SECTION);
       const ki2 = tiles.length ? kitIndex % tiles.length : 0;
       const start2 = Math.max(0, Math.min(ki2 - 1, tiles.length - KIT_N));
-      tiles.slice(start2, start2 + KIT_N).forEach((t3, j2) => {
+      tiles.slice(start2, start2 + KIT_N).forEach((t2, j2) => {
         const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 10, on5 = i2 === ki2;
         ctx3.fillStyle = "#fff";
         ctx3.strokeStyle = on5 ? INK2 : "rgba(59,43,37,0.35)";
@@ -89590,11 +89917,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         ctx3.roundRect(kx, ky, KW, KH, 12);
         ctx3.fill();
         ctx3.stroke();
-        shapePath(t3.k, kx + KW / 2, ky + 20 * T2, 10 * T2);
-        ctx3.fillStyle = KIND[t3.k];
+        shapePath(t2.k, kx + KW / 2, ky + 20 * T2, 10 * T2);
+        ctx3.fillStyle = KIND[t2.k];
         ctx3.fill();
-        say(fit(t3.name, F2.strong, KW - 8), kx + KW / 2, ky + 48 * T2, F2.strong, STRONG, "center");
-        say(fit(t3.sub, F2.sub, KW - 8), kx + KW / 2, ky + 65 * T2, F2.sub, SECTION, "center");
+        say(fit(t2.name, F2.strong, KW - 8), kx + KW / 2, ky + 48 * T2, F2.strong, STRONG, "center");
+        say(fit(t2.sub, F2.sub, KW - 8), kx + KW / 2, ky + 65 * T2, F2.sub, SECTION, "center");
       });
       if (tiles.length) clamp5(wrap(tiles[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 10 + KH + (24 + i2 * 21) * T2, F2.kit, BODY));
     }
@@ -89636,17 +89963,17 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const ty2 = y0 + 18 * T2;
       let tabX = x2 + 16;
       tabX += button(ctl("LT", "Z"), tabX, ty2 + 2 * T2) + 2;
-      const pill = /* @__PURE__ */ __name((t3, on5) => {
-        const tw = width3(t3, F2.tab) + 24 * T2;
+      const pill = /* @__PURE__ */ __name((t2, on5) => {
+        const tw = width3(t2, F2.tab) + 24 * T2;
         ctx3.fillStyle = on5 ? INK2 : "#f1e9df";
         ctx3.beginPath();
         ctx3.roundRect(tabX, ty2 - 18 * T2, tw, 30 * T2, 15 * T2);
         ctx3.fill();
-        say(t3, tabX + tw / 2, ty2 + 4 * T2, F2.tab, on5 ? "#fff" : BODY, "center");
+        say(t2, tabX + tw / 2, ty2 + 4 * T2, F2.tab, on5 ? "#fff" : BODY, "center");
         tabX += tw + 6;
       }, "pill");
-      const all3 = tabs.reduce((s2, t3) => s2 + width3(t3, F2.tab) + 24 * T2 + 6, 0), rt2 = buttonW(ctl("RT", "C"));
-      if (tabX + all3 + rt2 <= x2 + sw - 16) tabs.forEach((t3, i2) => pill(t3, i2 === tab));
+      const all3 = tabs.reduce((s2, t2) => s2 + width3(t2, F2.tab) + 24 * T2 + 6, 0), rt2 = buttonW(ctl("RT", "C"));
+      if (tabX + all3 + rt2 <= x2 + sw - 16) tabs.forEach((t2, i2) => pill(t2, i2 === tab));
       else {
         pill(tabs[tab], true);
         say(`${tab + 1} of ${tabs.length}`, tabX + 4, ty2 + 4 * T2, F2.small, SECTION);
@@ -89728,7 +90055,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   __name(drawConfirm, "drawConfirm");
   function drawPrompts(d2) {
     const take4 = ctl("A", "Enter"), close = ctl("B", "Esc");
-    const rows2 = d2.choosing ? [[[take4], "Pick this foothold"], [ctl(["L"], ["A", "D"]), "Left / right: other cards"], [[close], "Close (pick later at the beacon)"]] : [
+    const rows2 = teacher ? [[[take4], "Learn"], [[close], "Close"]] : d2.choosing ? [[[take4], "Pick this foothold"], [ctl(["L"], ["A", "D"]), "Left / right: other cards"], [[close], "Close (pick later at the beacon)"]] : [
       [[take4], wholeTree && hubs.byId.has(focusId) ? "Zoom in" : shown2("plan") ? "Take \xB7 Plan" : "Take"],
       [[close], "Close"],
       [ctl(["LB", "RB"], ["Q", "E"]), "Next class"],
@@ -89752,9 +90079,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     lines.forEach((line3, i2) => {
       let px = 24;
       const y2 = y0 + i2 * 30 * T2;
+      if (teacher) card(12, y2 - 25 * T2, line3.reduce((sum3, row) => sum3 + wide(row), 0) + 4, 36 * T2, PAGE);
       for (const [bs2, label3] of line3) {
         for (const b2 of bs2) px += button(b2, px, y2);
-        say(label3, px + 6, y2, F2.hint, BODY);
+        say(label3, px + 6, y2, F2.hint, teacher ? STRONG : BODY);
         px += 6 + width3(label3, F2.hint) + 24 * T2;
       }
     });
@@ -89765,7 +90093,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const fogNext = [...d2.owned].some((id3) => (neighbours.get(id3) ?? []).some((n2) => d2.fogged(byId.get(n2))));
     const fresh3 = layers2.note({ spent: build_points(d2.w), fogNext, bossBeaten: d2.p.footholds.toArray().length > 0 || d2.offer.length > 0 });
     const line3 = fresh3.map((l2) => NEW_LAYER[l2]?.(takeName())).find(Boolean);
-    if (line3 && !d2.choosing) teaching = line3;
+    if (line3 && !d2.choosing) teaching2 = line3;
   }
   __name(noteLayers, "noteLayers");
   function draw() {
@@ -89780,15 +90108,20 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const s2 = Math.min(cw / W2, ch2 / H2);
     view4 = { s: s2, ox: (cw - W2 * s2) / 2, oy: (ch2 - H2 * s2) / 2 };
     ctx3.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx3.fillStyle = PAGE;
+    if (teacher) {
+      ctx3.clearRect(0, 0, cw, ch2);
+      ctx3.fillStyle = "rgba(43,29,24,0.45)";
+    } else ctx3.fillStyle = PAGE;
     ctx3.fillRect(0, 0, cw, ch2);
     ctx3.setTransform(dpr * s2, 0, 0, dpr * s2, dpr * view4.ox, dpr * view4.oy);
     if (focusId == null || !byId.has(focusId)) focusId = defaultFocus();
     const d2 = derive();
     if (asking2 && !d2.p.goal_due) asking2 = false;
     noteLayers(d2);
-    if (d2.choosing) drawFootholds(d2);
+    if (teacher && d2.choosing) drawTeacher(d2);
+    else if (d2.choosing) drawFootholds(d2);
     else {
+      cardRects = [];
       drawPane(d2);
       drawSheet(d2);
       drawAxisTips(d2);
@@ -89803,7 +90136,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   }, "point");
   const nodeName = /* @__PURE__ */ __name((id3) => byId.has(id3) ? label_brief(byId.get(id3)) : `node ${id3}`, "nodeName");
   const cards = /* @__PURE__ */ __name(() => cardRects.map(({ id: id3, x: x2, y: y2, w: w2, h: h2, lens: L2 }) => ({ id: id3, box: { x: x2, y: y2, w: w2, h: h2 }, window: L2.a, at: /* @__PURE__ */ __name((tx, ty) => project(tx, ty, L2), "at") })), "cards");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, ask: ask3, key: key5, pad, draw, point: point2, nodeName, nodeIcon, focus: /* @__PURE__ */ __name(() => focusId, "focus"), hover: /* @__PURE__ */ __name(() => hoverId, "hover"), camera: /* @__PURE__ */ __name(() => cam2, "camera"), whole: /* @__PURE__ */ __name(() => wholeTree, "whole"), cards, card: /* @__PURE__ */ __name(() => pinned, "card"), asking: /* @__PURE__ */ __name(() => asking2 === true, "asking") };
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, hear: hear2, ask: ask3, key: key5, pad, draw, point: point2, nodeName, nodeIcon, focus: /* @__PURE__ */ __name(() => focusId, "focus"), hover: /* @__PURE__ */ __name(() => hoverId, "hover"), camera: /* @__PURE__ */ __name(() => cam2, "camera"), whole: /* @__PURE__ */ __name(() => wholeTree, "whole"), cards, card: /* @__PURE__ */ __name(() => pinned, "card"), asking: /* @__PURE__ */ __name(() => asking2 === true, "asking") };
 }
 __name(createTreeScreen, "createTreeScreen");
 
@@ -92594,6 +92927,12 @@ var CleanHands = class extends CustomType {
   }
 };
 var Achievement$CleanHands$const = new CleanHands();
+var Purist = class extends CustomType {
+  static {
+    __name(this, "Purist");
+  }
+};
+var Achievement$Purist$const = new Purist();
 var Elsewhere = class extends CustomType {
   static {
     __name(this, "Elsewhere");
@@ -92637,7 +92976,7 @@ var Moment = class extends CustomType {
   static {
     __name(this, "Moment");
   }
-  constructor(class$, room5, zone, entered, cleared, kills, hits2, hurt2, grounded, volley2, arrows, rebound, hp2, max_hp4, combo, swept2, parried, stamp3, prize, hidden) {
+  constructor(class$, room5, zone, entered, cleared, kills, hits2, hurt2, grounded, volley2, arrows, rebound, hp2, max_hp4, combo, swept2, parried, stamp3, prize, hidden, skipped_teachers) {
     super();
     this.class = class$;
     this.room = room5;
@@ -92659,6 +92998,7 @@ var Moment = class extends CustomType {
     this.stamp = stamp3;
     this.prize = prize;
     this.hidden = hidden;
+    this.skipped_teachers = skipped_teachers;
   }
 };
 var Run2 = class extends CustomType {
@@ -92697,7 +93037,8 @@ function all2() {
     Achievement$GoldenZone$const,
     Achievement$FlawlessVictory$const,
     Achievement$OffTheMap$const,
-    Achievement$CleanHands$const
+    Achievement$CleanHands$const,
+    Achievement$Purist$const
   ]);
 }
 __name(all2, "all");
@@ -92738,8 +93079,10 @@ function id2(a2) {
     return "flawless-victory";
   } else if (a2 instanceof OffTheMap) {
     return "off-the-map";
-  } else {
+  } else if (a2 instanceof CleanHands) {
     return "clean-hands";
+  } else {
+    return "purist";
   }
 }
 __name(id2, "id");
@@ -92780,8 +93123,10 @@ function name3(a2) {
     return "Flawless victory";
   } else if (a2 instanceof OffTheMap) {
     return "Off the map";
-  } else {
+  } else if (a2 instanceof CleanHands) {
     return "Clean hands";
+  } else {
+    return "Purist";
   }
 }
 __name(name3, "name");
@@ -92822,8 +93167,10 @@ function rule(a2) {
     return "Clear every wave of an Arena without being hit.";
   } else if (a2 instanceof OffTheMap) {
     return "Find a hidden room.";
-  } else {
+  } else if (a2 instanceof CleanHands) {
     return "Take a Cache's prize without taking damage.";
+  } else {
+    return "Walk past the trailhead teachers without learning a foothold.";
   }
 }
 __name(rule, "rule");
@@ -92957,8 +93304,10 @@ function step4(run2, m2) {
         return m2.room instanceof Arena2 && m2.cleared && !room_hurt;
       } else if (a2 instanceof OffTheMap) {
         return m2.hidden;
-      } else {
+      } else if (a2 instanceof CleanHands) {
         return m2.room instanceof Cache2 && m2.prize && !room_hurt;
+      } else {
+        return m2.skipped_teachers;
       }
     }
   );
@@ -93142,7 +93491,8 @@ function moment(before, after) {
       return from_result(_pipe);
     })(),
     prize(before) && !prize(after) && is_some(after.climb),
-    hidden && is_none(before.hideaway)
+    hidden && is_none(before.hideaway),
+    teaching(before) && !(player(before).offer instanceof Empty) && after.depth === 1
   );
 }
 __name(moment, "moment");
@@ -93730,6 +94080,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "At the trailhead, heroes from your corner offer to teach you one of their rules for free. Walk past them all for the Purist achievement.",
     "Playtest builds remember which tester you are (enter your code under Options \u2192 Playtest).",
     "Heroes and foes cast the same shadow on grass and stone as on planks.",
     "The game download is about 1.7 MB smaller (music at 40 kbps).",
@@ -97862,12 +98213,13 @@ speedLines.visible = false;
 scene.add(speedLines);
 window.game.view = { camera, me: me2, player: player2, speedLines, screen: view3 };
 window.game.view.enemyFrames = () => [...enemyMeshes].map(([id3, m2]) => ({ id: id3, art: m2.art, frame: m2.body.userData.frame ?? null, flip: Math.sign(m2.body.scale.x) }));
-function tint(cell) {
+function ringColour(cell) {
   const c2 = new Kr(0, 0, 0), n2 = cell.f + cell.r + cell.m;
   [cell.f, cell.r, cell.m].forEach((w2, i2) => c2.add(new Kr(AXIS[i2]).multiplyScalar(w2 / n2)));
-  return c2.lerp(new Kr(HUB.bg), 0.3);
+  return c2;
 }
-__name(tint, "tint");
+__name(ringColour, "ringColour");
+var tint = /* @__PURE__ */ __name((cell) => ringColour(cell).lerp(new Kr(HUB.bg), 0.3), "tint");
 function campfire(n2) {
   return { prop: campFire({ THREE: three_module_min_exports, group: roomGroup, texture: stickerTexture, x: n2.x, y: n2.y }), n: n2, lift: 0, name: "Camp fire" };
 }
@@ -97876,6 +98228,63 @@ function shrine(n2) {
   return { prop: heartShrine({ THREE: three_module_min_exports, group: roomGroup, x: n2.x, y: n2.y }), n: n2, lift: 0, name: "Heart shrine" };
 }
 __name(shrine, "shrine");
+function teacherAt(n2, cells3) {
+  const f2 = n2.role.foothold, cell = cells3[cell_of(world.tree, f2)], rule2 = rule_next_to(world.tree, f2);
+  const live = new Bs(new ha(1, 1), seeThrough());
+  roomGroup.add(dressSticker(live));
+  const sign3 = teacherSign(cell.name, rule2.isOk() ? treeScreen.nodeName(rule2[0]) : "", ringColour(cell).multiplyScalar(0.8));
+  const post2 = box2(0.18, POST_H, POST);
+  post2.position.set(n2.x + 1.6, n2.y + POST_H / 2, -0.7);
+  sign3.position.set(n2.x + 1.6, n2.y + POST_H + sign3.userData.tall / 2 - 0.2, LABEL_Z);
+  roomGroup.add(post2, sign3);
+  return { live, n: n2, name: cell.name, lift: 0, teacher: f2, waveAt: null };
+}
+__name(teacherAt, "teacherAt");
+function teacherSign(name4, rule2, color) {
+  const c2 = document.createElement("canvas"), g2 = c2.getContext("2d");
+  const big = '800 38px "Baloo 2", system-ui, sans-serif', small = '700 30px "Baloo 2", system-ui, sans-serif', bar = 54, h2 = bar + 50;
+  g2.font = big;
+  const w1 = g2.measureText(name4).width;
+  g2.font = small;
+  const w2 = Math.ceil(Math.max(w1, g2.measureText(rule2).width)) + 44;
+  c2.width = w2;
+  c2.height = h2;
+  g2.lineWidth = 5;
+  g2.strokeStyle = "#3b2b25";
+  const outline2 = /* @__PURE__ */ __name(() => {
+    g2.beginPath();
+    g2.roundRect(3, 3, w2 - 6, h2 - 6, 16);
+  }, "outline");
+  outline2();
+  g2.fillStyle = "#fffaf0";
+  g2.fill();
+  g2.save();
+  g2.clip();
+  g2.fillStyle = `#${color.getHexString()}`;
+  g2.fillRect(0, 0, w2, bar);
+  g2.restore();
+  g2.beginPath();
+  g2.moveTo(3, bar);
+  g2.lineTo(w2 - 3, bar);
+  g2.stroke();
+  outline2();
+  g2.stroke();
+  g2.textAlign = "center";
+  g2.textBaseline = "middle";
+  g2.font = big;
+  g2.fillStyle = "#fff";
+  g2.fillText(name4, w2 / 2, bar / 2 + 4);
+  g2.font = small;
+  g2.fillStyle = "#2b1d18";
+  g2.fillText(rule2, w2 / 2, bar + 25);
+  const map5 = new Vh(c2);
+  map5.colorSpace = Je;
+  const tall = h2 / 100;
+  const m2 = new Bs(new ha(tall * w2 / h2, tall), new es({ map: map5, transparent: true }));
+  m2.userData = { ownsMap: true, tall };
+  return m2;
+}
+__name(teacherSign, "teacherSign");
 var HERMIT_FIRE = 0.45;
 function hermit(n2) {
   const way = world.hideaway instanceof Some && world.hideaway[0].room.template.entry[0] > n2.x ? 1 : -1;
@@ -98859,6 +99268,7 @@ function syncRoom() {
     npcMeshes = world.npcs.toArray().map((n2) => {
       if (n2.role instanceof Campfire) return campfire(n2);
       if (n2.role instanceof HeartShrine) return shrine(n2);
+      if (n2.role instanceof Teacher) return teacherAt(n2, cells3);
       if (n2.role instanceof Hermit) return hermit(n2);
       if (n2.role instanceof WishingWell) return well2(n2);
       const statue = n2.role instanceof Statue, cell = statue ? cells3[n2.role.keystone] : null;
@@ -101462,7 +101872,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "8aed0bd981f0" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "3b0fa8404141" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -101519,7 +101929,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"0a32ee4"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "8aed0bd981f0" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"372e284"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "3b0fa8404141" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -101985,7 +102395,18 @@ function buildHill(rs2) {
   campProp("sign-mage", Math.max(...low.map((n2) => n2.x)) + 1.9, -0.1, -0.9);
 }
 __name(buildHill, "buildHill");
-function liveHero(s2, p2, dt2) {
+function teacherFrame(s2, p2, now, dt2) {
+  const learned = world.players.head.footholds.toArray(), chosen2 = learned.includes(s2.teacher);
+  if (learned.length && s2.waveAt == null) {
+    s2.waveAt = now;
+    if (!chosen2) floatText(s2.n.x, s2.n.y + 2.6, "Off you go!", "npc");
+  }
+  const t2 = (now - (s2.waveAt ?? now)) / 1e3;
+  s2.lift = !calm && s2.waveAt != null && !chosen2 && t2 < 1.6 ? 0.45 * Math.abs(Math.sin(t2 * Math.PI / 0.4)) : 0;
+  return s2.lift + liveHero(s2, p2, dt2, s2.lift > 0.05 ? "jump" : null);
+}
+__name(teacherFrame, "teacherFrame");
+function liveHero(s2, p2, dt2, pose = null) {
   loadSprites(s2.name);
   const sheet2 = SPRITES[s2.name], atlas = sheet2 && stickerTexture(`sprites/${s2.name.toLowerCase()}`);
   const framed = !!atlas?.userData.ready && !!atlas.image;
@@ -101996,7 +102417,7 @@ function liveHero(s2, p2, dt2) {
   }
   let wide, tall, foot = 0;
   if (framed) {
-    const f2 = sheet2.idle[Math.floor((performance.now() / 1e3 + s2.n.x * 0.37) / sheet2.breath) % sheet2.idle.length];
+    const f2 = sheet2[pose] ?? sheet2.idle[Math.floor((performance.now() / 1e3 + s2.n.x * 0.37) / sheet2.breath) % sheet2.idle.length];
     showCell(s2.live, f2, sheet2.cols, sheet2.rows);
     [wide, tall, foot] = [ME_H * sheet2.cell[0] / sheet2.px, ME_H * sheet2.cell[1] / sheet2.px, feetLine(sheet2)];
   } else {
@@ -102414,6 +102835,10 @@ function track2(before, after) {
   if (after.golds > before.golds) featMoved("golds", after.golds);
   if (after.golds >= 5 && before.golds < 5) feat("golds:5");
   discover(before, after);
+  if (after.events.toArray().some((ev) => ev instanceof EnteredRoom && ev.depth === 1)) {
+    achieveRun = fresh2();
+    runAchieved = [];
+  }
   const [next3, got] = step4(achieveRun, moment(before, after));
   achieveRun = next3;
   for (const a2 of got.toArray()) earn(a2);
@@ -102432,8 +102857,6 @@ function track2(before, after) {
     if (ev instanceof EnteredRoom && ev.depth === 1) {
       runPay = { rooms: 0, bosses: 0, zone: 0 };
       runFeats = [];
-      achieveRun = fresh2();
-      runAchieved = [];
       runStamps = {};
     }
     if (ev instanceof EnteredRoom && ev.depth > 0 && runPay && !(after.trail instanceof Some)) {
@@ -102537,7 +102960,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "8aed0bd981f0" : "dev";
+var BUILD = true ? "3b0fa8404141" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -103133,7 +103556,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "8aed0bd981f0" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "3b0fa8404141" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
@@ -103778,6 +104201,10 @@ function frameBody(now) {
       npcLabels[i2].y = s2.n.y + (s2.prop.tall ?? 2.4) + 0.3;
       return;
     }
+    if (s2.teacher != null) {
+      npcLabels[i2].y = s2.n.y + teacherFrame(s2, p2, now, frameDt) + 0.15;
+      return;
+    }
     const [wide, tall] = stickerSize(s2.hero.material.map.image, HERO_H2), feet = s2.n.y + s2.lift;
     s2.hero.scale.set(wide, tall, 1);
     s2.y = feet + tall / 2;
@@ -103810,6 +104237,7 @@ function frameBody(now) {
   lookTexel();
   if (near.isOk()) {
     const lines = npc_lines(world, near[0]).toArray().map((l2) => l2.replace(/\{up\}/g, () => controlHint("up")));
+    if (near[0].role instanceof Teacher && upFresh && lines.length > 2 && !treeScreen.isOpen() && !watch) treeScreen.hear(near[0].role.foothold, lines[0], lines[1]);
     if (near[0].role instanceof Mentor && mentorSays()) lines[1] = `\u201C${mentorSays()}\u201D`;
     const k2 = near[0].role instanceof Statue ? near[0].role.keystone : -1, open = world.reading instanceof Some && world.reading[0] === k2;
     const offer = statueOffer(near[0], upFresh && readWas === k2);
