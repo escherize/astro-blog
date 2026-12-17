@@ -96135,6 +96135,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Treasure-room signs say that going over par costs your slips.",
     "The par tip no longer overlaps the combo counter.",
     "Skill tree: no Take/Plan prompt on a node you already own.",
     "Castle: overlapping armored boars each show their own shield.",
@@ -101992,7 +101993,8 @@ function syncCache(now) {
       old.geometry.dispose();
     }, "drop");
     if (cacheSign) drop2(cacheSign);
-    const rule2 = ["Cache: climb to the gem", `Slips left ${slipPips(slips)}`, pays > 0 ? "None left? A slip loses it" : "Prize lost"];
+    const warning = pays === 0 ? "Prize lost" : slips > 0 ? "Over par costs 3 slips" : "Next slip loses prize";
+    const rule2 = ["Cache: climb to the gem", `Slips left ${slipPips(slips)}`, warning];
     if (cacheRule?.userData.rule !== rule2.join()) {
       if (cacheRule) drop2(cacheRule);
       cacheRule = signCard(rule2);
@@ -105551,7 +105553,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"363b58de"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"e7edb5c5"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
