@@ -18271,7 +18271,6 @@ __export(enemy_exports, {
   foreman_stand: () => foreman_stand,
   fuse: () => fuse,
   grow: () => grow,
-  guard_time: () => guard_time,
   haul_time: () => haul_time,
   hazard: () => hazard,
   hazard_size: () => hazard_size,
@@ -18322,6 +18321,7 @@ __export(enemy_exports, {
   poison_cap: () => poison_cap,
   present: () => present,
   promote: () => promote,
+  protected$: () => protected$,
   pulse: () => pulse,
   pulse_every: () => pulse_every,
   pulse_reach: () => pulse_reach,
@@ -18343,6 +18343,7 @@ __export(enemy_exports, {
   runaway_speed: () => runaway_speed,
   runaway_time: () => runaway_time,
   runaway_windup: () => runaway_windup,
+  shields: () => shields,
   shot_box: () => shot_box,
   shot_damage: () => shot_damage,
   shot_size: () => shot_size,
@@ -19868,6 +19869,8 @@ var shooter_range = 12;
 var mender_flee = 3.5;
 var mender_leash = 6;
 var mender_shy = 5;
+var hop_request = 3;
+var hop_spent = 4;
 var bonk_windup = 1.2;
 var bonk_rest = 0.6;
 var bonk_swing = 0.35;
@@ -19940,12 +19943,12 @@ var rally_off = 1;
 var back_gap = 1.5;
 var side_margin = 2;
 var pack_span = 6;
+var link_reach = 9;
+var hop_distance = 2.4;
 var mend_recharge = 2;
 var mend_pct = 50;
 var mend_tell = 0.2;
-var link_reach = 9;
 var link_break = 2;
-var guard_time = 3.5;
 var pulse_reach = 6;
 var pulse_every = 3;
 var raise_pct = 50;
@@ -20048,7 +20051,7 @@ function brewed(e2, k2) {
 __name(brewed, "brewed");
 function detonate(e2) {
   let bites = truncate(e2.ail.poison / 0.5);
-  let $3 = e2.ail.stacks > 0 && bites > 0 && e2.hp > 0;
+  let $3 = e2.ail.stacks > 0 && bites > 0 && e2.hp > 0 && !e2.guard;
   if ($3) {
     let burst4 = max(
       1,
@@ -20215,7 +20218,7 @@ function max_hp(kind2) {
   } else if (kind2 instanceof Linker) {
     return 19;
   } else if (kind2 instanceof Totem) {
-    return 36;
+    return 12;
   } else if (kind2 instanceof Gravedigger) {
     return 24;
   } else if (kind2 instanceof Poisoner) {
@@ -20296,7 +20299,7 @@ function spawn(id3, kind2, x2, y2) {
     0,
     0,
     false,
-    0,
+    false,
     false,
     false,
     Elite$Plain$const,
@@ -20777,7 +20780,7 @@ function lying_length(e2) {
 }
 __name(lying_length, "lying_length");
 function present(e2) {
-  return alive(e2) && e2.grace < hair;
+  return alive(e2) && (e2.kind instanceof Totem || e2.grace < hair);
 }
 __name(present, "present");
 function contact_damage(e2) {
@@ -20857,6 +20860,10 @@ function plate(e2) {
   }
 }
 __name(plate, "plate");
+function protected$(e2) {
+  return !(e2.kind instanceof Totem) && (e2.linked || e2.guard);
+}
+__name(protected$, "protected$");
 function foreman_open(e2) {
   let $3 = e2.mode;
   if ($3 instanceof Windup) {
@@ -21204,17 +21211,9 @@ function armor_at(e2, element2, hardened) {
     _block = own_armor(e2, element2);
   }
   let base = _block;
-  let $22 = e2.linked;
-  let $32 = e2.guard > 0;
+  let $22 = protected$(e2);
   if ($22) {
     return 0;
-  } else if ($32) {
-    let b2 = base;
-    if (b2 > 100) {
-      return 100;
-    } else {
-      return 50;
-    }
   } else {
     return base;
   }
@@ -27188,6 +27187,213 @@ function keep_away(e2, level, px, py, dt2) {
   }
 }
 __name(keep_away, "keep_away");
+function interrupted_linker(e2) {
+  let $3 = e2.pattern === hop_spent;
+  if ($3) {
+    return hop_spent;
+  } else {
+    return 0;
+  }
+}
+__name(interrupted_linker, "interrupted_linker");
+function linker_step(e2, level, px, py, dt2) {
+  let dx = absolute_value2(px - e2.x);
+  let $3 = e2.mode;
+  if ($3 instanceof Stunned) {
+    let stunned = keep_away(e2, level, px, py, dt2);
+    return fall(
+      new Enemy(
+        stunned.id,
+        stunned.kind,
+        stunned.x,
+        stunned.y,
+        stunned.vx,
+        stunned.vy,
+        stunned.home_x,
+        stunned.home_y,
+        stunned.facing,
+        stunned.grounded,
+        stunned.wall,
+        stunned.hp,
+        stunned.max_hp,
+        stunned.respawn,
+        stunned.flash,
+        stunned.mode,
+        stunned.cooldown,
+        interrupted_linker(e2),
+        stunned.awake,
+        stunned.tier,
+        stunned.ail,
+        stunned.robbed,
+        stunned.ward,
+        stunned.stroll,
+        stunned.seed,
+        stunned.tether,
+        stunned.mend,
+        stunned.mended,
+        stunned.dead,
+        stunned.grace,
+        stunned.linked,
+        stunned.guard,
+        stunned.risen,
+        stunned.halved,
+        stunned.elite,
+        stunned.bare,
+        stunned.phase
+      ),
+      level,
+      dt2
+    );
+  } else if (e2.pattern === 4 && !e2.grounded) {
+    let moved = fall(
+      new Enemy(
+        e2.id,
+        e2.kind,
+        e2.x,
+        e2.y,
+        e2.vx,
+        e2.vy,
+        e2.home_x,
+        e2.home_y,
+        e2.facing,
+        e2.grounded,
+        e2.wall,
+        e2.hp,
+        e2.max_hp,
+        e2.respawn,
+        e2.flash,
+        e2.mode,
+        e2.cooldown - dt2,
+        e2.pattern,
+        e2.awake,
+        e2.tier,
+        e2.ail,
+        e2.robbed,
+        e2.ward,
+        e2.stroll,
+        e2.seed,
+        e2.tether,
+        e2.mend,
+        e2.mended,
+        e2.dead,
+        e2.grace,
+        e2.linked,
+        e2.guard,
+        e2.risen,
+        e2.halved,
+        e2.elite,
+        e2.bare,
+        e2.phase
+      ),
+      level,
+      dt2
+    );
+    let $1 = moved.grounded;
+    if ($1) {
+      return new Enemy(
+        moved.id,
+        moved.kind,
+        moved.x,
+        moved.y,
+        0,
+        moved.vy,
+        moved.home_x,
+        moved.home_y,
+        moved.facing,
+        moved.grounded,
+        moved.wall,
+        moved.hp,
+        moved.max_hp,
+        moved.respawn,
+        moved.flash,
+        moved.mode,
+        moved.cooldown,
+        moved.pattern,
+        moved.awake,
+        moved.tier,
+        moved.ail,
+        moved.robbed,
+        moved.ward,
+        moved.stroll,
+        moved.seed,
+        moved.tether,
+        moved.mend,
+        moved.mended,
+        moved.dead,
+        moved.grace,
+        moved.linked,
+        moved.guard,
+        moved.risen,
+        moved.halved,
+        moved.elite,
+        moved.bare,
+        moved.phase
+      );
+    } else {
+      return moved;
+    }
+  } else {
+    let close = dx < mender_shy && absolute_value2(py - e2.y) < 3;
+    let $22 = close || e2.pattern === hop_spent && dx < 8;
+    if ($22) {
+      let _block;
+      let $32 = e2.pattern === hop_spent;
+      if ($32) {
+        _block = hop_spent;
+      } else {
+        _block = hop_request;
+      }
+      let pattern = _block;
+      return fall(
+        new Enemy(
+          e2.id,
+          e2.kind,
+          e2.x,
+          e2.y,
+          0,
+          e2.vy,
+          e2.home_x,
+          e2.home_y,
+          e2.facing,
+          e2.grounded,
+          e2.wall,
+          e2.hp,
+          e2.max_hp,
+          e2.respawn,
+          e2.flash,
+          e2.mode,
+          e2.cooldown - dt2,
+          pattern,
+          e2.awake,
+          e2.tier,
+          e2.ail,
+          e2.robbed,
+          e2.ward,
+          e2.stroll,
+          e2.seed,
+          e2.tether,
+          e2.mend,
+          e2.mended,
+          e2.dead,
+          e2.grace,
+          e2.linked,
+          e2.guard,
+          e2.risen,
+          e2.halved,
+          e2.elite,
+          e2.bare,
+          e2.phase
+        ),
+        level,
+        dt2
+      );
+    } else {
+      let _pipe = keep_away(e2, level, px, py, dt2);
+      return fall(_pipe, level, dt2);
+    }
+  }
+}
+__name(linker_step, "linker_step");
 function mender(e2, level, px, py, dt2) {
   let dx = px - e2.x;
   let near = e2.grounded && absolute_value2(dx) < bonk_reach && absolute_value2(
@@ -30900,13 +31106,7 @@ function think(e2, level, px, py, dt2, alert) {
           List$Empty$const
         ];
       } else {
-        return [
-          (() => {
-            let _pipe = keep_away(e2, level, px, py, dt2);
-            return fall(_pipe, level, dt2);
-          })(),
-          List$Empty$const
-        ];
+        return [linker_step(e2, level, px, py, dt2), List$Empty$const];
       }
     } else {
       let $22 = corpse(e2);
@@ -33506,6 +33706,195 @@ function walk_to_pack(m2, enemies, level, px) {
   }
 }
 __name(walk_to_pack, "walk_to_pack");
+function hop_clear(l2, x2, level) {
+  let $3 = size2(l2.kind);
+  let w2 = $3[0];
+  let h2 = $3[1];
+  let left = min2(x2, l2.x) - w2 / 2 - 0.1;
+  let right = max3(x2, l2.x) + w2 / 2 + 0.1;
+  let path = new Rect(left, l2.y, right - left, h2 + 0.7, false);
+  let $1 = floor_span(level, l2.x, l2.y);
+  let lo2 = $1[0];
+  let hi2 = $1[1];
+  return lo2 <= left && hi2 >= right && !any(
+    level,
+    (r2) => {
+      return overlaps(path, r2);
+    }
+  );
+}
+__name(hop_clear, "hop_clear");
+function linkable(l2, e2, level) {
+  let $3 = size2(l2.kind);
+  let lh2 = $3[1];
+  let $1 = size2(e2.kind);
+  let eh2 = $1[1];
+  return e2.id !== l2.id && on_field(e2) && !(e2.kind instanceof Linker) && !(e2.kind instanceof Totem) && !is_boss(
+    e2.kind
+  ) && !(e2.kind instanceof Dummy) && far(
+    e2.x - l2.x,
+    e2.y + eh2 / 2 - l2.y - lh2 / 2
+  ) <= link_reach && clear_line(
+    level,
+    l2.x,
+    l2.y + lh2 * 0.7,
+    e2.x,
+    e2.y + eh2 / 2
+  );
+}
+__name(linkable, "linkable");
+function retreat(l2, enemies, level, px) {
+  let away3 = sign(l2.x - px);
+  let x2 = l2.x + away3 * hop_distance;
+  let $3 = l2.grounded && l2.ail.root <= 0 && l2.tether !== 0 && l2.cooldown <= 0;
+  if ($3) {
+    let spent = new Enemy(
+      l2.id,
+      l2.kind,
+      l2.x,
+      l2.y,
+      l2.vx,
+      l2.vy,
+      l2.home_x,
+      l2.home_y,
+      l2.facing,
+      l2.grounded,
+      l2.wall,
+      l2.hp,
+      l2.max_hp,
+      l2.respawn,
+      l2.flash,
+      l2.mode,
+      l2.cooldown,
+      hop_spent,
+      l2.awake,
+      l2.tier,
+      l2.ail,
+      l2.robbed,
+      l2.ward,
+      l2.stroll,
+      l2.seed,
+      l2.tether,
+      l2.mend,
+      l2.mended,
+      l2.dead,
+      l2.grace,
+      l2.linked,
+      l2.guard,
+      l2.risen,
+      l2.halved,
+      l2.elite,
+      l2.bare,
+      l2.phase
+    );
+    let $1 = find(enemies, (e2) => {
+      return e2.id === l2.tether;
+    });
+    if ($1 instanceof Ok) {
+      let ally = $1[0];
+      let behind2 = (ally.x - px) * away3 > 0 && (x2 - ally.x) * away3 >= 0.9 && absolute_value2(
+        ally.y - l2.y
+      ) < 2;
+      return guard(
+        !behind2,
+        l2,
+        () => {
+          let $22 = l2.wall !== away3 && linkable(l2, ally, level) && linkable(
+            new Enemy(
+              l2.id,
+              l2.kind,
+              x2,
+              l2.y,
+              l2.vx,
+              l2.vy,
+              l2.home_x,
+              l2.home_y,
+              l2.facing,
+              l2.grounded,
+              l2.wall,
+              l2.hp,
+              l2.max_hp,
+              l2.respawn,
+              l2.flash,
+              l2.mode,
+              l2.cooldown,
+              l2.pattern,
+              l2.awake,
+              l2.tier,
+              l2.ail,
+              l2.robbed,
+              l2.ward,
+              l2.stroll,
+              l2.seed,
+              l2.tether,
+              l2.mend,
+              l2.mended,
+              l2.dead,
+              l2.grace,
+              l2.linked,
+              l2.guard,
+              l2.risen,
+              l2.halved,
+              l2.elite,
+              l2.bare,
+              l2.phase
+            ),
+            ally,
+            level
+          ) && hop_clear(l2, x2, level);
+          if ($22) {
+            return new Enemy(
+              spent.id,
+              spent.kind,
+              spent.x,
+              spent.y,
+              away3 * 8,
+              9,
+              spent.home_x,
+              spent.home_y,
+              spent.facing,
+              false,
+              spent.wall,
+              spent.hp,
+              spent.max_hp,
+              spent.respawn,
+              spent.flash,
+              spent.mode,
+              spent.cooldown,
+              spent.pattern,
+              spent.awake,
+              spent.tier,
+              spent.ail,
+              spent.robbed,
+              spent.ward,
+              spent.stroll,
+              spent.seed,
+              spent.tether,
+              spent.mend,
+              spent.mended,
+              spent.dead,
+              spent.grace,
+              spent.linked,
+              spent.guard,
+              spent.risen,
+              spent.halved,
+              spent.elite,
+              spent.bare,
+              spent.phase
+            );
+          } else {
+            return spent;
+          }
+        }
+      );
+    } else {
+      return spent;
+    }
+  } else {
+    return l2;
+  }
+}
+__name(retreat, "retreat");
 function rally(enemies, level, you) {
   let $3 = any(
     enemies,
@@ -33528,7 +33917,13 @@ function rally(enemies, level, you) {
           }
         })();
         if (free) {
-          return walk_to_pack(m2, enemies, level, you(m2.x, m2.y));
+          if (m2.kind instanceof Linker && m2.pattern === 3) {
+            return retreat(m2, enemies, level, you(m2.x, m2.y));
+          } else if (m2.kind instanceof Linker && m2.pattern === 4) {
+            return m2;
+          } else {
+            return walk_to_pack(m2, enemies, level, you(m2.x, m2.y));
+          }
         } else {
           return m2;
         }
@@ -33862,25 +34257,6 @@ function mend(enemies, level, dt2) {
   }
 }
 __name(mend, "mend");
-function linkable(l2, e2, level) {
-  let $3 = size2(l2.kind);
-  let lh2 = $3[1];
-  let $1 = size2(e2.kind);
-  let eh2 = $1[1];
-  return e2.id !== l2.id && on_field(e2) && !(e2.kind instanceof Linker) && !(e2.kind instanceof Totem) && !is_boss(
-    e2.kind
-  ) && !(e2.kind instanceof Dummy) && far(
-    e2.x - l2.x,
-    e2.y + eh2 / 2 - l2.y - lh2 / 2
-  ) <= link_reach && clear_line(
-    level,
-    l2.x,
-    l2.y + lh2 * 0.7,
-    e2.x,
-    e2.y + eh2 / 2
-  );
-}
-__name(linkable, "linkable");
 function link(enemies, level, dt2) {
   let linkers = filter(
     enemies,
@@ -34117,191 +34493,156 @@ function link(enemies, level, dt2) {
   }
 }
 __name(link, "link");
-function pulse(enemies, dt2) {
-  let totems = filter(
+function shields(enemies) {
+  let $3 = any(
     enemies,
-    (t2) => {
-      return t2.kind instanceof Totem && on_field(t2);
+    (e2) => {
+      return e2.kind instanceof Totem || e2.guard;
     }
   );
-  if (totems instanceof Empty) {
-    return enemies;
-  } else {
-    let totems$1 = map3(
-      totems,
+  if ($3) {
+    let sources = filter(
+      enemies,
       (t2) => {
-        let left = t2.cooldown - dt2 * pace(t2);
-        let $3 = left <= 0;
-        if ($3) {
-          return [
-            new Enemy(
-              t2.id,
-              t2.kind,
-              t2.x,
-              t2.y,
-              t2.vx,
-              t2.vy,
-              t2.home_x,
-              t2.home_y,
-              t2.facing,
-              t2.grounded,
-              t2.wall,
-              t2.hp,
-              t2.max_hp,
-              t2.respawn,
-              t2.flash,
-              t2.mode,
-              left + pulse_every,
-              t2.pattern,
-              t2.awake,
-              t2.tier,
-              t2.ail,
-              t2.robbed,
-              t2.ward,
-              t2.stroll,
-              t2.seed,
-              t2.tether,
-              t2.mend,
-              t2.mended,
-              t2.dead,
-              t2.grace,
-              t2.linked,
-              t2.guard,
-              t2.risen,
-              t2.halved,
-              t2.elite,
-              t2.bare,
-              t2.phase
-            ),
-            true
-          ];
-        } else {
-          return [
-            new Enemy(
-              t2.id,
-              t2.kind,
-              t2.x,
-              t2.y,
-              t2.vx,
-              t2.vy,
-              t2.home_x,
-              t2.home_y,
-              t2.facing,
-              t2.grounded,
-              t2.wall,
-              t2.hp,
-              t2.max_hp,
-              t2.respawn,
-              t2.flash,
-              t2.mode,
-              left,
-              t2.pattern,
-              t2.awake,
-              t2.tier,
-              t2.ail,
-              t2.robbed,
-              t2.ward,
-              t2.stroll,
-              t2.seed,
-              t2.tether,
-              t2.mend,
-              t2.mended,
-              t2.dead,
-              t2.grace,
-              t2.linked,
-              t2.guard,
-              t2.risen,
-              t2.halved,
-              t2.elite,
-              t2.bare,
-              t2.phase
-            ),
-            false
-          ];
-        }
+        return t2.kind instanceof Totem && alive(t2);
       }
     );
-    let rings3 = filter_map(
-      totems$1,
-      (t2) => {
-        let $3 = t2[1];
-        if ($3) {
-          return new Ok(t2[0]);
-        } else {
-          return new Error2(void 0);
-        }
-      }
-    );
+    let $1 = size2(Kind$Totem$const);
+    let th2 = $1[1];
     return map3(
       enemies,
       (e2) => {
-        let _block;
-        let $3 = find(totems$1, (t2) => {
-          return t2[0].id === e2.id;
-        });
-        if ($3 instanceof Ok) {
-          let t2 = $3[0][0];
-          _block = t2;
-        } else {
-          _block = e2;
-        }
-        let e$1 = _block;
-        let $1 = size2(e$1.kind);
-        let eh2 = $1[1];
-        let reached2 = any(
-          rings3,
+        let $22 = size2(e2.kind);
+        let eh2 = $22[1];
+        let guard2 = !(e2.kind instanceof Totem) && !(e2.kind instanceof Dummy) && alive(
+          e2
+        ) && any(
+          sources,
           (t2) => {
-            let $23 = size2(Kind$Totem$const);
-            let th2 = $23[1];
-            return far(e$1.x - t2.x, e$1.y + eh2 / 2 - t2.y - th2 / 2) <= pulse_reach;
+            let dx = e2.x - t2.x;
+            let dy = e2.y - t2.y + (eh2 - th2) / 2;
+            return dx * dx + dy * dy <= pulse_reach * pulse_reach;
           }
         );
-        let $22 = reached2 && on_field(e$1) && !(e$1.kind instanceof Totem) && !(e$1.kind instanceof Dummy);
-        if ($22) {
-          return new Enemy(
-            e$1.id,
-            e$1.kind,
-            e$1.x,
-            e$1.y,
-            e$1.vx,
-            e$1.vy,
-            e$1.home_x,
-            e$1.home_y,
-            e$1.facing,
-            e$1.grounded,
-            e$1.wall,
-            e$1.hp,
-            e$1.max_hp,
-            e$1.respawn,
-            e$1.flash,
-            e$1.mode,
-            e$1.cooldown,
-            e$1.pattern,
-            e$1.awake,
-            e$1.tier,
-            e$1.ail,
-            e$1.robbed,
-            e$1.ward,
-            e$1.stroll,
-            e$1.seed,
-            e$1.tether,
-            e$1.mend,
-            e$1.mended,
-            e$1.dead,
-            e$1.grace,
-            e$1.linked,
-            guard_time,
-            e$1.risen,
-            e$1.halved,
-            e$1.elite,
-            e$1.bare,
-            e$1.phase
-          );
+        let $32 = guard2 === e2.guard;
+        if ($32) {
+          return e2;
         } else {
-          return e$1;
+          return new Enemy(
+            e2.id,
+            e2.kind,
+            e2.x,
+            e2.y,
+            e2.vx,
+            e2.vy,
+            e2.home_x,
+            e2.home_y,
+            e2.facing,
+            e2.grounded,
+            e2.wall,
+            e2.hp,
+            e2.max_hp,
+            e2.respawn,
+            e2.flash,
+            e2.mode,
+            e2.cooldown,
+            e2.pattern,
+            e2.awake,
+            e2.tier,
+            e2.ail,
+            e2.robbed,
+            e2.ward,
+            e2.stroll,
+            e2.seed,
+            e2.tether,
+            e2.mend,
+            e2.mended,
+            e2.dead,
+            e2.grace,
+            e2.linked,
+            guard2,
+            e2.risen,
+            e2.halved,
+            e2.elite,
+            e2.bare,
+            e2.phase
+          );
         }
       }
     );
+  } else {
+    return enemies;
+  }
+}
+__name(shields, "shields");
+function pulse(enemies, dt2) {
+  let $3 = any(
+    enemies,
+    (e2) => {
+      return e2.kind instanceof Totem || e2.guard;
+    }
+  );
+  if ($3) {
+    let _pipe = map3(
+      enemies,
+      (t2) => {
+        let $1 = t2.kind instanceof Totem && on_field(t2);
+        if ($1) {
+          let left = t2.cooldown - dt2 * pace(t2);
+          return new Enemy(
+            t2.id,
+            t2.kind,
+            t2.x,
+            t2.y,
+            t2.vx,
+            t2.vy,
+            t2.home_x,
+            t2.home_y,
+            t2.facing,
+            t2.grounded,
+            t2.wall,
+            t2.hp,
+            t2.max_hp,
+            t2.respawn,
+            t2.flash,
+            t2.mode,
+            (() => {
+              let $22 = left <= 0;
+              if ($22) {
+                return left + pulse_every;
+              } else {
+                return left;
+              }
+            })(),
+            t2.pattern,
+            t2.awake,
+            t2.tier,
+            t2.ail,
+            t2.robbed,
+            t2.ward,
+            t2.stroll,
+            t2.seed,
+            t2.tether,
+            t2.mend,
+            t2.mended,
+            t2.dead,
+            t2.grace,
+            t2.linked,
+            t2.guard,
+            t2.risen,
+            t2.halved,
+            t2.elite,
+            t2.bare,
+            t2.phase
+          );
+        } else {
+          return t2;
+        }
+      }
+    );
+    return shields(_pipe);
+  } else {
+    return enemies;
   }
 }
 __name(pulse, "pulse");
@@ -34392,7 +34733,7 @@ function raise(e2) {
     0,
     spawn_grace,
     e2.linked,
-    0,
+    false,
     true,
     e2.halved,
     e2.elite,
@@ -34846,7 +35187,7 @@ function take_hit(e2, damage3, push_x, push_y) {
     e2.grounded,
     e2.wall,
     (() => {
-      let $4 = e2.linked;
+      let $4 = protected$(e2);
       if ($4) {
         return e2.hp;
       } else {
@@ -35020,7 +35361,7 @@ function take_hit(e2, damage3, push_x, push_y) {
       hit$1.flash,
       new Stunned(stun_time),
       link_break,
-      0,
+      interrupted_linker(e2),
       hit$1.awake,
       hit$1.tier,
       hit$1.ail,
@@ -35156,7 +35497,7 @@ function spread_wards(enemies) {
           }
         );
         let _block;
-        let $3 = near && alive(e2);
+        let $3 = near && alive(e2) && !(e2.kind instanceof Totem);
         if ($3) {
           _block = new Enemy(
             e2.id,
@@ -35264,7 +35605,7 @@ function tick(e2, dt2) {
       down(a2.poison) / 0.5
     );
     let _block;
-    let $1 = e2.hp > 0 && a2.poison > 0 && !e2.linked;
+    let $1 = e2.hp > 0 && a2.poison > 0 && !protected$(e2);
     if ($1) {
       _block = bites * poison_bite(e2);
     } else {
@@ -35330,7 +35671,7 @@ function tick(e2, dt2) {
       })(),
       max3(0, e2.grace - dt2),
       e2.linked,
-      max3(0, e2.guard - dt2),
+      e2.guard,
       e2.risen,
       e2.halved,
       e2.elite,
@@ -52680,7 +53021,7 @@ var Mods = class extends CustomType {
   static {
     __name(this, "Mods");
   }
-  constructor(bonus_hp, damage_pct, attack_speed_pct, reach_pct, cooldown_pct, iframes, xp_pct2, knockback_pct, crit_pct, shields, knives, pierce, shockwave_pct, slash_pct, bash_pct, quake, air_jumps, dashes, wall_jump, slow_fall2, run_pct, rules) {
+  constructor(bonus_hp, damage_pct, attack_speed_pct, reach_pct, cooldown_pct, iframes, xp_pct2, knockback_pct, crit_pct, shields2, knives, pierce, shockwave_pct, slash_pct, bash_pct, quake, air_jumps, dashes, wall_jump, slow_fall2, run_pct, rules) {
     super();
     this.bonus_hp = bonus_hp;
     this.damage_pct = damage_pct;
@@ -52691,7 +53032,7 @@ var Mods = class extends CustomType {
     this.xp_pct = xp_pct2;
     this.knockback_pct = knockback_pct;
     this.crit_pct = crit_pct;
-    this.shields = shields;
+    this.shields = shields2;
     this.knives = knives;
     this.pierce = pierce;
     this.shockwave_pct = shockwave_pct;
@@ -53089,8 +53430,8 @@ var elite_chance = /* @__PURE__ */ prepend(
 );
 var forest_elites = 4;
 var pace_tenths = 25;
-var support_step = 0.8;
 var support_min_x = 12.5;
+var support_step = 0.8;
 var lift = 0.4;
 var zone_health = /* @__PURE__ */ prepend(
   100,
@@ -53596,15 +53937,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2303,
+      2305,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 74278,
-        end: 74312,
-        pattern_start: 74289,
-        pattern_end: 74296
+        start: 74477,
+        end: 74511,
+        pattern_start: 74488,
+        pattern_end: 74495
       }
     );
   } else {
@@ -54890,7 +55231,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
       let d$4 = _block$12;
       let d$5 = max(1, round(d$4) - plate(e2));
       let _block$22;
-      let $62 = e2.linked;
+      let $62 = protected$(e2);
       if ($62) {
         _block$22 = 0;
       } else {
@@ -54914,15 +55255,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
         "let_assert",
         FILEPATH4,
         "game",
-        4196,
+        4205,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 135307,
-          end: 135363,
-          pattern_start: 135318,
-          pattern_end: 135323
+          start: 135715,
+          end: 135771,
+          pattern_start: 135726,
+          pattern_end: 135731
         }
       );
     }
@@ -56052,7 +56393,19 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
   let _pipe$2 = new World(
     prepend(p$7, others(world$2)),
     world$2.level,
-    enemies,
+    (() => {
+      let $11 = any(
+        killed,
+        (e2) => {
+          return e2.kind instanceof Totem;
+        }
+      );
+      if ($11) {
+        return shields(enemies);
+      } else {
+        return enemies;
+      }
+    })(),
     world$2.projectiles,
     world$2.strikes,
     flatten(
@@ -57005,15 +57358,15 @@ function arena_at(run_seed, depth) {
       "let_assert",
       FILEPATH4,
       "game",
-      1417,
+      1418,
       "arena_at",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 48574,
-        end: 48617,
-        pattern_start: 48585,
-        pattern_end: 48597
+        start: 48593,
+        end: 48636,
+        pattern_start: 48604,
+        pattern_end: 48616
       }
     );
   } else {
@@ -57330,7 +57683,14 @@ function next_wave(world2, dt2) {
                   e2.mend,
                   e2.mended,
                   e2.dead,
-                  spawn_grace,
+                  (() => {
+                    let $32 = e2.kind;
+                    if ($32 instanceof Totem) {
+                      return 0;
+                    } else {
+                      return spawn_grace;
+                    }
+                  })(),
                   e2.linked,
                   e2.guard,
                   e2.risen,
@@ -57559,7 +57919,7 @@ function briefing(zone) {
         new Brief(
           Kind$Totem$const,
           "Totem",
-          "Its ring guards its friends. Break it first."
+          "Foes inside take no damage. Break the Totem first."
         ),
         prepend(
           new Brief(
@@ -57956,6 +58316,65 @@ function crawlers(depth) {
   }
 }
 __name(crawlers, "crawlers");
+function totem_spot(t2, x2, y2) {
+  let $3 = size2(Kind$Totem$const);
+  let w2 = $3[0];
+  let h2 = $3[1];
+  let safe = /* @__PURE__ */ __name((px, py) => {
+    let body3 = box(px, py + 0.01, w2, h2);
+    return px >= support_min_x && !any(
+      t2.level,
+      (r2) => {
+        return !r2.one_way && overlaps(body3, r2);
+      }
+    ) && any(
+      t2.level,
+      (r2) => {
+        let on_top = /* @__PURE__ */ __name((sx, sy) => {
+          return sx >= r2.x && sx <= r2.x + r2.w && absolute_value2(
+            sy - r2.y - r2.h
+          ) < 0.05;
+        }, "on_top");
+        return on_top(px, py) && any(
+          t2.spawns,
+          (s2) => {
+            return on_top(s2[0], s2[1]) && sight(
+              t2.level,
+              s2[0],
+              s2[1] + 0.5,
+              px,
+              py + 0.5
+            );
+          }
+        );
+      }
+    );
+  }, "safe");
+  let distance2 = /* @__PURE__ */ __name((s2) => {
+    let dx = s2[0] - x2;
+    let dy = s2[1] - y2;
+    return dx * dx + dy * dy;
+  }, "distance");
+  let spots4 = sort(
+    t2.spawns,
+    (a2, b2) => {
+      return compare2(distance2(a2), distance2(b2));
+    }
+  );
+  let $1 = find(
+    prepend([x2, y2, Kind$Totem$const], spots4),
+    (s2) => {
+      return distance2(s2) <= 9 && safe(s2[0], s2[1]);
+    }
+  );
+  if ($1 instanceof Ok) {
+    let s2 = $1[0];
+    return prepend([s2[0], s2[1], Kind$Totem$const], List$Empty$const);
+  } else {
+    return List$Empty$const;
+  }
+}
+__name(totem_spot, "totem_spot");
 function support_kind_plain(depth) {
   let turn2 = /* @__PURE__ */ __name((kinds) => {
     let $4 = drop(
@@ -58120,10 +58539,17 @@ function support3(t2, pack, depth, peak) {
   let $3 = beside_pack(t2, pack);
   let $1 = support_kind_at(depth, peak);
   if (fights2 && $3 instanceof Ok && $1 instanceof Some) {
-    let kind2 = $1[0];
-    let x2 = $3[0][0];
-    let y2 = $3[0][1];
-    return prepend([x2, y2, kind2], List$Empty$const);
+    let $22 = $1[0];
+    if ($22 instanceof Totem) {
+      let x2 = $3[0][0];
+      let y2 = $3[0][1];
+      return totem_spot(t2, x2, y2);
+    } else {
+      let kind2 = $22;
+      let x2 = $3[0][0];
+      let y2 = $3[0][1];
+      return prepend([x2, y2, kind2], List$Empty$const);
+    }
   } else {
     return List$Empty$const;
   }
@@ -58552,6 +58978,8 @@ function load_room(world2, t2, depth, breather, extra_foes) {
       let e2 = spawn(i2 + 1, s2[2], s2[0], s2[1]);
       let $62 = e2.kind;
       if ($62 instanceof Dummy) {
+        return [e2, 0];
+      } else if ($62 instanceof Totem) {
         return [e2, 0];
       } else if ($62 instanceof Crawler) {
         return [e2, 0];
@@ -63263,7 +63691,7 @@ function tick_enemies(world2, dt2) {
   let _pipe$1 = new World(
     world2.players,
     world2.level,
-    enemies,
+    shields(enemies),
     world2.projectiles,
     world2.strikes,
     append(world2.events, bites),
@@ -66150,15 +66578,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      10242,
+      10318,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 342570,
-        end: 342620,
-        pattern_start: 342581,
-        pattern_end: 342588
+        start: 345259,
+        end: 345309,
+        pattern_start: 345270,
+        pattern_end: 345277
       }
     );
   } else {
@@ -70789,15 +71217,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      9695,
+      9771,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 323587,
-        end: 323638,
-        pattern_start: 323598,
-        pattern_end: 323608
+        start: 326276,
+        end: 326327,
+        pattern_start: 326287,
+        pattern_end: 326297
       }
     );
   }
@@ -70842,15 +71270,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9752,
+        9828,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 325293,
-          end: 325424,
-          pattern_start: 325304,
-          pattern_end: 325317
+          start: 327982,
+          end: 328113,
+          pattern_start: 327993,
+          pattern_end: 328006
         }
       );
     }
@@ -70863,15 +71291,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9756,
+        9832,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 325431,
-          end: 325481,
-          pattern_start: 325442,
-          pattern_end: 325458
+          start: 328120,
+          end: 328170,
+          pattern_start: 328131,
+          pattern_end: 328147
         }
       );
     }
@@ -71794,15 +72222,15 @@ function fall2(d2, level, home3, dt2) {
             "let_assert",
             FILEPATH4,
             "game",
-            4538,
+            4550,
             "fall",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $12,
-              start: 146182,
-              end: 146422,
-              pattern_start: 146193,
-              pattern_end: 146206
+              start: 146713,
+              end: 146953,
+              pattern_start: 146724,
+              pattern_end: 146737
             }
           );
         } else {
@@ -73772,15 +74200,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6061,
+            6092,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 199250,
-              end: 199274,
-              pattern_start: 199261,
-              pattern_end: 199266
+              start: 200519,
+              end: 200543,
+              pattern_start: 200530,
+              pattern_end: 200535
             }
           );
         }
@@ -73800,15 +74228,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6066,
+            6097,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 199451,
-              end: 199475,
-              pattern_start: 199462,
-              pattern_end: 199467
+              start: 200720,
+              end: 200744,
+              pattern_start: 200731,
+              pattern_end: 200736
             }
           );
         }
@@ -75069,7 +75497,7 @@ function catalyse(world2, targets2) {
     new World(
       world2.players,
       world2.level,
-      enemies,
+      shields(enemies),
       world2.projectiles,
       world2.strikes,
       append(world2.events, reverse2(events)),
@@ -75293,7 +75721,9 @@ function strikes_act(world2, me3, dt2) {
       let touching = filter(
         over,
         (e2) => {
-          return !contains(s$1.hit, e2.id);
+          return !contains(s$1.hit, e2.id) && (!e2.guard || s$1.pierce && !flying2 && !flying_firebolt(
+            s$1
+          ));
         }
       );
       let at_wall = any(
@@ -75335,6 +75765,79 @@ function strikes_act(world2, me3, dt2) {
       let $5 = _block$4;
       let w$1 = $5[0];
       let blasts = $5[1];
+      let _block$5;
+      if (blasts instanceof Empty) {
+        _block$5 = targets2;
+      } else {
+        _block$5 = map3(
+          targets2,
+          (e2) => {
+            let $72 = find(w$1.enemies, (c2) => {
+              return c2.id === e2.id;
+            });
+            let current;
+            if ($72 instanceof Ok) {
+              current = $72[0];
+            } else {
+              throw makeError(
+                "let_assert",
+                FILEPATH4,
+                "game",
+                5179,
+                "strikes_act",
+                "Pattern match failed, no pattern matched the value.",
+                {
+                  value: $72,
+                  start: 168721,
+                  end: 168804,
+                  pattern_start: 168732,
+                  pattern_end: 168743
+                }
+              );
+            }
+            return new Enemy(
+              e2.id,
+              e2.kind,
+              e2.x,
+              e2.y,
+              e2.vx,
+              e2.vy,
+              e2.home_x,
+              e2.home_y,
+              e2.facing,
+              e2.grounded,
+              e2.wall,
+              e2.hp,
+              e2.max_hp,
+              e2.respawn,
+              e2.flash,
+              e2.mode,
+              e2.cooldown,
+              e2.pattern,
+              e2.awake,
+              e2.tier,
+              e2.ail,
+              e2.robbed,
+              e2.ward,
+              e2.stroll,
+              e2.seed,
+              e2.tether,
+              e2.mend,
+              e2.mended,
+              e2.dead,
+              e2.grace,
+              e2.linked,
+              current.guard,
+              e2.risen,
+              e2.halved,
+              e2.elite,
+              e2.bare,
+              e2.phase
+            );
+          }
+        );
+      }
+      let targets$1 = _block$5;
       let w$2 = scald(w$1, s$1, box3, blasts);
       let w$3 = hit_enemies(
         w$2,
@@ -75343,7 +75846,7 @@ function strikes_act(world2, me3, dt2) {
           if ($72 instanceof Puddle) {
             return List$Empty$const;
           } else {
-            return targets2;
+            return targets$1;
           }
         })(),
         element(s$1.effect),
@@ -75357,16 +75860,16 @@ function strikes_act(world2, me3, dt2) {
           }
         })(),
         (e2) => {
-          let _block$52;
+          let _block$62;
           let $82 = s$1.effect;
           if ($82 instanceof Shockwave) {
-            _block$52 = [7, 4];
+            _block$62 = [7, 4];
           } else if ($82 instanceof Hammer) {
-            _block$52 = [7, 4];
+            _block$62 = [7, 4];
           } else {
-            _block$52 = [4, 3];
+            _block$62 = [4, 3];
           }
-          let $72 = _block$52;
+          let $72 = _block$62;
           let kx = $72[0];
           let ky = $72[1];
           let $92 = e2.x >= p2.x;
@@ -75383,22 +75886,22 @@ function strikes_act(world2, me3, dt2) {
         });
       }, "ids");
       let status = strike_status(p2, s$1);
-      let _block$5;
+      let _block$6;
       if (status instanceof Some && status[0][0] instanceof Chill) {
-        _block$5 = filter(targets2, (e2) => {
+        _block$6 = filter(targets$1, (e2) => {
           return !shatters(p2, e2);
         });
       } else {
-        _block$5 = targets2;
+        _block$6 = targets$1;
       }
-      let afflicted = _block$5;
+      let afflicted = _block$6;
       let w$4 = afflict2(w$3, ids(afflicted), status);
       let w$5 = brew(w$4, ids(afflicted), p2, s$1);
-      let _block$6;
-      let $7 = s$1.weapon && !(s$1.effect instanceof Puddle) && !(targets2 instanceof Empty);
+      let _block$7;
+      let $7 = s$1.weapon && !(s$1.effect instanceof Puddle) && !(targets$1 instanceof Empty);
       if ($7) {
         let q2 = player(w$5);
-        _block$6 = new World(
+        _block$7 = new World(
           prepend(
             new Player(
               q2.x,
@@ -75557,17 +76060,17 @@ function strikes_act(world2, me3, dt2) {
           w$5.demo
         );
       } else {
-        _block$6 = w$5;
+        _block$7 = w$5;
       }
-      let w$6 = _block$6;
-      let _block$7;
+      let w$6 = _block$7;
+      let _block$8;
       let $8 = venomous(p2, s$1);
       if ($8) {
-        _block$7 = envenom2(w$6, ids(targets2), p2, s$1.damage);
+        _block$8 = envenom2(w$6, ids(targets$1), p2, s$1.damage);
       } else {
-        _block$7 = w$6;
+        _block$8 = w$6;
       }
-      let w$7 = _block$7;
+      let w$7 = _block$8;
       let s$2 = new Strike(
         s$1.effect,
         s$1.x,
@@ -75585,7 +76088,7 @@ function strikes_act(world2, me3, dt2) {
           if ($92 instanceof Orb) {
             return ids(over);
           } else {
-            return append(ids(targets2), s$1.hit);
+            return append(ids(targets$1), s$1.hit);
           }
         })(),
         s$1.wait,
@@ -75622,15 +76125,15 @@ function strikes_act(world2, me3, dt2) {
           );
         }
       ) || rose);
-      let _block$8;
+      let _block$9;
       let $9 = s$2.pierce;
       {
         if (lands) {
-          _block$8 = come_down(p2, s$2, box3, ids(over), w$7.level, dt2);
+          _block$9 = come_down(p2, s$2, box3, ids(over), w$7.level, dt2);
         } else if (bursts) {
-          let _block$92;
+          let _block$102;
           if (rose) {
-            _block$92 = new Strike(
+            _block$102 = new Strike(
               s$2.effect,
               s$2.x - s$2.vx * dt2,
               s$2.y - s$2.vy * dt2,
@@ -75649,17 +76152,17 @@ function strikes_act(world2, me3, dt2) {
               s$2.weapon
             );
           } else {
-            _block$92 = s$2;
+            _block$102 = s$2;
           }
-          let s$3 = _block$92;
-          _block$8 = prepend(
+          let s$3 = _block$102;
+          _block$9 = prepend(
             burst(s$3, skill_level(p2, Effect$Firebolt$const)),
             List$Empty$const
           );
         } else if (walled) {
-          _block$8 = List$Empty$const;
+          _block$9 = List$Empty$const;
         } else if (!$9) {
-          if (targets2 instanceof Empty) {
+          if (targets$1 instanceof Empty) {
             let $102 = advance(
               s$2,
               (() => {
@@ -75676,22 +76179,22 @@ function strikes_act(world2, me3, dt2) {
               if (s$3.effect instanceof Orb) {
                 let $11 = has3(p2, Rule$SpinUp$const);
                 if ($11) {
-                  _block$8 = prepend(
+                  _block$9 = prepend(
                     orb_reach(s$3, spin(p2)[0]),
                     List$Empty$const
                   );
                 } else {
-                  _block$8 = prepend(s$3, List$Empty$const);
+                  _block$9 = prepend(s$3, List$Empty$const);
                 }
               } else {
                 let s$4 = $102[0];
-                _block$8 = prepend(s$4, List$Empty$const);
+                _block$9 = prepend(s$4, List$Empty$const);
               }
             } else {
-              _block$8 = List$Empty$const;
+              _block$9 = List$Empty$const;
             }
           } else {
-            _block$8 = List$Empty$const;
+            _block$9 = List$Empty$const;
           }
         } else {
           let $102 = advance(
@@ -75710,72 +76213,72 @@ function strikes_act(world2, me3, dt2) {
             if (s$3.effect instanceof Orb) {
               let $11 = has3(p2, Rule$SpinUp$const);
               if ($11) {
-                _block$8 = prepend(
+                _block$9 = prepend(
                   orb_reach(s$3, spin(p2)[0]),
                   List$Empty$const
                 );
               } else {
-                _block$8 = prepend(s$3, List$Empty$const);
+                _block$9 = prepend(s$3, List$Empty$const);
               }
             } else {
               let s$4 = $102[0];
-              _block$8 = prepend(s$4, List$Empty$const);
+              _block$9 = prepend(s$4, List$Empty$const);
             }
           } else {
-            _block$8 = List$Empty$const;
+            _block$9 = List$Empty$const;
           }
         }
       }
-      let next$1 = _block$8;
-      let _block$9;
+      let next$1 = _block$9;
+      let _block$10;
       let $10 = s$2.effect;
       if (next$1 instanceof Empty) {
-        if (targets2 instanceof Empty) {
+        if (targets$1 instanceof Empty) {
           if (walled) {
             if ($10 instanceof Bolt) {
               let $11 = has3(p2, Rule$Orbit$const);
               if ($11) {
-                _block$9 = prepend(
+                _block$10 = prepend(
                   popped(box3, Effect$Bolt$const),
                   List$Empty$const
                 );
               } else {
-                _block$9 = List$Empty$const;
+                _block$10 = List$Empty$const;
               }
             } else if ($10 instanceof Arrow) {
-              _block$9 = prepend(
+              _block$10 = prepend(
                 new ArrowStopped(box3, s$2.vx, s$2.vy, ArrowStop$InWall$const),
                 List$Empty$const
               );
             } else {
-              _block$9 = List$Empty$const;
+              _block$10 = List$Empty$const;
             }
           } else if ($10 instanceof Bolt) {
             let $11 = has3(p2, Rule$Orbit$const);
             if ($11) {
-              _block$9 = prepend(
+              _block$10 = prepend(
                 popped(box3, Effect$Bolt$const),
                 List$Empty$const
               );
             } else {
-              _block$9 = List$Empty$const;
+              _block$10 = List$Empty$const;
             }
           } else {
-            _block$9 = List$Empty$const;
+            _block$10 = List$Empty$const;
           }
         } else if ($10 instanceof Bolt) {
           let $11 = has3(p2, Rule$Orbit$const);
           if ($11) {
-            _block$9 = prepend(
+            _block$10 = prepend(
               popped(box3, Effect$Bolt$const),
               List$Empty$const
             );
           } else {
-            _block$9 = List$Empty$const;
+            _block$10 = List$Empty$const;
           }
         } else if ($10 instanceof Arrow) {
-          let e2 = targets2.head;
-          _block$9 = prepend(
+          let e2 = targets$1.head;
+          _block$10 = prepend(
             new ArrowStopped(
               box3,
               s$2.vx,
@@ -75792,12 +76295,12 @@ function strikes_act(world2, me3, dt2) {
             List$Empty$const
           );
         } else {
-          _block$9 = List$Empty$const;
+          _block$10 = List$Empty$const;
         }
       } else {
-        _block$9 = List$Empty$const;
+        _block$10 = List$Empty$const;
       }
-      let stopped = _block$9;
+      let stopped = _block$10;
       return new World(
         w$7.players,
         w$7.level,
@@ -76234,8 +76737,20 @@ function strike(world2, a2, box3) {
   );
   let _pipe$2 = sort(
     _pipe$1,
-    (e1, e2) => {
-      return compare2(dist(e1), dist(e2));
+    (a3, b2) => {
+      let $3 = a3.guard;
+      let $1 = b2.guard;
+      if ($3) {
+        if (!$1) {
+          return Order$Gt$const;
+        } else {
+          return compare2(dist(a3), dist(b2));
+        }
+      } else if ($1) {
+        return Order$Lt$const;
+      } else {
+        return compare2(dist(a3), dist(b2));
+      }
     }
   );
   _block = take(_pipe$2, room5);
@@ -79207,7 +79722,12 @@ function aim_at_nearest(world2) {
   }, "dist");
   let _block;
   let _pipe = world2.enemies;
-  let _pipe$1 = filter(_pipe, present);
+  let _pipe$1 = filter(
+    _pipe,
+    (e2) => {
+      return present(e2) && !e2.guard;
+    }
+  );
   let _pipe$2 = map3(_pipe$1, dist);
   let _pipe$3 = filter(_pipe$2, (d2) => {
     return d2[0] < 100;
@@ -84372,7 +84892,7 @@ function step_many(world2, inputs, dt2) {
   let _pipe = new World(
     players,
     world2.level,
-    world2.enemies,
+    shields(world2.enemies),
     world2.projectiles,
     world2.strikes,
     List$Empty$const,
@@ -84428,8 +84948,8 @@ function step_many(world2, inputs, dt2) {
         w2,
         () => {
           let _pipe$110 = halo(w2);
-          let _pipe$26 = evil_eye_chills(_pipe$110);
-          let _pipe$32 = fire_skills(_pipe$26, turn2[0], turn2[1], dt2);
+          let _pipe$28 = evil_eye_chills(_pipe$110);
+          let _pipe$32 = fire_skills(_pipe$28, turn2[0], turn2[1], dt2);
           let _pipe$42 = ram_landing(_pipe$32, turn2[0]);
           let _pipe$52 = leapfrog(_pipe$42, turn2[0], dt2);
           let _pipe$62 = cross_up(_pipe$52, turn2[0], dt2);
@@ -84443,8 +84963,61 @@ function step_many(world2, inputs, dt2) {
   });
   let _pipe$3 = enemies_act(_pipe$2, dt2);
   let _pipe$4 = off_the_roof(_pipe$3);
-  let _pipe$5 = each(
-    _pipe$4,
+  let _pipe$5 = ((w2) => {
+    return new World(
+      w2.players,
+      w2.level,
+      shields(w2.enemies),
+      w2.projectiles,
+      w2.strikes,
+      w2.events,
+      w2.depth,
+      w2.cleared,
+      w2.doors,
+      w2.exits,
+      w2.spare,
+      w2.seed,
+      w2.tree,
+      w2.unlocked,
+      w2.npcs,
+      w2.time,
+      w2.kills,
+      w2.room_time,
+      w2.safe_x,
+      w2.sealed,
+      w2.plan,
+      w2.difficulty,
+      w2.hard_open,
+      w2.won,
+      w2.peak,
+      w2.peaks_open,
+      w2.danger,
+      w2.map,
+      w2.lane,
+      w2.run_seed,
+      w2.drops,
+      w2.trail,
+      w2.trails_done,
+      w2.beacon,
+      w2.thorns,
+      w2.climb,
+      w2.ahead,
+      w2.hollow,
+      w2.hideaway,
+      w2.hollow_zone,
+      w2.sealed_zone,
+      w2.waves,
+      w2.wave_in,
+      w2.clock,
+      w2.golds,
+      w2.fell,
+      w2.combo,
+      w2.reading,
+      w2.demo
+    );
+  })(_pipe$4);
+  let _pipe$6 = each(
+    _pipe$5,
     turns,
     (w2, turn2) => {
       return up2(w2, () => {
@@ -84452,18 +85025,18 @@ function step_many(world2, inputs, dt2) {
       });
     }
   );
-  let _pipe$6 = each(
-    _pipe$5,
+  let _pipe$7 = each(
+    _pipe$6,
     turns,
     (w2, turn2) => {
       return strikes_act(w2, turn2[1], dt2);
     }
   );
-  let _pipe$7 = each(_pipe$6, befores, (w2, _2) => {
+  let _pipe$8 = each(_pipe$7, befores, (w2, _2) => {
     return take_damage(w2);
   });
-  let _pipe$8 = each(
-    _pipe$7,
+  let _pipe$9 = each(
+    _pipe$8,
     befores,
     (w2, _2) => {
       return up2(w2, () => {
@@ -84471,27 +85044,27 @@ function step_many(world2, inputs, dt2) {
       });
     }
   );
-  let _pipe$9 = each(_pipe$8, befores, (w2, _2) => {
+  let _pipe$10 = each(_pipe$9, befores, (w2, _2) => {
     return steal(w2);
   });
-  let _pipe$10 = loot(_pipe$9, dt2);
-  let _pipe$11 = ((w2) => {
+  let _pipe$11 = loot(_pipe$10, dt2);
+  let _pipe$12 = ((w2) => {
     let from = /* @__PURE__ */ __name((x2, y2) => {
       return nearest(w2, x2, y2).x;
     }, "from");
     let _block$1;
-    let _pipe$112 = split3(w2.enemies, from);
-    let _pipe$122 = spread_wards(_pipe$112);
-    let _pipe$132 = rally(_pipe$122, w2.level, from);
-    let _pipe$142 = mend(_pipe$132, w2.level, dt2);
-    let _pipe$152 = link(_pipe$142, w2.level, dt2);
-    let _pipe$162 = pulse(_pipe$152, dt2);
-    let _pipe$172 = dig(_pipe$162, w2.level, dt2);
-    let _pipe$182 = bury(_pipe$172);
-    let _pipe$192 = lay(_pipe$182, w2.level, dt2);
-    let _pipe$202 = spare_litter(_pipe$192);
+    let _pipe$122 = split3(w2.enemies, from);
+    let _pipe$132 = spread_wards(_pipe$122);
+    let _pipe$142 = rally(_pipe$132, w2.level, from);
+    let _pipe$152 = mend(_pipe$142, w2.level, dt2);
+    let _pipe$162 = link(_pipe$152, w2.level, dt2);
+    let _pipe$172 = pulse(_pipe$162, dt2);
+    let _pipe$182 = dig(_pipe$172, w2.level, dt2);
+    let _pipe$192 = bury(_pipe$182);
+    let _pipe$202 = lay(_pipe$192, w2.level, dt2);
+    let _pipe$212 = spare_litter(_pipe$202);
     _block$1 = filter(
-      _pipe$202,
+      _pipe$212,
       (e2) => {
         return in_room(w2.level, e2.x, e2.y);
       }
@@ -84548,13 +85121,13 @@ function step_many(world2, inputs, dt2) {
       w2.reading,
       w2.demo
     );
-  })(_pipe$10);
-  let _pipe$12 = seal(_pipe$11);
-  let _pipe$13 = climb(_pipe$12);
-  let _pipe$14 = look_ahead(_pipe$13);
-  let _pipe$15 = next_wave(_pipe$14, dt2);
-  let _pipe$16 = hideout(
-    _pipe$15,
+  })(_pipe$11);
+  let _pipe$13 = seal(_pipe$12);
+  let _pipe$14 = climb(_pipe$13);
+  let _pipe$15 = look_ahead(_pipe$14);
+  let _pipe$16 = next_wave(_pipe$15, dt2);
+  let _pipe$17 = hideout(
+    _pipe$16,
     (() => {
       if (up_fresh instanceof Empty) {
         return false;
@@ -84583,17 +85156,17 @@ function step_many(world2, inputs, dt2) {
       }
     })()
   );
-  let _pipe$17 = ((w2) => {
+  let _pipe$18 = ((w2) => {
     if (befores instanceof Empty) {
       return w2;
     } else {
       let before = befores.head;
       return ring_gongs(w2, before, world2.enemies, dt2);
     }
-  })(_pipe$16);
-  let _pipe$18 = check_clear(_pipe$17);
-  let _pipe$19 = each(
-    _pipe$18,
+  })(_pipe$17);
+  let _pipe$19 = check_clear(_pipe$18);
+  let _pipe$20 = each(
+    _pipe$19,
     befores,
     (w2, before) => {
       return up2(w2, () => {
@@ -84601,11 +85174,11 @@ function step_many(world2, inputs, dt2) {
       });
     }
   );
-  let _pipe$20 = each(_pipe$19, down_fresh, turn_dial);
-  let _pipe$21 = each(_pipe$20, up_fresh, use_door);
-  let _pipe$22 = each(_pipe$21, up_fresh, talk);
-  let _pipe$23 = each(
-    _pipe$22,
+  let _pipe$21 = each(_pipe$20, down_fresh, turn_dial);
+  let _pipe$22 = each(_pipe$21, up_fresh, use_door);
+  let _pipe$23 = each(_pipe$22, up_fresh, talk);
+  let _pipe$24 = each(
+    _pipe$23,
     down_fresh,
     (w2, down) => {
       if (down) {
@@ -84665,8 +85238,61 @@ function step_many(world2, inputs, dt2) {
       }
     }
   );
-  let _pipe$24 = hold_grace(_pipe$23, dt2);
-  let _pipe$25 = tick_enemies(_pipe$24, dt2);
+  let _pipe$25 = hold_grace(_pipe$24, dt2);
+  let _pipe$26 = ((w2) => {
+    return new World(
+      w2.players,
+      w2.level,
+      shields(w2.enemies),
+      w2.projectiles,
+      w2.strikes,
+      w2.events,
+      w2.depth,
+      w2.cleared,
+      w2.doors,
+      w2.exits,
+      w2.spare,
+      w2.seed,
+      w2.tree,
+      w2.unlocked,
+      w2.npcs,
+      w2.time,
+      w2.kills,
+      w2.room_time,
+      w2.safe_x,
+      w2.sealed,
+      w2.plan,
+      w2.difficulty,
+      w2.hard_open,
+      w2.won,
+      w2.peak,
+      w2.peaks_open,
+      w2.danger,
+      w2.map,
+      w2.lane,
+      w2.run_seed,
+      w2.drops,
+      w2.trail,
+      w2.trails_done,
+      w2.beacon,
+      w2.thorns,
+      w2.climb,
+      w2.ahead,
+      w2.hollow,
+      w2.hideaway,
+      w2.hollow_zone,
+      w2.sealed_zone,
+      w2.waves,
+      w2.wave_in,
+      w2.clock,
+      w2.golds,
+      w2.fell,
+      w2.combo,
+      w2.reading,
+      w2.demo
+    );
+  })(_pipe$25);
+  let _pipe$27 = tick_enemies(_pipe$26, dt2);
   return ((w2) => {
     let $1 = player(w2).route;
     if ($1 instanceof Empty) {
@@ -84677,7 +85303,7 @@ function step_many(world2, inputs, dt2) {
         player(w2).points - player(world2).points
       );
     }
-  })(_pipe$25);
+  })(_pipe$27);
 }
 __name(step_many, "step_many");
 function step2(world2, input, dt2) {
@@ -86021,15 +86647,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9946,
+        10022,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 332075,
-          end: 332126,
-          pattern_start: 332086,
-          pattern_end: 332094
+          start: 334764,
+          end: 334815,
+          pattern_start: 334775,
+          pattern_end: 334783
         }
       );
     }
@@ -86041,15 +86667,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        9948,
+        10024,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 332191,
-          end: 332253,
-          pattern_start: 332202,
-          pattern_end: 332220
+          start: 334880,
+          end: 334942,
+          pattern_start: 334891,
+          pattern_end: 334909
         }
       );
     } else {
@@ -86059,15 +86685,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          9948,
+          10024,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 332191,
-            end: 332253,
-            pattern_start: 332202,
-            pattern_end: 332220
+            start: 334880,
+            end: 334942,
+            pattern_start: 334891,
+            pattern_end: 334909
           }
         );
       } else {
@@ -94835,6 +95461,8 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Linkers hop back behind their ally when you rush them.",
+    "Totems shield nearby foes completely. Break the Totem first.",
     "Menders heal in one burst, then recharge. Interrupt them to stop it.",
     "The Mine's Hexer is a little tougher.",
     "Secret doors are marked by a small carving in the wall instead of a bright badge.",
@@ -98717,7 +99345,14 @@ function loadTexture(url) {
 __name(loadTexture, "loadTexture");
 function stickerTexture(path) {
   if (!stickerTextures.has(path)) {
-    let kin = path.match(/^(sprites\/)?enemies\/(linker|gravedigger|totem|poisoner|crawler|piglet|slinger)(?:-(\d))?$/);
+    if (path === "enemies/totem") {
+      const t2 = drawn(paintTotem, 288);
+      t2.userData.loaded = Promise.resolve();
+      t2.userData.ready = true;
+      stickerTextures.set(path, t2);
+      return t2;
+    }
+    let kin = path.match(/^(sprites\/)?enemies\/(linker|gravedigger|poisoner|crawler|piglet|slinger)(?:-(\d))?$/);
     if (kin && ENEMY_ANIMATED.has(`${kin[2]}-${kin[3]}`)) kin = null;
     const recolour = kin && RECOLOUR[kin[2]](kin[3]);
     stickerTextures.set(path, kin ? recoloured((kin[1] ?? "") + recolour[0], recolour[1]) : loadTexture(`art/${path}.webp`));
@@ -98745,14 +99380,7 @@ var RECOLOUR = {
     return rgb(26, Math.min(1, s2 * 0.9 + 0.1), l2);
   }], "crawler"),
   linker: /* @__PURE__ */ __name((tier) => [`enemies/hexer-${tier}`, robe((hi2, lo2) => [hi2, hi2 * 0.82, lo2 * 0.5], (l2) => [l2 * 0.55 + 20, l2 * 0.85 + 38, l2 * 1.2 + 70])], "linker"),
-  gravedigger: /* @__PURE__ */ __name((tier) => [`enemies/hexer-${tier}`, robe((hi2, lo2) => [lo2 + 110, hi2, lo2 + 130], (l2) => [l2 * 0.9 + 38, l2 * 0.72 + 26, l2 * 0.55 + 14])], "gravedigger"),
-  totem: /* @__PURE__ */ __name(() => ["enemies/dummy", (r2, gr2, b2) => {
-    const hi2 = Math.max(r2, gr2, b2), lo2 = Math.min(r2, gr2, b2), l2 = (r2 + gr2 + b2) / 3;
-    if (hi2 - lo2 < 18) return null;
-    if (r2 > 150 && gr2 < 120 && b2 < 120) return [60, 225, 215];
-    if (r2 >= gr2 && gr2 >= b2) return [l2 * 0.78 + 18, l2 * 0.86 + 22, l2 * 0.95 + 34];
-    return null;
-  }], "totem")
+  gravedigger: /* @__PURE__ */ __name((tier) => [`enemies/hexer-${tier}`, robe((hi2, lo2) => [lo2 + 110, hi2, lo2 + 130], (l2) => [l2 * 0.9 + 38, l2 * 0.72 + 26, l2 * 0.55 + 14])], "gravedigger")
 };
 function recoloured(src, pixel) {
   const t2 = new yi();
@@ -98808,8 +99436,7 @@ var ENEMY_ART = {
   // the slingshot goblin's, recoloured
   Crawler: { wide: 1.35 },
   // the slime's, recoloured
-  Totem: { wide: 1.25 },
-  // the dummy's
+  Totem: { wide: 1.8 },
   Bouncer: { wide: 1.35, tiers: true },
   Boss: { wide: 1.15 },
   Thornmother: { wide: 1.13 },
@@ -100769,13 +101396,106 @@ function linkerMarks(e2, ex, ey, w2, h2, tall, marks3, now) {
   }
 }
 __name(linkerMarks, "linkerMarks");
-function totemMarks(e2, ex, ey, h2, marks3) {
-  const age = pulse_every - e2.cooldown, k2 = age / 0.5;
-  if (k2 < 0 || k2 > 1) return;
-  const r2 = 0.6 + (pulse_reach - 0.6) * (calm ? 1 : k2);
-  marks3.push({ art: "ring", x: ex, y: ey + h2 / 2, w: r2 * 2, h: r2 * 2, z: 0.45, alpha: 1 - k2 });
+function paintTotem(g2) {
+  const ink = "#30232a", seam = "#553a33", sun = "#ffe2ac";
+  const paint = /* @__PURE__ */ __name((d2, color, edge, width3 = 1) => {
+    const path = new Path2D(d2);
+    if (color) {
+      g2.fillStyle = color;
+      g2.fill(path);
+    }
+    if (edge) {
+      g2.strokeStyle = edge;
+      g2.lineWidth = width3;
+      g2.stroke(path);
+    }
+  }, "paint");
+  const line3 = /* @__PURE__ */ __name((d2, color, width3) => paint(d2, null, color, width3), "line");
+  const outline2 = "M23 87L25 79 31 75 30 65 32 61 31 43 26 40 25 32 30 28 37 27 33 20 35 15 40 18 41 13 50 4 56 14 56 20 64 15 65 23 61 28 68 32 67 40 63 43 64 54 62 58 65 75 71 79 73 87 62 91 38 92 25 90Z";
+  g2.save();
+  g2.shadowColor = "#190f21cc";
+  g2.shadowBlur = 6;
+  g2.shadowOffsetY = 5;
+  paint(outline2, ink, "#fffdf2", 5.6);
+  g2.restore();
+  paint(outline2, ink, ink, 2.2);
+  paint("M32 40L61 39 64 76 52 81 32 77 31 66 33 62Z", "#a87958");
+  paint("M52 41L62 40 63 54 60 57 64 76 52 79 54 70 52 66Z", "#624446", ink, 1.3);
+  paint("M33 47L39 47 36 54 36 64 33 68 31 66 33 62Z", "#e7bd85");
+  paint("M35 68Q44 66 51 60L52 66 49 73 36 76Z", "#c49462");
+  paint("M32 42L63 41 62 47 56 51 53 48 43 48 39 46 32 49Z", "#402a30");
+  line3("M34 49L34 59M33 70L34 74M53 51L53 64", "#efc187", 1.2);
+  line3("M61 55L57 58 59 61 56 68M62 73L58 71M32 65L38 62 39 59", ink, 1.3);
+  line3("M33 66L37 64M58 63L57 66M47 75L50 73", sun, 0.8);
+  const groove = "M50 70Q37 72 36 61C35 49 49 48 49 58Q49 65 42 62L42 58";
+  g2.save();
+  g2.translate(0, 1.3);
+  line3(groove, "#ffda93", 4.7);
+  g2.restore();
+  line3(groove, "#392633", 4.5);
+  line3(groove, "#259798", 2.1);
+  line3("M49 70Q38 71 36 61M37 56Q41 50 46 53", "#9effef", 1.2);
+  line3("M56 51L58 55M56 69L56 72M48 69L50 68M37 69L36 72", seam, 1);
+  line3("M54 52L59 48M54 55L61 49M55 56L61 52M55 62L57 60M56 64L58 62M59 72L62 69M60 73L63 71", "#402937", 0.8);
+  line3("M35 51L38 48M35 53L37 51M47 72L51 69M49 73L51 71", seam, 0.7);
+  paint("M35 55L36 56 35 58ZM47 47L51 47 49 50ZM32 72L35 73 34 71Z", seam);
+  paint("M25 80L32 74 48 76 53 74 62 73 70 78 72 87 61 90 38 91 24 89Z", "#99684c", ink, 2);
+  paint("M26 80L32 75 47 77 53 75 62 74 69 78 55 81 38 80Z", "#d9ab73");
+  paint("M55 81L69 78 72 87 60 89 53 89Z", "#5c4141", ink, 1.2);
+  line3("M26 81L39 81 42 82 53 82M46 77L50 77", sun, 1.2);
+  line3("M24 88L32 87 35 89 51 89M52 75L48 80 49 83 44 89M49 83L53 85M61 82L67 81", ink, 1.4);
+  paint("M24 88L26 84 31 82 36 86 35 90 26 90Z", "#977462", ink, 1.3);
+  paint("M26 86L31 83 34 85 29 86Z", sun);
+  line3("M29 88L34 87M39 85L40 87M56 86L61 85", seam, 1);
+  line3("M56 85L59 82M58 86L61 83M63 87L69 82M66 87L70 84M36 89L38 86M37 90L39 88", ink, 0.8);
+  line3("M27 85L30 84M43 87L46 84M51 83L53 83M55 81L63 79", "#e2b881", 0.9);
+  paint("M39 83L43 84 42 86 39 85ZM64 85L67 84 66 86Z", seam);
+  paint("M26 33L31 28 53 26 61 28 68 32 67 40 56 45 32 43 26 40Z", "#ad805d", ink, 2);
+  paint("M27 33L32 29 52 26 60 28 67 32 55 36 36 35Z", "#92c7ad", ink, 1.3);
+  paint("M54 36L67 32 66 40 56 44 53 42Z", "#584046", ink, 1.2);
+  paint("M29 34L37 35 53 36 49 38 34 37 30 39Z", "#ecd29b");
+  line3("M27 34L34 35M39 36L51 37M56 37L64 34", "#c7ffed", 1);
+  line3("M32 42L34 39 38 38M45 36L43 39 46 43M59 43L60 39M64 37L66 36", seam, 1.2);
+  paint("M31 31Q43 25 62 30L54 34 39 33Z", "#193643");
+  const glow = g2.createRadialGradient(48, 23, 1, 48, 23, 23);
+  glow.addColorStop(0, "#1cfbffca");
+  glow.addColorStop(1, "#11ebff00");
+  paint("M24 0H72V48H24Z", glow);
+  paint("M39 30L33 20 35 15 44 21 46 31Z", "#139ba8", ink, 1.8);
+  paint("M35 18L41 22 42 28 36 21Z", "#9ffff7");
+  paint("M51 32L55 20 64 15 65 23 58 31Z", "#117599", ink, 1.8);
+  paint("M54 30L57 21 63 18 60 24Z", "#49ffff");
+  paint("M42 31L40 14 50 4 56 14 54 30 49 33Z", "#12cddc", ink, 2);
+  paint("M41 14L50 6 47 16 44 28Z", "#bbffff");
+  paint("M47 16L55 14 53 28 49 32Z", "#0a77ab");
+  paint("M48 17L53 16 49 28Z", "#49f8ff");
+  paint("M42 14L49 7 45 15 46 28 43 24Z", "#fffef2");
+  line3("M50 7L54 13M48 31L53 29M36 31L42 32", "#9ffff5", 1.4);
+  const shine = g2.createRadialGradient(45, 15, 1, 45, 15, 15);
+  shine.addColorStop(0, "#dcffffe0");
+  shine.addColorStop(0.45, "#12faff66");
+  shine.addColorStop(1, "#00eaff00");
+  paint("M29 0H61V31H29Z", shine);
+  paint("M41 8Q41 14 47 14Q41 15 41 21Q40 15 35 14Q40 14 41 8Z", "#fff");
+  line3("M58 23L61 20M48 9L50 7", "#fff", 1);
+}
+__name(paintTotem, "paintTotem");
+function totemMarks(e2, ex, ey, marks3) {
+  const beat2 = calm ? 0 : Math.max(0, 1 - (pulse_every - e2.cooldown) / 0.55);
+  const z2 = 0.45 - Object.keys(ART).indexOf("footRing") * 0.02;
+  marks3.push({ art: "footRing", x: ex, y: ey + 0.08, w: pulse_reach * 96 / 46, h: 0.85, z: z2, alpha: 0.85 + 0.15 * beat2 });
 }
 __name(totemMarks, "totemMarks");
+function shieldShimmer(e2, x2, y2, w2, h2, marks3, now) {
+  const phase = calm ? 0.25 : (now / 1600 + e2.id * 0.37) % 1;
+  marks3.push({ art: "veil", x: x2, y: y2 + h2 / 2, w: w2 + 0.42, h: h2 + 0.32, alpha: 0.85 });
+  for (const side2 of [-1, 1]) {
+    const u2 = (phase + (side2 > 0 ? 0.5 : 0)) % 1;
+    const k2 = 0.32 * Math.sin(u2 * Math.PI);
+    marks3.push({ art: "sparkWard", x: x2 + side2 * (w2 + 0.28) * 0.44, y: y2 + u2 * h2, w: k2, h: k2 * 1.6 });
+  }
+}
+__name(shieldShimmer, "shieldShimmer");
 function diggerMarks(e2, ex, ey, w2, h2, tall, marks3, now) {
   const bob = calm ? 0 : Math.sin(now / 300 + e2.id) * 0.08;
   marks3.push({ art: "grave", x: ex, y: ey + tall + 0.35 + bob, w: 0.42, h: 0.42 });
@@ -101179,23 +101899,29 @@ var ART = {
     g2.stroke();
     blob(g2, 48, 62, 7, "#3b2b25");
   }),
-  // a totem's pulse (TRIP-78): a teal ring, stretched out to its reach; guarded by it: a stone shield
-  ring: drawn((g2) => {
-    g2.lineWidth = 10;
-    g2.strokeStyle = "#2f8f88";
+  footRing: drawn((g2) => {
     g2.beginPath();
-    g2.arc(48, 48, 42, 0, Math.PI * 2);
+    g2.arc(48, 48, 46, 0, Math.PI * 2);
+    g2.fillStyle = "#18d3ba35";
+    g2.fill();
+    g2.strokeStyle = "#8fffee";
+    g2.lineWidth = 2.5;
     g2.stroke();
-    g2.lineWidth = 4;
-    g2.strokeStyle = "#bff7f0";
+  }, 512),
+  veil: drawn((g2) => {
+    const sheen = g2.createLinearGradient(0, 0, 96, 48);
+    ["#57ffe8bb", "#87ffef22", "#ffffff77", "#8efff000", "#63ffebaa"].forEach((c2, i2) => sheen.addColorStop(i2 / 4, c2));
     g2.beginPath();
-    g2.arc(48, 48, 42, 0, Math.PI * 2);
+    g2.arc(48, 48, 43, 0, Math.PI * 2);
+    g2.fillStyle = sheen;
+    g2.fill();
+    g2.strokeStyle = "#88fff1";
+    g2.lineWidth = 3;
     g2.stroke();
   }),
-  Guard: drawn((g2) => {
-    shape3(g2, [[16, 12], [80, 12], [80, 46], [48, 88], [16, 46]], "#7fd6cd");
-    g2.lineWidth = 0;
-    shape3(g2, [[34, 26], [62, 26], [62, 44], [48, 64], [34, 44]], "#d9fffb");
+  sparkWard: drawn((g2) => {
+    g2.strokeStyle = "#14afad";
+    shape3(g2, star2(4, 48, 48, 44, 12), "#faffff");
   }),
   // a gravedigger (TRIP-79): its shovel (drawn pointing right, blade down-right), its gravestone
   // mark, the clods its dig throws, the skull rising out of the body, and the mark of a risen one
@@ -102744,7 +103470,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "f62986f43ffb" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "135f5c9be557" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -102801,7 +103527,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"4b42720"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "f62986f43ffb" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"8dce5f0"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "135f5c9be557" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -103857,7 +104583,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "f62986f43ffb" : "dev";
+var BUILD = true ? "135f5c9be557" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -104453,7 +105179,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "f62986f43ffb" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "135f5c9be557" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
@@ -104831,10 +105557,10 @@ function frameBody(now) {
     const ails = e2.hp > 0 ? statuses(e2).toArray().map((s2) => s2.constructor.name) : [];
     if (e2.hp > 0 && e2.ward > 0) ails.push("Ward");
     if (e2.hp > 0 && e2.linked) ails.push("Linked");
-    if (e2.hp > 0 && e2.guard > 0) ails.push("Guard");
+    if (e2.hp > 0 && e2.guard) shieldShimmer(e2, ex, ey, wide, tall, marks3, now);
     if (e2.hp > 0 && e2.risen) ails.push("Risen");
     if (e2.hp > 0 && marked(p2, e2)) ails.push("Marked");
-    const tinted = ails.includes("Linked") ? 16769946 : ails.includes("Poison") ? 11989154 : ails.includes("Chill") ? 11065599 : ails.includes("Weak") ? 13482976 : ails.includes("Guard") ? 12120298 : ails.includes("Ward") ? 14469375 : ails.includes("Risen") ? 14078207 : 16777215;
+    const tinted = ails.includes("Linked") ? 16769946 : ails.includes("Poison") ? 11989154 : ails.includes("Chill") ? 11065599 : ails.includes("Weak") ? 13482976 : e2.guard ? 12120298 : ails.includes("Ward") ? 14469375 : ails.includes("Risen") ? 14078207 : 16777215;
     if (e2.hp > 0 && e2.kind.constructor.name === "Charger" && e2.mode.constructor.name === "Charging" && !death?.idle) {
       const k2 = calm ? 1 : 0.8 + 0.3 * Math.sin(now / 40);
       marks3.push({ art: "glint", x: ex + e2.facing * w2 * 0.62, y: ey + h2 * 0.42, w: 0.85 * k2, h: 0.85 * k2, turn: calm ? 0 : now / 200 });
@@ -104859,7 +105585,7 @@ function frameBody(now) {
     if (e2.hp > 0) healMarks(e2.id, ex, ey + h2 / 2, HEAL.them, 0.53, marks3, now);
     if (e2.hp > 0 && kind2 === "Mender") menderMarks(e2, ex, ey, w2, h2, tall, marks3, now);
     if (e2.hp > 0 && kind2 === "Linker") linkerMarks(e2, ex, ey, w2, h2, tall, marks3, now);
-    if (e2.hp > 0 && kind2 === "Totem") totemMarks(e2, ex, ey, h2, marks3);
+    if (e2.hp > 0 && kind2 === "Totem") totemMarks(e2, ex, ey, marks3);
     if (e2.hp > 0 && kind2 === "Gravedigger") diggerMarks(e2, ex, ey, w2, h2, tall, marks3, now);
     if (e2.hp > 0 && kind2 === "Thornmother") sowMarks(e2, ex, ey, w2, h2, tall, marks3, now);
     if (e2.hp > 0 && kind2 === "Charger") plateMarks(e2, ex, ey, h2, barW, marks3, now);
