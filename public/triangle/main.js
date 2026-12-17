@@ -95809,6 +95809,8 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Spire hidden rooms: the chest is no longer buried in altar clutter.",
+    "Spire: the offscreen-enemy arrow no longer covers a bat you can already see.",
     "Forest hidden rooms: the healing hearts are easier to see.",
     "At large text sizes, achievement pop-ups no longer cover the par timer.",
     "Mine rest stop: the healing heart is easy to spot.",
@@ -100491,7 +100493,15 @@ function ground2(part, rs2, doors = []) {
   const solids2 = rs2.filter((o2) => !o2.one_way), opens2 = part.map((r2) => openEdges(r2, solids2)), group4 = new jl().add(m2);
   if (t2.deco) {
     const bottom = Math.min(...rs2.map((o2) => o2.y)), top = Math.max(...rs2.map((o2) => o2.y + o2.h));
-    part.forEach((r2, i2) => decorate(group4, r2, { top: r2.y + r2.h + 1.8 < top ? opens2[i2].top : [], bottom: r2.y > bottom ? opens2[i2].bottom : [] }, set2, t2.deco, doors));
+    const room5 = world.hideaway instanceof Some ? world.hideaway[0].room : null;
+    const prize = set2 === "summit" && room5?.name === "altar" ? room5.prize : null;
+    part.forEach((r2, i2) => {
+      const pedestal = prize && r2.y + r2.h === prize[1] && r2.x <= prize[0] && prize[0] < r2.x + r2.w;
+      decorate(group4, r2, {
+        top: !pedestal && r2.y + r2.h + 1.8 < top ? opens2[i2].top : [],
+        bottom: r2.y > bottom ? opens2[i2].bottom : []
+      }, set2, t2.deco, doors);
+    });
   }
   const paint = /* @__PURE__ */ __name(([fill2, cap3]) => {
     const g2 = c2.getContext("2d");
@@ -104802,6 +104812,32 @@ var ARROW_INSET = 26;
 var arrowScene = new rc();
 var edgeArrows = [-1, 1].map((side2) => ({ side: side2, alpha: 0, y: 0, mesh: null }));
 var arrowPic = null;
+function arrowY(x2, y2, high) {
+  const top = high * 0.2, bottom = high - ARROW_PX, px = high * camera.zoom / VIEW_H;
+  const aim = Math.min(Math.max(y2, top), bottom);
+  const blocked = [];
+  for (const { body: body3 } of enemyMeshes.values()) {
+    if (!body3.visible) continue;
+    const [cx, cy] = toScreen(body3.position.x, body3.position.y);
+    if (Math.abs(cx - x2) >= (Math.abs(body3.scale.x) * px + ARROW_PX) / 2) continue;
+    const pad = (body3.scale.y * px + ARROW_PX) / 2 + 4;
+    blocked.push([cy - pad - 12, cy + pad]);
+  }
+  const clear3 = /* @__PURE__ */ __name((at3) => at3 >= top && at3 <= bottom && !blocked.some(([lo2, hi2]) => lo2 < at3 && at3 < hi2), "clear");
+  if (clear3(aim)) return aim;
+  let best = aim, distance2 = 2 * ARROW_PX;
+  for (const [lo2, hi2] of blocked) {
+    for (const at3 of [hi2, lo2]) {
+      const dy = Math.abs(at3 - aim);
+      if (dy < distance2 && clear3(at3)) {
+        best = at3;
+        distance2 = dy;
+      }
+    }
+  }
+  return best;
+}
+__name(arrowY, "arrowY");
 function drawArrows(foes2, x2, dt2) {
   const c2 = camera, box3 = { x0: c2.position.x + c2.left / c2.zoom, x1: c2.position.x + c2.right / c2.zoom, y0: c2.position.y + c2.bottom / c2.zoom, y1: c2.position.y + c2.top / c2.zoom };
   const threats = death ? [] : edgeThreats(foes2, box3, x2), wide = view3.w / view3.ui, high = uiHigh();
@@ -104835,7 +104871,8 @@ function drawArrows(foes2, x2, dt2) {
     }
     a2.mesh.visible = shown2 = true;
     a2.mesh.material.opacity = Math.min(1, a2.alpha);
-    a2.mesh.position.set(a2.side < 0 ? ARROW_INSET : wide - ARROW_INSET, -Math.min(Math.max(a2.y, high * 0.2), high - ARROW_PX), 0);
+    const edge = a2.side < 0 ? ARROW_INSET : wide - ARROW_INSET;
+    a2.mesh.position.set(edge, -arrowY(edge, a2.y, high), 0);
   }
   if (!shown2) return;
   Object.assign(numCam, { right: wide, bottom: -high });
@@ -105017,7 +105054,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"99f179e"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"63e6f430"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
