@@ -96134,6 +96134,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Bosses: no duplicate health strip over their heads.",
     "Castle doors stutter less.",
     "Castle boars: their health bar is no longer hidden behind their ears.",
     "Mine hidden rooms: the chest is the brightest thing in the room, and the hearts no longer overlap.",
@@ -105430,7 +105431,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"6869e70c"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"47ba381e"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -105686,6 +105687,7 @@ function drawBossBar() {
     bossMark.style.left = left;
     bossMark.style.display = left ? "block" : "none";
   }
+  return b2 && BOSS_NAMES[b2.kind.constructor.name] ? b2 : void 0;
 }
 __name(drawBossBar, "drawBossBar");
 var summary = document.getElementById("summary");
@@ -107379,7 +107381,7 @@ function frameBody(now) {
   drawCombo(now);
   dashHint(p2, px, py, frameDt);
   drawXp(p2);
-  drawBossBar();
+  const namedBoss = drawBossBar();
   const shown2 = p2.invuln <= 0 || Math.floor(now / 60) % 2 === 0;
   const myClass = p2.class instanceof Some ? world.tree.cells.toArray()[p2.class[0]].name : null;
   if (p2.class instanceof Some && p2.class[0] !== savedClass && !watch) {
@@ -107485,7 +107487,7 @@ function frameBody(now) {
     here.add(e2.id);
     const { body: body3, bar, frame: frame2, alert, barW, w: w2, h: h2 } = enemyMeshes.get(e2.id);
     const gone = e2.hp <= 0, fallen = gone && is_boss(e2.kind), lying = gone && !fallen && corpse(e2) && e2.grounded;
-    bar.visible = !gone && !isGong(e2);
+    bar.visible = !gone && !isGong(e2) && e2 !== namedBoss;
     frame2.visible = bar.visible && is_elite(e2);
     body3.visible = (!gone || dying(e2) || lying || fallen) && !isGong(e2);
     const old = same ? was.enemies.get(e2.id) : null;
