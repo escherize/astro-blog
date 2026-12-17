@@ -93755,7 +93755,7 @@ var pinkGlowMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 128, 12
   g2.fillStyle = r2;
   g2.fillRect(0, 0, 128, 128);
 }), "pinkGlowMap");
-function heartShrine({ THREE, group: group4, x: x2, y: y2 }) {
+function heartShrine({ THREE, group: group4, x: x2, y: y2, heartZ = Z2.front + 0.02 }) {
   const add4 = /* @__PURE__ */ __name((m2) => {
     group4.add(m2);
     return m2;
@@ -93765,7 +93765,7 @@ function heartShrine({ THREE, group: group4, x: x2, y: y2 }) {
   add4(plane2(THREE, stoneMap(THREE), SHRINE.w * k2, SHRINE.tall, x2, y2, Z2.front));
   const at3 = [x2 + (hx - SHRINE.w / 2) * k2, y2 + (SHRINE.h - hy) * k2], size3 = hr2 * 3.3 * k2;
   const glow = add4(plane2(THREE, pinkGlowMap(THREE), 2.6, 2.6, at3[0], at3[1] - 1.3, Z2.front + 0.01));
-  const heart2 = add4(plane2(THREE, heartMap(THREE), size3, size3, at3[0], at3[1] - size3 / 2, Z2.front + 0.02));
+  const heart2 = add4(plane2(THREE, heartMap(THREE), size3, size3, at3[0], at3[1] - size3 / 2, heartZ));
   let drained = 0;
   function tick3(now, dt2, spent = false) {
     drained = spent ? dt2 > 0 ? Math.min(1, drained + dt2 / 0.6) : 1 : 0;
@@ -95809,6 +95809,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Mine rest stop: the healing heart is easy to spot.",
     "Mine goblins stay visible when they turn around.",
     "Castle treasure rooms: no false floor line across the pit.",
     "Fewer room forks where both doors lead to the same kind of room.",
@@ -101071,8 +101072,11 @@ function campfire(n2) {
   return { prop: campFire({ THREE: three_module_min_exports, group: roomGroup, texture: stickerTexture, x: n2.x, y: n2.y }), n: n2, lift: 0, name: "Camp fire" };
 }
 __name(campfire, "campfire");
-function shrine(n2) {
-  return { prop: heartShrine({ THREE: three_module_min_exports, group: roomGroup, x: n2.x, y: n2.y }), n: n2, lift: 0, name: "Heart shrine" };
+function shrine(n2, zone) {
+  const mine = zone.name === "Mine";
+  if (mine) backdrop.layers[1].material.opacity = 0.4;
+  const heartZ = mine ? LIGHT_Z + 0.01 : void 0;
+  return { prop: heartShrine({ THREE: three_module_min_exports, group: roomGroup, x: n2.x, y: n2.y, heartZ }), n: n2, lift: 0, name: "Heart shrine" };
 }
 __name(shrine, "shrine");
 function teacherAt(n2, cells3) {
@@ -102214,7 +102218,7 @@ function syncRoom() {
     const cells3 = world.tree.cells.toArray();
     npcMeshes = world.npcs.toArray().map((n2) => {
       if (n2.role instanceof Campfire) return campfire(n2);
-      if (n2.role instanceof HeartShrine) return shrine(n2);
+      if (n2.role instanceof HeartShrine) return shrine(n2, pal);
       if (n2.role instanceof Teacher) return teacherAt(n2, cells3);
       if (n2.role instanceof Hermit) return hermit(n2);
       if (n2.role instanceof WishingWell) return well2(n2);
@@ -105002,7 +105006,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"1a09e84"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"2be024c"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
