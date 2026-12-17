@@ -95809,6 +95809,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Mine hidden rooms: the chest is the brightest thing in the room, and the hearts no longer overlap.",
     "Spire hidden rooms: the chest is no longer buried in altar clutter.",
     "Spire: the offscreen-enemy arrow no longer covers a bat you can already see.",
     "Forest hidden rooms: the healing hearts are easier to see.",
@@ -97479,6 +97480,7 @@ function createLook(THREE, { room: room5, zone, fill, span = 4, deco, now }) {
   __name(halo2, "halo");
   const PROP = {
     glow({ x: x2, y: y2 }) {
+      if (zone === "Mine" && room5.name === "grotto") return;
       z2.glow.forEach(([set2, name4, tall], k2) => standing(set2, name4, tall, x2 + (k2 - (z2.glow.length - 1) / 2) * 0.45, y2, name4 === "candles" ? { deco: "candles" } : {}));
       halo2(x2, y2 + 0.45, 1.7, z2.life, 0.36, zone === "Castle");
       if (z2.flies) for (let i2 = 0; i2 < 6; i2++) {
@@ -101820,7 +101822,7 @@ function syncHidden(now) {
     hiddenPrize = null;
   }
   const spent = a2.left.hollow.spent;
-  if (!hiddenPrize) hiddenPrize = grottoChest(prize ?? a2.room.prize, now, spent);
+  if (!hiddenPrize) hiddenPrize = grottoChest(prize ?? a2.room.prize, now, spent, pal.name === "Mine" && a2.room.name === "grotto");
   if (!prize && hiddenPrize.openedAt == null) openChest(hiddenPrize, now);
   animateChest(hiddenPrize, now);
   hiddenLook?.frame(now, calm, prize ? hiddenPrize : null);
@@ -101984,14 +101986,42 @@ function chestTexture(open) {
   return chestTextures[key5] = map5;
 }
 __name(chestTexture, "chestTexture");
-function grottoChest(at3, now, spent) {
+function lidDetail() {
+  if (!chestTextures.halo) {
+    const c2 = document.createElement("canvas"), g2 = c2.getContext("2d");
+    c2.width = 450;
+    c2.height = 384;
+    const gold = g2.createRadialGradient(225, 184, 86, 225, 184, 184);
+    gold.addColorStop(0, "#ffdd60");
+    gold.addColorStop(0.44, "#ffb51eb0");
+    gold.addColorStop(1, "#ff940000");
+    g2.fillStyle = gold;
+    g2.fillRect(0, 0, c2.width, c2.height);
+    g2.drawImage(chestTexture(false).image, 75, 64);
+    const fade2 = g2.createLinearGradient(0, 209, 0, 274);
+    fade2.addColorStop(0, "#fff");
+    fade2.addColorStop(1, "#fff0");
+    g2.globalCompositeOperation = "destination-in";
+    g2.fillStyle = fade2;
+    g2.fillRect(0, 0, c2.width, c2.height);
+    chestTextures.halo = new Vh(c2);
+    chestTextures.halo.colorSpace = Je;
+  }
+  return new Bs(new ha(CHEST_W * 1.5, CHEST_H * 1.5), new es({
+    map: chestTextures.halo,
+    transparent: true,
+    depthWrite: false
+  }));
+}
+__name(lidDetail, "lidDetail");
+function grottoChest(at3, now, spent, detail) {
   const x2 = at3[0], y2 = at3[1] - CHEST_SINK;
-  const glow = new Bs(new du(1.25, 40), new es({ color: 11569706, transparent: true, opacity: 0.4, blending: g }));
-  glow.position.set(x2, y2 + CHEST_H / 2, -0.4);
+  const glow = detail ? lidDetail() : new Bs(new du(1.25, 40), new es({ color: 11569706, transparent: true, opacity: 0.4, blending: g }));
+  glow.position.set(x2, y2 + CHEST_H / 2, detail ? 0.155 : -0.4);
   const chest = new Bs(new ha(CHEST_W, CHEST_H), new es({ map: chestTexture(spent), transparent: true }));
   chest.position.set(x2, y2 + CHEST_H / 2, -0.35);
   hiddenGroup.add(glow, chest);
-  return { x: x2, y: y2, glow, chest, born: now, openedAt: spent ? now - 1e3 : null, rays: [] };
+  return { x: x2, y: y2, glow, detail, chest, born: now, openedAt: spent ? now - 1e3 : null, rays: [] };
 }
 __name(grottoChest, "grottoChest");
 function openChest(c2, now) {
@@ -102012,10 +102042,14 @@ __name(openChest, "openChest");
 var chestEase = /* @__PURE__ */ __name((t2) => 1 - (1 - Math.min(1, Math.max(0, t2))) ** 3, "chestEase");
 function animateChest(c2, now) {
   const cy = c2.y + CHEST_H / 2;
+  if (c2.detail) c2.glow.visible = c2.openedAt == null && labOn("lighting") && labLevel("lighting") > 0;
   if (c2.openedAt == null) {
-    c2.glow.material.opacity = 0.45 + 0.2 * Math.sin(now / 250);
     const r2 = calm ? 0 : (now - c2.born) % 2200 / 2200;
     c2.chest.rotation.z = r2 > 0.85 ? Math.sin(r2 * 80) * 0.06 : 0;
+    if (c2.detail) {
+      c2.glow.rotation.z = c2.chest.rotation.z;
+      c2.glow.material.opacity = 0.8 * lightUp(now - c2.born);
+    } else c2.glow.material.opacity = 0.45 + 0.2 * Math.sin(now / 250);
     c2.chest.position.y = cy;
     return;
   }
@@ -105054,7 +105088,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"63e6f430"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"f7a9b82e"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -107305,8 +107339,17 @@ function frameBody(now) {
   puddles(pools2, flying2);
   for (const m2 of marks3) flying2[m2.art].push(m2);
   for (const c2 of cards) flying2[c2.art].push(c2);
+  const away3 = world.hideaway[0];
+  const trio = pal.name === "Mine" && away3?.room.name === "grotto" && away3.left.hollow.seal instanceof Some ? away3.room.template.prizes.head : null;
   for (const d2 of world.drops.toArray()) {
     const heart2 = d2.loot.constructor.name === "Heart", bob = Math.sin(now / 220 + d2.x * 3) * 0.06;
+    if (heart2 && trio && d2.y === trio[1] && d2.vx === 0 && d2.vy === 0) {
+      const slot = Math.round((d2.x - trio[0]) / 0.3);
+      if (Math.abs(slot) <= 1 && Math.abs(d2.x - (trio[0] + slot * 0.3)) < 1e-3) {
+        flying2.heart.push({ x: trio[0] + slot * 0.5, y: d2.y + 0.23, w: 0.55, h: 0.55 });
+        continue;
+      }
+    }
     if (d2.loot.constructor.name === "Material") {
       flying2[`mat${Math.min(p2.materials, 2)}`].push({ x: d2.x, y: d2.y + 0.5 + bob * 2, w: 1, h: 1 });
       continue;
@@ -107379,13 +107422,13 @@ function frameBody(now) {
   }
   const inHub = world.depth === 0 && !(world.trail instanceof Some);
   for (const { stack, top, x: x2, teacherExit } of doorStacks) {
-    const over = Math.max(0, top - (camera.position.y + halfH - 0.15)), away3 = inHub && Math.abs(p2.x - x2) > 1.6;
+    const over = Math.max(0, top - (camera.position.y + halfH - 0.15)), away4 = inHub && Math.abs(p2.x - x2) > 1.6;
     stack.forEach((it2, i2) => {
       it2.position.y = it2.userData.y - over;
-      it2.visible = !away3 || i2 === stack.length - 1;
+      it2.visible = !away4 || i2 === stack.length - 1;
     });
     const name4 = stack[stack.length - 1], foot = stack[0].userData.y - stack[0].userData.tall / 2;
-    if (away3) name4.position.y = foot + name4.userData.tall / 2 - over;
+    if (away4) name4.position.y = foot + name4.userData.tall / 2 - over;
     if (teacherExit) {
       const inset = name4.geometry.parameters.width / 2 + 0.2;
       name4.visible = Math.abs(x2 - camera.position.x) <= halfW;
