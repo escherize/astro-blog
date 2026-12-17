@@ -95451,6 +95451,8 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Secret rooms remind you to grab the loose +1 before you leave.",
+    "Mine treasure rooms: the background rails no longer look like a floor across the gap.",
     "The trailhead always shows where the door leads.",
     "Secret rooms have their own look: back-wall arches and warm candle light.",
     "Light fades smoothly: no more blocky steps around fires and fire bolt hits.",
@@ -99872,6 +99874,7 @@ function zoneBackdrop(zone, box3) {
   const nearScale = zone.nearScale ?? 1;
   const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W * nearScale, NEAR_DRIFT), buried(0, NEAR_DRIFT, box3, VIEW_H), NEAR_DRIFT, { mirror: zone.mirror, scale: nearScale });
   near.position.z = -5;
+  if (zone.name === "Mine" && world.climb instanceof Some) near.material.opacity = 0.25;
   foliage.backdrop(near, zone.near);
   group4.add(far3, near);
   return { group: group4, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3, VIEW_H)[0], layers: [far3, near], ticks };
@@ -101405,7 +101408,15 @@ function syncHidden(now) {
   if (!prize && hiddenPrize.openedAt == null) openChest(hiddenPrize, now);
   animateChest(hiddenPrize, now);
   hiddenLook?.frame(now, calm, prize ? hiddenPrize : null);
-  const said = prize ? "prize" : spent ? "open" : "taken";
+  let said = prize ? "prize" : spent ? "open" : "taken";
+  if (said === "taken") {
+    for (const drop2 of world.drops) {
+      if (drop2.loot instanceof Token) {
+        said = "token";
+        break;
+      }
+    }
+  }
   if (said !== hiddenSaid) {
     hiddenSaid = said;
     if (hiddenSign) {
@@ -101415,7 +101426,8 @@ function syncHidden(now) {
       hiddenSign.geometry.dispose();
     }
     const pts = `${hidden_points} tree point${hidden_points === 1 ? "" : "s"}`;
-    hiddenSign = signCard(prize ? ["A hidden room!", `The chest holds ${pts}`] : [spent ? "The chest is open" : `+${pts}`, "Walk into the crack to leave"]);
+    const hint = said === "token" ? "Pick up the token for +1" : "Walk into the crack to leave";
+    hiddenSign = signCard(prize ? ["A hidden room!", `The chest holds ${pts}`] : [spent ? "The chest is open" : `+${pts}`, hint]);
     const [sx, sy] = a2.room.sign;
     hiddenSign.position.set(sx, sy + hiddenSign.userData.tall / 2, LABEL_Z);
     hiddenGroup.add(hiddenSign);
@@ -104548,7 +104560,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"3fa93d5"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "5584d13da422" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"7d74fe0"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "5584d13da422" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
