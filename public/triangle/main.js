@@ -86506,16 +86506,16 @@ var assetlist_default = [
   ["art/audio/amb/spire.webm", 100539],
   ["art/audio/loop/move-wallslide.grit-3.webm", 7604],
   ["art/audio/loop/world-fire.grit-1.webm", 27166],
-  ["art/audio/music/basecamp.webm", 1300631],
-  ["art/audio/music/boss-bellkeeper.webm", 715698],
-  ["art/audio/music/boss-foreman.webm", 703169],
-  ["art/audio/music/boss-thornmother.webm", 698814],
-  ["art/audio/music/boss-warden.webm", 667003],
-  ["art/audio/music/castle.webm", 1273381],
-  ["art/audio/music/forest.webm", 1334293],
-  ["art/audio/music/hidden.webm", 1339960],
-  ["art/audio/music/mine.webm", 1341001],
-  ["art/audio/music/spire.webm", 1271141],
+  ["art/audio/music/basecamp.webm", 1099241],
+  ["art/audio/music/boss-bellkeeper.webm", 600638],
+  ["art/audio/music/boss-foreman.webm", 588123],
+  ["art/audio/music/boss-thornmother.webm", 583091],
+  ["art/audio/music/boss-warden.webm", 556526],
+  ["art/audio/music/castle.webm", 1073761],
+  ["art/audio/music/forest.webm", 1128879],
+  ["art/audio/music/hidden.webm", 1128683],
+  ["art/audio/music/mine.webm", 1016927],
+  ["art/audio/music/spire.webm", 1073225],
   ["art/audio/sfx/boss-blink.grit-1.webm", 3e3],
   ["art/audio/sfx/boss-blink.grit-2.webm", 2550],
   ["art/audio/sfx/boss-blink.grit-3.webm", 3283],
@@ -87910,6 +87910,7 @@ function setSfxVolume(v3) {
   setGain();
 }
 __name(setSfxVolume, "setSfxVolume");
+var mineSecond = false;
 var song = { dir: "music", out: /* @__PURE__ */ __name(() => duck, "out"), tune: "", playing: null, loops: /* @__PURE__ */ new Map() };
 var bed = { dir: "amb", out: /* @__PURE__ */ __name(() => beds, "out"), tune: "", playing: null, loops: /* @__PURE__ */ new Map() };
 var music = /* @__PURE__ */ __name((name4, change2) => ask(song, name4, change2), "music");
@@ -87922,17 +87923,21 @@ function ask(ch2, name4, change2) {
 __name(ask, "ask");
 async function startTune(ch2, { fade_out, wait, fade_in }) {
   const name4 = ch2.tune;
+  const request = Symbol();
+  ch2.request = request;
   if (ch2.playing?.name === name4) return;
   if (name4 && !ch2.loops.has(name4)) ch2.loops.set(name4, audio(`art/audio/${ch2.dir}/${name4}.webm`));
   const buf = name4 ? await ch2.loops.get(name4) : null;
-  if (name4 !== ch2.tune) return;
+  if (request !== ch2.request) return;
   const t2 = ctx.currentTime, out = t2 + Math.max(fade_out, 0.05), from = t2 + wait;
   if (ch2.playing) {
     const g2 = ch2.playing.g.gain;
     g2.cancelScheduledValues(t2);
     g2.setValueAtTime(g2.value, t2);
     g2.linearRampToValueAtTime(0, out);
-    ch2.playing.src.stop(out + 0.05);
+    const leavingMine = ch2 === song && ch2.playing.name === "mine";
+    if (leavingMine && t2 >= ch2.playing.from) mineSecond = !mineSecond;
+    ch2.playing.src.stop(leavingMine && t2 < ch2.playing.from ? t2 : out + 0.05);
     ch2.playing = null;
   }
   if (buf) {
@@ -87943,8 +87948,9 @@ async function startTune(ch2, { fade_out, wait, fade_in }) {
     g2.gain.setValueAtTime(0, from);
     g2.gain.linearRampToValueAtTime(1, from + Math.max(fade_in, 0.05));
     src.connect(g2).connect(ch2.out());
-    src.start(from);
-    ch2.playing = { name: name4, src, g: g2 };
+    const mine = ch2 === song && name4 === "mine";
+    src.start(from, mine && mineSecond ? buf.duration / 2 : 0);
+    ch2.playing = { name: name4, src, g: g2, from };
   }
   for (const k2 of ch2.loops.keys()) if (k2 !== name4) ch2.loops.delete(k2);
 }
@@ -93637,7 +93643,14 @@ __name(createFrameMeter, "createFrameMeter");
 
 // changelog.json
 var changelog_default = [
+  { date: "2026-12-16", lines: [
+    "The game download is about 1.7 MB smaller (music at 40 kbps)."
+  ] },
   { date: "2026-12-15", lines: [
+    "Heroes and foes cast the same shadow on grass and stone as on planks.",
+    "The game download is about 1.7 MB smaller (music at 40 kbps).",
+    "New music in the Mine.",
+    "Secret rooms are indoors now: no snow, leaves or drifting dust inside.",
     "Beaten bosses fall flat like a knocked-over paper cutout.",
     "Defeated enemies now lie flat on the ground instead of floating on their sides.",
     "Sorcerer: the fire bolt reloads half as fast; watch the circle fill.",
@@ -95043,7 +95056,6 @@ function dressSticker(mesh, own2 = false) {
     depthWrite: false
   }));
   shadow.position.z = -0.03;
-  shadow.renderOrder = -1;
   shadow.visible = false;
   mesh.add(shadow);
   mesh.userData.sticker = {
@@ -95151,7 +95163,7 @@ function stickerFrame(world2, zone, now, dt2, calm2) {
     const sh2 = s2.shadow.material.uniforms;
     sh2.map.value = map5;
     sh2.off.value.set(0.06 + k2 * 0.08, -0.07 - k2 * 0.14).multiplyScalar(Math.sqrt(st2));
-    sh2.opacity.value = Math.min(0.9, (0.55 + k2 * 0.1) * st2) * (m2.material.opacity ?? 1) * u2.stFly.value.w;
+    sh2.opacity.value = Math.min(0.9, (0.55 - k2 * 0.25) * st2) * (m2.material.opacity ?? 1) * u2.stFly.value.w;
     if (map5.image?.width) sh2.texel.value.set(4 / map5.image.width, 4 / map5.image.height);
   }
 }
@@ -95661,12 +95673,18 @@ function createParticles(scene2) {
   }
   __name(burst4, "burst");
   const clear3 = /* @__PURE__ */ __name(() => {
-    sky2.clear();
-    gusts.clear();
+    clearWeather();
     fx2.clear();
   }, "clear");
   const alive2 = /* @__PURE__ */ __name(() => sky2.alive() + gusts.alive() + fx2.alive(), "alive");
-  let wind2 = 0, gustAt = 0, gustLeft = 0, clock3 = 0, depth = -1;
+  let wind2 = 0, gustAt = 0, gustLeft = 0, clock3 = 0, depth = -1, indoors = false;
+  function clearWeather() {
+    sky2.clear();
+    gusts.clear();
+    wind2 = gustLeft = 0;
+    gustAt = clock3;
+  }
+  __name(clearWeather, "clearWeather");
   function step5(was2, now) {
     if (!labOn("particles")) return;
     strength3();
@@ -95695,9 +95713,11 @@ function createParticles(scene2) {
   __name(step5, "step");
   function frame2(world2, camera2, dt2) {
     const on5 = labOn("particles");
-    sky2.mesh.visible = gusts.mesh.visible = fx2.mesh.visible = on5;
+    const inside5 = world2.hideaway instanceof Some;
+    sky2.mesh.visible = gusts.mesh.visible = on5 && !inside5;
+    fx2.mesh.visible = on5;
     if (!on5) {
-      if (alive2()) clear3();
+      if (depth !== -1 || alive2()) clear3();
       depth = -1;
       return;
     }
@@ -95706,13 +95726,16 @@ function createParticles(scene2) {
       clear3();
       depth = world2.depth;
     }
+    const freshWeather = fresh3 || inside5 !== indoors;
+    if (!fresh3 && freshWeather) clearWeather();
+    indoors = inside5;
     strength3();
     clock3 += dt2;
     const halfW = (camera2.right - camera2.left) / 2 / camera2.zoom, halfH = (camera2.top - camera2.bottom) / 2 / camera2.zoom;
     const cx = camera2.position.x, cy = camera2.position.y;
     const box3 = { x0: cx - halfW - EDGE2, y0: cy - halfH - EDGE2, w: 2 * (halfW + EDGE2), h: 2 * (halfH + EDGE2) };
     const w2 = weather(world2.depth);
-    if (w2.isOk()) {
+    if (!inside5 && w2.isOk()) {
       const kind2 = w2[0], snowy = kind2 instanceof Snow;
       if (snowy) {
         if (clock3 > gustAt) {
@@ -95725,7 +95748,7 @@ function createParticles(scene2) {
       } else wind2 = 0;
       const want2 = Math.min(Math.round(weather_density(kind2) / 100 * box3.w * box3.h * more * (calm ? 0.5 : 1)), capacity - gusts.alive() - fx2.alive());
       const preset = WEATHER.get(kind2.constructor);
-      for (let n2 = want2 - sky2.alive(); n2 > 0; n2--) spawn3(preset, box3.x0 + Math.random() * box3.w, box3.y0 + Math.random() * box3.h, -Math.PI / 2 + rand(-0.4, 0.4), void 0, fresh3);
+      for (let n2 = want2 - sky2.alive(); n2 > 0; n2--) spawn3(preset, box3.x0 + Math.random() * box3.w, box3.y0 + Math.random() * box3.h, -Math.PI / 2 + rand(-0.4, 0.4), void 0, freshWeather);
       for (let n2 = sky2.alive() - want2; n2 > 0; n2--) sky2.drop();
       if (snowy && gustLeft > 0) for (let n2 = Math.round(GUST.streaks * dt2 * 3 * (gustLeft / GUST.time) * more); n2 > 0; n2--) spawn3("streak", cx + halfW + 1, cy + rand(-halfH, halfH), Math.PI + rand(-0.05, 0.05));
     }
@@ -101411,7 +101434,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"f945a75"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "8aed0bd981f0" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"6b8cbb5"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "8aed0bd981f0" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
