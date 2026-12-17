@@ -92010,6 +92010,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Hard landings kick up dust to each side instead of cracking the ground.",
     "Footholds now plant the node next to a ring rule. New players get one foothold, at the second boss; once you have beaten the game, every run starts with a foothold pick and every boss gives one.",
     "Wisps: a smaller, coloured swoop, with a clear half-second wind-up and an arrow showing where it will go.",
     "Enemies always draw in front of mushrooms and plants, and no longer flicker left and right.",
@@ -93456,6 +93457,8 @@ var STREAK = 6;
 var PRESETS2 = {
   spark: { shape: SPARK, colours: [16774864, 16766042], size: [0.42, 0.12], life: [0.16, 0.3], speed: [5, 10], grav: -4, drag: 5, align: 1 },
   dust: { shape: PUFF, colours: [16051414], size: [0.28, 0.5], life: [0.3, 0.45], speed: [0.8, 2], grav: 0.6, drag: 4 },
+  kick: { shape: DOT, colours: [14470056, 13811609], size: [0.22, 0.46], life: [0.3, 0.5], speed: [1.5, 3.5], grav: 0.5, drag: 5 },
+  // a hard landing's, low along the ground: sand, no ink rim (inked, they stacked into beads)
   powder: { shape: SNOW, colours: [16251903], size: [0.24, 0.1], life: [0.35, 0.55], speed: [1.2, 2.6], grav: -3, drag: 3 },
   // snow knocked off a ledge (lab-snow.js)
   poof: { shape: PUFF, colours: [16051414, 15260879], size: [0.45, 0.9], life: [0.4, 0.6], speed: [1, 2.6], grav: 0.8, drag: 3 },
@@ -93470,6 +93473,7 @@ var GUST = { every: [7, 12], time: 1.6, wind: -9, streaks: 18 };
 var SKY_Z = -1;
 var FX_Z = 0.9;
 var BOOST6 = 1.5;
+var HARD_FALL = -15;
 var S2 = 16;
 var X3 = 0;
 var Y3 = 1;
@@ -93646,6 +93650,8 @@ function createParticles(scene2) {
     }
     if (me3.dashed && !then.dashed) burst4("dust", Math.round(5 * more), me3.x - Math.sign(me3.vx || 1) * 0.3, me3.y + 0.3, me3.vx > 0 ? Math.PI : 0, 0.8);
     if (me3.wall_jumped && !then.wall_jumped) burst4("dust", Math.round(5 * more), me3.x - Math.sign(me3.vx || 1) * 0.45, me3.y + 0.7, Math.PI / 2 + (me3.vx > 0 ? 0.6 : -0.6), 1.4);
+    if (me3.grounded && !then.grounded && (me3.slam instanceof FastFall || (me3.slam instanceof DownDash ? me3.mods.quake : then.vy < HARD_FALL)))
+      for (const side2 of [-1, 1]) for (let k2 = Math.round(3 * more); k2 > 0; k2--) spawn3("kick", me3.x + side2 * rand(0.55, 0.9), me3.y + rand(0.05, 0.25), side2 > 0 ? rand(0.1, 0.5) : Math.PI - rand(0.1, 0.5));
     const before = new Map(was2.enemies.toArray().map((e2) => [e2.id, e2]));
     for (const e2 of foes2.values()) {
       if (e2.hp > 0 || !(before.get(e2.id)?.hp > 0)) continue;
@@ -93711,7 +93717,6 @@ var LIFE2 = { [SCORCH]: [7, 8], [CHIP2]: [5, 6], [CRACK]: [6, 7], [SPLAT]: [5, 6
 var DECAL_Z = 0.03;
 var DT = 1 / 60;
 var MASK_PX = 8;
-var HARD_FALL = -15;
 var SLAM_VY = -8;
 var HEAT = 1.2;
 var STRENGTH = 1;
@@ -93746,13 +93751,6 @@ function marks2(was2, now) {
     }
     if (ev instanceof Detonated) add4(SPLAT, 1.6, ev.x, ev.y, 1.5);
   }
-  const before = was2.players.toArray();
-  now.players.toArray().forEach((p2, i2) => {
-    const q2 = before[i2];
-    if (!q2 || q2.grounded || !p2.grounded) return;
-    const slam = q2.slam instanceof FastFall || q2.slam instanceof DownDash && p2.mods.quake;
-    if (slam || !(q2.slam instanceof DownDash) && q2.vy < HARD_FALL) add4(CRACK, slam ? 2.4 : 1.8, p2.x, p2.y + 0.05, 0.6);
-  });
   const then = new Map(was2.enemies.toArray().map((e2) => [e2.id, e2]));
   for (const e2 of now.enemies.toArray()) {
     const q2 = then.get(e2.id);
@@ -99137,7 +99135,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"3e1b2a9"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "005d4a1f6582" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"9ced635"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "005d4a1f6582" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
