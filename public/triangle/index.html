@@ -521,10 +521,11 @@
       #hudguide path { fill: none; stroke: var(--ink); stroke-width: 2.5; }
       #hudguide circle { fill: var(--gold); stroke: var(--ink); stroke-width: 2; }
       :root.calm #options .cell.wait { animation: none; }
-      /* playtest note (notes.js, TRIP-253): the frozen game, a box drawn over it, one small card */
+      /* playtest note (notes.js, TRIP-253): the frozen game, a box drawn over it, one small card. No dim
+         over the game (TRIP-491, the user: "it puts a kind of a dark overlay over the thing and I can't
+         see the exact same picture") */
       :root.frozen #ui * { animation-play-state: paused !important; }
-      #note { position: fixed; inset: 0; display: none; z-index: 70; cursor: crosshair; touch-action: none; background: rgba(11, 11, 11, 0.2); font: var(--text); color: var(--body); }
-      #note.boxed { background: none; }
+      #note { position: fixed; inset: 0; display: none; z-index: 70; cursor: crosshair; touch-action: none; font: var(--text); color: var(--body); }
       #note .box { position: absolute; display: none; box-sizing: border-box; border: 3px solid #fff; border-radius: 4px; pointer-events: none;
         box-shadow: 0 0 0 2px var(--ink), 0 0 0 100vmax rgba(11, 11, 11, 0.45); }
       #note.boxed .box { display: block; }
