@@ -95451,6 +95451,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "The trailhead always shows where the door leads.",
     "Secret rooms have their own look: back-wall arches and warm candle light.",
     "Light fades smoothly: no more blocky steps around fires and fire bolt hits.",
     "Bard: Downbeat now stuns a foe you hit with a downward air attack. Footholds: new players get their first one at the second boss.",
@@ -101897,7 +101898,7 @@ function syncRoom() {
       doorGroup.add(m2, label3);
       stack.push(label3);
       for (const it2 of stack) it2.userData.y = it2.position.y;
-      doorStacks.push({ stack, top: top + label3.userData.tall, x: d2.x });
+      doorStacks.push({ stack, top: top + label3.userData.tall, x: d2.x, teacherExit: teaching(world) });
     }
   }
   if (world.beacon !== builtBeacon) {
@@ -104547,7 +104548,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"11f0973"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "5584d13da422" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"3fa93d5"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "5584d13da422" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -106825,7 +106826,7 @@ function frameBody(now) {
     if (near2) a2.card.position.y = Math.max(a2.y + DOOR_H * 0.3, p2.y + height2 + 0.6) + a2.card.userData.tall / 2;
   }
   const inHub = world.depth === 0 && !(world.trail instanceof Some);
-  for (const { stack, top, x: x2 } of doorStacks) {
+  for (const { stack, top, x: x2, teacherExit } of doorStacks) {
     const over = Math.max(0, top - (camera.position.y + halfH - 0.15)), away3 = inHub && Math.abs(p2.x - x2) > 1.6;
     stack.forEach((it2, i2) => {
       it2.position.y = it2.userData.y - over;
@@ -106833,6 +106834,11 @@ function frameBody(now) {
     });
     const name4 = stack[stack.length - 1], foot = stack[0].userData.y - stack[0].userData.tall / 2;
     if (away3) name4.position.y = foot + name4.userData.tall / 2 - over;
+    if (teacherExit) {
+      const inset = name4.geometry.parameters.width / 2 + 0.2;
+      name4.visible = Math.abs(x2 - camera.position.x) <= halfW;
+      name4.position.x = hold2(x2, camera.position.x - halfW + inset, camera.position.x + halfW - inset);
+    }
   }
   if (holdFrame(now)) {
     if (started) requestAnimationFrame(frame);
