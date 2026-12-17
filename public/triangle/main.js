@@ -89663,6 +89663,7 @@ __name(hold, "hold");
 
 // treescreen.js
 var pointWords = /* @__PURE__ */ __name((n2) => `${n2} point${n2 === 1 ? "" : "s"}`, "pointWords");
+var extendsPlan = /* @__PURE__ */ __name((route, way) => route.length > 0 && way.length > route.length && route.every((id3, i2) => way[i2] === id3), "extendsPlan");
 var W2 = 1280;
 var H2 = 800;
 var INK2 = "#3b2b25";
@@ -90461,6 +90462,18 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     }
   }
   __name(drawWholeNames, "drawWholeNames");
+  function cursorRings(n2, scale = 1) {
+    const [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2) + 8;
+    ctx3.strokeStyle = INK2;
+    ctx3.lineWidth = 4 * scale;
+    shapePath(k2, x2, y2, r2 * scale);
+    ctx3.stroke();
+    ctx3.strokeStyle = GOLD2;
+    ctx3.lineWidth = 2.5 * scale;
+    shapePath(k2, x2, y2, (r2 + 4) * scale);
+    ctx3.stroke();
+  }
+  __name(cursorRings, "cursorRings");
   function drawTree(d2, L2) {
     lens = L2;
     const t2 = L2.whole ? 1 : T2, tag = L2.whole ? FONTS.tag : F2.tag;
@@ -90498,6 +90511,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx3.restore();
     const f0 = byId.get(focusId);
     const preview2 = shown2("plan") && !d2.picking && !d2.choosing && f0.id !== d2.target && !d2.available(f0) ? plan_path(d2.w, f0.id).toArray() : [];
+    const extending = extendsPlan(d2.route, preview2);
     drawWay(d2, preview2, true);
     drawWay(d2, d2.route, false);
     for (const [a2, b2] of d2.alchemy ? pairs : []) {
@@ -90578,6 +90592,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       }
     }
     for (const id3 of d2.route) {
+      if (extending && id3 === d2.target) continue;
       const n2 = byId.get(id3), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
       ctx3.strokeStyle = GOLD2;
       ctx3.lineWidth = id3 === d2.target ? 4 : 2.5;
@@ -90585,6 +90600,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx3.stroke();
     }
     drawFog(d2);
+    if (extending) cursorRings(byId.get(d2.target), 0.72);
     if (!L2.whole) for (const c2 of cells3) drawName(d2, c2, L2);
     for (const id3 of d2.offer) {
       const n2 = byId.get(id3), [x2, y2] = project(n2.x, n2.y), k2 = kindOf(n2), r2 = radiusOf(k2);
@@ -90628,7 +90644,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const wrapped = body3.flatMap((l2) => wrap(l2, F2.body, textW));
     const wide = statue && !kb && wrapped.length > lineCap;
     body3 = wide ? clamp5(body3.flatMap((l2) => wrap(l2, F2.body, cw - 42)), lineCap, F2.body, cw - 42) : clamp5(wrapped, lineCap, F2.body, textW);
-    let status, go2 = false, plan = null;
+    let status, go2 = false, plan = null, extension = null;
     const points = /* @__PURE__ */ __name((n2) => `${n2} point${n2 === 1 ? "" : "s"}`, "points"), pressA = /* @__PURE__ */ __name(() => `Press ${takeName()}`, "pressA");
     const lv = d2.levelOf(f2);
     const price = d2.picking ? 1 : cost(d2.w, f2.id), priced = price > 1 ? ` \xB7 ${price} points` : "";
@@ -90658,8 +90674,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       plan = `Planned: ${points(n2)} more to reach it. Each point you earn buys the next node on the gold path.`;
     } else if (plan_ways(d2.w, f2.id) === 1) {
       const way = plan_path(d2.w, f2.id).toArray(), n2 = plan_points(set_plan(d2.w, f2.id)), buys = plan_spend(d2.w, f2.id).toArray().length, nodes3 = way.length;
-      const cut = d2.route.includes(f2.id), more2 = !cut && d2.route.length > 0 && way[0] === d2.route[0];
-      status = `${cut ? "Cut plan" : "Plan"} \xB7 ${points(n2)}`;
+      const cut = d2.route.includes(f2.id), more2 = !cut && extendsPlan(d2.route, way);
+      if (more2 && !hovering && !fog && !d2.choosing) {
+        const via = `Via ${nodeName(d2.target)}`, prices = `+${points(n2 - plan_points(d2.w))} \xB7 ${n2} total`;
+        const summary2 = `${via} \xB7 ${prices}`;
+        extension = width3(summary2, F2.body) <= cw - 42 ? [summary2] : [...wrap(via, F2.body, cw - 42), prices];
+      }
+      status = extension ? "Extend plan" : `${cut ? "Cut plan" : "Plan"} \xB7 ${points(n2)}`;
       go2 = true;
       plan = buys === 0 ? `${pressA()} to ${cut ? "end the gold path here" : more2 ? "extend the gold path from its end" : "plan the gold path"} (${points(n2)}). Each point you earn buys its next node.` : buys >= nodes3 ? `${pressA()} to buy all ${nodes3} node${nodes3 > 1 ? "s" : ""} on the gold path now.` : `${pressA()} to buy the first ${buys} node${buys > 1 ? "s" : ""} on the gold path now. Each point you earn after buys the next one.`;
     } else if (plan_ways(d2.w, f2.id) === 2) {
@@ -90689,8 +90710,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       go2 = false;
     }
     if (short && !d2.offered(f2) && !fog) body3 = [];
-    const ch2 = short ? WHOLE_CARD_H * T2 : kb ? 56 * T2 + bh2 : (72 + Math.max(body3.length, 1) * 23) * T2;
-    return { title, body: body3, kb, bh: bh2, badge: badge2, fog, status, go: go2, plan, cw, ch: ch2, below, wide };
+    if (extension) {
+      body3 = [...extension, ...clamp5(body3, lineCap - extension.length, F2.body, textW)];
+    }
+    const ch2 = short && body3.length <= 1 ? WHOLE_CARD_H * T2 : kb ? 56 * T2 + bh2 : (72 + Math.max(body3.length, 1) * 23) * T2;
+    return { title, body: body3, kb, bh: bh2, badge: badge2, fog, status, go: go2, plan, cw, ch: ch2, below, wide: wide || !!extension };
   }
   __name(nodeCard, "nodeCard");
   let pinned = null;
@@ -90700,7 +90724,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const cur = byId.get(focusId), mine = nodeCard(d2, cur, false);
     let c2 = f2 && (hovering ? nodeCard(d2, f2, true) : mine);
     onBadge = !!c2?.badge;
-    wholeCardHeight = cur.kind instanceof Keystone ? mine.ch : WHOLE_CARD_H * T2;
+    wholeCardHeight = cur.kind instanceof Keystone || wholeTree && !more() ? mine.ch : WHOLE_CARD_H * T2;
     const top = PANE_AREA.y + 15 + 21 * T2, foot = top + 14 * T2;
     const low = /* @__PURE__ */ __name((h2) => PANE_AREA.y + PANE_AREA.h - h2 - 20, "low");
     const yw = width3(wholeTree ? "Zoom in" : "Whole tree", F2.hint), yx = PANE_AREA.x + PANE_AREA.w - 22 - yw;
@@ -90716,15 +90740,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx3.roundRect(PANE_AREA.x + 2, PANE_AREA.y + 2, PANE_AREA.w - 4, PANE_AREA.h - 4, 12);
     ctx3.clip();
     drawTree(d2, paneLens());
-    const [fx2, fy] = project(cur.x, cur.y), fr2 = radiusOf(kindOf(cur)) + 8;
-    ctx3.strokeStyle = INK2;
-    ctx3.lineWidth = 4;
-    shapePath(kindOf(cur), fx2, fy, fr2);
-    ctx3.stroke();
-    ctx3.strokeStyle = GOLD2;
-    ctx3.lineWidth = 2.5;
-    shapePath(kindOf(cur), fx2, fy, fr2 + 4);
-    ctx3.stroke();
+    cursorRings(cur);
     if (lens.whole) drawWholeNames(d2, lens);
     if (hovering) {
       const [hx2, hy] = project(f2.x, f2.y);
@@ -95451,6 +95467,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Skill tree: extending a plan shows the node it goes through and the added cost.",
     "Secret rooms remind you to grab the loose +1 before you leave.",
     "Mine treasure rooms: the background rails no longer look like a floor across the gap.",
     "The trailhead always shows where the door leads.",
@@ -104560,7 +104577,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"7d74fe0"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "5584d13da422" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"7139449"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "5584d13da422" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
