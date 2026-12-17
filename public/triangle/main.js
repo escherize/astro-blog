@@ -96135,6 +96135,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "The par tip no longer overlaps the combo counter.",
     "Skill tree: no Take/Plan prompt on a node you already own.",
     "Castle: overlapping armored boars each show their own shield.",
     "Spire: banner tails no longer hide arrows in flight.",
@@ -105550,7 +105551,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"8537b433"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"363b58de"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -106320,6 +106321,13 @@ function drawPar() {
   parEl.style.display = show ? "" : "none";
   const tip = show && world.depth === 1 && delta.get().runs === 0;
   const stamped = show && c2.took[0] != null;
+  if (show && !stamped && parEl.classList.contains("done")) {
+    const lower = toasts.children[1];
+    if (lower) {
+      lower.classList.add("carried");
+      lower.addEventListener("animationend", () => lower.remove(), { once: true });
+    }
+  }
   if (!stamped) toasts.classList.remove("stamp-right");
   if (stamped || !show || !toasts.childElementCount) toasts.classList.toggle("below-par", stamped);
   toasts.classList.toggle("below-tip", tip);
