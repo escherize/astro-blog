@@ -47995,7 +47995,7 @@ function spec(name4) {
   } else if (name4 === "Wizard") {
     return new Spec(
       new Skill(new Every(2), Effect$Bolt$const, 2),
-      new GrantSkill(new Skill(new Every(1.5), Effect$Firebolt$const, 1.5))
+      new GrantSkill(new Skill(new Every(3), Effect$Firebolt$const, 3))
     );
   } else if (name4 === "Cleric") {
     return new Spec(
@@ -48099,15 +48099,15 @@ function signature_node(t2, keystone) {
         "let_assert",
         FILEPATH3,
         "tree",
-        740,
+        742,
         "signature_node",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $3,
-          start: 28224,
-          end: 28280,
-          pattern_start: 28235,
-          pattern_end: 28250
+          start: 28402,
+          end: 28458,
+          pattern_start: 28413,
+          pattern_end: 28428
         }
       );
     } else {
@@ -48118,15 +48118,15 @@ function signature_node(t2, keystone) {
       "let_assert",
       FILEPATH3,
       "tree",
-      740,
+      742,
       "signature_node",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 28224,
-        end: 28280,
-        pattern_start: 28235,
-        pattern_end: 28250
+        start: 28402,
+        end: 28458,
+        pattern_start: 28413,
+        pattern_end: 28428
       }
     );
   }
@@ -48598,15 +48598,15 @@ function nth2(items2, i2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      959,
+      961,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 36958,
-        end: 37010,
-        pattern_start: 36969,
-        pattern_end: 36974
+        start: 37136,
+        end: 37188,
+        pattern_start: 37147,
+        pattern_end: 37152
       }
     );
   }
@@ -49017,15 +49017,15 @@ function facing_among(x2, y2, cx, cy, allowed) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1293,
+      1295,
       "facing_among",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 46413,
-        end: 46556,
-        pattern_start: 46424,
-        pattern_end: 46432
+        start: 46591,
+        end: 46734,
+        pattern_start: 46602,
+        pattern_end: 46610
       }
     );
   }
@@ -49367,15 +49367,15 @@ function along(o2, n2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1505,
+      1507,
       "along",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 53374,
-        end: 53411,
-        pattern_start: 53385,
-        pattern_end: 53400
+        start: 53552,
+        end: 53589,
+        pattern_start: 53563,
+        pattern_end: 53578
       }
     );
   } else {
@@ -49425,15 +49425,15 @@ function along(o2, n2) {
             "let_assert",
             FILEPATH3,
             "tree",
-            1516,
+            1518,
             "along",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $32,
-              start: 53823,
-              end: 54073,
-              pattern_start: 53834,
-              pattern_end: 53850
+              start: 54001,
+              end: 54251,
+              pattern_start: 54012,
+              pattern_end: 54028
             }
           );
         }
@@ -49613,15 +49613,15 @@ function stand_in(c2, slot) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1618,
+      1620,
       "stand_in",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $1,
-        start: 57070,
-        end: 57219,
-        pattern_start: 57081,
-        pattern_end: 57086
+        start: 57248,
+        end: 57397,
+        pattern_start: 57259,
+        pattern_end: 57264
       }
     );
   }
@@ -49682,15 +49682,15 @@ function small_for(acc2, axis, for$) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1656,
+      1658,
       "small_for",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 58420,
-        end: 58584,
-        pattern_start: 58431,
-        pattern_end: 58440
+        start: 58598,
+        end: 58762,
+        pattern_start: 58609,
+        pattern_end: 58618
       }
     );
   }
@@ -49751,15 +49751,15 @@ function find3(acc2, id3) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1698,
+      1700,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 59806,
-        end: 59867,
-        pattern_start: 59817,
-        pattern_end: 59822
+        start: 59984,
+        end: 60045,
+        pattern_start: 59995,
+        pattern_end: 6e4
       }
     );
   }
@@ -49842,15 +49842,15 @@ function make_room(nodes2, n2) {
         "let_assert",
         FILEPATH3,
         "tree",
-        2178,
+        2180,
         "make_room",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 77911,
-          end: 77981,
-          pattern_start: 77922,
-          pattern_end: 77933
+          start: 78089,
+          end: 78159,
+          pattern_start: 78100,
+          pattern_end: 78111
         }
       );
     }
@@ -49876,15 +49876,15 @@ function inside2(outline2, x2, y2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      2220,
+      2222,
       "inside",
       "Pattern match failed, no pattern matched the value.",
       {
         value: outline2,
-        start: 79170,
-        end: 79206,
-        pattern_start: 79181,
-        pattern_end: 79196
+        start: 79348,
+        end: 79384,
+        pattern_start: 79359,
+        pattern_end: 79374
       }
     );
   } else {
@@ -50185,15 +50185,15 @@ function build3() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1795,
+        1797,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 63600,
-          end: 63646,
-          pattern_start: 63611,
-          pattern_end: 63619
+          start: 63778,
+          end: 63824,
+          pattern_start: 63789,
+          pattern_end: 63797
         }
       );
     }
@@ -50218,15 +50218,15 @@ function build3() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1796,
+        1798,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 63651,
-          end: 63825,
-          pattern_start: 63662,
-          pattern_end: 63669
+          start: 63829,
+          end: 64003,
+          pattern_start: 63840,
+          pattern_end: 63847
         }
       );
     } else {
@@ -50315,15 +50315,15 @@ function build3() {
                 "let_assert",
                 FILEPATH3,
                 "tree",
-                1858,
+                1860,
                 "build",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: ids2,
-                  start: 66321,
-                  end: 66348,
-                  pattern_start: 66332,
-                  pattern_end: 66342
+                  start: 66499,
+                  end: 66526,
+                  pattern_start: 66510,
+                  pattern_end: 66520
                 }
               );
             } else {
@@ -50340,15 +50340,15 @@ function build3() {
             "let_assert",
             FILEPATH3,
             "tree",
-            1861,
+            1863,
             "build",
             "Pattern match failed, no pattern matched the value.",
             {
               value: ids,
-              start: 66428,
-              end: 66455,
-              pattern_start: 66439,
-              pattern_end: 66449
+              start: 66606,
+              end: 66633,
+              pattern_start: 66617,
+              pattern_end: 66627
             }
           );
         } else {
@@ -50526,15 +50526,15 @@ function build3() {
           "let_assert",
           FILEPATH3,
           "tree",
-          1943,
+          1945,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 69864,
-            end: 70084,
-            pattern_start: 69875,
-            pattern_end: 69895
+            start: 70042,
+            end: 70262,
+            pattern_start: 70053,
+            pattern_end: 70073
           }
         );
       }
@@ -50654,15 +50654,15 @@ function build3() {
           "let_assert",
           FILEPATH3,
           "tree",
-          2028,
+          2030,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 73302,
-            end: 73345,
-            pattern_start: 73313,
-            pattern_end: 73321
+            start: 73480,
+            end: 73523,
+            pattern_start: 73491,
+            pattern_end: 73499
           }
         );
       }
@@ -50731,15 +50731,15 @@ function build3() {
           "let_assert",
           FILEPATH3,
           "tree",
-          2059,
+          2061,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $32,
-            start: 74273,
-            end: 74484,
-            pattern_start: 74284,
-            pattern_end: 74297
+            start: 74451,
+            end: 74662,
+            pattern_start: 74462,
+            pattern_end: 74475
           }
         );
       }
@@ -90291,7 +90291,7 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
   el2.id = "note";
   el2.setAttribute("role", "dialog");
   el2.setAttribute("aria-label", "Playtest note");
-  el2.innerHTML = '<div class="box"></div><div class="aim"></div><div class="card sticker"></div>';
+  el2.innerHTML = '<canvas class="ink"></canvas><div class="box"></div><div class="aim"></div><div class="card sticker"></div>';
   document.body.appendChild(el2);
   const boxEl = el2.querySelector(".box"), aimEl = el2.querySelector(".aim"), card = el2.querySelector(".card");
   card.innerHTML = `<p class="step"></p><div class="tags"></div><textarea name="text" rows="1" maxlength="${NOTE_CHARS}" autocomplete="off" placeholder="Type a note (optional) \xB7 Enter saves \xB7 Shift+Enter adds a line"></textarea><div class="foot"></div>`;
@@ -90303,10 +90303,65 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
   let open = false, byPad = false, pad = null, prev = [], drain = false;
   let shot2 = null, box3 = null, anchor = null, aim = [0, 0], stage = "box", focus = 0, tags = /* @__PURE__ */ new Set();
   let mic = null, rec = null, recAt = 0, clip = null, clipMs = 0, micNote = "", lastMove = 0;
+  const ink = el2.querySelector(".ink"), pen = ink.getContext("2d");
+  const strokes = [];
+  let drawing = null;
+  const inBox = /* @__PURE__ */ __name(([x2, y2]) => [Math.max(box3[0], Math.min(x2, box3[0] + box3[2])), Math.max(box3[1], Math.min(y2, box3[1] + box3[3]))], "inBox");
+  function selectBox(b2) {
+    box3 = b2;
+    anchor = drawing = null;
+    strokes.length = 0;
+    stage = "draw";
+    aim = [b2[0] + b2[2] / 2, b2[1] + b2[3] / 2];
+    ink.width = Math.round(b2[2]);
+    ink.height = Math.round(b2[3]);
+    ink.style.left = b2[0] + "px";
+    ink.style.top = b2[1] + "px";
+    pen.lineWidth = Math.max(4, Math.max(...b2.slice(2)) / 200);
+    pen.lineJoin = pen.lineCap = "round";
+    pen.strokeStyle = "#ff2020";
+  }
+  __name(selectBox, "selectBox");
+  function segment(a2, b2) {
+    pen.beginPath();
+    pen.moveTo(...a2);
+    pen.lineTo(b2[0] + (a2 === b2 ? 0.01 : 0), b2[1]);
+    pen.stroke();
+  }
+  __name(segment, "segment");
+  function mark2(point2, source) {
+    const [x2, y2] = inBox(point2), p2 = [x2 - box3[0], y2 - box3[1]];
+    if (drawing !== source) {
+      strokes.push([]);
+      drawing = source;
+    }
+    const stroke = strokes.at(-1), last4 = stroke.at(-1);
+    if (last4 && last4[0] === p2[0] && last4[1] === p2[1]) return;
+    segment(last4 ?? p2, p2);
+    stroke.push(p2);
+  }
+  __name(mark2, "mark");
+  function erase(all3) {
+    drawing = null;
+    if (all3) strokes.length = 0;
+    else strokes.pop();
+    pen.clearRect(0, 0, ink.width, ink.height);
+    for (const stroke of strokes) stroke.forEach((p2, i2) => segment(stroke[i2 - 1] ?? p2, p2));
+  }
+  __name(erase, "erase");
+  function redoBox() {
+    stage = "box";
+    box3 = anchor = null;
+    erase(true);
+    render();
+  }
+  __name(redoBox, "redoBox");
   function show(viaPad) {
     open = true;
     byPad = viaPad;
     drain = false;
+    dragFrom = drawing = null;
+    strokes.length = 0;
     shot2 = snapshot2();
     box3 = anchor = null;
     stage = "box";
@@ -90348,6 +90403,7 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     const k2 = shot2.width / v3.w, s2 = Math.min(1, IMG_SIDE / (Math.max(w2, h2) * k2));
     const c2 = Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.round(w2 * k2 * s2)), height: Math.max(1, Math.round(h2 * k2 * s2)) });
     c2.getContext("2d").drawImage(shot2, (x2 - v3.x) * k2, (y2 - v3.y) * k2, w2 * k2, h2 * k2, 0, 0, c2.width, c2.height);
+    if (strokes.length) c2.getContext("2d").drawImage(ink, 0, 0, c2.width, c2.height);
     return new Promise((ok) => c2.toBlob(ok, "image/jpeg", 0.82));
   }
   __name(crop, "crop");
@@ -90396,32 +90452,51 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
   const big = /* @__PURE__ */ __name((b2) => b2[2] >= 12 && b2[3] >= 12, "big");
   let dragFrom = null, pointerTalk = false;
   el2.addEventListener("pointerdown", (e2) => {
-    if (e2.target.closest(".card")) return;
+    if (e2.target.closest(".card") || !e2.isPrimary || e2.button !== 0) return;
     byPad = false;
-    dragFrom = clampToView([e2.clientX, e2.clientY]);
+    const p2 = [e2.clientX, e2.clientY];
+    if (stage === "tags" && box3) stage = "draw";
+    if (stage === "draw") {
+      const [x2, y2] = inBox(p2);
+      if (x2 !== p2[0] || y2 !== p2[1]) return;
+      mark2(p2, e2.pointerId);
+      render();
+    } else {
+      dragFrom = clampToView(p2);
+    }
     el2.setPointerCapture(e2.pointerId);
   });
   el2.addEventListener("pointermove", (e2) => {
+    if (!open || !e2.isPrimary) return;
+    if (drawing === e2.pointerId) return mark2([e2.clientX, e2.clientY], e2.pointerId);
     if (!dragFrom) return;
     const b2 = span(dragFrom, clampToView([e2.clientX, e2.clientY]));
     if (big(b2)) {
       box3 = b2;
       anchor = null;
+      stage = "box";
+      strokes.length = 0;
       render();
     }
   });
-  el2.addEventListener("pointerup", () => {
-    if (!dragFrom) return;
-    if (box3) stage = "tags";
+  function endDrag(e2) {
+    if (drawing === e2.pointerId) drawing = null;
+    if (!dragFrom || !e2.isPrimary) return;
     dragFrom = null;
+    if (box3 && stage === "box" && big(box3)) selectBox(box3);
     render();
-  });
+  }
+  __name(endDrag, "endDrag");
+  el2.addEventListener("pointerup", endDrag);
+  el2.addEventListener("pointercancel", endDrag);
   card.addEventListener("click", (e2) => {
     const t2 = e2.target.closest("[data-tag]"), act3 = e2.target.closest("[data-act]")?.dataset.act;
     if (t2) {
       toggle(Number(t2.dataset.tag));
       return;
     }
+    if (act3 === "undo" || act3 === "clear") erase(act3 === "clear");
+    if (act3 === "redo") redoBox();
     if (act3 === "save") close(true);
     if (act3 === "drop") close(false);
   });
@@ -90486,8 +90561,12 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
       if (gp2 && edge(L3)) show(true);
       return open;
     }
-    if (!gp2) return true;
-    if (edge(A2) || edge(B2) || edge(X2) || edge(Y2) || edge(START) || edge(L3) || Math.abs(gp2.axes[0]) > 0.5 || Math.abs(gp2.axes[1]) > 0.5) byPad = true;
+    if (!gp2) {
+      if (drawing === "pad") drawing = null;
+      return true;
+    }
+    const wasPad = byPad;
+    if (edge(A2) || edge(B2) || edge(5) || edge(X2) || edge(Y2) || edge(START) || edge(L3) || Math.abs(gp2.axes[0]) > 0.5 || Math.abs(gp2.axes[1]) > 0.5) byPad = true;
     if (edge(X2)) startRec();
     if (was2[X2] && !prev[X2]) stopRec();
     if (edge(START) || edge(L3)) {
@@ -90499,12 +90578,29 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     if (prev[15]) dx = 1;
     if (prev[12]) dy = -1;
     if (prev[13]) dy = 1;
-    if (stage === "box") {
+    if (stage === "box" || stage === "draw") {
       const dt2 = Math.min(0.05, (now - lastMove) / 1e3), v3 = view4(), speed3 = v3.h * 0.9;
       lastMove = now;
       const dead2 = /* @__PURE__ */ __name((n2) => Math.abs(n2) < 0.2 ? 0 : n2 * Math.abs(n2), "dead");
+      const next3 = [aim[0] + dead2(dx) * speed3 * dt2, aim[1] + dead2(dy) * speed3 * dt2];
+      if (stage === "draw") {
+        if (edge(B2) || edge(5)) erase(edge(5));
+        else if (edge(Y2)) {
+          drawing = null;
+          stage = "tags";
+        } else {
+          if (edge(A2)) mark2(aim, "pad");
+          if (!prev[A2] && drawing === "pad") drawing = null;
+          aim = inBox(next3);
+          if (drawing === "pad") mark2(aim, "pad");
+        }
+        if (dead2(dx) || dead2(dy)) byPad = true;
+        if (wasPad !== byPad || edge(Y2)) render();
+        else if (byPad) moveAim();
+        return true;
+      }
       if (dead2(dx) || dead2(dy)) {
-        aim = clampToView([aim[0] + dead2(dx) * speed3 * dt2, aim[1] + dead2(dy) * speed3 * dt2]);
+        aim = clampToView(next3);
         if (anchor) box3 = span(anchor, aim);
         render();
       }
@@ -90512,11 +90608,7 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
         if (!anchor) {
           anchor = aim;
           box3 = null;
-        } else if (big(span(anchor, aim))) {
-          box3 = span(anchor, aim);
-          anchor = null;
-          stage = "tags";
-        }
+        } else if (big(span(anchor, aim))) selectBox(span(anchor, aim));
         render();
       }
       if (edge(Y2)) {
@@ -90540,11 +90632,11 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
       }
       if (!dir) lastMove = 0;
       if (edge(A2)) toggle(focus);
-      if (edge(B2)) {
-        stage = "box";
-        anchor = null;
+      if (edge(Y2) && box3) {
+        stage = "draw";
         render();
       }
+      if (edge(B2)) redoBox();
     }
     return true;
   }
@@ -90552,13 +90644,19 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
   const cap2 = /* @__PURE__ */ __name((n2, cls) => `<span class="cap face ${cls}">${buttonName(n2, pad)}</span>`, "cap");
   const capWord = /* @__PURE__ */ __name((n2) => `<span class="cap">${buttonName(n2, pad)}</span>`, "capWord");
   const secs = /* @__PURE__ */ __name((ms2) => `${Math.max(1, Math.round(ms2 / 1e3))} s`, "secs");
+  function moveAim() {
+    aimEl.style.transform = `translate(${aim[0]}px, ${aim[1]}px)`;
+  }
+  __name(moveAim, "moveAim");
   function render(fresh3 = false) {
     el2.style.display = open ? "block" : "none";
     if (!open) return;
     el2.classList.toggle("boxed", !!box3);
     if (box3) Object.assign(boxEl.style, { left: `${box3[0]}px`, top: `${box3[1]}px`, width: `${box3[2]}px`, height: `${box3[3]}px` });
-    aimEl.style.display = byPad && stage === "box" ? "block" : "none";
-    aimEl.style.transform = `translate(${aim[0]}px, ${aim[1]}px)`;
+    ink.hidden = !box3 || stage === "box";
+    aimEl.classList.toggle("drawing", stage === "draw");
+    aimEl.style.display = byPad && stage !== "tags" ? "block" : "none";
+    moveAim();
     const v3 = view4();
     const lookY = box3 ? box3[1] + box3[3] / 2 : byPad && stage === "box" ? aim[1] : 0;
     const top = lookY > v3.y + v3.h * 0.6;
@@ -90566,7 +90664,7 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     const half = card.offsetWidth / 2;
     card.style.left = top ? `${Math.min(Math.max(v3.x + v3.w / 2, hud().right + 16 + half), v3.x + v3.w - 16 - half)}px` : "";
     const recording = !!rec, voice = recording ? `<b class="rec">\u25CF ${secs(performance.now() - recAt)}</b>` : clip ? `Clip ${secs(clipMs)} \u2713` : micNote || "";
-    const step5 = stage === "box" ? byPad ? anchor ? `${cap2(A2, "a")} other corner \xB7 ${cap2(B2, "b")} undo` : `${cap2(A2, "a")} set a corner \xB7 ${cap2(Y2, "y")} no box \xB7 ${cap2(B2, "b")} drop note` : "Drag a box over it, or just pick tags" : byPad ? `${cap2(A2, "a")} tag \xB7 ${cap2(B2, "b")} redo box` : "Pick tags";
+    const step5 = stage === "box" ? byPad ? anchor ? `${cap2(A2, "a")} other corner \xB7 ${cap2(B2, "b")} undo` : `${cap2(A2, "a")} set a corner \xB7 ${cap2(Y2, "y")} no box \xB7 ${cap2(B2, "b")} drop note` : "Drag a box over it, or just pick tags" : stage === "draw" ? byPad ? `Hold ${cap2(A2, "a")} draw \xB7 ${cap2(B2, "b")} undo \xB7 ${capWord(5)} clear \xB7 ${cap2(Y2, "y")} tags` : 'Draw inside the box (optional) <button data-act="undo">Undo</button><button data-act="clear">Clear</button><button data-act="redo">Redo box</button>' : byPad ? `${cap2(A2, "a")} tag \xB7 ${cap2(B2, "b")} redo box${box3 ? ` \xB7 ${cap2(Y2, "y")} draw` : ""}` : "Pick tags";
     const tagsHtml = TAGS.map((t2, i2) => `<button type="button" class="tag${tags.has(t2) ? " on" : ""}${byPad && stage === "tags" && i2 === focus ? " focus" : ""}" data-tag="${i2}">${t2}</button>`).join("");
     const talk2 = byPad ? `Hold ${cap2(X2, "x")} to talk` : '<button type="button" class="talk" data-act="talk">Hold to talk</button><span class="cap">Ctrl</span>';
     const save4 = byPad ? `${capWord(START)} save` : '<button type="button" class="save" data-act="save">Save</button><button type="button" class="drop" data-act="drop">Drop</button>';
@@ -93539,6 +93637,8 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-15", lines: [
+    "Sorcerer: the fire bolt reloads half as fast; watch the circle fill.",
+    "Playtest notes: circle or draw on the picture before you save (mouse, or hold A on a pad).",
     "Secret rooms sometimes hold a visitor (1 in 10): a Hermit with a tip about the boss, a wishing well to bet your XP double or nothing, or a sleeping elite guarding the chest.",
     "Heroes stay centred on their statue when they turn around.",
     "Visual lab: blocks are lit evenly, with no odd half-lit shapes.",
@@ -101174,7 +101274,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "8bfa569f7851" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "8aed0bd981f0" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -101231,7 +101331,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"b9d724b"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "8bfa569f7851" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"e2744cc"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "8aed0bd981f0" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -102234,7 +102334,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "8bfa569f7851" : "dev";
+var BUILD = true ? "8aed0bd981f0" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -102824,7 +102924,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "8bfa569f7851" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "8aed0bd981f0" : "dev"}]`);
   }
   meter.frame(now, performance.now() - t0);
 }
