@@ -91983,6 +91983,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       [ctl(["L"], ["WASD"]), "Move"],
       [[ctl("R3", "Alt")], "Hold: details"]
     ];
+    if (!teacher && !d2.choosing && !d2.picking && !wholeTree && hubs.byId.has(focusId) && d2.owned.has(focusId)) rows2.shift();
     const wide = /* @__PURE__ */ __name(([bs2, label3]) => bs2.reduce((t2, b2) => t2 + buttonW(b2), 0) + 6 + width3(label3, F2.hint) + 24 * T2, "wide");
     const lines = [[]];
     let used = 24;
@@ -96134,6 +96135,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Skill tree: no Take/Plan prompt on a node you already own.",
     "Castle: overlapping armored boars each show their own shield.",
     "Spire: banner tails no longer hide arrows in flight.",
     "Forest: falling leaves no longer look like arrows.",
@@ -105548,7 +105550,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"89801598"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"8537b433"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
