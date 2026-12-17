@@ -90016,6 +90016,7 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
   el2.setAttribute("aria-label", "Options");
   document.body.appendChild(el2);
   let open = false, playing = true, tab = "game", guiding = false, row = 0, col = 0, waiting = null, note = "", padPrev = {}, held3 = null, lastMove = 0;
+  let typing = null;
   const tabs = /* @__PURE__ */ __name(() => tabsFor({ playtest, playing }), "tabs");
   const rows2 = /* @__PURE__ */ __name(() => [
     ...tab === "game" ? [{ kind: "close", name: "Resume game" }, { kind: "guide", name: "HUD guide" }] : [],
@@ -90031,6 +90032,7 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
     row = 0;
     col = 0;
     waiting = null;
+    typing = null;
     note = "";
     el2.classList.toggle("over-title", !inPlay);
     render();
@@ -90041,6 +90043,7 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
     open = false;
     guiding = false;
     waiting = null;
+    typing = null;
     render();
   }
   __name(close, "close");
@@ -90062,6 +90065,7 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
   }
   __name(showGuide, "showGuide");
   function move3(dr2, dc2) {
+    if (typing) return stepSlot(dr2, dc2);
     const rs2 = rows2();
     if (dr2) row = (row + dr2 + rs2.length) % rs2.length;
     if (dc2 && rs2[row].kind === "bind") col = (col + dc2 + 3) % 3;
@@ -90076,7 +90080,8 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
     if (r2.kind === "bind") {
       if (byPad && col < 2) col = 2;
       waiting = { id: r2.id, slot: col };
-    } else if (r2.kind === "setting" || r2.kind === "command") note = (r2.run ?? r2.flip)?.() ?? "";
+    } else if (r2.entry) typing = { slots: Array(r2.entry.size).fill(""), at: 0 };
+    else if (r2.kind === "setting" || r2.kind === "command") note = (r2.run ?? r2.flip)?.() ?? "";
     else if (r2.kind === "guide") showGuide();
     else if (r2.kind === "reset") {
       reset();
@@ -90086,12 +90091,54 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
     if (open) render();
   }
   __name(activate2, "activate");
+  function stepSlot(dr2, dc2) {
+    const { chars: chars2 } = rows2()[row].entry, s2 = typing.slots;
+    if (dc2) typing.at = Math.min(Math.max(typing.at + dc2, 0), s2.length - 1);
+    if (dr2) {
+      const cycle = ["", ...chars2];
+      s2[typing.at] = cycle[(cycle.indexOf(s2[typing.at]) - dr2 + cycle.length) % cycle.length];
+    }
+    sound("ui.move");
+    render();
+  }
+  __name(stepSlot, "stepSlot");
+  function typeSlot(ch2) {
+    if (!rows2()[row].entry.chars.includes(ch2)) return;
+    typing.slots[typing.at] = ch2;
+    typing.at = Math.min(typing.at + 1, typing.slots.length - 1);
+    render();
+  }
+  __name(typeSlot, "typeSlot");
+  function endEntry(keep2) {
+    if (keep2) {
+      const [done3, said] = rows2()[row].entry.enter(typing.slots.join(""));
+      note = said;
+      if (!done3) return render();
+      sound("ui.confirm");
+    } else note = "";
+    typing = null;
+    render();
+  }
+  __name(endEntry, "endEntry");
   function key5(e2) {
     if (!open) return false;
     e2.preventDefault();
     const c2 = e2.code;
     if (guiding) {
       if (!e2.repeat && ["Escape", "KeyH", "Enter", "Space"].includes(c2)) showGuide(false);
+      return true;
+    }
+    if (typing) {
+      const arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+      if (arrows[c2]) stepSlot(...arrows[c2]);
+      else if (e2.repeat) return true;
+      else if (c2 === "Enter") endEntry(true);
+      else if (c2 === "Escape") endEntry(false);
+      else if (c2 === "Backspace" || c2 === "Delete") {
+        if (!typing.slots[typing.at] && c2 === "Backspace") typing.at = Math.max(typing.at - 1, 0);
+        typing.slots[typing.at] = "";
+        render();
+      } else if (e2.key?.length === 1) typeSlot(e2.key.toUpperCase());
       return true;
     }
     if (waiting) {
@@ -90155,7 +90202,9 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
       if (a2 || b2 || y2) showGuide(false);
       return true;
     }
-    if (y2) showGuide();
+    if (typing) {
+      if (a2 || b2) endEntry(a2);
+    } else if (y2) showGuide();
     else if (lb || rb) toTab(lb ? -1 : 1);
     else if (a2) activate2(true);
     else if (b2) close();
@@ -90177,8 +90226,8 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
   }
   __name(pad, "pad");
   function start2() {
-    if (waiting) {
-      waiting = null;
+    if (waiting || typing) {
+      waiting = typing = null;
       note = "";
       render();
     } else close();
@@ -90186,7 +90235,7 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
   __name(start2, "start");
   el2.addEventListener("click", (e2) => {
     if (guiding) return showGuide(false);
-    if (waiting) return;
+    if (waiting || typing) return;
     if (e2.target === el2) return close();
     const t2 = e2.target.closest("[data-tab]"), arrow = e2.target.closest("[data-step]"), cell = e2.target.closest("[data-row]");
     if (t2) {
@@ -90241,23 +90290,56 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
         }
         html += `<span class="cell${on5(i2, 2)}${wait(i2, 2)}" data-row="${i2}" data-col="2">${wait(i2, 2) ? "Press button" : binds.pad[r2.id].map(padCap).join("")}</span>`;
       } else if (r2.kind === "setting") {
-        html += `<span class="name">${r2.name}</span><span class="cell wide${on5(i2)}" data-row="${i2}">${setting(r2)}</span>`;
+        const slots2 = typing && i2 === row && typing.slots.map((ch2, s2) => `<span class="cap slot${s2 === typing.at ? " at" : ""}">${ch2 || "&nbsp;"}</span>`).join("");
+        html += `<span class="name">${r2.name}</span><span class="cell wide${on5(i2)}${slots2 ? " typing" : ""}" data-row="${i2}">${slots2 ? `<span class="slots">${slots2}</span>` : setting(r2)}</span>`;
       } else html += `<span class="cell action${on5(i2)}" data-row="${i2}">${r2.name}${hot(r2)}</span>`;
     });
     html += "</div>";
     html += `<p class="note" aria-live="polite">${note || "&nbsp;"}</p>`;
-    const keyHelp = ["Arrows: move", "Enter: change", tab === "controls" && "Backspace: clear", `Esc: ${playing ? "resume" : "back"}`].filter(Boolean).join(" \xB7 ");
-    html += `<p class="keys">${padNow ? `${cap2(buttonName(0, padNow), "face a")} change ${cap2(buttonName(1, padNow), "face b")} back` : keyHelp}</p>` + (version && tab === "game" ? `<p class="version">${version}</p>` : "") + "</div>";
+    const keyHelp = typing ? "Type it, or Arrows: pick \xB7 Enter: save \xB7 Esc: cancel" : ["Arrows: move", "Enter: change", tab === "controls" && "Backspace: clear", `Esc: ${playing ? "resume" : "back"}`].filter(Boolean).join(" \xB7 ");
+    const padHelp = typing ? `D-pad: pick ${cap2(buttonName(0, padNow), "face a")} save ${cap2(buttonName(1, padNow), "face b")} cancel` : `${cap2(buttonName(0, padNow), "face a")} change ${cap2(buttonName(1, padNow), "face b")} back`;
+    html += `<p class="keys">${padNow ? padHelp : keyHelp}</p>` + (version && tab === "game" ? `<p class="version">${version}</p>` : "") + "</div>";
     el2.innerHTML = html;
     el2.querySelector(".cell.on")?.scrollIntoView({ block: "nearest" });
   }
   __name(render, "render");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), open: show, close, key: key5, pad, start: start2, refresh: /* @__PURE__ */ __name(() => open && render(), "refresh"), say: /* @__PURE__ */ __name((text2) => {
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), isTyping: /* @__PURE__ */ __name(() => !!typing, "isTyping"), open: show, close, key: key5, pad, start: start2, refresh: /* @__PURE__ */ __name(() => open && render(), "refresh"), say: /* @__PURE__ */ __name((text2) => {
     note = text2;
     if (open) render();
   }, "say") };
 }
 __name(createOptionsScreen, "createOptionsScreen");
+
+// testers.js
+var TESTERS = false ? {} : {
+  FJ97: "owner"
+};
+var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+var CODE_SIZE = 4;
+var KEY2 = "trip.code";
+var validTesterName = false ? () => false : (name4) => typeof name4 === "string" && /^(?:owner|anon|t(?:[2-9]|[1-9][0-9]{1,22}))$/.test(name4);
+var tidy = /* @__PURE__ */ __name((code) => String(code ?? "").trim().toUpperCase(), "tidy");
+var testerOf = /* @__PURE__ */ __name((code) => {
+  const label3 = Object.hasOwn(TESTERS, tidy(code)) ? TESTERS[tidy(code)] : null;
+  return validTesterName(label3) ? label3 : null;
+}, "testerOf");
+var testerName = /* @__PURE__ */ __name((storage) => testerOf(storage.getItem(KEY2)) ?? "anon", "testerName");
+function codeFromLink(search2, storage) {
+  const code = new URLSearchParams(search2).get("code");
+  if (testerOf(code)) storage.setItem(KEY2, tidy(code));
+}
+__name(codeFromLink, "codeFromLink");
+function enterCode(code, storage) {
+  const c2 = tidy(code);
+  if (!c2) {
+    storage.removeItem(KEY2);
+    return [true, "No tester code: your uploads say anon."];
+  }
+  if (!testerOf(c2)) return [false, "Unknown tester code. Check it and try again."];
+  storage.setItem(KEY2, c2);
+  return [true, `Tester code saved: your runs and notes say ${testerOf(c2)}.`];
+}
+__name(enterCode, "enterCode");
 
 // notes.js
 var TAGS = ["bug", "too hard", "too easy", "unclear", "ugly", "feels good"];
@@ -90279,13 +90361,14 @@ var noteRun = /* @__PURE__ */ __name((note, { replay: replay2, difficulty, peak 
   end: "note"
 }), "noteRun");
 var uploadKey = /* @__PURE__ */ __name((r2) => r2.end === "note" ? `note-${r2.notes[0].id}` : `${r2.replay}-${r2.from}`, "uploadKey");
-function testerName(search2, storage) {
-  const t2 = new URLSearchParams(search2).get("tester")?.trim().toLowerCase();
-  if (t2 && /^[a-z0-9_-]{1,24}$/.test(t2)) storage.setItem("trip.tester", t2);
-  return storage.getItem("trip.tester");
+var group2 = /* @__PURE__ */ __name((name4) => validTesterName(name4) ? name4 : "anon", "group");
+function privateUpload(up3) {
+  const { run: run2 } = up3;
+  const notes2 = run2.notes?.map((n2) => ({ ...n2, tester: group2(n2.tester) }));
+  return { ...up3, tester: group2(up3.tester), run: { ...run2, ...notes2 && { notes: notes2 } } };
 }
-__name(testerName, "testerName");
-var uploadBody = /* @__PURE__ */ __name((r2, { install, tester: tester2, build: build4, replay: replay2 }) => ({ v: 1, install, ...tester2 && { tester: tester2 }, build: build4, run: r2, replay: replay2 }), "uploadBody");
+__name(privateUpload, "privateUpload");
+var uploadBody = /* @__PURE__ */ __name((r2, { install, tester: tester2, build: build4, replay: replay2 }) => privateUpload({ v: 1, install, tester: tester2, build: build4, run: { ...r2, testerCodes: 1 }, replay: replay2 }), "uploadBody");
 var L3 = 10;
 var A2 = 0;
 var B2 = 1;
@@ -91027,15 +91110,15 @@ function createHudTips({ getWorld }) {
     let end = under;
     for (const at3 of ["card", "room", "hero"]) {
       const hero2 = at3 === "hero", room5 = at3 === "room";
-      const group3 = all3.map((s2, i2) => ({ ...s2, label: labels[i2] })).filter((s2) => s2.at === at3).sort((a2, b2) => mid(a2.box) - mid(b2.box) || a2.box.left - b2.box.left);
-      if (!group3.length) continue;
-      const w2 = Math.max(...group3.map((s2) => s2.label.offsetWidth));
-      const left = Math.min(...group3.map((s2) => s2.box.left)), right = Math.max(...group3.map((s2) => s2.box.right));
+      const group4 = all3.map((s2, i2) => ({ ...s2, label: labels[i2] })).filter((s2) => s2.at === at3).sort((a2, b2) => mid(a2.box) - mid(b2.box) || a2.box.left - b2.box.left);
+      if (!group4.length) continue;
+      const w2 = Math.max(...group4.map((s2) => s2.label.offsetWidth));
+      const left = Math.min(...group4.map((s2) => s2.box.left)), right = Math.max(...group4.map((s2) => s2.box.right));
       const toRight = !hero2 || right + 60 + w2 < innerWidth - 8;
       const x2 = room5 ? Math.max(8, Math.min(innerWidth - w2 - 8, left)) : !hero2 ? status.right + 40 : toRight ? right + 60 : left - 60 - w2;
-      const total = group3.reduce((h2, s2) => h2 + s2.label.offsetHeight + 8, 0);
-      let y2 = hero2 ? Math.max(8, Math.min(innerHeight - total - 8, (group3[0].box.top + group3.at(-1).box.bottom) / 2 - total / 2)) : room5 ? Math.max(end, ...group3.map((s2) => s2.box.bottom)) + 16 : under;
-      for (const s2 of group3) {
+      const total = group4.reduce((h2, s2) => h2 + s2.label.offsetHeight + 8, 0);
+      let y2 = hero2 ? Math.max(8, Math.min(innerHeight - total - 8, (group4[0].box.top + group4.at(-1).box.bottom) / 2 - total / 2)) : room5 ? Math.max(end, ...group4.map((s2) => s2.box.bottom)) + 16 : under;
+      for (const s2 of group4) {
         s2.label.style.width = `${w2}px`;
         const h2 = s2.label.offsetHeight;
         if (at3 === "card") y2 = Math.max(y2, mid(s2.box) - h2 / 2);
@@ -91108,14 +91191,14 @@ var cacheArt = /* @__PURE__ */ __name((zone) => ZONES[Math.max(0, Math.min(3, zo
 var cachePaths = /* @__PURE__ */ __name((zone) => [`cache/${cacheArt(zone)}-ground`, `cache/${cacheArt(zone)}-hang`, "cache/chain", "cache/gem"], "cachePaths");
 var plane = /* @__PURE__ */ __name((THREE, map5, w2, h2) => new THREE.Mesh(new THREE.PlaneGeometry(w2, h2), new THREE.MeshBasicMaterial({ map: map5, transparent: true })), "plane");
 function cacheHazard({ THREE, texture, kind: kind2, zone, rect: r2, roof }) {
-  const name4 = cacheArt(zone), group3 = new THREE.Group(), pivot = new THREE.Group();
-  group3.add(pivot);
+  const name4 = cacheArt(zone), group4 = new THREE.Group(), pivot = new THREE.Group();
+  group4.add(pivot);
   if (kind2 === "thorns") {
     const a3 = GROUND[name4], m3 = plane(THREE, texture(`cache/${name4}-ground`), a3.w, a3.h);
     pivot.position.set(r2.x + r2.w / 2, r2.y - DIP, 0);
     m3.position.y = a3.h / 2 - a3.sink;
     pivot.add(m3);
-    return { group: group3, pivot, hangs: false, len: 0 };
+    return { group: group4, pivot, hangs: false, len: 0 };
   }
   const a2 = HANG[name4], cx = r2.x + r2.w / 2, cy = r2.y + r2.h / 2;
   const join2 = cy + a2.mid - a2.top, len = Math.max(0, roof - join2);
@@ -91128,7 +91211,7 @@ function cacheHazard({ THREE, texture, kind: kind2, zone, rect: r2, roof }) {
     line3.position.y = -len / 2;
     pivot.add(line3);
   }
-  return { group: group3, pivot, hangs: true, len };
+  return { group: group4, pivot, hangs: true, len };
 }
 __name(cacheHazard, "cacheHazard");
 function line2(THREE, map5, w2, period2, len) {
@@ -91530,9 +91613,9 @@ var wingMap = /* @__PURE__ */ __name((THREE, fill) => canvasTexture(THREE, 64, 4
   g2.lineWidth = 4;
   g2.stroke();
 }), "wingMap");
-function campFire({ THREE, group: group3, texture, x: x2, y: y2 }) {
+function campFire({ THREE, group: group4, texture, x: x2, y: y2 }) {
   const add4 = /* @__PURE__ */ __name((m2) => {
-    group3.add(m2);
+    group4.add(m2);
     return m2;
   }, "add");
   const pitH = 2.2 * PX.firepit[1] / PX.firepit[0], pitY = y2 - 0.4;
@@ -91704,9 +91787,9 @@ var pinkGlowMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 128, 12
   g2.fillStyle = r2;
   g2.fillRect(0, 0, 128, 128);
 }), "pinkGlowMap");
-function heartShrine({ THREE, group: group3, x: x2, y: y2 }) {
+function heartShrine({ THREE, group: group4, x: x2, y: y2 }) {
   const add4 = /* @__PURE__ */ __name((m2) => {
-    group3.add(m2);
+    group4.add(m2);
     return m2;
   }, "add");
   y2 -= 0.2;
@@ -91827,9 +91910,9 @@ var dropMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 48, 64, (g2
   g2.fill();
 }), "dropMap");
 var SPLASH = { drops: 9, live: 0.9, fall: 14 };
-function wishingWell({ THREE, group: group3, x: x2, y: y2 }) {
+function wishingWell({ THREE, group: group4, x: x2, y: y2 }) {
   const add4 = /* @__PURE__ */ __name((m2) => {
-    group3.add(m2);
+    group4.add(m2);
     return m2;
   }, "add");
   y2 -= 0.2;
@@ -91867,10 +91950,10 @@ function summitFlag(THREE, h2) {
   return m2;
 }
 __name(summitFlag, "summitFlag");
-function buildCamp({ THREE, group: group3, texture, at: at3, still: still2, zones, tents }) {
+function buildCamp({ THREE, group: group4, texture, at: at3, still: still2, zones, tents }) {
   const movers = [];
   const add4 = /* @__PURE__ */ __name((...ms2) => {
-    group3.add(...ms2);
+    group4.add(...ms2);
     return ms2[0];
   }, "add");
   const GATE_H = 6, LINTEL = 5.2, gw = at3.gate[1] - at3.gate[0] + 5.2, gx = (at3.gate[0] + at3.gate[1]) / 2;
@@ -91897,7 +91980,7 @@ function buildCamp({ THREE, group: group3, texture, at: at3, still: still2, zone
     m2.scale.x = way;
     return m2;
   });
-  const fire = campFire({ THREE, group: group3, texture, x: at3.fire, y: 0 });
+  const fire = campFire({ THREE, group: group4, texture, x: at3.fire, y: 0 });
   const bench = add4(plane2(THREE, texture("camp/bench"), 2.6, 2.6 * PX.bench[1] / PX.bench[0], at3.bench, -0.3, Z2.prop));
   bench.rotation.z = 0.22;
   const tentMap = texture("camp/tent"), tentH = TENT_W * PX.tent[1] / PX.tent[0], pitched = /* @__PURE__ */ new Map();
@@ -92011,9 +92094,9 @@ function wallAt(r2, open, [a2, b2]) {
 __name(wallAt, "wallAt");
 function shapes(solids2) {
   const e2 = 0.02, meet = /* @__PURE__ */ __name((a2, b2) => a2.x <= b2.x + b2.w + e2 && b2.x <= a2.x + a2.w + e2 && a2.y <= b2.y + b2.h + e2 && b2.y <= a2.y + a2.h + e2, "meet");
-  const group3 = solids2.map((_2, i2) => i2), root = /* @__PURE__ */ __name((i2) => group3[i2] === i2 ? i2 : group3[i2] = root(group3[i2]), "root");
+  const group4 = solids2.map((_2, i2) => i2), root = /* @__PURE__ */ __name((i2) => group4[i2] === i2 ? i2 : group4[i2] = root(group4[i2]), "root");
   solids2.forEach((a2, i2) => solids2.forEach((b2, j2) => {
-    if (j2 > i2 && meet(a2, b2)) group3[root(j2)] = root(i2);
+    if (j2 > i2 && meet(a2, b2)) group4[root(j2)] = root(i2);
   }));
   const out = /* @__PURE__ */ new Map();
   solids2.forEach((r2, i2) => out.set(root(i2), [...out.get(root(i2)) ?? [], r2]));
@@ -92093,7 +92176,7 @@ function farLayer(zone, box3, view4) {
 __name(farLayer, "farLayer");
 
 // delta.js
-var KEY2 = "trip.save";
+var KEY3 = "trip.save";
 var VERSION = 1;
 var PAY = {
   room: 1,
@@ -92264,7 +92347,7 @@ __name(migrate, "migrate");
 function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), readOnly = false } = {}) {
   let raw = null;
   try {
-    raw = storage.getItem(KEY2);
+    raw = storage.getItem(KEY3);
   } catch {
   }
   let parsed = null, broken2 = false;
@@ -92275,7 +92358,7 @@ function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), 
   }
   if (broken2 || raw != null && (!parsed || typeof parsed !== "object")) {
     try {
-      storage.setItem(`${KEY2}.unread.${Date.now()}`, raw);
+      storage.setItem(`${KEY3}.unread.${Date.now()}`, raw);
     } catch {
     }
     parsed = null;
@@ -92283,7 +92366,7 @@ function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), 
   const s2 = migrate(parsed, { runs: parsed && Number.isInteger(parsed.reached) ? [] : runs() });
   const write = /* @__PURE__ */ __name(() => {
     if (!readOnly) try {
-      storage.setItem(KEY2, JSON.stringify(s2));
+      storage.setItem(KEY3, JSON.stringify(s2));
     } catch {
     }
   }, "write");
@@ -93647,6 +93730,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Playtest builds remember which tester you are (enter your code under Options \u2192 Playtest).",
     "Heroes and foes cast the same shadow on grass and stone as on planks.",
     "The game download is about 1.7 MB smaller (music at 40 kbps).",
     "New music in the Mine.",
@@ -93889,7 +93973,7 @@ var LABS = [
 ];
 var levelled = LABS.filter(({ id: id3, plain }) => !id3.includes(".") && !plain);
 var most = /* @__PURE__ */ __name((id3) => Math.round((LABS.find((l2) => l2.id === id3)?.max ?? 2) * 10), "most");
-var group2 = /* @__PURE__ */ __name((id3) => id3.split(".")[0], "group");
+var group3 = /* @__PURE__ */ __name((id3) => id3.split(".")[0], "group");
 function parseLab(text2) {
   const s2 = { off: false };
   try {
@@ -93917,7 +94001,7 @@ var save2 = /* @__PURE__ */ __name(() => {
   }
 }, "save");
 var labOn = /* @__PURE__ */ __name((id3) => !state.off && state[id3] !== false, "labOn");
-var tenths = /* @__PURE__ */ __name((id3) => state.level?.[group2(id3)] ?? 10, "tenths");
+var tenths = /* @__PURE__ */ __name((id3) => state.level?.[group3(id3)] ?? 10, "tenths");
 var labLevel = /* @__PURE__ */ __name((id3) => tenths(id3) / 10, "labLevel");
 function setLevel(id3, to2) {
   const t2 = Math.max(0, Math.min(most(id3), Math.round(to2)));
@@ -93986,7 +94070,7 @@ var unit3 = /* @__PURE__ */ __name((x2, y2, z2) => {
   const l2 = Math.hypot(x2, y2, z2);
   return [x2 / l2, y2 / l2, z2 / l2];
 }, "unit");
-var KEY3 = {
+var KEY4 = {
   Forest: { dir: unit3(-0.6, 0.75, 0.5), lit: [1.04, 1, 0.89], shade: [0.92, 0.88, 0.83], cap: 0.55, wave: 0.07 },
   // soft morning through the canopy, from the east (left: the dawn in its sky)
   Mine: { dir: unit3(0, 1, 0.5), lit: [0.42, 0.4, 0.5], shade: [0.42, 0.4, 0.5], lantern: true, cap: 0.5, wave: 0 },
@@ -93996,7 +94080,7 @@ var KEY3 = {
   Spire: { dir: unit3(0.2, 1, 0.45), lit: [0.9, 0.94, 1.03], shade: [0.64, 0.67, 0.76], sky: 0.2, lantern: true, cap: 0.5, wave: 0.04 }
   // night: the moon from above; the sky stays dark
 };
-var keyDir = /* @__PURE__ */ __name((zone) => (KEY3[zone] ?? KEY3.Forest).dir, "keyDir");
+var keyDir = /* @__PURE__ */ __name((zone) => (KEY4[zone] ?? KEY4.Forest).dir, "keyDir");
 function strengthen(c2, k2) {
   const top = Math.max(...c2), to2 = top ** k2, tint2 = Math.min(1, k2);
   return c2.map((v3) => (1 - (1 - v3 / top) * tint2) * to2);
@@ -94028,7 +94112,7 @@ var BELFRY = 0.55;
 var BELL_LANTERN = [0.6, 0.45, 0.2];
 var keeperLit = /* @__PURE__ */ __name((world2) => world2.enemies.toArray().find((e2) => e2.kind instanceof BellKeeper && e2.phase >= 2 && e2.hp > 0), "keeperLit");
 function lightsOf(world2, zone) {
-  const key5 = KEY3[zone], out = [];
+  const key5 = KEY4[zone], out = [];
   if (!key5) return out;
   const players = world2.players.toArray(), keeper2 = keeperLit(world2);
   if (keeper2) out.push({ x: keeper2.x, y: keeper2.y + size2(keeper2.kind)[1] * 0.85, r: 7, c: BELL_LANTERN });
@@ -94248,7 +94332,7 @@ function createLight(THREE, renderer2, scene2) {
   let darkness = 0, last4 = 0;
   const m2 = new THREE.Matrix4(), col = new THREE.Color(), clear3 = new THREE.Color(), screen = new THREE.Vector2();
   function frame2(world2, zone, camera2, now, calm2) {
-    const key5 = KEY3[zone], level = labLevel("lighting"), st2 = BOOST * level;
+    const key5 = KEY4[zone], level = labLevel("lighting"), st2 = BOOST * level;
     layer.visible = !!key5 && labOn("lighting") && level > 0;
     if (!layer.visible) return;
     renderer2.getDrawingBufferSize(screen);
@@ -94514,7 +94598,7 @@ function createFoliage() {
       const level = labLevel("foliage"), gusty = BOOST2 * level;
       swayT.value = now / 1e3;
       swayA.value = on5 && !calm ? swayMost * gusty : 0;
-      const key5 = KEY3[zone] ?? KEY3.Forest, [kx, ky] = keyDir(zone), kl2 = Math.hypot(kx, ky);
+      const key5 = KEY4[zone] ?? KEY4.Forest, [kx, ky] = keyDir(zone), kl2 = Math.hypot(kx, ky);
       rim.rimKey.value.set(kx / kl2 * RIM_W, ky / kl2 * RIM_W);
       const gives = key5.lit.map((c2, i2) => Math.max(0, c2 - key5.shade[i2])), most2 = Math.max(...gives);
       rim.rimKeyC.value.set(...gives.map((c2) => on5 && most2 > 0 ? c2 / most2 * RIM * level : 0));
@@ -94833,7 +94917,7 @@ var RELIEF = 1.3;
 var BOOST4 = 1.5;
 var FLAT = new Bc(new Uint8Array([128, 128, 255, 255]), 1, 1);
 FLAT.needsUpdate = true;
-var KEY4 = new Ci(-0.55, 0.65, 0.52).normalize();
+var KEY5 = new Ci(-0.55, 0.65, 0.52).normalize();
 var maps = /* @__PURE__ */ new Map();
 var FORGET = 8;
 var stats = { maps: 0, bytes: 0 };
@@ -95018,7 +95102,7 @@ function dressSticker(mesh, own2 = false) {
     stSweep: { value: -1 },
     stGloss: { value: 1 },
     stDrift: { value: new Jn() },
-    stKey: { value: KEY4 },
+    stKey: { value: KEY5 },
     stLamp: { value: new Ci(0, 0, 1) },
     stLampColor: { value: new Kr(0, 0, 0) }
   };
@@ -96107,7 +96191,7 @@ function makeTextures(THREE) {
   return { fog: /* @__PURE__ */ __name(() => tex(fog, true), "fog"), haze: /* @__PURE__ */ __name(() => tex(haze, true), "haze"), shaft: tex(shaft2()), cloud: tex(cloud2()) };
 }
 __name(makeTextures, "makeTextures");
-function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group3, box: box3, floor: floor2, view: view4 }) {
+function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group4, box: box3, floor: floor2, view: view4 }) {
   const a2 = ATMOS[zone.name];
   if (!a2 || !backdrop2) return null;
   textures ??= makeTextures(THREE);
@@ -96133,7 +96217,7 @@ function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group3, box: box3
     const m2 = plane3(wide, h2, t2, color, opacity);
     m2.position.set(mid2, floor2 + h2 / 2 - 0.35, -4.6 + i2 * 2.4);
     m2.userData.ownsMap = true;
-    group3.add(m2);
+    group4.add(m2);
     moving.push((dt2) => {
       t2.offset.x = (t2.offset.x + dt2 * (0.012 + i2 * 0.01)) % 1;
     });
@@ -96152,7 +96236,7 @@ function buildAtmos({ THREE, zone, backdrop: backdrop2, group: group3, box: box3
         m2.material.opacity = Math.min(1, opacity * k2 * (0.7 + 0.3 * Math.sin(t2 * 0.5 + phase)));
       });
     }
-    group3.add(holder);
+    group4.add(holder);
     moving.push((dt2, t2, camera2) => {
       holder.position.y = camera2.position.y + view4[1] * 0.08;
     });
@@ -96528,7 +96612,7 @@ function createIce(THREE, renderer2, scene2) {
     seen: seen2,
     // a new room: its ice (the Spire's) in `group`, and the frost on the Castle's windows on `near`,
     // its near backdrop layer (a plane of copies of a picture nearW wide)
-    room({ zone, rects: rects2, group: group3, near, nearW }) {
+    room({ zone, rects: rects2, group: group4, near, nearW }) {
       strips = frost = null;
       edges3 = [];
       seen2.tops = seen2.near = 0;
@@ -96549,7 +96633,7 @@ function createIce(THREE, renderer2, scene2) {
         strips = new THREE.Mesh(geo, material2);
         strips.position.z = ICE_Z;
         strips.visible = false;
-        group3.add(strips);
+        group4.add(strips);
       }
       if (zone === "Castle" && near) {
         frostMat ??= new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(frostPane(32, 64)), { colorSpace: THREE.SRGBColorSpace }), transparent: true, depthWrite: false });
@@ -96648,7 +96732,7 @@ function createSnow(THREE, burst4) {
   __name(puff, "puff");
   return {
     // a new room: a lip on each of its tops, the Spire's only
-    room({ zone, rects: rects2, group: group3 }) {
+    room({ zone, rects: rects2, group: group4 }) {
       mesh = null;
       ledges = [];
       was2 = null;
@@ -96674,7 +96758,7 @@ function createSnow(THREE, burst4) {
       geo.setIndex(index2);
       mesh = new THREE.Mesh(geo, material2);
       mesh.position.z = SNOW_Z;
-      group3.add(mesh);
+      group4.add(mesh);
     },
     // each frame: the room's clock, and what you knocked off since the last one
     frame(world2, calm2) {
@@ -96971,7 +97055,7 @@ function backdropLayer(art, w2, h2, copies, foot, drift2, { mirror: mirror2 = fa
 }
 __name(backdropLayer, "backdropLayer");
 function zoneBackdrop(zone, box3) {
-  const group3 = new jl(), wide = box3.x1 - box3.x0;
+  const group4 = new jl(), wide = box3.x1 - box3.x0;
   const { foot: farFoot, scale: s2 } = farLayer(zone, box3, VIEW_H);
   const copies = /* @__PURE__ */ __name((w2, drift2) => 1 + 2 * Math.ceil((drift2 * wide + 2 * VIEW_H) / (2 * w2)), "copies");
   const far3 = backdropLayer(zone.far, FAR_W, FAR_H, copies(FAR_W * s2, FAR_DRIFT), farFoot, FAR_DRIFT, { scale: s2, mirror: zone.mirror });
@@ -96988,8 +97072,8 @@ function zoneBackdrop(zone, box3) {
   const near = backdropLayer(zone.near, NEAR_W, NEAR_H, copies(NEAR_W, NEAR_DRIFT), buried(0, NEAR_DRIFT, box3, VIEW_H), NEAR_DRIFT, { mirror: zone.mirror });
   near.position.z = -5;
   foliage.backdrop(near, zone.near);
-  group3.add(far3, near);
-  return { group: group3, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3, VIEW_H)[0], layers: [far3, near] };
+  group4.add(far3, near);
+  return { group: group4, mid: (box3.x0 + box3.x1) / 2, low: cameraRange(box3, VIEW_H)[0], layers: [far3, near] };
 }
 __name(zoneBackdrop, "zoneBackdrop");
 function washOver(zone, w2, h2, opacity) {
@@ -97202,10 +97286,10 @@ function ground2(part, rs2, doors = []) {
   const m2 = new Bs(new ha(c2.width / px, c2.height / px), blockMaterial(map5));
   m2.position.set(x0 + c2.width / px / 2, y0 - c2.height / px / 2, 0);
   m2.userData.ownsMap = true;
-  const solids2 = rs2.filter((o2) => !o2.one_way), opens2 = part.map((r2) => openEdges(r2, solids2)), group3 = new jl().add(m2);
+  const solids2 = rs2.filter((o2) => !o2.one_way), opens2 = part.map((r2) => openEdges(r2, solids2)), group4 = new jl().add(m2);
   if (t2.deco) {
     const bottom = Math.min(...rs2.map((o2) => o2.y)), top = Math.max(...rs2.map((o2) => o2.y + o2.h));
-    part.forEach((r2, i2) => decorate(group3, r2, { top: r2.y + r2.h + 1.8 < top ? opens2[i2].top : [], bottom: r2.y > bottom ? opens2[i2].bottom : [] }, set2, t2.deco, doors));
+    part.forEach((r2, i2) => decorate(group4, r2, { top: r2.y + r2.h + 1.8 < top ? opens2[i2].top : [], bottom: r2.y > bottom ? opens2[i2].bottom : [] }, set2, t2.deco, doors));
   }
   const paint = /* @__PURE__ */ __name(([fill2, cap3]) => {
     const g2 = c2.getContext("2d");
@@ -97226,7 +97310,7 @@ function ground2(part, rs2, doors = []) {
     }).finally(() => map5.userData.ready = true);
     map5.userData.files = ["fill", "cap"].map((part2) => `art/tiles/${set2}-${part2}.webp`);
   }
-  return group3;
+  return group4;
 }
 __name(ground2, "ground");
 function blockTexture(c2) {
@@ -97258,7 +97342,7 @@ function decoTexture(path) {
   return decoTextures.get(path);
 }
 __name(decoTexture, "decoTexture");
-function decorate(group3, r2, open, set2, deco, doors) {
+function decorate(group4, r2, open, set2, deco, doors) {
   const DOOR_HALF = DOOR_H * 299 / 420 / 2 + 0.15;
   const onDoor = /* @__PURE__ */ __name((cx, half, y0, y1) => doors.some(([dx, dy]) => Math.abs(cx - dx) < half + DOOR_HALF && y0 < dy + DOOR_H && y1 > dy), "onDoor");
   const edge = TILES[set2].round;
@@ -97291,7 +97375,7 @@ function decorate(group3, r2, open, set2, deco, doors) {
       if (!hang) fx.plant(m2, name4);
       m2.userData.deco = name4;
       foliage.plant(m2, name4);
-      group3.add(m2);
+      group4.add(m2);
     }
   }, "place");
   for (const [a2, b2] of open.top) place3(deco.top, a2, b2, r2.y + r2.h, false);
@@ -97868,12 +97952,12 @@ function redShrine(x2, y2) {
   return m2;
 }
 __name(redShrine, "redShrine");
-function empty(group3) {
-  group3.traverse((o2) => {
+function empty(group4) {
+  group4.traverse((o2) => {
     if (o2.geometry) o2.geometry.dispose();
     if (o2.userData.ownsMap) o2.material.map.dispose();
   });
-  group3.clear();
+  group4.clear();
 }
 __name(empty, "empty");
 var DOOR_H = 2.3;
@@ -100949,6 +101033,7 @@ addEventListener("keydown", (e2) => {
     key3(e2);
     return;
   }
+  if (options2.isTyping() && options2.key(e2)) return;
   if (playtest && !watch && notes.key(e2)) return;
   usingPad = false;
   wake();
@@ -101434,7 +101519,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"6b8cbb5"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "8aed0bd981f0" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"0a32ee4"} \xB7 built ${true ? "2026-12-16" : "?"} \xB7 sim ${true ? "8aed0bd981f0" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -101486,6 +101571,21 @@ var options2 = createOptionsScreen({ version: VERSION2, guide: hudTips.guide, so
   lab: labRows(),
   // (TRIP-437..442, TRIP-477: lab.js)
   playtest: [
+    // (TRIP-526: whose runs and notes these are; the code, typed or picked a character at a time)
+    {
+      name: "Tester code",
+      value: /* @__PURE__ */ __name(() => {
+        const t2 = tester();
+        return t2 === "anon" ? "None \xB7 uploads say anon" : t2;
+      }, "value"),
+      entry: { size: CODE_SIZE, chars: CODE_CHARS, enter: /* @__PURE__ */ __name((code) => {
+        try {
+          return enterCode(code, localStorage);
+        } catch {
+          return [true, "This browser keeps no settings."];
+        }
+      }, "enter") }
+    },
     { name: "Body hitbox", key: "B", value: /* @__PURE__ */ __name(() => onOff(showBox), "value"), flip: /* @__PURE__ */ __name(() => {
       showBox = !showBox;
     }, "flip") },
@@ -102456,14 +102556,20 @@ function installId() {
   }
 }
 __name(installId, "installId");
-var tester = null;
 try {
-  if (playtest) tester = testerName(location.search, localStorage);
+  if (playtest) codeFromLink(location.search, localStorage);
 } catch {
 }
+var tester = /* @__PURE__ */ __name(() => {
+  try {
+    return playtest ? testerName(localStorage) : "anon";
+  } catch {
+    return "anon";
+  }
+}, "tester");
 var uploads = /* @__PURE__ */ __name(() => {
   try {
-    return JSON.parse(localStorage.getItem(UPLOAD_KEY) || "[]");
+    return JSON.parse(localStorage.getItem(UPLOAD_KEY) || "[]").map(privateUpload);
   } catch {
     return [];
   }
@@ -102478,7 +102584,7 @@ var sameRun = /* @__PURE__ */ __name((a2, b2) => uploadKey(a2) === uploadKey(b2)
 function uploadOf(r2, log2 = replay.log.slice()) {
   const install = installId();
   if (!canShare || !sharing || watch || !install) return null;
-  return uploadBody(r2, { install, tester, build: BUILD, replay: { ...replay, log: log2 } });
+  return uploadBody(r2, { install, tester: tester(), build: BUILD, replay: { ...replay, log: log2 } });
 }
 __name(uploadOf, "uploadOf");
 function shareRun(r2) {
@@ -102571,7 +102677,7 @@ function noteState(w2) {
 }
 __name(noteState, "noteState");
 function saveNote(note, media) {
-  const full = { ...note, ...noteState(world) };
+  const full = { ...note, ...noteState(world), tester: tester(), testerCodes: 1 };
   if (run) {
     run.notes.push(full);
     shareRun(runRecord("ongoing", world));

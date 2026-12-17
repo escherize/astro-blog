@@ -485,6 +485,11 @@
       #options .cell.action { grid-column: 1 / 5; justify-content: center; gap: 10px; font: 800 1.15rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
       #options .cell.on { border-color: var(--ink); background: #fff; box-shadow: 0 3px 0 var(--ink); }
       #options .cell.wait { border-color: var(--ink); background: var(--gold); color: var(--strong); font-weight: 800; animation: nudge 1.2s ease-in-out infinite; }
+      /* a tester code being typed (TRIP-526): its slots, the one at the cursor in ink */
+      #options .cell.typing { justify-content: flex-start; padding-block: 0; border-color: var(--ink); background: var(--gold); }
+      #options .slots { display: flex; gap: 6px; }
+      #options .slot { min-width: 1.5rem; padding-block: 0; font-size: 1.15rem; }
+      #options .slot.at { color: #fff; background: var(--ink); }
       #options .rule { grid-column: 1 / 5; height: 0; border-top: 2px dashed #e3d6c7; margin: 4px 0; }
       #options .cap, #note .cap { display: inline-block; min-width: 1.1rem; padding: 2px 7px; text-align: center; font: 800 1rem/1.2 Nunito;
         color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 7px; }
@@ -631,7 +636,7 @@
       <div id="start-share" class="sticker" role="dialog" aria-labelledby="share-title">
         <h2 id="share-title">Before you play: run uploads</h2>
         <p>To balance the game, each run you play is sent to its developer: your moves, your build, the rooms and how far you got.<span data-playtest> A playtest note you take (F) is sent too, with its picture and voice clip.</span></p>
-        <p>Each upload carries a random id made in this browser. <b>Nothing else about you is kept:</b> no name<span data-playtest> (except the tester name a playtest link gives)</span>, no email, no IP address. <a href="https://escherize.netlify.app/three-corners/privacy.html" target="_blank" rel="noopener">What is sent, and why</a></p>
+        <p>Each upload carries a random id made in this browser. <b>Nothing else about you is kept:</b> no name<span data-playtest> (except the tester name a playtest code gives)</span>, no email, no IP address. <a href="https://escherize.netlify.app/three-corners/privacy.html" target="_blank" rel="noopener">What is sent, and why</a></p>
         <div class="pick"><button id="share-on">Share runs</button><button id="share-off">Don't share</button></div>
         <p class="later">Change it any time: O, or Options.</p>
       </div>
@@ -641,6 +646,7 @@
           <div class="fold sticker">
             <p><b>Take a note</b> with F, or L3 on a pad. The game freezes: box what you mean, pick tags, and hold a button to say it. The note keeps the picture, your voice, the tags and what was going on in the game.</p>
             <p><b>Runs and notes upload by themselves</b> for game balance. O, or Options &gt; Game, turns sharing off.</p>
+            <p><b>Got a tester code?</b> Enter it once in Options &gt; Playtest, or open the link it came with. Your runs and notes then carry your tester name.</p>
             <p><b>Controls</b> are in the line above. Options (Esc, or Start on a pad) changes them.</p>
           </div>
         </details>
