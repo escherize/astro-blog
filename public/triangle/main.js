@@ -92422,14 +92422,25 @@ var PLANT = /clover|daisies|strawberry|mushrooms|glowcaps/;
 var LEAF = { glowcaps: 8378056, mushrooms: 13207402 };
 var round3 = new du(1, 10);
 var flat2 = new ha(1, 1);
-function flashable(material2) {
+function flashable(material2, warden = false) {
   const flash2 = { value: NONE };
   material2.userData.flash = flash2;
   material2.onBeforeCompile = (sh2) => {
     sh2.uniforms.flash = flash2;
-    sh2.fragmentShader = "uniform vec4 flash;\n" + sh2.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, flash.rgb, flash.a);");
+    const weapon = warden ? `
+      vec2 p = vMapUv * vec2(textureSize(map, 0)) - vec2(6.0 * 310.0, 0.0);
+      p.y = 251.0 - p.y;
+      if (flash.g == 1.0 && p.x < 265.0 && p.y > 40.0 && p.y < 134.0) {
+        float edge = 190.0 + 28.0 * smoothstep(80.0, 94.0, p.y);
+        amount *= 1.0 - smoothstep(edge, edge + 6.0, p.x);
+      }` : "";
+    sh2.fragmentShader = "uniform vec4 flash;\n" + sh2.fragmentShader.replace("#include <map_fragment>", `
+      #include <map_fragment>
+      float amount = flash.a;
+      ${weapon}
+      diffuseColor.rgb = mix(diffuseColor.rgb, flash.rgb, amount);`);
   };
-  material2.customProgramCacheKey = () => "flashable";
+  material2.customProgramCacheKey = () => warden ? "flashable-warden" : "flashable";
   return material2;
 }
 __name(flashable, "flashable");
@@ -95476,6 +95487,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Warden: his flail stays visible when you hit him mid-charge.",
     "Rooms build a little faster.",
     "Foreman: damage numbers no longer cover his dynamite warning.",
     "Earning Platinum and Clutch together shows both, one above the other.",
@@ -102027,7 +102039,7 @@ __name(dropEnemyMesh, "dropEnemyMesh");
 function enemyMesh(e2) {
   const [w2, h2] = size2(e2.kind);
   const body3 = sticker(enemyArt(e2));
-  flashable(body3.material);
+  flashable(body3.material, e2.kind instanceof Boss);
   dressSticker(body3);
   ice.reflect(body3);
   const alert = nameLabel("!", false);
@@ -104600,7 +104612,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"70680d4"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "4616d6d7ee39" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"86f1d86"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "4616d6d7ee39" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
