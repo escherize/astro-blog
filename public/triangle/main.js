@@ -95487,6 +95487,8 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Bell-Keeper: her health bar no longer hides the attack warning.",
+    "Castle: the well room no longer shows a fake doorway at the end of a plank.",
     "Thornmother: the damage from her charge shows clearly above her thorns.",
     "Forest: background pines no longer look like spikes on low planks.",
     "Warden: his flail stays visible when you hit him mid-charge.",
@@ -96796,7 +96798,7 @@ var DETAIL = {
     for (let i2 = 0; i2 < Math.max(2, w2 / 7); i2++) crystals(g2, hash(i2 + 2.1) * (w2 - 2) + 1, 0.8 + hash(i2 + 2.2) * (h2 - 2), i2);
   },
   // courses of dressed stone, and a dark arched niche or two
-  Castle(g2, { w: w2, h: h2 }) {
+  Castle(g2, { w: w2, h: h2, name: name4 }) {
     g2.lineWidth = 0.05;
     for (let y2 = 0.75, row = 0; y2 < h2; y2 += 0.75, row++) {
       g2.strokeStyle = "rgba(10,6,8,0.32)";
@@ -96816,6 +96818,7 @@ var DETAIL = {
       g2.lineTo(w2, y2 - 0.07);
       g2.stroke();
     }
+    if (name4 === "well") return;
     for (let i2 = 0; i2 < Math.max(1, Math.floor(w2 / 9)); i2++) niche(g2, (i2 + 0.5) * (w2 / Math.max(1, Math.floor(w2 / 9))) + (hash(i2 + 3.3) - 0.5) * 2, Math.min(h2 - 3.2, 2.6 + hash(i2 + 3.4) * 2));
   },
   // sheets of ice in the granite, cracked, frost along the roof
@@ -102423,6 +102426,43 @@ function keeperMarks(e2, ex, ey, w2, h2, marks3, now) {
   else marks3.push({ art: "bell", x: ex, y: ey + h2 + 1.3, w: 1, h: 1, turn: swing2, z: 0.7 });
 }
 __name(keeperMarks, "keeperMarks");
+var keeperHud;
+function measureKeeperHud() {
+  const cards = [bossEl, whereEl, parEl, statusEl].map((el2) => el2.getBoundingClientRect()).filter((r2) => r2.width);
+  if (pointsEl.firstElementChild) {
+    const r2 = pointsEl.getBoundingClientRect();
+    const urgent = pointsEl.firstElementChild.classList.contains("urgent");
+    const pad = urgent ? 4 * view3.ui : 0;
+    cards.push({ left: r2.left - pad, right: r2.right + pad + (urgent ? r2.width * 0.08 : 0), bottom: r2.bottom + pad + (urgent ? r2.height * 0.04 : 0) });
+  }
+  keeperHud = { cards, ui: view3.ui, width: view3.w, y: view3.y };
+}
+__name(measureKeeperHud, "measureKeeperHud");
+function clearKeeperTells(alert, bells) {
+  if (!keeperHud || keeperHud.ui !== view3.ui || keeperHud.width !== view3.w || keeperHud.y !== view3.y) measureKeeperHud();
+  const unit5 = view3.h * camera.zoom / VIEW_H;
+  const top = camera.position.y + view3.h / (2 * unit5);
+  function below(mark2, radius) {
+    const x2 = view3.w / 2 + (mark2.x - camera.position.x) * unit5;
+    for (const r2 of keeperHud.cards) {
+      const beyond = Math.max(0, r2.left - x2 - radius * unit5, x2 - r2.right - radius * unit5);
+      const limit = top - (r2.bottom - view3.y) / unit5 - radius + 2 * beyond / unit5;
+      mark2.y = Math.min(mark2.y, limit);
+    }
+  }
+  __name(below, "below");
+  const point2 = alert.position, original = point2.y;
+  below(point2, 0.56);
+  for (const bell of bells) {
+    const high = bell.y;
+    below(bell, 0.76);
+    if (bell.x === point2.x && (point2.y !== original || bell.y !== high) && bell.y < point2.y + 1.1) {
+      bell.x += 1.4;
+      below(bell, 0.76);
+    }
+  }
+}
+__name(clearKeeperTells, "clearKeeperTells");
 function thornMarks(marks3, now) {
   for (const t2 of world.thorns.toArray()) {
     const what = t2.what.constructor.name;
@@ -104615,7 +104655,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"6179222"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "4616d6d7ee39" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"dbc53f0"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "4616d6d7ee39" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -104859,6 +104899,13 @@ function drawBossBar() {
   if (bossEl.style.display !== (b2 ? "block" : "none")) bossEl.style.display = b2 ? "block" : "none";
   if (b2) setFill(bossFill, b2.hp / b2.max_hp);
   if (b2) setText(bossName, BOSS_NAMES[b2.kind.constructor.name]);
+  const keeper2 = b2?.kind.constructor.name === "BellKeeper";
+  bossEl.classList.toggle("keeper", keeper2);
+  const edge = keeper2 && cardBox ? `${Math.ceil(cardBox.right) + 8}px` : "";
+  if (bossEl.style.getPropertyValue("--hero-edge") !== edge) {
+    bossEl.style.setProperty("--hero-edge", edge);
+    keeperHud = null;
+  }
   const mark2 = b2 ? phase_marks(b2.kind).toArray()[b2.phase - 1] : void 0, left = mark2 === void 0 ? "" : `${mark2}%`;
   if (bossMark.style.left !== left) {
     bossMark.style.left = left;
@@ -106582,6 +106629,7 @@ function frameBody(now) {
     if (myClass === "Trickster") cards.push(...cardFan(m2, swingPart(p2)));
     if (p2.materials > 0) cards.push(...sparkFan(m2, swingPart(p2), p2.materials));
   });
+  let keeperAlert;
   const marks3 = [];
   if (p2.venom > 0 && p2.doses > 0 && p2.hp > 0) {
     const k2 = 0.85 * (1 + 0.3 * (calm ? 0 : Math.max(0, 1 - (now - youBitten) / 250)));
@@ -106662,6 +106710,7 @@ function frameBody(now) {
       heads.push(body3.position.x, ey + pose.dy + (artOf(e2).flies ? h2 / 2 : tall * 0.72));
     }
     const warn = e2.hp > 0 && telegraphing(e2) && !death?.idle;
+    if (warn && kind2 === "BellKeeper") keeperAlert = alert;
     alert.visible = warn;
     alert.position.set(ex, (artOf(e2).flies ? ey + h2 / 2 + tall / 2 : ey + tall) + 0.7, 0.7);
     alert.scale.setScalar(1.7);
@@ -106866,7 +106915,6 @@ function frameBody(now) {
     flying2[heart2 ? "heart" : "shard"].push({ x: d2.x, y: d2.y + drop_size / 2 + 0.05 + bob, w: heart2 ? 0.55 : 0.55, h: heart2 ? 0.55 : 0.75 });
   }
   for (const bolt of flying2.bolt) bolt.faded = nearHead(bolt.x, bolt.y, heads);
-  for (const k2 of Object.keys(ART)) SHOW[k2](flying2[k2]);
   const glide = 1 - Math.exp(-9.75 * frameDt);
   const zoomTo = death && !calm ? DEATH.zoom : 1;
   if (camera.zoom !== zoomTo) {
@@ -106893,6 +106941,11 @@ function frameBody(now) {
   cam.jolt = fx.camera(now, VIEW_H / camera.zoom / view3.h);
   camera.position.x = gx + (tx - gx) * ease + cam.jolt.x;
   camera.position.y = gy + (ty - gy) * ease + cam.jolt.y;
+  if (keeperAlert) {
+    if ((frames + 1) % 15 === 0) drawHudLabels(p2);
+    clearKeeperTells(keeperAlert, flying2.bell);
+  }
+  for (const k2 of Object.keys(ART)) SHOW[k2](flying2[k2]);
   const swung2 = active_hitbox(p2);
   fx.rustle(swung2 instanceof Some ? swung2[0] : null, now);
   fx.draw(now);
@@ -107007,29 +107060,32 @@ function frameBody(now) {
       placeOver(speech, x2, toScreen(wx, clear3)[1]);
     } else placeOver(speech, x2, y2);
   }
-  if (++frames % 15 === 0) {
-    if (watch) drawWatch();
-    const classless = class_name(world) === "No class";
-    setText(whoEl, classless ? "Choose a class" : class_name(world));
-    setText(lvlEl, classless ? "" : `Lv ${p2.lvl}`);
-    const boss2 = is_boss2(world.depth), cleared = room_cleared(world) && world.depth > 0;
-    let where = room_label(world);
-    if (difficulty_name(world) !== "normal" && world.depth > 0) where += ` \xB7 ${difficulty_name(world)}`;
-    if (world.peak && world.depth > 0) where += ` \xB7 Peak ${world.peak}`;
-    if (cleared && !is_rest(world.depth)) where += " \xB7 cleared";
-    setText(whereEl, where);
-    if (whereEl.className !== (boss2 ? "boss" : cleared ? "cleared" : "")) whereEl.className = boss2 ? "boss" : cleared ? "cleared" : "";
-    let pts = spend_reminder(world) ? `<span class="pill gold${p2.points > 1 ? " urgent" : ""}">Press ${treeKey()} to spend ${p2.points} point${p2.points > 1 ? "s" : ""}</span>` : "";
-    const route = p2.route.toArray();
-    if (route.length) pts += `<span class="pill plan">Next: ${treeScreen.nodeName(route.at(-1))} \xB7 ${plan_points(world)} pt${plan_points(world) === 1 ? "" : "s"}</span>`;
-    setHtml(pointsEl, pts);
-    const r2 = statusEl.getBoundingClientRect();
-    cardBox = { left: r2.left / view3.ui, right: r2.right / view3.ui, top: (r2.top - view3.y) / view3.ui, bottom: (r2.bottom - view3.y) / view3.ui };
-  }
+  if (++frames % 15 === 0 && !keeperAlert) drawHudLabels(p2);
   treeScreen.draw();
   requestAnimationFrame(frame);
 }
 __name(frameBody, "frameBody");
+function drawHudLabels(p2) {
+  if (watch) drawWatch();
+  const classless = class_name(world) === "No class";
+  setText(whoEl, classless ? "Choose a class" : class_name(world));
+  setText(lvlEl, classless ? "" : `Lv ${p2.lvl}`);
+  const boss2 = is_boss2(world.depth), cleared = room_cleared(world) && world.depth > 0;
+  let where = room_label(world);
+  if (difficulty_name(world) !== "normal" && world.depth > 0) where += ` \xB7 ${difficulty_name(world)}`;
+  if (world.peak && world.depth > 0) where += ` \xB7 Peak ${world.peak}`;
+  if (cleared && !is_rest(world.depth)) where += " \xB7 cleared";
+  setText(whereEl, where);
+  if (whereEl.className !== (boss2 ? "boss" : cleared ? "cleared" : "")) whereEl.className = boss2 ? "boss" : cleared ? "cleared" : "";
+  let pts = spend_reminder(world) ? `<span class="pill gold${p2.points > 1 ? " urgent" : ""}">Press ${treeKey()} to spend ${p2.points} point${p2.points > 1 ? "s" : ""}</span>` : "";
+  const route = p2.route.toArray();
+  if (route.length) pts += `<span class="pill plan">Next: ${treeScreen.nodeName(route.at(-1))} \xB7 ${plan_points(world)} pt${plan_points(world) === 1 ? "" : "s"}</span>`;
+  setHtml(pointsEl, pts);
+  const r2 = statusEl.getBoundingClientRect();
+  keeperHud = null;
+  cardBox = { left: r2.left / view3.ui, right: r2.right / view3.ui, top: (r2.top - view3.y) / view3.ui, bottom: (r2.bottom - view3.y) / view3.ui };
+}
+__name(drawHudLabels, "drawHudLabels");
 var started = false;
 var loading = { state: "loading", bytes: 0, total: 0, failed: [], ms: {}, holds: 0, heldMs: 0, late: /* @__PURE__ */ new Set() };
 window.game.loading = loading;

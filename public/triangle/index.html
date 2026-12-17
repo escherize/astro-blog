@@ -270,6 +270,14 @@
       #boss { top: 68px; padding: 6px 12px 10px; display: none; }
       #boss b { display: block; font: 800 1.15rem/1.2 "Baloo 2", system-ui; color: var(--strong); margin-bottom: 5px; }
       #boss .bar { position: relative; height: 16px; background: #f6dcc8; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
+      /* Keep the Bell-Keeper's bar still and clear of both the swinging bell and the ! (TRIP-574).
+         At larger text sizes trim the space around the name and track, above the attack prompt. */
+      #boss.keeper { --w: clamp(172px, 34cqh, 320px); box-sizing: border-box; left: max(50%, var(--hero-edge, 268px) + var(--w) / 2); }
+      @container (height < 700px) {
+        #boss.keeper { top: 63px; padding: 1px 9px 2px; }
+        #boss.keeper b { line-height: 1; margin-bottom: 0; }
+        #boss.keeper .bar { height: clamp(7px, 6cqh - 24px, 14px); }
+      }
       #boss-fill { position: absolute; top: 0; bottom: 0; left: 0; background: #ff6f00; }
       /* where the boss's next phase begins (TRIP-375) */
       #boss-mark { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--ink); display: none; }
