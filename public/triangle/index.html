@@ -388,6 +388,19 @@
       :root.calm #arrive { transform: translateX(-50%); } /* it fades, without the swell */
       /* an achievement earned (TRIP-302): a card top right that holds, then fades; the run goes on */
       #toasts { position: fixed; top: 34px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+      /* At 150% the stamped clock and first-run tip reach into the achievement column. */
+      @container (max-height: 540px) {
+        #toasts.below-par { top: 64px; }
+        #toasts.below-par.below-tip { top: 98px; }
+        /* Leave a right-side clear and its door labels visible. */
+        #toasts.below-par.stamp-right { top: 158px; right: auto; left: 12px; align-items: flex-start; }
+        /* Share the heading line when a fifth card below status or a sixth below par would clip. */
+        #toasts.below-par.stamp-right:has(> :nth-child(5)) div,
+        #toasts.below-par:has(> :nth-child(6)) div {
+          display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; padding-block: 2px;
+        }
+        #toasts.below-par span { grid-column: 1 / -1; }
+      }
       #toasts div { padding: 4px 14px 6px; animation: levelfade 3.5s linear forwards; }
       #toasts small { display: block; font: 800 0.8rem/1.2 Nunito, system-ui; color: var(--green); }
       #toasts b { display: block; font: var(--title); color: var(--strong); }

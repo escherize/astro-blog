@@ -95809,6 +95809,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "At large text sizes, achievement pop-ups no longer cover the par timer.",
     "Mine rest stop: the healing heart is easy to spot.",
     "Mine goblins stay visible when they turn around.",
     "Castle treasure rooms: no false floor line across the pit.",
@@ -105006,7 +105007,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"2be024c"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"e614f6b"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -105774,6 +105775,10 @@ function drawPar() {
   const c2 = world.clock[0], show = !!c2 && !(world.hideaway instanceof Some);
   parEl.style.display = show ? "" : "none";
   const tip = show && world.depth === 1 && delta.get().runs === 0;
+  const stamped = show && c2.took[0] != null;
+  if (!stamped) toasts.classList.remove("stamp-right");
+  if (stamped || !show || !toasts.childElementCount) toasts.classList.toggle("below-par", stamped);
+  toasts.classList.toggle("below-tip", tip);
   if (parTip.style.display !== (tip ? "" : "none")) parTip.style.display = tip ? "" : "none";
   if (!show) return;
   const took = c2.took[0], t2 = took ?? world.room_time;
@@ -105811,6 +105816,7 @@ __name(drawCombo, "drawCombo");
 var PLATINUM_KEY = "trip.platinum";
 function stampText(ev, now) {
   const { x: x2, y: y2 } = world.players.head, t2 = clockText(ev.took);
+  toasts.classList.toggle("stamp-right", toScreen(x2, y2)[0] > view3.w / view3.ui / 2);
   if (ev.stamp instanceof Platinum) popTokens(now);
   if (ev.stamp instanceof Platinum) {
     let seen2 = true;
