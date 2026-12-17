@@ -95809,6 +95809,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Castle boars: their health bar is no longer hidden behind their ears.",
     "Mine hidden rooms: the chest is the brightest thing in the room, and the hearts no longer overlap.",
     "Spire hidden rooms: the chest is no longer buried in altar clutter.",
     "Spire: the offscreen-enemy arrow no longer covers a bat you can already see.",
@@ -102739,6 +102740,21 @@ function sowMarks(e2, ex, ey, w2, h2, tall, marks3, now) {
   }
 }
 __name(sowMarks, "sowMarks");
+var chargerHud;
+function chargerCeiling(x2, radius) {
+  if (!chargerHud || chargerHud.box !== cardBox || chargerHud.level !== world.level || chargerHud.ui !== view3.ui || chargerHud.width !== view3.w || chargerHud.y !== view3.y) {
+    const cards = [whereEl, parEl, statusEl, pointsEl, bossEl, parTip].map((el2) => el2.getBoundingClientRect()).filter((r2) => r2.width && r2.height);
+    chargerHud = { cards, box: cardBox, level: world.level, ui: view3.ui, width: view3.w, y: view3.y };
+  }
+  const unit5 = view3.h * camera.zoom / VIEW_H;
+  const center = view3.w / 2 + (x2 - camera.position.x) * unit5;
+  let bottom = 25 * view3.ui;
+  for (const r2 of chargerHud.cards) {
+    if (center + radius * unit5 > r2.left && center - radius * unit5 < r2.right) bottom = Math.max(bottom, r2.bottom - view3.y);
+  }
+  return camera.position.y + (view3.h / 2 - bottom - 2) / unit5;
+}
+__name(chargerCeiling, "chargerCeiling");
 function plateMarks(e2, ex, ey, h2, barW, marks3, now, open = e2.mode.constructor.name === "Recover") {
   const loose2 = open && !death?.idle, k2 = 0.6;
   const rattle = loose2 && !calm ? Math.sin(now / 45) * 0.1 : 0;
@@ -105088,7 +105104,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"f7a9b82e"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"a2537e87"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "317deb17f2b7" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -107175,10 +107191,35 @@ function frameBody(now) {
         marks3.push({ art: "Stun", x: ex + Math.cos(a2) * 0.5, y: head + 0.05 + Math.sin(a2) * 0.13, w: 0.3, h: 0.3 });
       }
     }
+    const boar = kind2 === "Charger", barH = boar ? h2 + 0.3 : h2;
+    let barY = ey + barH + 0.3, badgeH = barH, plateH = barH, side2 = 0, edge = 0;
+    if (boar && !gone && ey < camera.position.y + camera.top / camera.zoom) {
+      const ceiling3 = chargerCeiling(ex, barW / 2 + 0.05);
+      if (barY + 0.06 > ceiling3) {
+        const gap = camera.position.y + (0.5 - 29.5 / uiHigh()) * VIEW_H / camera.zoom;
+        if (gap > barY) barY = gap;
+      }
+      plateH = Math.min(barH, chargerCeiling(ex + barW / 2 + 0.36, 0.3) - ey - 0.62);
+      if (is_elite(e2)) badgeH = Math.min(barH, chargerCeiling(ex - barW / 2 - 0.325, 0.28) - ey - 0.58);
+      const rowH = !ails.length ? 0 : e2.ail.stacks > 0 ? 1.25 : 0.5;
+      if (ceiling3 - barY < rowH + (warn ? 1.2 : 0)) {
+        side2 = ex - camera.position.x - camera.left / camera.zoom < 3 + ails.length * 0.42 ? 1 : -1;
+        edge = Math.max(1.12, barW / 2 + (side2 > 0 || is_elite(e2) ? 0.72 : 0));
+        if (warn) {
+          const x2 = ex + side2 * (edge + 0.6);
+          alert.position.set(x2, Math.min(ey + 0.96, chargerCeiling(x2, 0.5) - 0.5), 0.7);
+          edge += 1.2;
+        }
+      } else if (warn) alert.position.y = barY + rowH + 0.68;
+    }
     ails.forEach((name4, i2) => {
       const doses = name4 === "Poison" && e2.ail.stacks > 0, bite = doses && !calm ? Math.max(0, 1 - (now - (bitten.get(e2.id) ?? -1e9)) / 250) : 0;
       const k2 = (doses ? 0.85 : 0.36) * (1 + 0.3 * bite);
-      marks3.push({ art: doses ? `Poison${Math.min(e2.ail.stacks, 5)}` : name4, x: ex + (i2 - (ails.length - 1) / 2) * 0.42, y: ey + h2 + 0.62 + (k2 - 0.36) / 2, w: k2, h: k2 });
+      const radius = k2 * (doses ? 0.27 : 0.5);
+      const x2 = side2 ? ex + side2 * (edge + radius) : ex + (i2 - (ails.length - 1) / 2) * 0.42;
+      const y2 = side2 ? Math.min(ey + (warn ? 0.96 : 1.22), chargerCeiling(x2, radius) - k2 / 2) : ey + barH + 0.62 + (k2 - 0.36) / 2;
+      if (side2) edge += radius * 2 + 0.06;
+      marks3.push({ art: doses ? `Poison${Math.min(e2.ail.stacks, 5)}` : name4, x: x2, y: y2, w: k2, h: k2 });
     });
     if (e2.hp > 0) healMarks(e2.id, ex, ey + h2 / 2, HEAL.them, 0.53, marks3, now);
     if (e2.hp > 0 && kind2 === "Mender") menderMarks(e2, ex, ey, w2, h2, tall, marks3, now);
@@ -107186,13 +107227,13 @@ function frameBody(now) {
     if (e2.hp > 0 && kind2 === "Totem") totemMarks(e2, ex, ey, marks3);
     if (e2.hp > 0 && kind2 === "Gravedigger") diggerMarks(e2, ex, ey, w2, h2, tall, marks3, now);
     if (e2.hp > 0 && kind2 === "Thornmother") sowMarks(e2, ex, ey, w2, h2, tall, marks3, now);
-    if (e2.hp > 0 && kind2 === "Charger") plateMarks(e2, ex, ey, h2, barW, marks3, now);
+    if (e2.hp > 0 && boar) plateMarks(e2, ex, ey, plateH, barW, marks3, now);
     if (e2.hp > 0 && kind2 === "Wisp") wispMarks(e2, ex, ey, h2, px, py, marks3);
     if (e2.hp > 0 && kind2 === "Foreman") foremanMarks(e2, ex, ey, w2, h2, marks3, now);
     if (e2.hp > 0 && kind2 === "Boss") wardenMarks(e2, ex, ey, w2, h2, barW, px, marks3, now);
     if (e2.hp > 0 && kind2 === "BellKeeper") keeperMarks(e2, ex, ey, w2, h2, marks3, now);
     if (e2.hp > 0 && is_boss(e2.kind)) roarMarks(e2, ex, ey, w2, h2, marks3, now);
-    if (e2.hp > 0 && is_elite(e2)) eliteMarks(e2, ex, ey, h2, wide, tall, barW, marks3, now);
+    if (e2.hp > 0 && is_elite(e2)) eliteMarks(e2, ex, ey, badgeH, wide, tall, barW, marks3, now);
     else if (e2.hp > 0 && gold) {
       const r2 = Math.max(wide, tall) * 1.5 * (calm ? 1 : 0.85 + 0.15 * Math.sin(now / 260 + e2.id));
       marks3.push({ art: "auraGold", x: ex, y: artOf(e2).flies ? ey + h2 / 2 : ey + tall / 2, w: r2, h: r2, z: 0.53 - Object.keys(ART).indexOf("auraGold") * 0.02 });
@@ -107214,8 +107255,8 @@ function frameBody(now) {
     }
     const frac = e2.hp / e2.max_hp;
     bar.scale.x = Math.max(frac, 1e-3);
-    bar.position.set(ex - barW * (1 - frac) / 2, ey + h2 + 0.3, 0);
-    frame2.position.set(ex, ey + h2 + 0.3, -0.05);
+    bar.position.set(ex - barW * (1 - frac) / 2, barY, 0);
+    frame2.position.set(ex, barY, -0.05);
   }
   for (const id3 of [...enemyMeshes.keys()]) if (!here.has(id3)) dropEnemyMesh(id3);
   thornMarks(marks3, now);
