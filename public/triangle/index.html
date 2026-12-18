@@ -314,6 +314,10 @@
       .lvl.platinum { color: #eef4fb; }
       .lvl.jackpot { color: #ffd54f; font-size: 28px; -webkit-text-stroke: 7px var(--ink); text-shadow: 0 3px 0 var(--ink); } /* (TRIP-257: inked to read on its gold flare) */
       .lvl.clutch { color: #ff7043; font-size: 30px; } /* (TRIP-257: a narrow escape, louder than the stamp under it) */
+      /* an attack signature's payoff word (TRIP-593): a crit's size and ink, popped like the level banner, above the foe's bar;
+         a wall splat in the open-guard orange, a finisher in gold */
+      .float.payoff { color: #ffd54f; font-size: 40px; -webkit-text-stroke: 8px var(--ink); text-shadow: 0 4px 0 var(--ink); animation: levelup 0.9s ease-out forwards; }
+      .float.payoff.splat { color: #ff7043; font-size: 34px; }
       /* the LEVEL banner (TRIP-29): big and gold, it pops, holds a moment, then rises away */
       .levelup { color: #ffd54f; font-size: 48px; -webkit-text-stroke: 9px var(--ink); text-shadow: 0 5px 0 var(--ink); animation: levelup 1.3s ease-out forwards; }
       @keyframes levelup {
