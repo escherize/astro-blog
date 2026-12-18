@@ -100192,6 +100192,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-18", lines: [
+    "Bought palettes and trims show again with the Stickers lab on.",
     "Hidden-room cracks sit on the wall again."
   ] },
   { date: "2026-12-17", lines: [
@@ -102669,6 +102670,7 @@ if (stOn > 0.5 && diffuseColor.a > 0.05) {
 var dressed = /* @__PURE__ */ new Set();
 function dressSticker(mesh, own3 = false, minWidth = 0) {
   const mat = mesh.material, before = mat.onBeforeCompile, key5 = mat.customProgramCacheKey;
+  const beforeKey = before?.toString() ?? "";
   mesh.geometry.dispose();
   mesh.geometry = new ha(1, 1, GRID, GRID);
   const sheet2 = {
@@ -102697,7 +102699,7 @@ function dressSticker(mesh, own3 = false, minWidth = 0) {
     sh2.vertexShader = VERT_HEAD + sh2.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n" + VERT_BODY);
     sh2.fragmentShader = FRAG_HEAD + sh2.fragmentShader.replace("#include <opaque_fragment>", FRAG_BODY + "#include <opaque_fragment>");
   };
-  mat.customProgramCacheKey = () => (key5 ? key5.call(mat) : "") + "+sticker";
+  mat.customProgramCacheKey = () => `${key5?.call(mat) ?? ""}|${beforeKey}+sticker`;
   mat.forceSinglePass = true;
   mat.needsUpdate = true;
   const shadow = new Bs(mesh.geometry, new Xs({
@@ -109650,7 +109652,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"f20582b7"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"78d68fe6"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
