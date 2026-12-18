@@ -99138,6 +99138,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Rest stops: the next-zone preview fits on screen.",
     "Trailhead teachers name the technique they teach you.",
     "Lab: attack combos for the Knight, Thief and Warrior (Options \u2192 Visual lab \u2192 Attack combos).",
     "Treasure-room signs say exactly what going over par or slipping will cost.",
@@ -105498,7 +105499,8 @@ function syncSigns() {
     const z2 = zone_at(world.depth), got = stampsOf(z2);
     post2(5, 0, signCard([`${ZONES3[z2].name} stamps`, ...STAMPS.map(([, name4], i2) => `${stampMarks([got[i2]])} ${name4}`), `All three: +${PAY.stamps} Delta`]), [0], POST_H + 1);
     const board2 = briefCard(z2 + 1), leg = board2.geometry.parameters.width / 2 - 0.8;
-    post2(22, 0, board2, [-leg, leg], POST_H + 0.5);
+    if (z2 === 1) post2(17, 0, board2, [], 4.05);
+    else post2(22, 0, board2, [-leg, leg], POST_H + 0.5);
   }
   const th2 = trailhead2(world);
   if (!(th2 instanceof Some)) return;
@@ -105509,10 +105511,15 @@ function briefCard(zone) {
   const rows2 = briefing(zone).toArray();
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d");
   const big = '800 40px "Baloo 2", system-ui, sans-serif', name4 = '800 30px "Baloo 2", system-ui, sans-serif', tip = '700 26px "Baloo 2", system-ui, sans-serif';
-  const pad = 14, row = 100, face = 92, left = 22 + face + 16;
+  const pad = 14, row = zone === 2 ? 124 : 100, face = 92, left = 22 + face + 16;
   const title = `Ahead: the ${ZONES3[zone].name}`, ask3 = zone_ask(zone), head = ask3 ? 96 : 58;
+  const tips = rows2.map(({ tip: tip2 }) => {
+    if (zone !== 2) return [tip2];
+    const split5 = tip2.lastIndexOf(" ", Math.ceil(tip2.length / 2));
+    return [tip2.slice(0, split5), tip2.slice(split5 + 1)];
+  });
   g2.font = tip;
-  const wt2 = Math.max(g2.measureText(ask3).width + 44 - left, ...rows2.map((r2) => g2.measureText(r2.tip).width));
+  const wt2 = Math.max(g2.measureText(ask3).width + 44 - left, ...tips.flat().map((line3) => g2.measureText(line3).width));
   g2.font = big;
   const w2 = Math.ceil(Math.max(g2.measureText(title).width + 44, left + wt2 + 24)), h2 = pad * 2 + head + rows2.length * row;
   c2.width = w2;
@@ -105540,7 +105547,7 @@ function briefCard(zone) {
     g2.fillText(r2.name, left, y2 + 34);
     g2.font = tip;
     g2.fillStyle = "#5b4a43";
-    g2.fillText(r2.tip, left, y2 + 68);
+    tips[i2].forEach((line3, j2) => g2.fillText(line3, left, y2 + 68 + j2 * 30));
   });
   const map5 = new Vh(c2);
   map5.colorSpace = Je;
@@ -108566,7 +108573,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"3e62165a"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "baae014c6ed0" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"7174154c"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "baae014c6ed0" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
