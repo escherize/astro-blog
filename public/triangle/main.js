@@ -97564,6 +97564,7 @@ __name(line2, "line");
 var chain2 = /* @__PURE__ */ __name((THREE, map5, len) => line2(THREE, map5, CHAIN.w, CHAIN.period, len), "chain");
 var VINE = { w: 0.3, period: 0.5 };
 var vineMap = null;
+var vineKnotMap = null;
 function vine(THREE, len) {
   if (!vineMap) {
     const c2 = Object.assign(document.createElement("canvas"), { width: 38, height: 64 }), g2 = c2.getContext("2d");
@@ -97580,23 +97581,42 @@ function vine(THREE, len) {
     g2.strokeStyle = "#6f9a45";
     g2.lineWidth = 6;
     g2.stroke();
-    for (const [y2, s2] of [[14, 1], [46, -1]]) {
-      const x2 = 19 + 3 * Math.sin(y2 / 64 * Math.PI * 2) + s2 * 4;
+    for (const [x2, y2, angle] of [[12, 20, -0.45], [26, 43, 0.45]]) {
       g2.beginPath();
-      g2.moveTo(x2, y2 + 4);
-      g2.lineTo(x2 + s2 * 9, y2 - 5);
-      g2.lineTo(x2, y2 - 2);
-      g2.closePath();
-      g2.fillStyle = "#c9b25a";
+      g2.ellipse(x2, y2, 6, 3, angle, 0, Math.PI * 2);
+      g2.fillStyle = "#7eaa4d";
       g2.fill();
       g2.strokeStyle = "#3b2b25";
-      g2.lineWidth = 2;
+      g2.lineWidth = 1.5;
       g2.stroke();
     }
     vineMap = new THREE.CanvasTexture(c2);
     vineMap.colorSpace = THREE.SRGBColorSpace;
   }
-  return line2(THREE, vineMap, VINE.w, VINE.period, len);
+  const group4 = new THREE.Group();
+  const mesh = line2(THREE, vineMap, VINE.w, VINE.period, len);
+  const uv = mesh.geometry.attributes.uv, repeats = len / VINE.period, top = 1 - 1e-4;
+  for (let i2 = 0; i2 < uv.count; i2++) uv.setY(i2, (uv.getY(i2) / repeats - 1) * repeats + top);
+  group4.add(mesh);
+  if (!vineKnotMap) {
+    const c2 = Object.assign(document.createElement("canvas"), { width: 38, height: 18 }), g2 = c2.getContext("2d");
+    g2.beginPath();
+    g2.ellipse(19, 9, 15, 7, 0, 0, Math.PI * 2);
+    g2.strokeStyle = "#3b2b25";
+    g2.lineWidth = 7;
+    g2.stroke();
+    g2.beginPath();
+    g2.ellipse(19, 9, 15, 7, 0, 0, Math.PI * 2);
+    g2.strokeStyle = "#6f9a45";
+    g2.lineWidth = 3;
+    g2.stroke();
+    vineKnotMap = new THREE.CanvasTexture(c2);
+    vineKnotMap.colorSpace = THREE.SRGBColorSpace;
+  }
+  const knot = plane(THREE, vineKnotMap, 0.42, 0.2);
+  knot.position.set(0, len / 2 - 0.05, 0.02);
+  group4.add(knot);
+  return group4;
 }
 __name(vine, "vine");
 function moveHazard(h2, now, zone) {
@@ -100193,6 +100213,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-18", lines: [
+    "Hanging vines lose their thorns and hang from their planks.",
     "The Warrior has a new look.",
     "Every skill-tree node can be reached with the d-pad and arrow keys.",
     "Bought palettes and trims show again with the Stickers lab on.",
@@ -109655,7 +109676,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"a2798105"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"fda2c7d1"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
