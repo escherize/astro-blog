@@ -98848,6 +98848,27 @@ function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), 
 }
 __name(createSave, "createSave");
 
+// crack-position.js
+var solidTile = /* @__PURE__ */ __name((level, x2, y2) => level.some((r2) => !r2.one_way && Math.min(x2 + 1, r2.x + r2.w) - Math.max(x2, r2.x) >= 0.5 - 1e-9 && Math.min(y2 + 1, r2.y + r2.h) - Math.max(y2, r2.y) >= 0.5 - 1e-9), "solidTile");
+function crackTile(box3, face, level) {
+  let x2, y2;
+  if (face === "left") {
+    x2 = Math.ceil(box3.x - 1e-9) - 1;
+    y2 = Math.floor(box3.y + box3.h / 2);
+  } else if (face === "right") {
+    x2 = Math.floor(box3.x + box3.w + 1e-9);
+    y2 = Math.floor(box3.y + box3.h / 2);
+  } else if (face === "ceiling") {
+    x2 = Math.floor(box3.x + box3.w / 2);
+    y2 = Math.floor(box3.y + box3.h + 1e-9);
+  } else throw new Error(`Unknown hidden crack face: ${face}`);
+  if (!solidTile(level, x2, y2)) {
+    throw new Error(`Hidden crack ${face} has no solid wall tile at ${x2},${y2}`);
+  }
+  return { x: x2 + 0.5, y: y2 + 0.5, tile: { x: x2, y: y2 } };
+}
+__name(crackTile, "crackTile");
+
 // build/dev/javascript/triangle_platformer/achieve.mjs
 var TwoForOne = class extends CustomType {
   static {
@@ -100177,6 +100198,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Hidden-room cracks sit on the wall again.",
     "Lab: the Bandit's launched foes hang longer, for two or three juggles.",
     "Lab: attack combos for the Bandit, Hunter and Wizard.",
     "Dash puffs trail after you.",
@@ -106179,8 +106201,7 @@ function carvedEntrance(h2, at3, zone) {
   const glyph = hollow_seal(h2), visited = been_in(h2);
   const locked2 = glyph && !visited;
   const first3 = !visited && (entrancePreview ? entrancePreview === "first" : !save3.feats.done.includes("hidden") && !save3.achieved.includes("off-the-map"));
-  const x2 = at3.x - at3.dx * (locked2 ? 0.26 : 0);
-  const y2 = at3.y - at3.dy * (locked2 ? 0.26 : 0);
+  const { x: x2, y: y2 } = crackTile(h2.box, hollow_face(h2), world.level.toArray());
   const layer = /* @__PURE__ */ __name((bevel) => {
     const map5 = drawn((g2) => {
       const cut = /* @__PURE__ */ __name((dx, dy) => {
@@ -106216,7 +106237,7 @@ function carvedEntrance(h2, at3, zone) {
       cut(0, bevel ? 1.8 : 0);
     }, 192);
     const mesh = new Bs(
-      new ha(1.6, 1.6),
+      new ha(at3.vertical ? 0.9 : 1.6, at3.vertical ? 1.6 : 0.9),
       new es({ map: map5, transparent: true })
     );
     mesh.userData.ownsMap = true;
@@ -106227,7 +106248,7 @@ function carvedEntrance(h2, at3, zone) {
   entranceBevel = layer(true);
   entranceBevel.userData.first = first3;
   layer(false);
-  if (first3) hiddenDraft = draft(at3, zone === 0, true);
+  if (first3) hiddenDraft = draft({ ...at3, x: x2, y: y2 }, zone === 0, true);
 }
 __name(carvedEntrance, "carvedEntrance");
 function syncHidden(now) {
@@ -109629,7 +109650,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"090b9f15"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"670f21c6"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
