@@ -92894,7 +92894,7 @@ var assetlist_default = [
   ["art/heroes/sorcerer.webp", 19774],
   ["art/heroes/thief.webp", 17656],
   ["art/heroes/trickster.webp", 21386],
-  ["art/heroes/warrior.webp", 30754],
+  ["art/heroes/warrior.webp", 31734],
   ["art/heroes/witch.webp", 18944],
   ["art/heroes/wizard.webp", 24060],
   ["art/sprites/alchemist.json", 384],
@@ -92975,8 +92975,8 @@ var assetlist_default = [
   ["art/sprites/thief.webp", 368330],
   ["art/sprites/trickster.json", 405],
   ["art/sprites/trickster.webp", 368516],
-  ["art/sprites/warrior.json", 421],
-  ["art/sprites/warrior.webp", 529176],
+  ["art/sprites/warrior.json", 416],
+  ["art/sprites/warrior.webp", 1032426],
   ["art/sprites/witch.json", 421],
   ["art/sprites/witch.webp", 412100],
   ["art/sprites/wizard.json", 400],
@@ -92994,7 +92994,7 @@ var assetlist_default = [
   ["art/statues/sorcerer.webp", 20386],
   ["art/statues/thief.webp", 21286],
   ["art/statues/trickster.webp", 21708],
-  ["art/statues/warrior.webp", 25490],
+  ["art/statues/warrior.webp", 22298],
   ["art/statues/witch.webp", 18058],
   ["art/statues/wizard.webp", 22170],
   ["art/tiles/hedgelands-cap.webp", 97148],
@@ -100193,6 +100193,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-18", lines: [
+    "The Warrior has a new look.",
     "Every skill-tree node can be reached with the d-pad and arrow keys.",
     "Bought palettes and trims show again with the Stickers lab on.",
     "Hidden-room cracks sit on the wall again."
@@ -109654,7 +109655,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"e33c18a7"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"a2798105"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
