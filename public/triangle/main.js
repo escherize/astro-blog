@@ -100213,6 +100213,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-18", lines: [
+    "Lab: the sticker shadow is lighter.",
     "Hanging vines lose their thorns and hang from their planks.",
     "The Warrior has a new look.",
     "Every skill-tree node can be reached with the d-pad and arrow keys.",
@@ -102422,6 +102423,7 @@ __name(bodyAnchor, "bodyAnchor");
 // lab-sticker-rules.js
 var MAP_SIDE = 1024;
 var REACH3 = 56;
+var liftShadowOpacity = /* @__PURE__ */ __name((strength3, air3, materialOpacity = 1, flightOpacity = 1) => 0.7 * Math.min(0.9, (0.55 - air3 * 0.25) * strength3) * materialOpacity * flightOpacity, "liftShadowOpacity");
 var DOME = 0.9;
 var INK5 = 1;
 var ROWS = 48;
@@ -102859,7 +102861,7 @@ function stickerFrame(world2, zone, now, dt2, calm2) {
     const sh2 = s2.shadow.material.uniforms;
     sh2.map.value = map5;
     sh2.off.value.set(0.06 + k2 * 0.08, -0.07 - k2 * 0.14).multiplyScalar(Math.sqrt(st2));
-    sh2.opacity.value = Math.min(0.9, (0.55 - k2 * 0.25) * st2) * (m2.material.opacity ?? 1) * u2.stFly.value.w;
+    sh2.opacity.value = liftShadowOpacity(st2, k2, m2.material.opacity ?? 1, u2.stFly.value.w);
     if (map5.image?.width) sh2.texel.value.set(4 / map5.image.width, 4 / map5.image.height);
   }
 }
@@ -109676,7 +109678,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"fda2c7d1"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"3eabd3c6"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
