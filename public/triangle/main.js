@@ -92125,6 +92125,15 @@ function cacheSnapshot(run2, pending, seconds, end) {
 }
 __name(cacheSnapshot, "cacheSnapshot");
 
+// cachesign.js
+function cacheRuleLines({ slips, pips, pays, overPar, paysLate }) {
+  let left = `Slips left ${pips}`;
+  if (pays > 0 && !overPar) left += paysLate > 0 ? " \xB7 Over par uses them all" : " \xB7 Over par loses the prize";
+  const last4 = pays === 0 ? "Prize lost" : slips > 0 ? "None left? A slip loses it" : "Next slip loses the prize";
+  return ["Cache: climb to the gem", left, last4];
+}
+__name(cacheRuleLines, "cacheRuleLines");
+
 // build.js
 var playtest = true ? true : true;
 
@@ -96135,6 +96144,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Treasure-room signs say exactly what going over par or slipping will cost.",
     "Boss health bars are easier to read.",
     "All four bosses use the compact health panel.",
     "Treasure-room signs say that going over par costs your slips.",
@@ -101995,8 +102005,8 @@ function syncCache(now) {
       old.geometry.dispose();
     }, "drop");
     if (cacheSign) drop2(cacheSign);
-    const warning = pays === 0 ? "Prize lost" : slips > 0 ? "Over par costs 3 slips" : "Next slip loses prize";
-    const rule2 = ["Cache: climb to the gem", `Slips left ${slipPips(slips)}`, warning];
+    const overPar = world.room_time > a2.par;
+    const rule2 = cacheRuleLines({ slips, pips: slipPips(slips), pays, overPar, paysLate: cache_payoff(a2.hits, true, cache_floor) });
     if (cacheRule?.userData.rule !== rule2.join()) {
       if (cacheRule) drop2(cacheRule);
       cacheRule = signCard(rule2);
@@ -105555,7 +105565,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"902eae13"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"830e7fba"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
