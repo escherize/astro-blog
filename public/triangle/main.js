@@ -18078,11 +18078,19 @@ __export(enemy_exports, {
   Pin$Pin$3: () => Pin$Pin$3,
   Pin$Pin$4: () => Pin$Pin$4,
   Pin$Pin$5: () => Pin$Pin$5,
+  Pin$Pin$6: () => Pin$Pin$6,
+  Pin$Pin$7: () => Pin$Pin$7,
+  Pin$Pin$8: () => Pin$Pin$8,
+  Pin$Pin$9: () => Pin$Pin$9,
+  Pin$Pin$air: () => Pin$Pin$air,
   Pin$Pin$bowled: () => Pin$Pin$bowled,
   Pin$Pin$fling: () => Pin$Pin$fling,
   Pin$Pin$hurt: () => Pin$Pin$hurt,
+  Pin$Pin$juggled: () => Pin$Pin$juggled,
+  Pin$Pin$launch: () => Pin$Pin$launch,
   Pin$Pin$ready: () => Pin$Pin$ready,
   Pin$Pin$rest: () => Pin$Pin$rest,
+  Pin$Pin$skewer: () => Pin$Pin$skewer,
   Pin$Pin$way: () => Pin$Pin$way,
   Pin$isPin: () => Pin$isPin,
   Plain: () => Plain,
@@ -19387,7 +19395,7 @@ var Pin = class extends CustomType {
   static {
     __name(this, "Pin");
   }
-  constructor(ready2, rest, fling, way, hurt2, bowled) {
+  constructor(ready2, rest, fling, way, hurt2, bowled, skewer, air3, juggled, launch) {
     super();
     this.ready = ready2;
     this.rest = rest;
@@ -19395,9 +19403,13 @@ var Pin = class extends CustomType {
     this.way = way;
     this.hurt = hurt2;
     this.bowled = bowled;
+    this.skewer = skewer;
+    this.air = air3;
+    this.juggled = juggled;
+    this.launch = launch;
   }
 };
-var Pin$Pin = /* @__PURE__ */ __name((ready2, rest, fling, way, hurt2, bowled) => new Pin(ready2, rest, fling, way, hurt2, bowled), "Pin$Pin");
+var Pin$Pin = /* @__PURE__ */ __name((ready2, rest, fling, way, hurt2, bowled, skewer, air3, juggled, launch) => new Pin(ready2, rest, fling, way, hurt2, bowled, skewer, air3, juggled, launch), "Pin$Pin");
 var Pin$isPin = /* @__PURE__ */ __name((value) => value instanceof Pin, "Pin$isPin");
 var Pin$Pin$ready = /* @__PURE__ */ __name((value) => value.ready, "Pin$Pin$ready");
 var Pin$Pin$0 = /* @__PURE__ */ __name((value) => value.ready, "Pin$Pin$0");
@@ -19411,6 +19423,14 @@ var Pin$Pin$hurt = /* @__PURE__ */ __name((value) => value.hurt, "Pin$Pin$hurt")
 var Pin$Pin$4 = /* @__PURE__ */ __name((value) => value.hurt, "Pin$Pin$4");
 var Pin$Pin$bowled = /* @__PURE__ */ __name((value) => value.bowled, "Pin$Pin$bowled");
 var Pin$Pin$5 = /* @__PURE__ */ __name((value) => value.bowled, "Pin$Pin$5");
+var Pin$Pin$skewer = /* @__PURE__ */ __name((value) => value.skewer, "Pin$Pin$skewer");
+var Pin$Pin$6 = /* @__PURE__ */ __name((value) => value.skewer, "Pin$Pin$6");
+var Pin$Pin$air = /* @__PURE__ */ __name((value) => value.air, "Pin$Pin$air");
+var Pin$Pin$7 = /* @__PURE__ */ __name((value) => value.air, "Pin$Pin$7");
+var Pin$Pin$juggled = /* @__PURE__ */ __name((value) => value.juggled, "Pin$Pin$juggled");
+var Pin$Pin$8 = /* @__PURE__ */ __name((value) => value.juggled, "Pin$Pin$8");
+var Pin$Pin$launch = /* @__PURE__ */ __name((value) => value.launch, "Pin$Pin$launch");
+var Pin$Pin$9 = /* @__PURE__ */ __name((value) => value.launch, "Pin$Pin$9");
 var Plain = class extends CustomType {
   static {
     __name(this, "Plain");
@@ -19816,7 +19836,11 @@ var no_pin = /* @__PURE__ */ new Pin(
   0,
   0,
   0,
-  List$Empty$const
+  List$Empty$const,
+  false,
+  0,
+  0,
+  0
 );
 var slinger_hp = 16;
 var piglet_hp = 14;
@@ -46288,6 +46312,24 @@ var Heave = class extends CustomType {
   }
 };
 var Signature$Heave$const = new Heave();
+var Flurry = class extends CustomType {
+  static {
+    __name(this, "Flurry");
+  }
+};
+var Signature$Flurry$const = new Flurry();
+var Volley = class extends CustomType {
+  static {
+    __name(this, "Volley");
+  }
+};
+var Signature$Volley$const = new Volley();
+var Focus = class extends CustomType {
+  static {
+    __name(this, "Focus");
+  }
+};
+var Signature$Focus$const = new Focus();
 var Plain2 = class extends CustomType {
   static {
     __name(this, "Plain");
@@ -46327,6 +46369,39 @@ var Heaved = class extends CustomType {
     this.level = level;
   }
 };
+var Cross = class extends CustomType {
+  static {
+    __name(this, "Cross");
+  }
+};
+var Form$Cross$const = new Cross();
+var Rend = class extends CustomType {
+  static {
+    __name(this, "Rend");
+  }
+};
+var Form$Rend$const = new Rend();
+var Launcher = class extends CustomType {
+  static {
+    __name(this, "Launcher");
+  }
+};
+var Form$Launcher$const = new Launcher();
+var Heavy = class extends CustomType {
+  static {
+    __name(this, "Heavy");
+  }
+};
+var Form$Heavy$const = new Heavy();
+var Focused = class extends CustomType {
+  static {
+    __name(this, "Focused");
+  }
+  constructor(level) {
+    super();
+    this.level = level;
+  }
+};
 var Sig = class extends CustomType {
   static {
     __name(this, "Sig");
@@ -46338,9 +46413,14 @@ var Sig = class extends CustomType {
     this.spoiled = spoiled;
   }
 };
+var heavy_power = 1.4;
+var rend_power = 1.75;
 var backstab_power = 1.4;
 var bash_power = 1.72;
+var rend_lag = 0.08;
 var bash_lag = 0.1;
+var heave_one = 0.3;
+var heave_two = 0.65;
 var none = /* @__PURE__ */ new Sig(
   Signature$NoSignature$const,
   0,
@@ -46354,10 +46434,22 @@ var beat_from = 0.1;
 var beat_to = 0.22;
 var beats = 3;
 var blink_reach = 3.5;
-var heave_one = 0.3;
-var heave_two = 0.65;
 var quake_lift = 13;
 var quake_stun = 0.8;
+var launch_lift = 12;
+var launch_stun = 1;
+var launch_air = 1.2;
+var hang = 0.35;
+var juggle_pop = 7;
+var juggle_stun = 0.5;
+var juggles = 3;
+var launch_rest = 2.5;
+var volley_window = 0.6;
+var volley = 3;
+var heavy_size = 1.5;
+var skewer_speed = 14;
+var skewer_time = 0.6;
+var pin_stun = 1;
 var pin_gap = 0.6;
 var splat_stun = 0.5;
 var splat_bonus = 1.25;
@@ -46373,6 +46465,12 @@ function of_class(name4) {
     return Signature$Beat$const;
   } else if (name4 === "Warrior") {
     return Signature$Heave$const;
+  } else if (name4 === "Bandit") {
+    return Signature$Flurry$const;
+  } else if (name4 === "Hunter") {
+    return Signature$Volley$const;
+  } else if (name4 === "Wizard") {
+    return Signature$Focus$const;
   } else {
     return Signature$NoSignature$const;
   }
@@ -46384,6 +46482,14 @@ function finisher(form) {
   } else if (form instanceof Backstab) {
     return true;
   } else if (form instanceof Heaved && form.level === 2) {
+    return true;
+  } else if (form instanceof Rend) {
+    return true;
+  } else if (form instanceof Launcher) {
+    return true;
+  } else if (form instanceof Heavy) {
+    return true;
+  } else if (form instanceof Focused && form.level === 2) {
     return true;
   } else {
     return false;
@@ -46398,6 +46504,22 @@ function heave_power(level) {
   }
 }
 __name(heave_power, "heave_power");
+function focus_power(level) {
+  if (level === 1) {
+    return 1.5;
+  } else {
+    return 3;
+  }
+}
+__name(focus_power, "focus_power");
+function focus_size(level) {
+  if (level === 1) {
+    return 1.4;
+  } else {
+    return 2;
+  }
+}
+__name(focus_size, "focus_size");
 function power3(form) {
   if (form instanceof Plain2) {
     return 1;
@@ -46409,20 +46531,55 @@ function power3(form) {
     return 1;
   } else if (form instanceof Backstab) {
     return backstab_power;
-  } else {
+  } else if (form instanceof Heaved) {
     let level = form.level;
     return heave_power(level);
+  } else if (form instanceof Cross) {
+    return 1;
+  } else if (form instanceof Rend) {
+    return rend_power;
+  } else if (form instanceof Launcher) {
+    return rend_power;
+  } else if (form instanceof Heavy) {
+    return heavy_power;
+  } else {
+    let level = form.level;
+    return focus_power(level);
   }
 }
 __name(power3, "power");
 function lag(form) {
   if (form instanceof Bash) {
     return bash_lag;
+  } else if (form instanceof Rend) {
+    return rend_lag;
+  } else if (form instanceof Launcher) {
+    return rend_lag;
   } else {
     return 0;
   }
 }
 __name(lag, "lag");
+function charge_level(t2) {
+  let $3 = t2 >= heave_two;
+  let $1 = t2 >= heave_one;
+  if ($3) {
+    return 2;
+  } else if ($1) {
+    return 1;
+  } else {
+    return 0;
+  }
+}
+__name(charge_level, "charge_level");
+function charged(kind2, level) {
+  if (kind2 instanceof Focus) {
+    return new Focused(level);
+  } else {
+    return new Heaved(level);
+  }
+}
+__name(charged, "charged");
 
 // build/dev/javascript/triangle_platformer/skills.mjs
 var OnJump = class extends CustomType {
@@ -46638,7 +46795,7 @@ var Strike = class extends CustomType {
   static {
     __name(this, "Strike");
   }
-  constructor(effect, x2, y2, w2, h2, vx, vy, ttl, follow, pierce, damage3, hit, wait, bounces, owner, weapon) {
+  constructor(effect, x2, y2, w2, h2, vx, vy, ttl, follow, pierce, damage3, hit, wait, bounces, owner, weapon, form) {
     super();
     this.effect = effect;
     this.x = x2;
@@ -46656,6 +46813,7 @@ var Strike = class extends CustomType {
     this.bounces = bounces;
     this.owner = owner;
     this.weapon = weapon;
+    this.form = form;
   }
 };
 var Boost = class extends CustomType {
@@ -46804,7 +46962,7 @@ function upto(from, to2) {
   }
 }
 __name(upto, "upto");
-function volley(effect, cx, cy, w2, h2, speed3, ttl, damage3, shots, b2, aim) {
+function volley2(effect, cx, cy, w2, h2, speed3, ttl, damage3, shots, b2, aim) {
   return map3(
     upto(0, shots - 1),
     (i2) => {
@@ -46829,12 +46987,13 @@ function volley(effect, cx, cy, w2, h2, speed3, ttl, damage3, shots, b2, aim) {
         0,
         0,
         0,
-        false
+        false,
+        Form$Plain$const
       );
     }
   );
 }
-__name(volley, "volley");
+__name(volley2, "volley");
 function sign2(x2) {
   let $3 = x2 < 0;
   if ($3) {
@@ -46878,7 +47037,8 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         0,
         0,
         0,
-        false
+        false,
+        Form$Plain$const
       ),
       List$Empty$const
     );
@@ -46900,7 +47060,8 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         0,
         0,
         0,
-        false
+        false,
+        Form$Plain$const
       ),
       List$Empty$const
     );
@@ -46929,12 +47090,13 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         0,
         0,
         0,
-        false
+        false,
+        Form$Plain$const
       ),
       List$Empty$const
     );
   } else if (effect instanceof Knife) {
-    return volley(
+    return volley2(
       effect,
       px,
       py + 0.9,
@@ -46966,7 +47128,8 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         0,
         0,
         0,
-        false
+        false,
+        Form$Plain$const
       ),
       List$Empty$const
     );
@@ -47008,7 +47171,8 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
           0,
           0,
           0,
-          false
+          false,
+          Form$Plain$const
         );
       }
     );
@@ -47025,7 +47189,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
       false,
       b2.level
     );
-    return volley(
+    return volley2(
       effect,
       px,
       py + 0.9,
@@ -47058,7 +47222,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
       _block$1 = aim;
     }
     let aim$1 = _block$1;
-    return volley(
+    return volley2(
       effect,
       px,
       py + middle,
@@ -47105,12 +47269,13 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
           0,
           0,
           0,
-          false
+          false,
+          Form$Plain$const
         );
       }
     );
   } else if (effect instanceof Crescent) {
-    return volley(
+    return volley2(
       effect,
       px,
       py + middle,
@@ -47154,7 +47319,8 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         0,
         0,
         0,
-        false
+        false,
+        Form$Plain$const
       ),
       List$Empty$const
     );
@@ -47186,7 +47352,8 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         0,
         0,
         0,
-        false
+        false,
+        Form$Plain$const
       ),
       List$Empty$const
     );
@@ -47218,7 +47385,8 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
         0,
         0,
         0,
-        false
+        false,
+        Form$Plain$const
       ),
       List$Empty$const
     );
@@ -47259,7 +47427,8 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
           burst_gap * identity(i2),
           0,
           0,
-          false
+          false,
+          Form$Plain$const
         );
       }
     );
@@ -47289,7 +47458,8 @@ function carry(s2, vx, vy) {
       s2.wait,
       s2.bounces,
       s2.owner,
-      s2.weapon
+      s2.weapon,
+      s2.form
     );
   } else {
     return s2;
@@ -47317,7 +47487,8 @@ function land2(s2, floor2) {
       s2.wait,
       s2.bounces,
       s2.owner,
-      s2.weapon
+      s2.weapon,
+      s2.form
     );
   } else {
     return new Strike(
@@ -47336,7 +47507,8 @@ function land2(s2, floor2) {
       s2.wait,
       s2.bounces,
       s2.owner,
-      s2.weapon
+      s2.weapon,
+      s2.form
     );
   }
 }
@@ -47358,7 +47530,8 @@ function bounce(s2, struck, dt2) {
     s2.wait,
     s2.bounces,
     s2.owner,
-    s2.weapon
+    s2.weapon,
+    s2.form
   );
   let up3 = max3(absolute_value2(s2.vy) * bounce_keep, bounce_lift);
   let _block;
@@ -47379,7 +47552,8 @@ function bounce(s2, struck, dt2) {
       back3.wait,
       back3.bounces,
       back3.owner,
-      back3.weapon
+      back3.weapon,
+      back3.form
     );
   } else if (struck instanceof Wall) {
     _block = new Strike(
@@ -47398,7 +47572,8 @@ function bounce(s2, struck, dt2) {
       back3.wait,
       back3.bounces,
       back3.owner,
-      back3.weapon
+      back3.weapon,
+      back3.form
     );
   } else if (struck instanceof Ceiling2) {
     _block = new Strike(
@@ -47417,7 +47592,8 @@ function bounce(s2, struck, dt2) {
       back3.wait,
       back3.bounces,
       back3.owner,
-      back3.weapon
+      back3.weapon,
+      back3.form
     );
   } else {
     _block = new Strike(
@@ -47436,7 +47612,8 @@ function bounce(s2, struck, dt2) {
       s2.wait,
       s2.bounces,
       s2.owner,
-      s2.weapon
+      s2.weapon,
+      s2.form
     );
   }
   let s$1 = _block;
@@ -47456,7 +47633,8 @@ function bounce(s2, struck, dt2) {
     s$1.wait,
     s$1.bounces - 1,
     s$1.owner,
-    s$1.weapon
+    s$1.weapon,
+    s$1.form
   );
 }
 __name(bounce, "bounce");
@@ -47479,7 +47657,8 @@ function puddle(s2, floor2, level) {
     s2.wait,
     0,
     s2.owner,
-    s2.weapon
+    s2.weapon,
+    s2.form
   );
 }
 __name(puddle, "puddle");
@@ -47501,7 +47680,8 @@ function cloud(s2, cx, cy, wait) {
     wait,
     0,
     s2.owner,
-    s2.weapon
+    s2.weapon,
+    s2.form
   );
 }
 __name(cloud, "cloud");
@@ -47535,7 +47715,8 @@ function wall_puddle(s2, wall2, level) {
     pool3.wait,
     pool3.bounces,
     pool3.owner,
-    pool3.weapon
+    pool3.weapon,
+    pool3.form
   );
 }
 __name(wall_puddle, "wall_puddle");
@@ -47826,7 +48007,8 @@ function burst(s2, level) {
     s2.wait,
     s2.bounces,
     s2.owner,
-    s2.weapon
+    s2.weapon,
+    s2.form
   );
 }
 __name(burst, "burst");
@@ -47857,7 +48039,8 @@ function orb_reach(s2, k2) {
       s2.wait,
       s2.bounces,
       s2.owner,
-      s2.weapon
+      s2.weapon,
+      s2.form
     );
   } else {
     return s2;
@@ -47899,7 +48082,8 @@ function advance(s2, dt2) {
         max3(0, s2.wait - dt2),
         s2.bounces,
         s2.owner,
-        s2.weapon
+        s2.weapon,
+        s2.form
       )
     );
   } else if ($3) {
@@ -47920,7 +48104,8 @@ function advance(s2, dt2) {
         s2.wait - dt2,
         s2.bounces,
         s2.owner,
-        s2.weapon
+        s2.weapon,
+        s2.form
       )
     );
   } else {
@@ -47977,7 +48162,8 @@ function advance(s2, dt2) {
       s2.wait,
       s2.bounces,
       s2.owner,
-      s2.weapon
+      s2.weapon,
+      s2.form
     );
     let $6 = s$1.ttl > 0;
     if ($6) {
@@ -48834,12 +49020,12 @@ var Transmute = class extends CustomType {
   }
 };
 var Rule$Transmute$const = new Transmute();
-var Heavy = class extends CustomType {
+var Heavy2 = class extends CustomType {
   static {
     __name(this, "Heavy");
   }
 };
-var Rule$Heavy$const = new Heavy();
+var Rule$Heavy$const = new Heavy2();
 var LastStand = class extends CustomType {
   static {
     __name(this, "LastStand");
@@ -48972,12 +49158,12 @@ var Channeler = class extends CustomType {
   }
 };
 var Rule$Channeler$const = new Channeler();
-var Focus = class extends CustomType {
+var Focus2 = class extends CustomType {
   static {
     __name(this, "Focus");
   }
 };
-var Rule$Focus$const = new Focus();
+var Rule$Focus$const = new Focus2();
 var Conduit = class extends CustomType {
   static {
     __name(this, "Conduit");
@@ -50023,7 +50209,7 @@ function grant_name(g2) {
       return "Transmute: Once a run, buy another class's keystone and rule for " + to_string(
         transmute_cost
       ) + " points. Take a node on its ring first.";
-    } else if ($3 instanceof Heavy) {
+    } else if ($3 instanceof Heavy2) {
       return "Heavy: Press down while falling to fast-fall. Hard landings make 50% larger shockwaves. No air jumps.";
     } else if ($3 instanceof LastStand) {
       return "Last stand: Deal 2\xD7 damage below 1/3 HP. Healing stops at 1/2 HP.";
@@ -50069,7 +50255,7 @@ function grant_name(g2) {
       return "Glass cannon: +60% damage. Half max HP.";
     } else if ($3 instanceof Channeler) {
       return "Channeler: Timed skills cast twice as often. You cannot attack.";
-    } else if ($3 instanceof Focus) {
+    } else if ($3 instanceof Focus2) {
       return "Focus: Skills act 2 levels higher. Max 2 skills.";
     } else if ($3 instanceof Conduit) {
       return "Conduit: Every third landed swing casts timed skills. They never cast on their own.";
@@ -51461,7 +51647,7 @@ function bends_skills(rule2) {
     return true;
   } else if (rule2 instanceof Channeler) {
     return true;
-  } else if (rule2 instanceof Focus) {
+  } else if (rule2 instanceof Focus2) {
     return true;
   } else if (rule2 instanceof Conduit) {
     return true;
@@ -53330,7 +53516,7 @@ function icon(g2) {
       return "backstab";
     } else if (r2 instanceof Transmute) {
       return "rule";
-    } else if (r2 instanceof Heavy) {
+    } else if (r2 instanceof Heavy2) {
       return "anvil";
     } else if (r2 instanceof LastStand) {
       return "lowhp";
@@ -53376,7 +53562,7 @@ function icon(g2) {
       return "glass";
     } else if (r2 instanceof Channeler) {
       return "twice";
-    } else if (r2 instanceof Focus) {
+    } else if (r2 instanceof Focus2) {
       return "plus2";
     } else if (r2 instanceof Conduit) {
       return "conduit";
@@ -53467,7 +53653,7 @@ var Attack = class extends CustomType {
   static {
     __name(this, "Attack");
   }
-  constructor(dir, time, hit, stab2, windup2, called, bash, charged2, angled, form) {
+  constructor(dir, time, hit, stab2, windup2, called, bash, charged3, angled, form) {
     super();
     this.dir = dir;
     this.time = time;
@@ -53476,7 +53662,7 @@ var Attack = class extends CustomType {
     this.windup = windup2;
     this.called = called;
     this.bash = bash;
-    this.charged = charged2;
+    this.charged = charged3;
     this.angled = angled;
     this.form = form;
   }
@@ -54279,6 +54465,27 @@ var Brief = class extends CustomType {
     this.kind = kind2;
     this.name = name4;
     this.tip = tip;
+  }
+};
+var Splatted = class extends CustomType {
+  static {
+    __name(this, "Splatted");
+  }
+};
+var Pinned$Splatted$const = new Splatted();
+var Launched = class extends CustomType {
+  static {
+    __name(this, "Launched");
+  }
+};
+var Pinned$Launched$const = new Launched();
+var Juggled = class extends CustomType {
+  static {
+    __name(this, "Juggled");
+  }
+  constructor(n2) {
+    super();
+    this.n = n2;
   }
 };
 var RollCrit = class extends CustomType {
@@ -56278,15 +56485,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
         "let_assert",
         FILEPATH4,
         "game",
-        4727,
+        5032,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 152316,
-          end: 152372,
-          pattern_start: 152327,
-          pattern_end: 152332
+          start: 162488,
+          end: 162544,
+          pattern_start: 162499,
+          pattern_end: 162504
         }
       );
     }
@@ -56467,7 +56674,11 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
                   _record.fling,
                   _record.way,
                   _record.hurt,
-                  _record.bowled
+                  _record.bowled,
+                  _record.skewer,
+                  _record.air,
+                  _record.juggled,
+                  _record.launch
                 );
               })()
             );
@@ -57705,7 +57916,7 @@ function charge_move(p2) {
   }
 }
 __name(charge_move, "charge_move");
-function charged(p2) {
+function charged2(p2) {
   let $3 = p2.attack;
   if ($3 instanceof Some && $3[0].charged) {
     return charge_move(p2);
@@ -57713,7 +57924,7 @@ function charged(p2) {
     return Option$None$const;
   }
 }
-__name(charged, "charged");
+__name(charged2, "charged");
 function swing_scale(p2) {
   let _block;
   let $3 = has3(p2, Rule$ThirdSwingBig$const) && p2.swings % 3 === 0;
@@ -57724,7 +57935,7 @@ function swing_scale(p2) {
   }
   let big = _block;
   let _block$1;
-  let $1 = charged(p2);
+  let $1 = charged2(p2);
   if ($1 instanceof Some) {
     let $22 = $1[0];
     if ($22 instanceof GreatSlash) {
@@ -63541,7 +63752,7 @@ function apply_node(p2, kind2) {
           p$1.recoil,
           p$1.sig
         );
-      } else if (rule2 instanceof Focus) {
+      } else if (rule2 instanceof Focus2) {
         return new Player(
           p$1.x,
           p$1.y,
@@ -67805,15 +68016,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      10856,
+      11172,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 361798,
-        end: 361848,
-        pattern_start: 361809,
-        pattern_end: 361816
+        start: 372530,
+        end: 372580,
+        pattern_start: 372541,
+        pattern_end: 372548
       }
     );
   } else {
@@ -72508,15 +72719,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      10284,
+      10600,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 342586,
-        end: 342637,
-        pattern_start: 342597,
-        pattern_end: 342607
+        start: 353318,
+        end: 353369,
+        pattern_start: 353329,
+        pattern_end: 353339
       }
     );
   }
@@ -72561,15 +72772,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10341,
+        10657,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 344292,
-          end: 344423,
-          pattern_start: 344303,
-          pattern_end: 344316
+          start: 355024,
+          end: 355155,
+          pattern_start: 355035,
+          pattern_end: 355048
         }
       );
     }
@@ -72582,15 +72793,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10345,
+        10661,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 344430,
-          end: 344480,
-          pattern_start: 344441,
-          pattern_end: 344457
+          start: 355162,
+          end: 355212,
+          pattern_start: 355173,
+          pattern_end: 355189
         }
       );
     }
@@ -73305,7 +73516,8 @@ function spare_the_born(strikes, before, after) {
             s2.wait,
             s2.bounces,
             s2.owner,
-            s2.weapon
+            s2.weapon,
+            s2.form
           );
         } else {
           return s2;
@@ -73520,15 +73732,15 @@ function fall2(d2, level, home3, dt2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5079,
+            5384,
             "fall",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $12,
-              start: 163548,
-              end: 163788,
-              pattern_start: 163559,
-              pattern_end: 163572
+              start: 173720,
+              end: 173960,
+              pattern_start: 173731,
+              pattern_end: 173744
             }
           );
         } else {
@@ -75472,7 +75684,7 @@ function take_damage(world2) {
           return overlaps(me3, shot_box(s2));
         }
       );
-      let shot_hits = $3[0];
+      let shot_hits$1 = $3[0];
       let shots_left = $3[1];
       let safe = p2.invuln > 0 || p2.dash_time > 0;
       if (safe) {
@@ -75517,15 +75729,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6621,
+            6937,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 217354,
-              end: 217378,
-              pattern_start: 217365,
-              pattern_end: 217370
+              start: 228086,
+              end: 228110,
+              pattern_start: 228097,
+              pattern_end: 228102
             }
           );
         }
@@ -75545,23 +75757,23 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6626,
+            6942,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 217555,
-              end: 217579,
-              pattern_start: 217566,
-              pattern_end: 217571
+              start: 228287,
+              end: 228311,
+              pattern_start: 228298,
+              pattern_end: 228303
             }
           );
         }
         return hurt(world2, t2.damage, t2.x, t2.by, Blow$Bramble$const);
-      } else if (shot_hits instanceof Empty) {
+      } else if (shot_hits$1 instanceof Empty) {
         return world2;
       } else {
-        let s2 = shot_hits.head;
+        let s2 = shot_hits$1.head;
         let w2 = hurt(
           new World(
             world2.players,
@@ -75966,13 +76178,233 @@ function take_damage(world2) {
   );
 }
 __name(take_damage, "take_damage");
+function flourish(e2, what) {
+  let b2 = body(e2);
+  return new Flourish(e2.x, b2.y + b2.h, what);
+}
+__name(flourish, "flourish");
+function payoff_rung(events, ids) {
+  return map3(
+    events,
+    (ev) => {
+      if (ev instanceof Hit) {
+        let h2 = ev;
+        let id3 = ev.id;
+        let $3 = contains(ids, id3);
+        if ($3) {
+          return new Hit(
+            h2.x,
+            h2.y,
+            h2.damage,
+            h2.crit,
+            h2.armor,
+            h2.plated,
+            h2.id,
+            max(h2.step, payoff),
+            h2.way_x,
+            h2.way_y
+          );
+        } else {
+          return h2;
+        }
+      } else {
+        return ev;
+      }
+    }
+  );
+}
+__name(payoff_rung, "payoff_rung");
+function against_wall(level, e2, way) {
+  let b2 = body(e2);
+  let gap = pin_gap;
+  let _block;
+  let $3 = way > 0;
+  if ($3) {
+    _block = new Rect(b2.x + b2.w, b2.y + 0.1, gap, b2.h - 0.2, false);
+  } else {
+    _block = new Rect(b2.x - gap, b2.y + 0.1, gap, b2.h - 0.2, false);
+  }
+  let sweep$1 = _block;
+  return way !== 0 && any(
+    level,
+    (r2) => {
+      return !r2.one_way && overlaps(sweep$1, r2);
+    }
+  );
+}
+__name(against_wall, "against_wall");
+function skewer_pins(world2) {
+  let pinned = filter(
+    world2.enemies,
+    (e2) => {
+      return e2.pin.fling > 0 && e2.pin.skewer && e2.pin.rest <= 0 && alive(
+        e2
+      ) && against_wall(world2.level, e2, e2.pin.way);
+    }
+  );
+  if (pinned instanceof Empty) {
+    return world2;
+  } else {
+    let ids = map3(pinned, (e2) => {
+      return e2.id;
+    });
+    let _pipe = fold2(
+      pinned,
+      world2,
+      (w2, e2) => {
+        return hit_enemies(
+          w2,
+          prepend(e2, List$Empty$const),
+          Element$Physical$const,
+          e2.pin.hurt,
+          Crits$NoCrit$const,
+          (_2) => {
+            return [0, 0];
+          }
+        );
+      }
+    );
+    let _pipe$1 = ((w2) => {
+      return new World(
+        w2.players,
+        w2.level,
+        map3(
+          w2.enemies,
+          (e2) => {
+            let $3 = contains(ids, e2.id);
+            if ($3) {
+              return new Enemy(
+                e2.id,
+                e2.kind,
+                e2.x,
+                e2.y,
+                0,
+                0,
+                e2.home_x,
+                e2.home_y,
+                e2.facing,
+                e2.grounded,
+                e2.wall,
+                e2.hp,
+                e2.max_hp,
+                e2.respawn,
+                e2.flash,
+                e2.mode,
+                e2.cooldown,
+                e2.pattern,
+                e2.awake,
+                e2.tier,
+                e2.ail,
+                e2.robbed,
+                e2.ward,
+                e2.stroll,
+                e2.seed,
+                e2.tether,
+                e2.mend,
+                e2.mended,
+                e2.dead,
+                e2.grace,
+                e2.linked,
+                e2.guard,
+                e2.risen,
+                e2.halved,
+                e2.elite,
+                e2.bare,
+                e2.phase,
+                (() => {
+                  let _record = e2.pin;
+                  return new Pin(
+                    true,
+                    pin_rest,
+                    0,
+                    _record.way,
+                    _record.hurt,
+                    _record.bowled,
+                    false,
+                    _record.air,
+                    _record.juggled,
+                    _record.launch
+                  );
+                })()
+              );
+            } else {
+              return e2;
+            }
+          }
+        ),
+        w2.projectiles,
+        w2.strikes,
+        append(
+          payoff_rung(w2.events, ids),
+          map3(
+            pinned,
+            (_capture) => {
+              return flourish(_capture, "Pinned");
+            }
+          )
+        ),
+        w2.depth,
+        w2.cleared,
+        w2.doors,
+        w2.exits,
+        w2.spare,
+        w2.seed,
+        w2.tree,
+        w2.unlocked,
+        w2.npcs,
+        w2.time,
+        w2.kills,
+        w2.room_time,
+        w2.safe_x,
+        w2.sealed,
+        w2.plan,
+        w2.difficulty,
+        w2.hard_open,
+        w2.won,
+        w2.peak,
+        w2.peaks_open,
+        w2.danger,
+        w2.map,
+        w2.lane,
+        w2.run_seed,
+        w2.drops,
+        w2.trail,
+        w2.trails_done,
+        w2.beacon,
+        w2.thorns,
+        w2.climb,
+        w2.ahead,
+        w2.hollow,
+        w2.hideaway,
+        w2.hollow_zone,
+        w2.sealed_zone,
+        w2.waves,
+        w2.wave_in,
+        w2.clock,
+        w2.golds,
+        w2.fell,
+        w2.combo,
+        w2.reading,
+        w2.demo,
+        w2.combos
+      );
+    })(_pipe);
+    return afflict2(
+      _pipe$1,
+      ids,
+      new Some([Status$Stun$const, pin_stun])
+    );
+  }
+}
+__name(skewer_pins, "skewer_pins");
 function bowl(world2, dt2) {
   return guard(
     !world2.combos,
     world2,
     () => {
+      let world$1 = skewer_pins(world2);
       let fliers = filter_map(
-        world2.enemies,
+        world$1.enemies,
         (e2) => {
           let $3 = e2.pin.fling > 0;
           if ($3) {
@@ -75982,9 +76414,9 @@ function bowl(world2, dt2) {
           }
         }
       );
-      let world$1 = fold2(
+      let world$2 = fold2(
         fliers,
-        world2,
+        world$1,
         (w2, id3) => {
           let $3 = find(w2.enemies, (e2) => {
             return e2.id === id3;
@@ -75997,15 +76429,15 @@ function bowl(world2, dt2) {
               "let_assert",
               FILEPATH4,
               "game",
-              4349,
+              4583,
               "bowl",
               "Pattern match failed, no pattern matched the value.",
               {
                 value: $3,
-                start: 139888,
-                end: 139949,
-                pattern_start: 139899,
-                pattern_end: 139904
+                start: 148067,
+                end: 148128,
+                pattern_start: 148078,
+                pattern_end: 148083
               }
             );
           }
@@ -76111,7 +76543,11 @@ function bowl(world2, dt2) {
                           _record.fling,
                           _record.way,
                           _record.hurt,
-                          append(e2.pin.bowled, ids)
+                          append(e2.pin.bowled, ids),
+                          _record.skewer,
+                          _record.air,
+                          _record.juggled,
+                          _record.launch
                         );
                       })()
                     );
@@ -76199,20 +76635,30 @@ function bowl(world2, dt2) {
         }
       );
       return new World(
-        world$1.players,
-        world$1.level,
+        world$2.players,
+        world$2.level,
         map3(
-          world$1.enemies,
+          world$2.enemies,
           (e2) => {
-            let $3 = e2.pin.rest > 0 || e2.pin.fling > 0;
+            let pin = e2.pin;
+            let $3 = pin.rest > 0 || pin.fling > 0 || pin.air > 0 || pin.launch > 0;
             if ($3) {
+              let landed2 = e2.grounded && e2.vy <= 0;
+              let _block;
+              let $1 = pin.air > 0 && !landed2;
+              if ($1) {
+                _block = e2.vy + gravity * (1 - hang) * dt2;
+              } else {
+                _block = e2.vy;
+              }
+              let vy = _block;
               return new Enemy(
                 e2.id,
                 e2.kind,
                 e2.x,
                 e2.y,
                 e2.vx,
-                e2.vy,
+                vy,
                 e2.home_x,
                 e2.home_y,
                 e2.facing,
@@ -76244,70 +76690,77 @@ function bowl(world2, dt2) {
                 e2.elite,
                 e2.bare,
                 e2.phase,
-                (() => {
-                  let _record = e2.pin;
-                  return new Pin(
-                    _record.ready,
-                    max3(0, e2.pin.rest - dt2),
-                    max3(0, e2.pin.fling - dt2),
-                    _record.way,
-                    _record.hurt,
-                    _record.bowled
-                  );
-                })()
+                new Pin(
+                  pin.ready,
+                  max3(0, pin.rest - dt2),
+                  max3(0, pin.fling - dt2),
+                  pin.way,
+                  pin.hurt,
+                  pin.bowled,
+                  pin.skewer,
+                  (() => {
+                    if (landed2) {
+                      return 0;
+                    } else {
+                      return max3(0, pin.air - dt2);
+                    }
+                  })(),
+                  pin.juggled,
+                  max3(0, pin.launch - dt2)
+                )
               );
             } else {
               return e2;
             }
           }
         ),
-        world$1.projectiles,
-        world$1.strikes,
-        world$1.events,
-        world$1.depth,
-        world$1.cleared,
-        world$1.doors,
-        world$1.exits,
-        world$1.spare,
-        world$1.seed,
-        world$1.tree,
-        world$1.unlocked,
-        world$1.npcs,
-        world$1.time,
-        world$1.kills,
-        world$1.room_time,
-        world$1.safe_x,
-        world$1.sealed,
-        world$1.plan,
-        world$1.difficulty,
-        world$1.hard_open,
-        world$1.won,
-        world$1.peak,
-        world$1.peaks_open,
-        world$1.danger,
-        world$1.map,
-        world$1.lane,
-        world$1.run_seed,
-        world$1.drops,
-        world$1.trail,
-        world$1.trails_done,
-        world$1.beacon,
-        world$1.thorns,
-        world$1.climb,
-        world$1.ahead,
-        world$1.hollow,
-        world$1.hideaway,
-        world$1.hollow_zone,
-        world$1.sealed_zone,
-        world$1.waves,
-        world$1.wave_in,
-        world$1.clock,
-        world$1.golds,
-        world$1.fell,
-        world$1.combo,
-        world$1.reading,
-        world$1.demo,
-        world$1.combos
+        world$2.projectiles,
+        world$2.strikes,
+        world$2.events,
+        world$2.depth,
+        world$2.cleared,
+        world$2.doors,
+        world$2.exits,
+        world$2.spare,
+        world$2.seed,
+        world$2.tree,
+        world$2.unlocked,
+        world$2.npcs,
+        world$2.time,
+        world$2.kills,
+        world$2.room_time,
+        world$2.safe_x,
+        world$2.sealed,
+        world$2.plan,
+        world$2.difficulty,
+        world$2.hard_open,
+        world$2.won,
+        world$2.peak,
+        world$2.peaks_open,
+        world$2.danger,
+        world$2.map,
+        world$2.lane,
+        world$2.run_seed,
+        world$2.drops,
+        world$2.trail,
+        world$2.trails_done,
+        world$2.beacon,
+        world$2.thorns,
+        world$2.climb,
+        world$2.ahead,
+        world$2.hollow,
+        world$2.hideaway,
+        world$2.hollow_zone,
+        world$2.sealed_zone,
+        world$2.waves,
+        world$2.wave_in,
+        world$2.clock,
+        world$2.golds,
+        world$2.fell,
+        world$2.combo,
+        world$2.reading,
+        world$2.demo,
+        world$2.combos
       );
     }
   );
@@ -76462,7 +76915,8 @@ function come_down(p2, s2, box3, over, level, dt2) {
         _record.wait,
         _record.bounces,
         _record.owner,
-        _record.weapon
+        _record.weapon,
+        _record.form
       );
       let flies = _block;
       return prepend(splash, prepend(flies, List$Empty$const));
@@ -76724,6 +77178,226 @@ function strike_status(p2, s2) {
   }
 }
 __name(strike_status, "strike_status");
+function skewer_way(s2) {
+  let $3 = s2.vx > 0.1;
+  let $1 = s2.vx < -0.1;
+  if ($3) {
+    return 1;
+  } else if ($1) {
+    return -1;
+  } else {
+    return 0;
+  }
+}
+__name(skewer_way, "skewer_way");
+function shot_hits(world2, s2, ids) {
+  let $3 = s2.form;
+  if ($3 instanceof Heavy) {
+    let way = skewer_way(s2);
+    let carried = filter_map(
+      world2.enemies,
+      (e2) => {
+        let $1 = contains(ids, e2.id) && !is_boss(e2.kind) && way !== 0;
+        if ($1) {
+          return new Ok(e2.id);
+        } else {
+          return new Error2(void 0);
+        }
+      }
+    );
+    let _pipe = new World(
+      world2.players,
+      world2.level,
+      map3(
+        world2.enemies,
+        (e2) => {
+          let $1 = contains(carried, e2.id);
+          if ($1) {
+            return new Enemy(
+              e2.id,
+              e2.kind,
+              e2.x,
+              e2.y,
+              e2.vx,
+              e2.vy,
+              e2.home_x,
+              e2.home_y,
+              e2.facing,
+              e2.grounded,
+              e2.wall,
+              e2.hp,
+              e2.max_hp,
+              e2.respawn,
+              e2.flash,
+              e2.mode,
+              e2.cooldown,
+              e2.pattern,
+              e2.awake,
+              e2.tier,
+              e2.ail,
+              e2.robbed,
+              e2.ward,
+              e2.stroll,
+              e2.seed,
+              e2.tether,
+              e2.mend,
+              e2.mended,
+              e2.dead,
+              e2.grace,
+              e2.linked,
+              e2.guard,
+              e2.risen,
+              e2.halved,
+              e2.elite,
+              e2.bare,
+              e2.phase,
+              (() => {
+                let _record = e2.pin;
+                return new Pin(
+                  false,
+                  _record.rest,
+                  skewer_time,
+                  way,
+                  s2.damage * bowl_share,
+                  List$Empty$const,
+                  true,
+                  0,
+                  _record.juggled,
+                  _record.launch
+                );
+              })()
+            );
+          } else {
+            return e2;
+          }
+        }
+      ),
+      world2.projectiles,
+      world2.strikes,
+      payoff_rung(world2.events, ids),
+      world2.depth,
+      world2.cleared,
+      world2.doors,
+      world2.exits,
+      world2.spare,
+      world2.seed,
+      world2.tree,
+      world2.unlocked,
+      world2.npcs,
+      world2.time,
+      world2.kills,
+      world2.room_time,
+      world2.safe_x,
+      world2.sealed,
+      world2.plan,
+      world2.difficulty,
+      world2.hard_open,
+      world2.won,
+      world2.peak,
+      world2.peaks_open,
+      world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
+      world2.drops,
+      world2.trail,
+      world2.trails_done,
+      world2.beacon,
+      world2.thorns,
+      world2.climb,
+      world2.ahead,
+      world2.hollow,
+      world2.hideaway,
+      world2.hollow_zone,
+      world2.sealed_zone,
+      world2.waves,
+      world2.wave_in,
+      world2.clock,
+      world2.golds,
+      world2.fell,
+      world2.combo,
+      world2.reading,
+      world2.demo,
+      world2.combos
+    );
+    return afflict2(
+      _pipe,
+      carried,
+      new Some([Status$Stun$const, skewer_time])
+    );
+  } else if ($3 instanceof Focused && $3.level === 2) {
+    let $1 = s2.hit;
+    let $22 = find(
+      world2.enemies,
+      (e2) => {
+        return contains(ids, e2.id);
+      }
+    );
+    if ($1 instanceof Empty && $22 instanceof Ok) {
+      let e2 = $22[0];
+      return new World(
+        world2.players,
+        world2.level,
+        world2.enemies,
+        world2.projectiles,
+        world2.strikes,
+        append(
+          payoff_rung(world2.events, prepend(e2.id, List$Empty$const)),
+          prepend(flourish(e2, "Pierce"), List$Empty$const)
+        ),
+        world2.depth,
+        world2.cleared,
+        world2.doors,
+        world2.exits,
+        world2.spare,
+        world2.seed,
+        world2.tree,
+        world2.unlocked,
+        world2.npcs,
+        world2.time,
+        world2.kills,
+        world2.room_time,
+        world2.safe_x,
+        world2.sealed,
+        world2.plan,
+        world2.difficulty,
+        world2.hard_open,
+        world2.won,
+        world2.peak,
+        world2.peaks_open,
+        world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
+        world2.drops,
+        world2.trail,
+        world2.trails_done,
+        world2.beacon,
+        world2.thorns,
+        world2.climb,
+        world2.ahead,
+        world2.hollow,
+        world2.hideaway,
+        world2.hollow_zone,
+        world2.sealed_zone,
+        world2.waves,
+        world2.wave_in,
+        world2.clock,
+        world2.golds,
+        world2.fell,
+        world2.combo,
+        world2.reading,
+        world2.demo,
+        world2.combos
+      );
+    } else {
+      return world2;
+    }
+  } else {
+    return world2;
+  }
+}
+__name(shot_hits, "shot_hits");
 function ricocheting(p2) {
   return p2.rebound && has3(p2, Rule$Ricochet$const);
 }
@@ -77369,7 +78043,8 @@ function strikes_act(world2, me3, dt2) {
             s2.wait,
             s2.bounces,
             s2.owner,
-            s2.weapon
+            s2.weapon,
+            s2.form
           );
         }
       } else {
@@ -77459,15 +78134,15 @@ function strikes_act(world2, me3, dt2) {
                 "let_assert",
                 FILEPATH4,
                 "game",
-                5708,
+                6013,
                 "strikes_act",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: $72,
-                  start: 185556,
-                  end: 185639,
-                  pattern_start: 185567,
-                  pattern_end: 185578
+                  start: 195728,
+                  end: 195811,
+                  pattern_start: 195739,
+                  pattern_end: 195750
                 }
               );
             }
@@ -77549,36 +78224,55 @@ function strikes_act(world2, me3, dt2) {
           let $72 = _block$62;
           let kx = $72[0];
           let ky = $72[1];
-          let $92 = e2.x >= p2.x;
-          if ($92) {
+          let skewer = skewer_way(s$1);
+          let $92 = s$1.form;
+          let $102 = skewer !== 0 && !is_boss(e2.kind);
+          let $112 = e2.x >= p2.x;
+          if ($102 && $92 instanceof Heavy) {
+            return [skewer * skewer_speed, 3];
+          } else if ($112) {
             return [kx, ky];
           } else {
             return [0 - kx, ky];
           }
         }
       );
+      let _block$6;
+      let $7 = w$3.combos && !(s$1.form instanceof Plain2) && !(targets$1 instanceof Empty);
+      if ($7) {
+        _block$6 = shot_hits(
+          w$3,
+          s$1,
+          map3(targets$1, (e2) => {
+            return e2.id;
+          })
+        );
+      } else {
+        _block$6 = w$3;
+      }
+      let w$4 = _block$6;
       let ids = /* @__PURE__ */ __name((es2) => {
         return map3(es2, (e2) => {
           return e2.id;
         });
       }, "ids");
       let status = strike_status(p2, s$1);
-      let _block$6;
+      let _block$7;
       if (status instanceof Some && status[0][0] instanceof Chill) {
-        _block$6 = filter(targets$1, (e2) => {
+        _block$7 = filter(targets$1, (e2) => {
           return !shatters(p2, e2);
         });
       } else {
-        _block$6 = targets$1;
+        _block$7 = targets$1;
       }
-      let afflicted = _block$6;
-      let w$4 = afflict2(w$3, ids(afflicted), status);
-      let w$5 = brew(w$4, ids(afflicted), p2, s$1);
-      let _block$7;
-      let $7 = s$1.weapon && !(s$1.effect instanceof Puddle) && !(targets$1 instanceof Empty);
-      if ($7) {
-        let q2 = player(w$5);
-        _block$7 = new World(
+      let afflicted = _block$7;
+      let w$5 = afflict2(w$4, ids(afflicted), status);
+      let w$6 = brew(w$5, ids(afflicted), p2, s$1);
+      let _block$8;
+      let $8 = s$1.weapon && !(s$1.effect instanceof Puddle) && !(targets$1 instanceof Empty);
+      if ($8) {
+        let q2 = player(w$6);
+        _block$8 = new World(
           prepend(
             new Player(
               q2.x,
@@ -77686,70 +78380,70 @@ function strikes_act(world2, me3, dt2) {
               q2.recoil,
               q2.sig
             ),
-            others(w$5)
+            others(w$6)
           ),
-          w$5.level,
-          w$5.enemies,
-          w$5.projectiles,
-          w$5.strikes,
-          w$5.events,
-          w$5.depth,
-          w$5.cleared,
-          w$5.doors,
-          w$5.exits,
-          w$5.spare,
-          w$5.seed,
-          w$5.tree,
-          w$5.unlocked,
-          w$5.npcs,
-          w$5.time,
-          w$5.kills,
-          w$5.room_time,
-          w$5.safe_x,
-          w$5.sealed,
-          w$5.plan,
-          w$5.difficulty,
-          w$5.hard_open,
-          w$5.won,
-          w$5.peak,
-          w$5.peaks_open,
-          w$5.danger,
-          w$5.map,
-          w$5.lane,
-          w$5.run_seed,
-          w$5.drops,
-          w$5.trail,
-          w$5.trails_done,
-          w$5.beacon,
-          w$5.thorns,
-          w$5.climb,
-          w$5.ahead,
-          w$5.hollow,
-          w$5.hideaway,
-          w$5.hollow_zone,
-          w$5.sealed_zone,
-          w$5.waves,
-          w$5.wave_in,
-          w$5.clock,
-          w$5.golds,
-          w$5.fell,
-          w$5.combo,
-          w$5.reading,
-          w$5.demo,
-          w$5.combos
+          w$6.level,
+          w$6.enemies,
+          w$6.projectiles,
+          w$6.strikes,
+          w$6.events,
+          w$6.depth,
+          w$6.cleared,
+          w$6.doors,
+          w$6.exits,
+          w$6.spare,
+          w$6.seed,
+          w$6.tree,
+          w$6.unlocked,
+          w$6.npcs,
+          w$6.time,
+          w$6.kills,
+          w$6.room_time,
+          w$6.safe_x,
+          w$6.sealed,
+          w$6.plan,
+          w$6.difficulty,
+          w$6.hard_open,
+          w$6.won,
+          w$6.peak,
+          w$6.peaks_open,
+          w$6.danger,
+          w$6.map,
+          w$6.lane,
+          w$6.run_seed,
+          w$6.drops,
+          w$6.trail,
+          w$6.trails_done,
+          w$6.beacon,
+          w$6.thorns,
+          w$6.climb,
+          w$6.ahead,
+          w$6.hollow,
+          w$6.hideaway,
+          w$6.hollow_zone,
+          w$6.sealed_zone,
+          w$6.waves,
+          w$6.wave_in,
+          w$6.clock,
+          w$6.golds,
+          w$6.fell,
+          w$6.combo,
+          w$6.reading,
+          w$6.demo,
+          w$6.combos
         );
-      } else {
-        _block$7 = w$5;
-      }
-      let w$6 = _block$7;
-      let _block$8;
-      let $8 = venomous(p2, s$1);
-      if ($8) {
-        _block$8 = envenom2(w$6, ids(targets$1), p2, s$1.damage);
       } else {
         _block$8 = w$6;
       }
       let w$7 = _block$8;
+      let _block$9;
+      let $9 = venomous(p2, s$1);
+      if ($9) {
+        _block$9 = envenom2(w$7, ids(targets$1), p2, s$1.damage);
+      } else {
+        _block$9 = w$7;
+      }
+      let w$8 = _block$9;
       let s$2 = new Strike(
         s$1.effect,
         s$1.x,
@@ -77763,8 +78457,8 @@ function strikes_act(world2, me3, dt2) {
         s$1.pierce,
         s$1.damage,
         (() => {
-          let $92 = s$1.effect;
-          if ($92 instanceof Orb) {
+          let $102 = s$1.effect;
+          if ($102 instanceof Orb) {
             return ids(over);
           } else {
             return append(ids(targets$1), s$1.hit);
@@ -77773,7 +78467,8 @@ function strikes_act(world2, me3, dt2) {
         s$1.wait,
         s$1.bounces,
         s$1.owner,
-        s$1.weapon
+        s$1.weapon,
+        s$1.form
       );
       let walled = contains(
         prepend(
@@ -77794,7 +78489,7 @@ function strikes_act(world2, me3, dt2) {
         ),
         s$2.effect
       ) && (any(
-        w$7.level,
+        w$8.level,
         (r2) => {
           return !r2.one_way && overlaps(box3, r2) && flying_into(
             box3,
@@ -77804,15 +78499,15 @@ function strikes_act(world2, me3, dt2) {
           );
         }
       ) || rose);
-      let _block$9;
-      let $9 = s$2.pierce;
+      let _block$10;
+      let $10 = s$2.pierce;
       {
         if (lands) {
-          _block$9 = come_down(p2, s$2, box3, ids(over), w$7.level, dt2);
+          _block$10 = come_down(p2, s$2, box3, ids(over), w$8.level, dt2);
         } else if (bursts) {
-          let _block$102;
+          let _block$112;
           if (rose) {
-            _block$102 = new Strike(
+            _block$112 = new Strike(
               s$2.effect,
               s$2.x - s$2.vx * dt2,
               s$2.y - s$2.vy * dt2,
@@ -77828,143 +78523,144 @@ function strikes_act(world2, me3, dt2) {
               s$2.wait,
               s$2.bounces,
               s$2.owner,
-              s$2.weapon
+              s$2.weapon,
+              s$2.form
             );
           } else {
-            _block$102 = s$2;
+            _block$112 = s$2;
           }
-          let s$3 = _block$102;
-          _block$9 = prepend(
+          let s$3 = _block$112;
+          _block$10 = prepend(
             burst(s$3, skill_level(p2, Effect$Firebolt$const)),
             List$Empty$const
           );
         } else if (walled) {
-          _block$9 = List$Empty$const;
-        } else if (!$9) {
+          _block$10 = List$Empty$const;
+        } else if (!$10) {
           if (targets$1 instanceof Empty) {
-            let $102 = advance(
+            let $112 = advance(
               s$2,
               (() => {
-                let $11 = s$2.effect;
-                if ($11 instanceof Orb) {
+                let $12 = s$2.effect;
+                if ($12 instanceof Orb) {
                   return dt2 * skill_haste(p2) * spin(p2)[1] * orbit_run(p2);
                 } else {
                   return dt2;
                 }
               })()
             );
-            if ($102 instanceof Ok) {
-              let s$3 = $102[0];
+            if ($112 instanceof Ok) {
+              let s$3 = $112[0];
               if (s$3.effect instanceof Orb) {
-                let $11 = has3(p2, Rule$SpinUp$const);
-                if ($11) {
-                  _block$9 = prepend(
+                let $12 = has3(p2, Rule$SpinUp$const);
+                if ($12) {
+                  _block$10 = prepend(
                     orb_reach(s$3, spin(p2)[0]),
                     List$Empty$const
                   );
                 } else {
-                  _block$9 = prepend(s$3, List$Empty$const);
+                  _block$10 = prepend(s$3, List$Empty$const);
                 }
               } else {
-                let s$4 = $102[0];
-                _block$9 = prepend(s$4, List$Empty$const);
+                let s$4 = $112[0];
+                _block$10 = prepend(s$4, List$Empty$const);
               }
             } else {
-              _block$9 = List$Empty$const;
+              _block$10 = List$Empty$const;
             }
           } else {
-            _block$9 = List$Empty$const;
+            _block$10 = List$Empty$const;
           }
         } else {
-          let $102 = advance(
+          let $112 = advance(
             s$2,
             (() => {
-              let $11 = s$2.effect;
-              if ($11 instanceof Orb) {
+              let $12 = s$2.effect;
+              if ($12 instanceof Orb) {
                 return dt2 * skill_haste(p2) * spin(p2)[1] * orbit_run(p2);
               } else {
                 return dt2;
               }
             })()
           );
-          if ($102 instanceof Ok) {
-            let s$3 = $102[0];
+          if ($112 instanceof Ok) {
+            let s$3 = $112[0];
             if (s$3.effect instanceof Orb) {
-              let $11 = has3(p2, Rule$SpinUp$const);
-              if ($11) {
-                _block$9 = prepend(
+              let $12 = has3(p2, Rule$SpinUp$const);
+              if ($12) {
+                _block$10 = prepend(
                   orb_reach(s$3, spin(p2)[0]),
                   List$Empty$const
                 );
               } else {
-                _block$9 = prepend(s$3, List$Empty$const);
+                _block$10 = prepend(s$3, List$Empty$const);
               }
             } else {
-              let s$4 = $102[0];
-              _block$9 = prepend(s$4, List$Empty$const);
+              let s$4 = $112[0];
+              _block$10 = prepend(s$4, List$Empty$const);
             }
           } else {
-            _block$9 = List$Empty$const;
+            _block$10 = List$Empty$const;
           }
         }
       }
-      let next$1 = _block$9;
-      let _block$10;
-      let $10 = s$2.effect;
+      let next$1 = _block$10;
+      let _block$11;
+      let $11 = s$2.effect;
       if (next$1 instanceof Empty) {
         if (targets$1 instanceof Empty) {
           if (walled) {
-            if ($10 instanceof Bolt) {
-              let $11 = has3(p2, Rule$Orbit$const);
-              if ($11) {
-                _block$10 = prepend(
+            if ($11 instanceof Bolt) {
+              let $12 = has3(p2, Rule$Orbit$const);
+              if ($12) {
+                _block$11 = prepend(
                   popped(box3, Effect$Bolt$const),
                   List$Empty$const
                 );
               } else {
-                _block$10 = List$Empty$const;
+                _block$11 = List$Empty$const;
               }
-            } else if ($10 instanceof Arrow) {
-              _block$10 = prepend(
+            } else if ($11 instanceof Arrow) {
+              _block$11 = prepend(
                 new ArrowStopped(box3, s$2.vx, s$2.vy, ArrowStop$InWall$const),
                 List$Empty$const
               );
             } else {
-              _block$10 = List$Empty$const;
+              _block$11 = List$Empty$const;
             }
-          } else if ($10 instanceof Bolt) {
-            let $11 = has3(p2, Rule$Orbit$const);
-            if ($11) {
-              _block$10 = prepend(
+          } else if ($11 instanceof Bolt) {
+            let $12 = has3(p2, Rule$Orbit$const);
+            if ($12) {
+              _block$11 = prepend(
                 popped(box3, Effect$Bolt$const),
                 List$Empty$const
               );
             } else {
-              _block$10 = List$Empty$const;
+              _block$11 = List$Empty$const;
             }
           } else {
-            _block$10 = List$Empty$const;
+            _block$11 = List$Empty$const;
           }
-        } else if ($10 instanceof Bolt) {
-          let $11 = has3(p2, Rule$Orbit$const);
-          if ($11) {
-            _block$10 = prepend(
+        } else if ($11 instanceof Bolt) {
+          let $12 = has3(p2, Rule$Orbit$const);
+          if ($12) {
+            _block$11 = prepend(
               popped(box3, Effect$Bolt$const),
               List$Empty$const
             );
           } else {
-            _block$10 = List$Empty$const;
+            _block$11 = List$Empty$const;
           }
-        } else if ($10 instanceof Arrow) {
+        } else if ($11 instanceof Arrow) {
           let e2 = targets$1.head;
-          _block$10 = prepend(
+          _block$11 = prepend(
             new ArrowStopped(
               box3,
               s$2.vx,
               s$2.vy,
               (() => {
-                let $11 = present(e2);
-                if ($11) {
+                let $12 = present(e2);
+                if ($12) {
                   return new InEnemy(e2.id);
                 } else {
                   return new OffEnemy(e2.id);
@@ -77974,63 +78670,63 @@ function strikes_act(world2, me3, dt2) {
             List$Empty$const
           );
         } else {
-          _block$10 = List$Empty$const;
+          _block$11 = List$Empty$const;
         }
       } else {
-        _block$10 = List$Empty$const;
+        _block$11 = List$Empty$const;
       }
-      let stopped = _block$10;
+      let stopped = _block$11;
       return new World(
-        w$7.players,
-        w$7.level,
-        w$7.enemies,
-        w$7.projectiles,
-        append(reverse2(next$1), w$7.strikes),
-        append(w$7.events, stopped),
-        w$7.depth,
-        w$7.cleared,
-        w$7.doors,
-        w$7.exits,
-        w$7.spare,
-        w$7.seed,
-        w$7.tree,
-        w$7.unlocked,
-        w$7.npcs,
-        w$7.time,
-        w$7.kills,
-        w$7.room_time,
-        w$7.safe_x,
-        w$7.sealed,
-        w$7.plan,
-        w$7.difficulty,
-        w$7.hard_open,
-        w$7.won,
-        w$7.peak,
-        w$7.peaks_open,
-        w$7.danger,
-        w$7.map,
-        w$7.lane,
-        w$7.run_seed,
-        w$7.drops,
-        w$7.trail,
-        w$7.trails_done,
-        w$7.beacon,
-        w$7.thorns,
-        w$7.climb,
-        w$7.ahead,
-        w$7.hollow,
-        w$7.hideaway,
-        w$7.hollow_zone,
-        w$7.sealed_zone,
-        w$7.waves,
-        w$7.wave_in,
-        w$7.clock,
-        w$7.golds,
-        w$7.fell,
-        w$7.combo,
-        w$7.reading,
-        w$7.demo,
-        w$7.combos
+        w$8.players,
+        w$8.level,
+        w$8.enemies,
+        w$8.projectiles,
+        append(reverse2(next$1), w$8.strikes),
+        append(w$8.events, stopped),
+        w$8.depth,
+        w$8.cleared,
+        w$8.doors,
+        w$8.exits,
+        w$8.spare,
+        w$8.seed,
+        w$8.tree,
+        w$8.unlocked,
+        w$8.npcs,
+        w$8.time,
+        w$8.kills,
+        w$8.room_time,
+        w$8.safe_x,
+        w$8.sealed,
+        w$8.plan,
+        w$8.difficulty,
+        w$8.hard_open,
+        w$8.won,
+        w$8.peak,
+        w$8.peaks_open,
+        w$8.danger,
+        w$8.map,
+        w$8.lane,
+        w$8.run_seed,
+        w$8.drops,
+        w$8.trail,
+        w$8.trails_done,
+        w$8.beacon,
+        w$8.thorns,
+        w$8.climb,
+        w$8.ahead,
+        w$8.hollow,
+        w$8.hideaway,
+        w$8.hollow_zone,
+        w$8.sealed_zone,
+        w$8.waves,
+        w$8.wave_in,
+        w$8.clock,
+        w$8.golds,
+        w$8.fell,
+        w$8.combo,
+        w$8.reading,
+        w$8.demo,
+        w$8.combos
       );
     }
   );
@@ -78249,41 +78945,80 @@ function pricked(world2, targets2) {
   }
 }
 __name(pricked, "pricked");
-function against_wall(level, e2, way) {
-  let b2 = body(e2);
-  let gap = pin_gap;
-  let _block;
-  let $3 = way > 0;
-  if ($3) {
-    _block = new Rect(b2.x + b2.w, b2.y + 0.1, gap, b2.h - 0.2, false);
-  } else {
-    _block = new Rect(b2.x - gap, b2.y + 0.1, gap, b2.h - 0.2, false);
-  }
-  let sweep$1 = _block;
-  return way !== 0 && any(
-    level,
-    (r2) => {
-      return !r2.one_way && overlaps(sweep$1, r2);
-    }
-  );
-}
-__name(against_wall, "against_wall");
 function pin_hits(world2, a2, ids, dmg, way) {
   let fin = finisher(a2.form);
+  let aloft = !player(world2).grounded;
   let $3 = map_fold(
     world2.enemies,
     List$Empty$const,
-    (splats2, e2) => {
+    (marks4, e2) => {
       let near = against_wall(world2.level, e2, way);
       let boss2 = is_boss(e2.kind);
       let pin = e2.pin;
+      let launch = a2.form instanceof Launcher && !boss2 && pin.launch <= 0;
+      let juggle = !fin && aloft && !boss2 && pin.air > 0;
       let $12 = contains(ids, e2.id);
       let $23 = near && pin.rest <= 0;
       if ($12) {
         if (fin) {
-          if (near && !boss2) {
+          if (launch) {
             return [
-              splats2,
+              prepend([e2, Pinned$Launched$const], marks4),
+              new Enemy(
+                e2.id,
+                e2.kind,
+                e2.x,
+                e2.y,
+                way,
+                launch_lift,
+                e2.home_x,
+                e2.home_y,
+                e2.facing,
+                e2.grounded,
+                e2.wall,
+                e2.hp,
+                e2.max_hp,
+                e2.respawn,
+                e2.flash,
+                e2.mode,
+                e2.cooldown,
+                e2.pattern,
+                e2.awake,
+                e2.tier,
+                e2.ail,
+                e2.robbed,
+                e2.ward,
+                e2.stroll,
+                e2.seed,
+                e2.tether,
+                e2.mend,
+                e2.mended,
+                e2.dead,
+                e2.grace,
+                e2.linked,
+                e2.guard,
+                e2.risen,
+                e2.halved,
+                e2.elite,
+                e2.bare,
+                e2.phase,
+                new Pin(
+                  false,
+                  finisher_rest,
+                  pin.fling,
+                  pin.way,
+                  pin.hurt,
+                  pin.bowled,
+                  pin.skewer,
+                  launch_air,
+                  0,
+                  launch_rest
+                )
+              )
+            ];
+          } else if (near && !boss2) {
+            return [
+              marks4,
               new Enemy(
                 e2.id,
                 e2.kind,
@@ -78328,13 +79063,17 @@ function pin_hits(world2, a2, ids, dmg, way) {
                   pin.fling,
                   pin.way,
                   pin.hurt,
-                  pin.bowled
+                  pin.bowled,
+                  pin.skewer,
+                  0,
+                  pin.juggled,
+                  pin.launch
                 )
               )
             ];
           } else if (a2.form instanceof Bash && !boss2) {
             return [
-              splats2,
+              marks4,
               new Enemy(
                 e2.id,
                 e2.kind,
@@ -78379,13 +79118,17 @@ function pin_hits(world2, a2, ids, dmg, way) {
                   fling_time,
                   way,
                   dmg * bowl_share,
-                  List$Empty$const
+                  List$Empty$const,
+                  false,
+                  0,
+                  pin.juggled,
+                  pin.launch
                 )
               )
             ];
           } else {
             return [
-              splats2,
+              marks4,
               new Enemy(
                 e2.id,
                 e2.kind,
@@ -78430,14 +79173,81 @@ function pin_hits(world2, a2, ids, dmg, way) {
                   pin.fling,
                   pin.way,
                   pin.hurt,
-                  pin.bowled
+                  pin.bowled,
+                  pin.skewer,
+                  0,
+                  pin.juggled,
+                  pin.launch
                 )
               )
             ];
           }
+        } else if (juggle) {
+          let n2 = pin.juggled + 1;
+          return [
+            prepend([e2, new Juggled(n2)], marks4),
+            new Enemy(
+              e2.id,
+              e2.kind,
+              e2.x,
+              e2.y,
+              way,
+              juggle_pop,
+              e2.home_x,
+              e2.home_y,
+              e2.facing,
+              e2.grounded,
+              e2.wall,
+              e2.hp,
+              e2.max_hp,
+              e2.respawn,
+              e2.flash,
+              e2.mode,
+              e2.cooldown,
+              e2.pattern,
+              e2.awake,
+              e2.tier,
+              e2.ail,
+              e2.robbed,
+              e2.ward,
+              e2.stroll,
+              e2.seed,
+              e2.tether,
+              e2.mend,
+              e2.mended,
+              e2.dead,
+              e2.grace,
+              e2.linked,
+              e2.guard,
+              e2.risen,
+              e2.halved,
+              e2.elite,
+              e2.bare,
+              e2.phase,
+              new Pin(
+                pin.ready,
+                pin.rest,
+                pin.fling,
+                pin.way,
+                pin.hurt,
+                pin.bowled,
+                pin.skewer,
+                (() => {
+                  let $33 = n2 >= juggles;
+                  if ($33) {
+                    return 0;
+                  } else {
+                    return launch_air;
+                  }
+                })(),
+                n2,
+                pin.launch
+              )
+            )
+          ];
         } else if ($23) {
           return [
-            prepend(e2, splats2),
+            prepend([e2, Pinned$Splatted$const], marks4),
             new Enemy(
               e2.id,
               e2.kind,
@@ -78482,22 +79292,51 @@ function pin_hits(world2, a2, ids, dmg, way) {
                 pin.fling,
                 pin.way,
                 pin.hurt,
-                pin.bowled
+                pin.bowled,
+                pin.skewer,
+                pin.air,
+                pin.juggled,
+                pin.launch
               )
             )
           ];
         } else {
-          return [splats2, e2];
+          return [marks4, e2];
         }
       } else {
-        return [splats2, e2];
+        return [marks4, e2];
       }
     }
   );
-  let splats = $3[0];
+  let marks3 = $3[0];
   let enemies = $3[1];
-  let splat_ids = map3(splats, (e2) => {
-    return e2.id;
+  let marks$1 = reverse2(marks3);
+  let marked$1 = /* @__PURE__ */ __name((keep2) => {
+    return filter_map(
+      marks$1,
+      (m2) => {
+        let $12 = keep2(m2[1]);
+        if ($12) {
+          return new Ok(m2[0].id);
+        } else {
+          return new Error2(void 0);
+        }
+      }
+    );
+  }, "marked$1");
+  let splat_ids = marked$1((m2) => {
+    return m2 instanceof Splatted;
+  });
+  let launched = marked$1((m2) => {
+    return m2 instanceof Launched;
+  });
+  let juggled = marked$1(
+    (m2) => {
+      return !(m2 instanceof Splatted) && !(m2 instanceof Launched);
+    }
+  );
+  let first_juggles = marked$1((m2) => {
+    return isEqual(m2, new Juggled(1));
   });
   let _block;
   let $1 = a2.form;
@@ -78505,6 +79344,8 @@ function pin_hits(world2, a2, ids, dmg, way) {
     _block = new Some([Status$Stun$const, bash_stun]);
   } else if ($1 instanceof Heaved && $1.level === 2) {
     _block = new Some([Status$Stun$const, quake_stun]);
+  } else if ($1 instanceof Rend) {
+    _block = new Some([Status$Stun$const, bash_stun]);
   } else {
     _block = Option$None$const;
   }
@@ -78513,13 +79354,9 @@ function pin_hits(world2, a2, ids, dmg, way) {
   if (fin) {
     _block$1 = ids;
   } else {
-    _block$1 = splat_ids;
+    _block$1 = append(splat_ids, first_juggles);
   }
   let big = _block$1;
-  let flourish2 = /* @__PURE__ */ __name((e2, what) => {
-    let b2 = body(e2);
-    return new Flourish(e2.x, b2.y + b2.h, what);
-  }, "flourish");
   let _block$2;
   let $22 = a2.hit;
   let $32 = find(
@@ -78530,19 +79367,42 @@ function pin_hits(world2, a2, ids, dmg, way) {
   );
   if (fin && $22 instanceof Empty && $32 instanceof Ok) {
     let e2 = $32[0];
-    let $4 = a2.form;
-    if ($4 instanceof Bash) {
-      _block$2 = prepend(flourish2(e2, "Bash"), List$Empty$const);
-    } else if ($4 instanceof Backstab) {
-      _block$2 = prepend(flourish2(e2, "Backstab"), List$Empty$const);
-    } else {
-      _block$2 = prepend(flourish2(e2, "Quake"), List$Empty$const);
-    }
+    _block$2 = prepend(
+      flourish(
+        e2,
+        (() => {
+          let $4 = a2.form;
+          if ($4 instanceof Bash) {
+            return "Bash";
+          } else if ($4 instanceof Backstab) {
+            return "Backstab";
+          } else if ($4 instanceof Rend) {
+            return "Rend";
+          } else if ($4 instanceof Launcher) {
+            if (launched instanceof Empty) {
+              return "Rend";
+            } else {
+              return "Launch";
+            }
+          } else {
+            return "Quake";
+          }
+        })()
+      ),
+      List$Empty$const
+    );
   } else {
-    _block$2 = map3(
-      splats,
-      (_capture) => {
-        return flourish2(_capture, "Splat");
+    _block$2 = filter_map(
+      marks$1,
+      (m2) => {
+        let $4 = m2[1];
+        if ($4 instanceof Splatted) {
+          return new Ok(flourish(m2[0], "Splat"));
+        } else if ($4 instanceof Juggled && $4.n === 1) {
+          return new Ok(flourish(m2[0], "Juggle"));
+        } else {
+          return new Error2(void 0);
+        }
       }
     );
   }
@@ -78553,37 +79413,7 @@ function pin_hits(world2, a2, ids, dmg, way) {
     enemies,
     world2.projectiles,
     world2.strikes,
-    (() => {
-      let _pipe2 = map3(
-        world2.events,
-        (ev) => {
-          if (ev instanceof Hit) {
-            let h2 = ev;
-            let id3 = ev.id;
-            let $4 = contains(big, id3);
-            if ($4) {
-              return new Hit(
-                h2.x,
-                h2.y,
-                h2.damage,
-                h2.crit,
-                h2.armor,
-                h2.plated,
-                h2.id,
-                max(h2.step, payoff),
-                h2.way_x,
-                h2.way_y
-              );
-            } else {
-              return h2;
-            }
-          } else {
-            return ev;
-          }
-        }
-      );
-      return append(_pipe2, said);
-    })(),
+    append(payoff_rung(world2.events, big), said),
     world2.depth,
     world2.cleared,
     world2.doors,
@@ -78634,7 +79464,17 @@ function pin_hits(world2, a2, ids, dmg, way) {
     splat_ids,
     new Some([Status$Stun$const, splat_stun])
   );
-  return afflict2(_pipe$1, ids, stun);
+  let _pipe$2 = afflict2(_pipe$1, ids, stun);
+  let _pipe$3 = afflict2(
+    _pipe$2,
+    launched,
+    new Some([Status$Stun$const, launch_stun])
+  );
+  return afflict2(
+    _pipe$3,
+    juggled,
+    new Some([Status$Stun$const, juggle_stun])
+  );
 }
 __name(pin_hits, "pin_hits");
 function charged_times(rule2) {
@@ -79380,7 +80220,7 @@ function strike(world2, a2, box3) {
     }
     let dmg = _block$15;
     let _block$16;
-    let $13 = charged(p$2);
+    let $13 = charged2(p$2);
     if ($13 instanceof Some) {
       let rule2 = $13[0];
       _block$16 = dmg * charged_times(rule2);
@@ -79517,11 +80357,15 @@ function strike(world2, a2, box3) {
       }
     })() * (() => {
       let $142 = a2.form;
-      if ($142 instanceof Plain2 && world2.combos && p$3.sig.kind instanceof Chain) {
+      if ($142 instanceof Plain2 && world2.combos && (p$3.sig.kind instanceof Chain || p$3.sig.kind instanceof Flurry)) {
         return string_push;
       } else if ($142 instanceof Backhand) {
         return string_push;
       } else if ($142 instanceof Bash) {
+        return bash_push;
+      } else if ($142 instanceof Cross) {
+        return string_push;
+      } else if ($142 instanceof Rend) {
         return bash_push;
       } else {
         return 1;
@@ -79645,7 +80489,7 @@ function strike(world2, a2, box3) {
       _pipe$8,
       ids,
       (() => {
-        let $16 = charged(p$3);
+        let $16 = charged2(p$3);
         if ($16 instanceof Some && $16[0] instanceof WindUp) {
           return new Some([Status$Stun$const, knockdown]);
         } else {
@@ -79811,7 +80655,8 @@ function charged_bolt(world2, p2, s2) {
     s2.wait,
     s2.bounces,
     s2.owner,
-    s2.weapon
+    s2.weapon,
+    s2.form
   );
   let $3 = inflicts(p2.weapon);
   if ($3 instanceof Some && $3[0][0] instanceof Poison) {
@@ -79845,10 +80690,47 @@ function owned(s2, owner) {
     s2.wait,
     s2.bounces,
     owner,
-    s2.weapon
+    s2.weapon,
+    s2.form
   );
 }
 __name(owned, "owned");
+function sig_shot(s2, form) {
+  let _block;
+  if (form instanceof Heavy) {
+    _block = heavy_size;
+  } else if (form instanceof Focused) {
+    let level = form.level;
+    _block = focus_size(level);
+  } else {
+    _block = 1;
+  }
+  let k2 = _block;
+  if (form instanceof Plain2) {
+    return s2;
+  } else {
+    return new Strike(
+      s2.effect,
+      s2.x - s2.w * (k2 - 1) / 2,
+      s2.y - s2.h * (k2 - 1) / 2,
+      s2.w * k2,
+      s2.h * k2,
+      s2.vx,
+      s2.vy,
+      s2.ttl,
+      s2.follow,
+      s2.pierce || isEqual(form, new Focused(2)),
+      s2.damage * power3(form),
+      s2.hit,
+      s2.wait,
+      s2.bounces,
+      s2.owner,
+      s2.weapon,
+      form
+    );
+  }
+}
+__name(sig_shot, "sig_shot");
 function arcane(p2) {
   let $3 = has3(p2, Rule$Arcanist$const);
   if ($3) {
@@ -80002,7 +80884,8 @@ function loose(world2, a2, effect, me3) {
               s2.wait,
               rule_level(p2, Rule$RicochetFlask$const),
               s2.owner,
-              s2.weapon
+              s2.weapon,
+              s2.form
             );
           } else {
             return s2;
@@ -80028,18 +80911,25 @@ function loose(world2, a2, effect, me3) {
             s2.wait,
             s2.bounces,
             s2.owner,
-            true
+            true,
+            s2.form
           );
         }
       );
       let _pipe$4 = map3(
         _pipe$3,
         (_capture) => {
+          return sig_shot(_capture, a2.form);
+        }
+      );
+      let _pipe$5 = map3(
+        _pipe$4,
+        (_capture) => {
           return owned(_capture, me3);
         }
       );
       return flat_map(
-        _pipe$4,
+        _pipe$5,
         (s2) => {
           let $33 = a2.charged;
           if ($33) {
@@ -80150,7 +81040,8 @@ function throw_wave(world2, me3) {
         s2.wait,
         s2.bounces,
         s2.owner,
-        true
+        true,
+        s2.form
       );
     }
   );
@@ -80216,7 +81107,7 @@ function combat(world2, me3) {
   let p2 = player(world2);
   let _block;
   let $3 = p2.attack;
-  let $1 = charged(p2);
+  let $1 = charged2(p2);
   if ($3 instanceof Some && $1 instanceof Some && $3[0].time === 0) {
     let rule2 = $1[0];
     let _pipe = new World(
@@ -81994,7 +82885,8 @@ function under_the_ceiling(s2, level, feet) {
       s2.wait,
       s2.bounces,
       s2.owner,
-      s2.weapon
+      s2.weapon,
+      s2.form
     );
   } else {
     return s2;
@@ -83129,15 +84021,150 @@ function sig_swing(p2, input, dir) {
       } else {
         return [Form$Plain$const, new Sig(sig.kind, 0, false)];
       }
+    } else if ($3 instanceof Flurry) {
+      let on5 = p2.poise <= string_window;
+      let $1 = sig.count;
+      if (on5) {
+        if (dir instanceof Forward) {
+          if ($1 === 1) {
+            return [
+              Form$Cross$const,
+              new Sig(sig.kind, 2, sig.spoiled)
+            ];
+          } else if ($1 === 2) {
+            return [
+              Form$Rend$const,
+              new Sig(sig.kind, 0, sig.spoiled)
+            ];
+          } else {
+            return [
+              Form$Plain$const,
+              new Sig(sig.kind, 1, sig.spoiled)
+            ];
+          }
+        } else if (dir instanceof Up2 && $1 === 2) {
+          return [
+            Form$Launcher$const,
+            new Sig(sig.kind, 0, sig.spoiled)
+          ];
+        } else {
+          return [
+            Form$Plain$const,
+            new Sig(sig.kind, 0, sig.spoiled)
+          ];
+        }
+      } else if (dir instanceof Forward) {
+        return [Form$Plain$const, new Sig(sig.kind, 1, sig.spoiled)];
+      } else {
+        return [Form$Plain$const, new Sig(sig.kind, 0, sig.spoiled)];
+      }
+    } else if ($3 instanceof Volley) {
+      let $1 = p2.poise <= volley_window;
+      let $22 = sig.count + 1;
+      if ($1) {
+        let n2 = $22;
+        if (n2 >= volley) {
+          return [
+            Form$Heavy$const,
+            new Sig(sig.kind, 0, sig.spoiled)
+          ];
+        } else {
+          let n$1 = $22;
+          return [
+            Form$Plain$const,
+            new Sig(sig.kind, n$1, sig.spoiled)
+          ];
+        }
+      } else {
+        return [Form$Plain$const, new Sig(sig.kind, 1, sig.spoiled)];
+      }
     } else {
       return [Form$Plain$const, new Sig(sig.kind, 0, false)];
+    }
+  } else if (dir instanceof Up2) {
+    if ($3 instanceof Flurry) {
+      let on5 = p2.poise <= string_window;
+      let $1 = sig.count;
+      if (on5) {
+        if (dir instanceof Forward) {
+          if ($1 === 1) {
+            return [
+              Form$Cross$const,
+              new Sig(sig.kind, 2, sig.spoiled)
+            ];
+          } else if ($1 === 2) {
+            return [
+              Form$Rend$const,
+              new Sig(sig.kind, 0, sig.spoiled)
+            ];
+          } else {
+            return [
+              Form$Plain$const,
+              new Sig(sig.kind, 1, sig.spoiled)
+            ];
+          }
+        } else if (dir instanceof Up2 && $1 === 2) {
+          return [
+            Form$Launcher$const,
+            new Sig(sig.kind, 0, sig.spoiled)
+          ];
+        } else {
+          return [
+            Form$Plain$const,
+            new Sig(sig.kind, 0, sig.spoiled)
+          ];
+        }
+      } else if (dir instanceof Forward) {
+        return [Form$Plain$const, new Sig(sig.kind, 1, sig.spoiled)];
+      } else {
+        return [Form$Plain$const, new Sig(sig.kind, 0, sig.spoiled)];
+      }
+    } else if ($3 instanceof Volley) {
+      let $1 = p2.poise <= volley_window;
+      let $22 = sig.count + 1;
+      if ($1) {
+        let n2 = $22;
+        if (n2 >= volley) {
+          return [
+            Form$Heavy$const,
+            new Sig(sig.kind, 0, sig.spoiled)
+          ];
+        } else {
+          let n$1 = $22;
+          return [
+            Form$Plain$const,
+            new Sig(sig.kind, n$1, sig.spoiled)
+          ];
+        }
+      } else {
+        return [Form$Plain$const, new Sig(sig.kind, 1, sig.spoiled)];
+      }
+    } else {
+      return [Form$Plain$const, new Sig(sig.kind, 0, false)];
+    }
+  } else if ($3 instanceof Volley) {
+    let $1 = p2.poise <= volley_window;
+    let $22 = sig.count + 1;
+    if ($1) {
+      let n2 = $22;
+      if (n2 >= volley) {
+        return [Form$Heavy$const, new Sig(sig.kind, 0, sig.spoiled)];
+      } else {
+        let n$1 = $22;
+        return [
+          Form$Plain$const,
+          new Sig(sig.kind, n$1, sig.spoiled)
+        ];
+      }
+    } else {
+      return [Form$Plain$const, new Sig(sig.kind, 1, sig.spoiled)];
     }
   } else {
     return [Form$Plain$const, new Sig(sig.kind, 0, false)];
   }
 }
 __name(sig_swing, "sig_swing");
-function swing(p2, input, charged2, combos2) {
+function swing(p2, input, charged3, combos2) {
   let down = input.move_y < -0.5 && (!p2.grounded || isEqual(
     shot(p2),
     new Some(Effect$Acid$const)
@@ -83161,6 +84188,13 @@ function swing(p2, input, charged2, combos2) {
   let $1 = _block$1;
   let form = $1[0];
   let sig = $1[1];
+  let _block$2;
+  if (form instanceof Launcher) {
+    _block$2 = Dir$Forward$const;
+  } else {
+    _block$2 = dir;
+  }
+  let dir$1 = _block$2;
   return new Player(
     p2.x,
     p2.y,
@@ -83231,15 +84265,15 @@ function swing(p2, input, charged2, combos2) {
     p2.risen,
     new Some(
       new Attack(
-        dir,
+        dir$1,
         0,
         List$Empty$const,
         0,
         windup(p2),
         has3(p2, Rule$CalledShot$const) && p2.poise >= called_wait,
         bash_grade(p2),
-        charged2,
-        !(dir instanceof Forward) && absolute_value2(input.move_x) > 0.5 && (contains(
+        charged3,
+        !(dir$1 instanceof Forward) && absolute_value2(input.move_x) > 0.5 && (contains(
           prepend(
             new Some(Effect$Arrow$const),
             prepend(new Some(Effect$Bolt$const), List$Empty$const)
@@ -83289,15 +84323,7 @@ function swing(p2, input, charged2, combos2) {
 }
 __name(swing, "swing");
 function heave_level(t2) {
-  let $3 = t2 >= heave_two;
-  let $1 = t2 >= heave_one;
-  if ($3) {
-    return 2;
-  } else if ($1) {
-    return 1;
-  } else {
-    return 0;
-  }
+  return charge_level(t2);
 }
 __name(heave_level, "heave_level");
 function heave(p2, input, dt2) {
@@ -83752,6 +84778,7 @@ function heave(p2, input, dt2) {
       } else {
         let level = $1;
         let p$2 = swing(p$1, input, false, true);
+        let form = charged(p$2.sig.kind, level);
         return new Player(
           p$2.x,
           p$2.y,
@@ -83833,7 +84860,7 @@ function heave(p2, input, dt2) {
                 a2.bash,
                 a2.charged,
                 a2.angled,
-                new Heaved(level)
+                form
               );
             }
           ),
@@ -83987,10 +85014,19 @@ function heave(p2, input, dt2) {
 }
 __name(heave, "heave");
 function heaves(p2) {
-  return p2.sig.kind instanceof Heave && shot(p2) instanceof None && !has3(
+  return (() => {
+    let $3 = p2.sig.kind;
+    if ($3 instanceof Heave) {
+      return shot(p2) instanceof None;
+    } else if ($3 instanceof Focus) {
+      return isEqual(shot(p2), new Some(Effect$Bolt$const));
+    } else {
+      return false;
+    }
+  })() && !has3(p2, Rule$AutoAttack$const) && !has3(
     p2,
-    Rule$AutoAttack$const
-  ) && !has3(p2, Rule$Channeler$const);
+    Rule$Channeler$const
+  );
 }
 __name(heaves, "heaves");
 function hold_charge(p2, input, dt2, combos2) {
@@ -90209,15 +91245,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10535,
+        10851,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 351074,
-          end: 351125,
-          pattern_start: 351085,
-          pattern_end: 351093
+          start: 361806,
+          end: 361857,
+          pattern_start: 361817,
+          pattern_end: 361825
         }
       );
     }
@@ -90229,15 +91265,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10537,
+        10853,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 351190,
-          end: 351252,
-          pattern_start: 351201,
-          pattern_end: 351219
+          start: 361922,
+          end: 361984,
+          pattern_start: 361933,
+          pattern_end: 361951
         }
       );
     } else {
@@ -90247,15 +91283,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          10537,
+          10853,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 351190,
-            end: 351252,
-            pattern_start: 351201,
-            pattern_end: 351219
+            start: 361922,
+            end: 361984,
+            pattern_start: 361933,
+            pattern_end: 361951
           }
         );
       } else {
@@ -91449,7 +92485,7 @@ function found(before, after) {
         );
       } else if (c2 instanceof SharpenGreatSlash) {
         return p2.sharp === b2.sharp - 1 && isEqual(
-          charged(p2),
+          charged2(p2),
           new Some(Rule$GreatSlash$const)
         );
       } else if (c2 instanceof HexDripEvilEye) {
@@ -97976,7 +99012,7 @@ var Moment = class extends CustomType {
   static {
     __name(this, "Moment");
   }
-  constructor(class$, room5, zone, entered, cleared, kills, hits2, hurt2, grounded, volley2, arrows, rebound, hp2, max_hp4, combo, swept2, parried, stamp3, prize, hidden, skipped_teachers) {
+  constructor(class$, room5, zone, entered, cleared, kills, hits2, hurt2, grounded, volley3, arrows, rebound, hp2, max_hp4, combo, swept2, parried, stamp3, prize, hidden, skipped_teachers) {
     super();
     this.class = class$;
     this.room = room5;
@@ -97987,7 +99023,7 @@ var Moment = class extends CustomType {
     this.hits = hits2;
     this.hurt = hurt2;
     this.grounded = grounded;
-    this.volley = volley2;
+    this.volley = volley3;
     this.arrows = arrows;
     this.rebound = rebound;
     this.hp = hp2;
@@ -98936,11 +99972,11 @@ function burst3(u2, calm2) {
   return { ring: ring2, dots };
 }
 __name(burst3, "burst");
-function flourish(u2, calm2) {
+function flourish2(u2, calm2) {
   const pose = u2 < TRAIN.landAt ? "up" : u2 < TRAIN.settleAt ? "land" : null;
   return { dy: calm2 || u2 >= TRAIN.landAt ? 0 : TRAIN.hop * Math.sin(Math.PI * u2 / TRAIN.landAt), pose };
 }
-__name(flourish, "flourish");
+__name(flourish2, "flourish");
 
 // landing.js
 var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -99138,6 +100174,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Lab: attack combos for the Bandit, Hunter and Wizard.",
     "Dash puffs trail after you.",
     "Rest stops: the next-zone preview fits on screen.",
     "Trailhead teachers name the technique they teach you.",
@@ -103992,25 +105029,25 @@ function decorate(group4, r2, open, set2, deco, doors) {
   const DOOR_HALF = DOOR_H * 299 / 420 / 2 + 0.15;
   const onDoor = /* @__PURE__ */ __name((cx, half, y0, y1) => doors.some(([dx, dy]) => Math.abs(cx - dx) < half + DOOR_HALF && y0 < dy + DOOR_H && y1 > dy), "onDoor");
   const edge = TILES[set2].round;
-  const place4 = /* @__PURE__ */ __name((list, a2, b2, y2, hang) => {
+  const place4 = /* @__PURE__ */ __name((list, a2, b2, y2, hang2) => {
     for (let x2 = Math.ceil(a2) + 0.5; x2 < b2; x2 += 1) {
       const k2 = x2 + y2 * 7.31;
-      if (hash2(k2 * 1.37) < (hang ? 0.6 : 0.3)) continue;
+      if (hash2(k2 * 1.37) < (hang2 ? 0.6 : 0.3)) continue;
       const [name4, tall] = list[Math.floor(hash2(k2 + 3.1) * list.length)], cx = x2 + (hash2(k2 + 7.7) - 0.5) * 0.5;
       const sink = 0.1 + 0.14 * hash2(k2 + 11.3);
       if (cx - tall * 0.5 < a2 || cx + tall * 0.5 > b2) continue;
-      if (onDoor(cx, tall * 0.5, hang ? y2 - tall : y2 - sink, hang ? y2 : y2 + tall)) continue;
+      if (onDoor(cx, tall * 0.5, hang2 ? y2 - tall : y2 - sink, hang2 ? y2 : y2 + tall)) continue;
       const tex = decoTexture(`art/tiles/${set2}-deco/${name4}.webp`), flip3 = hash2(k2 + 5.3) < 0.5 ? -1 : 1;
       const m2 = new Bs(new ha(1, 1), seeThrough({ map: tex }));
       const fit = /* @__PURE__ */ __name(() => {
         const half = tall * tex.image.width / tex.image.height / 2, lo2 = a2 + edge + half, hi2 = b2 - edge - half;
         const at3 = Math.min(Math.max(cx, lo2), hi2);
-        if (hearts && !hang && y2 === hearts[1] && Math.abs(at3 - hearts[0]) < half + 0.45) return false;
+        if (hearts && !hang2 && y2 === hearts[1] && Math.abs(at3 - hearts[0]) < half + 0.45) return false;
         m2.scale.set(flip3 * 2 * half, tall, 1);
         m2.position.x = at3;
-        return lo2 <= hi2 && !onDoor(at3, half, hang ? y2 - tall : y2 - sink, hang ? y2 : y2 + tall);
+        return lo2 <= hi2 && !onDoor(at3, half, hang2 ? y2 - tall : y2 - sink, hang2 ? y2 : y2 + tall);
       }, "fit");
-      m2.position.set(cx, hang ? y2 + 0.04 - tall / 2 : y2 - sink + tall / 2, 0.05);
+      m2.position.set(cx, hang2 ? y2 + 0.04 - tall / 2 : y2 - sink + tall / 2, 0.05);
       if (tex.image) m2.visible = fit();
       else {
         m2.visible = false;
@@ -104019,7 +105056,7 @@ function decorate(group4, r2, open, set2, deco, doors) {
         }, () => {
         });
       }
-      if (!hang) fx.plant(m2, name4);
+      if (!hang2) fx.plant(m2, name4);
       m2.userData.deco = name4;
       foliage.plant(m2, name4);
       group4.add(m2);
@@ -108151,6 +109188,7 @@ function arrive(title, sub = "", boss2 = false, gold = false) {
 }
 __name(arrive, "arrive");
 var payoffWord = null;
+var FLOURISH_SOUND = { Quake: "wave.shock", Bash: "block", Pinned: "block", Rend: "hit.heavy", Launch: "jump.air", Pierce: "hit.magic" };
 function floatText(x2, y2, text2, cls, ms2 = 800) {
   const [sx, sy] = toScreen(x2, y2);
   const el2 = document.createElement("div");
@@ -108530,7 +109568,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "baae014c6ed0" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "2c1c31e1607a" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -108587,7 +109625,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"49dbf214"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "baae014c6ed0" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"c44cd799"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "2c1c31e1607a" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -109677,7 +110715,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "baae014c6ed0" : "dev";
+var BUILD = true ? "2c1c31e1607a" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -110320,7 +111358,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "baae014c6ed0" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "2c1c31e1607a" : "dev"}]`);
   }
   schedulePerch(world.time !== before, performance.now() - t0);
   meter.frame(now, performance.now() - t0);
@@ -110451,12 +111489,14 @@ function frameBody(now) {
         fx.parry(now);
       }
       if (ev instanceof Flourish) {
-        pops.push({ x: ev.x, y: ev.y, born: now, k: ev.what === "Splat" ? 1.2 : 1.8 });
+        const along2 = ev.what === "Splat" || ev.what === "Juggle";
+        pops.push({ x: ev.x, y: ev.y, born: now, k: along2 ? 1.2 : 1.8 });
         payoffWord?.remove();
-        payoffWord = floatText(ev.x, ev.y + 1, `${ev.what.toUpperCase()}!`, ev.what === "Splat" ? "payoff splat" : "payoff", 900);
+        payoffWord = floatText(ev.x, ev.y + 1, `${ev.what.toUpperCase()}!`, along2 ? "payoff splat" : "payoff", 900);
         if (ev.what === "Splat") play("parry", ev.x);
+        else if (ev.what === "Juggle") play("crit", ev.x);
         else {
-          play(ev.what === "Quake" ? "wave.shock" : ev.what === "Bash" ? "block" : "crit", ev.x);
+          play(FLOURISH_SOUND[ev.what] ?? "crit", ev.x);
           play("last", ev.x);
         }
       }
@@ -110586,7 +111626,7 @@ function frameBody(now) {
       me2.material.needsUpdate = true;
     }
     let wide, tall;
-    const tu2 = juiceAt(training, now), fl2 = tu2 === null ? null : flourish(tu2, calm);
+    const tu2 = juiceAt(training, now), fl2 = tu2 === null ? null : flourish2(tu2, calm);
     if (sheet2) {
       let f2 = spriteFrame(p2, sheet2, frameDt);
       if (fl2?.pose) f2 = fl2.pose === "land" ? sheet2.land : sheet2.up ?? sheet2.shoot_up;
@@ -110632,7 +111672,9 @@ function frameBody(now) {
     m2.position.set(r2.x + r2.w / 2 + px - p2.x, r2.y + r2.h / 2 + py - p2.y, 1);
     const dir = p2.attack[0].dir.constructor.name, side2 = r2.x + r2.w / 2 >= p2.x ? 1 : -1;
     m2.rotation.z = dir === "Up" ? Math.PI / 2 : dir === "Down" ? -Math.PI / 2 : 0;
-    const back4 = swing_form(p2) instanceof Backhand ? -1 : 1;
+    const form = swing_form(p2);
+    const back4 = form instanceof Backhand || form instanceof Cross ? -1 : 1;
+    if (form instanceof Launcher) m2.rotation.z = side2 * 0.6;
     if (dir === "Forward") m2.scale.set(r2.w * side2, r2.h * back4, 1);
     else m2.scale.set(r2.h, r2.w, 1);
     if (myClass === "Trickster") cards.push(...cardFan(m2, swingPart(p2)));
