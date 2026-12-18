@@ -46438,8 +46438,8 @@ var quake_lift = 13;
 var quake_stun = 0.8;
 var launch_lift = 12;
 var launch_stun = 1;
-var launch_air = 1.2;
-var hang = 0.35;
+var launch_air = 1.5;
+var hang = 0.2;
 var juggle_pop = 7;
 var juggle_stun = 0.5;
 var juggles = 3;
@@ -100170,10 +100170,14 @@ __name(createFrameMeter, "createFrameMeter");
 
 // changelog.json
 var changelog_default = [
+  { date: "2026-12-17", lines: [
+    "Bandit: one jump juggles twice, and an air jump can reach three."
+  ] },
   { date: "2026-12-16", lines: [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Lab: the Bandit's launched foes hang longer, for two or three juggles.",
     "Lab: attack combos for the Bandit, Hunter and Wizard.",
     "Dash puffs trail after you.",
     "Rest stops: the next-zone preview fits on screen.",
@@ -109568,7 +109572,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "2c1c31e1607a" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "c3cb230f614c" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -109625,7 +109629,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"c44cd799"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "2c1c31e1607a" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"090b9f15"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -110715,7 +110719,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "2c1c31e1607a" : "dev";
+var BUILD = true ? "c3cb230f614c" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -111358,7 +111362,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "2c1c31e1607a" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "c3cb230f614c" : "dev"}]`);
   }
   schedulePerch(world.time !== before, performance.now() - t0);
   meter.frame(now, performance.now() - t0);
