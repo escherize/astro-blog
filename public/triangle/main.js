@@ -100301,6 +100301,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-18", lines: [
+    "Door signs are simpler: each door shows just the room behind it.",
     "Arrows stuck in walls and floors sit where they hit.",
     "Fewer stray planks: drop-through boards no longer sit on top of solid ledges.",
     "Lab: the sticker shadow is lighter.",
@@ -100718,6 +100719,10 @@ var labRows = /* @__PURE__ */ __name(() => [
     }, "step")
   })
 ], "labRows");
+
+// doorlabels.js
+var showDoorNote = /* @__PURE__ */ __name((kind2, note) => !(kind2 === "Fight" && note === "Enemies for experience"), "showDoorNote");
+var visibleDoorLayers = /* @__PURE__ */ __name((rows2) => rows2.length ? [rows2[0]] : [], "visibleDoorLayers");
 
 // firebolt.js
 function fireboltPose(s2, roomTime, back3 = 0) {
@@ -105912,45 +105917,11 @@ function iconRun(g2, items2, u2, x2 = 0, y2 = null) {
 }
 __name(iconRun, "iconRun");
 var ROOM_NAME = { Fight: "Fight", Arena: "Arena", Dangerous: "Challenge", RedShrine: "Red Shrine", Camp: "Camp", Cache: "Cache", Boss: "Boss" };
-function aheadLine(row, i2) {
+function nextLine(row) {
   const names = row.flatMap((k2, j2) => [...j2 ? [j2 === row.length - 1 ? " or " : ", "] : [], { icon: k2 }, ` ${k2 === "Boss" ? boss_name(zone_at(world.depth)) : ROOM_NAME[k2]}`]);
-  return [i2 === 0 ? "Then:" : "After:", names];
+  return ["Next:", names];
 }
-__name(aheadLine, "aheadLine");
-function aheadStrip(rows2) {
-  const boss2 = rows2.at(-1)?.[0] === "Boss", shown2 = boss2 ? rows2.slice(0, -1) : rows2;
-  const items2 = shown2.flatMap((r2, i2) => [...i2 ? [" \u203A "] : [], ...r2.map((k2) => ({ icon: k2 }))]).concat(boss2 && shown2.length ? [" \u203A"] : []);
-  const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), h2 = 64, u2 = 17;
-  const head = '700 34px "Baloo 2", system-ui, sans-serif', font = "44px Nunito";
-  g2.font = head;
-  const wh2 = g2.measureText("Then").width;
-  g2.font = font;
-  const face = boss2 ? h2 : 0, w2 = Math.ceil(wh2 + 8 + iconRun(g2, items2, u2) + face) + 32;
-  c2.width = w2;
-  c2.height = h2;
-  g2.fillStyle = "rgba(255, 250, 240, 0.92)";
-  g2.strokeStyle = "#3b2b25";
-  g2.lineWidth = 4;
-  g2.beginPath();
-  g2.roundRect(2, 2, w2 - 4, h2 - 4, (h2 - 4) / 2);
-  g2.fill();
-  g2.stroke();
-  g2.textBaseline = "middle";
-  g2.font = head;
-  g2.fillStyle = "#8a7468";
-  g2.fillText("Then", 18, h2 / 2 + 3);
-  g2.font = font;
-  g2.fillStyle = "#3b2b25";
-  iconRun(g2, items2, u2, 18 + wh2 + 8, h2 / 2 + 3);
-  const map5 = new Vh(c2);
-  map5.colorSpace = Je;
-  const tall = h2 / LABEL_PX;
-  const m2 = new Bs(new ha(tall * w2 / h2, tall), new es({ map: map5, transparent: true }));
-  m2.userData = { ownsMap: true, tall };
-  if (boss2) m2.add(bossFace(zone_at(world.depth), tall * 1.25, tall * (w2 / 2 - 14 - face / 2) / h2, 0.01));
-  return m2;
-}
-__name(aheadStrip, "aheadStrip");
+__name(nextLine, "nextLine");
 var ZONE_BOSS = ["thornmother", "foreman", "boss", "bellkeeper"];
 function bossFace(zone, fit, x2 = 0, z2 = 0) {
   const t2 = stickerTexture(`bossicons/${ZONE_BOSS[zone]}`);
@@ -105967,7 +105938,7 @@ function bossFace(zone, fit, x2 = 0, z2 = 0) {
 }
 __name(bossFace, "bossFace");
 function lookAhead(rows2, golds) {
-  const lines = rows2.map(aheadLine);
+  const lines = visibleDoorLayers(rows2).map(nextLine);
   lines.push(["Par:", [`${golds} gold this run`]]);
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), line3 = 40, pad = 10, u2 = 13;
   const head = '700 26px "Baloo 2", system-ui, sans-serif', body3 = '600 28px "Baloo 2", system-ui, sans-serif';
@@ -106952,17 +106923,17 @@ function syncRoom() {
         badge2.position.set(d2.x, b2.y + DOOR_H * 0.62, DOOR_UI_Z);
         doorGroup.add(badge2);
         if (room5.rows.length) {
-          const strip = aheadStrip(room5.rows), card = lookAhead(room5.rows, world.golds);
-          strip.position.set(d2.x, b2.y + DOOR_H * 0.3, DOOR_UI_Z + 0.01);
+          const card = lookAhead(room5.rows, world.golds);
           card.position.set(d2.x, b2.y + DOOR_H * 0.3, 0.45);
           card.visible = false;
-          doorGroup.add(strip, card);
-          aheadCards.push({ x: d2.x, y: b2.y, strip, card });
+          doorGroup.add(card);
+          aheadCards.push({ x: d2.x, y: b2.y, card });
         }
       }
       let top = b2.y + DOOR_H + 0.12;
       const note = door_note(world, d2), stack = [], dial = has_dial(world, d2);
-      for (const card of [note && noteCard(note), dial && peakCard(world)]) {
+      const showNote = showDoorNote(room5?.kind, note);
+      for (const card of [showNote && note && noteCard(note), dial && peakCard(world)]) {
         if (!card) continue;
         card.position.set(d2.x, top + card.userData.tall / 2, DOOR_UI_Z);
         doorGroup.add(card);
@@ -109768,7 +109739,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"41e63e70"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"a2ba5a19"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -112199,7 +112170,6 @@ function frameBody(now) {
   for (const a2 of aheadCards) {
     const near2 = Math.abs(p2.x - a2.x) < 1.3 && Math.abs(p2.y - a2.y) < 1.5;
     a2.card.visible = near2;
-    a2.strip.visible = !near2;
     if (near2) a2.card.position.y = Math.max(a2.y + DOOR_H * 0.3, p2.y + height2 + 0.6) + a2.card.userData.tall / 2;
   }
   const inHub = world.depth === 0 && !(world.trail instanceof Some);
