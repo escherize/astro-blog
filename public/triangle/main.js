@@ -92645,9 +92645,10 @@ function navReach(byId, edges3) {
 __name(navReach, "navReach");
 function options(from, dx, dy, { byId, neighbours, fogged, reach: reach5 }) {
   const out = [], near = neighbours.get(from.id) ?? [];
+  const distanceWeight = Number.isFinite(reach5) ? 1 / 16 : 1 / 40;
   for (const n2 of byId.values()) {
     const vx = n2.x - from.x, vy = n2.y - from.y, len = Math.hypot(vx, vy), cos2 = len ? (vx * dx + vy * dy) / len : -1;
-    if (near.includes(n2.id) ? cos2 >= 0.35 : cos2 >= 0.7 && len <= reach5 && !fogged(n2)) out.push({ id: n2.id, score: cos2 * 2 - len / 40 });
+    if (near.includes(n2.id) ? cos2 >= 0.35 : cos2 >= 0.7 && len <= reach5 && !fogged(n2)) out.push({ id: n2.id, score: cos2 * 2 - len * distanceWeight });
   }
   return out.sort((p2, q2) => q2.score - p2.score);
 }
@@ -100192,6 +100193,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-18", lines: [
+    "Every skill-tree node can be reached with the d-pad and arrow keys.",
     "Bought palettes and trims show again with the Stickers lab on.",
     "Hidden-room cracks sit on the wall again."
   ] },
@@ -109652,7 +109654,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"78d68fe6"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"e33c18a7"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
