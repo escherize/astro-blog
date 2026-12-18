@@ -67805,15 +67805,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      10831,
+      10856,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 361549,
-        end: 361599,
-        pattern_start: 361560,
-        pattern_end: 361567
+        start: 361798,
+        end: 361848,
+        pattern_start: 361809,
+        pattern_end: 361816
       }
     );
   } else {
@@ -90090,39 +90090,72 @@ function attack_hint(world2, swung2) {
   );
 }
 __name(attack_hint, "attack_hint");
-function teacher_line(name4) {
+function teacher_rule(t2, foothold) {
+  let _pipe = rule_next_to(t2, foothold);
+  let _pipe$1 = try$(
+    _pipe,
+    (_capture) => {
+      return get(t2.nodes, _capture);
+    }
+  );
+  return map4(_pipe$1, label_brief);
+}
+__name(teacher_rule, "teacher_rule");
+function teacher_line(name4, rule2) {
+  let _block;
   if (name4 === "Warrior") {
-    return "Swing big, land hard. Let me show you how a Warrior hits.";
+    _block = "Swing big, land hard.";
   } else if (name4 === "Cavalier") {
-    return "Speed is a weapon. Let me show you how a Cavalier keeps it.";
+    _block = "Speed is a weapon.";
   } else if (name4 === "Knight") {
-    return "Shield up, head down. Let me show you how a Knight fights.";
+    _block = "Shield up, head down.";
   } else if (name4 === "Thief") {
-    return "In and out before they turn. Let me show you how a Thief works.";
+    _block = "In and out before they turn.";
   } else if (name4 === "Bandit") {
-    return "Strike first. Let me show you how a Bandit opens a fight.";
+    _block = "Strike first.";
   } else if (name4 === "Trickster") {
-    return "Walls are friends. Let me show you how a Trickster moves.";
+    _block = "Walls are friends.";
   } else if (name4 === "Hunter") {
-    return "Keep your distance. Let me show you how a Hunter shoots.";
+    _block = "Keep your distance.";
   } else if (name4 === "Wizard") {
-    return "Let the spells do the work. Here is how a Wizard casts.";
+    _block = "Let the spells do the work.";
   } else if (name4 === "Cleric") {
-    return "Faith hits hard. Let me show you how a Cleric swings.";
+    _block = "Faith hits hard.";
   } else if (name4 === "Witch") {
-    return "Let me show you how a Witch holds a charge.";
+    _block = "Hold it, then let it go.";
   } else if (name4 === "Sorcerer") {
-    return "Keep your orbs close. Let me show you how a Sorcerer spins.";
+    _block = "Keep your orbs close.";
   } else if (name4 === "Bard") {
-    return "It's all rhythm. Let me show you how a Bard keeps time.";
+    _block = "It's all rhythm.";
   } else if (name4 === "Duelist") {
-    return "Wait for their move. Let me show you how a Duelist answers.";
+    _block = "Wait for their move.";
   } else if (name4 === "Paladin") {
-    return "Stand firm, hit back. Let me show you how a Paladin holds.";
+    _block = "Stand firm, hit back.";
   } else if (name4 === "Alchemist") {
-    return "Mix it right and it pops. Let me show you an Alchemist's trick.";
+    _block = "Mix it right and it pops.";
   } else {
-    return "Let me show you a trick or two.";
+    _block = "";
+  }
+  let style = _block;
+  let _block$1;
+  if (style === "") {
+    _block$1 = style;
+  } else {
+    _block$1 = name4 + " ";
+  }
+  let class$ = _block$1;
+  let _block$2;
+  if (rule2 instanceof Ok) {
+    let rule$1 = rule2[0];
+    _block$2 = "Let me start you on one " + class$ + "technique: " + rule$1 + ".";
+  } else {
+    _block$2 = "Let me start you on one " + class$ + "technique.";
+  }
+  let pitch2 = _block$2;
+  if (style === "") {
+    return pitch2;
+  } else {
+    return style + " " + pitch2;
   }
 }
 __name(teacher_line, "teacher_line");
@@ -90414,7 +90447,7 @@ function npc_lines(world2, n2) {
       return prepend(
         name4,
         prepend(
-          teacher_line(name4),
+          teacher_line(name4, teacher_rule(world2.tree, f2)),
           prepend("{up}: hear the secret", List$Empty$const)
         )
       );
@@ -99105,6 +99138,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Trailhead teachers name the technique they teach you.",
     "Lab: attack combos for the Knight, Thief and Warrior (Options \u2192 Visual lab \u2192 Attack combos).",
     "Treasure-room signs say exactly what going over par or slipping will cost.",
     "Boss health bars are easier to read.",
@@ -108475,7 +108509,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "06e5eebb15dc" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "baae014c6ed0" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -108532,7 +108566,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"7b756506"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "06e5eebb15dc" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"3e62165a"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "baae014c6ed0" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -109622,7 +109656,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "06e5eebb15dc" : "dev";
+var BUILD = true ? "baae014c6ed0" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -110265,7 +110299,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "06e5eebb15dc" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "baae014c6ed0" : "dev"}]`);
   }
   schedulePerch(world.time !== before, performance.now() - t0);
   meter.frame(now, performance.now() - t0);
