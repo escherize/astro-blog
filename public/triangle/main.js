@@ -36977,6 +36977,92 @@ function boss_room_in(zone) {
   }
 }
 __name(boss_room_in, "boss_room_in");
+function uncovered_plank_segments(loop$level, loop$plank, loop$from) {
+  while (true) {
+    let level = loop$level;
+    let plank2 = loop$plank;
+    let from = loop$from;
+    let to2 = plank2.x + plank2.w;
+    let $3 = from >= to2 - 1e-4;
+    if ($3) {
+      return List$Empty$const;
+    } else {
+      let supported_until = fold2(
+        level,
+        from,
+        (furthest, solid3) => {
+          let $12 = !solid3.one_way && loosely_equals(
+            solid3.y,
+            plank2.y + plank2.h,
+            1e-4
+          ) && solid3.x <= from + 1e-4 && solid3.x + solid3.w > from + 1e-4;
+          if ($12) {
+            return max3(furthest, solid3.x + solid3.w);
+          } else {
+            return furthest;
+          }
+        }
+      );
+      let $1 = supported_until > from + 1e-4;
+      if ($1) {
+        loop$level = level;
+        loop$plank = plank2;
+        loop$from = min2(supported_until, to2);
+      } else {
+        let next_support = fold2(
+          level,
+          to2,
+          (nearest2, solid3) => {
+            let $23 = !solid3.one_way && loosely_equals(
+              solid3.y,
+              plank2.y + plank2.h,
+              1e-4
+            ) && solid3.x > from + 1e-4 && solid3.x < nearest2;
+            if ($23) {
+              return solid3.x;
+            } else {
+              return nearest2;
+            }
+          }
+        );
+        let segment = new Rect(
+          from,
+          plank2.y,
+          next_support - from,
+          plank2.h,
+          true
+        );
+        let $22 = next_support < to2 - 1e-4;
+        if ($22) {
+          return prepend(
+            segment,
+            uncovered_plank_segments(level, plank2, next_support)
+          );
+        } else {
+          return prepend(
+            new Rect(from, plank2.y, to2 - from, plank2.h, true),
+            List$Empty$const
+          );
+        }
+      }
+    }
+  }
+}
+__name(uncovered_plank_segments, "uncovered_plank_segments");
+function remove_supported_planks(level) {
+  return flat_map(
+    level,
+    (rect) => {
+      let $3 = rect.one_way;
+      if ($3) {
+        return uncovered_plank_segments(level, rect, rect.x);
+      } else {
+        return prepend(rect, List$Empty$const);
+      }
+    }
+  );
+}
+__name(remove_supported_planks, "remove_supported_planks");
 function plat(x2, top, w2) {
   return new Rect(x2, top - 0.3, w2, 0.3, true);
 }
@@ -60478,15 +60564,15 @@ function load_room(world2, t2, depth, breather, extra_foes) {
       } else {
         let wanted = tier_at(depth, i2) + tier_bump(world2);
         let _block$72;
-        let $8 = supports(e2.kind);
-        if ($8) {
+        let $82 = supports(e2.kind);
+        if ($82) {
           _block$72 = [min(3, wanted), 0];
         } else {
           _block$72 = split_tier(wanted);
         }
-        let $7 = _block$72;
-        let tier = $7[0];
-        let more$1 = $7[1];
+        let $72 = _block$72;
+        let tier = $72[0];
+        let more$1 = $72[1];
         return [sturdy$1(promote(e2, tier)), more$1];
       }
     }
@@ -60502,14 +60588,14 @@ function load_room(world2, t2, depth, breather, extra_foes) {
       _block$72 = index_map(
         _pipe$82,
         (_2, k2) => {
-          let _block$8;
-          let $7 = k2 % 2;
-          if ($7 === 0) {
-            _block$8 = 0.8;
+          let _block$82;
+          let $72 = k2 % 2;
+          if ($72 === 0) {
+            _block$82 = 0.8;
           } else {
-            _block$8 = -0.8;
+            _block$82 = -0.8;
           }
-          let side2 = _block$8;
+          let side2 = _block$82;
           return sturdy$1(
             spawn(next3 + k2, e2.kind, e2.home_x + side2, e2.home_y)
           );
@@ -60529,6 +60615,21 @@ function load_room(world2, t2, depth, breather, extra_foes) {
   );
   _block$7 = make_elite(_pipe$8, world2.seed, depth);
   let enemies = _block$7;
+  let _block$8;
+  let $7 = depth === 0;
+  let $8 = quiet2 || !t$1.extras;
+  if ($7) {
+    _block$8 = t$1.level;
+  } else if ($8) {
+    _block$8 = prepend(tunnel(), t$1.level);
+  } else {
+    _block$8 = prepend(
+      tunnel(),
+      furnish(t$1, world2.seed).level
+    );
+  }
+  let level = _block$8;
+  let level$1 = remove_supported_planks(level);
   return new World(
     map3(
       world2.players,
@@ -60641,20 +60742,7 @@ function load_room(world2, t2, depth, breather, extra_foes) {
         );
       }
     ),
-    (() => {
-      let $7 = depth === 0;
-      let $8 = quiet2 || !t$1.extras;
-      if ($7) {
-        return t$1.level;
-      } else if ($8) {
-        return prepend(tunnel(), t$1.level);
-      } else {
-        return prepend(
-          tunnel(),
-          furnish(t$1, world2.seed).level
-        );
-      }
-    })(),
+    level$1,
     enemies,
     List$Empty$const,
     List$Empty$const,
@@ -68016,15 +68104,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      11172,
+      11174,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 372530,
-        end: 372580,
-        pattern_start: 372541,
-        pattern_end: 372548
+        start: 372587,
+        end: 372637,
+        pattern_start: 372598,
+        pattern_end: 372605
       }
     );
   } else {
@@ -72719,15 +72807,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      10600,
+      10602,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 353318,
-        end: 353369,
-        pattern_start: 353329,
-        pattern_end: 353339
+        start: 353375,
+        end: 353426,
+        pattern_start: 353386,
+        pattern_end: 353396
       }
     );
   }
@@ -72772,15 +72860,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10657,
+        10659,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 355024,
-          end: 355155,
-          pattern_start: 355035,
-          pattern_end: 355048
+          start: 355081,
+          end: 355212,
+          pattern_start: 355092,
+          pattern_end: 355105
         }
       );
     }
@@ -72793,15 +72881,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10661,
+        10663,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 355162,
-          end: 355212,
-          pattern_start: 355173,
-          pattern_end: 355189
+          start: 355219,
+          end: 355269,
+          pattern_start: 355230,
+          pattern_end: 355246
         }
       );
     }
@@ -91245,15 +91333,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10851,
+        10853,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 361806,
-          end: 361857,
-          pattern_start: 361817,
-          pattern_end: 361825
+          start: 361863,
+          end: 361914,
+          pattern_start: 361874,
+          pattern_end: 361882
         }
       );
     }
@@ -91265,15 +91353,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10853,
+        10855,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 361922,
-          end: 361984,
-          pattern_start: 361933,
-          pattern_end: 361951
+          start: 361979,
+          end: 362041,
+          pattern_start: 361990,
+          pattern_end: 362008
         }
       );
     } else {
@@ -91283,15 +91371,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          10853,
+          10855,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 361922,
-            end: 361984,
-            pattern_start: 361933,
-            pattern_end: 361951
+            start: 361979,
+            end: 362041,
+            pattern_start: 361990,
+            pattern_end: 362008
           }
         );
       } else {
@@ -100213,6 +100301,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-18", lines: [
+    "Fewer stray planks: drop-through boards no longer sit on top of solid ledges.",
     "Lab: the sticker shadow is lighter.",
     "Hanging vines lose their thorns and hang from their planks.",
     "The Warrior has a new look.",
@@ -109621,7 +109710,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "c3cb230f614c" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "d950ece92630" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -109678,7 +109767,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"3eabd3c6"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"4949b6e5"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -110768,7 +110857,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "c3cb230f614c" : "dev";
+var BUILD = true ? "d950ece92630" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -111411,7 +111500,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "c3cb230f614c" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "d950ece92630" : "dev"}]`);
   }
   schedulePerch(world.time !== before, performance.now() - t0);
   meter.frame(now, performance.now() - t0);
