@@ -100191,14 +100191,10 @@ __name(createFrameMeter, "createFrameMeter");
 
 // changelog.json
 var changelog_default = [
+  { date: "2026-12-18", lines: [
+    "Hidden-room cracks sit on the wall again."
+  ] },
   { date: "2026-12-17", lines: [
-    "Bandit: one jump juggles twice, and an air jump can reach three."
-  ] },
-  { date: "2026-12-16", lines: [
-    "The game download is about 1.7 MB smaller (music at 40 kbps)."
-  ] },
-  { date: "2026-12-15", lines: [
-    "Hidden-room cracks sit on the wall again.",
     "Lab: the Bandit's launched foes hang longer, for two or three juggles.",
     "Lab: attack combos for the Bandit, Hunter and Wizard.",
     "Dash puffs trail after you.",
@@ -100260,13 +100256,15 @@ var changelog_default = [
     "Castle: floating planks match the warm stone around them.",
     "Skill map: a smaller class card shows what you need, at either zoom.",
     "The dash icon over your head no longer throbs at high cast speed.",
-    "Small secret rooms frame you better, with less empty floor and no jolt when you land.",
+    "Small secret rooms frame you better, with less empty floor and no jolt when you land."
+  ] },
+  { date: "2026-12-16", lines: [
+    "The game download is about 1.7 MB smaller (music at 40 kbps).",
     "You can step back into a secret room after leaving it.",
     "The hub has a new mountain: a faint purple glow from the mine, and the summit flag now flaps in the wind.",
     "At the trailhead, heroes from your corner offer to teach you one of their rules for free. Walk past them all for the Purist achievement.",
     "Playtest builds remember which tester you are (enter your code under Options \u2192 Playtest).",
     "Heroes and foes cast the same shadow on grass and stone as on planks.",
-    "The game download is about 1.7 MB smaller (music at 40 kbps).",
     "New music in the Mine.",
     "Secret rooms are indoors now: no snow, leaves or drifting dust inside.",
     "Beaten bosses fall flat like a knocked-over paper cutout.",
@@ -100332,7 +100330,9 @@ var changelog_default = [
     "Doors and the Castle's grass tufts now sit on the floor instead of hovering a little above it.",
     "The wooden watchtower in the camp is gone. The camp is wider and less crowded, and the wall-jump chimney is now built from the same blocks as the rest of the game.",
     "The Mender has new art, and now tries to bonk you with its staff (very slowly).",
-    "Arena enemies no longer count twice when a split slime's kids share a number with a later wave.",
+    "Arena enemies no longer count twice when a split slime's kids share a number with a later wave."
+  ] },
+  { date: "2026-12-15", lines: [
     "Alchemist: the rocket jump forgives a bottle that breaks just after you jump or a little to the side, and two bottles stack for twice the height. Boss upgrades now brew stronger poison. Acid pools merge instead of stretching, and the bottle toss is a soft, quiet sound.",
     "Music and sound now start the moment you press a key, not a second later.",
     "The rest stop's campfire is gone: the heart shrine is what heals you there.",
@@ -109650,7 +109650,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"670f21c6"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"f20582b7"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "c3cb230f614c" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
