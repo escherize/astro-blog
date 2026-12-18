@@ -96135,6 +96135,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Boss health bars are easier to read.",
     "All four bosses use the compact health panel.",
     "Treasure-room signs say that going over par costs your slips.",
     "The par tip no longer overlaps the combo counter.",
@@ -105554,7 +105555,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"f5eae179"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"902eae13"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "e6e9419407e9" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -105798,9 +105799,11 @@ function drawBossBar() {
   if (bossEl.style.display !== (b2 ? "block" : "none")) bossEl.style.display = b2 ? "block" : "none";
   if (b2) setFill(bossFill, b2.hp / b2.max_hp);
   if (b2) setText(bossName, BOSS_NAMES[b2.kind.constructor.name]);
-  const edge = b2 && cardBox ? `${Math.ceil(cardBox.right) + 8}px` : "";
-  if (bossEl.style.getPropertyValue("--hero-edge") !== edge) {
-    bossEl.style.setProperty("--hero-edge", edge);
+  const room5 = !!b2 || is_boss2(world.depth);
+  const edge = room5 && cardBox ? `${Math.ceil(cardBox.right) + 8}px` : "";
+  if (ui2.style.getPropertyValue("--hero-edge") !== edge || ui2.classList.contains("boss-room") !== room5) {
+    ui2.style.setProperty("--hero-edge", edge);
+    ui2.classList.toggle("boss-room", room5);
     keeperHud = null;
   }
   const mark2 = b2 ? phase_marks(b2.kind).toArray()[b2.phase - 1] : void 0, left = mark2 === void 0 ? "" : `${mark2}%`;
