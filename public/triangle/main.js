@@ -99138,6 +99138,7 @@ var changelog_default = [
     "The game download is about 1.7 MB smaller (music at 40 kbps)."
   ] },
   { date: "2026-12-15", lines: [
+    "Dash puffs trail after you.",
     "Rest stops: the next-zone preview fits on screen.",
     "Trailhead teachers name the technique they teach you.",
     "Lab: attack combos for the Knight, Thief and Warrior (Options \u2192 Visual lab \u2192 Attack combos).",
@@ -102096,6 +102097,10 @@ var PRESETS2 = {
   air: { shape: STREAK, colours: [14673388], size: [0.6, 0.3], life: [0.2, 0.3], speed: [5, 7], grav: 0, drag: 7, align: 1 },
   // an air jump's wisps (TRIP-504: inked puffs read as wheels)
   dust: { shape: PUFF, colours: [16051414], size: [0.28, 0.5], life: [0.3, 0.45], speed: [0.8, 2], grav: 0.6, drag: 4 },
+  // a dash's puffs (TRIP-599: "make the bubbles don't just sit there, but kind of follow you a little
+  // bit ... They can be a little bit transparent too"): thrown a little back, carried along by a share
+  // of the dash (DASH_CARRY) that the drag eases out, and see-through
+  trail: { shape: PUFF, colours: [16051414], size: [0.28, 0.5], life: [0.35, 0.5], speed: [0.4, 1.2], grav: 0.3, drag: 6, opacity: 0.6 },
   kick: { shape: DOT, colours: [14470056, 13811609], size: [0.22, 0.46], life: [0.3, 0.5], speed: [1.5, 3.5], grav: 0.5, drag: 5 },
   // a hard landing's, low along the ground: sand, no ink rim (inked, they stacked into beads)
   powder: { shape: SNOW, colours: [16251903], size: [0.24, 0.1], life: [0.35, 0.55], speed: [1.2, 2.6], grav: -3, drag: 3 },
@@ -102115,7 +102120,8 @@ var BOOST6 = 1.5;
 var HARD_FALL = -15;
 var EDGE2 = 1;
 var AGED = 5;
-var S2 = 16;
+var DASH_CARRY = [0.2, 0.45];
+var S2 = 17;
 var X3 = 0;
 var Y3 = 1;
 var VX = 2;
@@ -102132,6 +102138,7 @@ var COL = 12;
 var SHAPE = 13;
 var SWAY3 = 14;
 var ALIGN = 15;
+var OPAC = 16;
 var VERT2 = `
 attribute vec4 iA; // x, y, size, turn
 attribute vec4 iB; // r, g, b, shape + alpha (alpha in the fraction)
@@ -102181,14 +102188,14 @@ function pool2(scene2, z2, cap2, wrap) {
   mesh.frustumCulled = false;
   mesh.position.z = z2;
   scene2.add(mesh);
-  function spawn3(preset, x2, y2, turn2, colour, grow3, aged) {
+  function spawn3(preset, x2, y2, turn2, colour, grow3, aged, carry2) {
     const d2 = PRESETS2[preset], i2 = head * S2, speed3 = rand(...d2.speed);
     if (p2[i2 + LIFE] === 0) alive2++;
     head = (head + 1) % cap2;
     p2[i2 + X3] = x2;
     p2[i2 + Y3] = y2;
-    p2[i2 + VX] = Math.cos(turn2) * speed3;
-    p2[i2 + VY] = Math.sin(turn2) * speed3;
+    p2[i2 + VX] = Math.cos(turn2) * speed3 + (carry2?.[0] ?? 0);
+    p2[i2 + VY] = Math.sin(turn2) * speed3 + (carry2?.[1] ?? 0);
     p2[i2 + LIFE] = d2.life ? rand(...d2.life) : Infinity;
     p2[i2 + AGE] = aged ? rand(0.5, Math.min(p2[i2 + LIFE], AGED)) : 0;
     p2[i2 + S0] = d2.size[0] * grow3;
@@ -102201,6 +102208,7 @@ function pool2(scene2, z2, cap2, wrap) {
     p2[i2 + SHAPE] = d2.shape;
     p2[i2 + SWAY3] = (d2.sway ?? 0) * (Math.random() < 0.5 ? -1 : 1);
     p2[i2 + ALIGN] = d2.align ?? 0;
+    p2[i2 + OPAC] = d2.opacity ?? 1;
   }
   __name(spawn3, "spawn");
   function drop2() {
@@ -102243,7 +102251,7 @@ function pool2(scene2, z2, cap2, wrap) {
         p2[i2 + Y3] = box3.y0 + mod(p2[i2 + Y3] - box3.y0, box3.h);
       }
       p2[i2 + ROT] = p2[i2 + ALIGN] ? Math.atan2(p2[i2 + VY], p2[i2 + VX]) : p2[i2 + ROT] + p2[i2 + SPIN] * dt2;
-      const alpha = Math.min(1, (1 - t2) * 3, p2[i2 + LIFE] > 2 ? age * 2 : 1), c2 = p2[i2 + COL], o2 = n2 * 4;
+      const alpha = Math.min(1, (1 - t2) * 3, p2[i2 + LIFE] > 2 ? age * 2 : 1) * p2[i2 + OPAC], c2 = p2[i2 + COL], o2 = n2 * 4;
       A3[o2] = p2[i2 + X3];
       A3[o2 + 1] = p2[i2 + Y3];
       A3[o2 + 2] = p2[i2 + S0] + (p2[i2 + S1] - p2[i2 + S0]) * t2;
@@ -102273,10 +102281,10 @@ function createParticles(scene2) {
     more = BOOST6 * labLevel("particles");
     grow3 = more ** 0.25;
   }, "strength");
-  const spawn3 = /* @__PURE__ */ __name((preset, x2, y2, turn2, colour, aged) => {
+  const spawn3 = /* @__PURE__ */ __name((preset, x2, y2, turn2, colour, aged, carry2) => {
     if (alive2() >= capacity) sky2.drop();
     const d2 = PRESETS2[preset];
-    (d2.fill ? sky2 : d2.sky ? gusts : fx2).spawn(preset, x2, y2, turn2, colour, grow3, aged);
+    (d2.fill ? sky2 : d2.sky ? gusts : fx2).spawn(preset, x2, y2, turn2, colour, grow3, aged, carry2);
   }, "spawn");
   function burst4(preset, n2, x2, y2, turn2, spread4, colour) {
     for (let k2 = 0; k2 < n2; k2++) spawn3(preset, x2, y2, turn2 + (Math.random() - 0.5) * spread4, colour);
@@ -102305,7 +102313,13 @@ function createParticles(scene2) {
       const len = Math.hypot(ev.way_x, ev.way_y), turn2 = len ? Math.atan2(ev.way_y, ev.way_x) : Math.PI / 2, e2 = foes2.get(ev.id);
       burst4("spark", Math.ceil(sparks(ev.step) * back3 * more), ev.x, e2 ? body(e2).y + body(e2).h / 2 : ev.y, turn2, 1.6);
     }
-    if (me3.dashed && !then.dashed) burst4("dust", Math.round(5 * more), me3.x - Math.sign(me3.vx || 1) * 0.3, me3.y + 0.3, me3.vx > 0 ? Math.PI : 0, 0.8);
+    if (me3.dashed && !then.dashed) {
+      const speed3 = Math.hypot(me3.vx, me3.vy), ux = speed3 ? me3.vx / speed3 : me3.facing, uy = speed3 ? me3.vy / speed3 : 0;
+      for (let k2 = Math.round(5 * more); k2 > 0; k2--) {
+        const share = calm ? 0 : rand(...DASH_CARRY);
+        spawn3("trail", me3.x - ux * 0.3, me3.y + 0.3 - uy * 0.3, Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 0.8, void 0, false, [me3.vx * share, me3.vy * share]);
+      }
+    }
     if (me3.wall_jumped && !then.wall_jumped) burst4("dust", Math.round(5 * more), me3.x - Math.sign(me3.vx || 1) * 0.45, me3.y + 0.7, Math.PI / 2 + (me3.vx > 0 ? 0.6 : -0.6), 1.4);
     if (me3.grounded && !then.grounded && (me3.slam instanceof FastFall || (me3.slam instanceof DownDash ? me3.mods.quake : then.vy < HARD_FALL)))
       for (const side2 of [-1, 1]) for (let k2 = Math.round(3 * more); k2 > 0; k2--) spawn3("kick", me3.x + side2 * rand(0.55, 0.9), me3.y + rand(0.05, 0.25), side2 > 0 ? rand(0.1, 0.5) : Math.PI - rand(0.1, 0.5));
@@ -108573,7 +108587,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"7174154c"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "baae014c6ed0" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"49dbf214"} \xB7 built ${true ? "2026-12-17" : "?"} \xB7 sim ${true ? "baae014c6ed0" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
