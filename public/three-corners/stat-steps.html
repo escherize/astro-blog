@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stat points: make spreading worth it</title>
+<style>
+:root { --bg:#f4f6f9; --surface:#fff; --surface-2:#eef1f6; --ink:#17202c; --muted:#5a6575; --line:#dbe0e8;
+  --accent:#2553c9; --accent-soft:#e6edfc; --good:#1b7f3b; --good-soft:#e4f4e8; --warn:#9a5b00; --warn-soft:#fdf1dc;
+  --sans: system-ui,-apple-system,"Segoe UI",sans-serif; --mono: ui-monospace,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1319; --surface:#161c25; --surface-2:#1c2330; --ink:#e4e9f0;
+  --muted:#98a3b3; --line:#2a3240; --accent:#8aa8ff; --accent-soft:#1f2b47; --good:#7fd69a; --good-soft:#1a3324;
+  --warn:#f0b35a; --warn-soft:#3a2c14; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { background:var(--bg); color:var(--ink); font:15px/1.6 var(--sans); margin:0; padding:28px 16px 120px; }
+.wrap { max-width:880px; margin:0 auto; display:grid; gap:14px; }
+.eyebrow { font:12px var(--mono); color:var(--muted); }
+h1 { font:600 28px/1.2 var(--sans); margin:4px 0 6px; }
+h3 { font:600 16px/1.35 var(--sans); margin:0; flex:1; }
+p { margin:0 0 8px; max-width:76ch; }
+ul { margin:0 0 8px; padding-left:20px; max-width:76ch; }
+code { font:.86em var(--mono); background:var(--surface-2); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+a { color:var(--accent); overflow-wrap:anywhere; }
+table { border-collapse:collapse; margin:4px 0 10px; font-size:14px; }
+th, td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+th { background:var(--surface-2); }
+.intro p { color:var(--muted); }
+nav.jump { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:6px; padding:8px 0; background:var(--bg); }
+nav.jump a { font:12px var(--mono); text-decoration:none; color:var(--muted); border:1px solid var(--line);
+  border-radius:999px; padding:2px 9px; background:var(--surface); }
+nav.jump a.done { color:var(--good); border-color:var(--good); background:var(--good-soft); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); background:var(--warn-soft); }
+/* Mini map: the questions down the side, on screens wide enough to hold it beside the cards. */
+aside.minimap { display:none; }
+@media (min-width: 1360px) {
+  aside.minimap { display:block; position:fixed; top:24px; bottom:90px; width:230px; overflow-y:auto;
+    left:max(12px, calc(50% - 440px - 254px)); font-size:12.5px; line-height:1.35; }
+  aside.minimap a { display:flex; gap:7px; align-items:baseline; padding:4px 8px; margin-bottom:2px; border-radius:6px;
+    color:var(--muted); text-decoration:none; border-left:3px solid transparent; }
+  aside.minimap a:hover { background:var(--surface-2); color:var(--ink); }
+  aside.minimap .n { font:11px var(--mono); min-width:18px; }
+  aside.minimap .t { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  aside.minimap .b { color:var(--warn); }
+  aside.minimap a.done { color:var(--good); background:var(--good-soft); }
+  aside.minimap a.deferred { color:var(--warn); background:var(--warn-soft); }
+  aside.minimap a.current { border-left-color:var(--accent); color:var(--ink); }
+}
+.card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; scroll-margin-top:48px; }
+.card.focus { outline:2px solid var(--accent); outline-offset:2px; }
+.card.done { background:var(--good-soft); border-color:var(--good); }
+.card.deferred { background:var(--warn-soft); border-color:var(--warn); }
+.head { display:flex; gap:10px; align-items:baseline; margin-bottom:8px; }
+.num { font:500 13px var(--mono); color:var(--accent); }
+.pill { font:11px var(--mono); color:var(--warn); border:1px solid var(--warn); border-radius:999px; padding:0 7px; }
+.why { margin:8px 0; padding:8px 10px; border-left:3px solid var(--line); }
+.why .lbl { display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+.why p:first-of-type { margin-top:0; } .why p:last-child { margin-bottom:0; }
+figure.diagram { margin:10px 0; padding:10px; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:auto; text-align:center; }
+figure.diagram svg { max-width:100%; height:auto; }
+details { margin:4px 0 8px; } summary { cursor:pointer; color:var(--muted); font-size:13px; }
+details .body { border-left:3px solid var(--line); padding-left:10px; margin-top:6px; }
+.opts { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.opt { display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:start; padding:8px 10px;
+  border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+.opt:hover { border-color:var(--accent); }
+.opt:has(input:checked) { border-color:var(--accent); background:var(--accent-soft); }
+.opt.defer { border-style:dashed; color:var(--muted); }
+.opt input { margin-top:4px; }
+kbd { font:500 12px var(--mono); color:var(--accent); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; margin-right:6px; }
+.sub { display:block; color:var(--muted); font-size:13px; margin-top:2px; }
+.loc { font:11px var(--mono); color:var(--muted); border:1px solid currentColor; border-radius:4px; padding:0 5px; margin-left:8px; }
+.tag { font:11px var(--mono); color:var(--good); background:var(--good-soft); border-radius:4px; padding:1px 6px; margin-left:8px; }
+textarea { width:100%; margin-top:8px; font:14px/1.5 var(--sans); padding:8px 10px; border:1px solid var(--line);
+  border-radius:8px; background:var(--surface); color:var(--ink); resize:vertical; }
+.row { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
+.qstate { font:12px var(--mono); color:var(--muted); }
+button { font:500 14px var(--sans); border-radius:8px; padding:8px 14px; cursor:pointer; border:1px solid var(--accent);
+  background:var(--accent); color:#fff; }
+button.ghost { background:transparent; color:var(--muted); border-color:var(--line); padding:4px 10px; font-size:13px; }
+.bar { position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--line); padding:10px 16px; }
+.bar .in { max-width:880px; margin:0 auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+#status { flex:1; font-size:13px; color:var(--muted); }
+#out { font:12px/1.4 var(--mono); min-height:160px; }
+dialog#keys { border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); max-width:560px; padding:18px 20px; }
+dialog#keys::backdrop { background:rgba(0,0,0,.35); }
+dialog#keys td:first-child { white-space:nowrap; }
+.keys { font:12px var(--mono); color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="intro"><div class="eyebrow">Three Corners · Dec 19 · from your Duelist note in Forest 8</div><h1>Stat points: make spreading worth it</h1><p>Your note: "with this rule, there's usually no reason to ever pick anything except 1 stat." You're right. Here is the rule, why it pushes you into one stat, and 13 alternatives. Pick the ones you'd like to try. The rest of the stat system (what each stat does per point) stays the same unless an option says otherwise.</p>
+<p class="keys">Keyboard: press <kbd>⌘</kbd><kbd>K</kbd> (<kbd>Ctrl</kbd><kbd>K</kbd>) for the cheatsheet.</p></header>
+<nav class="jump"><a href="#q-alts" data-nav="alts">1</a><a href="#q-how" data-nav="how">2</a><a href="#q-ideas" data-nav="ideas">3</a></nav>
+<aside class="minimap" aria-label="Questions"><a href="#q-alts" data-nav="alts"><span class="n">1</span><span class="t">Which alternatives should we try? Pick any (2-4 is ideal)</span></a><a href="#q-how" data-nav="how"><span class="n">2</span><span class="t">How should the pick be tried?</span></a><a href="#q-ideas" data-nav="ideas"><span class="n">3</span><span class="t">Your own ideas, or which parts of the options above you&#x27;d combine</span></a></aside>
+<section class="card" id="q-alts" data-qid="alts" data-type="multi" data-title="Which alternatives should we try? Pick any (2-4 is ideal)" data-rec="rising,edge-perks,capstones"><div class="head"><span class="num">1</span><h3>Which alternatives should we try? Pick any (2-4 is ideal)</h3></div><div class="why"><span class="lbl">Zoom out</span><p>Stat points come from level-ups (fixed per class), the Camp's Train, and the tree's stat nodes. Only the Camp and the tree let you choose. We're in balance mode, so whatever you pick gets built behind a lab toggle first and is played before it replaces the current rule.</p></div><div class="body"><p><b>The rule today.</b> Every point goes into Fighter, Rogue or Mage.</p><ul><li>Fighter: +10 max HP per point. A <b>step</b> adds +1 block.</li><li>Rogue: faster attacks per point, slowing toward 2x. A step adds +5% crit.</li><li>Mage: skills recharge 5% faster per point, up to 1.6x at 12 points. A step adds +1 skill level.</li></ul><p>How many points a step takes depends on your class: every 3 near your class's corner, every 4 for a shared stat, every 8 for a far one.</p><p><b>Why it pushes you into one stat.</b> The steps are the exciting part, and steps reward stacking. Points left over below a step do nothing for the step. Twelve points in one stat give 3 steps; spread 4/4/4 they give 2. The cheapest stat (your corner) wins every time. The per-point effects don't fight back hard enough: HP grows evenly, and only Rogue's speed tapers.</p><p>The options are listed roughly from smallest change to biggest.</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 230" font-family="system-ui,sans-serif" font-size="14">
+<rect width="620" height="230" fill="#fff"/>
+<text x="10" y="22" font-weight="700" fill="#3b2b25">12 points on a Duelist (steps every 4 / 4 / 8)</text>
+<text x="10" y="62" fill="#3b2b25">All in Fighter</text>
+<g fill="#d9534f"><rect x="150" y="46" width="120" height="22" rx="4"/><rect x="274" y="46" width="120" height="22" rx="4"/><rect x="398" y="46" width="120" height="22" rx="4"/></g>
+<text x="530" y="62" font-weight="700" fill="#3b2b25">3 steps</text>
+<text x="10" y="112" fill="#3b2b25">6 / 6 / 0</text>
+<g><rect x="150" y="96" width="120" height="22" rx="4" fill="#d9534f"/><rect x="274" y="96" width="60" height="22" rx="4" fill="#f2c2c0"/><rect x="338" y="96" width="120" height="22" rx="4" fill="#4caf50"/><rect x="462" y="96" width="60" height="22" rx="4" fill="#c5e6c6"/></g>
+<text x="530" y="112" font-weight="700" fill="#3b2b25">2 steps</text>
+<text x="10" y="162" fill="#3b2b25">4 / 4 / 4</text>
+<g><rect x="150" y="146" width="120" height="22" rx="4" fill="#d9534f"/><rect x="274" y="146" width="120" height="22" rx="4" fill="#4caf50"/><rect x="398" y="146" width="120" height="22" rx="4" fill="#c7c9f2"/></g>
+<text x="530" y="162" font-weight="700" fill="#3b2b25">2 steps</text>
+<text x="10" y="205" fill="#6b5a52">Solid = a finished step. Pale = points that bought no step yet. Spreading leaves points stranded.</text>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>I'd try <b>rising step prices</b>, <b>edge perks</b> and <b>corner vs. centre capstones</b> together.</p><ul><li><b>Rising prices</b> fixes the maths at the root. The 4th Fighter step costs more than the 1st Rogue step, so a second stat becomes the good deal on its own. It keeps the stair-step feel you like and adds no new UI.</li><li><b>Edge perks</b> make spreading *exciting*, not just efficient. Having two stats high unlocks something neither gives alone, and it uses the triangle, the game's whole theme.</li><li><b>Capstones</b> keep stacking a valid, flashy plan, so we aren't just punishing it. They also give every run a clear goal: the corner or the centre.</li></ul><p>What would change my mind: if playtests show people never reach the capstones (14 rooms may be too short), drop them and keep the other two.</p></div><div class="opts"><label class="opt"><input type="checkbox" name="q-alts" value="same-price" data-label="One price: every stat steps every 4 points, for every class" data-key="a"><span><kbd>a</kbd> One price: every stat steps every 4 points, for every class<span class="loc">~20 LOC</span><span class=sub>Your class's corner still matters through growth and the tree, not through cheaper steps.</span><span class=sub><b>Then:</b> Smallest change (a few lines). Removes the main reason to stack, but leaves spreading no more fun than it is: it's neutral, not rewarding.</span></span></label><label class="opt"><input type="checkbox" name="q-alts" value="rising" data-label="Rising prices: each step in a stat costs 1 more point than the last (3, 4, 5, 6...)" data-key="s"><span><kbd>s</kbd> Rising prices: each step in a stat costs 1 more point than the last (3, 4, 5, 6...)<span class="loc">~60 LOC</span><span class="tag">recommended</span><span class=sub>Corner stats start at 3, shared at 4, far at 5. After 2-3 steps in one stat, a fresh stat is the cheaper step.</span><span class=sub><b>Then:</b> Small change in the step maths, plus the panel shows the next step's price. Keeps stair steps. Stacking still works, just with diminishing returns.</span></span></label><label class="opt"><input type="checkbox" name="q-alts" value="catch-up" data-label="Catch-up for everyone: a point in your lowest stat counts double" data-key="d"><span><kbd>d</kbd> Catch-up for everyone: a point in your lowest stat counts double<span class="loc">~30 LOC</span><span class=sub>This is the Bard's All-Rounder tree node today. The option makes it the rule for every class.</span><span class=sub><b>Then:</b> Tiny change (the code exists). Strongly nudges toward balance and makes far stats cheap; the Bard's node then needs a new effect.</span></span></label><label class="opt"><input type="checkbox" name="q-alts" value="edge-perks" data-label="Edge perks: two stats both at 6+ unlock a hybrid perk" data-key="f"><span><kbd>f</kbd> Edge perks: two stats both at 6+ unlock a hybrid perk<span class="loc">~180 LOC</span><span class="tag">recommended</span><span class=sub>Fighter + Rogue: a counter-hit after each block. Rogue + Mage: crits shave a second off a skill's wait. Fighter + Mage: casting a skill gives a short shield. Three perks, one per edge of the triangle.</span><span class=sub><b>Then:</b> New content: 3 perks with icons and text, shown on the Class mix panel as goals. Makes spreading feel like a build, not a tax. Each perk needs tuning.</span></span></label><label class="opt"><input type="checkbox" name="q-alts" value="capstones" data-label="Corner and centre capstones: 15 in one stat, or 6/6/6, each unlock a big finale perk" data-key="g"><span><kbd>g</kbd> Corner and centre capstones: 15 in one stat, or 6/6/6, each unlock a big finale perk<span class="loc">~160 LOC</span><span class="tag">recommended</span><span class=sub>Corner: e.g. Fighter 15 = blocks regenerate; Rogue 15 = every 5th hit crits; Mage 15 = your skill fires twice. Centre (6/6/6): "Triangle" = +1 to every step. Both are as hard to reach.</span><span class=sub><b>Then:</b> New content: 4 capstone perks. Makes both stacking and spreading a goal you chase across a run. Needs runs long enough to reach them (check with playtests).</span></span></label><label class="opt"><input type="checkbox" name="q-alts" value="harmony" data-label="Harmony: while no stat is more than 4 ahead of another, every step is worth 1.5x" data-key="h"><span><kbd>h</kbd> Harmony: while no stat is more than 4 ahead of another, every step is worth 1.5x<span class="loc">~70 LOC</span><span class=sub><b>Then:</b> Medium change; a live bonus that turns on and off as you spend. Clear rule, but it can make one point feel like a trap (it breaks harmony).</span></span></label><label class="opt"><input type="checkbox" name="q-alts" value="offers" data-label="Offered pairs: each stat point lets you choose between 2 of the 3 stats, never all 3" data-key="j"><span><kbd>j</kbd> Offered pairs: each stat point lets you choose between 2 of the 3 stats, never all 3<span class="loc">~90 LOC</span><span class=sub>The pair rotates, like a draft. You can't always take your corner.</span><span class=sub><b>Then:</b> Changes the Camp and tree stat choices into small drafts. Spreading happens naturally; some players will hate losing the choice.</span></span></label><label class="opt"><input type="checkbox" name="q-alts" value="soft-cap" data-label="Soft cap per zone: one stat can be at most 6 points ahead of your lowest, raised each zone" data-key="k"><span><kbd>k</kbd> Soft cap per zone: one stat can be at most 6 points ahead of your lowest, raised each zone<span class="loc">~50 LOC</span><span class=sub><b>Then:</b> Simple limit with a clear message ("raise Mage to put more into Fighter"). Effective but feels like a rule, not a reward.</span></span></label><label class="opt"><input type="checkbox" name="q-alts" value="spare-pool" data-label="No stranded points: leftovers below a step add +1% damage each" data-key="l"><span><kbd>l</kbd> No stranded points: leftovers below a step add +1% damage each<span class="loc">~40 LOC</span><span class=sub>The pale bars in the picture would do something.</span><span class=sub><b>Then:</b> Small change. Removes the feeling of waste when you spread, but adds a damage stat, which we deliberately kept out of stats (damage comes from weapons).</span></span></label><label class="opt"><input type="checkbox" name="q-alts" value="step-choice" data-label="Step cards: each step lets you pick 1 of 2 perks from that stat&#x27;s pool" data-key=""><span><kbd></kbd> Step cards: each step lets you pick 1 of 2 perks from that stat's pool<span class="loc">~200 LOC</span><span class=sub>Fighter steps offer block or thorns, Rogue crit or dodge, Mage skill level or a second charge.</span><span class=sub><b>Then:</b> Bigger change: two perk pools per stat. Makes each stat's 2nd and 3rd step different, so the first steps in a new stat feel fresh. More choices per run.</span></span></label><label class="opt"><input type="checkbox" name="q-alts" value="shape" data-label="Triangle shape bonus: your dot&#x27;s place on the triangle picks a passive" data-key=""><span><kbd></kbd> Triangle shape bonus: your dot's place on the triangle picks a passive<span class="loc">~150 LOC</span><span class=sub>Near a corner: that corner's passive grows. Near an edge's middle: the hybrid passive. Near the centre: a small bonus to all.</span><span class=sub><b>Then:</b> Ties stats to the triangle you already see. Harder to read: players need to understand where their dot sits and what each region gives.</span></span></label><label class="opt"><input type="checkbox" name="q-alts" value="respec-camp" data-label="Camp shuffle: at each Camp, move up to 3 points between stats" data-key=""><span><kbd></kbd> Camp shuffle: at each Camp, move up to 3 points between stats<span class="loc">~70 LOC</span><span class=sub><b>Then:</b> Doesn't change the incentive, but lets you try spreading without regret. Pairs well with any other option.</span></span></label><label class="opt"><input type="checkbox" name="q-alts" value="far-cheap" data-label="Flip the bands: far stats step every 3, your corner every 5" data-key=""><span><kbd></kbd> Flip the bands: far stats step every 3, your corner every 5<span class="loc">~20 LOC</span><span class=sub>Your class's corner is already strong from growth; points you choose cover your weakness.</span><span class=sub><b>Then:</b> Small change that reverses the incentive: chosen points go where your class is weak. Might make every class play the same.</span></span></label><label class="opt defer"><input type="checkbox" name="q-alts" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="alts" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="alts">Clear</button></div></section><section class="card" id="q-how" data-qid="how" data-type="single" data-title="How should the pick be tried?" data-rec="lab"><div class="head"><span class="num">2</span><h3>How should the pick be tried?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>We're in balance mode: changes are tuned and played before they become the rule. Options from the first question get built in the order you pick them.</p></div><div class="body"><p>Two ways to try it.</p><ul><li><b>Lab toggle:</b> Options → Visual lab gets a switch per new rule, off by default. You flip it on for a run. Run logs record which rule was on.</li><li><b>Replace now:</b> the new rule ships as the rule for everyone, including testers.</li></ul></div><div class="why"><span class="lbl">Why the recommendation</span><p>A lab toggle lets you compare the old and new rule on the same class in back-to-back runs, and testers aren't surprised mid-week. We've done this for combos and the visual lab, and it worked.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-how" value="lab" data-label="Lab toggle first, then pick a winner after a few runs" data-key="a"><span><kbd>a</kbd> Lab toggle first, then pick a winner after a few runs<span class="tag">recommended</span><span class=sub><b>Then:</b> About a day longer before testers see it. Each run's replay must record the switch, as it does for the combo switch.</span></span></label><label class="opt"><input type="radio" name="q-how" value="replace" data-label="Replace the rule now" data-key="s"><span><kbd>s</kbd> Replace the rule now<span class=sub><b>Then:</b> Faster. Testers' builds change under them, and if it plays worse we revert.</span></span></label><label class="opt defer"><input type="radio" name="q-how" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="how" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="how">Clear</button></div></section><section class="card" id="q-ideas" data-qid="ideas" data-type="text" data-title="Your own ideas, or which parts of the options above you&#x27;d combine" data-rec=""><div class="head"><span class="num">3</span><h3>Your own ideas, or which parts of the options above you'd combine</h3></div><div class="why"><span class="lbl">Zoom out</span><p>Free text. Anything here goes into the decision record with your picks.</p></div><div class="body"><p>For example: "edge perks but with different perks", or a number you'd change.</p></div><div class="opts"></div><textarea data-note="ideas" rows="2" placeholder="Your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="ideas">Clear</button></div></section>
+<section class="card"><div class="head"><span class="num">+</span><h3>Anything else?</h3></div>
+<textarea data-note="_general" rows="3" placeholder="Optional."></textarea></section>
+<section class="card" id="outcard" hidden><div class="head"><h3>Your answers</h3></div>
+<p>If copying failed, select this text and copy it.</p><textarea id="out" readonly></textarea></section>
+</div>
+<div class="bar"><div class="in"><span id="status"></span>
+<button type="button" id="send">Send answers</button> <button type="button" id="copy" class="ghost">Copy answers as JSON (⌘C)</button></div></div>
+<dialog id="keys"><h3>Keyboard</h3><table>
+<tr><td><kbd>a</kbd> <kbd>s</kbd> <kbd>d</kbd> <kbd>f</kbd> <kbd>g</kbd> <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Pick the 1st-9th option of the highlighted question. Single choice moves on to the next unanswered question; multi choice toggles and stays.</td></tr>
+<tr><td><kbd>?</kbd></td><td>Defer the highlighted question</td></tr>
+<tr><td><kbd>n</kbd></td><td>Open the highlighted question's note</td></tr>
+<tr><td><kbd>N</kbd></td><td>Open the note of the question you just answered</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Leave a note (the highlight returns to the first unanswered question)</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous question, from a note too</td></tr>
+<tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Next / previous question</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>K</kbd></td><td>Open or close this sheet</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>C</kbd></td><td>Copy the answers as JSON (when no text is selected and you are not in a note)</td></tr>
+</table><p class="keys">The highlighted question is the first unanswered one, until you move.</p>
+<div class="row"><span></span><button type="button" class="ghost" id="keys-close">Close</button></div></dialog>
+<script id="meta" type="application/json">{"form": "stat-steps", "spec": "5e9ef92e81", "ids": ["alts", "how", "ideas"]}</script>
+<script>
+(function () {
+  var META = JSON.parse(document.getElementById("meta").textContent);
+  var KEY = "decision-form:" + META.form + ":" + META.spec, store = null;
+  try { store = window.localStorage; store.getItem("x"); } catch (e) { store = null; }
+  var cards = Array.prototype.slice.call(document.querySelectorAll("section[data-qid]"));
+  function inputs(id) { return document.querySelectorAll('input[name="q-' + CSS.escape(id) + '"]'); }
+  function checked(id) { return Array.prototype.filter.call(inputs(id), function (x) { return x.checked; }); }
+  function note(id) { var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]');
+    return t ? t.value.replace(/^(\s*\n)+/, "").replace(/\s+$/, "") : ""; }
+  function card(id) { return document.getElementById("q-" + id); }
+  function state(id) { var c = checked(id), n = note(id);
+    if (c.some(function (x) { return x.value === "defer"; })) return "deferred";
+    return (c.length || n) ? "done" : "open"; }
+  function answer(id) {
+    var el = card(id), c = checked(id), n = note(id), rec = el.dataset.rec ? el.dataset.rec.split(",") : [];
+    var a = { title: el.dataset.title };
+    if (el.dataset.type === "multi") {
+      a.keys = c.map(function (x) { return x.dataset.key; });
+      a.choices = c.map(function (x) { return x.value; });
+      a.labels = c.map(function (x) { return x.dataset.label; });
+    } else if (el.dataset.type === "single") {
+      if (c.length) a.key = c[0].dataset.key;
+      a.choice = c.length ? c[0].value : (n ? "other" : null);
+      if (c.length) a.label = c[0].dataset.label;
+    }
+    if (rec.length) { a.recommended = el.dataset.type === "multi" ? rec : rec[0];
+      a.followed_recommendation = el.dataset.type === "multi"
+        ? JSON.stringify((a.choices || []).slice().sort()) === JSON.stringify(rec.slice().sort())
+        : a.choice === rec[0]; }
+    if (n) a.note = n;
+    return a; }
+  function json() { var answers = {}; META.ids.forEach(function (id) { answers[id] = answer(id); });
+    var out = { form: META.form, spec: META.spec, answered_at: new Date().toISOString(), answers: answers };
+    var g = note("_general"); if (g) out.note = g;
+    out.summary = { answered: META.ids.filter(function (id) { return state(id) === "done"; }).length,
+      deferred: META.ids.filter(function (id) { return state(id) === "deferred"; }),
+      unanswered: META.ids.filter(function (id) { return state(id) === "open"; }) };
+    return JSON.stringify(out, null, 2); }
+  // What the copy button gives: one line per question, `*` where the pick is not the recommendation, unanswered ones left out;
+  // a note's further lines follow indented by two spaces.
+  function compact() {
+    var lines = ["form " + META.form + " spec " + META.spec];
+    META.ids.forEach(function (id) { var a = answer(id), pick;
+      if (a.choices) pick = a.choices.length ? a.choices.join(",") : (a.note ? "other" : "-");
+      else if (a.choice === undefined) pick = a.note ? "text" : "-";
+      else pick = a.choice == null ? "-" : a.choice;
+      var off = a.recommended !== undefined && pick !== "-" && pick !== "defer" && pick !== "other" && !a.followed_recommendation;
+      if (pick === "-") return;
+      lines.push(id + ": " + pick + (off ? " *" : "") + (a.note ? " - " + a.note.replace(/\n/g, "\n  ") : "")); });
+    var g = note("_general"); if (g) lines.push("note: " + g.replace(/\n/g, "\n  "));
+    return lines.join("\n"); }
+  function snapshot() { var s = {};
+    META.ids.forEach(function (id) { s[id] = { c: checked(id).map(function (x) { return x.value; }), n: note(id) }; });
+    s._general = note("_general"); return JSON.stringify(s); }
+  // ?answers= mirrors the page, so the URL can be shared as a partly filled form.
+  // It is deflated and base64url-encoded: URL-escaped JSON is ~3x longer.
+  function pack(s) { return new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("deflate-raw")))
+    .arrayBuffer().then(function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }); }
+  function unpack(v) { var b = atob(v.replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
+  // Debounced: Safari throws once replaceState runs ~100 times in 10s, which typing a note would hit.
+  // seq keeps a slow, older pack from overwriting a newer one.
+  var timer = null, seq = 0;
+  function setParam() { clearTimeout(timer); timer = null; var mine = ++seq;
+    pack(snapshot()).then(function (v) { if (mine !== seq) return;
+      var u = new URL(location.href); u.searchParams.set("answers", v); history.replaceState(null, "", u); }); }
+  function save() { clearTimeout(timer); timer = setTimeout(setParam, 300);
+    if (!store) return; try { store.setItem(KEY, snapshot()); } catch (e) {} }
+  function load(raw) { try { var s = JSON.parse(raw);
+    META.ids.forEach(function (id) { if (!s[id]) return;
+      inputs(id).forEach(function (x) { x.checked = s[id].c.indexOf(x.value) >= 0; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = s[id].n || ""; });
+    var g = document.querySelector('textarea[data-note="_general"]'); if (g && s._general) g.value = s._general;
+  } catch (e) {} }
+  function refresh() { var done = 0, def = 0;
+    META.ids.forEach(function (id) { var st = state(id);
+      if (st === "done") done++; if (st === "deferred") def++;
+      document.querySelectorAll('[data-nav="' + CSS.escape(id) + '"]').forEach(function (a) {
+        a.classList.toggle("done", st === "done"); a.classList.toggle("deferred", st === "deferred"); });
+      card(id).classList.toggle("done", st === "done"); card(id).classList.toggle("deferred", st === "deferred");
+      var q = card(id).querySelector(".qstate"); q.textContent = st === "open" ? "" : st; });
+    document.getElementById("status").textContent = done + " answered, " + def + " deferred, "
+      + (META.ids.length - done - def) + " open of " + META.ids.length;
+    save(); }
+  function here(id) { document.querySelectorAll("aside.minimap a").forEach(function (a) {
+      a.classList.toggle("current", a.dataset.nav === id); }); }
+  // While scrolling, the current question is the first card whose bottom is still below the sticky bar.
+  var ticking = false;
+  function follow() { ticking = false;
+    var top = cards.filter(function (c) { return c.getBoundingClientRect().bottom > 80; })[0];
+    if (top) here(top.dataset.qid); }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(follow); } },
+    { passive: true });
+  follow();
+  // A radio cannot be unchecked by a click, so remember whether it was checked before the click.
+  var was = null;
+  document.addEventListener("pointerdown", function (e) { var l = e.target.closest && e.target.closest("label.opt");
+    var r = l && l.querySelector("input[type=radio]"); was = r && r.checked ? r : null; });
+  document.addEventListener("click", function (e) {
+    var clear = e.target.closest && e.target.closest("[data-clear]");
+    if (clear) { var id = clear.dataset.clear; inputs(id).forEach(function (x) { x.checked = false; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = ""; refresh(); return; }
+    var l = e.target.closest && e.target.closest("label.opt"), r = l && l.querySelector("input[type=radio]");
+    if (r && was === r) { setTimeout(function () { r.checked = false; refresh(); }, 0); } was = null; });
+  document.addEventListener("change", refresh);
+  document.addEventListener("input", refresh);
+  document.getElementById("copy").addEventListener("click", function () {
+    var t = compact(), out = document.getElementById("out"), status = document.getElementById("status");
+    out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    function fallback() { out.focus(); out.select(); status.textContent = "Copy failed: select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { status.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else fallback(); });
+  document.getElementById("send").addEventListener("click", function () {
+    var t = compact(), btn = this, st = document.getElementById("status");
+    if (t.split("\n").length < 2) { st.textContent = "Pick at least one answer first."; return; }
+    btn.disabled = true; st.textContent = "Sending…"; setParam();
+    fetch("/api/three-corners-answers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ form: META.form, answers: { text: t } }) })
+      .then(function (r) { if (!r.ok) throw new Error("the server said " + r.status); st.textContent = "Sent. Thanks! You can change answers and send again; the newest counts."; })
+      .catch(function (e) { st.textContent = "Send failed (" + e.message + "). Use Copy and paste it to hq."; })
+      .then(function () { btn.disabled = false; }); });
+  // Keyboard. The target is the question you moved to with j/k; otherwise the first unanswered one.
+  // a s d f g h j k l pick that question's nth option (multi: toggle, and stay until an arrow key), ? defers it, n opens its note.
+  // After answering a single-choice question, the target moves on to the next unanswered one.
+  var cur = -1;
+  function firstOpen() { for (var i = 0; i < cards.length; i++) if (state(cards[i].dataset.qid) === "open") return i; return -1; }
+  function target() { return cur >= 0 ? cur : firstOpen(); }
+  function mark(scroll) { var t = target();
+    cards.forEach(function (c, j) { c.classList.toggle("focus", j === t); });
+    if (t >= 0) here(cards[t].dataset.qid);
+    if (scroll && t >= 0) cards[t].scrollIntoView({ block: "center", behavior: "smooth" }); }
+  var last = -1;
+  function pick(input) { var c = input.closest("section[data-qid]"); last = cards.indexOf(c);
+    if (input.type === "checkbox") { input.checked = !input.checked; cur = cards.indexOf(c); refresh(); mark(false); return; }
+    input.checked = true; refresh(); cur = -1; mark(true); }
+  // Cmd/Ctrl+C with nothing selected (and not in a note) copies the answers, the same as the button.
+  document.addEventListener("copy", function (e) {
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "TEXTAREA" || tag === "INPUT" || String(window.getSelection()) !== "") return;
+    var t = compact(); e.clipboardData.setData("text/plain", t); e.preventDefault();
+    var out = document.getElementById("out"); out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    var open = META.ids.filter(function (id) { return state(id) === "open"; }).length;
+    document.getElementById("status").textContent = "Copied" + (open ? " (" + open + " still open)" : "") + ". Paste it into the chat."; });
+  var sheet = document.getElementById("keys");
+  document.getElementById("keys-close").addEventListener("click", function () { sheet.close(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+      if (sheet.open) sheet.close(); else sheet.showModal(); e.preventDefault(); return; }
+    if (sheet.open) return;
+    // Tab / Shift+Tab move the highlight one question, from a note too (leaving it).
+    if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.target.tagName === "TEXTAREA") e.target.blur();
+      var from = target() < 0 ? (e.shiftKey ? cards.length : -1) : target();
+      cur = Math.max(0, Math.min(cards.length - 1, from + (e.shiftKey ? -1 : 1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "Escape" && e.target.tagName === "TEXTAREA") { e.target.blur(); cur = -1; mark(true); return; }
+    if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = target();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { var base = t < 0 ? 0 : t;
+      cur = Math.max(0, Math.min(cards.length - 1, base + (e.key === "ArrowDown" ? 1 : -1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "N" && last >= 0) { var lt = cards[last].querySelector("textarea"); if (lt) { cur = last; mark(true); lt.focus(); e.preventDefault(); } return; }
+    if (t < 0) return;
+    var el = cards[t];
+    if (e.key === "n") { var ta = el.querySelector("textarea"); if (ta) { ta.focus(); e.preventDefault(); } return; }
+    if (e.key === "?") { var d = el.querySelector('input[value="defer"]'); if (d) { pick(d); e.preventDefault(); } return; }
+    var i = "asdfghjkl".indexOf(e.key);
+    if (i >= 0) { var opts = el.querySelectorAll(".opt:not(.defer) input"); if (opts[i]) { pick(opts[i]); e.preventDefault(); } } });
+  // Clicking anywhere in a question makes it the target. A radio click then hands it on (below).
+  document.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest("section[data-qid]");
+    if (c) { cur = cards.indexOf(c); mark(false); } });
+  // Clicking an option hands the target back to "first unanswered".
+  // Any option change (mouse included) also records the question N reopens.
+  document.addEventListener("change", function (e) { if (!e.target.matches || !e.target.matches(".opt input")) return;
+    last = cards.indexOf(e.target.closest("section[data-qid]"));
+    if (e.target.type === "radio") { cur = -1; mark(false); } });
+  var param = new URLSearchParams(location.search).get("answers"), bad = false;
+  Promise.resolve(param).then(function (v) { return v && unpack(v); }).catch(function () { bad = true; return null; }).then(function (fromUrl) {
+    load(fromUrl || (store && store.getItem(KEY)) || "{}"); refresh(); mark(false);
+    if (bad) document.getElementById("status").textContent = "This link's answers could not be read; showing your saved answers."; });
+})();
+</script>
+</body>
+</html>
