@@ -44,7 +44,7 @@ test('bad uploads are refused', async () => {
   const e = env(), err = async (r) => [(await r).status, (await (await r).json()).error];
   assert.deepEqual(await err(post(e, { query: q({ install: 'XYZ' }) })), [400, 'install']);
   assert.deepEqual(await err(post(e, { query: q({ id: '../x' }) })), [400, 'id']);
-  assert.deepEqual(await err(post(e, { query: q({ kind: 'video' }) })), [400, 'kind']);
+  assert.deepEqual(await err(post(e, { query: q({ kind: 'movie' }) })), [400, 'kind']);
   assert.deepEqual(await err(post(e, { type: 'text/html' })), [400, 'content type']);
   assert.deepEqual(await err(post(e, { body: new Uint8Array(0) })), [400, 'empty']);
   assert.deepEqual(await err(post(e, { body: new Uint8Array(600_000) })), [413, 'too big']);
@@ -71,4 +71,18 @@ test('the admin lists the note files under a prefix, behind the token (TRIP-336)
   const get = (q, auth = 'Bearer t') => admin.handle(new Request(`http://x/api/triangle-runs/admin?notes=${encodeURIComponent(q)}`, { headers: { authorization: auth } }), { store: fakeStore(), notes, token: 't' });
   assert.deepEqual((await (await get('b1/x/')).json()).keys, ['b1/x/c0ffee123456-img', 'b1/x/c0ffee123456-clip']);
   assert.equal((await get('b1/x/', 'Bearer wrong')).status, 401);
+});
+
+test('WebM video has a separate size limit and shares the daily quota', async () => {
+  const e = env(), query = q({ kind: 'video' }), type = 'video/webm';
+  assert.equal((await post(e, { query })).status, 400);
+  assert.equal((await post(e, { type })).status, 400);
+  assert.equal((await post(e, { query: q({ kind: 'clip' }), type: 'audio/webm', body: new Uint8Array(512001) })).status, 413);
+  assert.equal((await post(e, { query, type, body: new Uint8Array(4000001) })).status, 413);
+  assert.equal((await handle(new Request('http://x/?' + query, { method: 'POST', headers: {
+    'content-type': type, 'content-length': '4000001' }, body: 'x' }), e)).status, 413);
+  assert.equal((await post(e, { query, type, body: new Uint8Array(4000000) })).status, 201);
+  assert.equal(e.store.m.get(`b1/${INSTALL}/c0ffee123456-video`).metadata.type, type);
+  e.counts.m.set(`notes/2026-12-11/${INSTALL}`, { data: 60 });
+  assert.equal((await post(e, { query, type })).status, 429);
 });
