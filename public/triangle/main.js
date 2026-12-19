@@ -100380,6 +100380,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-18", lines: [
+    "The top room label now updates immediately when you enter a new room instead of lingering on the previous room.",
     "Fixed a crash in rooms with hidden wall cracks.",
     "The Warrior is the same size standing and running.",
     "The Warrior looks like the same person in every pose.",
@@ -109823,7 +109824,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"020212b8"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"710e5d3f"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -111728,6 +111729,7 @@ function frameBody(now) {
       if (ev instanceof Flared) flares.push({ x: ev.x, y: ev.y, reach: ev.reach, born: now });
       if (ev instanceof Haloed) haloes.push({ x: ev.x, y: ev.y, w: ev.w, h: ev.h, born: now });
       if (ev instanceof EnteredRoom) {
+        drawHudLabels(world.players.head);
         summary.style.display = "none";
         const gold2 = gilded(world);
         if (ev.depth > 0 || world.trail instanceof Some) arrive(room_label(world), gold2 ? "Gilded: gold enemies drop extra shards" : arrival_note(world), is_boss2(ev.depth), gold2);
