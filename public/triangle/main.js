@@ -99012,7 +99012,22 @@ __name(createSave, "createSave");
 
 // crack-position.js
 var solidTile = /* @__PURE__ */ __name((level, x2, y2) => level.some((r2) => !r2.one_way && Math.min(x2 + 1, r2.x + r2.w) - Math.max(x2, r2.x) >= 0.5 - 1e-9 && Math.min(y2 + 1, r2.y + r2.h) - Math.max(y2, r2.y) >= 0.5 - 1e-9), "solidTile");
-function crackTile(box3, face, level) {
+var warnedFallback = false;
+function oldPosition(box3, face, locked2) {
+  if (face === "ceiling") return { x: box3.x + box3.w / 2, y: box3.y + box3.h + 0.2 + (locked2 ? 0.26 : 0), tile: null };
+  if (face === "right") return { x: box3.x + box3.w + 0.2 + (locked2 ? 0.26 : 0), y: box3.y + 0.25, tile: null };
+  return { x: box3.x - 0.2 - (locked2 ? 0.26 : 0), y: box3.y + 0.25, tile: null };
+}
+__name(oldPosition, "oldPosition");
+function fallback(box3, face, locked2, x2, y2) {
+  if (!warnedFallback) {
+    warnedFallback = true;
+    console.warn(`Hidden crack ${face} has no solid wall tile at ${x2},${y2}; using trigger edge`);
+  }
+  return oldPosition(box3, face, locked2);
+}
+__name(fallback, "fallback");
+function crackTile(box3, face, level, locked2 = false) {
   let x2, y2;
   if (face === "left") {
     x2 = Math.ceil(box3.x - 1e-9) - 1;
@@ -99023,9 +99038,20 @@ function crackTile(box3, face, level) {
   } else if (face === "ceiling") {
     x2 = Math.floor(box3.x + box3.w / 2);
     y2 = Math.floor(box3.y + box3.h + 1e-9);
-  } else throw new Error(`Unknown hidden crack face: ${face}`);
+  } else return fallback(box3, face, locked2, NaN, NaN);
+  if (!solidTile(level, x2, y2) && face !== "ceiling") {
+    const candidates = [1, -1, 2, -2].map((offset) => [x2, y2 + offset]);
+    candidates.push([x2 + (face === "right" ? 1 : -1), y2]);
+    const found2 = candidates.find(([cx, cy]) => solidTile(level, cx, cy));
+    if (found2) [x2, y2] = found2;
+  } else if (!solidTile(level, x2, y2) && face === "ceiling") {
+    const candidates = [1, -1, 2, -2].map((offset) => [x2 + offset, y2]);
+    candidates.push([x2, y2 + 1]);
+    const found2 = candidates.find(([cx, cy]) => solidTile(level, cx, cy));
+    if (found2) [x2, y2] = found2;
+  }
   if (!solidTile(level, x2, y2)) {
-    throw new Error(`Hidden crack ${face} has no solid wall tile at ${x2},${y2}`);
+    return fallback(box3, face, locked2, x2, y2);
   }
   return { x: x2 + 0.5, y: y2 + 0.5, tile: { x: x2, y: y2 } };
 }
@@ -100354,6 +100380,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-18", lines: [
+    "Fixed a crash in rooms with hidden wall cracks.",
     "The Warrior is the same size standing and running.",
     "The Warrior looks like the same person in every pose.",
     "In browser fullscreen, Escape opens the menu instead of leaving fullscreen.",
@@ -106347,7 +106374,7 @@ function carvedEntrance(h2, at3, zone) {
   const glyph = hollow_seal(h2), visited = been_in(h2);
   const locked2 = glyph && !visited;
   const first3 = !visited && (entrancePreview ? entrancePreview === "first" : !save3.feats.done.includes("hidden") && !save3.achieved.includes("off-the-map"));
-  const { x: x2, y: y2 } = crackTile(h2.box, hollow_face(h2), world.level.toArray());
+  const { x: x2, y: y2 } = crackTile(h2.box, hollow_face(h2), world.level.toArray(), locked2);
   const layer = /* @__PURE__ */ __name((bevel) => {
     const map5 = drawn((g2) => {
       const cut = /* @__PURE__ */ __name((dx, dy) => {
@@ -109796,7 +109823,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"12a585a6"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"020212b8"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
