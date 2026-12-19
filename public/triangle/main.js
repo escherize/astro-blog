@@ -95840,7 +95840,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const [dlo, dhi] = damage_range(p2);
     const axes = [["Fighter", st2.fighter, RED, new Fighter()], ["Rogue", st2.rogue, GREEN, new Rogue()], ["Mage", st2.mage, BLUE, new Mage()]];
     if (more() && (!paged() || sheetTabs()[tab] === "Build")) {
-      const rows3 = axes.map(([name5, value, col, ax]) => ({ name: name5, value, col, ax }));
+      const rows3 = axes.map(([name5, value, col2, ax]) => ({ name: name5, value, col: col2, ax }));
       return drawAxisTips(d2, rows3, x2, sheetHead(), sw);
     }
     const tot = st2.fighter + st2.rogue + st2.mage;
@@ -95857,8 +95857,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx3.strokeStyle = INK2;
       ctx3.lineWidth = 2;
       ctx3.stroke();
-      const corner3 = /* @__PURE__ */ __name((pt2, col) => {
-        ctx3.fillStyle = col;
+      const corner3 = /* @__PURE__ */ __name((pt2, col2) => {
+        ctx3.fillStyle = col2;
         ctx3.beginPath();
         ctx3.arc(pt2[0], pt2[1], 7, 0, Math.PI * 2);
         ctx3.fill();
@@ -95922,22 +95922,27 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const vitals2 = [
         ["heart", `${p2.hp}`, `of ${max_hp3(p2)} HP`, RED],
         ["shield", `${p2.shield}`, "Blocks", TEAL],
-        ["sword", `${damage2(p2)}`, width3(`Damage ${dlo}\u2013${dhi}`, F2.small) <= 80 * T2 ? `Damage ${dlo}\u2013${dhi}` : `${dlo}\u2013${dhi} hit`, INK2],
+        ["sword", `${damage2(p2)}`, `Base ${dlo}\u2013${dhi}`, INK2],
         ["clock", `${speed2(p2).toFixed(2)}\xD7`, "Speed", INK2]
       ];
       const vw = 94 + (sw - 436) / 4;
-      vitals2.forEach(([g2, v3, label3, col], i2) => {
-        const vx = x2 + 16 + i2 * (vw + 8);
+      const extra = Math.min(
+        Math.max(0, width3(vitals2[2][2], F2.small) + 14 - vw),
+        Math.max(0, vw - 14 - width3(vitals2[1][2], F2.small))
+      );
+      vitals2.forEach(([g2, v3, label3, col2], i2) => {
+        const vx = x2 + 16 + i2 * (vw + 8) - (i2 === 2 ? extra : 0);
+        const tileW = vw + (i2 === 1 ? -extra : i2 === 2 ? extra : 0);
         ctx3.fillStyle = "#faf5ee";
         ctx3.strokeStyle = "rgba(59,43,37,0.25)";
         ctx3.lineWidth = 1.5;
         ctx3.beginPath();
-        ctx3.roundRect(vx, vy, vw, 74 * T2, 12);
+        ctx3.roundRect(vx, vy, tileW, 74 * T2, 12);
         ctx3.fill();
         ctx3.stroke();
-        glyph(g2, vx + 18, vy + 25 * T2, col);
+        glyph(g2, vx + 18, vy + 25 * T2, col2);
         say(v3, vx + 32, vy + 34 * T2, F2.number, STRONG);
-        say(fit(label3, F2.small, vw - 14), vx + 10, vy + 62 * T2, F2.small, SECTION);
+        say(fit(label3, F2.small, tileW - 14), vx + 10, vy + 62 * T2, F2.small, SECTION);
       });
     }
     __name(vitals, "vitals");
@@ -95970,9 +95975,12 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const m2 = p2.mods, found2 = foundCombos(), tabs = sheetTabs();
     if (tab >= tabs.length) tab = 0;
     const rech = recharge(st2) / (1 - m2.cooldown_pct / 100);
+    const col = (sw - 24) / 2;
+    const baseDamage = `${damage2(p2)} (${dlo}\u2013${dhi})`;
+    const showRange = width3("Base damage", F2.body) + width3(baseDamage, F2.strong) + 26 <= col;
     const rows2 = {
       Offense: [
-        ["Damage", `${damage2(p2)} (${dlo}\u2013${dhi})`, true],
+        ["Base damage", showRange ? baseDamage : `${damage2(p2)}`, true],
         ["Attack speed", `${speed2(p2).toFixed(2)}\xD7`, speed2(p2) > 1.001],
         ["Crit chance", `${crit_chance(p2)}%`, crit_chance(p2) > base_crit],
         ["Reach", pct2((reach3(p2) - 1) * 100), reach3(p2) > 1.001],
@@ -96025,7 +96033,6 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     }
     __name(tabRow, "tabRow");
     function stats2(ty2, list, bottom2) {
-      const col = (sw - 24) / 2;
       list.forEach(([label3, v3, raised], i2) => {
         const cx = x2 + 18 + i2 % 2 * col, cy = ty2 + 30 * T2 + Math.floor(i2 / 2) * 23 * T2;
         if (cy > bottom2) return;
@@ -100301,6 +100308,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-18", lines: [
+    "The skill tree labels damage as base damage, before skill and wand modifiers.",
     "Door signs are simpler: each door shows just the room behind it.",
     "Arrows stuck in walls and floors sit where they hit.",
     "Fewer stray planks: drop-through boards no longer sit on top of solid ledges.",
@@ -109739,7 +109747,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"a2ba5a19"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"cc8b83d5"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
