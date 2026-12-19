@@ -93064,7 +93064,7 @@ var assetlist_default = [
   ["art/sprites/trickster.json", 405],
   ["art/sprites/trickster.webp", 368516],
   ["art/sprites/warrior.json", 416],
-  ["art/sprites/warrior.webp", 1017368],
+  ["art/sprites/warrior.webp", 1087926],
   ["art/sprites/witch.json", 421],
   ["art/sprites/witch.webp", 412100],
   ["art/sprites/wizard.json", 400],
@@ -100354,6 +100354,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-18", lines: [
+    "The Warrior is the same size standing and running.",
     "The Warrior looks like the same person in every pose.",
     "In browser fullscreen, Escape opens the menu instead of leaving fullscreen.",
     "The skill tree labels damage as base damage, before skill and wand modifiers.",
@@ -109795,7 +109796,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"7b4c2dac"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"12a585a6"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
