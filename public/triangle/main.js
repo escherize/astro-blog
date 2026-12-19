@@ -97415,10 +97415,56 @@ var quit = /* @__PURE__ */ __name(() => {
 var canFullscreen = /* @__PURE__ */ __name(() => typeof shell()?.setFullscreen === "function" || !!globalThis.document?.fullscreenEnabled, "canFullscreen");
 var isFullscreen = /* @__PURE__ */ __name(() => typeof shell()?.isFullscreen === "function" ? !!shell().isFullscreen() : !!globalThis.document?.fullscreenElement, "isFullscreen");
 var windowLabel = /* @__PURE__ */ __name(() => !canFullscreen() ? "Not available" : isFullscreen() ? "Full screen" : "Windowed", "windowLabel");
+var watchingFullscreen = false;
+var lockedKeyboard = null;
+function unlockFullscreenEscape() {
+  const keyboard = lockedKeyboard;
+  lockedKeyboard = null;
+  if (!keyboard) return;
+  try {
+    keyboard?.unlock?.();
+  } catch {
+  }
+}
+__name(unlockFullscreenEscape, "unlockFullscreenEscape");
+function watchFullscreenExit() {
+  if (watchingFullscreen || !globalThis.document?.addEventListener) return;
+  watchingFullscreen = true;
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement) unlockFullscreenEscape();
+  });
+}
+__name(watchFullscreenExit, "watchFullscreenExit");
+async function lockFullscreenEscape() {
+  const keyboard = globalThis.navigator?.keyboard;
+  if (typeof keyboard?.lock !== "function") return false;
+  try {
+    await keyboard.lock(["Escape"]);
+    if (!document.fullscreenElement) {
+      try {
+        keyboard.unlock?.();
+      } catch {
+      }
+      return false;
+    }
+    lockedKeyboard = keyboard;
+    return true;
+  } catch {
+    return false;
+  }
+}
+__name(lockFullscreenEscape, "lockFullscreenEscape");
 async function setFullscreen(on5) {
   if (typeof shell()?.setFullscreen === "function") return shell().setFullscreen(on5);
   if (on5 === isFullscreen()) return;
-  return on5 ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+  if (on5) {
+    watchFullscreenExit();
+    await document.documentElement.requestFullscreen();
+    await lockFullscreenEscape();
+    return;
+  }
+  await document.exitFullscreen();
+  if (!document.fullscreenElement) unlockFullscreenEscape();
 }
 __name(setFullscreen, "setFullscreen");
 
@@ -100308,6 +100354,7 @@ __name(createFrameMeter, "createFrameMeter");
 // changelog.json
 var changelog_default = [
   { date: "2026-12-18", lines: [
+    "In browser fullscreen, Escape opens the menu instead of leaving fullscreen.",
     "The skill tree labels damage as base damage, before skill and wand modifiers.",
     "Door signs are simpler: each door shows just the room behind it.",
     "Arrows stuck in walls and floors sit where they hit.",
@@ -109747,7 +109794,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"cc8b83d5"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"008bd289"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
