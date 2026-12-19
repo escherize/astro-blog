@@ -80,6 +80,12 @@
       #start-date { margin-left: 8px; color: var(--section); font: var(--text); }
       #start-info .fold { margin-top: 8px; box-sizing: border-box; padding: 14px 20px; text-align: left; user-select: text; -webkit-user-select: text; cursor: auto; }
       #start-info .fold p { margin: 0 0 8px; } #start-info .fold p:last-child { margin: 0; }
+      #tester-box, #tester-slots { display: flex; align-items: center; gap: 6px; }
+      #tester-box { flex-wrap: wrap; margin-bottom: 8px; gap: 10px; }
+      #tester-box button { font: inherit; font-weight: 800; color: var(--strong); background: white; border: 2px solid var(--ink); border-radius: 10px; padding: 4px 10px; cursor: pointer; }
+      #tester-slots button { width: 2.2rem; padding: 5px 0; }
+      #tester-box button:is(:focus, :hover), #tester-box #tester-save { background: var(--gold); }
+      #tester-message:empty { display: none; }
       #start-info b { color: var(--strong); font-weight: 800; }
       /* the changelog scrolls inside its card, its lines fading out at the card's top and bottom edges */
       #start-news { --fade: linear-gradient(transparent, #000 12px, #000 calc(100% - 24px), transparent);
@@ -332,8 +338,6 @@
       .float.plan { color: #ffe08a; animation: levelfade 1.8s linear forwards; }
       /* ...and its icon, flying from you into the plan's pill (TRIP-398); over the HUD, under the cards */
       .planfly { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 4; filter: drop-shadow(0 2px 0 rgba(59, 43, 37, 0.35)); }
-      /* a counted feat moving (TRIP-258): its count under a stamp, held, then faded */
-      .float.moved { color: #9be564; animation: levelfade 1.8s linear forwards; }
       /* a tree combo found for the first time (TRIP-258): in the tree's rule purple, held to be read */
       .float.combo { color: #e3b8ff; font-size: 30px; -webkit-text-stroke-width: 6px; animation: levelfade 2s linear forwards; }
       .float.noted { animation: levelfade 1.8s linear forwards; } /* (a playtest note saved: held, then faded) */
@@ -392,27 +396,23 @@
       #arrive.gilded { background: #fff1c2; }
       #arrive.gilded b { color: #a86f00; }
       :root.calm #arrive { transform: translateX(-50%); } /* it fades, without the swell */
-      /* an achievement earned (TRIP-302): a card top right that holds, then fades; the run goes on */
+      /* feat progress and achievement toasts (TRIP-302, TRIP-633): queued top right, one card at a time, held then faded smoothly */
       #toasts { position: fixed; top: 34px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
       #par-tip .short { display: none; }
-      /* At 150% leave room for the combo pop on the left and achievements on the right. */
+      /* At 150% leave room for the combo pop on the left and the room/par header above toasts on the right. */
       @container (max-height: 540px) {
         #par-tip .long { display: none; }
         #par-tip .short { display: inline; }
-        #toasts div.carried { animation-duration: 2.5s; }
-        #toasts.below-par { top: 64px; }
-        #toasts.below-par.below-tip { top: 98px; }
+        #toasts { top: 64px; }
+        #toasts.below-tip { top: 98px; }
         /* Leave a right-side clear and its door labels visible. */
         #toasts.below-par.stamp-right { top: 158px; right: auto; left: 12px; align-items: flex-start; }
-        /* Share the heading line when a fifth card below status or a sixth below par would clip. */
-        #toasts.below-par.stamp-right:has(> :nth-child(5)) div,
-        #toasts.below-par:has(> :nth-child(6)) div {
-          display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; padding-block: 2px;
-        }
-        #toasts.below-par span { grid-column: 1 / -1; }
       }
-      #toasts div { padding: 4px 14px 6px; animation: levelfade 3.5s linear forwards; }
+      #toasts .toast { padding: 6px 14px 8px; max-width: min(320px, 100cqw - 24px); box-sizing: border-box;
+        opacity: 1; transition: opacity var(--toast-fade, 900ms) ease-out; }
+      #toasts .toast.fading { opacity: 0; }
       #toasts small { display: block; font: 800 0.8rem/1.2 Nunito, system-ui; color: var(--green); }
+      #toasts .toast-progress small { color: var(--teal); }
       #toasts b { display: block; font: var(--title); color: var(--strong); }
       #toasts span { display: block; font: 600 0.85rem/1.3 Nunito, system-ui; color: var(--body); }
       /* z-index 5 like the camp, shop and feat cards: above the HUD drawn over the world (the dash pill, the dash hint), which has none (TRIP-368) */
@@ -607,6 +607,75 @@
       #watchpick { top: 15%; width: min(30rem, calc(100vw - 32px)); max-height: 70vh; overflow: auto; padding: 12px 14px; box-sizing: border-box; }
       #watchpick h2 { margin: 0 0 8px; font: 800 1.2rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
       #watchpick button { display: block; width: 100%; margin: 6px 0 0; text-align: left; border-radius: 10px; font: var(--text); }
+      /* full-screen chest rarity reveal modal (TRIP-637, chestreveal.js): storybook sticker card over layered canvas rays.
+         Uses margin:auto inside an overflow-y:auto flex container and compact proportions so even a 3-chip Epic card fits
+         within 1280x800 at 100%, 125% and 150% text size (--ts) without clipping the top banner or bottom prompt. */
+      #chest-reveal { position: fixed; inset: 0; z-index: 55; display: none; padding: 12px; box-sizing: border-box;
+        overflow-y: auto; background: rgba(34, 22, 17, 0.72); cursor: pointer; user-select: none; -webkit-user-select: none; }
+      #chest-reveal[data-tier="double"] { background: rgba(36, 24, 14, 0.76); }
+      #chest-reveal[data-tier="epic"] { background: radial-gradient(circle at 50% 45%, rgba(64, 52, 118, 0.78), rgba(26, 17, 24, 0.86)); }
+      #chest-reveal .chest-bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      #chest-reveal .chest-stage { position: relative; z-index: 1; display: flex; justify-content: center;
+        width: 100%; margin: auto; zoom: var(--ts); pointer-events: none; }
+      #chest-reveal .chest-card { position: relative; pointer-events: auto; cursor: default; width: min(29rem, calc(100% - 24px));
+        overflow: hidden; text-align: center; background: var(--page); padding: 0 0 12px;
+        box-shadow: 0 8px 0 var(--ink), 0 18px 42px rgba(15, 9, 6, 0.45); animation: chestCardIn 0.34s cubic-bezier(0.22, 1.35, 0.36, 1) both; }
+      #chest-reveal .chest-card.tier-double { box-shadow: 0 0 0 4px #fff3c4, 0 0 0 7px var(--ink), 0 12px 0 var(--ink), 0 22px 48px rgba(224, 162, 27, 0.32); }
+      #chest-reveal .chest-card.tier-epic { background: linear-gradient(180deg, #fffdf7 0%, #f6f2ff 100%);
+        box-shadow: 0 0 0 4px #ffd242, 0 0 0 8px var(--ink), 0 14px 0 var(--ink), 0 24px 60px rgba(90, 95, 214, 0.46); }
+      #chest-reveal .chest-banner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 8px 16px; background: var(--gold); color: var(--strong); border-bottom: 3px solid var(--ink);
+        font: 800 1.05rem/1.1 "Baloo 2", system-ui; overflow: hidden; }
+      #chest-reveal .tier-double .chest-banner { background: linear-gradient(90deg, #e0a21b 0%, #f8cf52 50%, #e0a21b 100%); }
+      #chest-reveal .tier-epic .chest-banner { background: linear-gradient(90deg, #4b4fc4 0%, #6d69e6 50%, #4b4fc4 100%); color: #fff; }
+      #chest-reveal .tier-double .chest-banner::after, #chest-reveal .tier-epic .chest-banner::after {
+        content: ""; position: absolute; inset: 0; width: 42%; pointer-events: none;
+        background: linear-gradient(110deg, transparent 10%, rgba(255, 255, 255, 0.55) 50%, transparent 90%);
+        animation: chestSheen 2.1s ease-in-out infinite; }
+      #chest-reveal .chest-stars { letter-spacing: 2px; font-size: 1.1rem; }
+      #chest-reveal .tier-epic .chest-stars { color: #ffd242; }
+      #chest-reveal .chest-badge { text-transform: uppercase; letter-spacing: 0.05em; font-size: 1.05rem; }
+      #chest-reveal .chest-odds { font: 800 0.88rem/1 Nunito, system-ui; padding: 3px 9px; border-radius: 999px;
+        background: #fff; color: var(--strong); border: 2px solid var(--ink); }
+      #chest-reveal .chest-hero { display: flex; align-items: center; justify-content: center; margin: 8px auto 2px; width: 138px; height: 118px; }
+      #chest-reveal .chest-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 0 rgba(59, 43, 37, 0.22)); }
+      #chest-reveal .chest-hero.shut .chest-svg { animation: chestRattle 0.32s ease-in-out infinite; }
+      #chest-reveal[data-tier="double"] .chest-hero.shut .chest-svg { animation-duration: 0.24s; }
+      #chest-reveal[data-tier="epic"] .chest-hero.shut .chest-svg { animation-duration: 0.18s; }
+      #chest-reveal .chest-hero.open .chest-svg { animation: chestPop 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) both; }
+      #chest-reveal .tier-epic .chest-hero.open .chest-svg { animation: chestPop 0.52s cubic-bezier(0.22, 1.45, 0.36, 1) both, chestFloat 2.4s ease-in-out 0.52s infinite; }
+      #chest-reveal .chest-title { margin: 2px 16px 0; font: 800 1.65rem/1.08 "Baloo 2", system-ui; color: var(--strong); }
+      #chest-reveal .tier-double .chest-title { color: #2b4a1e; }
+      #chest-reveal .tier-epic .chest-title { color: #3d3aa8; }
+      #chest-reveal .chest-sub { margin: 2px 16px 8px; font: 600 0.95rem/1.25 Nunito, system-ui; color: var(--section); }
+      #chest-reveal .chest-rewards { list-style: none; margin: 0 18px 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+      #chest-reveal .chest-chip { display: flex; align-items: center; gap: 11px; padding: 6px 12px; text-align: left;
+        background: #fff; border: 3px solid var(--ink); border-radius: 12px; opacity: 0; transform: translateY(10px) scale(0.95);
+        box-shadow: 0 3px 0 var(--ink); transition: opacity 0.22s ease-out, transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1); }
+      #chest-reveal .chest-chip.shown { opacity: 1; transform: translateY(0) scale(1); }
+      #chest-reveal .tier-double .chest-chip.shown { background: #fffcf0; }
+      #chest-reveal .tier-epic .chest-chip.shown { background: #fffef5; border-color: var(--ink); box-shadow: 0 0 0 2px #ffd242, 0 3px 0 var(--ink); }
+      #chest-reveal .chip-glyph { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+        border-radius: 9px; border: 2.5px solid var(--ink); background: var(--gold); color: var(--strong); font: 800 1.05rem/1 "Baloo 2", system-ui; }
+      #chest-reveal .chest-chip.tokens .chip-glyph { background: #a8e890; }
+      #chest-reveal .chest-chip.shards .chip-glyph { background: #c6c3ff; }
+      #chest-reveal .chip-copy { display: flex; flex-direction: column; gap: 1px; }
+      #chest-reveal .chip-copy b { font: 800 1.08rem/1.12 "Baloo 2", system-ui; color: var(--strong); }
+      #chest-reveal .chip-copy small { font: 700 0.86rem/1.15 Nunito, system-ui; color: var(--section); }
+      #chest-reveal .chest-btn { font: 800 1.1rem/1.1 "Baloo 2", system-ui; color: var(--strong); background: var(--gold);
+        border: 3px solid var(--ink); border-radius: 999px; padding: 7px 24px; cursor: pointer; box-shadow: 0 4px 0 var(--ink); }
+      #chest-reveal .tier-epic .chest-btn { background: #ffd242; }
+      #chest-reveal .chest-btn:hover, #chest-reveal .chest-btn:focus-visible { background: #fff3cf; outline: none; }
+      #chest-reveal .chest-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+      #chest-reveal .chest-hint { margin: 7px 16px 0; font: 700 0.9rem/1.15 Nunito, system-ui; color: var(--section); }
+      @keyframes chestCardIn { from { opacity: 0; transform: scale(0.88) translateY(18px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+      @keyframes chestRattle { 0%, 100% { transform: rotate(0deg) scale(1); } 25% { transform: rotate(-4.5deg) scale(1.03, 0.97); } 75% { transform: rotate(4.5deg) scale(0.97, 1.04); } }
+      @keyframes chestPop { 0% { transform: scale(0.82, 1.18); } 45% { transform: scale(1.12, 0.92); } 100% { transform: scale(1, 1); } }
+      @keyframes chestFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes chestSheen { 0% { transform: translateX(-160%); } 55%, 100% { transform: translateX(340%); } }
+      :root.calm #chest-reveal .chest-card, :root.calm #chest-reveal .chest-svg,
+      :root.calm #chest-reveal .chest-banner::after { animation: none !important; }
+      :root.calm #chest-reveal .chest-chip { transition: none; }
       /* less motion: the Options screen's Reduce motion, which starts from the system's (settings.js) */
       :root.calm .float { animation-name: levelfade; } /* text over the world holds still, then fades (it used to vanish at once) */
       :root.calm .float.levelup { animation: levelfade 1.3s linear forwards; }
@@ -669,17 +738,26 @@
       <div id="start-share" class="sticker" role="dialog" aria-labelledby="share-title">
         <h2 id="share-title">Before you play: run uploads</h2>
         <p>To balance the game, each run you play is sent to its developer: your moves, your build, the rooms and how far you got.<span data-playtest> A playtest note you take (F) is sent too, with its picture and voice clip.</span></p>
-        <p>Each upload carries a random id made in this browser. <b>Nothing else about you is kept:</b> no name<span data-playtest> (except the tester name a playtest code gives)</span>, no email, no IP address. <a href="https://escherize.netlify.app/three-corners/privacy.html" target="_blank" rel="noopener">What is sent, and why</a></p>
+        <p>Each upload carries a random id made in this browser. <b>Nothing else about you is kept:</b> no name<span data-tester> (except the tester name a playtest code gives)</span>, no email, no IP address. <a href="https://escherize.netlify.app/three-corners/privacy.html" target="_blank" rel="noopener">What is sent, and why</a></p>
+        <div id="share-keys"></div>
         <div class="pick"><button id="share-on">Share runs</button><button id="share-off">Don't share</button></div>
         <p class="later">Change it any time: O, or Options.</p>
       </div>
       <div id="start-info">
-        <details name="start-info" data-playtest>
+        <details name="start-info" data-tester id="tester-fold">
           <summary>For playtesters</summary>
           <div class="fold sticker">
-            <p><b>Take a note</b> with F, or L3 on a pad. The game freezes: box what you mean, pick tags, and hold a button to say it. The note keeps the picture, your voice, the tags and what was going on in the game.</p>
-            <p><b>Runs and notes upload by themselves</b> for game balance. O, or Options &gt; Game, turns sharing off.</p>
-            <p><b>Got a tester code?</b> Enter it once in Options &gt; Playtest, or open the link it came with. Your runs and notes then carry your tester name.</p>
+            <p data-playtest><b>Take a note</b> with F, or L3 on a pad. The game freezes: box what you mean, pick tags, and hold a button to say it. The note keeps the picture, your voice, the tags and what was going on in the game.</p>
+            <p data-playtest><b>Runs and notes upload by themselves</b> for game balance. O, or Options &gt; Game, turns sharing off.</p>
+            <div id="tester-box">
+              <b>Tester code</b>
+              <span id="tester-slots"></span>
+              <button id="tester-save">Save</button>
+              <button id="tester-clear">Clear</button>
+              <span>Saved tester: <b id="tester-name">None</b></span>
+            </div>
+            <p id="tester-message" role="status"></p>
+            <p>Type a code or use ← → to change a letter and ↑ ↓ to move. Uploads carry your saved tester name.</p>
             <p><b>Controls</b> are in the line above. Options (Esc, or Start on a pad) changes them.</p>
           </div>
         </details>

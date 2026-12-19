@@ -5,6 +5,269 @@ var __export = (target, all3) => {
     __defProp(target, name4, { get: all3[name4], enumerable: true });
 };
 
+// note-video.js
+var CLUSTER_CHILDREN = /* @__PURE__ */ new Set([231, 22612, 167, 171, 163, 160, 175, 236, 191]);
+var DROP_IN_CLUSTER = /* @__PURE__ */ new Set([231, 167, 171, 191]);
+function readVint(bytes, state2, end, isId) {
+  if (state2.pos >= end) throw Error("Invalid WebM");
+  const first3 = bytes[state2.pos];
+  const length3 = Math.clz32(first3) - 23;
+  if (length3 < 1 || length3 > 8 || state2.pos + length3 > end) throw Error("Invalid WebM");
+  const mask2 = isId ? 255 : 255 >> length3;
+  let value = first3 & mask2;
+  let unknown = !isId && value === mask2;
+  state2.pos++;
+  for (let i2 = 1; i2 < length3; i2++) {
+    const byte = bytes[state2.pos++];
+    if (byte !== 255) unknown = false;
+    value = value * 256 + byte;
+  }
+  return { value, unknown };
+}
+__name(readVint, "readVint");
+function scanClusterEnd(bytes, start2, end) {
+  let pos = start2;
+  while (pos < end) {
+    const child = { pos };
+    const { value: id3 } = readVint(bytes, child, end, true);
+    if (!CLUSTER_CHILDREN.has(id3)) break;
+    const { value: size3, unknown } = readVint(bytes, child, end, false);
+    if (unknown || child.pos + size3 > end) throw Error("Invalid WebM");
+    pos = child.pos + size3;
+  }
+  return pos;
+}
+__name(scanClusterEnd, "scanClusterEnd");
+function elements(bytes, pos = 0, end = bytes.length) {
+  const result = [];
+  const state2 = { pos };
+  while (state2.pos < end) {
+    const start2 = state2.pos;
+    const { value: id3 } = readVint(bytes, state2, end, true);
+    const { value: size3, unknown } = readVint(bytes, state2, end, false);
+    const data = state2.pos;
+    let next3;
+    if (unknown) {
+      if (id3 === 408125543) next3 = end;
+      else if (id3 === 524531317) next3 = scanClusterEnd(bytes, data, end);
+      else throw Error("Invalid WebM");
+    } else {
+      next3 = Math.min(end, data + size3);
+    }
+    result.push({ id: id3, start: start2, data, end: next3 });
+    state2.pos = next3;
+  }
+  return result;
+}
+__name(elements, "elements");
+function readUint(bytes, start2, end) {
+  let value = 0;
+  for (let i2 = start2; i2 < end; i2++) value = value * 256 + bytes[i2];
+  return value;
+}
+__name(readUint, "readUint");
+function encodeUint(n2) {
+  let x2 = Math.max(0, Math.round(n2));
+  const out = [];
+  do {
+    out.unshift(x2 % 256);
+    x2 = Math.floor(x2 / 256);
+  } while (x2 > 0);
+  return out;
+}
+__name(encodeUint, "encodeUint");
+function blockRelTicks(bytes, start2, end) {
+  const s2 = { pos: start2 };
+  readVint(bytes, s2, end, false);
+  if (s2.pos + 2 > end) return 0;
+  const u2 = bytes[s2.pos] << 8 | bytes[s2.pos + 1];
+  return u2 >= 32768 ? u2 - 65536 : u2;
+}
+__name(blockRelTicks, "blockRelTicks");
+async function join(parts) {
+  const out = [];
+  let clusters = 0, firstAt = null, elapsedMs = 0, minNextTicks = 0, scale = 1e6, prevPart = null;
+  for (const part of parts) {
+    const blob2 = await part.blob;
+    if (!blob2?.size) continue;
+    const b2 = new Uint8Array(await blob2.arrayBuffer());
+    const segment = elements(b2).find((e2) => e2.id === 408125543);
+    if (!segment) continue;
+    const children = elements(b2, segment.data, segment.end);
+    const info = children.find((e2) => e2.id === 357149030);
+    const infoFields = info ? elements(b2, info.data, info.end) : [];
+    const partScale = infoFields.find((e2) => e2.id === 2807729);
+    const partTimecodeScale = partScale ? readUint(b2, partScale.data, partScale.end) : 1e6;
+    if (!out.length) {
+      if (!info) throw Error("Invalid WebM");
+      const tracks = children.find((e2) => e2.id === 374648427);
+      if (!tracks) throw Error("Invalid WebM");
+      scale = partTimecodeScale || 1e6;
+      out.push(b2.slice(0, segment.start), new Uint8Array([24, 83, 128, 103, 255]));
+      const fields = infoFields.filter((e2) => e2.id !== 17545);
+      const size3 = fields.reduce((n2, e2) => n2 + e2.end - e2.start, 0);
+      if (size3 >= 16383) throw Error("Oversized WebM Info");
+      out.push(new Uint8Array([21, 73, 169, 102, 64 | size3 >> 8, size3]));
+      for (const field of fields) out.push(b2.slice(field.start, field.end));
+      out.push(b2.slice(tracks.start, tracks.end));
+      firstAt = part.at;
+    }
+    const baseMs = prevPart == null ? 0 : prevPart.end != null ? elapsedMs : Math.max(elapsedMs, Math.round(part.at - firstAt));
+    const baseTicks = Math.max(minNextTicks, Math.round(baseMs * 1e6 / scale));
+    let partFirstTicks = null, partLastTicks = baseTicks;
+    for (const c2 of children) {
+      if (c2.id !== 524531317) continue;
+      const cChildren = elements(b2, c2.data, c2.end);
+      const time = cChildren.find((e2) => e2.id === 231);
+      const rawTicks = time ? readUint(b2, time.data, time.end) : 0;
+      const scaledTicks = Math.round(rawTicks * (partTimecodeScale || 1e6) / scale);
+      if (partFirstTicks === null) partFirstTicks = scaledTicks;
+      const ticks = Math.max(0, baseTicks + (scaledTicks - partFirstTicks));
+      if (ticks > partLastTicks) partLastTicks = ticks;
+      const tc2 = encodeUint(ticks);
+      out.push(new Uint8Array([31, 67, 182, 117, 255, 231, 128 | tc2.length, ...tc2]));
+      for (const child of cChildren) {
+        if (!DROP_IN_CLUSTER.has(child.id)) out.push(b2.slice(child.start, child.end));
+        if (child.id === 163) {
+          const ft2 = ticks + blockRelTicks(b2, child.data, child.end);
+          if (ft2 > partLastTicks) partLastTicks = ft2;
+        } else if (child.id === 160) {
+          const blk = elements(b2, child.data, child.end).find((e2) => e2.id === 161);
+          if (blk) {
+            const ft2 = ticks + blockRelTicks(b2, blk.data, blk.end);
+            if (ft2 > partLastTicks) partLastTicks = ft2;
+          }
+        }
+      }
+      clusters++;
+    }
+    if (partFirstTicks !== null) {
+      const partDurMs = part.end != null ? Math.max(0, Math.round(part.end - part.at)) : 0;
+      const lastMs = Math.round((partLastTicks - baseTicks) * scale / 1e6);
+      elapsedMs = baseMs + Math.max(partDurMs, lastMs);
+      minNextTicks = partLastTicks + Math.max(1, Math.round(17e6 / scale));
+      prevPart = part;
+    }
+  }
+  if (!clusters) return null;
+  const video = new Blob(out, { type: "video/webm" });
+  return video.size && video.size <= 4e6 ? video : null;
+}
+__name(join, "join");
+function shouldRecord({ playtest: playtest2, canShare: canShare2, sharing: sharing2, enabled, watching, paused }) {
+  return !!(playtest2 && canShare2 && sharing2 && enabled && !watching && !paused);
+}
+__name(shouldRecord, "shouldRecord");
+function recent(parts, now) {
+  return parts.filter((p2) => now - p2.at <= 12500);
+}
+__name(recent, "recent");
+function rollingVideo() {
+  let stream, ctx3, active, parts = [], next3 = 0, failed2 = false;
+  function stopRec(rec, discard) {
+    if (!rec) return;
+    if (discard) rec.ondataavailable = rec.onstop = rec.onerror = null;
+    try {
+      if (rec.state !== "inactive") rec.stop();
+    } catch {
+    }
+  }
+  __name(stopRec, "stopRec");
+  function finish(now) {
+    if (!active) return;
+    const part = active;
+    active = null;
+    part.end = now;
+    stopRec(part.rec, false);
+    parts.push(part);
+  }
+  __name(finish, "finish");
+  function releaseStream(after) {
+    const s2 = stream;
+    stream = ctx3 = null;
+    next3 = 0;
+    if (!s2) return;
+    const stop = /* @__PURE__ */ __name(() => s2.getTracks().forEach((t2) => t2.stop()), "stop");
+    if (after) after.finally(stop);
+    else stop();
+  }
+  __name(releaseStream, "releaseStream");
+  function clear3() {
+    if (!stream && !active && !parts.length) return;
+    stopRec(active?.rec, true);
+    for (const p2 of parts) stopRec(p2.rec, true);
+    active = null;
+    parts = [];
+    releaseStream();
+  }
+  __name(clear3, "clear");
+  function pause(now = performance.now()) {
+    if (!active && !stream) return;
+    const pending = active?.blob;
+    finish(now);
+    releaseStream(pending);
+  }
+  __name(pause, "pause");
+  function frame2(source, now) {
+    if (failed2 || now < next3) return;
+    next3 = Math.max(now, next3) + 1e3 / 30 - 1;
+    try {
+      if (!stream) {
+        const canvas2 = Object.assign(document.createElement("canvas"), { width: 960, height: 600 });
+        ctx3 = canvas2.getContext("2d", { alpha: false });
+        stream = canvas2.captureStream(30);
+      }
+      if (active && now - active.at >= 5e3) finish(now);
+      ctx3.drawImage(source, 0, 0, 960, 600);
+      if (!active) {
+        for (const old of parts.slice(0, -2)) stopRec(old.rec, true);
+        parts = parts.slice(-2);
+        const mimeType = ["video/webm;codecs=vp8", "video/webm;codecs=vp9"].find((t2) => MediaRecorder.isTypeSupported(t2));
+        if (!mimeType) throw Error("WebM unavailable");
+        const rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 17e5 });
+        const chunks = [];
+        const blob2 = new Promise((resolve) => {
+          let done3 = false;
+          const settle2 = /* @__PURE__ */ __name((b2) => {
+            if (!done3) {
+              done3 = true;
+              resolve(b2);
+            }
+          }, "settle");
+          rec.ondataavailable = (e2) => {
+            if (e2.data?.size) chunks.push(e2.data);
+          };
+          rec.onstop = () => settle2(chunks.length === 1 ? chunks[0] : new Blob(chunks, { type: rec.mimeType || mimeType }));
+          rec.onerror = () => {
+            settle2(new Blob());
+            if (active?.rec === rec) clear3();
+          };
+        });
+        active = { at: now, end: null, rec, blob: blob2 };
+        rec.start();
+      }
+    } catch {
+      failed2 = true;
+      clear3();
+    }
+  }
+  __name(frame2, "frame");
+  function take3(now = performance.now()) {
+    if (!active && !parts.length) return null;
+    const pending = active?.blob;
+    finish(now);
+    const saved = recent(parts, now);
+    const keep2 = new Set(saved);
+    for (const p2 of parts) if (!keep2.has(p2)) stopRec(p2.rec, true);
+    parts = [];
+    releaseStream(pending);
+    return saved.length ? join(saved).catch(() => null) : null;
+  }
+  __name(take3, "take");
+  return { frame: frame2, pause, take: take3, clear: clear3 };
+}
+__name(rollingVideo, "rollingVideo");
+
 // savefile.js
 var PREFIX = "trip.";
 function keys(storage) {
@@ -15058,10 +15321,10 @@ function prepend(element2, tail) {
   return new NonEmpty(element2, tail);
 }
 __name(prepend, "prepend");
-function toList(elements, tail) {
+function toList(elements2, tail) {
   let t2 = tail || List$Empty$const;
-  for (let i2 = elements.length - 1; i2 >= 0; --i2) {
-    t2 = new NonEmpty(elements[i2], t2);
+  for (let i2 = elements2.length - 1; i2 >= 0; --i2) {
+    t2 = new NonEmpty(elements2[i2], t2);
   }
   return t2;
 }
@@ -17324,7 +17587,7 @@ function join_loop(loop$strings, loop$separator, loop$accumulator) {
   }
 }
 __name(join_loop, "join_loop");
-function join(strings, separator) {
+function join2(strings, separator) {
   if (strings instanceof Empty) {
     return "";
   } else {
@@ -17333,7 +17596,7 @@ function join(strings, separator) {
     return join_loop(rest, separator, first$1);
   }
 }
-__name(join, "join");
+__name(join2, "join");
 function do_to_utf_codepoints(string) {
   let _pipe = string;
   let _pipe$1 = string_to_codepoint_integer_list(_pipe);
@@ -18081,7 +18344,6 @@ __export(enemy_exports, {
   Pin$Pin$6: () => Pin$Pin$6,
   Pin$Pin$7: () => Pin$Pin$7,
   Pin$Pin$8: () => Pin$Pin$8,
-  Pin$Pin$9: () => Pin$Pin$9,
   Pin$Pin$air: () => Pin$Pin$air,
   Pin$Pin$bowled: () => Pin$Pin$bowled,
   Pin$Pin$fling: () => Pin$Pin$fling,
@@ -18090,7 +18352,6 @@ __export(enemy_exports, {
   Pin$Pin$launch: () => Pin$Pin$launch,
   Pin$Pin$ready: () => Pin$Pin$ready,
   Pin$Pin$rest: () => Pin$Pin$rest,
-  Pin$Pin$skewer: () => Pin$Pin$skewer,
   Pin$Pin$way: () => Pin$Pin$way,
   Pin$isPin: () => Pin$isPin,
   Plain: () => Plain,
@@ -18284,6 +18545,7 @@ __export(enemy_exports, {
   dying: () => dying,
   dying_time: () => dying_time,
   dynamite_windup: () => dynamite_windup,
+  edge_margin: () => edge_margin,
   elite_xp: () => elite_xp,
   envenom: () => envenom,
   floor_width: () => floor_width,
@@ -18377,6 +18639,9 @@ __export(enemy_exports, {
   slam_shadow: () => slam_shadow,
   slinger: () => slinger,
   slinger_hp: () => slinger_hp,
+  solid_floor_span: () => solid_floor_span,
+  solid_footing: () => solid_footing,
+  solid_footing_margin: () => solid_footing_margin,
   sow_backoff: () => sow_backoff,
   sow_call_windup: () => sow_call_windup,
   sow_cast_recover: () => sow_cast_recover,
@@ -18403,6 +18668,7 @@ __export(enemy_exports, {
   split: () => split3,
   spread_wards: () => spread_wards,
   sprout: () => sprout,
+  stand_floor_span: () => stand_floor_span,
   statuses: () => statuses,
   stick_gap: () => stick_gap,
   supports: () => supports,
@@ -19395,7 +19661,7 @@ var Pin = class extends CustomType {
   static {
     __name(this, "Pin");
   }
-  constructor(ready2, rest, fling, way, hurt2, bowled, skewer, air3, juggled, launch) {
+  constructor(ready2, rest, fling, way, hurt2, bowled, air3, juggled, launch) {
     super();
     this.ready = ready2;
     this.rest = rest;
@@ -19403,13 +19669,12 @@ var Pin = class extends CustomType {
     this.way = way;
     this.hurt = hurt2;
     this.bowled = bowled;
-    this.skewer = skewer;
     this.air = air3;
     this.juggled = juggled;
     this.launch = launch;
   }
 };
-var Pin$Pin = /* @__PURE__ */ __name((ready2, rest, fling, way, hurt2, bowled, skewer, air3, juggled, launch) => new Pin(ready2, rest, fling, way, hurt2, bowled, skewer, air3, juggled, launch), "Pin$Pin");
+var Pin$Pin = /* @__PURE__ */ __name((ready2, rest, fling, way, hurt2, bowled, air3, juggled, launch) => new Pin(ready2, rest, fling, way, hurt2, bowled, air3, juggled, launch), "Pin$Pin");
 var Pin$isPin = /* @__PURE__ */ __name((value) => value instanceof Pin, "Pin$isPin");
 var Pin$Pin$ready = /* @__PURE__ */ __name((value) => value.ready, "Pin$Pin$ready");
 var Pin$Pin$0 = /* @__PURE__ */ __name((value) => value.ready, "Pin$Pin$0");
@@ -19423,14 +19688,12 @@ var Pin$Pin$hurt = /* @__PURE__ */ __name((value) => value.hurt, "Pin$Pin$hurt")
 var Pin$Pin$4 = /* @__PURE__ */ __name((value) => value.hurt, "Pin$Pin$4");
 var Pin$Pin$bowled = /* @__PURE__ */ __name((value) => value.bowled, "Pin$Pin$bowled");
 var Pin$Pin$5 = /* @__PURE__ */ __name((value) => value.bowled, "Pin$Pin$5");
-var Pin$Pin$skewer = /* @__PURE__ */ __name((value) => value.skewer, "Pin$Pin$skewer");
-var Pin$Pin$6 = /* @__PURE__ */ __name((value) => value.skewer, "Pin$Pin$6");
 var Pin$Pin$air = /* @__PURE__ */ __name((value) => value.air, "Pin$Pin$air");
-var Pin$Pin$7 = /* @__PURE__ */ __name((value) => value.air, "Pin$Pin$7");
+var Pin$Pin$6 = /* @__PURE__ */ __name((value) => value.air, "Pin$Pin$6");
 var Pin$Pin$juggled = /* @__PURE__ */ __name((value) => value.juggled, "Pin$Pin$juggled");
-var Pin$Pin$8 = /* @__PURE__ */ __name((value) => value.juggled, "Pin$Pin$8");
+var Pin$Pin$7 = /* @__PURE__ */ __name((value) => value.juggled, "Pin$Pin$7");
 var Pin$Pin$launch = /* @__PURE__ */ __name((value) => value.launch, "Pin$Pin$launch");
-var Pin$Pin$9 = /* @__PURE__ */ __name((value) => value.launch, "Pin$Pin$9");
+var Pin$Pin$8 = /* @__PURE__ */ __name((value) => value.launch, "Pin$Pin$8");
 var Plain = class extends CustomType {
   static {
     __name(this, "Plain");
@@ -19837,7 +20100,6 @@ var no_pin = /* @__PURE__ */ new Pin(
   0,
   0,
   List$Empty$const,
-  false,
   0,
   0,
   0
@@ -35401,6 +35663,121 @@ function floor_width(level, x2, y2) {
   return b2 - a2;
 }
 __name(floor_width, "floor_width");
+function edge_margin(kind2) {
+  let $3 = size2(kind2);
+  let w2 = $3[0];
+  return w2 * 1.5;
+}
+__name(edge_margin, "edge_margin");
+function floor_span_for(level, x2, y2, solid_only) {
+  let eps = 1e-3;
+  let tops2 = filter(
+    level,
+    (r2) => {
+      return (!solid_only || !r2.one_way) && absolute_value2(
+        r2.y + r2.h - y2
+      ) < 0.05;
+    }
+  );
+  let under = filter(
+    tops2,
+    (r2) => {
+      return r2.x <= x2 + eps && r2.x + r2.w >= x2 - eps;
+    }
+  );
+  let wall2 = /* @__PURE__ */ __name((r2) => {
+    return !r2.one_way && r2.y < y2 + 0.5 && r2.y + r2.h > y2 + 0.05;
+  }, "wall");
+  let blocked = any(
+    level,
+    (r2) => {
+      return wall2(r2) && r2.x < x2 - eps && r2.x + r2.w > x2 + eps;
+    }
+  );
+  if (under instanceof Empty) {
+    return Option$None$const;
+  } else if (blocked) {
+    return Option$None$const;
+  } else {
+    let a2 = fold2(under, x2, (a3, r2) => {
+      return min2(a3, r2.x);
+    });
+    let b2 = fold2(under, x2, (b3, r2) => {
+      return max3(b3, r2.x + r2.w);
+    });
+    let $3 = join_tops(tops2, a2, b2);
+    let a$1 = $3[0];
+    let b$1 = $3[1];
+    let $1 = fold2(
+      level,
+      [a$1, b$1],
+      (span, r2) => {
+        let a$22 = span[0];
+        let b$22 = span[1];
+        let $23 = wall2(r2);
+        if ($23) {
+          let $32 = r2.x + r2.w <= x2 + eps;
+          let $4 = r2.x >= x2 - eps;
+          if ($32) {
+            return [max3(a$22, r2.x + r2.w), b$22];
+          } else if ($4) {
+            return [a$22, min2(b$22, r2.x)];
+          } else {
+            return span;
+          }
+        } else {
+          return span;
+        }
+      }
+    );
+    let a$2 = $1[0];
+    let b$2 = $1[1];
+    let $22 = b$2 >= a$2;
+    if ($22) {
+      return new Some([a$2, b$2]);
+    } else {
+      return Option$None$const;
+    }
+  }
+}
+__name(floor_span_for, "floor_span_for");
+function solid_floor_span(level, x2, y2) {
+  return floor_span_for(level, x2, y2, true);
+}
+__name(solid_floor_span, "solid_floor_span");
+function stand_floor_span(level, x2, y2) {
+  let $3 = solid_floor_span(level, x2, y2);
+  if ($3 instanceof Some) {
+    return $3;
+  } else {
+    return floor_span_for(level, x2, y2, false);
+  }
+}
+__name(stand_floor_span, "stand_floor_span");
+function solid_footing_margin(level, x2, y2, kind2, margin) {
+  let $3 = size2(kind2);
+  let w2 = $3[0];
+  let h2 = $3[1];
+  let body$1 = box(x2, y2 + 0.01, w2, h2);
+  let $1 = solid_floor_span(level, x2, y2);
+  if ($1 instanceof Some) {
+    let a2 = $1[0][0];
+    let b2 = $1[0][1];
+    return x2 - a2 >= margin - 1e-3 && b2 - x2 >= margin - 1e-3 && !any(
+      level,
+      (r2) => {
+        return !r2.one_way && overlaps(body$1, r2);
+      }
+    );
+  } else {
+    return false;
+  }
+}
+__name(solid_footing_margin, "solid_footing_margin");
+function solid_footing(level, x2, y2, kind2) {
+  return solid_footing_margin(level, x2, y2, kind2, edge_margin(kind2));
+}
+__name(solid_footing, "solid_footing");
 function lay(enemies, level, dt2) {
   let lying = /* @__PURE__ */ __name((e2) => {
     return corpse(e2) && e2.grounded && !(e2.kind instanceof Dummy);
@@ -42960,7 +43337,7 @@ var Hollow = class extends CustomType {
   static {
     __name(this, "Hollow");
   }
-  constructor(box3, face, tier, spent, hearts, inside5, seal2, layout, guest2) {
+  constructor(box3, face, tier, spent, hearts, inside5, open, crumble, seal2, layout, guest2) {
     super();
     this.box = box3;
     this.face = face;
@@ -42968,6 +43345,8 @@ var Hollow = class extends CustomType {
     this.spent = spent;
     this.hearts = hearts;
     this.inside = inside5;
+    this.open = open;
+    this.crumble = crumble;
     this.seal = seal2;
     this.layout = layout;
     this.guest = guest2;
@@ -43133,9 +43512,46 @@ var jump = /* @__PURE__ */ new Moves(2, 3, 2, false);
 var step_away = 1.5;
 var guest_chance = 0.1;
 var perch_height2 = 12;
+var crumble_time = 0.2;
 var seal_reach = 0.9;
 var wake_reach = 3;
 var wish_odds = 0.5;
+function wall_box(h2) {
+  let b2 = h2.box;
+  let $3 = h2.face;
+  if ($3 instanceof Ceiling) {
+    return new Rect(b2.x - 0.2, b2.y, b2.w + 0.4, b2.h + 0.6, false);
+  } else if ($3 instanceof WallLeft) {
+    return new Rect(b2.x - 0.6, b2.y - 1, b2.w + 0.6, 2, false);
+  } else {
+    return new Rect(b2.x, b2.y - 1, b2.w + 0.6, 2, false);
+  }
+}
+__name(wall_box, "wall_box");
+function face_point(h2) {
+  let b2 = h2.box;
+  let $3 = h2.face;
+  if ($3 instanceof Ceiling) {
+    return [b2.x + b2.w / 2, b2.y + b2.h - 0.05];
+  } else if ($3 instanceof WallLeft) {
+    return [b2.x + 0.05, b2.y + b2.h / 2];
+  } else {
+    return [b2.x + b2.w - 0.05, b2.y + b2.h / 2];
+  }
+}
+__name(face_point, "face_point");
+function break_point(h2) {
+  let b2 = h2.box;
+  let $3 = h2.face;
+  if ($3 instanceof Ceiling) {
+    return [b2.x + b2.w / 2, b2.y + b2.h];
+  } else if ($3 instanceof WallLeft) {
+    return [b2.x, b2.y + b2.h / 2];
+  } else {
+    return [b2.x + b2.w, b2.y + b2.h / 2];
+  }
+}
+__name(break_point, "break_point");
 function been_in(h2) {
   return !(h2.hearts instanceof None);
 }
@@ -43860,6 +44276,8 @@ function find2(level, entry, avoid, tier, seed) {
         false,
         Option$None$const,
         false,
+        false,
+        0,
         Option$None$const,
         0,
         Guest$NoGuest$const
@@ -43939,6 +44357,8 @@ function find_sealed(level, entry, avoid, opener, seed) {
         false,
         Option$None$const,
         false,
+        false,
+        0,
         new Some(opener),
         0,
         Guest$NoGuest$const
@@ -46178,6 +46598,8 @@ function recess(level, h2, route) {
               h2.spent,
               h2.hearts,
               h2.inside,
+              h2.open,
+              h2.crumble,
               h2.seal,
               h2.layout,
               h2.guest
@@ -46404,36 +46826,24 @@ var Flurry = class extends CustomType {
   }
 };
 var Signature$Flurry$const = new Flurry();
-var Volley = class extends CustomType {
-  static {
-    __name(this, "Volley");
-  }
-};
-var Signature$Volley$const = new Volley();
-var Focus = class extends CustomType {
-  static {
-    __name(this, "Focus");
-  }
-};
-var Signature$Focus$const = new Focus();
 var Plain2 = class extends CustomType {
   static {
     __name(this, "Plain");
   }
 };
 var Form$Plain$const = new Plain2();
-var Backhand = class extends CustomType {
+var Sweep = class extends CustomType {
   static {
-    __name(this, "Backhand");
+    __name(this, "Sweep");
   }
 };
-var Form$Backhand$const = new Backhand();
-var Bash = class extends CustomType {
+var Form$Sweep$const = new Sweep();
+var Stab = class extends CustomType {
   static {
-    __name(this, "Bash");
+    __name(this, "Stab");
   }
 };
-var Form$Bash$const = new Bash();
+var Form$Stab$const = new Stab();
 var OnBeat = class extends CustomType {
   static {
     __name(this, "OnBeat");
@@ -46473,21 +46883,6 @@ var Launcher = class extends CustomType {
   }
 };
 var Form$Launcher$const = new Launcher();
-var Heavy = class extends CustomType {
-  static {
-    __name(this, "Heavy");
-  }
-};
-var Form$Heavy$const = new Heavy();
-var Focused = class extends CustomType {
-  static {
-    __name(this, "Focused");
-  }
-  constructor(level) {
-    super();
-    this.level = level;
-  }
-};
 var Sig = class extends CustomType {
   static {
     __name(this, "Sig");
@@ -46499,12 +46894,9 @@ var Sig = class extends CustomType {
     this.spoiled = spoiled;
   }
 };
-var heavy_power = 1.4;
 var rend_power = 1.75;
 var backstab_power = 1.4;
-var bash_power = 1.72;
 var rend_lag = 0.08;
-var bash_lag = 0.1;
 var heave_one = 0.3;
 var heave_two = 0.65;
 var none = /* @__PURE__ */ new Sig(
@@ -46512,10 +46904,11 @@ var none = /* @__PURE__ */ new Sig(
   0,
   false
 );
+var knight_window = 0.5;
 var string_window = 0.6;
 var string_push = 0.3;
-var bash_push = 2;
-var bash_stun = 0.5;
+var stab_push = 2;
+var stab_stun = 0.5;
 var beat_from = 0.1;
 var beat_to = 0.22;
 var beats = 3;
@@ -46530,12 +46923,6 @@ var juggle_pop = 7;
 var juggle_stun = 0.5;
 var juggles = 3;
 var launch_rest = 2.5;
-var volley_window = 0.6;
-var volley = 3;
-var heavy_size = 1.5;
-var skewer_speed = 14;
-var skewer_time = 0.6;
-var pin_stun = 1;
 var pin_gap = 0.6;
 var splat_stun = 0.5;
 var splat_bonus = 1.25;
@@ -46553,17 +46940,13 @@ function of_class(name4) {
     return Signature$Heave$const;
   } else if (name4 === "Bandit") {
     return Signature$Flurry$const;
-  } else if (name4 === "Hunter") {
-    return Signature$Volley$const;
-  } else if (name4 === "Wizard") {
-    return Signature$Focus$const;
   } else {
     return Signature$NoSignature$const;
   }
 }
 __name(of_class, "of_class");
 function finisher(form) {
-  if (form instanceof Bash) {
+  if (form instanceof Stab) {
     return true;
   } else if (form instanceof Backstab) {
     return true;
@@ -46572,10 +46955,6 @@ function finisher(form) {
   } else if (form instanceof Rend) {
     return true;
   } else if (form instanceof Launcher) {
-    return true;
-  } else if (form instanceof Heavy) {
-    return true;
-  } else if (form instanceof Focused && form.level === 2) {
     return true;
   } else {
     return false;
@@ -46590,29 +46969,13 @@ function heave_power(level) {
   }
 }
 __name(heave_power, "heave_power");
-function focus_power(level) {
-  if (level === 1) {
-    return 1.5;
-  } else {
-    return 3;
-  }
-}
-__name(focus_power, "focus_power");
-function focus_size(level) {
-  if (level === 1) {
-    return 1.4;
-  } else {
-    return 2;
-  }
-}
-__name(focus_size, "focus_size");
 function power3(form) {
   if (form instanceof Plain2) {
     return 1;
-  } else if (form instanceof Backhand) {
+  } else if (form instanceof Sweep) {
     return 1;
-  } else if (form instanceof Bash) {
-    return bash_power;
+  } else if (form instanceof Stab) {
+    return 1.9;
   } else if (form instanceof OnBeat) {
     return 1;
   } else if (form instanceof Backstab) {
@@ -46624,19 +46987,14 @@ function power3(form) {
     return 1;
   } else if (form instanceof Rend) {
     return rend_power;
-  } else if (form instanceof Launcher) {
-    return rend_power;
-  } else if (form instanceof Heavy) {
-    return heavy_power;
   } else {
-    let level = form.level;
-    return focus_power(level);
+    return rend_power;
   }
 }
 __name(power3, "power");
 function lag(form) {
-  if (form instanceof Bash) {
-    return bash_lag;
+  if (form instanceof Stab) {
+    return 0.1;
   } else if (form instanceof Rend) {
     return rend_lag;
   } else if (form instanceof Launcher) {
@@ -46658,14 +47016,6 @@ function charge_level(t2) {
   }
 }
 __name(charge_level, "charge_level");
-function charged(kind2, level) {
-  if (kind2 instanceof Focus) {
-    return new Focused(level);
-  } else {
-    return new Heaved(level);
-  }
-}
-__name(charged, "charged");
 
 // build/dev/javascript/triangle_platformer/skills.mjs
 var OnJump = class extends CustomType {
@@ -46836,12 +47186,12 @@ var Heal = class extends CustomType {
   }
 };
 var Effect$Heal$const = new Heal();
-var Bash2 = class extends CustomType {
+var Bash = class extends CustomType {
   static {
     __name(this, "Bash");
   }
 };
-var Effect$Bash$const = new Bash2();
+var Effect$Bash$const = new Bash();
 var Hammer = class extends CustomType {
   static {
     __name(this, "Hammer");
@@ -46906,11 +47256,11 @@ var Boost = class extends CustomType {
   static {
     __name(this, "Boost");
   }
-  constructor(damage3, reach5, slash2, shockwave, knives, pierce, level) {
+  constructor(damage3, reach5, slash, shockwave, knives, pierce, level) {
     super();
     this.damage = damage3;
     this.reach = reach5;
-    this.slash = slash2;
+    this.slash = slash;
     this.shockwave = shockwave;
     this.knives = knives;
     this.pierce = pierce;
@@ -46981,7 +47331,7 @@ var puddle_ttl = 3;
 var puddle_wide = 1.6;
 var bash_double_run = 1.2;
 var shockwave_stun = 0.75;
-var bash_stun2 = shockwave_stun;
+var bash_stun = shockwave_stun;
 var drip_every = 0.25;
 var hits_window = 2;
 var jump_recharge = 0.6;
@@ -47048,7 +47398,7 @@ function upto(from, to2) {
   }
 }
 __name(upto, "upto");
-function volley2(effect, cx, cy, w2, h2, speed3, ttl, damage3, shots, b2, aim) {
+function volley(effect, cx, cy, w2, h2, speed3, ttl, damage3, shots, b2, aim) {
   return map3(
     upto(0, shots - 1),
     (i2) => {
@@ -47079,7 +47429,7 @@ function volley2(effect, cx, cy, w2, h2, speed3, ttl, damage3, shots, b2, aim) {
     }
   );
 }
-__name(volley2, "volley");
+__name(volley, "volley");
 function sign2(x2) {
   let $3 = x2 < 0;
   if ($3) {
@@ -47182,7 +47532,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
       List$Empty$const
     );
   } else if (effect instanceof Knife) {
-    return volley2(
+    return volley(
       effect,
       px,
       py + 0.9,
@@ -47275,7 +47625,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
       false,
       b2.level
     );
-    return volley2(
+    return volley(
       effect,
       px,
       py + 0.9,
@@ -47308,7 +47658,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
       _block$1 = aim;
     }
     let aim$1 = _block$1;
-    return volley2(
+    return volley(
       effect,
       px,
       py + middle,
@@ -47361,7 +47711,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
       }
     );
   } else if (effect instanceof Crescent) {
-    return volley2(
+    return volley(
       effect,
       px,
       py + middle,
@@ -47384,7 +47734,7 @@ function spawn2(effect, px, py, base, b2, aim, facing) {
     );
   } else if (effect instanceof Heal) {
     return List$Empty$const;
-  } else if (effect instanceof Bash2) {
+  } else if (effect instanceof Bash) {
     return List$Empty$const;
   } else if (effect instanceof Hammer) {
     let w2 = 4.2 * b2.reach * b2.shockwave;
@@ -47809,9 +48159,9 @@ __name(wall_puddle, "wall_puddle");
 function leaves(effect) {
   if (effect instanceof Orb) {
     return " It chills enemies until the room is clear.";
-  } else if (effect instanceof Bash2) {
+  } else if (effect instanceof Bash) {
     return " Your next swing shoves 3\xD7 as far and stuns for " + float_to_string(
-      bash_stun2
+      bash_stun
     ) + "s. Run " + float_to_string(bash_double_run) + "s for double damage.";
   } else if (effect instanceof Hammer) {
     return " It stuns, and heals you.";
@@ -47891,7 +48241,7 @@ function act2(effect) {
     return "throw a wave ahead";
   } else if (effect instanceof Heal) {
     return "heal";
-  } else if (effect instanceof Bash2) {
+  } else if (effect instanceof Bash) {
     return "charge a shield bash";
   } else if (effect instanceof Hammer) {
     return "call down a hammer of light";
@@ -48005,7 +48355,7 @@ function name(effect) {
     return "wave";
   } else if (effect instanceof Heal) {
     return "heal";
-  } else if (effect instanceof Bash2) {
+  } else if (effect instanceof Bash) {
     return "shield bash";
   } else if (effect instanceof Hammer) {
     return "hammer of light";
@@ -48057,7 +48407,7 @@ function level_note(effect) {
     return "Each level: +30% damage";
   } else if (effect instanceof Heal) {
     return "Each level heals 1% more";
-  } else if (effect instanceof Bash2) {
+  } else if (effect instanceof Bash) {
     return "Each level: +30% damage";
   } else if (effect instanceof Hammer) {
     return "Each level: +30% damage, and heals 1% more";
@@ -49106,12 +49456,12 @@ var Transmute = class extends CustomType {
   }
 };
 var Rule$Transmute$const = new Transmute();
-var Heavy2 = class extends CustomType {
+var Heavy = class extends CustomType {
   static {
     __name(this, "Heavy");
   }
 };
-var Rule$Heavy$const = new Heavy2();
+var Rule$Heavy$const = new Heavy();
 var LastStand = class extends CustomType {
   static {
     __name(this, "LastStand");
@@ -49244,12 +49594,12 @@ var Channeler = class extends CustomType {
   }
 };
 var Rule$Channeler$const = new Channeler();
-var Focus2 = class extends CustomType {
+var Focus = class extends CustomType {
   static {
     __name(this, "Focus");
   }
 };
-var Rule$Focus$const = new Focus2();
+var Rule$Focus$const = new Focus();
 var Conduit = class extends CustomType {
   static {
     __name(this, "Conduit");
@@ -50295,7 +50645,7 @@ function grant_name(g2) {
       return "Transmute: Once a run, buy another class's keystone and rule for " + to_string(
         transmute_cost
       ) + " points. Take a node on its ring first.";
-    } else if ($3 instanceof Heavy2) {
+    } else if ($3 instanceof Heavy) {
       return "Heavy: Press down while falling to fast-fall. Hard landings make 50% larger shockwaves. No air jumps.";
     } else if ($3 instanceof LastStand) {
       return "Last stand: Deal 2\xD7 damage below 1/3 HP. Healing stops at 1/2 HP.";
@@ -50341,7 +50691,7 @@ function grant_name(g2) {
       return "Glass cannon: +60% damage. Half max HP.";
     } else if ($3 instanceof Channeler) {
       return "Channeler: Timed skills cast twice as often. You cannot attack.";
-    } else if ($3 instanceof Focus2) {
+    } else if ($3 instanceof Focus) {
       return "Focus: Skills act 2 levels higher. Max 2 skills.";
     } else if ($3 instanceof Conduit) {
       return "Conduit: Every third landed swing casts timed skills. They never cast on their own.";
@@ -50554,7 +50904,7 @@ function lesser(s2) {
     return [new DamagePct(5), new Iframes(0.1)];
   } else if ($3 instanceof Heal) {
     return [new MaxHp(5), new CooldownPct(5)];
-  } else if ($3 instanceof Bash2) {
+  } else if ($3 instanceof Bash) {
     return [new BashPct(10), new DamagePct(5)];
   } else if ($3 instanceof Hammer) {
     return [new ShockwavePct(10), new CooldownPct(5)];
@@ -50604,7 +50954,7 @@ function upgrades(s2) {
     return [new Stat(Axis$Rogue$const), new DamagePct(10)];
   } else if ($3 instanceof Heal) {
     return [new CooldownPct(15), new MaxHp(10)];
-  } else if ($3 instanceof Bash2) {
+  } else if ($3 instanceof Bash) {
     return [new BashPct(30), new RunCut(0.2)];
   } else if ($3 instanceof Hammer) {
     return [new ShockwavePct(30), new CooldownPct(15)];
@@ -51578,7 +51928,6 @@ function along(o2, n2) {
           segments,
           [first3, identity(k2) * step5],
           (st2, s2) => {
-            let spot3 = st2[0];
             let left = st2[1];
             let l2 = seg_length(s2);
             let $5 = left < 0;
@@ -51709,10 +52058,10 @@ function stand_in(c2, slot) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $1,
-        start: 57079,
-        end: 57228,
-        pattern_start: 57090,
-        pattern_end: 57095
+        start: 57076,
+        end: 57225,
+        pattern_start: 57087,
+        pattern_end: 57092
       }
     );
   }
@@ -51733,7 +52082,7 @@ function bends_skills(rule2) {
     return true;
   } else if (rule2 instanceof Channeler) {
     return true;
-  } else if (rule2 instanceof Focus2) {
+  } else if (rule2 instanceof Focus) {
     return true;
   } else if (rule2 instanceof Conduit) {
     return true;
@@ -51778,10 +52127,10 @@ function small_for(acc2, axis, for$) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 58429,
-        end: 58593,
-        pattern_start: 58440,
-        pattern_end: 58449
+        start: 58426,
+        end: 58590,
+        pattern_start: 58437,
+        pattern_end: 58446
       }
     );
   }
@@ -51847,10 +52196,10 @@ function find3(acc2, id3) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 59815,
-        end: 59876,
-        pattern_start: 59826,
-        pattern_end: 59831
+        start: 59812,
+        end: 59873,
+        pattern_start: 59823,
+        pattern_end: 59828
       }
     );
   }
@@ -51938,10 +52287,10 @@ function make_room(nodes2, n2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 77920,
-          end: 77990,
-          pattern_start: 77931,
-          pattern_end: 77942
+          start: 77917,
+          end: 77987,
+          pattern_start: 77928,
+          pattern_end: 77939
         }
       );
     }
@@ -51972,10 +52321,10 @@ function inside2(outline2, x2, y2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: outline2,
-        start: 79179,
-        end: 79215,
-        pattern_start: 79190,
-        pattern_end: 79205
+        start: 79176,
+        end: 79212,
+        pattern_start: 79187,
+        pattern_end: 79202
       }
     );
   } else {
@@ -52281,10 +52630,10 @@ function build3() {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 63609,
-          end: 63655,
-          pattern_start: 63620,
-          pattern_end: 63628
+          start: 63606,
+          end: 63652,
+          pattern_start: 63617,
+          pattern_end: 63625
         }
       );
     }
@@ -52314,10 +52663,10 @@ function build3() {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 63660,
-          end: 63834,
-          pattern_start: 63671,
-          pattern_end: 63678
+          start: 63657,
+          end: 63831,
+          pattern_start: 63668,
+          pattern_end: 63675
         }
       );
     } else {
@@ -52411,10 +52760,10 @@ function build3() {
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: ids2,
-                  start: 66330,
-                  end: 66357,
-                  pattern_start: 66341,
-                  pattern_end: 66351
+                  start: 66327,
+                  end: 66354,
+                  pattern_start: 66338,
+                  pattern_end: 66348
                 }
               );
             } else {
@@ -52436,10 +52785,10 @@ function build3() {
             "Pattern match failed, no pattern matched the value.",
             {
               value: ids,
-              start: 66437,
-              end: 66464,
-              pattern_start: 66448,
-              pattern_end: 66458
+              start: 66434,
+              end: 66461,
+              pattern_start: 66445,
+              pattern_end: 66455
             }
           );
         } else {
@@ -52622,10 +52971,10 @@ function build3() {
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 69873,
-            end: 70093,
-            pattern_start: 69884,
-            pattern_end: 69904
+            start: 69870,
+            end: 70090,
+            pattern_start: 69881,
+            pattern_end: 69901
           }
         );
       }
@@ -52750,10 +53099,10 @@ function build3() {
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 73311,
-            end: 73354,
-            pattern_start: 73322,
-            pattern_end: 73330
+            start: 73308,
+            end: 73351,
+            pattern_start: 73319,
+            pattern_end: 73327
           }
         );
       }
@@ -52827,10 +53176,10 @@ function build3() {
           "Pattern match failed, no pattern matched the value.",
           {
             value: $32,
-            start: 74282,
-            end: 74493,
-            pattern_start: 74293,
-            pattern_end: 74306
+            start: 74279,
+            end: 74490,
+            pattern_start: 74290,
+            pattern_end: 74303
           }
         );
       }
@@ -53240,7 +53589,7 @@ function list_words(words) {
     } else {
       let last4 = $3.head;
       let rest = $1;
-      return join(reverse2(rest), ", ") + " and " + last4;
+      return join2(reverse2(rest), ", ") + " and " + last4;
     }
   }
 }
@@ -53524,7 +53873,7 @@ function icon(g2) {
       return "wave";
     } else if ($3 instanceof Heal) {
       return "cross";
-    } else if ($3 instanceof Bash2) {
+    } else if ($3 instanceof Bash) {
       return "shield";
     } else if ($3 instanceof Hammer) {
       return "hammer";
@@ -53602,7 +53951,7 @@ function icon(g2) {
       return "backstab";
     } else if (r2 instanceof Transmute) {
       return "rule";
-    } else if (r2 instanceof Heavy2) {
+    } else if (r2 instanceof Heavy) {
       return "anvil";
     } else if (r2 instanceof LastStand) {
       return "lowhp";
@@ -53648,7 +53997,7 @@ function icon(g2) {
       return "glass";
     } else if (r2 instanceof Channeler) {
       return "twice";
-    } else if (r2 instanceof Focus2) {
+    } else if (r2 instanceof Focus) {
       return "plus2";
     } else if (r2 instanceof Conduit) {
       return "conduit";
@@ -53739,7 +54088,7 @@ var Attack = class extends CustomType {
   static {
     __name(this, "Attack");
   }
-  constructor(dir, time, hit, stab2, windup2, called, bash, charged3, angled, form) {
+  constructor(dir, time, hit, stab2, windup2, called, bash, charged2, angled, form) {
     super();
     this.dir = dir;
     this.time = time;
@@ -53748,7 +54097,7 @@ var Attack = class extends CustomType {
     this.windup = windup2;
     this.called = called;
     this.bash = bash;
-    this.charged = charged3;
+    this.charged = charged2;
     this.angled = angled;
     this.form = form;
   }
@@ -54055,6 +54404,21 @@ var Jackpot = class extends CustomType {
     this.y = y2;
   }
 };
+var ChestOpened = class extends CustomType {
+  static {
+    __name(this, "ChestOpened");
+  }
+  constructor(x2, y2, rarity, points, tokens, shards, shard_xp) {
+    super();
+    this.x = x2;
+    this.y = y2;
+    this.rarity = rarity;
+    this.points = points;
+    this.tokens = tokens;
+    this.shards = shards;
+    this.shard_xp = shard_xp;
+  }
+};
 var Flourish = class extends CustomType {
   static {
     __name(this, "Flourish");
@@ -54078,6 +54442,35 @@ var Wished = class extends CustomType {
     this.won = won;
   }
 };
+var WallBroken = class extends CustomType {
+  static {
+    __name(this, "WallBroken");
+  }
+  constructor(x2, y2, face) {
+    super();
+    this.x = x2;
+    this.y = y2;
+    this.face = face;
+  }
+};
+var ChestNormal = class extends CustomType {
+  static {
+    __name(this, "ChestNormal");
+  }
+};
+var ChestRarity$ChestNormal$const = new ChestNormal();
+var ChestDouble = class extends CustomType {
+  static {
+    __name(this, "ChestDouble");
+  }
+};
+var ChestRarity$ChestDouble$const = new ChestDouble();
+var ChestEpic = class extends CustomType {
+  static {
+    __name(this, "ChestEpic");
+  }
+};
+var ChestRarity$ChestEpic$const = new ChestEpic();
 var Run = class extends CustomType {
   static {
     __name(this, "Run");
@@ -54816,9 +55209,13 @@ var gong_hearts = 3;
 var slipstream_flight = 1.5;
 var slipstream_said = "Slipstream +60%";
 var sleeper_id = 1;
-var hidden_points = 1;
 var jackpot_shards = 3;
 var jackpot_chance = 0.1;
+var epic_chest_shards = 6;
+var hidden_points = 1;
+var chest_from = 1500;
+var chest_epic_threshold = 0.99;
+var chest_normal_chance = 0.79;
 var look_ahead_after = 0.5;
 var cache_floor = 0;
 var cache_best = 1;
@@ -55067,7 +55464,7 @@ function charge_run(p2) {
   let $3 = find(
     p2.loadout,
     (s2) => {
-      return s2.effect instanceof Bash2;
+      return s2.effect instanceof Bash;
     }
   );
   if ($3 instanceof Ok) {
@@ -55232,15 +55629,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2348,
+      2377,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 75652,
-        end: 75686,
-        pattern_start: 75663,
-        pattern_end: 75670
+        start: 76645,
+        end: 76679,
+        pattern_start: 76656,
+        pattern_end: 76663
       }
     );
   } else {
@@ -56571,15 +56968,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
         "let_assert",
         FILEPATH4,
         "game",
-        5032,
+        4915,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 162488,
-          end: 162544,
-          pattern_start: 162499,
-          pattern_end: 162504
+          start: 158865,
+          end: 158921,
+          pattern_start: 158876,
+          pattern_end: 158881
         }
       );
     }
@@ -56761,7 +57158,6 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
                   _record.way,
                   _record.hurt,
                   _record.bowled,
-                  _record.skewer,
                   _record.air,
                   _record.juggled,
                   _record.launch
@@ -57891,6 +58287,136 @@ function reaches2(level, from, box3, body3) {
   );
 }
 __name(reaches2, "reaches");
+function reaches_hollow(level, from, box3, h2) {
+  let target = wall_box(h2);
+  let x0 = max3(box3.x, target.x);
+  let x1 = min2(box3.x + box3.w, target.x + target.w);
+  let y0 = max3(box3.y, target.y);
+  let y1 = min2(box3.y + box3.h, target.y + target.h);
+  let mx = (x0 + x1) / 2;
+  let my = (y0 + y1) / 2;
+  let fp2 = face_point(h2);
+  let _block;
+  let $3 = h2.face;
+  if ($3 instanceof Ceiling) {
+    _block = [mx, fp2[1]];
+  } else if ($3 instanceof WallLeft) {
+    _block = [fp2[0], my];
+  } else {
+    _block = [fp2[0], my];
+  }
+  let clamp_pt = _block;
+  return any(
+    from,
+    (a2) => {
+      return sight(level, a2[0], a2[1], fp2[0], fp2[1]) || sight(
+        level,
+        a2[0],
+        a2[1],
+        clamp_pt[0],
+        clamp_pt[1]
+      );
+    }
+  );
+}
+__name(reaches_hollow, "reaches_hollow");
+function break_hollow(world2, box3, from) {
+  let $3 = world2.hideaway;
+  let $1 = world2.hollow;
+  if ($3 instanceof None && $1 instanceof Some) {
+    let h2 = $1[0];
+    if (h2.seal instanceof None && !h2.open) {
+      let target = wall_box(h2);
+      let $22 = overlaps(box3, target) && reaches_hollow(
+        world2.level,
+        from,
+        box3,
+        h2
+      );
+      if ($22) {
+        let $32 = break_point(h2);
+        let x2 = $32[0];
+        let y2 = $32[1];
+        return new World(
+          world2.players,
+          world2.level,
+          world2.enemies,
+          world2.projectiles,
+          world2.strikes,
+          append(
+            world2.events,
+            prepend(new WallBroken(x2, y2, h2.face), List$Empty$const)
+          ),
+          world2.depth,
+          world2.cleared,
+          world2.doors,
+          world2.exits,
+          world2.spare,
+          world2.seed,
+          world2.tree,
+          world2.unlocked,
+          world2.npcs,
+          world2.time,
+          world2.kills,
+          world2.room_time,
+          world2.safe_x,
+          world2.sealed,
+          world2.plan,
+          world2.difficulty,
+          world2.hard_open,
+          world2.won,
+          world2.peak,
+          world2.peaks_open,
+          world2.danger,
+          world2.map,
+          world2.lane,
+          world2.run_seed,
+          world2.drops,
+          world2.trail,
+          world2.trails_done,
+          world2.beacon,
+          world2.thorns,
+          world2.climb,
+          world2.ahead,
+          new Some(
+            new Hollow(
+              h2.box,
+              h2.face,
+              h2.tier,
+              h2.spent,
+              h2.hearts,
+              h2.inside,
+              true,
+              crumble_time,
+              h2.seal,
+              h2.layout,
+              h2.guest
+            )
+          ),
+          world2.hideaway,
+          world2.hollow_zone,
+          world2.sealed_zone,
+          world2.waves,
+          world2.wave_in,
+          world2.clock,
+          world2.golds,
+          world2.fell,
+          world2.combo,
+          world2.reading,
+          world2.demo,
+          world2.combos
+        );
+      } else {
+        return world2;
+      }
+    } else {
+      return world2;
+    }
+  } else {
+    return world2;
+  }
+}
+__name(break_hollow, "break_hollow");
 function ram_landing(world2, before) {
   let p2 = player(world2);
   let $3 = before.ram && p2.grounded && !before.grounded;
@@ -57902,11 +58428,12 @@ function ram_landing(world2, before) {
       height2,
       false
     );
+    let world$1 = break_hollow(world2, box3, middle2(p2));
     let targets2 = filter(
-      world2.enemies,
+      world$1.enemies,
       (e2) => {
         return alive(e2) && overlaps(box3, body(e2)) && reaches2(
-          world2.level,
+          world$1.level,
           middle2(p2),
           box3,
           body(e2)
@@ -57917,10 +58444,10 @@ function ram_landing(world2, before) {
       return e2.id;
     });
     if (targets2 instanceof Empty) {
-      return world2;
+      return world$1;
     } else {
       let _pipe = hit_enemies(
-        world2,
+        world$1,
         targets2,
         Element$Physical$const,
         swing_damage(p2) * p2.weapon.power,
@@ -57940,7 +58467,7 @@ function ram_landing(world2, before) {
       let _pipe$1 = afflict2(
         _pipe,
         ids,
-        new Some([Status$Stun$const, bash_stun2])
+        new Some([Status$Stun$const, bash_stun])
       );
       let _pipe$2 = crash_ready(_pipe$1);
       return spare(_pipe$2, ids);
@@ -57950,6 +58477,16 @@ function ram_landing(world2, before) {
   }
 }
 __name(ram_landing, "ram_landing");
+function swing_form(p2) {
+  let $3 = p2.attack;
+  if ($3 instanceof Some) {
+    let a2 = $3[0];
+    return a2.form;
+  } else {
+    return Form$Plain$const;
+  }
+}
+__name(swing_form, "swing_form");
 function reach3(p2) {
   return min2(pct(p2.mods.reach_pct), max_reach);
 }
@@ -58002,7 +58539,7 @@ function charge_move(p2) {
   }
 }
 __name(charge_move, "charge_move");
-function charged2(p2) {
+function charged(p2) {
   let $3 = p2.attack;
   if ($3 instanceof Some && $3[0].charged) {
     return charge_move(p2);
@@ -58010,7 +58547,7 @@ function charged2(p2) {
     return Option$None$const;
   }
 }
-__name(charged2, "charged");
+__name(charged, "charged");
 function swing_scale(p2) {
   let _block;
   let $3 = has3(p2, Rule$ThirdSwingBig$const) && p2.swings % 3 === 0;
@@ -58021,7 +58558,7 @@ function swing_scale(p2) {
   }
   let big = _block;
   let _block$1;
-  let $1 = charged2(p2);
+  let $1 = charged(p2);
   if ($1 instanceof Some) {
     let $22 = $1[0];
     if ($22 instanceof GreatSlash) {
@@ -58040,12 +58577,24 @@ function swing_scale(p2) {
 __name(swing_scale, "swing_scale");
 function side_slash(p2, side2) {
   let s2 = swing_scale(p2);
-  let w2 = p2.weapon.long * s2;
-  let h2 = p2.weapon.tall * s2;
-  let front = half_width - 0.1;
+  let _block;
+  let $1 = swing_form(p2);
+  if ($1 instanceof Sweep) {
+    _block = [1.5, 1.55, -0.25];
+  } else if ($1 instanceof Stab) {
+    _block = [2, 0.35, half_width - 0.1];
+  } else {
+    _block = [1, 1, half_width - 0.1];
+  }
+  let $3 = _block;
+  let reach$1 = $3[0];
+  let tall = $3[1];
+  let front = $3[2];
+  let w2 = p2.weapon.long * s2 * reach$1;
+  let h2 = p2.weapon.tall * s2 * tall;
   let y2 = p2.y + height2 / 2 - h2 / 2 + 0.1;
-  let $3 = side2 > 0;
-  if ($3) {
+  let $22 = side2 > 0;
+  if ($22) {
     return new Rect(p2.x + front, y2, w2, h2, false);
   } else {
     return new Rect(p2.x - front - w2, y2, w2, h2, false);
@@ -58063,7 +58612,14 @@ function hitbox(p2, dir) {
       return new Rect(
         x2,
         ahead2.y,
-        ahead2.w * 2 + (half_width - 0.1) * 2,
+        (() => {
+          let $1 = swing_form(p2);
+          if ($1 instanceof Sweep) {
+            return ahead2.w * 2 - 0.5;
+          } else {
+            return ahead2.w * 2 + (half_width - 0.1) * 2;
+          }
+        })(),
         ahead2.h,
         false
       );
@@ -58751,15 +59307,15 @@ function arena_at(run_seed, depth) {
       "let_assert",
       FILEPATH4,
       "game",
-      1429,
+      1457,
       "arena_at",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 49199,
-        end: 49242,
-        pattern_start: 49210,
-        pattern_end: 49222
+        start: 50184,
+        end: 50227,
+        pattern_start: 50195,
+        pattern_end: 50207
       }
     );
   } else {
@@ -59701,6 +60257,465 @@ function tier_at(depth, i2) {
   }
 }
 __name(tier_at, "tier_at");
+function nudge_from_edge(level, s2) {
+  let x2 = s2[0];
+  let y2 = s2[1];
+  let kind2 = s2[2];
+  if (kind2 instanceof Charger) {
+    let $3 = size2(kind2);
+    let w2 = $3[0];
+    let h2 = $3[1];
+    let margin = edge_margin(kind2);
+    let clamp_in = /* @__PURE__ */ __name((from_x, a2, b2) => {
+      let _block;
+      let $12 = b2 - a2 >= 2 * margin;
+      let $22 = b2 - a2 >= 2 * w2;
+      if ($12) {
+        _block = margin;
+      } else if ($22) {
+        _block = w2;
+      } else {
+        _block = (b2 - a2) / 2;
+      }
+      let pad = _block;
+      let tunnel_guard = tunnel_end + w2 / 2;
+      let _block$1;
+      let $32 = y2 < 4.5 && x2 >= tunnel_guard;
+      if ($32) {
+        _block$1 = tunnel_guard;
+      } else {
+        _block$1 = a2;
+      }
+      let min_x = _block$1;
+      let lo2 = max3(a2 + pad, min_x);
+      let hi2 = b2 - pad;
+      let $4 = lo2 <= hi2;
+      if ($4) {
+        return clamp2(from_x, lo2, hi2);
+      } else {
+        let lo_w = max3(a2 + w2 / 2, min_x);
+        let hi_w = b2 - w2 / 2;
+        let $5 = lo_w <= hi_w;
+        if ($5) {
+          return clamp2(from_x, lo_w, hi_w);
+        } else {
+          return (max3(a2, min_x) + b2) / 2;
+        }
+      }
+    }, "clamp_in");
+    let acceptable = /* @__PURE__ */ __name((cx) => {
+      let body3 = box(cx, y2 + 0.01, w2, h2);
+      let clear3 = !any(
+        level,
+        (r2) => {
+          return !r2.one_way && overlaps(body3, r2);
+        }
+      ) && sight(level, x2, y2 + 0.5, cx, y2 + 0.5);
+      let $12 = arrival;
+      let ax = $12[0];
+      let ay = $12[1];
+      let dx = cx - ax;
+      let dy = y2 - ay;
+      let ox = x2 - ax;
+      let safe_entry = dx * dx + dy * dy >= 36 || dx * dx + dy * dy >= ox * ox + dy * dy;
+      return clear3 && safe_entry;
+    }, "acceptable");
+    let $1 = stand_floor_span(level, x2, y2);
+    if ($1 instanceof Some) {
+      let a2 = $1[0][0];
+      let b2 = $1[0][1];
+      let first3 = clamp_in(x2, a2, b2);
+      let _block;
+      let $22 = solid_floor_span(level, first3, y2);
+      if ($22 instanceof Some) {
+        let sa2 = $22[0][0];
+        let sb = $22[0][1];
+        if (sb - sa2 >= w2) {
+          _block = clamp_in(first3, sa2, sb);
+        } else {
+          _block = first3;
+        }
+      } else {
+        _block = first3;
+      }
+      let refined = _block;
+      let $32 = acceptable(refined);
+      let $4 = acceptable(first3);
+      if ($32) {
+        return [refined, y2, kind2];
+      } else if ($4) {
+        return [first3, y2, kind2];
+      } else {
+        return s2;
+      }
+    } else {
+      return s2;
+    }
+  } else if (kind2 instanceof Shooter) {
+    let $3 = size2(kind2);
+    let w2 = $3[0];
+    let h2 = $3[1];
+    let margin = edge_margin(kind2);
+    let clamp_in = /* @__PURE__ */ __name((from_x, a2, b2) => {
+      let _block;
+      let $12 = b2 - a2 >= 2 * margin;
+      let $22 = b2 - a2 >= 2 * w2;
+      if ($12) {
+        _block = margin;
+      } else if ($22) {
+        _block = w2;
+      } else {
+        _block = (b2 - a2) / 2;
+      }
+      let pad = _block;
+      let tunnel_guard = tunnel_end + w2 / 2;
+      let _block$1;
+      let $32 = y2 < 4.5 && x2 >= tunnel_guard;
+      if ($32) {
+        _block$1 = tunnel_guard;
+      } else {
+        _block$1 = a2;
+      }
+      let min_x = _block$1;
+      let lo2 = max3(a2 + pad, min_x);
+      let hi2 = b2 - pad;
+      let $4 = lo2 <= hi2;
+      if ($4) {
+        return clamp2(from_x, lo2, hi2);
+      } else {
+        let lo_w = max3(a2 + w2 / 2, min_x);
+        let hi_w = b2 - w2 / 2;
+        let $5 = lo_w <= hi_w;
+        if ($5) {
+          return clamp2(from_x, lo_w, hi_w);
+        } else {
+          return (max3(a2, min_x) + b2) / 2;
+        }
+      }
+    }, "clamp_in");
+    let acceptable = /* @__PURE__ */ __name((cx) => {
+      let body3 = box(cx, y2 + 0.01, w2, h2);
+      let clear3 = !any(
+        level,
+        (r2) => {
+          return !r2.one_way && overlaps(body3, r2);
+        }
+      ) && sight(level, x2, y2 + 0.5, cx, y2 + 0.5);
+      let $12 = arrival;
+      let ax = $12[0];
+      let ay = $12[1];
+      let dx = cx - ax;
+      let dy = y2 - ay;
+      let ox = x2 - ax;
+      let safe_entry = dx * dx + dy * dy >= 36 || dx * dx + dy * dy >= ox * ox + dy * dy;
+      return clear3 && safe_entry;
+    }, "acceptable");
+    let $1 = stand_floor_span(level, x2, y2);
+    if ($1 instanceof Some) {
+      let a2 = $1[0][0];
+      let b2 = $1[0][1];
+      let first3 = clamp_in(x2, a2, b2);
+      let _block;
+      let $22 = solid_floor_span(level, first3, y2);
+      if ($22 instanceof Some) {
+        let sa2 = $22[0][0];
+        let sb = $22[0][1];
+        if (sb - sa2 >= w2) {
+          _block = clamp_in(first3, sa2, sb);
+        } else {
+          _block = first3;
+        }
+      } else {
+        _block = first3;
+      }
+      let refined = _block;
+      let $32 = acceptable(refined);
+      let $4 = acceptable(first3);
+      if ($32) {
+        return [refined, y2, kind2];
+      } else if ($4) {
+        return [first3, y2, kind2];
+      } else {
+        return s2;
+      }
+    } else {
+      return s2;
+    }
+  } else if (kind2 instanceof Hexer) {
+    let $3 = size2(kind2);
+    let w2 = $3[0];
+    let h2 = $3[1];
+    let margin = edge_margin(kind2);
+    let clamp_in = /* @__PURE__ */ __name((from_x, a2, b2) => {
+      let _block;
+      let $12 = b2 - a2 >= 2 * margin;
+      let $22 = b2 - a2 >= 2 * w2;
+      if ($12) {
+        _block = margin;
+      } else if ($22) {
+        _block = w2;
+      } else {
+        _block = (b2 - a2) / 2;
+      }
+      let pad = _block;
+      let tunnel_guard = tunnel_end + w2 / 2;
+      let _block$1;
+      let $32 = y2 < 4.5 && x2 >= tunnel_guard;
+      if ($32) {
+        _block$1 = tunnel_guard;
+      } else {
+        _block$1 = a2;
+      }
+      let min_x = _block$1;
+      let lo2 = max3(a2 + pad, min_x);
+      let hi2 = b2 - pad;
+      let $4 = lo2 <= hi2;
+      if ($4) {
+        return clamp2(from_x, lo2, hi2);
+      } else {
+        let lo_w = max3(a2 + w2 / 2, min_x);
+        let hi_w = b2 - w2 / 2;
+        let $5 = lo_w <= hi_w;
+        if ($5) {
+          return clamp2(from_x, lo_w, hi_w);
+        } else {
+          return (max3(a2, min_x) + b2) / 2;
+        }
+      }
+    }, "clamp_in");
+    let acceptable = /* @__PURE__ */ __name((cx) => {
+      let body3 = box(cx, y2 + 0.01, w2, h2);
+      let clear3 = !any(
+        level,
+        (r2) => {
+          return !r2.one_way && overlaps(body3, r2);
+        }
+      ) && sight(level, x2, y2 + 0.5, cx, y2 + 0.5);
+      let $12 = arrival;
+      let ax = $12[0];
+      let ay = $12[1];
+      let dx = cx - ax;
+      let dy = y2 - ay;
+      let ox = x2 - ax;
+      let safe_entry = dx * dx + dy * dy >= 36 || dx * dx + dy * dy >= ox * ox + dy * dy;
+      return clear3 && safe_entry;
+    }, "acceptable");
+    let $1 = stand_floor_span(level, x2, y2);
+    if ($1 instanceof Some) {
+      let a2 = $1[0][0];
+      let b2 = $1[0][1];
+      let first3 = clamp_in(x2, a2, b2);
+      let _block;
+      let $22 = solid_floor_span(level, first3, y2);
+      if ($22 instanceof Some) {
+        let sa2 = $22[0][0];
+        let sb = $22[0][1];
+        if (sb - sa2 >= w2) {
+          _block = clamp_in(first3, sa2, sb);
+        } else {
+          _block = first3;
+        }
+      } else {
+        _block = first3;
+      }
+      let refined = _block;
+      let $32 = acceptable(refined);
+      let $4 = acceptable(first3);
+      if ($32) {
+        return [refined, y2, kind2];
+      } else if ($4) {
+        return [first3, y2, kind2];
+      } else {
+        return s2;
+      }
+    } else {
+      return s2;
+    }
+  } else if (kind2 instanceof Poisoner) {
+    let $3 = size2(kind2);
+    let w2 = $3[0];
+    let h2 = $3[1];
+    let margin = edge_margin(kind2);
+    let clamp_in = /* @__PURE__ */ __name((from_x, a2, b2) => {
+      let _block;
+      let $12 = b2 - a2 >= 2 * margin;
+      let $22 = b2 - a2 >= 2 * w2;
+      if ($12) {
+        _block = margin;
+      } else if ($22) {
+        _block = w2;
+      } else {
+        _block = (b2 - a2) / 2;
+      }
+      let pad = _block;
+      let tunnel_guard = tunnel_end + w2 / 2;
+      let _block$1;
+      let $32 = y2 < 4.5 && x2 >= tunnel_guard;
+      if ($32) {
+        _block$1 = tunnel_guard;
+      } else {
+        _block$1 = a2;
+      }
+      let min_x = _block$1;
+      let lo2 = max3(a2 + pad, min_x);
+      let hi2 = b2 - pad;
+      let $4 = lo2 <= hi2;
+      if ($4) {
+        return clamp2(from_x, lo2, hi2);
+      } else {
+        let lo_w = max3(a2 + w2 / 2, min_x);
+        let hi_w = b2 - w2 / 2;
+        let $5 = lo_w <= hi_w;
+        if ($5) {
+          return clamp2(from_x, lo_w, hi_w);
+        } else {
+          return (max3(a2, min_x) + b2) / 2;
+        }
+      }
+    }, "clamp_in");
+    let acceptable = /* @__PURE__ */ __name((cx) => {
+      let body3 = box(cx, y2 + 0.01, w2, h2);
+      let clear3 = !any(
+        level,
+        (r2) => {
+          return !r2.one_way && overlaps(body3, r2);
+        }
+      ) && sight(level, x2, y2 + 0.5, cx, y2 + 0.5);
+      let $12 = arrival;
+      let ax = $12[0];
+      let ay = $12[1];
+      let dx = cx - ax;
+      let dy = y2 - ay;
+      let ox = x2 - ax;
+      let safe_entry = dx * dx + dy * dy >= 36 || dx * dx + dy * dy >= ox * ox + dy * dy;
+      return clear3 && safe_entry;
+    }, "acceptable");
+    let $1 = stand_floor_span(level, x2, y2);
+    if ($1 instanceof Some) {
+      let a2 = $1[0][0];
+      let b2 = $1[0][1];
+      let first3 = clamp_in(x2, a2, b2);
+      let _block;
+      let $22 = solid_floor_span(level, first3, y2);
+      if ($22 instanceof Some) {
+        let sa2 = $22[0][0];
+        let sb = $22[0][1];
+        if (sb - sa2 >= w2) {
+          _block = clamp_in(first3, sa2, sb);
+        } else {
+          _block = first3;
+        }
+      } else {
+        _block = first3;
+      }
+      let refined = _block;
+      let $32 = acceptable(refined);
+      let $4 = acceptable(first3);
+      if ($32) {
+        return [refined, y2, kind2];
+      } else if ($4) {
+        return [first3, y2, kind2];
+      } else {
+        return s2;
+      }
+    } else {
+      return s2;
+    }
+  } else if (kind2 instanceof Crawler) {
+    let $3 = size2(kind2);
+    let w2 = $3[0];
+    let h2 = $3[1];
+    let margin = edge_margin(kind2);
+    let clamp_in = /* @__PURE__ */ __name((from_x, a2, b2) => {
+      let _block;
+      let $12 = b2 - a2 >= 2 * margin;
+      let $22 = b2 - a2 >= 2 * w2;
+      if ($12) {
+        _block = margin;
+      } else if ($22) {
+        _block = w2;
+      } else {
+        _block = (b2 - a2) / 2;
+      }
+      let pad = _block;
+      let tunnel_guard = tunnel_end + w2 / 2;
+      let _block$1;
+      let $32 = y2 < 4.5 && x2 >= tunnel_guard;
+      if ($32) {
+        _block$1 = tunnel_guard;
+      } else {
+        _block$1 = a2;
+      }
+      let min_x = _block$1;
+      let lo2 = max3(a2 + pad, min_x);
+      let hi2 = b2 - pad;
+      let $4 = lo2 <= hi2;
+      if ($4) {
+        return clamp2(from_x, lo2, hi2);
+      } else {
+        let lo_w = max3(a2 + w2 / 2, min_x);
+        let hi_w = b2 - w2 / 2;
+        let $5 = lo_w <= hi_w;
+        if ($5) {
+          return clamp2(from_x, lo_w, hi_w);
+        } else {
+          return (max3(a2, min_x) + b2) / 2;
+        }
+      }
+    }, "clamp_in");
+    let acceptable = /* @__PURE__ */ __name((cx) => {
+      let body3 = box(cx, y2 + 0.01, w2, h2);
+      let clear3 = !any(
+        level,
+        (r2) => {
+          return !r2.one_way && overlaps(body3, r2);
+        }
+      ) && sight(level, x2, y2 + 0.5, cx, y2 + 0.5);
+      let $12 = arrival;
+      let ax = $12[0];
+      let ay = $12[1];
+      let dx = cx - ax;
+      let dy = y2 - ay;
+      let ox = x2 - ax;
+      let safe_entry = dx * dx + dy * dy >= 36 || dx * dx + dy * dy >= ox * ox + dy * dy;
+      return clear3 && safe_entry;
+    }, "acceptable");
+    let $1 = stand_floor_span(level, x2, y2);
+    if ($1 instanceof Some) {
+      let a2 = $1[0][0];
+      let b2 = $1[0][1];
+      let first3 = clamp_in(x2, a2, b2);
+      let _block;
+      let $22 = solid_floor_span(level, first3, y2);
+      if ($22 instanceof Some) {
+        let sa2 = $22[0][0];
+        let sb = $22[0][1];
+        if (sb - sa2 >= w2) {
+          _block = clamp_in(first3, sa2, sb);
+        } else {
+          _block = first3;
+        }
+      } else {
+        _block = first3;
+      }
+      let refined = _block;
+      let $32 = acceptable(refined);
+      let $4 = acceptable(first3);
+      if ($32) {
+        return [refined, y2, kind2];
+      } else if ($4) {
+        return [first3, y2, kind2];
+      } else {
+        return s2;
+      }
+    } else {
+      return s2;
+    }
+  } else {
+    return s2;
+  }
+}
+__name(nudge_from_edge, "nudge_from_edge");
 function crawlers(depth) {
   let fights2 = depth > 0 && !is_boss2(depth) && !is_rest(depth);
   let $3 = zone_at(depth);
@@ -59717,65 +60732,255 @@ function crawlers(depth) {
   }
 }
 __name(crawlers, "crawlers");
-function totem_spot(t2, x2, y2) {
-  let $3 = size2(Kind$Totem$const);
+function is_pack_walker(k2) {
+  if (k2 instanceof Charger) {
+    return true;
+  } else if (k2 instanceof Shooter) {
+    return true;
+  } else if (k2 instanceof Hexer) {
+    return true;
+  } else if (k2 instanceof Poisoner) {
+    return true;
+  } else {
+    return false;
+  }
+}
+__name(is_pack_walker, "is_pack_walker");
+function support_spot(t2, pack, kind2, x2, y2) {
+  let level = remove_supported_planks(t2.level);
+  let $3 = size2(kind2);
   let w2 = $3[0];
   let h2 = $3[1];
-  let safe = /* @__PURE__ */ __name((px, py) => {
-    let body3 = box(px, py + 0.01, w2, h2);
-    return px >= support_min_x && !any(
-      t2.level,
-      (r2) => {
-        return !r2.one_way && overlaps(body3, r2);
+  let walkers = filter(pack, (s2) => {
+    return is_pack_walker(s2[2]);
+  });
+  let anchors = append(
+    map3(t2.spawns, (s2) => {
+      return [s2[0], s2[1]];
+    }),
+    t2.doors
+  );
+  let near_within = /* @__PURE__ */ __name((p2, reach5) => {
+    return walkers instanceof Empty || any(
+      walkers,
+      (e2) => {
+        let dx = e2[0] - p2[0];
+        let dy = e2[1] - p2[1];
+        return dx * dx + dy * dy <= reach5 * reach5;
       }
-    ) && any(
-      t2.level,
-      (r2) => {
-        let on_top = /* @__PURE__ */ __name((sx, sy) => {
-          return sx >= r2.x && sx <= r2.x + r2.w && absolute_value2(
-            sy - r2.y - r2.h
-          ) < 0.05;
-        }, "on_top");
-        return on_top(px, py) && any(
-          t2.spawns,
-          (s2) => {
-            return on_top(s2[0], s2[1]) && sight(
-              t2.level,
-              s2[0],
-              s2[1] + 0.5,
-              px,
-              py + 0.5
+    );
+  }, "near_within");
+  let shields_walker = /* @__PURE__ */ __name((p2) => {
+    let $1 = size2(Kind$Totem$const);
+    let th2 = $1[1];
+    return walkers instanceof Empty || any(
+      walkers,
+      (e2) => {
+        let $22 = size2(e2[2]);
+        let eh2 = $22[1];
+        let dx = e2[0] - p2[0];
+        let dy = e2[1] - p2[1] + (eh2 - th2) / 2;
+        return dx * dx + dy * dy <= pulse_reach * pulse_reach;
+      }
+    );
+  }, "shields_walker");
+  let dist22 = /* @__PURE__ */ __name((p2) => {
+    let dx = p2[0] - x2;
+    let dy = p2[1] - y2;
+    return dx * dx + dy * dy;
+  }, "dist2");
+  let pick_best = /* @__PURE__ */ __name((candidates) => {
+    let within_mend = /* @__PURE__ */ __name(() => {
+      let $1 = filter(
+        candidates,
+        (_capture) => {
+          return near_within(_capture, mend_reach);
+        }
+      );
+      if ($1 instanceof Empty) {
+        return candidates;
+      } else {
+        return $1;
+      }
+    }, "within_mend");
+    let _block2;
+    if (kind2 instanceof Totem) {
+      let $1 = filter(
+        candidates,
+        (p2) => {
+          return shields_walker(p2) && near_within(p2, pulse_reach);
+        }
+      );
+      if ($1 instanceof Empty) {
+        _block2 = within_mend();
+      } else {
+        _block2 = $1;
+      }
+    } else {
+      _block2 = within_mend();
+    }
+    let preferred = _block2;
+    let _pipe2 = sort(
+      preferred,
+      (a2, b2) => {
+        return compare2(dist22(a2), dist22(b2));
+      }
+    );
+    return first(_pipe2);
+  }, "pick_best");
+  let project_solid = /* @__PURE__ */ __name((ref_x, ref_y, target_x, margin) => {
+    let $1 = solid_floor_span(level, ref_x, ref_y);
+    if ($1 instanceof Some) {
+      let a2 = $1[0][0];
+      let b2 = $1[0][1];
+      let lo2 = max3(a2 + margin, support_min_x);
+      let hi2 = b2 - margin;
+      let $22 = lo2 <= hi2;
+      if ($22) {
+        let cx = clamp2(target_x, lo2, hi2);
+        let clear3 = solid_footing_margin(level, cx, ref_y, kind2, margin);
+        let reached2 = any(
+          anchors,
+          (r2) => {
+            return absolute_value2(r2[1] - ref_y) < 0.05 && r2[0] >= a2 - 1e-3 && r2[0] <= b2 + 1e-3 && sight(
+              level,
+              r2[0],
+              r2[1] + 0.5,
+              cx,
+              ref_y + 0.5
             );
+          }
+        );
+        let $32 = clear3 && reached2;
+        if ($32) {
+          return new Ok([cx, ref_y]);
+        } else {
+          return new Error2(void 0);
+        }
+      } else {
+        return new Error2(void 0);
+      }
+    } else {
+      return new Error2(void 0);
+    }
+  }, "project_solid");
+  let solid_at = /* @__PURE__ */ __name((margin) => {
+    let walker_tries = flat_map(
+      walkers,
+      (s2) => {
+        return prepend(
+          [s2[0], s2[1], s2[0] + support_step],
+          prepend(
+            [s2[0], s2[1], s2[0] - support_step],
+            prepend([s2[0], s2[1], s2[0]], List$Empty$const)
+          )
+        );
+      }
+    );
+    let anchor_tries = flat_map(
+      anchors,
+      (r2) => {
+        return prepend(
+          [r2[0], r2[1], x2],
+          prepend([r2[0], r2[1], r2[0]], List$Empty$const)
+        );
+      }
+    );
+    let walker_anchor_tries = flat_map(
+      walkers,
+      (w3) => {
+        return filter_map(
+          anchors,
+          (r2) => {
+            let $1 = absolute_value2(r2[1] - w3[1]) <= pulse_reach;
+            if ($1) {
+              return new Ok([r2[0], r2[1], w3[0]]);
+            } else {
+              return new Error2(void 0);
+            }
           }
         );
       }
     );
-  }, "safe");
-  let distance2 = /* @__PURE__ */ __name((s2) => {
-    let dx = s2[0] - x2;
-    let dy = s2[1] - y2;
-    return dx * dx + dy * dy;
-  }, "distance");
-  let spots4 = sort(
-    t2.spawns,
-    (a2, b2) => {
-      return compare2(distance2(a2), distance2(b2));
-    }
-  );
-  let $1 = find(
-    prepend([x2, y2, Kind$Totem$const], spots4),
-    (s2) => {
-      return distance2(s2) <= 9 && safe(s2[0], s2[1]);
-    }
-  );
-  if ($1 instanceof Ok) {
-    let s2 = $1[0];
-    return prepend([s2[0], s2[1], Kind$Totem$const], List$Empty$const);
+    let _pipe2 = prepend(
+      [x2, y2, x2],
+      flatten(
+        prepend(
+          walker_tries,
+          prepend(
+            anchor_tries,
+            prepend(walker_anchor_tries, List$Empty$const)
+          )
+        )
+      )
+    );
+    let _pipe$12 = filter_map(
+      _pipe2,
+      (p2) => {
+        return project_solid(p2[0], p2[1], p2[2], margin);
+      }
+    );
+    return pick_best(_pipe$12);
+  }, "solid_at");
+  let any_floor_fallback = /* @__PURE__ */ __name(() => {
+    let safe_any = /* @__PURE__ */ __name((px, py) => {
+      let $1 = stand_floor_span(level, px, py);
+      if ($1 instanceof Some) {
+        let a2 = $1[0][0];
+        let b2 = $1[0][1];
+        let pad = min2(w2 / 2, (b2 - a2) / 2);
+        let lo2 = max3(a2 + pad, support_min_x);
+        let hi2 = b2 - pad;
+        let $22 = lo2 <= hi2;
+        if ($22) {
+          let cx = clamp2(px, lo2, hi2);
+          let body3 = box(cx, py + 0.01, w2, h2);
+          let $32 = !any(
+            level,
+            (r2) => {
+              return !r2.one_way && overlaps(body3, r2);
+            }
+          );
+          if ($32) {
+            return new Ok([cx, py]);
+          } else {
+            return new Error2(void 0);
+          }
+        } else {
+          return new Error2(void 0);
+        }
+      } else {
+        return new Error2(void 0);
+      }
+    }, "safe_any");
+    let _pipe2 = prepend([x2, y2], anchors);
+    let _pipe$12 = filter_map(
+      _pipe2,
+      (p2) => {
+        return safe_any(p2[0], p2[1]);
+      }
+    );
+    return pick_best(_pipe$12);
+  }, "any_floor_fallback");
+  let _block;
+  let _pipe = solid_at(edge_margin(kind2));
+  let _pipe$1 = lazy_or(_pipe, () => {
+    return solid_at(w2);
+  });
+  let _pipe$2 = lazy_or(_pipe$1, () => {
+    return solid_at(w2 / 2);
+  });
+  _block = lazy_or(_pipe$2, any_floor_fallback);
+  let chosen2 = _block;
+  if (chosen2 instanceof Ok) {
+    let px = chosen2[0][0];
+    let py = chosen2[0][1];
+    return prepend([px, py, kind2], List$Empty$const);
   } else {
-    return List$Empty$const;
+    return prepend([x2, y2, kind2], List$Empty$const);
   }
 }
-__name(totem_spot, "totem_spot");
+__name(support_spot, "support_spot");
 function support_kind_plain(depth) {
   let turn2 = /* @__PURE__ */ __name((kinds) => {
     let $4 = drop(
@@ -59853,19 +61058,6 @@ function support_kind_at(depth, peak) {
 }
 __name(support_kind_at, "support_kind_at");
 function beside_pack(t2, pack) {
-  let walker = /* @__PURE__ */ __name((k2) => {
-    if (k2 instanceof Charger) {
-      return true;
-    } else if (k2 instanceof Shooter) {
-      return true;
-    } else if (k2 instanceof Hexer) {
-      return true;
-    } else if (k2 instanceof Poisoner) {
-      return true;
-    } else {
-      return false;
-    }
-  }, "walker");
   let near = /* @__PURE__ */ __name((s2) => {
     return count(
       pack,
@@ -59881,7 +61073,7 @@ function beside_pack(t2, pack) {
     new Error2(void 0),
     (best2, s2) => {
       let n2 = near(s2);
-      let $4 = walker(s2[2]);
+      let $4 = is_pack_walker(s2[2]);
       if ($4) {
         if (best2 instanceof Ok) {
           let most2 = best2[0][1];
@@ -59940,17 +61132,10 @@ function support3(t2, pack, depth, peak) {
   let $3 = beside_pack(t2, pack);
   let $1 = support_kind_at(depth, peak);
   if (fights2 && $3 instanceof Ok && $1 instanceof Some) {
-    let $22 = $1[0];
-    if ($22 instanceof Totem) {
-      let x2 = $3[0][0];
-      let y2 = $3[0][1];
-      return totem_spot(t2, x2, y2);
-    } else {
-      let kind2 = $22;
-      let x2 = $3[0][0];
-      let y2 = $3[0][1];
-      return prepend([x2, y2, kind2], List$Empty$const);
-    }
+    let kind2 = $1[0];
+    let x2 = $3[0][0];
+    let y2 = $3[0][1];
+    return support_spot(t2, pack, kind2, x2, y2);
   } else {
     return List$Empty$const;
   }
@@ -60270,6 +61455,7 @@ function load_room(world2, t2, depth, breather, extra_foes) {
     t2.prizes,
     t2.extras
   );
+  let cleaned = remove_supported_planks(t$1.level);
   let pace$1 = pace2(depth);
   let quiet2 = is_boss2(depth) || is_rest(depth) || depth === 0;
   let _block;
@@ -60300,7 +61486,18 @@ function load_room(world2, t2, depth, breather, extra_foes) {
       _block$2 = $22;
     } else {
       let s2 = $32.head;
-      _block$2 = prepend([s2[0] + 0.6, s2[1], s2[2]], List$Empty$const);
+      let _block$32;
+      let $42 = ground_at(cleaned, s2[0] + 0.6, s2[1]);
+      let $52 = ground_at(cleaned, s2[0] - 0.6, s2[1]);
+      if ($42) {
+        _block$32 = s2[0] + 0.6;
+      } else if ($52) {
+        _block$32 = s2[0] - 0.6;
+      } else {
+        _block$32 = s2[0];
+      }
+      let x2 = _block$32;
+      _block$2 = prepend([x2, s2[1], s2[2]], List$Empty$const);
     }
   } else {
     let s2 = $22.head;
@@ -60348,44 +61545,64 @@ function load_room(world2, t2, depth, breather, extra_foes) {
   );
   let _pipe$3 = append(_pipe$2, extra);
   let _pipe$4 = cast(_pipe$3, world2.seed, depth);
-  _block$5 = one_hexer(_pipe$4);
+  let _pipe$5 = one_hexer(_pipe$4);
+  _block$5 = map3(
+    _pipe$5,
+    (_capture) => {
+      return nudge_from_edge(cleaned, _capture);
+    }
+  );
   let pack = _block$5;
   let _block$6;
-  let _pipe$5 = pack;
-  let _pipe$6 = append(_pipe$5, roamers);
-  let _pipe$7 = append(_pipe$6, support3(t$1, pack, depth, world2.peak));
-  _block$6 = append(
-    _pipe$7,
+  let _pipe$6 = drop(t$1.spawns, count3 + 2);
+  _block$6 = filter(
+    _pipe$6,
+    (s2) => {
+      return floor_width(cleaned, s2[0], s2[1]) >= patrol_floor;
+    }
+  );
+  let crawler_spots = _block$6;
+  let $6 = partition(
+    crawler_spots,
+    (s2) => {
+      return !(solid_floor_span(cleaned, s2[0], s2[1]) instanceof None);
+    }
+  );
+  let solid_crawlers = $6[0];
+  let plank_crawlers = $6[1];
+  let _block$7;
+  let _pipe$7 = pack;
+  let _pipe$8 = append(_pipe$7, roamers);
+  let _pipe$9 = append(_pipe$8, support3(t$1, pack, depth, world2.peak));
+  _block$7 = append(
+    _pipe$9,
     (() => {
-      let _pipe$82 = drop(t$1.spawns, count3 + 2);
-      let _pipe$9 = filter(
-        _pipe$82,
-        (s2) => {
-          return floor_width(t$1.level, s2[0], s2[1]) >= patrol_floor;
-        }
-      );
-      let _pipe$10 = take(_pipe$9, crawlers(depth));
+      let _pipe$102 = append(solid_crawlers, plank_crawlers);
+      let _pipe$11 = take(_pipe$102, crawlers(depth));
       return map3(
-        _pipe$10,
+        _pipe$11,
         (s2) => {
-          return [s2[0], s2[1], Kind$Crawler$const];
+          return nudge_from_edge(
+            cleaned,
+            [s2[0], s2[1], Kind$Crawler$const]
+          );
         }
       );
     })()
   );
-  let spawns = _block$6;
+  let spawns = _block$7;
   let placed = index_map(
     spawns,
     (s2, i2) => {
       let e2 = spawn(i2 + 1, s2[2], s2[0], s2[1]);
-      let $62 = e2.kind;
-      if ($62 instanceof Dummy) {
+      let $72 = e2.kind;
+      if ($72 instanceof Dummy) {
         return [e2, 0];
-      } else if ($62 instanceof Totem) {
+      } else if ($72 instanceof Totem) {
         return [e2, 0];
-      } else if ($62 instanceof Crawler) {
+      } else if ($72 instanceof Crawler) {
         return [e2, 0];
-      } else if ($62 instanceof Boss) {
+      } else if ($72 instanceof Boss) {
         return [
           new Enemy(
             e2.id,
@@ -60429,7 +61646,7 @@ function load_room(world2, t2, depth, breather, extra_foes) {
           ),
           0
         ];
-      } else if ($62 instanceof Thornmother) {
+      } else if ($72 instanceof Thornmother) {
         return [
           new Enemy(
             e2.id,
@@ -60473,7 +61690,7 @@ function load_room(world2, t2, depth, breather, extra_foes) {
           ),
           0
         ];
-      } else if ($62 instanceof Foreman) {
+      } else if ($72 instanceof Foreman) {
         return [
           new Enemy(
             e2.id,
@@ -60517,7 +61734,7 @@ function load_room(world2, t2, depth, breather, extra_foes) {
           ),
           0
         ];
-      } else if ($62 instanceof BellKeeper) {
+      } else if ($72 instanceof BellKeeper) {
         return [
           new Enemy(
             e2.id,
@@ -60563,72 +61780,183 @@ function load_room(world2, t2, depth, breather, extra_foes) {
         ];
       } else {
         let wanted = tier_at(depth, i2) + tier_bump(world2);
-        let _block$72;
-        let $82 = supports(e2.kind);
-        if ($82) {
-          _block$72 = [min(3, wanted), 0];
+        let _block$82;
+        let $92 = supports(e2.kind);
+        if ($92) {
+          _block$82 = [min(3, wanted), 0];
         } else {
-          _block$72 = split_tier(wanted);
+          _block$82 = split_tier(wanted);
         }
-        let $72 = _block$72;
-        let tier = $72[0];
-        let more$1 = $72[1];
+        let $82 = _block$82;
+        let tier = $82[0];
+        let more$1 = $82[1];
         return [sturdy$1(promote(e2, tier)), more$1];
       }
     }
   );
-  let $6 = map_fold(
+  let $7 = map_fold(
     placed,
     length(spawns) + 1,
     (next3, pair2) => {
       let e2 = pair2[0];
       let more$1 = pair2[1];
-      let _block$72;
-      let _pipe$82 = repeat(void 0, more$1);
-      _block$72 = index_map(
-        _pipe$82,
+      let kin_fits = /* @__PURE__ */ __name((px) => {
+        let $82 = e2.kind;
+        if ($82 instanceof Charger) {
+          let $92 = size2(e2.kind);
+          let kw = $92[0];
+          let kh2 = $92[1];
+          let body3 = box(px, e2.home_y + 0.01, kw, kh2);
+          return ground_at(cleaned, px, e2.home_y) && !any(
+            cleaned,
+            (r2) => {
+              return !r2.one_way && overlaps(body3, r2);
+            }
+          ) && (() => {
+            let $10 = stand_floor_span(cleaned, px, e2.home_y);
+            if ($10 instanceof Some) {
+              let a2 = $10[0][0];
+              let b2 = $10[0][1];
+              return px - a2 >= kw / 2 - 1e-3 && b2 - px >= kw / 2 - 1e-3;
+            } else {
+              return false;
+            }
+          })();
+        } else if ($82 instanceof Shooter) {
+          let $92 = size2(e2.kind);
+          let kw = $92[0];
+          let kh2 = $92[1];
+          let body3 = box(px, e2.home_y + 0.01, kw, kh2);
+          return ground_at(cleaned, px, e2.home_y) && !any(
+            cleaned,
+            (r2) => {
+              return !r2.one_way && overlaps(body3, r2);
+            }
+          ) && (() => {
+            let $10 = stand_floor_span(cleaned, px, e2.home_y);
+            if ($10 instanceof Some) {
+              let a2 = $10[0][0];
+              let b2 = $10[0][1];
+              return px - a2 >= kw / 2 - 1e-3 && b2 - px >= kw / 2 - 1e-3;
+            } else {
+              return false;
+            }
+          })();
+        } else if ($82 instanceof Hexer) {
+          let $92 = size2(e2.kind);
+          let kw = $92[0];
+          let kh2 = $92[1];
+          let body3 = box(px, e2.home_y + 0.01, kw, kh2);
+          return ground_at(cleaned, px, e2.home_y) && !any(
+            cleaned,
+            (r2) => {
+              return !r2.one_way && overlaps(body3, r2);
+            }
+          ) && (() => {
+            let $10 = stand_floor_span(cleaned, px, e2.home_y);
+            if ($10 instanceof Some) {
+              let a2 = $10[0][0];
+              let b2 = $10[0][1];
+              return px - a2 >= kw / 2 - 1e-3 && b2 - px >= kw / 2 - 1e-3;
+            } else {
+              return false;
+            }
+          })();
+        } else if ($82 instanceof Poisoner) {
+          let $92 = size2(e2.kind);
+          let kw = $92[0];
+          let kh2 = $92[1];
+          let body3 = box(px, e2.home_y + 0.01, kw, kh2);
+          return ground_at(cleaned, px, e2.home_y) && !any(
+            cleaned,
+            (r2) => {
+              return !r2.one_way && overlaps(body3, r2);
+            }
+          ) && (() => {
+            let $10 = stand_floor_span(cleaned, px, e2.home_y);
+            if ($10 instanceof Some) {
+              let a2 = $10[0][0];
+              let b2 = $10[0][1];
+              return px - a2 >= kw / 2 - 1e-3 && b2 - px >= kw / 2 - 1e-3;
+            } else {
+              return false;
+            }
+          })();
+        } else if ($82 instanceof Crawler) {
+          let $92 = size2(e2.kind);
+          let kw = $92[0];
+          let kh2 = $92[1];
+          let body3 = box(px, e2.home_y + 0.01, kw, kh2);
+          return ground_at(cleaned, px, e2.home_y) && !any(
+            cleaned,
+            (r2) => {
+              return !r2.one_way && overlaps(body3, r2);
+            }
+          ) && (() => {
+            let $10 = stand_floor_span(cleaned, px, e2.home_y);
+            if ($10 instanceof Some) {
+              let a2 = $10[0][0];
+              let b2 = $10[0][1];
+              return px - a2 >= kw / 2 - 1e-3 && b2 - px >= kw / 2 - 1e-3;
+            } else {
+              return false;
+            }
+          })();
+        } else {
+          return true;
+        }
+      }, "kin_fits");
+      let _block$82;
+      let _pipe$102 = repeat(void 0, more$1);
+      _block$82 = index_map(
+        _pipe$102,
         (_2, k2) => {
-          let _block$82;
-          let $72 = k2 % 2;
-          if ($72 === 0) {
-            _block$82 = 0.8;
+          let _block$92;
+          let $82 = k2 % 2;
+          if ($82 === 0) {
+            let $92 = !kin_fits(e2.home_x + 0.8) && kin_fits(e2.home_x - 0.8) && more$1 === 1;
+            if ($92) {
+              _block$92 = -0.8;
+            } else {
+              _block$92 = 0.8;
+            }
           } else {
-            _block$82 = -0.8;
+            _block$92 = -0.8;
           }
-          let side2 = _block$82;
+          let side2 = _block$92;
           return sturdy$1(
             spawn(next3 + k2, e2.kind, e2.home_x + side2, e2.home_y)
           );
         }
       );
-      let kin = _block$72;
+      let kin = _block$82;
       return [next3 + more$1, kin];
     }
   );
-  let joined = $6[1];
-  let _block$7;
-  let _pipe$8 = append(
+  let joined = $7[1];
+  let _block$8;
+  let _pipe$10 = append(
     map3(placed, (pair2) => {
       return pair2[0];
     }),
     flatten(joined)
   );
-  _block$7 = make_elite(_pipe$8, world2.seed, depth);
-  let enemies = _block$7;
-  let _block$8;
-  let $7 = depth === 0;
-  let $8 = quiet2 || !t$1.extras;
-  if ($7) {
-    _block$8 = t$1.level;
-  } else if ($8) {
-    _block$8 = prepend(tunnel(), t$1.level);
+  _block$8 = make_elite(_pipe$10, world2.seed, depth);
+  let enemies = _block$8;
+  let _block$9;
+  let $8 = depth === 0;
+  let $9 = quiet2 || !t$1.extras;
+  if ($8) {
+    _block$9 = t$1.level;
+  } else if ($9) {
+    _block$9 = prepend(tunnel(), t$1.level);
   } else {
-    _block$8 = prepend(
+    _block$9 = prepend(
       tunnel(),
       furnish(t$1, world2.seed).level
     );
   }
-  let level = _block$8;
+  let level = _block$9;
   let level$1 = remove_supported_planks(level);
   return new World(
     map3(
@@ -63840,7 +65168,7 @@ function apply_node(p2, kind2) {
           p$1.recoil,
           p$1.sig
         );
-      } else if (rule2 instanceof Focus2) {
+      } else if (rule2 instanceof Focus) {
         return new Player(
           p$1.x,
           p$1.y,
@@ -67942,6 +69270,8 @@ function place_sealed(world2, depth) {
             h2.spent,
             h2.hearts,
             h2.inside,
+            h2.open,
+            h2.crumble,
             h2.seal,
             hideaway_pick(world2.run_seed, zone, true),
             guest_pick(world2.run_seed, depth)
@@ -68072,6 +69402,8 @@ function place_hollow(world2, depth) {
             h2.spent,
             h2.hearts,
             h2.inside,
+            h2.open,
+            h2.crumble,
             h2.seal,
             hideaway_pick(world2.run_seed, zone, false),
             guest_pick(world2.run_seed, depth)
@@ -68104,15 +69436,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      11174,
+      11358,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 372587,
-        end: 372637,
-        pattern_start: 372598,
-        pattern_end: 372605
+        start: 378786,
+        end: 378836,
+        pattern_start: 378797,
+        pattern_end: 378804
       }
     );
   } else {
@@ -70347,74 +71679,75 @@ function sun_flare(world2, before) {
       2 * flare_reach,
       false
     );
+    let world$1 = break_hollow(world2, box3, middle2(p2));
     let targets2 = filter(
-      world2.enemies,
+      world$1.enemies,
       (e2) => {
         return alive(e2) && overlaps(box3, body(e2)) && reaches2(
-          world2.level,
+          world$1.level,
           middle2(p2),
           box3,
           body(e2)
         );
       }
     );
-    let world$1 = new World(
-      world2.players,
-      world2.level,
-      world2.enemies,
-      world2.projectiles,
-      world2.strikes,
+    let world$2 = new World(
+      world$1.players,
+      world$1.level,
+      world$1.enemies,
+      world$1.projectiles,
+      world$1.strikes,
       append(
-        world2.events,
+        world$1.events,
         prepend(new Flared(cx, cy, flare_reach), List$Empty$const)
       ),
-      world2.depth,
-      world2.cleared,
-      world2.doors,
-      world2.exits,
-      world2.spare,
-      world2.seed,
-      world2.tree,
-      world2.unlocked,
-      world2.npcs,
-      world2.time,
-      world2.kills,
-      world2.room_time,
-      world2.safe_x,
-      world2.sealed,
-      world2.plan,
-      world2.difficulty,
-      world2.hard_open,
-      world2.won,
-      world2.peak,
-      world2.peaks_open,
-      world2.danger,
-      world2.map,
-      world2.lane,
-      world2.run_seed,
-      world2.drops,
-      world2.trail,
-      world2.trails_done,
-      world2.beacon,
-      world2.thorns,
-      world2.climb,
-      world2.ahead,
-      world2.hollow,
-      world2.hideaway,
-      world2.hollow_zone,
-      world2.sealed_zone,
-      world2.waves,
-      world2.wave_in,
-      world2.clock,
-      world2.golds,
-      world2.fell,
-      world2.combo,
-      world2.reading,
-      world2.demo,
-      world2.combos
+      world$1.depth,
+      world$1.cleared,
+      world$1.doors,
+      world$1.exits,
+      world$1.spare,
+      world$1.seed,
+      world$1.tree,
+      world$1.unlocked,
+      world$1.npcs,
+      world$1.time,
+      world$1.kills,
+      world$1.room_time,
+      world$1.safe_x,
+      world$1.sealed,
+      world$1.plan,
+      world$1.difficulty,
+      world$1.hard_open,
+      world$1.won,
+      world$1.peak,
+      world$1.peaks_open,
+      world$1.danger,
+      world$1.map,
+      world$1.lane,
+      world$1.run_seed,
+      world$1.drops,
+      world$1.trail,
+      world$1.trails_done,
+      world$1.beacon,
+      world$1.thorns,
+      world$1.climb,
+      world$1.ahead,
+      world$1.hollow,
+      world$1.hideaway,
+      world$1.hollow_zone,
+      world$1.sealed_zone,
+      world$1.waves,
+      world$1.wave_in,
+      world$1.clock,
+      world$1.golds,
+      world$1.fell,
+      world$1.combo,
+      world$1.reading,
+      world$1.demo,
+      world$1.combos
     );
     return afflict2(
-      world$1,
+      world$2,
       map3(targets2, (e2) => {
         return e2.id;
       }),
@@ -71817,6 +73150,8 @@ function go_in(world2, h2) {
       h2.spent,
       h2.hearts,
       true,
+      true,
+      0,
       h2.seal,
       h2.layout,
       h2.guest
@@ -72063,6 +73398,8 @@ function come_back(world2, a2) {
       })()
     ),
     true,
+    _record.open,
+    _record.crumble,
     _record.seal,
     _record.layout,
     a2.guest
@@ -72356,6 +73693,38 @@ function burst2(world2, x2, y2) {
   }
 }
 __name(burst2, "burst");
+function chest_rewards(rarity) {
+  if (rarity instanceof ChestNormal) {
+    return [hidden_points, 1, 0];
+  } else if (rarity instanceof ChestDouble) {
+    return [hidden_points * 2, 2, 0];
+  } else {
+    return [hidden_points * 3, 3, epic_chest_shards];
+  }
+}
+__name(chest_rewards, "chest_rewards");
+function chest_roll(run_seed, depth) {
+  return run_roll(run_seed, chest_from + depth);
+}
+__name(chest_roll, "chest_roll");
+function chest_rarity_for(roll3) {
+  let $3 = roll3 < chest_normal_chance;
+  if ($3) {
+    return ChestRarity$ChestNormal$const;
+  } else {
+    let $1 = roll3 < chest_epic_threshold;
+    if ($1) {
+      return ChestRarity$ChestDouble$const;
+    } else {
+      return ChestRarity$ChestEpic$const;
+    }
+  }
+}
+__name(chest_rarity_for, "chest_rarity_for");
+function chest_rarity(world2) {
+  return chest_rarity_for(chest_roll(world2.run_seed, world2.depth));
+}
+__name(chest_rarity, "chest_rarity");
 function prize_box(x2, y2) {
   return box(x2, y2, 1, 1.4);
 }
@@ -72370,9 +73739,18 @@ function away(world2, a2, up_fresh, move_x, landed2) {
     let y2 = $1[0][1];
     let $23 = overlaps(me3, prize_box(x2, y2));
     if ($23) {
-      let $33 = burst2(world2, x2, y2);
-      let jack = $33[0];
-      let shards = $33[1];
+      let rarity = chest_rarity(world2);
+      let $33 = chest_rewards(rarity);
+      let points = $33[0];
+      let token_count = $33[1];
+      let bonus_shards = $33[2];
+      let $42 = burst2(world2, x2, y2);
+      let jack = $42[0];
+      let jack_shards = $42[1];
+      let xp3 = par_xp(zone_at(world2.depth));
+      let extra_shards = repeat(new Shard(xp3), bonus_shards);
+      let all_shards = append(extra_shards, jack_shards);
+      let tokens = repeat(Loot$Token$const, token_count);
       _block = [
         new Player(
           p2.x,
@@ -72446,7 +73824,7 @@ function away(world2, a2, up_fresh, move_x, landed2) {
           p2.stats,
           p2.lvl,
           p2.xp,
-          p2.points + hidden_points,
+          p2.points + points,
           p2.hp,
           p2.invuln,
           p2.hurt,
@@ -72483,18 +73861,28 @@ function away(world2, a2, up_fresh, move_x, landed2) {
         new Away(Option$None$const, a2.room, a2.left, a2.guest),
         prepend(
           new Rewarded(
-            "+" + to_string(hidden_points) + (() => {
-              let $42 = hidden_points;
-              if ($42 === 1) {
+            "+" + to_string(points) + (() => {
+              if (points === 1) {
                 return " tree point";
               } else {
                 return " tree points";
               }
             })()
           ),
-          jack
+          prepend(
+            new ChestOpened(
+              x2,
+              y2,
+              rarity,
+              points,
+              token_count,
+              length(all_shards),
+              xp3
+            ),
+            jack
+          )
         ),
-        pop_out(x2, y2 + 0.8, p2, prepend(Loot$Token$const, shards))
+        pop_out(x2, y2 + 0.8, p2, append(tokens, all_shards))
       ];
     } else {
       _block = [p2, a2, List$Empty$const, List$Empty$const];
@@ -72585,7 +73973,7 @@ function away(world2, a2, up_fresh, move_x, landed2) {
   }
 }
 __name(away, "away");
-function hideout(world2, up_fresh, move_x, landed2) {
+function hideout(world2, up_fresh, move_x, landed2, dt2) {
   let $3 = world2.hideaway;
   let $1 = world2.hollow;
   if ($3 instanceof Some) {
@@ -72600,15 +73988,40 @@ function hideout(world2, up_fresh, move_x, landed2) {
     if ($22) {
       _block = breaks(p2, h2);
     } else {
-      _block = !h2.inside && overlaps(me3, h2.box);
+      _block = h2.open && h2.crumble <= 0 && !h2.inside && overlaps(
+        me3,
+        h2.box
+      );
     }
     let enter = _block;
     let $32 = p2.hp > 0 && enter;
     if ($32) {
       return go_in(world2, h2);
     } else {
-      let $4 = h2.inside && clear_of(h2, me3);
+      let _block$1;
+      let $4 = h2.crumble > 0;
       if ($4) {
+        let left = h2.crumble - dt2;
+        let $52 = left <= 1e-3;
+        if ($52) {
+          _block$1 = 0;
+        } else {
+          _block$1 = left;
+        }
+      } else {
+        _block$1 = 0;
+      }
+      let next_crumble = _block$1;
+      let _block$2;
+      let $5 = h2.inside && clear_of(h2, me3);
+      if ($5) {
+        _block$2 = false;
+      } else {
+        _block$2 = h2.inside;
+      }
+      let next_inside = _block$2;
+      let $6 = next_crumble !== h2.crumble || next_inside !== h2.inside;
+      if ($6) {
         return new World(
           world2.players,
           world2.level,
@@ -72654,7 +74067,9 @@ function hideout(world2, up_fresh, move_x, landed2) {
               h2.tier,
               h2.spent,
               h2.hearts,
-              false,
+              next_inside,
+              h2.open,
+              next_crumble,
               h2.seal,
               h2.layout,
               h2.guest
@@ -72807,15 +74222,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      10602,
+      10786,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 353375,
-        end: 353426,
-        pattern_start: 353386,
-        pattern_end: 353396
+        start: 359574,
+        end: 359625,
+        pattern_start: 359585,
+        pattern_end: 359595
       }
     );
   }
@@ -72860,15 +74275,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10659,
+        10843,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 355081,
-          end: 355212,
-          pattern_start: 355092,
-          pattern_end: 355105
+          start: 361280,
+          end: 361411,
+          pattern_start: 361291,
+          pattern_end: 361304
         }
       );
     }
@@ -72881,15 +74296,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10663,
+        10847,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 355219,
-          end: 355269,
-          pattern_start: 355230,
-          pattern_end: 355246
+          start: 361418,
+          end: 361468,
+          pattern_start: 361429,
+          pattern_end: 361445
         }
       );
     }
@@ -73820,15 +75235,15 @@ function fall2(d2, level, home3, dt2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5384,
+            5267,
             "fall",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $12,
-              start: 173720,
-              end: 173960,
-              pattern_start: 173731,
-              pattern_end: 173744
+              start: 170097,
+              end: 170337,
+              pattern_start: 170108,
+              pattern_end: 170121
             }
           );
         } else {
@@ -75772,7 +77187,7 @@ function take_damage(world2) {
           return overlaps(me3, shot_box(s2));
         }
       );
-      let shot_hits$1 = $3[0];
+      let shot_hits = $3[0];
       let shots_left = $3[1];
       let safe = p2.invuln > 0 || p2.dash_time > 0;
       if (safe) {
@@ -75817,15 +77232,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6937,
+            6819,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung2,
-              start: 228086,
-              end: 228110,
-              pattern_start: 228097,
-              pattern_end: 228102
+              start: 224232,
+              end: 224256,
+              pattern_start: 224243,
+              pattern_end: 224248
             }
           );
         }
@@ -75845,23 +77260,23 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6942,
+            6824,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 228287,
-              end: 228311,
-              pattern_start: 228298,
-              pattern_end: 228303
+              start: 224433,
+              end: 224457,
+              pattern_start: 224444,
+              pattern_end: 224449
             }
           );
         }
         return hurt(world2, t2.damage, t2.x, t2.by, Blow$Bramble$const);
-      } else if (shot_hits$1 instanceof Empty) {
+      } else if (shot_hits instanceof Empty) {
         return world2;
       } else {
-        let s2 = shot_hits$1.head;
+        let s2 = shot_hits.head;
         let w2 = hurt(
           new World(
             world2.players,
@@ -76266,233 +77681,13 @@ function take_damage(world2) {
   );
 }
 __name(take_damage, "take_damage");
-function flourish(e2, what) {
-  let b2 = body(e2);
-  return new Flourish(e2.x, b2.y + b2.h, what);
-}
-__name(flourish, "flourish");
-function payoff_rung(events, ids) {
-  return map3(
-    events,
-    (ev) => {
-      if (ev instanceof Hit) {
-        let h2 = ev;
-        let id3 = ev.id;
-        let $3 = contains(ids, id3);
-        if ($3) {
-          return new Hit(
-            h2.x,
-            h2.y,
-            h2.damage,
-            h2.crit,
-            h2.armor,
-            h2.plated,
-            h2.id,
-            max(h2.step, payoff),
-            h2.way_x,
-            h2.way_y
-          );
-        } else {
-          return h2;
-        }
-      } else {
-        return ev;
-      }
-    }
-  );
-}
-__name(payoff_rung, "payoff_rung");
-function against_wall(level, e2, way) {
-  let b2 = body(e2);
-  let gap = pin_gap;
-  let _block;
-  let $3 = way > 0;
-  if ($3) {
-    _block = new Rect(b2.x + b2.w, b2.y + 0.1, gap, b2.h - 0.2, false);
-  } else {
-    _block = new Rect(b2.x - gap, b2.y + 0.1, gap, b2.h - 0.2, false);
-  }
-  let sweep$1 = _block;
-  return way !== 0 && any(
-    level,
-    (r2) => {
-      return !r2.one_way && overlaps(sweep$1, r2);
-    }
-  );
-}
-__name(against_wall, "against_wall");
-function skewer_pins(world2) {
-  let pinned = filter(
-    world2.enemies,
-    (e2) => {
-      return e2.pin.fling > 0 && e2.pin.skewer && e2.pin.rest <= 0 && alive(
-        e2
-      ) && against_wall(world2.level, e2, e2.pin.way);
-    }
-  );
-  if (pinned instanceof Empty) {
-    return world2;
-  } else {
-    let ids = map3(pinned, (e2) => {
-      return e2.id;
-    });
-    let _pipe = fold2(
-      pinned,
-      world2,
-      (w2, e2) => {
-        return hit_enemies(
-          w2,
-          prepend(e2, List$Empty$const),
-          Element$Physical$const,
-          e2.pin.hurt,
-          Crits$NoCrit$const,
-          (_2) => {
-            return [0, 0];
-          }
-        );
-      }
-    );
-    let _pipe$1 = ((w2) => {
-      return new World(
-        w2.players,
-        w2.level,
-        map3(
-          w2.enemies,
-          (e2) => {
-            let $3 = contains(ids, e2.id);
-            if ($3) {
-              return new Enemy(
-                e2.id,
-                e2.kind,
-                e2.x,
-                e2.y,
-                0,
-                0,
-                e2.home_x,
-                e2.home_y,
-                e2.facing,
-                e2.grounded,
-                e2.wall,
-                e2.hp,
-                e2.max_hp,
-                e2.respawn,
-                e2.flash,
-                e2.mode,
-                e2.cooldown,
-                e2.pattern,
-                e2.awake,
-                e2.tier,
-                e2.ail,
-                e2.robbed,
-                e2.ward,
-                e2.stroll,
-                e2.seed,
-                e2.tether,
-                e2.mend,
-                e2.mended,
-                e2.dead,
-                e2.grace,
-                e2.linked,
-                e2.guard,
-                e2.risen,
-                e2.halved,
-                e2.elite,
-                e2.bare,
-                e2.phase,
-                (() => {
-                  let _record = e2.pin;
-                  return new Pin(
-                    true,
-                    pin_rest,
-                    0,
-                    _record.way,
-                    _record.hurt,
-                    _record.bowled,
-                    false,
-                    _record.air,
-                    _record.juggled,
-                    _record.launch
-                  );
-                })()
-              );
-            } else {
-              return e2;
-            }
-          }
-        ),
-        w2.projectiles,
-        w2.strikes,
-        append(
-          payoff_rung(w2.events, ids),
-          map3(
-            pinned,
-            (_capture) => {
-              return flourish(_capture, "Pinned");
-            }
-          )
-        ),
-        w2.depth,
-        w2.cleared,
-        w2.doors,
-        w2.exits,
-        w2.spare,
-        w2.seed,
-        w2.tree,
-        w2.unlocked,
-        w2.npcs,
-        w2.time,
-        w2.kills,
-        w2.room_time,
-        w2.safe_x,
-        w2.sealed,
-        w2.plan,
-        w2.difficulty,
-        w2.hard_open,
-        w2.won,
-        w2.peak,
-        w2.peaks_open,
-        w2.danger,
-        w2.map,
-        w2.lane,
-        w2.run_seed,
-        w2.drops,
-        w2.trail,
-        w2.trails_done,
-        w2.beacon,
-        w2.thorns,
-        w2.climb,
-        w2.ahead,
-        w2.hollow,
-        w2.hideaway,
-        w2.hollow_zone,
-        w2.sealed_zone,
-        w2.waves,
-        w2.wave_in,
-        w2.clock,
-        w2.golds,
-        w2.fell,
-        w2.combo,
-        w2.reading,
-        w2.demo,
-        w2.combos
-      );
-    })(_pipe);
-    return afflict2(
-      _pipe$1,
-      ids,
-      new Some([Status$Stun$const, pin_stun])
-    );
-  }
-}
-__name(skewer_pins, "skewer_pins");
 function bowl(world2, dt2) {
   return guard(
     !world2.combos,
     world2,
     () => {
-      let world$1 = skewer_pins(world2);
       let fliers = filter_map(
-        world$1.enemies,
+        world2.enemies,
         (e2) => {
           let $3 = e2.pin.fling > 0;
           if ($3) {
@@ -76502,9 +77697,9 @@ function bowl(world2, dt2) {
           }
         }
       );
-      let world$2 = fold2(
+      let world$1 = fold2(
         fliers,
-        world$1,
+        world2,
         (w2, id3) => {
           let $3 = find(w2.enemies, (e2) => {
             return e2.id === id3;
@@ -76517,15 +77712,15 @@ function bowl(world2, dt2) {
               "let_assert",
               FILEPATH4,
               "game",
-              4583,
+              4515,
               "bowl",
               "Pattern match failed, no pattern matched the value.",
               {
                 value: $3,
-                start: 148067,
-                end: 148128,
-                pattern_start: 148078,
-                pattern_end: 148083
+                start: 145701,
+                end: 145762,
+                pattern_start: 145712,
+                pattern_end: 145717
               }
             );
           }
@@ -76574,7 +77769,7 @@ function bowl(world2, dt2) {
             _block$1 = afflict2(
               _pipe$2,
               ids,
-              new Some([Status$Stun$const, bash_stun])
+              new Some([Status$Stun$const, stab_stun])
             );
             let w$1 = _block$1;
             return new World(
@@ -76632,7 +77827,6 @@ function bowl(world2, dt2) {
                           _record.way,
                           _record.hurt,
                           append(e2.pin.bowled, ids),
-                          _record.skewer,
                           _record.air,
                           _record.juggled,
                           _record.launch
@@ -76723,10 +77917,10 @@ function bowl(world2, dt2) {
         }
       );
       return new World(
-        world$2.players,
-        world$2.level,
+        world$1.players,
+        world$1.level,
         map3(
-          world$2.enemies,
+          world$1.enemies,
           (e2) => {
             let pin = e2.pin;
             let $3 = pin.rest > 0 || pin.fling > 0 || pin.air > 0 || pin.launch > 0;
@@ -76785,7 +77979,6 @@ function bowl(world2, dt2) {
                   pin.way,
                   pin.hurt,
                   pin.bowled,
-                  pin.skewer,
                   (() => {
                     if (landed2) {
                       return 0;
@@ -76802,53 +77995,53 @@ function bowl(world2, dt2) {
             }
           }
         ),
-        world$2.projectiles,
-        world$2.strikes,
-        world$2.events,
-        world$2.depth,
-        world$2.cleared,
-        world$2.doors,
-        world$2.exits,
-        world$2.spare,
-        world$2.seed,
-        world$2.tree,
-        world$2.unlocked,
-        world$2.npcs,
-        world$2.time,
-        world$2.kills,
-        world$2.room_time,
-        world$2.safe_x,
-        world$2.sealed,
-        world$2.plan,
-        world$2.difficulty,
-        world$2.hard_open,
-        world$2.won,
-        world$2.peak,
-        world$2.peaks_open,
-        world$2.danger,
-        world$2.map,
-        world$2.lane,
-        world$2.run_seed,
-        world$2.drops,
-        world$2.trail,
-        world$2.trails_done,
-        world$2.beacon,
-        world$2.thorns,
-        world$2.climb,
-        world$2.ahead,
-        world$2.hollow,
-        world$2.hideaway,
-        world$2.hollow_zone,
-        world$2.sealed_zone,
-        world$2.waves,
-        world$2.wave_in,
-        world$2.clock,
-        world$2.golds,
-        world$2.fell,
-        world$2.combo,
-        world$2.reading,
-        world$2.demo,
-        world$2.combos
+        world$1.projectiles,
+        world$1.strikes,
+        world$1.events,
+        world$1.depth,
+        world$1.cleared,
+        world$1.doors,
+        world$1.exits,
+        world$1.spare,
+        world$1.seed,
+        world$1.tree,
+        world$1.unlocked,
+        world$1.npcs,
+        world$1.time,
+        world$1.kills,
+        world$1.room_time,
+        world$1.safe_x,
+        world$1.sealed,
+        world$1.plan,
+        world$1.difficulty,
+        world$1.hard_open,
+        world$1.won,
+        world$1.peak,
+        world$1.peaks_open,
+        world$1.danger,
+        world$1.map,
+        world$1.lane,
+        world$1.run_seed,
+        world$1.drops,
+        world$1.trail,
+        world$1.trails_done,
+        world$1.beacon,
+        world$1.thorns,
+        world$1.climb,
+        world$1.ahead,
+        world$1.hollow,
+        world$1.hideaway,
+        world$1.hollow_zone,
+        world$1.sealed_zone,
+        world$1.waves,
+        world$1.wave_in,
+        world$1.clock,
+        world$1.golds,
+        world$1.fell,
+        world$1.combo,
+        world$1.reading,
+        world$1.demo,
+        world$1.combos
       );
     }
   );
@@ -77266,226 +78459,6 @@ function strike_status(p2, s2) {
   }
 }
 __name(strike_status, "strike_status");
-function skewer_way(s2) {
-  let $3 = s2.vx > 0.1;
-  let $1 = s2.vx < -0.1;
-  if ($3) {
-    return 1;
-  } else if ($1) {
-    return -1;
-  } else {
-    return 0;
-  }
-}
-__name(skewer_way, "skewer_way");
-function shot_hits(world2, s2, ids) {
-  let $3 = s2.form;
-  if ($3 instanceof Heavy) {
-    let way = skewer_way(s2);
-    let carried = filter_map(
-      world2.enemies,
-      (e2) => {
-        let $1 = contains(ids, e2.id) && !is_boss(e2.kind) && way !== 0;
-        if ($1) {
-          return new Ok(e2.id);
-        } else {
-          return new Error2(void 0);
-        }
-      }
-    );
-    let _pipe = new World(
-      world2.players,
-      world2.level,
-      map3(
-        world2.enemies,
-        (e2) => {
-          let $1 = contains(carried, e2.id);
-          if ($1) {
-            return new Enemy(
-              e2.id,
-              e2.kind,
-              e2.x,
-              e2.y,
-              e2.vx,
-              e2.vy,
-              e2.home_x,
-              e2.home_y,
-              e2.facing,
-              e2.grounded,
-              e2.wall,
-              e2.hp,
-              e2.max_hp,
-              e2.respawn,
-              e2.flash,
-              e2.mode,
-              e2.cooldown,
-              e2.pattern,
-              e2.awake,
-              e2.tier,
-              e2.ail,
-              e2.robbed,
-              e2.ward,
-              e2.stroll,
-              e2.seed,
-              e2.tether,
-              e2.mend,
-              e2.mended,
-              e2.dead,
-              e2.grace,
-              e2.linked,
-              e2.guard,
-              e2.risen,
-              e2.halved,
-              e2.elite,
-              e2.bare,
-              e2.phase,
-              (() => {
-                let _record = e2.pin;
-                return new Pin(
-                  false,
-                  _record.rest,
-                  skewer_time,
-                  way,
-                  s2.damage * bowl_share,
-                  List$Empty$const,
-                  true,
-                  0,
-                  _record.juggled,
-                  _record.launch
-                );
-              })()
-            );
-          } else {
-            return e2;
-          }
-        }
-      ),
-      world2.projectiles,
-      world2.strikes,
-      payoff_rung(world2.events, ids),
-      world2.depth,
-      world2.cleared,
-      world2.doors,
-      world2.exits,
-      world2.spare,
-      world2.seed,
-      world2.tree,
-      world2.unlocked,
-      world2.npcs,
-      world2.time,
-      world2.kills,
-      world2.room_time,
-      world2.safe_x,
-      world2.sealed,
-      world2.plan,
-      world2.difficulty,
-      world2.hard_open,
-      world2.won,
-      world2.peak,
-      world2.peaks_open,
-      world2.danger,
-      world2.map,
-      world2.lane,
-      world2.run_seed,
-      world2.drops,
-      world2.trail,
-      world2.trails_done,
-      world2.beacon,
-      world2.thorns,
-      world2.climb,
-      world2.ahead,
-      world2.hollow,
-      world2.hideaway,
-      world2.hollow_zone,
-      world2.sealed_zone,
-      world2.waves,
-      world2.wave_in,
-      world2.clock,
-      world2.golds,
-      world2.fell,
-      world2.combo,
-      world2.reading,
-      world2.demo,
-      world2.combos
-    );
-    return afflict2(
-      _pipe,
-      carried,
-      new Some([Status$Stun$const, skewer_time])
-    );
-  } else if ($3 instanceof Focused && $3.level === 2) {
-    let $1 = s2.hit;
-    let $22 = find(
-      world2.enemies,
-      (e2) => {
-        return contains(ids, e2.id);
-      }
-    );
-    if ($1 instanceof Empty && $22 instanceof Ok) {
-      let e2 = $22[0];
-      return new World(
-        world2.players,
-        world2.level,
-        world2.enemies,
-        world2.projectiles,
-        world2.strikes,
-        append(
-          payoff_rung(world2.events, prepend(e2.id, List$Empty$const)),
-          prepend(flourish(e2, "Pierce"), List$Empty$const)
-        ),
-        world2.depth,
-        world2.cleared,
-        world2.doors,
-        world2.exits,
-        world2.spare,
-        world2.seed,
-        world2.tree,
-        world2.unlocked,
-        world2.npcs,
-        world2.time,
-        world2.kills,
-        world2.room_time,
-        world2.safe_x,
-        world2.sealed,
-        world2.plan,
-        world2.difficulty,
-        world2.hard_open,
-        world2.won,
-        world2.peak,
-        world2.peaks_open,
-        world2.danger,
-        world2.map,
-        world2.lane,
-        world2.run_seed,
-        world2.drops,
-        world2.trail,
-        world2.trails_done,
-        world2.beacon,
-        world2.thorns,
-        world2.climb,
-        world2.ahead,
-        world2.hollow,
-        world2.hideaway,
-        world2.hollow_zone,
-        world2.sealed_zone,
-        world2.waves,
-        world2.wave_in,
-        world2.clock,
-        world2.golds,
-        world2.fell,
-        world2.combo,
-        world2.reading,
-        world2.demo,
-        world2.combos
-      );
-    } else {
-      return world2;
-    }
-  } else {
-    return world2;
-  }
-}
-__name(shot_hits, "shot_hits");
 function ricocheting(p2) {
   return p2.rebound && has3(p2, Rule$Ricochet$const);
 }
@@ -78140,15 +79113,34 @@ function strikes_act(world2, me3, dt2) {
       }
       let s$1 = _block$1;
       let _block$2;
-      let $22 = s$1.wait > 0 || rose;
+      let $22 = s$1.wait <= 0 && !rose && !(s$1.effect instanceof Puddle);
       if ($22) {
-        _block$2 = List$Empty$const;
+        let _block$32;
+        let $33 = s$1.follow;
+        if ($33) {
+          _block$32 = from;
+        } else {
+          _block$32 = prepend(
+            [mid2[0] - s$1.vx * dt2, mid2[1] - s$1.vy * dt2],
+            from
+          );
+        }
+        let hollow_from = _block$32;
+        _block$2 = break_hollow(w3, box3, hollow_from);
       } else {
-        _block$2 = filter(
-          w3.enemies,
+        _block$2 = w3;
+      }
+      let w$1 = _block$2;
+      let _block$3;
+      let $32 = s$1.wait > 0 || rose;
+      if ($32) {
+        _block$3 = List$Empty$const;
+      } else {
+        _block$3 = filter(
+          w$1.enemies,
           (e2) => {
             return alive(e2) && overlaps(box3, body(e2)) && reaches2(
-              w3.level,
+              w$1.level,
               from,
               box3,
               body(e2)
@@ -78156,7 +79148,7 @@ function strikes_act(world2, me3, dt2) {
           }
         );
       }
-      let over = _block$2;
+      let over = _block$3;
       let touching = filter(
         over,
         (e2) => {
@@ -78166,71 +79158,71 @@ function strikes_act(world2, me3, dt2) {
         }
       );
       let at_wall = any(
-        w3.level,
+        w$1.level,
         (r2) => {
           return !r2.one_way && overlaps(box3, r2);
         }
       );
       let bursts = flying_firebolt(s$1) && (!(touching instanceof Empty) || at_wall || rose);
       let lands = flying2 && (s$1.effect instanceof Acid && !(touching instanceof Empty) || any(
-        w3.level,
+        w$1.level,
         (r2) => {
           return overlaps(box3, r2) && (!r2.one_way || s$1.vy < 0 && was_over(
             r2
           ));
         }
       ));
-      let _block$3;
-      let $32 = bursts || flying2;
-      let $4 = s$1.pierce;
-      if ($32) {
-        _block$3 = List$Empty$const;
-      } else if ($4) {
-        _block$3 = touching;
-      } else {
-        _block$3 = take(touching, 1);
-      }
-      let targets2 = _block$3;
       let _block$4;
-      let $6 = s$1.effect instanceof Acid && has3(
+      let $4 = bursts || flying2;
+      let $5 = s$1.pierce;
+      if ($4) {
+        _block$4 = List$Empty$const;
+      } else if ($5) {
+        _block$4 = touching;
+      } else {
+        _block$4 = take(touching, 1);
+      }
+      let targets2 = _block$4;
+      let _block$5;
+      let $7 = s$1.effect instanceof Acid && has3(
         p2,
         Rule$Catalyst$const
       );
-      if ($6) {
-        _block$4 = catalyse(w3, targets2);
+      if ($7) {
+        _block$5 = catalyse(w$1, targets2);
       } else {
-        _block$4 = [w3, List$Empty$const];
+        _block$5 = [w$1, List$Empty$const];
       }
-      let $5 = _block$4;
-      let w$1 = $5[0];
-      let blasts = $5[1];
-      let _block$5;
+      let $6 = _block$5;
+      let w$2 = $6[0];
+      let blasts = $6[1];
+      let _block$6;
       if (blasts instanceof Empty) {
-        _block$5 = targets2;
+        _block$6 = targets2;
       } else {
-        _block$5 = map3(
+        _block$6 = map3(
           targets2,
           (e2) => {
-            let $72 = find(w$1.enemies, (c2) => {
+            let $82 = find(w$2.enemies, (c2) => {
               return c2.id === e2.id;
             });
             let current;
-            if ($72 instanceof Ok) {
-              current = $72[0];
+            if ($82 instanceof Ok) {
+              current = $82[0];
             } else {
               throw makeError(
                 "let_assert",
                 FILEPATH4,
                 "game",
-                6013,
+                5906,
                 "strikes_act",
                 "Pattern match failed, no pattern matched the value.",
                 {
-                  value: $72,
-                  start: 195728,
-                  end: 195811,
-                  pattern_start: 195739,
-                  pattern_end: 195750
+                  value: $82,
+                  start: 192434,
+                  end: 192517,
+                  pattern_start: 192445,
+                  pattern_end: 192456
                 }
               );
             }
@@ -78277,13 +79269,13 @@ function strikes_act(world2, me3, dt2) {
           }
         );
       }
-      let targets$1 = _block$5;
-      let w$2 = scald(w$1, s$1, box3, blasts);
-      let w$3 = hit_enemies(
-        w$2,
+      let targets$1 = _block$6;
+      let w$3 = scald(w$2, s$1, box3, blasts);
+      let w$4 = hit_enemies(
+        w$3,
         (() => {
-          let $72 = s$1.effect;
-          if ($72 instanceof Puddle) {
+          let $82 = s$1.effect;
+          if ($82 instanceof Puddle) {
             return List$Empty$const;
           } else {
             return targets$1;
@@ -78292,53 +79284,34 @@ function strikes_act(world2, me3, dt2) {
         element(s$1.effect),
         rebounding(p2, s$1.damage),
         (() => {
-          let $72 = far2(s$1);
-          if ($72) {
+          let $82 = far2(s$1);
+          if ($82) {
             return Crits$SureCrit$const;
           } else {
             return Crits$RollCrit$const;
           }
         })(),
         (e2) => {
-          let _block$62;
-          let $82 = s$1.effect;
-          if ($82 instanceof Shockwave) {
-            _block$62 = [7, 4];
-          } else if ($82 instanceof Hammer) {
-            _block$62 = [7, 4];
+          let _block$72;
+          let $92 = s$1.effect;
+          if ($92 instanceof Shockwave) {
+            _block$72 = [7, 4];
+          } else if ($92 instanceof Hammer) {
+            _block$72 = [7, 4];
           } else {
-            _block$62 = [4, 3];
+            _block$72 = [4, 3];
           }
-          let $72 = _block$62;
-          let kx = $72[0];
-          let ky = $72[1];
-          let skewer = skewer_way(s$1);
-          let $92 = s$1.form;
-          let $102 = skewer !== 0 && !is_boss(e2.kind);
-          let $112 = e2.x >= p2.x;
-          if ($102 && $92 instanceof Heavy) {
-            return [skewer * skewer_speed, 3];
-          } else if ($112) {
+          let $82 = _block$72;
+          let kx = $82[0];
+          let ky = $82[1];
+          let $102 = e2.x >= p2.x;
+          if ($102) {
             return [kx, ky];
           } else {
             return [0 - kx, ky];
           }
         }
       );
-      let _block$6;
-      let $7 = w$3.combos && !(s$1.form instanceof Plain2) && !(targets$1 instanceof Empty);
-      if ($7) {
-        _block$6 = shot_hits(
-          w$3,
-          s$1,
-          map3(targets$1, (e2) => {
-            return e2.id;
-          })
-        );
-      } else {
-        _block$6 = w$3;
-      }
-      let w$4 = _block$6;
       let ids = /* @__PURE__ */ __name((es2) => {
         return map3(es2, (e2) => {
           return e2.id;
@@ -79033,6 +80006,61 @@ function pricked(world2, targets2) {
   }
 }
 __name(pricked, "pricked");
+function payoff_rung(events, ids) {
+  return map3(
+    events,
+    (ev) => {
+      if (ev instanceof Hit) {
+        let h2 = ev;
+        let id3 = ev.id;
+        let $3 = contains(ids, id3);
+        if ($3) {
+          return new Hit(
+            h2.x,
+            h2.y,
+            h2.damage,
+            h2.crit,
+            h2.armor,
+            h2.plated,
+            h2.id,
+            max(h2.step, payoff),
+            h2.way_x,
+            h2.way_y
+          );
+        } else {
+          return h2;
+        }
+      } else {
+        return ev;
+      }
+    }
+  );
+}
+__name(payoff_rung, "payoff_rung");
+function flourish(e2, what) {
+  let b2 = body(e2);
+  return new Flourish(e2.x, b2.y + b2.h, what);
+}
+__name(flourish, "flourish");
+function against_wall(level, e2, way) {
+  let b2 = body(e2);
+  let gap = pin_gap;
+  let _block;
+  let $3 = way > 0;
+  if ($3) {
+    _block = new Rect(b2.x + b2.w, b2.y + 0.1, gap, b2.h - 0.2, false);
+  } else {
+    _block = new Rect(b2.x - gap, b2.y + 0.1, gap, b2.h - 0.2, false);
+  }
+  let sweep$1 = _block;
+  return way !== 0 && any(
+    level,
+    (r2) => {
+      return !r2.one_way && overlaps(sweep$1, r2);
+    }
+  );
+}
+__name(against_wall, "against_wall");
 function pin_hits(world2, a2, ids, dmg, way) {
   let fin = finisher(a2.form);
   let aloft = !player(world2).grounded;
@@ -79097,7 +80125,6 @@ function pin_hits(world2, a2, ids, dmg, way) {
                   pin.way,
                   pin.hurt,
                   pin.bowled,
-                  pin.skewer,
                   launch_air,
                   0,
                   launch_rest
@@ -79152,14 +80179,13 @@ function pin_hits(world2, a2, ids, dmg, way) {
                   pin.way,
                   pin.hurt,
                   pin.bowled,
-                  pin.skewer,
                   0,
                   pin.juggled,
                   pin.launch
                 )
               )
             ];
-          } else if (a2.form instanceof Bash && !boss2) {
+          } else if (a2.form instanceof Stab && !boss2) {
             return [
               marks4,
               new Enemy(
@@ -79207,7 +80233,6 @@ function pin_hits(world2, a2, ids, dmg, way) {
                   way,
                   dmg * bowl_share,
                   List$Empty$const,
-                  false,
                   0,
                   pin.juggled,
                   pin.launch
@@ -79262,7 +80287,6 @@ function pin_hits(world2, a2, ids, dmg, way) {
                   pin.way,
                   pin.hurt,
                   pin.bowled,
-                  pin.skewer,
                   0,
                   pin.juggled,
                   pin.launch
@@ -79319,7 +80343,6 @@ function pin_hits(world2, a2, ids, dmg, way) {
                 pin.way,
                 pin.hurt,
                 pin.bowled,
-                pin.skewer,
                 (() => {
                   let $33 = n2 >= juggles;
                   if ($33) {
@@ -79381,7 +80404,6 @@ function pin_hits(world2, a2, ids, dmg, way) {
                 pin.way,
                 pin.hurt,
                 pin.bowled,
-                pin.skewer,
                 pin.air,
                 pin.juggled,
                 pin.launch
@@ -79428,12 +80450,12 @@ function pin_hits(world2, a2, ids, dmg, way) {
   });
   let _block;
   let $1 = a2.form;
-  if ($1 instanceof Bash) {
-    _block = new Some([Status$Stun$const, bash_stun]);
+  if ($1 instanceof Stab) {
+    _block = new Some([Status$Stun$const, stab_stun]);
   } else if ($1 instanceof Heaved && $1.level === 2) {
     _block = new Some([Status$Stun$const, quake_stun]);
   } else if ($1 instanceof Rend) {
-    _block = new Some([Status$Stun$const, bash_stun]);
+    _block = new Some([Status$Stun$const, stab_stun]);
   } else {
     _block = Option$None$const;
   }
@@ -79460,8 +80482,8 @@ function pin_hits(world2, a2, ids, dmg, way) {
         e2,
         (() => {
           let $4 = a2.form;
-          if ($4 instanceof Bash) {
-            return "Bash";
+          if ($4 instanceof Stab) {
+            return "Stab";
           } else if ($4 instanceof Backstab) {
             return "Backstab";
           } else if ($4 instanceof Rend) {
@@ -80308,7 +81330,7 @@ function strike(world2, a2, box3) {
     }
     let dmg = _block$15;
     let _block$16;
-    let $13 = charged2(p$2);
+    let $13 = charged(p$2);
     if ($13 instanceof Some) {
       let rule2 = $13[0];
       _block$16 = dmg * charged_times(rule2);
@@ -80447,14 +81469,14 @@ function strike(world2, a2, box3) {
       let $142 = a2.form;
       if ($142 instanceof Plain2 && world2.combos && (p$3.sig.kind instanceof Chain || p$3.sig.kind instanceof Flurry)) {
         return string_push;
-      } else if ($142 instanceof Backhand) {
+      } else if ($142 instanceof Sweep) {
         return string_push;
-      } else if ($142 instanceof Bash) {
-        return bash_push;
+      } else if ($142 instanceof Stab) {
+        return stab_push;
       } else if ($142 instanceof Cross) {
         return string_push;
       } else if ($142 instanceof Rend) {
-        return bash_push;
+        return stab_push;
       } else {
         return 1;
       }
@@ -80577,7 +81599,7 @@ function strike(world2, a2, box3) {
       _pipe$8,
       ids,
       (() => {
-        let $16 = charged2(p$3);
+        let $16 = charged(p$3);
         if ($16 instanceof Some && $16[0] instanceof WindUp) {
           return new Some([Status$Stun$const, knockdown]);
         } else {
@@ -80591,7 +81613,7 @@ function strike(world2, a2, box3) {
       (() => {
         let $16 = a2.bash > 0;
         if ($16) {
-          return new Some([Status$Stun$const, bash_stun2]);
+          return new Some([Status$Stun$const, bash_stun]);
         } else {
           return Option$None$const;
         }
@@ -80783,42 +81805,6 @@ function owned(s2, owner) {
   );
 }
 __name(owned, "owned");
-function sig_shot(s2, form) {
-  let _block;
-  if (form instanceof Heavy) {
-    _block = heavy_size;
-  } else if (form instanceof Focused) {
-    let level = form.level;
-    _block = focus_size(level);
-  } else {
-    _block = 1;
-  }
-  let k2 = _block;
-  if (form instanceof Plain2) {
-    return s2;
-  } else {
-    return new Strike(
-      s2.effect,
-      s2.x - s2.w * (k2 - 1) / 2,
-      s2.y - s2.h * (k2 - 1) / 2,
-      s2.w * k2,
-      s2.h * k2,
-      s2.vx,
-      s2.vy,
-      s2.ttl,
-      s2.follow,
-      s2.pierce || isEqual(form, new Focused(2)),
-      s2.damage * power3(form),
-      s2.hit,
-      s2.wait,
-      s2.bounces,
-      s2.owner,
-      s2.weapon,
-      form
-    );
-  }
-}
-__name(sig_shot, "sig_shot");
 function arcane(p2) {
   let $3 = has3(p2, Rule$Arcanist$const);
   if ($3) {
@@ -81007,17 +81993,11 @@ function loose(world2, a2, effect, me3) {
       let _pipe$4 = map3(
         _pipe$3,
         (_capture) => {
-          return sig_shot(_capture, a2.form);
-        }
-      );
-      let _pipe$5 = map3(
-        _pipe$4,
-        (_capture) => {
           return owned(_capture, me3);
         }
       );
       return flat_map(
-        _pipe$5,
+        _pipe$4,
         (s2) => {
           let $33 = a2.charged;
           if ($33) {
@@ -81195,7 +82175,7 @@ function combat(world2, me3) {
   let p2 = player(world2);
   let _block;
   let $3 = p2.attack;
-  let $1 = charged2(p2);
+  let $1 = charged(p2);
   if ($3 instanceof Some && $1 instanceof Some && $3[0].time === 0) {
     let rule2 = $1[0];
     let _pipe = new World(
@@ -81466,7 +82446,8 @@ function combat(world2, me3) {
         }
         let a$1 = _block$1;
         let _pipe = strike(world$1, a$1, box3);
-        return parry(_pipe, box3);
+        let _pipe$1 = parry(_pipe, box3);
+        return break_hollow(_pipe$1, box3, middle2(p2));
       } else {
         return world$1;
       }
@@ -83793,77 +84774,78 @@ function halo(world2) {
       halo_h,
       false
     );
+    let world$1 = break_hollow(world2, box3, middle2(p2));
     let targets2 = filter(
-      world2.enemies,
+      world$1.enemies,
       (e2) => {
         return alive(e2) && overlaps(box3, body(e2)) && reaches2(
-          world2.level,
+          world$1.level,
           middle2(p2),
           box3,
           body(e2)
         );
       }
     );
-    let world$1 = new World(
-      world2.players,
-      world2.level,
-      world2.enemies,
-      world2.projectiles,
-      world2.strikes,
+    let world$2 = new World(
+      world$1.players,
+      world$1.level,
+      world$1.enemies,
+      world$1.projectiles,
+      world$1.strikes,
       append(
-        world2.events,
+        world$1.events,
         prepend(new Haloed(p2.x, p2.y, halo_w, halo_h), List$Empty$const)
       ),
-      world2.depth,
-      world2.cleared,
-      world2.doors,
-      world2.exits,
-      world2.spare,
-      world2.seed,
-      world2.tree,
-      world2.unlocked,
-      world2.npcs,
-      world2.time,
-      world2.kills,
-      world2.room_time,
-      world2.safe_x,
-      world2.sealed,
-      world2.plan,
-      world2.difficulty,
-      world2.hard_open,
-      world2.won,
-      world2.peak,
-      world2.peaks_open,
-      world2.danger,
-      world2.map,
-      world2.lane,
-      world2.run_seed,
-      world2.drops,
-      world2.trail,
-      world2.trails_done,
-      world2.beacon,
-      world2.thorns,
-      world2.climb,
-      world2.ahead,
-      world2.hollow,
-      world2.hideaway,
-      world2.hollow_zone,
-      world2.sealed_zone,
-      world2.waves,
-      world2.wave_in,
-      world2.clock,
-      world2.golds,
-      world2.fell,
-      world2.combo,
-      world2.reading,
-      world2.demo,
-      world2.combos
+      world$1.depth,
+      world$1.cleared,
+      world$1.doors,
+      world$1.exits,
+      world$1.spare,
+      world$1.seed,
+      world$1.tree,
+      world$1.unlocked,
+      world$1.npcs,
+      world$1.time,
+      world$1.kills,
+      world$1.room_time,
+      world$1.safe_x,
+      world$1.sealed,
+      world$1.plan,
+      world$1.difficulty,
+      world$1.hard_open,
+      world$1.won,
+      world$1.peak,
+      world$1.peaks_open,
+      world$1.danger,
+      world$1.map,
+      world$1.lane,
+      world$1.run_seed,
+      world$1.drops,
+      world$1.trail,
+      world$1.trails_done,
+      world$1.beacon,
+      world$1.thorns,
+      world$1.climb,
+      world$1.ahead,
+      world$1.hollow,
+      world$1.hideaway,
+      world$1.hollow_zone,
+      world$1.sealed_zone,
+      world$1.waves,
+      world$1.wave_in,
+      world$1.clock,
+      world$1.golds,
+      world$1.fell,
+      world$1.combo,
+      world$1.reading,
+      world$1.demo,
+      world$1.combos
     );
     if (targets2 instanceof Empty) {
-      return world$1;
+      return world$2;
     } else {
-      let world$2 = hit_enemies(
-        world$1,
+      let world$3 = hit_enemies(
+        world$2,
         targets2,
         Element$Magic$const,
         swing_damage(p2) * p2.weapon.power,
@@ -83872,7 +84854,7 @@ function halo(world2) {
           return [0, -4];
         }
       );
-      let q2 = player(world$2);
+      let q2 = player(world$3);
       return new World(
         prepend(
           new Player(
@@ -83981,57 +84963,57 @@ function halo(world2) {
             q2.recoil,
             q2.sig
           ),
-          others(world$2)
+          others(world$3)
         ),
-        world$2.level,
-        world$2.enemies,
-        world$2.projectiles,
-        world$2.strikes,
-        world$2.events,
-        world$2.depth,
-        world$2.cleared,
-        world$2.doors,
-        world$2.exits,
-        world$2.spare,
-        world$2.seed,
-        world$2.tree,
-        world$2.unlocked,
-        world$2.npcs,
-        world$2.time,
-        world$2.kills,
-        world$2.room_time,
-        world$2.safe_x,
-        world$2.sealed,
-        world$2.plan,
-        world$2.difficulty,
-        world$2.hard_open,
-        world$2.won,
-        world$2.peak,
-        world$2.peaks_open,
-        world$2.danger,
-        world$2.map,
-        world$2.lane,
-        world$2.run_seed,
-        world$2.drops,
-        world$2.trail,
-        world$2.trails_done,
-        world$2.beacon,
-        world$2.thorns,
-        world$2.climb,
-        world$2.ahead,
-        world$2.hollow,
-        world$2.hideaway,
-        world$2.hollow_zone,
-        world$2.sealed_zone,
-        world$2.waves,
-        world$2.wave_in,
-        world$2.clock,
-        world$2.golds,
-        world$2.fell,
-        world$2.combo,
-        world$2.reading,
-        world$2.demo,
-        world$2.combos
+        world$3.level,
+        world$3.enemies,
+        world$3.projectiles,
+        world$3.strikes,
+        world$3.events,
+        world$3.depth,
+        world$3.cleared,
+        world$3.doors,
+        world$3.exits,
+        world$3.spare,
+        world$3.seed,
+        world$3.tree,
+        world$3.unlocked,
+        world$3.npcs,
+        world$3.time,
+        world$3.kills,
+        world$3.room_time,
+        world$3.safe_x,
+        world$3.sealed,
+        world$3.plan,
+        world$3.difficulty,
+        world$3.hard_open,
+        world$3.won,
+        world$3.peak,
+        world$3.peaks_open,
+        world$3.danger,
+        world$3.map,
+        world$3.lane,
+        world$3.run_seed,
+        world$3.drops,
+        world$3.trail,
+        world$3.trails_done,
+        world$3.beacon,
+        world$3.thorns,
+        world$3.climb,
+        world$3.ahead,
+        world$3.hollow,
+        world$3.hideaway,
+        world$3.hollow_zone,
+        world$3.sealed_zone,
+        world$3.waves,
+        world$3.wave_in,
+        world$3.clock,
+        world$3.golds,
+        world$3.fell,
+        world$3.combo,
+        world$3.reading,
+        world$3.demo,
+        world$3.combos
       );
     }
   } else {
@@ -84072,16 +85054,16 @@ function sig_swing(p2, input, dir) {
   if (dir instanceof Forward) {
     if ($3 instanceof Chain) {
       let $1 = sig.count;
-      let $22 = p2.poise <= string_window;
+      let $22 = p2.poise <= knight_window;
       if ($22) {
         if ($1 === 1) {
           return [
-            Form$Backhand$const,
+            Form$Sweep$const,
             new Sig(sig.kind, 2, sig.spoiled)
           ];
         } else if ($1 === 2) {
           return [
-            Form$Bash$const,
+            Form$Stab$const,
             new Sig(sig.kind, 0, sig.spoiled)
           ];
         } else {
@@ -84146,113 +85128,49 @@ function sig_swing(p2, input, dir) {
       } else {
         return [Form$Plain$const, new Sig(sig.kind, 0, sig.spoiled)];
       }
-    } else if ($3 instanceof Volley) {
-      let $1 = p2.poise <= volley_window;
-      let $22 = sig.count + 1;
-      if ($1) {
-        let n2 = $22;
-        if (n2 >= volley) {
-          return [
-            Form$Heavy$const,
-            new Sig(sig.kind, 0, sig.spoiled)
-          ];
-        } else {
-          let n$1 = $22;
-          return [
-            Form$Plain$const,
-            new Sig(sig.kind, n$1, sig.spoiled)
-          ];
-        }
-      } else {
-        return [Form$Plain$const, new Sig(sig.kind, 1, sig.spoiled)];
-      }
     } else {
       return [Form$Plain$const, new Sig(sig.kind, 0, false)];
     }
-  } else if (dir instanceof Up2) {
-    if ($3 instanceof Flurry) {
-      let on5 = p2.poise <= string_window;
-      let $1 = sig.count;
-      if (on5) {
-        if (dir instanceof Forward) {
-          if ($1 === 1) {
-            return [
-              Form$Cross$const,
-              new Sig(sig.kind, 2, sig.spoiled)
-            ];
-          } else if ($1 === 2) {
-            return [
-              Form$Rend$const,
-              new Sig(sig.kind, 0, sig.spoiled)
-            ];
-          } else {
-            return [
-              Form$Plain$const,
-              new Sig(sig.kind, 1, sig.spoiled)
-            ];
-          }
-        } else if (dir instanceof Up2 && $1 === 2) {
+  } else if (dir instanceof Up2 && $3 instanceof Flurry) {
+    let on5 = p2.poise <= string_window;
+    let $1 = sig.count;
+    if (on5) {
+      if (dir instanceof Forward) {
+        if ($1 === 1) {
           return [
-            Form$Launcher$const,
+            Form$Cross$const,
+            new Sig(sig.kind, 2, sig.spoiled)
+          ];
+        } else if ($1 === 2) {
+          return [
+            Form$Rend$const,
             new Sig(sig.kind, 0, sig.spoiled)
           ];
         } else {
           return [
             Form$Plain$const,
-            new Sig(sig.kind, 0, sig.spoiled)
+            new Sig(sig.kind, 1, sig.spoiled)
           ];
         }
-      } else if (dir instanceof Forward) {
-        return [Form$Plain$const, new Sig(sig.kind, 1, sig.spoiled)];
+      } else if (dir instanceof Up2 && $1 === 2) {
+        return [
+          Form$Launcher$const,
+          new Sig(sig.kind, 0, sig.spoiled)
+        ];
       } else {
         return [Form$Plain$const, new Sig(sig.kind, 0, sig.spoiled)];
       }
-    } else if ($3 instanceof Volley) {
-      let $1 = p2.poise <= volley_window;
-      let $22 = sig.count + 1;
-      if ($1) {
-        let n2 = $22;
-        if (n2 >= volley) {
-          return [
-            Form$Heavy$const,
-            new Sig(sig.kind, 0, sig.spoiled)
-          ];
-        } else {
-          let n$1 = $22;
-          return [
-            Form$Plain$const,
-            new Sig(sig.kind, n$1, sig.spoiled)
-          ];
-        }
-      } else {
-        return [Form$Plain$const, new Sig(sig.kind, 1, sig.spoiled)];
-      }
-    } else {
-      return [Form$Plain$const, new Sig(sig.kind, 0, false)];
-    }
-  } else if ($3 instanceof Volley) {
-    let $1 = p2.poise <= volley_window;
-    let $22 = sig.count + 1;
-    if ($1) {
-      let n2 = $22;
-      if (n2 >= volley) {
-        return [Form$Heavy$const, new Sig(sig.kind, 0, sig.spoiled)];
-      } else {
-        let n$1 = $22;
-        return [
-          Form$Plain$const,
-          new Sig(sig.kind, n$1, sig.spoiled)
-        ];
-      }
-    } else {
+    } else if (dir instanceof Forward) {
       return [Form$Plain$const, new Sig(sig.kind, 1, sig.spoiled)];
+    } else {
+      return [Form$Plain$const, new Sig(sig.kind, 0, sig.spoiled)];
     }
   } else {
     return [Form$Plain$const, new Sig(sig.kind, 0, false)];
   }
 }
 __name(sig_swing, "sig_swing");
-function swing(p2, input, charged3, combos2) {
+function swing(p2, input, charged2, combos2) {
   let down = input.move_y < -0.5 && (!p2.grounded || isEqual(
     shot(p2),
     new Some(Effect$Acid$const)
@@ -84357,10 +85275,16 @@ function swing(p2, input, charged3, combos2) {
         0,
         List$Empty$const,
         0,
-        windup(p2),
+        (() => {
+          if (form instanceof Sweep) {
+            return windup(p2) + 0.05;
+          } else {
+            return windup(p2);
+          }
+        })(),
         has3(p2, Rule$CalledShot$const) && p2.poise >= called_wait,
         bash_grade(p2),
-        charged3,
+        charged2,
         !(dir$1 instanceof Forward) && absolute_value2(input.move_x) > 0.5 && (contains(
           prepend(
             new Some(Effect$Arrow$const),
@@ -84866,7 +85790,7 @@ function heave(p2, input, dt2) {
       } else {
         let level = $1;
         let p$2 = swing(p$1, input, false, true);
-        let form = charged(p$2.sig.kind, level);
+        let form = new Heaved(level);
         return new Player(
           p$2.x,
           p$2.y,
@@ -85106,8 +86030,6 @@ function heaves(p2) {
     let $3 = p2.sig.kind;
     if ($3 instanceof Heave) {
       return shot(p2) instanceof None;
-    } else if ($3 instanceof Focus) {
-      return isEqual(shot(p2), new Some(Effect$Bolt$const));
     } else {
       return false;
     }
@@ -86716,32 +87638,49 @@ function move(p2, level, dt2) {
     _block = 0;
   }
   let reach$1 = _block;
+  let _block$1;
+  let $1 = p2.attack;
+  if ($1 instanceof Some && $1[0].form instanceof Stab) {
+    let t2 = $1[0].time;
+    if (t2 < 0.1) {
+      _block$1 = p2.vx + p2.facing * 4;
+    } else {
+      _block$1 = p2.vx;
+    }
+  } else {
+    _block$1 = p2.vx;
+  }
+  let vx = _block$1;
   let m2 = collide_assisted(
-    new Motion(p2.x, p2.y, p2.vx, p2.vy, p2.grounded, p2.on_platform, p2.wall),
+    new Motion(p2.x, p2.y, vx, p2.vy, p2.grounded, p2.on_platform, p2.wall),
     width2,
     height2,
     level,
     dt2,
     reach$1
   );
-  let $1 = sides2(level);
-  let lo2 = $1[0];
-  let hi2 = $1[1];
-  let _block$1;
-  let $22 = hi2 - lo2 > width2;
-  if ($22) {
-    _block$1 = clamp2(m2.x, lo2 + width2 / 2, hi2 - width2 / 2);
+  let $22 = sides2(level);
+  let lo2 = $22[0];
+  let hi2 = $22[1];
+  let _block$2;
+  let $32 = hi2 - lo2 > width2;
+  if ($32) {
+    _block$2 = clamp2(m2.x, lo2 + width2 / 2, hi2 - width2 / 2);
   } else {
-    _block$1 = m2.x;
+    _block$2 = m2.x;
   }
-  let x2 = _block$1;
+  let x2 = _block$2;
   return new Player(
     x2,
     m2.y,
     (() => {
-      let $32 = x2 === m2.x;
-      if ($32) {
-        return m2.vx;
+      let $4 = x2 === m2.x;
+      if ($4) {
+        if (vx !== p2.vx && m2.vx === vx) {
+          return p2.vx;
+        } else {
+          return m2.vx;
+        }
       } else {
         return 0;
       }
@@ -89699,7 +90638,8 @@ function advance2(world2, inputs, dt2, prep) {
         let p2 = players.head;
         return hard_landing(b2, p2);
       }
-    })()
+    })(),
+    dt2
   );
   let _pipe$19 = ((w2) => {
     if (befores instanceof Empty) {
@@ -89936,16 +90876,6 @@ function beat_flash(world2) {
   );
 }
 __name(beat_flash, "beat_flash");
-function swing_form(p2) {
-  let $3 = p2.attack;
-  if ($3 instanceof Some) {
-    let a2 = $3[0];
-    return a2.form;
-  } else {
-    return Form$Plain$const;
-  }
-}
-__name(swing_form, "swing_form");
 function stab_slash(p2, r2) {
   let $3 = stabs(p2.weapon);
   if ($3 === 1) {
@@ -91333,15 +92263,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10853,
+        11037,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 361863,
-          end: 361914,
-          pattern_start: 361874,
-          pattern_end: 361882
+          start: 368062,
+          end: 368113,
+          pattern_start: 368073,
+          pattern_end: 368081
         }
       );
     }
@@ -91353,15 +92283,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        10855,
+        11039,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 361979,
-          end: 362041,
-          pattern_start: 361990,
-          pattern_end: 362008
+          start: 368178,
+          end: 368240,
+          pattern_start: 368189,
+          pattern_end: 368207
         }
       );
     } else {
@@ -91371,15 +92301,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          10855,
+          11039,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 361979,
-            end: 362041,
-            pattern_start: 361990,
-            pattern_end: 362008
+            start: 368178,
+            end: 368240,
+            pattern_start: 368189,
+            pattern_end: 368207
           }
         );
       } else {
@@ -91816,6 +92746,8 @@ function dig_hollow(world2, strong, seed) {
           h2.spent,
           h2.hearts,
           h2.inside,
+          h2.open,
+          h2.crumble,
           h2.seal,
           remainderInt(absolute_value(seed), count2()),
           h2.guest
@@ -91896,6 +92828,8 @@ function dig_sealed(world2, bash, seed) {
           h2.spent,
           h2.hearts,
           h2.inside,
+          h2.open,
+          h2.crumble,
           h2.seal,
           remainderInt(absolute_value(seed), count2()),
           h2.guest
@@ -91980,6 +92914,8 @@ function host(world2, n2) {
           h2.spent,
           h2.hearts,
           h2.inside,
+          h2.open,
+          h2.crumble,
           h2.seal,
           h2.layout,
           guest$1
@@ -92053,17 +92989,1149 @@ function boss_in_view(world2, py, half_h) {
   );
 }
 __name(boss_in_view, "boss_in_view");
-function hollow_face(h2) {
-  let $3 = h2.face;
-  if ($3 instanceof Ceiling) {
+function face_name(face) {
+  if (face instanceof Ceiling) {
     return "ceiling";
-  } else if ($3 instanceof WallLeft) {
+  } else if (face instanceof WallLeft) {
     return "left";
   } else {
     return "right";
   }
 }
+__name(face_name, "face_name");
+function hollow_face(h2) {
+  return face_name(h2.face);
+}
 __name(hollow_face, "hollow_face");
+
+// settings.js
+var STORE = "trip.settings";
+var GLYPHS = ["auto", "xbox", "playstation", "nintendo"];
+var TEXT_SIZES = [100, 125, 150];
+var valid2 = {
+  calm: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "calm"),
+  dim: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "dim"),
+  glyphs: /* @__PURE__ */ __name((v3) => GLYPHS.includes(v3), "glyphs"),
+  text: /* @__PURE__ */ __name((v3) => TEXT_SIZES.includes(v3), "text"),
+  shake: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "shake"),
+  rumble: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "rumble"),
+  heartbeat: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "heartbeat")
+};
+function parseSettings(text2, systemCalm2) {
+  const chosen2 = {};
+  try {
+    const saved = JSON.parse(text2 || "null");
+    for (const k2 of Object.keys(valid2)) if (valid2[k2](saved?.[k2])) chosen2[k2] = saved[k2];
+  } catch {
+  }
+  return { chosen: chosen2, calm: chosen2.calm ?? systemCalm2, dim: chosen2.dim ?? false, glyphs: chosen2.glyphs ?? "auto", text: chosen2.text ?? 100, shake: chosen2.shake ?? true, rumble: chosen2.rumble ?? true, heartbeat: chosen2.heartbeat ?? true };
+}
+__name(parseSettings, "parseSettings");
+var systemCalm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+var chosen = {};
+try {
+  ({ chosen } = parseSettings(localStorage.getItem(STORE), systemCalm));
+} catch {
+}
+var calm = false;
+var dim = false;
+var glyphs = "auto";
+var text = 100;
+var shake = true;
+var rumble = true;
+var heartbeat = true;
+function apply() {
+  ({ calm, dim, glyphs, text, shake, rumble, heartbeat } = parseSettings(JSON.stringify(chosen), systemCalm));
+  if (typeof document === "undefined") return;
+  document.documentElement.classList.toggle("calm", calm);
+  document.documentElement.classList.toggle("noflash", dim);
+  document.documentElement.style.setProperty("--ts", text / 100);
+}
+__name(apply, "apply");
+apply();
+function set(k2, v3) {
+  chosen[k2] = v3;
+  try {
+    localStorage.setItem(STORE, JSON.stringify(chosen));
+  } catch {
+  }
+  apply();
+}
+__name(set, "set");
+var toggleCalm = /* @__PURE__ */ __name(() => set("calm", !calm), "toggleCalm");
+var toggleDim = /* @__PURE__ */ __name(() => set("dim", !dim), "toggleDim");
+var toggleShake = /* @__PURE__ */ __name(() => set("shake", !shake), "toggleShake");
+var toggleRumble = /* @__PURE__ */ __name(() => set("rumble", !rumble), "toggleRumble");
+var toggleHeartbeat = /* @__PURE__ */ __name(() => set("heartbeat", !heartbeat), "toggleHeartbeat");
+var step3 = /* @__PURE__ */ __name((list, v3, d2) => list[(list.indexOf(v3) + d2 + list.length) % list.length], "step");
+var stepGlyphs = /* @__PURE__ */ __name((d2) => set("glyphs", step3(GLYPHS, glyphs, d2)), "stepGlyphs");
+var stepText = /* @__PURE__ */ __name((d2) => set("text", step3(TEXT_SIZES, text, d2)), "stepText");
+
+// padnames.js
+var NAMES = {
+  playstation: { A: "\u2715", B: "\u25CB", X: "\u25A1", Y: "\u25B3", LB: "L1", RB: "R1", LT: "L2", RT: "R2", Select: "Share", Start: "Options" },
+  nintendo: { A: "B", B: "A", X: "Y", Y: "X", LB: "L", RB: "R", LT: "ZL", RT: "ZR", Select: "\u2212", Start: "+", L: "L Stick" }
+};
+var idFamily = /* @__PURE__ */ __name((gp2) => {
+  const id3 = gp2?.id ?? "";
+  if (/054c|playstation|dualsense|dualshock/i.test(id3)) return "playstation";
+  if (/057e|nintendo|pro controller|joy-con/i.test(id3)) return "nintendo";
+  return "xbox";
+}, "idFamily");
+var padFamily = /* @__PURE__ */ __name((gp2) => glyphs === "auto" ? idFamily(gp2) : glyphs, "padFamily");
+var padName = /* @__PURE__ */ __name((b2, gp2) => NAMES[padFamily(gp2)]?.[b2] ?? b2, "padName");
+var buttonOr = /* @__PURE__ */ __name((b2, key5, gp2) => gp2 ? padName(b2, gp2) : key5, "buttonOr");
+
+// build.js
+var playtest = true ? true : true;
+
+// options.js
+var ACTIONS = [
+  { id: "jump", name: "Jump" },
+  { id: "attack", name: "Attack" },
+  { id: "dash", name: "Dash" },
+  { id: "up", name: "Use / aim up" },
+  { id: "tree", name: "Tree" }
+];
+var DEFAULTS = {
+  keys: { jump: ["Space", "KeyK"], attack: ["KeyJ", null], dash: ["ShiftLeft", "KeyL"], up: ["KeyW", "ArrowUp"], tree: ["KeyT", "Tab"] },
+  pad: { jump: [0], attack: [2], dash: [4, 5, 6, 7], up: [12], tree: [8] }
+};
+var FIXED_KEYS = {
+  Escape: "opens Options",
+  KeyA: "moves left",
+  KeyD: "moves right",
+  KeyS: "moves down",
+  ArrowLeft: "moves left",
+  ArrowRight: "moves right",
+  ArrowDown: "moves down",
+  KeyN: "toggles sound",
+  KeyO: "toggles run uploads",
+  ...playtest && { KeyB: "shows the body box", KeyP: "saves the run log", KeyF: "opens a playtest note" }
+};
+var FIXED_PAD = { 9: "opens Options", ...playtest && { 10: "opens a playtest note" }, 13: "moves down", 14: "moves left", 15: "moves right", 16: "is a system button" };
+var PAD_NAMES = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Select", "Start", "L3", "R3", "D-pad \u2191", "D-pad \u2193", "D-pad \u2190", "D-pad \u2192", "Home"];
+var STORE2 = "trip.controls";
+var copy = /* @__PURE__ */ __name((b2) => ({ keys: Object.fromEntries(Object.entries(b2.keys).map(([k2, v3]) => [k2, [...v3]])), pad: Object.fromEntries(Object.entries(b2.pad).map(([k2, v3]) => [k2, [...v3]])) }), "copy");
+var menuButton = /* @__PURE__ */ __name((n2) => n2 === 0 || n2 === 1, "menuButton");
+function load3() {
+  const b2 = copy(DEFAULTS);
+  try {
+    const s2 = JSON.parse(localStorage.getItem(STORE2) || "null");
+    for (const { id: id3 } of ACTIONS) {
+      const k2 = s2?.keys?.[id3], p2 = s2?.pad?.[id3];
+      if (Array.isArray(k2) && k2.length === 2 && k2.every((c2) => c2 === null || typeof c2 === "string" && !FIXED_KEYS[c2]) && k2.some(Boolean)) b2.keys[id3] = k2;
+      if (Array.isArray(p2) && p2.length && p2.every((n2) => Number.isInteger(n2) && n2 >= 0 && n2 < 17 && !FIXED_PAD[n2])) b2.pad[id3] = p2;
+    }
+  } catch {
+  }
+  if (b2.pad.tree.some(menuButton)) {
+    const free = [8, 3, 11, 4, 5, 6, 7, 2, 12].find((n2) => !Object.values(b2.pad).some((buttons) => buttons.includes(n2)));
+    b2.pad.tree = b2.pad.tree.filter((n2) => !menuButton(n2));
+    if (!b2.pad.tree.length) b2.pad.tree = [free ?? 8];
+  }
+  return b2;
+}
+__name(load3, "load");
+var binds = load3();
+var save = /* @__PURE__ */ __name(() => {
+  try {
+    localStorage.setItem(STORE2, JSON.stringify(binds));
+  } catch {
+  }
+}, "save");
+globalThis.addEventListener?.("storage", (e2) => {
+  if (e2.key === STORE2 || e2.key === null) binds = load3();
+});
+var boundKeys = /* @__PURE__ */ __name((id3) => binds.keys[id3].filter(Boolean), "boundKeys");
+var boundPad = /* @__PURE__ */ __name((id3) => binds.pad[id3], "boundPad");
+var keyName = /* @__PURE__ */ __name((c2) => {
+  if (!c2) return "";
+  if (c2.startsWith("Key")) return c2.slice(3);
+  if (c2.startsWith("Digit")) return c2.slice(5);
+  if (c2.startsWith("Numpad")) return "Num " + c2.slice(6);
+  const named = {
+    Space: "Space",
+    ShiftLeft: "Shift",
+    ShiftRight: "Right Shift",
+    ControlLeft: "Ctrl",
+    ControlRight: "Right Ctrl",
+    AltLeft: "Alt",
+    AltRight: "Right Alt",
+    MetaLeft: "Cmd",
+    MetaRight: "Right Cmd",
+    ArrowUp: "\u2191",
+    Enter: "Enter",
+    Backquote: "`",
+    Minus: "-",
+    Equal: "=",
+    BracketLeft: "[",
+    BracketRight: "]",
+    Backslash: "\\",
+    Semicolon: ";",
+    Quote: "'",
+    Comma: ",",
+    Period: ".",
+    Slash: "/",
+    CapsLock: "Caps Lock",
+    Backspace: "Backspace"
+  };
+  return named[c2] ?? c2;
+}, "keyName");
+var buttonName = /* @__PURE__ */ __name((n2, gp2) => padName(PAD_NAMES[n2] ?? `Button ${n2}`, gp2), "buttonName");
+var keyHint = /* @__PURE__ */ __name((id3, most2 = 1) => boundKeys(id3).slice(0, most2).map(keyName).join(" / "), "keyHint");
+var padHint = /* @__PURE__ */ __name((id3, gp2, most2 = 2) => boundPad(id3).slice(0, most2).map((n2) => buttonName(n2, gp2)).join(" / "), "padHint");
+function bindKey(id3, s2, code) {
+  if (FIXED_KEYS[code]) return [false, `${keyName(code)} ${FIXED_KEYS[code]}. Choose another key.`];
+  const old = binds.keys[id3][s2];
+  if (old === code) return [true, ""];
+  let note = "";
+  for (const { id: other, name: name4 } of ACTIONS) {
+    const t2 = binds.keys[other].indexOf(code);
+    if (t2 < 0) continue;
+    if (other !== id3 && !old && !binds.keys[other][1 - t2]) return [false, `${keyName(code)} is ${name4}'s only key. Choose another.`];
+    binds.keys[other][t2] = other === id3 ? null : old;
+    if (other === id3) note = old ? `${name4}: ${keyName(code)} only. ${keyName(old)} cleared.` : "";
+    else note = old ? `${keyName(code)} moved here. ${name4} now uses ${keyName(old)}.` : `${keyName(code)} reassigned from ${name4}.`;
+  }
+  binds.keys[id3][s2] = code;
+  save();
+  return [true, note];
+}
+__name(bindKey, "bindKey");
+function bindPad(id3, n2) {
+  if (FIXED_PAD[n2]) return [false, `${buttonName(n2, padNow)} ${FIXED_PAD[n2]}. Choose another.`];
+  const old = binds.pad[id3];
+  if (id3 === "tree" && menuButton(n2) || binds.pad.tree.includes(n2) && binds.pad.tree.length === 1 && old.some(menuButton)) {
+    return [false, "Tree needs a button other than " + buttonName(0, padNow) + " or " + buttonName(1, padNow) + "."];
+  }
+  if (old.length === 1 && old[0] === n2) return [true, ""];
+  let note = "";
+  for (const { id: other, name: name4 } of ACTIONS) {
+    if (other === id3 || !binds.pad[other].includes(n2)) continue;
+    binds.pad[other] = binds.pad[other].filter((b2) => b2 !== n2);
+    if (!binds.pad[other].length) binds.pad[other] = old;
+    note = `${buttonName(n2, padNow)} moved here. ${name4} now uses ${padHint(other, padNow, 4)}.`;
+  }
+  binds.pad[id3] = [n2];
+  save();
+  return [true, note];
+}
+__name(bindPad, "bindPad");
+function clearKey(id3, s2) {
+  const other = binds.keys[id3][1 - s2];
+  if (!other) return `${ACTIONS.find((a2) => a2.id === id3).name} needs at least one key.`;
+  binds.keys[id3][s2] = null;
+  save();
+  return "";
+}
+__name(clearKey, "clearKey");
+function reset() {
+  binds = copy(DEFAULTS);
+  try {
+    localStorage.removeItem(STORE2);
+  } catch {
+  }
+}
+__name(reset, "reset");
+var padNow = null;
+var TABS = [
+  { id: "game", name: "Game" },
+  { id: "controls", name: "Controls" },
+  { id: "audio", name: "Audio" },
+  { id: "display", name: "Display" },
+  { id: "lab", name: "Visual lab" },
+  { id: "playtest", name: "Playtest" }
+];
+var tabsFor = /* @__PURE__ */ __name(({ playtest: playtest2, playing }) => TABS.filter((t2) => (t2.id !== "playtest" || playtest2) && (t2.id !== "game" || playing)), "tabsFor");
+function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__PURE__ */ __name(() => {
+}, "sound") }) {
+  const el2 = document.createElement("div");
+  el2.id = "options";
+  el2.setAttribute("role", "dialog");
+  el2.setAttribute("aria-label", "Options");
+  document.body.appendChild(el2);
+  let open = false, playing = true, tab = "game", guiding = false, row = 0, col = 0, waiting = null, note = "", padPrev = {}, held3 = null, lastMove = 0;
+  let typing = null;
+  const tabs = /* @__PURE__ */ __name(() => tabsFor({ playtest, playing }), "tabs");
+  const rows2 = /* @__PURE__ */ __name(() => [
+    ...tab === "game" ? [{ kind: "close", name: "Resume game" }, { kind: "guide", name: "HUD guide" }] : [],
+    ...tab === "controls" ? ACTIONS.map((a2) => ({ kind: "bind", ...a2 })) : [],
+    ...(extra[tab] ?? []).filter((r2) => !r2.shown || r2.shown()).map((r2) => ({ kind: "setting", ...r2 })),
+    ...tab === "controls" ? [{ kind: "reset", name: "Restore default controls" }] : []
+  ], "rows");
+  function show(inPlay = true) {
+    if (inPlay) sound("ui.pause");
+    open = true;
+    playing = inPlay;
+    tab = tabs()[0].id;
+    row = 0;
+    col = 0;
+    waiting = null;
+    typing = null;
+    note = "";
+    el2.classList.toggle("over-title", !inPlay);
+    render();
+  }
+  __name(show, "show");
+  function close() {
+    if (open) sound("ui.back");
+    open = false;
+    guiding = false;
+    waiting = null;
+    typing = null;
+    render();
+  }
+  __name(close, "close");
+  function toTab(d2) {
+    const ts2 = tabs(), i2 = ts2.findIndex((t2) => t2.id === tab);
+    tab = ts2[(i2 + d2 + ts2.length) % ts2.length].id;
+    row = 0;
+    col = 0;
+    note = "";
+    sound("ui.move");
+    render();
+  }
+  __name(toTab, "toTab");
+  function showGuide(on5 = true) {
+    if (playing) {
+      guiding = on5;
+      render();
+    }
+  }
+  __name(showGuide, "showGuide");
+  function move3(dr2, dc2) {
+    if (typing) return stepSlot(dr2, dc2);
+    const rs2 = rows2();
+    if (dr2) row = (row + dr2 + rs2.length) % rs2.length;
+    if (dc2 && rs2[row].kind === "bind") col = (col + dc2 + 3) % 3;
+    else if (dc2 && rs2[row].step) note = rs2[row].step(dc2) ?? "";
+    sound("ui.move");
+    render();
+  }
+  __name(move3, "move");
+  function activate2(byPad) {
+    const r2 = rows2()[row];
+    note = "";
+    if (r2.kind === "bind") {
+      if (byPad && col < 2) col = 2;
+      waiting = { id: r2.id, slot: col };
+    } else if (r2.entry) typing = { slots: Array(r2.entry.size).fill(""), at: 0 };
+    else if (r2.kind === "setting" || r2.kind === "command") note = (r2.run ?? r2.flip)?.() ?? "";
+    else if (r2.kind === "guide") showGuide();
+    else if (r2.kind === "reset") {
+      reset();
+      note = "Controls reset.";
+    } else return close();
+    sound("ui.confirm");
+    if (open) render();
+  }
+  __name(activate2, "activate");
+  function stepSlot(dr2, dc2) {
+    const { chars: chars2 } = rows2()[row].entry, s2 = typing.slots;
+    if (dc2) typing.at = Math.min(Math.max(typing.at + dc2, 0), s2.length - 1);
+    if (dr2) {
+      const cycle2 = ["", ...chars2];
+      s2[typing.at] = cycle2[(cycle2.indexOf(s2[typing.at]) - dr2 + cycle2.length) % cycle2.length];
+    }
+    sound("ui.move");
+    render();
+  }
+  __name(stepSlot, "stepSlot");
+  function typeSlot(ch2) {
+    if (!rows2()[row].entry.chars.includes(ch2)) return;
+    typing.slots[typing.at] = ch2;
+    typing.at = Math.min(typing.at + 1, typing.slots.length - 1);
+    render();
+  }
+  __name(typeSlot, "typeSlot");
+  function endEntry(keep2) {
+    if (keep2) {
+      const [done3, said] = rows2()[row].entry.enter(typing.slots.join(""));
+      note = said;
+      if (!done3) return render();
+      sound("ui.confirm");
+    } else note = "";
+    typing = null;
+    render();
+  }
+  __name(endEntry, "endEntry");
+  function key5(e2) {
+    if (!open) return false;
+    e2.preventDefault();
+    const c2 = e2.code;
+    if (guiding) {
+      if (!e2.repeat && ["Escape", "KeyH", "Enter", "Space"].includes(c2)) showGuide(false);
+      return true;
+    }
+    if (typing) {
+      const arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+      if (arrows[c2]) stepSlot(...arrows[c2]);
+      else if (e2.repeat) return true;
+      else if (c2 === "Enter") endEntry(true);
+      else if (c2 === "Escape") endEntry(false);
+      else if (c2 === "Backspace" || c2 === "Delete") {
+        if (!typing.slots[typing.at] && c2 === "Backspace") typing.at = Math.max(typing.at - 1, 0);
+        typing.slots[typing.at] = "";
+        render();
+      } else if (e2.key?.length === 1) typeSlot(e2.key.toUpperCase());
+      return true;
+    }
+    if (waiting) {
+      if (e2.repeat) return true;
+      if (c2 === "Escape") {
+        waiting = null;
+        note = "";
+      } else if (waiting.slot === 2) note = "Press a pad button \xB7 Esc to cancel";
+      else if (c2 === "Backspace" || c2 === "Delete") {
+        note = clearKey(waiting.id, waiting.slot);
+        waiting = null;
+      } else {
+        const [done3, said] = bindKey(waiting.id, waiting.slot, c2);
+        note = said;
+        if (done3) waiting = null;
+      }
+      render();
+      return true;
+    }
+    const dirs = { ArrowUp: [-1, 0], KeyW: [-1, 0], ArrowDown: [1, 0], KeyS: [1, 0], ArrowLeft: [0, -1], KeyA: [0, -1], ArrowRight: [0, 1], KeyD: [0, 1] };
+    if (dirs[c2]) move3(...dirs[c2]);
+    else if (e2.repeat) return true;
+    else if (c2 === "KeyQ" || c2 === "KeyE" || c2 === "Tab") toTab(c2 === "KeyQ" || c2 === "Tab" && e2.shiftKey ? -1 : 1);
+    else if (c2 === "Enter" || c2 === "Space" || c2 === "KeyJ") activate2(false);
+    else if ((c2 === "Backspace" || c2 === "Delete") && rows2()[row].kind === "bind" && col < 2) {
+      note = clearKey(rows2()[row].id, col);
+      render();
+    } else if (c2 === "Escape") close();
+    else if (c2 === "KeyH") showGuide();
+    return true;
+  }
+  __name(key5, "key");
+  function pad(gp2, now) {
+    const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
+    const edge = /* @__PURE__ */ __name((i2) => {
+      const on5 = pressed(i2), was2 = padPrev[i2];
+      padPrev[i2] = on5;
+      return on5 && !was2;
+    }, "edge");
+    if (gp2) padNow = gp2;
+    if (!gp2 || !open) {
+      if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
+      return open;
+    }
+    if (waiting) {
+      if (edge(1)) {
+        start2();
+        return true;
+      }
+      for (let i2 = 0; i2 < gp2.buttons.length; i2++) if (i2 !== 1 && i2 !== 9 && edge(i2)) {
+        if (waiting.slot < 2) {
+          note = "Press a key";
+          break;
+        }
+        const [done3, said] = bindPad(waiting.id, i2);
+        note = said;
+        if (done3) waiting = null;
+        break;
+      }
+      render();
+      return true;
+    }
+    const [a2, b2, , y2, lb, rb] = gp2.buttons.map((_2, i2) => edge(i2));
+    if (guiding) {
+      if (a2 || b2 || y2) showGuide(false);
+      return true;
+    }
+    if (typing) {
+      if (a2 || b2) endEntry(a2);
+    } else if (y2) showGuide();
+    else if (lb || rb) toTab(lb ? -1 : 1);
+    else if (a2) activate2(true);
+    else if (b2) close();
+    let dx = gp2.axes[0] ?? 0, dy = gp2.axes[1] ?? 0;
+    if (pressed(14)) dx = -1;
+    if (pressed(15)) dx = 1;
+    if (pressed(12)) dy = -1;
+    if (pressed(13)) dy = 1;
+    const dir = Math.abs(dy) > 0.5 ? [Math.sign(dy), 0] : Math.abs(dx) > 0.5 ? [0, Math.sign(dx)] : null;
+    if (dir) {
+      const k2 = dir.join();
+      if (held3 !== k2 || now - lastMove > 140) {
+        move3(...dir);
+        lastMove = now + (held3 === k2 ? 0 : 220);
+        held3 = k2;
+      }
+    } else held3 = null;
+    return true;
+  }
+  __name(pad, "pad");
+  function start2() {
+    if (waiting || typing) {
+      waiting = typing = null;
+      note = "";
+      render();
+    } else close();
+  }
+  __name(start2, "start");
+  el2.addEventListener("click", (e2) => {
+    if (guiding) return showGuide(false);
+    if (waiting || typing) return;
+    if (e2.target === el2) return close();
+    const t2 = e2.target.closest("[data-tab]"), arrow = e2.target.closest("[data-step]"), cell = e2.target.closest("[data-row]");
+    if (t2) {
+      tab = t2.dataset.tab;
+      row = 0;
+      col = 0;
+      note = "";
+      return render();
+    }
+    if (!cell) return;
+    row = Number(cell.dataset.row);
+    col = Number(cell.dataset.col ?? 0);
+    if (arrow) move3(0, Number(arrow.dataset.step));
+    else activate2(false);
+  });
+  const cap2 = /* @__PURE__ */ __name((text2, cls = "") => `<span class="cap ${cls}">${text2}</span>`, "cap");
+  const padCap = /* @__PURE__ */ __name((n2) => cap2(buttonName(n2, padNow), ["a", "b", "x", "y"][n2] ? `face ${["a", "b", "x", "y"][n2]}` : ""), "padCap");
+  const hot = /* @__PURE__ */ __name((r2) => {
+    const k2 = r2.kind === "guide" ? padNow ? buttonName(3, padNow) : "H" : typeof r2.key === "function" ? r2.key() : padNow ? "" : r2.key;
+    return k2 ? `<span class="hot">${k2}</span>` : "";
+  }, "hot");
+  function setting(r2) {
+    const level = r2.level ? `<span class="slider"><i style="width: ${r2.level() * 10}%"></i></span>` : "";
+    const value = r2.step ? `<b data-step="-1">\u2039</b>${level}<span class="value">${r2.value()}</span><b data-step="1">\u203A</b>` : `<span class="value">${r2.value()}</span>`;
+    return `<span class="pick">${value}</span>${hot(r2)}`;
+  }
+  __name(setting, "setting");
+  function render() {
+    el2.style.display = open ? "block" : "none";
+    el2.classList.toggle("guiding", guiding);
+    if (guiding) guide.show();
+    else guide.hide();
+    if (guiding) {
+      el2.innerHTML = `<p class="guidebar">HUD guide \xB7 ${padNow ? `${cap2(buttonName(1, padNow), "face b")} or ` : ""}Esc: back</p>`;
+      return;
+    }
+    if (!open) return;
+    const rs2 = rows2();
+    const on5 = /* @__PURE__ */ __name((r2, c2) => r2 === row && (rs2[r2].kind !== "bind" || c2 === col) ? " on" : "", "on");
+    const wait = /* @__PURE__ */ __name((r2, c2) => waiting && r2 === row && waiting.slot === c2 ? " wait" : "", "wait");
+    const tabCaps = padNow ? [cap2(buttonName(4, padNow)), cap2(buttonName(5, padNow))] : [cap2("Q"), cap2("E")];
+    let html = `<h2>Options<span class="tabs">${tabCaps[0]}${tabs().map((t2) => `<span class="tab${t2.id === tab ? " on" : ""}" data-tab="${t2.id}">${t2.name}</span>`).join("")}${tabCaps[1]}</span></h2><div class="body"><div class="grid">`;
+    if (tab === "controls") html += '<span class="head"></span><span class="head">Key</span><span class="head">Alt key</span><span class="head">Gamepad</span>';
+    rs2.forEach((r2, i2) => {
+      const prev = rs2[i2 - 1]?.kind;
+      if (prev && prev !== r2.kind && !(prev === "close" && r2.kind === "guide")) html += '<span class="rule"></span>';
+      if (r2.kind === "bind") {
+        html += `<span class="name">${r2.name}</span>`;
+        for (let c2 = 0; c2 < 2; c2++) {
+          const k2 = binds.keys[r2.id][c2];
+          html += `<span class="cell${on5(i2, c2)}${wait(i2, c2)}" data-row="${i2}" data-col="${c2}">${wait(i2, c2) ? "Press key" : k2 ? cap2(keyName(k2)) : '<span class="none">\u2014</span>'}</span>`;
+        }
+        html += `<span class="cell${on5(i2, 2)}${wait(i2, 2)}" data-row="${i2}" data-col="2">${wait(i2, 2) ? "Press button" : binds.pad[r2.id].map(padCap).join("")}</span>`;
+      } else if (r2.kind === "setting") {
+        const slots2 = typing && i2 === row && typing.slots.map((ch2, s2) => `<span class="cap slot${s2 === typing.at ? " at" : ""}">${ch2 || "&nbsp;"}</span>`).join("");
+        html += `<span class="name">${r2.name}</span><span class="cell wide${on5(i2)}${slots2 ? " typing" : ""}" data-row="${i2}">${slots2 ? `<span class="slots">${slots2}</span>` : setting(r2)}</span>`;
+      } else html += `<span class="cell action${on5(i2)}" data-row="${i2}">${r2.name}${hot(r2)}</span>`;
+    });
+    html += "</div>";
+    html += `<p class="note" aria-live="polite">${note || "&nbsp;"}</p>`;
+    const keyHelp = typing ? "Type it, or Arrows: pick \xB7 Enter: save \xB7 Esc: cancel" : ["Arrows: move", "Enter: change", tab === "controls" && "Backspace: clear", `Esc: ${playing ? "resume" : "back"}`].filter(Boolean).join(" \xB7 ");
+    const padHelp = waiting ? `${cap2(buttonName(1, padNow), "face b")} or ${buttonName(9, padNow)} cancel` : typing ? `D-pad: pick ${cap2(buttonName(0, padNow), "face a")} save ${cap2(buttonName(1, padNow), "face b")} cancel` : `${cap2(buttonName(0, padNow), "face a")} change ${cap2(buttonName(1, padNow), "face b")} back`;
+    html += `<p class="keys">${padNow ? padHelp : keyHelp}</p>` + (version && tab === "game" ? `<p class="version">${version}</p>` : "") + "</div>";
+    el2.innerHTML = html;
+    el2.querySelector(".cell.on")?.scrollIntoView({ block: "nearest" });
+  }
+  __name(render, "render");
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), isTyping: /* @__PURE__ */ __name(() => !!typing, "isTyping"), open: show, close, key: key5, pad, start: start2, refresh: /* @__PURE__ */ __name(() => open && render(), "refresh"), say: /* @__PURE__ */ __name((text2) => {
+    note = text2;
+    if (open) render();
+  }, "say") };
+}
+__name(createOptionsScreen, "createOptionsScreen");
+
+// chestreveal.js
+var TAU = Math.PI * 2;
+var esc = /* @__PURE__ */ __name((s2) => String(s2).replace(/[&<>"]/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c2]), "esc");
+var SKIP_LOCK_MS = 180;
+var CHEST_TIERS = {
+  normal: {
+    id: "normal",
+    odds: "79%",
+    badge: "Normal",
+    title: "Treasure found",
+    subtitle: "A secret haul from the grotto.",
+    stars: 1,
+    layers: 1,
+    anticipationMs: 360,
+    readyMs: 820,
+    rays: 10,
+    accent: "#e0a21b",
+    band: "#f6d475",
+    glow: "rgba(255, 214, 102, 0.36)",
+    sounds: { open: ["chest"], burst: ["token"] }
+  },
+  double: {
+    id: "double",
+    odds: "20%",
+    badge: "Double \xB7 2\xD7",
+    title: "Double haul!",
+    subtitle: "Twice the treasure spills out.",
+    stars: 2,
+    layers: 2,
+    anticipationMs: 640,
+    readyMs: 1320,
+    rays: 16,
+    accent: "#4f9e3f",
+    band: "#f0b829",
+    glow: "rgba(255, 198, 54, 0.48)",
+    sounds: { open: ["chest", "chest.tick"], burst: ["jackpot", "chest.double"] }
+  },
+  epic: {
+    id: "epic",
+    odds: "1%",
+    badge: "Epic \xB7 3\xD7",
+    title: "Epic jackpot!",
+    subtitle: "A one-in-a-hundred royal trove.",
+    stars: 3,
+    layers: 3,
+    anticipationMs: 1050,
+    readyMs: 1950,
+    rays: 24,
+    accent: "#5a5fd6",
+    band: "#6b67de",
+    glow: "rgba(130, 122, 245, 0.52)",
+    sounds: { open: ["chest", "chest.tick"], burst: ["jackpot", "platinum", "chest.epic"] }
+  }
+};
+function rarityKey(input) {
+  const raw = typeof input === "string" ? input : typeof input?.rarity === "string" ? input.rarity : input?.rarity?.constructor?.name ?? input?.constructor?.name ?? "normal";
+  const low = String(raw).toLowerCase();
+  if (low.includes("epic")) return "epic";
+  if (low.includes("double")) return "double";
+  return "normal";
+}
+__name(rarityKey, "rarityKey");
+function rewardLines(payload = {}) {
+  const points = Number(payload.points ?? 1);
+  const tokens = Number(payload.tokens ?? 1);
+  const shards = Number(payload.shards ?? 0);
+  const shardXp = Number(payload.shard_xp ?? payload.shardXp ?? 0);
+  const items2 = [];
+  if (points > 0) {
+    items2.push({
+      kind: "points",
+      glyph: "\u2605",
+      label: `+${points} tree point${points === 1 ? "" : "s"}`,
+      note: "Added now"
+    });
+  }
+  if (tokens > 0) {
+    items2.push({
+      kind: "tokens",
+      glyph: "\u25C6",
+      label: `+${tokens} skill-point token${tokens === 1 ? "" : "s"}`,
+      note: "Pick up beside the chest"
+    });
+  }
+  if (shards > 0) {
+    const totalXp = shardXp > 0 ? shards * shardXp : 0;
+    items2.push({
+      kind: "shards",
+      glyph: "\u2605",
+      label: `+${shards} XP shard${shards === 1 ? "" : "s"}`,
+      note: totalXp > 0 ? `+${totalXp} XP on pickup` : "Pick up beside the chest"
+    });
+  }
+  return items2;
+}
+__name(rewardLines, "rewardLines");
+function createRevealState() {
+  let open = false;
+  let tier = CHEST_TIERS.normal;
+  let payload = null;
+  let rewards = [];
+  let openedAt = 0;
+  let calm2 = false;
+  let dim2 = false;
+  let skipped = false;
+  let burstFired = false;
+  function computePhase(elapsed) {
+    if (!open) return "closed";
+    if (calm2 || skipped || elapsed >= tier.readyMs) return "revealed";
+    if (elapsed >= tier.anticipationMs) return "burst";
+    return "anticipation";
+  }
+  __name(computePhase, "computePhase");
+  function snapshot2(now, emitted = []) {
+    if (!open) {
+      return {
+        open: false,
+        phase: "closed",
+        elapsed: 0,
+        tier,
+        payload,
+        rewards,
+        visibleRewards: 0,
+        progress: 0,
+        canSkip: false,
+        canDismiss: false,
+        calm: calm2,
+        dim: dim2,
+        sounds: emitted
+      };
+    }
+    const elapsed = Math.max(0, now - openedAt);
+    const phase = computePhase(elapsed);
+    const readySpan = Math.max(1, tier.readyMs - tier.anticipationMs);
+    let visibleRewards = 0;
+    if (phase === "revealed") {
+      visibleRewards = rewards.length;
+    } else if (phase === "burst") {
+      const u2 = Math.min(1, (elapsed - tier.anticipationMs) / readySpan);
+      visibleRewards = Math.min(rewards.length, Math.max(1, Math.ceil(u2 * rewards.length)));
+    }
+    return {
+      open: true,
+      phase,
+      elapsed,
+      tier,
+      payload,
+      rewards,
+      visibleRewards,
+      progress: calm2 || skipped ? 1 : Math.min(1, elapsed / Math.max(1, tier.readyMs)),
+      canSkip: phase !== "revealed" && elapsed >= SKIP_LOCK_MS,
+      canDismiss: phase === "revealed" && elapsed >= SKIP_LOCK_MS,
+      calm: calm2,
+      dim: dim2,
+      sounds: emitted
+    };
+  }
+  __name(snapshot2, "snapshot");
+  return {
+    isOpen: /* @__PURE__ */ __name(() => open, "isOpen"),
+    open(ev, now = 0, opts = {}) {
+      const key5 = rarityKey(ev);
+      tier = CHEST_TIERS[key5];
+      payload = {
+        rarity: key5,
+        points: Number(ev?.points ?? 1),
+        tokens: Number(ev?.tokens ?? 1),
+        shards: Number(ev?.shards ?? 0),
+        shard_xp: Number(ev?.shard_xp ?? ev?.shardXp ?? 0)
+      };
+      rewards = rewardLines(payload);
+      openedAt = now;
+      calm2 = !!opts.calm;
+      dim2 = !!opts.dim;
+      skipped = false;
+      open = true;
+      const emitted = [...tier.sounds.open];
+      if (calm2) {
+        burstFired = true;
+        emitted.push(...tier.sounds.burst);
+      } else {
+        burstFired = false;
+      }
+      return snapshot2(now, emitted);
+    },
+    tick(now) {
+      if (!open) return snapshot2(now);
+      const elapsed = Math.max(0, now - openedAt);
+      const phase = computePhase(elapsed);
+      const emitted = [];
+      if (!burstFired && (phase === "burst" || phase === "revealed")) {
+        burstFired = true;
+        emitted.push(...tier.sounds.burst);
+      }
+      return snapshot2(now, emitted);
+    },
+    act(now) {
+      if (!open) return { result: "ignored", snap: snapshot2(now) };
+      const elapsed = Math.max(0, now - openedAt);
+      if (elapsed < SKIP_LOCK_MS) return { result: "ignored", snap: snapshot2(now) };
+      const phase = computePhase(elapsed);
+      if (phase !== "revealed") {
+        skipped = true;
+        const emitted = [];
+        if (!burstFired) {
+          burstFired = true;
+          emitted.push(...tier.sounds.burst);
+        }
+        return { result: "skipped", snap: snapshot2(now, emitted) };
+      }
+      open = false;
+      return { result: "closed", snap: snapshot2(now, ["ui.confirm"]) };
+    },
+    close(now = 0) {
+      open = false;
+      return snapshot2(now);
+    },
+    peek: /* @__PURE__ */ __name((now = 0) => snapshot2(now), "peek")
+  };
+}
+__name(createRevealState, "createRevealState");
+function chestArtSvg(tierId, opened) {
+  const ink = "#3b2b25";
+  const wood = tierId === "epic" ? "#8c4e38" : "#b0703d";
+  const dark = tierId === "epic" ? "#5e2f22" : "#7f4a28";
+  const gold = tierId === "epic" ? "#ffd242" : "#ffc21a";
+  const goldDark = "#c98a12";
+  const gem = tierId === "epic" ? "#6b67de" : tierId === "double" ? "#4f9e3f" : null;
+  const lidPath = opened ? "M 48 122 L 78 30 L 222 30 L 252 122 Z" : "M 40 128 L 40 92 Q 150 20 260 92 L 260 128 Z";
+  const bodyRect = 'x="40" y="120" width="220" height="112" rx="14"';
+  const openLight = opened ? `<ellipse cx="150" cy="124" rx="98" ry="15" fill="#fff1a8" stroke="${ink}" stroke-width="6"/>
+       <ellipse cx="150" cy="122" rx="68" ry="8" fill="#fffbe6"/>` : "";
+  const crownPath = opened ? "M 116 32 L 126 8 L 150 20 L 174 8 L 184 32 Z" : "M 116 58 L 126 34 L 150 46 L 174 34 L 184 58 Z";
+  const crownJewelY = opened ? 22 : 48;
+  const crownOutline = tierId === "epic" ? `<path class="crown-outline" d="${crownPath}" fill="#fff" stroke="#fff" stroke-width="24" stroke-linejoin="round"/>` : "";
+  const crownFace = tierId === "epic" ? `<path class="crown-fill" d="${crownPath}" fill="${gold}" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>
+       <circle class="crown-jewel" cx="150" cy="${crownJewelY}" r="5.5" fill="#6b67de" stroke="${ink}" stroke-width="2.5"/>` : "";
+  const gemDots = gem ? `<circle cx="78" cy="176" r="7" fill="${gem}" stroke="${ink}" stroke-width="3"/>
+       <circle cx="222" cy="176" r="7" fill="${gem}" stroke="${ink}" stroke-width="3"/>` : "";
+  const lidBands = opened ? `<path d="M 78 30 L 222 30 L 218 44 L 82 44 Z" fill="${gold}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/>` : `<path d="M 48 108 Q 150 52 252 108" fill="none" stroke="${dark}" stroke-width="4"/>
+       <rect x="70" y="72" width="16" height="56" fill="${gold}" stroke="${ink}" stroke-width="5"/>
+       <rect x="214" y="72" width="16" height="56" fill="${gold}" stroke="${ink}" stroke-width="5"/>`;
+  return `<svg class="chest-svg" viewBox="0 -8 300 264" aria-hidden="true">
+    ${crownOutline}
+    <path class="lid-outline" d="${lidPath}" fill="#fff" stroke="#fff" stroke-width="28" stroke-linejoin="round"/>
+    <rect class="body-outline" ${bodyRect} fill="#fff" stroke="#fff" stroke-width="28" stroke-linejoin="round"/>
+    <path class="lid-fill" d="${lidPath}" fill="${opened ? "#5a321b" : wood}" stroke="${ink}" stroke-width="10" stroke-linejoin="round"/>
+    <rect ${bodyRect} fill="${wood}" stroke="${ink}" stroke-width="10" stroke-linejoin="round"/>
+    ${lidBands}
+    <line x1="48" y1="158" x2="252" y2="158" stroke="${dark}" stroke-width="4"/>
+    <line x1="48" y1="194" x2="252" y2="194" stroke="${dark}" stroke-width="4"/>
+    <rect x="70" y="124" width="16" height="104" fill="${gold}" stroke="${ink}" stroke-width="5"/>
+    <rect x="214" y="124" width="16" height="104" fill="${gold}" stroke="${ink}" stroke-width="5"/>
+    ${gemDots}
+    <rect x="130" y="${opened ? 140 : 112}" width="40" height="46" rx="8" fill="${gold}" stroke="${ink}" stroke-width="5"/>
+    <circle cx="150" cy="${opened ? 158 : 130}" r="6" fill="${ink}"/>
+    <rect x="146" y="${opened ? 162 : 134}" width="8" height="14" fill="${goldDark}"/>
+    ${openLight}
+    <rect x="52" y="140" width="10" height="54" rx="5" fill="#fff" opacity="0.35"/>
+    ${crownFace}
+  </svg>`;
+}
+__name(chestArtSvg, "chestArtSvg");
+function makeParticles(tier) {
+  let s2 = tier.id === "epic" ? 9187 : tier.id === "double" ? 4219 : 1337;
+  const next3 = /* @__PURE__ */ __name(() => {
+    s2 = s2 * 48271 % 2147483647;
+    return s2 / 2147483647;
+  }, "next");
+  const motes = Array.from({ length: tier.layers === 3 ? 34 : tier.layers === 2 ? 22 : 12 }, () => ({
+    a: next3() * TAU,
+    r: 0.14 + next3() * 0.36,
+    speed: 0.25 + next3() * 0.55,
+    size: 3 + next3() * 6,
+    phase: next3() * TAU,
+    kind: next3() > 0.45 ? "star" : "dot",
+    col: tier.id === "epic" ? next3() > 0.45 ? "#ffe27a" : next3() > 0.5 ? "#c6c3ff" : "#fff6d6" : tier.id === "double" ? next3() > 0.35 ? "#ffd65c" : "#a8e890" : "#ffe89e"
+  }));
+  const confetti = tier.layers < 2 ? [] : Array.from({ length: tier.layers === 3 ? 46 : 22 }, () => ({
+    x: next3(),
+    y: -0.15 - next3() * 0.85,
+    vy: 0.12 + next3() * 0.22,
+    sway: 0.015 + next3() * 0.03,
+    w: 7 + next3() * 7,
+    h: 4 + next3() * 4,
+    rot: next3() * TAU,
+    spin: (next3() - 0.5) * 4.5,
+    phase: next3() * TAU,
+    col: tier.id === "epic" ? ["#ffd242", "#7d78f0", "#f07167", "#fff4c2", "#5cc689"][Math.floor(next3() * 5)] : ["#ffd242", "#64b852", "#fff3c4", "#f29f2e"][Math.floor(next3() * 4)]
+  }));
+  return { motes, confetti };
+}
+__name(makeParticles, "makeParticles");
+function drawFourStar(ctx3, x2, y2, r2, col, alpha) {
+  ctx3.save();
+  ctx3.globalAlpha = alpha;
+  ctx3.fillStyle = col;
+  ctx3.beginPath();
+  ctx3.moveTo(x2, y2 - r2);
+  ctx3.quadraticCurveTo(x2, y2, x2 + r2, y2);
+  ctx3.quadraticCurveTo(x2, y2, x2, y2 + r2);
+  ctx3.quadraticCurveTo(x2, y2, x2 - r2, y2);
+  ctx3.quadraticCurveTo(x2, y2, x2, y2 - r2);
+  ctx3.fill();
+  ctx3.restore();
+}
+__name(drawFourStar, "drawFourStar");
+function drawBackdrop(ctx3, w2, h2, snap, parts) {
+  ctx3.clearRect(0, 0, w2, h2);
+  if (!snap.open) return;
+  const cx = w2 / 2, cy = h2 * 0.46;
+  const span = Math.hypot(w2, h2) * 0.65;
+  const t2 = snap.calm ? 0.6 : snap.elapsed / 1e3;
+  const tier = snap.tier;
+  const openBoost = snap.phase === "anticipation" ? 0.45 + 0.55 * (snap.elapsed / Math.max(1, tier.anticipationMs)) : 1;
+  const aura = ctx3.createRadialGradient(cx, cy, 24, cx, cy, span * 0.72);
+  aura.addColorStop(0, tier.glow);
+  aura.addColorStop(0.55, tier.id === "epic" ? "rgba(90, 95, 214, 0.16)" : "rgba(224, 162, 27, 0.12)");
+  aura.addColorStop(1, "rgba(36, 23, 18, 0)");
+  ctx3.fillStyle = aura;
+  ctx3.fillRect(0, 0, w2, h2);
+  const drawRays = /* @__PURE__ */ __name((count3, rot, widthRad, inner, outer, col, alpha) => {
+    ctx3.save();
+    ctx3.translate(cx, cy);
+    ctx3.rotate(rot);
+    ctx3.fillStyle = col;
+    ctx3.globalAlpha = alpha;
+    for (let i2 = 0; i2 < count3; i2++) {
+      const a2 = i2 / count3 * TAU;
+      ctx3.beginPath();
+      ctx3.moveTo(Math.cos(a2 - widthRad * 0.35) * inner, Math.sin(a2 - widthRad * 0.35) * inner);
+      ctx3.lineTo(Math.cos(a2 - widthRad) * outer, Math.sin(a2 - widthRad) * outer);
+      ctx3.lineTo(Math.cos(a2 + widthRad) * outer, Math.sin(a2 + widthRad) * outer);
+      ctx3.lineTo(Math.cos(a2 + widthRad * 0.35) * inner, Math.sin(a2 + widthRad * 0.35) * inner);
+      ctx3.closePath();
+      ctx3.fill();
+    }
+    ctx3.restore();
+  }, "drawRays");
+  drawRays(tier.rays, t2 * 0.16, Math.PI / (tier.rays * 2.4), 20, span, "#ffe9a3", 0.14 * openBoost);
+  if (tier.layers >= 2) {
+    const col2 = tier.id === "epic" ? "#b8b2ff" : "#ffd242";
+    drawRays(Math.floor(tier.rays * 0.75), -t2 * 0.24, Math.PI / (tier.rays * 3.1), 36, span * 0.9, col2, 0.12 * openBoost);
+    ctx3.save();
+    ctx3.strokeStyle = tier.id === "epic" ? "rgba(255, 210, 66, 0.38)" : "rgba(255, 214, 92, 0.32)";
+    ctx3.lineWidth = 3;
+    ctx3.setLineDash([12, 10]);
+    const haloR = Math.min(w2, h2) * (0.31 + (snap.calm ? 0 : 0.014 * Math.sin(t2 * 2.5)));
+    ctx3.beginPath();
+    ctx3.arc(cx, cy, haloR, 0, TAU);
+    ctx3.stroke();
+    ctx3.restore();
+  }
+  if (tier.layers >= 3) {
+    const baseR = Math.min(w2, h2) * 0.37;
+    ctx3.save();
+    ctx3.strokeStyle = "rgba(176, 170, 255, 0.38)";
+    ctx3.lineWidth = 2.5;
+    ctx3.beginPath();
+    ctx3.arc(cx, cy, baseR, 0, TAU);
+    ctx3.stroke();
+    if (!snap.calm) {
+      for (let i2 = 0; i2 < 2; i2++) {
+        const wave = (t2 * 0.45 + i2 * 0.5) % 1;
+        ctx3.strokeStyle = `rgba(255, 224, 118, ${(1 - wave) * 0.34})`;
+        ctx3.lineWidth = 3 * (1 - wave) + 1;
+        ctx3.beginPath();
+        ctx3.arc(cx, cy, Math.min(w2, h2) * (0.14 + wave * 0.42), 0, TAU);
+        ctx3.stroke();
+      }
+    }
+    for (let i2 = 0; i2 < 8; i2++) {
+      const a2 = i2 / 8 * TAU + t2 * 0.35;
+      drawFourStar(ctx3, cx + Math.cos(a2) * baseR, cy + Math.sin(a2) * baseR, 9 + i2 % 2 * 4, i2 % 2 ? "#ffe27a" : "#d7d4ff", 0.85 * openBoost);
+    }
+    ctx3.restore();
+  }
+  for (const m2 of parts.motes) {
+    const a2 = m2.a + (snap.calm ? 0 : t2 * m2.speed * 0.35);
+    const dist = Math.min(w2, h2) * (m2.r + (snap.calm ? 0 : 0.025 * Math.sin(t2 * 2 + m2.phase)));
+    const mx = cx + Math.cos(a2) * dist * 1.25;
+    const my = cy + Math.sin(a2) * dist * 0.9;
+    const twinkle = snap.calm ? 0.65 : 0.35 + 0.65 * Math.abs(Math.sin(t2 * 2.4 + m2.phase));
+    if (m2.kind === "star") drawFourStar(ctx3, mx, my, m2.size, m2.col, twinkle * openBoost);
+    else {
+      ctx3.save();
+      ctx3.globalAlpha = twinkle * 0.7 * openBoost;
+      ctx3.fillStyle = m2.col;
+      ctx3.beginPath();
+      ctx3.arc(mx, my, m2.size * 0.45, 0, TAU);
+      ctx3.fill();
+      ctx3.restore();
+    }
+  }
+  if (!snap.calm && snap.phase !== "anticipation" && parts.confetti.length) {
+    const bt2 = Math.max(0, (snap.elapsed - tier.anticipationMs) / 1e3);
+    for (const c2 of parts.confetti) {
+      const yNorm = ((c2.y + bt2 * c2.vy) % 1.25 + 1.25) % 1.25 - 0.1;
+      const xPx = (c2.x + Math.sin(bt2 * 2.2 + c2.phase) * c2.sway) * w2;
+      const yPx = yNorm * h2;
+      ctx3.save();
+      ctx3.translate(xPx, yPx);
+      ctx3.rotate(c2.rot + bt2 * c2.spin);
+      ctx3.fillStyle = c2.col;
+      ctx3.strokeStyle = "#3b2b25";
+      ctx3.lineWidth = 1.5;
+      ctx3.globalAlpha = 0.9;
+      ctx3.fillRect(-c2.w / 2, -c2.h / 2, c2.w, c2.h);
+      ctx3.strokeRect(-c2.w / 2, -c2.h / 2, c2.w, c2.h);
+      ctx3.restore();
+    }
+  }
+  if (!snap.calm && !snap.dim && snap.phase !== "anticipation") {
+    const bt2 = (snap.elapsed - tier.anticipationMs) / 1e3;
+    const flashLen = tier.id === "epic" ? 0.42 : tier.id === "double" ? 0.3 : 0.2;
+    if (bt2 >= 0 && bt2 < flashLen) {
+      const a2 = (1 - bt2 / flashLen) ** 2 * (tier.id === "epic" ? 0.42 : tier.id === "double" ? 0.3 : 0.18);
+      ctx3.fillStyle = `rgba(255, 249, 224, ${a2})`;
+      ctx3.fillRect(0, 0, w2, h2);
+    }
+  }
+}
+__name(drawBackdrop, "drawBackdrop");
+function createChestReveal({
+  play: play2 = /* @__PURE__ */ __name(() => {
+  }, "play"),
+  padIn: padIn2 = /* @__PURE__ */ __name(() => null, "padIn"),
+  isCalm = /* @__PURE__ */ __name(() => false, "isCalm"),
+  isDim = /* @__PURE__ */ __name(() => false, "isDim"),
+  nowFn = /* @__PURE__ */ __name(() => performance.now(), "nowFn"),
+  onClose = null
+} = {}) {
+  const el2 = document.createElement("div");
+  el2.id = "chest-reveal";
+  el2.setAttribute("role", "dialog");
+  el2.setAttribute("aria-modal", "true");
+  el2.setAttribute("aria-label", "Chest reward");
+  const canvas2 = document.createElement("canvas");
+  canvas2.className = "chest-bg";
+  const stage = document.createElement("div");
+  stage.className = "chest-stage";
+  el2.appendChild(canvas2);
+  el2.appendChild(stage);
+  document.body.appendChild(el2);
+  const sm2 = createRevealState();
+  const padPrev = [];
+  let parts = makeParticles(CHEST_TIERS.normal);
+  let lastRenderKey = "";
+  function emitSounds(sounds) {
+    for (const s2 of sounds) play2(s2);
+  }
+  __name(emitSounds, "emitSounds");
+  function promptText(snap) {
+    const gp2 = padIn2();
+    const ok = gp2 ? `${padName("A", gp2)} or ${padName("B", gp2)}` : "Enter, Space, or click";
+    if (snap.phase !== "revealed") return `${ok} to skip`;
+    return `${ok} to continue`;
+  }
+  __name(promptText, "promptText");
+  function renderDom(snap) {
+    const gp2 = padIn2();
+    const key5 = `${snap.tier.id}|${snap.phase}|${snap.visibleRewards}|${gp2 ? padName("A", gp2) : "k"}`;
+    if (key5 === lastRenderKey) return;
+    lastRenderKey = key5;
+    const opened = snap.phase !== "anticipation";
+    const stars = "\u2605".repeat(snap.tier.stars) + "\u2606".repeat(3 - snap.tier.stars);
+    el2.dataset.tier = snap.tier.id;
+    el2.dataset.phase = snap.phase;
+    const chips2 = snap.rewards.map((r2, i2) => {
+      const shown2 = i2 < snap.visibleRewards;
+      return `<li class="chest-chip ${r2.kind}${shown2 ? " shown" : ""}" style="--i:${i2}">
+        <span class="chip-glyph" aria-hidden="true">${r2.glyph}</span>
+        <span class="chip-copy"><b>${esc(r2.label)}</b><small>${esc(r2.note)}</small></span>
+      </li>`;
+    }).join("");
+    const btnLabel = snap.phase === "revealed" ? `Continue (${buttonOr("A", "Enter", gp2)})` : `Reveal now (${buttonOr("A", "Space", gp2)})`;
+    stage.innerHTML = `<div class="chest-card sticker tier-${snap.tier.id}">
+      <div class="chest-banner">
+        <span class="chest-stars" aria-hidden="true">${stars}</span>
+        <span class="chest-badge">${esc(snap.tier.badge)}</span>
+        <span class="chest-odds">${esc(snap.tier.odds)}</span>
+      </div>
+      <div class="chest-hero ${opened ? "open" : "shut"}">
+        ${chestArtSvg(snap.tier.id, opened)}
+      </div>
+      <h2 class="chest-title">${esc(opened ? snap.tier.title : "Opening chest...")}</h2>
+      <p class="chest-sub">${esc(opened ? snap.tier.subtitle : "Rolling your fortune...")}</p>
+      <ul class="chest-rewards">${chips2}</ul>
+      <button type="button" class="chest-btn">${esc(btnLabel)}</button>
+      <p class="chest-hint">${esc(promptText(snap))}</p>
+    </div>`;
+    const btn = stage.querySelector(".chest-btn");
+    if (btn) btn.addEventListener("click", (e2) => {
+      e2.stopPropagation();
+      trigger(nowFn());
+    });
+  }
+  __name(renderDom, "renderDom");
+  function closeCleanup() {
+    el2.style.display = "none";
+    lastRenderKey = "";
+    onClose?.();
+  }
+  __name(closeCleanup, "closeCleanup");
+  function trigger(now) {
+    const { result, snap } = sm2.act(now);
+    emitSounds(snap.sounds);
+    if (result === "skipped") renderDom(snap);
+    else if (result === "closed") closeCleanup();
+    return result;
+  }
+  __name(trigger, "trigger");
+  el2.addEventListener("click", () => {
+    if (sm2.isOpen()) trigger(nowFn());
+  });
+  function paintCanvas(snap) {
+    const ctx3 = canvas2.getContext?.("2d");
+    if (!ctx3) return;
+    const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+    const cw = Math.max(1, Math.round((globalThis.innerWidth || 1216) * dpr));
+    const ch2 = Math.max(1, Math.round((globalThis.innerHeight || 760) * dpr));
+    if (canvas2.width !== cw || canvas2.height !== ch2) {
+      canvas2.width = cw;
+      canvas2.height = ch2;
+    }
+    ctx3.save();
+    ctx3.scale(dpr, dpr);
+    drawBackdrop(ctx3, cw / dpr, ch2 / dpr, snap, parts);
+    ctx3.restore();
+  }
+  __name(paintCanvas, "paintCanvas");
+  return {
+    isOpen: /* @__PURE__ */ __name(() => sm2.isOpen(), "isOpen"),
+    state: /* @__PURE__ */ __name(() => sm2.peek(nowFn()), "state"),
+    open(ev, now = nowFn()) {
+      const snap = sm2.open(ev, now, { calm: isCalm(), dim: isDim() });
+      parts = makeParticles(snap.tier);
+      lastRenderKey = "";
+      el2.style.display = "flex";
+      emitSounds(snap.sounds);
+      renderDom(snap);
+      paintCanvas(snap);
+      return snap;
+    },
+    close() {
+      sm2.close(nowFn());
+      closeCleanup();
+    },
+    frame(now = nowFn()) {
+      if (!sm2.isOpen()) return;
+      const snap = sm2.tick(now);
+      emitSounds(snap.sounds);
+      renderDom(snap);
+      paintCanvas(snap);
+    },
+    key(e2, now = nowFn()) {
+      if (!sm2.isOpen()) return false;
+      e2.preventDefault();
+      if (e2.repeat) return true;
+      const k2 = e2.code;
+      if (["Enter", "Space", "Escape", "Backspace"].includes(k2) || ["jump", "attack", "up"].some((id3) => boundKeys(id3).includes(k2))) {
+        trigger(now);
+      }
+      return true;
+    },
+    pad(gp2, now = nowFn()) {
+      const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
+      const edge = /* @__PURE__ */ __name((i2) => {
+        const on5 = pressed(i2), was2 = padPrev[i2];
+        padPrev[i2] = on5;
+        return on5 && !was2;
+      }, "edge");
+      if (!gp2 || !sm2.isOpen()) {
+        if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
+        return sm2.isOpen();
+      }
+      if ([0, 1, 2, 9].map(edge).some(Boolean)) trigger(now);
+      return true;
+    }
+  };
+}
+__name(createChestReveal, "createChestReveal");
 
 // build/dev/javascript/triangle_platformer/music.mjs
 var Change = class extends CustomType {
@@ -92573,7 +94641,7 @@ function found(before, after) {
         );
       } else if (c2 instanceof SharpenGreatSlash) {
         return p2.sharp === b2.sharp - 1 && isEqual(
-          charged2(p2),
+          charged(p2),
           new Some(Rule$GreatSlash$const)
         );
       } else if (c2 instanceof HexDripEvilEye) {
@@ -92642,84 +94710,6 @@ function done(before, after) {
   );
 }
 __name(done, "done");
-
-// settings.js
-var STORE = "trip.settings";
-var GLYPHS = ["auto", "xbox", "playstation", "nintendo"];
-var TEXT_SIZES = [100, 125, 150];
-var valid2 = {
-  calm: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "calm"),
-  dim: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "dim"),
-  glyphs: /* @__PURE__ */ __name((v3) => GLYPHS.includes(v3), "glyphs"),
-  text: /* @__PURE__ */ __name((v3) => TEXT_SIZES.includes(v3), "text"),
-  shake: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "shake"),
-  rumble: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "rumble"),
-  heartbeat: /* @__PURE__ */ __name((v3) => typeof v3 === "boolean", "heartbeat")
-};
-function parseSettings(text2, systemCalm2) {
-  const chosen2 = {};
-  try {
-    const saved = JSON.parse(text2 || "null");
-    for (const k2 of Object.keys(valid2)) if (valid2[k2](saved?.[k2])) chosen2[k2] = saved[k2];
-  } catch {
-  }
-  return { chosen: chosen2, calm: chosen2.calm ?? systemCalm2, dim: chosen2.dim ?? false, glyphs: chosen2.glyphs ?? "auto", text: chosen2.text ?? 100, shake: chosen2.shake ?? true, rumble: chosen2.rumble ?? true, heartbeat: chosen2.heartbeat ?? true };
-}
-__name(parseSettings, "parseSettings");
-var systemCalm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-var chosen = {};
-try {
-  ({ chosen } = parseSettings(localStorage.getItem(STORE), systemCalm));
-} catch {
-}
-var calm = false;
-var dim = false;
-var glyphs = "auto";
-var text = 100;
-var shake = true;
-var rumble = true;
-var heartbeat = true;
-function apply() {
-  ({ calm, dim, glyphs, text, shake, rumble, heartbeat } = parseSettings(JSON.stringify(chosen), systemCalm));
-  if (typeof document === "undefined") return;
-  document.documentElement.classList.toggle("calm", calm);
-  document.documentElement.classList.toggle("noflash", dim);
-  document.documentElement.style.setProperty("--ts", text / 100);
-}
-__name(apply, "apply");
-apply();
-function set(k2, v3) {
-  chosen[k2] = v3;
-  try {
-    localStorage.setItem(STORE, JSON.stringify(chosen));
-  } catch {
-  }
-  apply();
-}
-__name(set, "set");
-var toggleCalm = /* @__PURE__ */ __name(() => set("calm", !calm), "toggleCalm");
-var toggleDim = /* @__PURE__ */ __name(() => set("dim", !dim), "toggleDim");
-var toggleShake = /* @__PURE__ */ __name(() => set("shake", !shake), "toggleShake");
-var toggleRumble = /* @__PURE__ */ __name(() => set("rumble", !rumble), "toggleRumble");
-var toggleHeartbeat = /* @__PURE__ */ __name(() => set("heartbeat", !heartbeat), "toggleHeartbeat");
-var step3 = /* @__PURE__ */ __name((list, v3, d2) => list[(list.indexOf(v3) + d2 + list.length) % list.length], "step");
-var stepGlyphs = /* @__PURE__ */ __name((d2) => set("glyphs", step3(GLYPHS, glyphs, d2)), "stepGlyphs");
-var stepText = /* @__PURE__ */ __name((d2) => set("text", step3(TEXT_SIZES, text, d2)), "stepText");
-
-// padnames.js
-var NAMES = {
-  playstation: { A: "\u2715", B: "\u25CB", X: "\u25A1", Y: "\u25B3", LB: "L1", RB: "R1", LT: "L2", RT: "R2", Select: "Share", Start: "Options" },
-  nintendo: { A: "B", B: "A", X: "Y", Y: "X", LB: "L", RB: "R", LT: "ZL", RT: "ZR", Select: "\u2212", Start: "+", L: "L Stick" }
-};
-var idFamily = /* @__PURE__ */ __name((gp2) => {
-  const id3 = gp2?.id ?? "";
-  if (/054c|playstation|dualsense|dualshock/i.test(id3)) return "playstation";
-  if (/057e|nintendo|pro controller|joy-con/i.test(id3)) return "nintendo";
-  return "xbox";
-}, "idFamily");
-var padFamily = /* @__PURE__ */ __name((gp2) => glyphs === "auto" ? idFamily(gp2) : glyphs, "padFamily");
-var padName = /* @__PURE__ */ __name((b2, gp2) => NAMES[padFamily(gp2)]?.[b2] ?? b2, "padName");
-var buttonOr = /* @__PURE__ */ __name((b2, key5, gp2) => gp2 ? padName(b2, gp2) : key5, "buttonOr");
 
 // treenav.js
 function navReach(byId, edges3) {
@@ -93242,7 +95232,7 @@ function settle(path, url) {
 __name(settle, "settle");
 
 // icons.js
-var TAU = Math.PI * 2;
+var TAU2 = Math.PI * 2;
 var TEXT_MIN = 16;
 var GLYPHS2 = {
   // ---- bonus tiles ----
@@ -93286,7 +95276,7 @@ var GLYPHS2 = {
   // turning arrow
   shockwave: /* @__PURE__ */ __name((g2) => {
     g2.line([-1, 0.7], [1, 0.7]);
-    g2.ring(0, 0.7, 0.4, Math.PI, TAU);
+    g2.ring(0, 0.7, 0.4, Math.PI, TAU2);
     g2.ring(0, 0.7, 0.9, Math.PI * 1.08, Math.PI * 1.92);
   }, "shockwave"),
   slash: /* @__PURE__ */ __name((g2) => g2.thick(1.5, () => g2.ring(-0.7, 0.75, 1.55, -Math.PI * 0.47, -Math.PI * 0.03)), "slash"),
@@ -93331,11 +95321,11 @@ var GLYPHS2 = {
     g2.line([0.3, -0.6], [0.85, -0.5], [0.65, 0.05]);
   }, "lunge"),
   // off a wall
-  moon: /* @__PURE__ */ __name((g2) => g2.clip(() => g2.arc(0, 0, 0.9, 0, TAU), () => {
+  moon: /* @__PURE__ */ __name((g2) => g2.clip(() => g2.arc(0, 0, 0.9, 0, TAU2), () => {
     g2.ctx.beginPath();
     g2.ctx.rect(...g2.P(-1, -1), 2 * g2.u, 2 * g2.u);
     g2.ctx.moveTo(...g2.P(1.17, -0.3));
-    g2.arc(0.45, -0.3, 0.72, 0, TAU);
+    g2.arc(0.45, -0.3, 0.72, 0, TAU2);
     g2.ctx.fill("evenodd");
   }), "moon"),
   flask: /* @__PURE__ */ __name((g2) => {
@@ -93467,12 +95457,12 @@ var GLYPHS2 = {
   thorns: /* @__PURE__ */ __name((g2) => {
     g2.ring(0, 0, 0.5);
     for (let i2 = 0; i2 < 8; i2++) {
-      const a2 = i2 * TAU / 8, c2 = Math.cos(a2), s2 = Math.sin(a2);
+      const a2 = i2 * TAU2 / 8, c2 = Math.cos(a2), s2 = Math.sin(a2);
       g2.line([c2 * 0.5, s2 * 0.5], [c2 * 1, s2 * 1]);
     }
   }, "thorns"),
   gauge: /* @__PURE__ */ __name((g2) => {
-    g2.ring(0, 0.35, 0.9, Math.PI, TAU);
+    g2.ring(0, 0.35, 0.9, Math.PI, TAU2);
     g2.line([0, 0.35], [0.6, -0.25]);
     g2.dot(0, 0.35, 0.16);
     g2.line([-0.9, 0.35], [-0.65, 0.35]);
@@ -93552,7 +95542,7 @@ var GLYPHS2 = {
   sun: /* @__PURE__ */ __name((g2) => {
     g2.dot(0, 0, 0.45);
     for (let i2 = 0; i2 < 8; i2++) {
-      const a2 = i2 * TAU / 8, c2 = Math.cos(a2), s2 = Math.sin(a2);
+      const a2 = i2 * TAU2 / 8, c2 = Math.cos(a2), s2 = Math.sin(a2);
       g2.line([c2 * 0.68, s2 * 0.68], [c2 * 1, s2 * 1]);
     }
   }, "sun"),
@@ -93666,16 +95656,16 @@ function drawGlyph(ctx3, name4, x2, y2, u2, col) {
       ctx3.closePath();
       ctx3.fill();
     }, "shape"),
-    ring: /* @__PURE__ */ __name((cx, cy, r2, a0 = 0, a1 = TAU, back3 = false) => {
+    ring: /* @__PURE__ */ __name((cx, cy, r2, a0 = 0, a1 = TAU2, back3 = false) => {
       ctx3.beginPath();
       ctx3.arc(...P2(cx, cy), r2 * u2, a0, a1, back3);
       ctx3.stroke();
     }, "ring"),
     arc: /* @__PURE__ */ __name((cx, cy, r2, a0, a1, back3 = false) => ctx3.arc(...P2(cx, cy), r2 * u2, a0, a1, back3), "arc"),
-    ellipse: /* @__PURE__ */ __name((cx, cy, rx, ry) => ctx3.ellipse(...P2(cx, cy), rx * u2, ry * u2, 0, 0, TAU), "ellipse"),
+    ellipse: /* @__PURE__ */ __name((cx, cy, rx, ry) => ctx3.ellipse(...P2(cx, cy), rx * u2, ry * u2, 0, 0, TAU2), "ellipse"),
     dot: /* @__PURE__ */ __name((cx, cy, r2) => {
       ctx3.beginPath();
-      ctx3.arc(...P2(cx, cy), r2 * u2, 0, TAU);
+      ctx3.arc(...P2(cx, cy), r2 * u2, 0, TAU2);
       ctx3.fill();
     }, "dot"),
     box: /* @__PURE__ */ __name((bx, by, w2, h2, r2) => {
@@ -93825,7 +95815,7 @@ var ICONS = {
   Locked: [
     ["#b8c0c6", (p2) => {
       p2.move(-0.58, 0);
-      p2.arc(0, -0.36, 0.58, Math.PI, TAU);
+      p2.arc(0, -0.36, 0.58, Math.PI, TAU2);
       p2.line(0.58, 0);
       p2.line(0.3, 0);
       p2.arc(0, -0.36, 0.3, 0, Math.PI, true);
@@ -93857,11 +95847,11 @@ function drawIcon(ctx3, name4, x2, y2, u2) {
     }, "poly"),
     circle: /* @__PURE__ */ __name((cx, cy, r2) => {
       ctx3.moveTo(...P2(cx + r2, cy));
-      ctx3.arc(...P2(cx, cy), r2 * u2, 0, TAU);
+      ctx3.arc(...P2(cx, cy), r2 * u2, 0, TAU2);
     }, "circle"),
     ellipse: /* @__PURE__ */ __name((cx, cy, rx, ry) => {
       ctx3.moveTo(...P2(cx + rx, cy));
-      ctx3.ellipse(...P2(cx, cy), rx * u2, ry * u2, 0, 0, TAU);
+      ctx3.ellipse(...P2(cx, cy), rx * u2, ry * u2, 0, 0, TAU2);
     }, "ellipse"),
     box: /* @__PURE__ */ __name((bx, by, w2, h2, r2 = 0) => ctx3.roundRect(...P2(bx, by), w2 * u2, h2 * u2, r2 * u2), "box"),
     lines: /* @__PURE__ */ __name((...segs) => {
@@ -94014,6 +96004,8 @@ var SAMPLES = {
   zone: "stinger/zone",
   boss: "stinger/boss",
   rest: "stinger/rest",
+  "wall.break": "sfx/boss-rocks",
+  // a secret room's cracked wall crumbling open (TRIP-636)
   slide: "loop/move-wallslide",
   fire: "loop/world-fire"
   // (held: `hold`)
@@ -94367,7 +96359,27 @@ var SOUNDS = {
     noise(700, 3200, 0.22, 0.35);
     [659, 988, 1319].forEach((f2, i2) => tone("triangle", f2, f2, 0.22, 0.32, 0.04 + i2 * 0.06));
     tone("sine", 2637, 2637, 0.45, 0.12, 0.16);
-  }, "train")
+  }, "train"),
+  // a secret room's cracked wall crumbling open (TRIP-636): low thud + gritty rubble
+  "wall.break": /* @__PURE__ */ __name(() => {
+    noise(420, 85, 0.24, 1);
+    tone("sine", 120, 42, 0.2, 0.65);
+    noise(1100, 320, 0.14, 0.5, 0.05);
+  }, "wall.break"),
+  // chest reveal tiers (TRIP-637): anticipation rattle tick, Double rising harp chime, Epic royal fanfare
+  "chest.tick": /* @__PURE__ */ __name(() => {
+    tone("triangle", 420, 620, 0.09, 0.28);
+    tone("sine", 840, 1260, 0.12, 0.18, 0.08);
+  }, "chest.tick"),
+  "chest.double": /* @__PURE__ */ __name(() => {
+    [523, 659, 784, 988, 1047].forEach((f2, i2) => tone("triangle", f2, f2, 0.24, 0.34, i2 * 0.065));
+    tone("sine", 1568, 2093, 0.42, 0.16, 0.24);
+  }, "chest.double"),
+  "chest.epic": /* @__PURE__ */ __name(() => {
+    noise(800, 3600, 0.26, 0.32);
+    [523, 659, 784, 1047, 1319, 1568].forEach((f2, i2) => tone("triangle", f2, f2, 0.3, 0.38, i2 * 0.07));
+    [1047, 1319, 1568, 2093].forEach((f2, i2) => tone("sine", f2, f2 * 1.01, 0.55, 0.2, 0.38 + i2 * 0.04));
+  }, "chest.epic")
 };
 var played = {};
 function rotate(n2, last4) {
@@ -95008,6 +97020,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   }
   __name(ask3, "ask");
   let teaching2 = false, graceUntil = 0;
+  let stale = false;
   function teach(line3) {
     if (!open) toggle();
     const { w: w2, p: p2, owned: owned2 } = derive();
@@ -95019,6 +97032,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     if (best) focusId = best.id;
     cam2 = null;
     teaching2 = line3;
+    stale = true;
+    held3 = "stale";
     graceUntil = performance.now() + 400;
   }
   __name(teach, "teach");
@@ -95053,8 +97068,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       return true;
     }
     const dirs = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1] };
-    if (dirs[c2]) moveFocus(...dirs[c2]);
-    else if (c2 === "Enter" || c2 === "Space" || c2 === "KeyJ") {
+    if (!e2.repeat) stale = false;
+    if (dirs[c2]) {
+      if (!stale) moveFocus(...dirs[c2]);
+    } else if (c2 === "Enter" || c2 === "Space" || c2 === "KeyJ") {
       if (!e2.repeat) take3();
     } else if (c2 === "KeyQ") jumpClass(-1);
     else if (c2 === "KeyE") jumpClass(1);
@@ -95115,7 +97132,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     if (pressed(12)) dy = 1;
     if (pressed(13)) dy = -1;
     const mag = Math.hypot(dx, dy);
-    if (mag > 0.5) {
+    if (mag > 0.5 && held3 !== "stale") {
       const dirKey = `${Math.round(dx * 2)},${Math.round(dy * 2)}`;
       const wait = held3 === dirKey ? 130 : 0;
       if (held3 !== dirKey || now - lastMove > wait) {
@@ -95123,7 +97140,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         lastMove = now + (held3 === dirKey ? 0 : 160);
         held3 = dirKey;
       }
-    } else held3 = null;
+    } else if (mag <= 0.5) held3 = null;
     return true;
   }
   __name(pad, "pad");
@@ -96260,461 +98277,6 @@ function cacheRuleLines({ slips, pips, pays, overPar, paysLate }) {
 }
 __name(cacheRuleLines, "cacheRuleLines");
 
-// build.js
-var playtest = true ? true : true;
-
-// options.js
-var ACTIONS = [
-  { id: "jump", name: "Jump" },
-  { id: "attack", name: "Attack" },
-  { id: "dash", name: "Dash" },
-  { id: "up", name: "Use / aim up" },
-  { id: "tree", name: "Tree" }
-];
-var DEFAULTS = {
-  keys: { jump: ["Space", "KeyK"], attack: ["KeyJ", null], dash: ["ShiftLeft", "KeyL"], up: ["KeyW", "ArrowUp"], tree: ["KeyT", "Tab"] },
-  pad: { jump: [0], attack: [2], dash: [4, 5, 6, 7], up: [12], tree: [8] }
-};
-var FIXED_KEYS = {
-  Escape: "opens Options",
-  KeyA: "moves left",
-  KeyD: "moves right",
-  KeyS: "moves down",
-  ArrowLeft: "moves left",
-  ArrowRight: "moves right",
-  ArrowDown: "moves down",
-  KeyN: "toggles sound",
-  KeyO: "toggles run uploads",
-  ...playtest && { KeyB: "shows the body box", KeyP: "saves the run log", KeyF: "opens a playtest note" }
-};
-var FIXED_PAD = { 9: "opens Options", ...playtest && { 10: "opens a playtest note" }, 13: "moves down", 14: "moves left", 15: "moves right", 16: "is a system button" };
-var PAD_NAMES = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Select", "Start", "L3", "R3", "D-pad \u2191", "D-pad \u2193", "D-pad \u2190", "D-pad \u2192", "Home"];
-var STORE2 = "trip.controls";
-var copy = /* @__PURE__ */ __name((b2) => ({ keys: Object.fromEntries(Object.entries(b2.keys).map(([k2, v3]) => [k2, [...v3]])), pad: Object.fromEntries(Object.entries(b2.pad).map(([k2, v3]) => [k2, [...v3]])) }), "copy");
-function load3() {
-  const b2 = copy(DEFAULTS);
-  try {
-    const s2 = JSON.parse(localStorage.getItem(STORE2) || "null");
-    for (const { id: id3 } of ACTIONS) {
-      const k2 = s2?.keys?.[id3], p2 = s2?.pad?.[id3];
-      if (Array.isArray(k2) && k2.length === 2 && k2.every((c2) => c2 === null || typeof c2 === "string" && !FIXED_KEYS[c2]) && k2.some(Boolean)) b2.keys[id3] = k2;
-      if (Array.isArray(p2) && p2.length && p2.every((n2) => Number.isInteger(n2) && n2 >= 0 && n2 < 17 && !FIXED_PAD[n2])) b2.pad[id3] = p2;
-    }
-  } catch {
-  }
-  return b2;
-}
-__name(load3, "load");
-var binds = load3();
-var save = /* @__PURE__ */ __name(() => {
-  try {
-    localStorage.setItem(STORE2, JSON.stringify(binds));
-  } catch {
-  }
-}, "save");
-globalThis.addEventListener?.("storage", (e2) => {
-  if (e2.key === STORE2 || e2.key === null) binds = load3();
-});
-var boundKeys = /* @__PURE__ */ __name((id3) => binds.keys[id3].filter(Boolean), "boundKeys");
-var boundPad = /* @__PURE__ */ __name((id3) => binds.pad[id3], "boundPad");
-var keyName = /* @__PURE__ */ __name((c2) => {
-  if (!c2) return "";
-  if (c2.startsWith("Key")) return c2.slice(3);
-  if (c2.startsWith("Digit")) return c2.slice(5);
-  if (c2.startsWith("Numpad")) return "Num " + c2.slice(6);
-  const named = {
-    Space: "Space",
-    ShiftLeft: "Shift",
-    ShiftRight: "Right Shift",
-    ControlLeft: "Ctrl",
-    ControlRight: "Right Ctrl",
-    AltLeft: "Alt",
-    AltRight: "Right Alt",
-    MetaLeft: "Cmd",
-    MetaRight: "Right Cmd",
-    ArrowUp: "\u2191",
-    Enter: "Enter",
-    Backquote: "`",
-    Minus: "-",
-    Equal: "=",
-    BracketLeft: "[",
-    BracketRight: "]",
-    Backslash: "\\",
-    Semicolon: ";",
-    Quote: "'",
-    Comma: ",",
-    Period: ".",
-    Slash: "/",
-    CapsLock: "Caps Lock",
-    Backspace: "Backspace"
-  };
-  return named[c2] ?? c2;
-}, "keyName");
-var buttonName = /* @__PURE__ */ __name((n2, gp2) => padName(PAD_NAMES[n2] ?? `Button ${n2}`, gp2), "buttonName");
-var keyHint = /* @__PURE__ */ __name((id3, most2 = 1) => boundKeys(id3).slice(0, most2).map(keyName).join(" / "), "keyHint");
-var padHint = /* @__PURE__ */ __name((id3, gp2, most2 = 2) => boundPad(id3).slice(0, most2).map((n2) => buttonName(n2, gp2)).join(" / "), "padHint");
-function bindKey(id3, s2, code) {
-  if (FIXED_KEYS[code]) return [false, `${keyName(code)} ${FIXED_KEYS[code]}. Choose another key.`];
-  const old = binds.keys[id3][s2];
-  if (old === code) return [true, ""];
-  let note = "";
-  for (const { id: other, name: name4 } of ACTIONS) {
-    const t2 = binds.keys[other].indexOf(code);
-    if (t2 < 0) continue;
-    if (other !== id3 && !old && !binds.keys[other][1 - t2]) return [false, `${keyName(code)} is ${name4}'s only key. Choose another.`];
-    binds.keys[other][t2] = other === id3 ? null : old;
-    if (other === id3) note = old ? `${name4}: ${keyName(code)} only. ${keyName(old)} cleared.` : "";
-    else note = old ? `${keyName(code)} moved here. ${name4} now uses ${keyName(old)}.` : `${keyName(code)} reassigned from ${name4}.`;
-  }
-  binds.keys[id3][s2] = code;
-  save();
-  return [true, note];
-}
-__name(bindKey, "bindKey");
-function bindPad(id3, n2) {
-  if (FIXED_PAD[n2]) return [false, `${buttonName(n2, padNow)} ${FIXED_PAD[n2]}. Choose another.`];
-  const old = binds.pad[id3];
-  if (old.length === 1 && old[0] === n2) return [true, ""];
-  let note = "";
-  for (const { id: other, name: name4 } of ACTIONS) {
-    if (other === id3 || !binds.pad[other].includes(n2)) continue;
-    binds.pad[other] = binds.pad[other].filter((b2) => b2 !== n2);
-    if (!binds.pad[other].length) binds.pad[other] = old;
-    note = `${buttonName(n2, padNow)} moved here. ${name4} now uses ${padHint(other, padNow, 4)}.`;
-  }
-  binds.pad[id3] = [n2];
-  save();
-  return [true, note];
-}
-__name(bindPad, "bindPad");
-function clearKey(id3, s2) {
-  const other = binds.keys[id3][1 - s2];
-  if (!other) return `${ACTIONS.find((a2) => a2.id === id3).name} needs at least one key.`;
-  binds.keys[id3][s2] = null;
-  save();
-  return "";
-}
-__name(clearKey, "clearKey");
-function reset() {
-  binds = copy(DEFAULTS);
-  try {
-    localStorage.removeItem(STORE2);
-  } catch {
-  }
-}
-__name(reset, "reset");
-var padNow = null;
-var TABS = [
-  { id: "game", name: "Game" },
-  { id: "controls", name: "Controls" },
-  { id: "audio", name: "Audio" },
-  { id: "display", name: "Display" },
-  { id: "lab", name: "Visual lab" },
-  { id: "playtest", name: "Playtest" }
-];
-var tabsFor = /* @__PURE__ */ __name(({ playtest: playtest2, playing }) => TABS.filter((t2) => (t2.id !== "playtest" || playtest2) && (t2.id !== "game" || playing)), "tabsFor");
-function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__PURE__ */ __name(() => {
-}, "sound") }) {
-  const el2 = document.createElement("div");
-  el2.id = "options";
-  el2.setAttribute("role", "dialog");
-  el2.setAttribute("aria-label", "Options");
-  document.body.appendChild(el2);
-  let open = false, playing = true, tab = "game", guiding = false, row = 0, col = 0, waiting = null, note = "", padPrev = {}, held3 = null, lastMove = 0;
-  let typing = null;
-  const tabs = /* @__PURE__ */ __name(() => tabsFor({ playtest, playing }), "tabs");
-  const rows2 = /* @__PURE__ */ __name(() => [
-    ...tab === "game" ? [{ kind: "close", name: "Resume game" }, { kind: "guide", name: "HUD guide" }] : [],
-    ...tab === "controls" ? ACTIONS.map((a2) => ({ kind: "bind", ...a2 })) : [],
-    ...(extra[tab] ?? []).filter((r2) => !r2.shown || r2.shown()).map((r2) => ({ kind: "setting", ...r2 })),
-    ...tab === "controls" ? [{ kind: "reset", name: "Restore default controls" }] : []
-  ], "rows");
-  function show(inPlay = true) {
-    if (inPlay) sound("ui.pause");
-    open = true;
-    playing = inPlay;
-    tab = tabs()[0].id;
-    row = 0;
-    col = 0;
-    waiting = null;
-    typing = null;
-    note = "";
-    el2.classList.toggle("over-title", !inPlay);
-    render();
-  }
-  __name(show, "show");
-  function close() {
-    if (open) sound("ui.back");
-    open = false;
-    guiding = false;
-    waiting = null;
-    typing = null;
-    render();
-  }
-  __name(close, "close");
-  function toTab(d2) {
-    const ts2 = tabs(), i2 = ts2.findIndex((t2) => t2.id === tab);
-    tab = ts2[(i2 + d2 + ts2.length) % ts2.length].id;
-    row = 0;
-    col = 0;
-    note = "";
-    sound("ui.move");
-    render();
-  }
-  __name(toTab, "toTab");
-  function showGuide(on5 = true) {
-    if (playing) {
-      guiding = on5;
-      render();
-    }
-  }
-  __name(showGuide, "showGuide");
-  function move3(dr2, dc2) {
-    if (typing) return stepSlot(dr2, dc2);
-    const rs2 = rows2();
-    if (dr2) row = (row + dr2 + rs2.length) % rs2.length;
-    if (dc2 && rs2[row].kind === "bind") col = (col + dc2 + 3) % 3;
-    else if (dc2 && rs2[row].step) note = rs2[row].step(dc2) ?? "";
-    sound("ui.move");
-    render();
-  }
-  __name(move3, "move");
-  function activate2(byPad) {
-    const r2 = rows2()[row];
-    note = "";
-    if (r2.kind === "bind") {
-      if (byPad && col < 2) col = 2;
-      waiting = { id: r2.id, slot: col };
-    } else if (r2.entry) typing = { slots: Array(r2.entry.size).fill(""), at: 0 };
-    else if (r2.kind === "setting" || r2.kind === "command") note = (r2.run ?? r2.flip)?.() ?? "";
-    else if (r2.kind === "guide") showGuide();
-    else if (r2.kind === "reset") {
-      reset();
-      note = "Controls reset.";
-    } else return close();
-    sound("ui.confirm");
-    if (open) render();
-  }
-  __name(activate2, "activate");
-  function stepSlot(dr2, dc2) {
-    const { chars: chars2 } = rows2()[row].entry, s2 = typing.slots;
-    if (dc2) typing.at = Math.min(Math.max(typing.at + dc2, 0), s2.length - 1);
-    if (dr2) {
-      const cycle = ["", ...chars2];
-      s2[typing.at] = cycle[(cycle.indexOf(s2[typing.at]) - dr2 + cycle.length) % cycle.length];
-    }
-    sound("ui.move");
-    render();
-  }
-  __name(stepSlot, "stepSlot");
-  function typeSlot(ch2) {
-    if (!rows2()[row].entry.chars.includes(ch2)) return;
-    typing.slots[typing.at] = ch2;
-    typing.at = Math.min(typing.at + 1, typing.slots.length - 1);
-    render();
-  }
-  __name(typeSlot, "typeSlot");
-  function endEntry(keep2) {
-    if (keep2) {
-      const [done3, said] = rows2()[row].entry.enter(typing.slots.join(""));
-      note = said;
-      if (!done3) return render();
-      sound("ui.confirm");
-    } else note = "";
-    typing = null;
-    render();
-  }
-  __name(endEntry, "endEntry");
-  function key5(e2) {
-    if (!open) return false;
-    e2.preventDefault();
-    const c2 = e2.code;
-    if (guiding) {
-      if (!e2.repeat && ["Escape", "KeyH", "Enter", "Space"].includes(c2)) showGuide(false);
-      return true;
-    }
-    if (typing) {
-      const arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
-      if (arrows[c2]) stepSlot(...arrows[c2]);
-      else if (e2.repeat) return true;
-      else if (c2 === "Enter") endEntry(true);
-      else if (c2 === "Escape") endEntry(false);
-      else if (c2 === "Backspace" || c2 === "Delete") {
-        if (!typing.slots[typing.at] && c2 === "Backspace") typing.at = Math.max(typing.at - 1, 0);
-        typing.slots[typing.at] = "";
-        render();
-      } else if (e2.key?.length === 1) typeSlot(e2.key.toUpperCase());
-      return true;
-    }
-    if (waiting) {
-      if (e2.repeat) return true;
-      if (c2 === "Escape") {
-        waiting = null;
-        note = "";
-      } else if (waiting.slot === 2) note = "Press a pad button \xB7 Esc to cancel";
-      else if (c2 === "Backspace" || c2 === "Delete") {
-        note = clearKey(waiting.id, waiting.slot);
-        waiting = null;
-      } else {
-        const [done3, said] = bindKey(waiting.id, waiting.slot, c2);
-        note = said;
-        if (done3) waiting = null;
-      }
-      render();
-      return true;
-    }
-    const dirs = { ArrowUp: [-1, 0], KeyW: [-1, 0], ArrowDown: [1, 0], KeyS: [1, 0], ArrowLeft: [0, -1], KeyA: [0, -1], ArrowRight: [0, 1], KeyD: [0, 1] };
-    if (dirs[c2]) move3(...dirs[c2]);
-    else if (e2.repeat) return true;
-    else if (c2 === "KeyQ" || c2 === "KeyE" || c2 === "Tab") toTab(c2 === "KeyQ" || c2 === "Tab" && e2.shiftKey ? -1 : 1);
-    else if (c2 === "Enter" || c2 === "Space" || c2 === "KeyJ") activate2(false);
-    else if ((c2 === "Backspace" || c2 === "Delete") && rows2()[row].kind === "bind" && col < 2) {
-      note = clearKey(rows2()[row].id, col);
-      render();
-    } else if (c2 === "Escape") close();
-    else if (c2 === "KeyH") showGuide();
-    return true;
-  }
-  __name(key5, "key");
-  function pad(gp2, now) {
-    const pressed = /* @__PURE__ */ __name((i2) => !!gp2?.buttons[i2]?.pressed, "pressed");
-    const edge = /* @__PURE__ */ __name((i2) => {
-      const on5 = pressed(i2), was2 = padPrev[i2];
-      padPrev[i2] = on5;
-      return on5 && !was2;
-    }, "edge");
-    if (gp2) padNow = gp2;
-    if (!gp2 || !open) {
-      if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
-      return open;
-    }
-    if (waiting) {
-      for (let i2 = 0; i2 < gp2.buttons.length; i2++) if (edge(i2) && i2 !== 9) {
-        if (waiting.slot < 2) {
-          note = "Press a key \xB7 Start to cancel";
-          break;
-        }
-        const [done3, said] = bindPad(waiting.id, i2);
-        note = said;
-        if (done3) waiting = null;
-        break;
-      }
-      render();
-      return true;
-    }
-    const [a2, b2, , y2, lb, rb] = gp2.buttons.map((_2, i2) => edge(i2));
-    if (guiding) {
-      if (a2 || b2 || y2) showGuide(false);
-      return true;
-    }
-    if (typing) {
-      if (a2 || b2) endEntry(a2);
-    } else if (y2) showGuide();
-    else if (lb || rb) toTab(lb ? -1 : 1);
-    else if (a2) activate2(true);
-    else if (b2) close();
-    let dx = gp2.axes[0] ?? 0, dy = gp2.axes[1] ?? 0;
-    if (pressed(14)) dx = -1;
-    if (pressed(15)) dx = 1;
-    if (pressed(12)) dy = -1;
-    if (pressed(13)) dy = 1;
-    const dir = Math.abs(dy) > 0.5 ? [Math.sign(dy), 0] : Math.abs(dx) > 0.5 ? [0, Math.sign(dx)] : null;
-    if (dir) {
-      const k2 = dir.join();
-      if (held3 !== k2 || now - lastMove > 140) {
-        move3(...dir);
-        lastMove = now + (held3 === k2 ? 0 : 220);
-        held3 = k2;
-      }
-    } else held3 = null;
-    return true;
-  }
-  __name(pad, "pad");
-  function start2() {
-    if (waiting || typing) {
-      waiting = typing = null;
-      note = "";
-      render();
-    } else close();
-  }
-  __name(start2, "start");
-  el2.addEventListener("click", (e2) => {
-    if (guiding) return showGuide(false);
-    if (waiting || typing) return;
-    if (e2.target === el2) return close();
-    const t2 = e2.target.closest("[data-tab]"), arrow = e2.target.closest("[data-step]"), cell = e2.target.closest("[data-row]");
-    if (t2) {
-      tab = t2.dataset.tab;
-      row = 0;
-      col = 0;
-      note = "";
-      return render();
-    }
-    if (!cell) return;
-    row = Number(cell.dataset.row);
-    col = Number(cell.dataset.col ?? 0);
-    if (arrow) move3(0, Number(arrow.dataset.step));
-    else activate2(false);
-  });
-  const cap2 = /* @__PURE__ */ __name((text2, cls = "") => `<span class="cap ${cls}">${text2}</span>`, "cap");
-  const padCap = /* @__PURE__ */ __name((n2) => cap2(buttonName(n2, padNow), ["a", "b", "x", "y"][n2] ? `face ${["a", "b", "x", "y"][n2]}` : ""), "padCap");
-  const hot = /* @__PURE__ */ __name((r2) => {
-    const k2 = r2.kind === "guide" ? padNow ? buttonName(3, padNow) : "H" : typeof r2.key === "function" ? r2.key() : padNow ? "" : r2.key;
-    return k2 ? `<span class="hot">${k2}</span>` : "";
-  }, "hot");
-  function setting(r2) {
-    const level = r2.level ? `<span class="slider"><i style="width: ${r2.level() * 10}%"></i></span>` : "";
-    const value = r2.step ? `<b data-step="-1">\u2039</b>${level}<span class="value">${r2.value()}</span><b data-step="1">\u203A</b>` : `<span class="value">${r2.value()}</span>`;
-    return `<span class="pick">${value}</span>${hot(r2)}`;
-  }
-  __name(setting, "setting");
-  function render() {
-    el2.style.display = open ? "block" : "none";
-    el2.classList.toggle("guiding", guiding);
-    if (guiding) guide.show();
-    else guide.hide();
-    if (guiding) {
-      el2.innerHTML = `<p class="guidebar">HUD guide \xB7 ${padNow ? `${cap2(buttonName(1, padNow), "face b")} or ` : ""}Esc: back</p>`;
-      return;
-    }
-    if (!open) return;
-    const rs2 = rows2();
-    const on5 = /* @__PURE__ */ __name((r2, c2) => r2 === row && (rs2[r2].kind !== "bind" || c2 === col) ? " on" : "", "on");
-    const wait = /* @__PURE__ */ __name((r2, c2) => waiting && r2 === row && waiting.slot === c2 ? " wait" : "", "wait");
-    const tabCaps = padNow ? [cap2(buttonName(4, padNow)), cap2(buttonName(5, padNow))] : [cap2("Q"), cap2("E")];
-    let html = `<h2>Options<span class="tabs">${tabCaps[0]}${tabs().map((t2) => `<span class="tab${t2.id === tab ? " on" : ""}" data-tab="${t2.id}">${t2.name}</span>`).join("")}${tabCaps[1]}</span></h2><div class="body"><div class="grid">`;
-    if (tab === "controls") html += '<span class="head"></span><span class="head">Key</span><span class="head">Alt key</span><span class="head">Gamepad</span>';
-    rs2.forEach((r2, i2) => {
-      const prev = rs2[i2 - 1]?.kind;
-      if (prev && prev !== r2.kind && !(prev === "close" && r2.kind === "guide")) html += '<span class="rule"></span>';
-      if (r2.kind === "bind") {
-        html += `<span class="name">${r2.name}</span>`;
-        for (let c2 = 0; c2 < 2; c2++) {
-          const k2 = binds.keys[r2.id][c2];
-          html += `<span class="cell${on5(i2, c2)}${wait(i2, c2)}" data-row="${i2}" data-col="${c2}">${wait(i2, c2) ? "Press key" : k2 ? cap2(keyName(k2)) : '<span class="none">\u2014</span>'}</span>`;
-        }
-        html += `<span class="cell${on5(i2, 2)}${wait(i2, 2)}" data-row="${i2}" data-col="2">${wait(i2, 2) ? "Press button" : binds.pad[r2.id].map(padCap).join("")}</span>`;
-      } else if (r2.kind === "setting") {
-        const slots2 = typing && i2 === row && typing.slots.map((ch2, s2) => `<span class="cap slot${s2 === typing.at ? " at" : ""}">${ch2 || "&nbsp;"}</span>`).join("");
-        html += `<span class="name">${r2.name}</span><span class="cell wide${on5(i2)}${slots2 ? " typing" : ""}" data-row="${i2}">${slots2 ? `<span class="slots">${slots2}</span>` : setting(r2)}</span>`;
-      } else html += `<span class="cell action${on5(i2)}" data-row="${i2}">${r2.name}${hot(r2)}</span>`;
-    });
-    html += "</div>";
-    html += `<p class="note" aria-live="polite">${note || "&nbsp;"}</p>`;
-    const keyHelp = typing ? "Type it, or Arrows: pick \xB7 Enter: save \xB7 Esc: cancel" : ["Arrows: move", "Enter: change", tab === "controls" && "Backspace: clear", `Esc: ${playing ? "resume" : "back"}`].filter(Boolean).join(" \xB7 ");
-    const padHelp = typing ? `D-pad: pick ${cap2(buttonName(0, padNow), "face a")} save ${cap2(buttonName(1, padNow), "face b")} cancel` : `${cap2(buttonName(0, padNow), "face a")} change ${cap2(buttonName(1, padNow), "face b")} back`;
-    html += `<p class="keys">${padNow ? padHelp : keyHelp}</p>` + (version && tab === "game" ? `<p class="version">${version}</p>` : "") + "</div>";
-    el2.innerHTML = html;
-    el2.querySelector(".cell.on")?.scrollIntoView({ block: "nearest" });
-  }
-  __name(render, "render");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), isTyping: /* @__PURE__ */ __name(() => !!typing, "isTyping"), open: show, close, key: key5, pad, start: start2, refresh: /* @__PURE__ */ __name(() => open && render(), "refresh"), say: /* @__PURE__ */ __name((text2) => {
-    note = text2;
-    if (open) render();
-  }, "say") };
-}
-__name(createOptionsScreen, "createOptionsScreen");
-
 // testers.js
 var TESTERS = false ? {} : {
   FJ97: "owner"
@@ -96731,7 +98293,9 @@ var testerOf = /* @__PURE__ */ __name((code) => {
 var testerName = /* @__PURE__ */ __name((storage) => testerOf(storage.getItem(KEY2)) ?? "anon", "testerName");
 function codeFromLink(search2, storage) {
   const code = new URLSearchParams(search2).get("code");
-  if (testerOf(code)) storage.setItem(KEY2, tidy(code));
+  if (!testerOf(code)) return "";
+  enterCode(code, storage);
+  return tidy(code);
 }
 __name(codeFromLink, "codeFromLink");
 function enterCode(code, storage) {
@@ -96745,6 +98309,14 @@ function enterCode(code, storage) {
   return [true, `Tester code saved: your runs and notes say ${testerOf(c2)}.`];
 }
 __name(enterCode, "enterCode");
+function consumeCode(url, history2, storage) {
+  if (!url.searchParams.has("code")) return "";
+  const search2 = url.search;
+  url.searchParams.delete("code");
+  history2.replaceState(history2.state, "", url.href);
+  return codeFromLink(search2, storage ?? localStorage);
+}
+__name(consumeCode, "consumeCode");
 
 // notes.js
 var TAGS = ["bug", "too hard", "too easy", "unclear", "ugly", "feels good"];
@@ -96779,8 +98351,10 @@ var A2 = 0;
 var B2 = 1;
 var X2 = 2;
 var Y2 = 3;
+var TALK = 4;
+var VIDEO = 7;
 var START = 9;
-function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, save: save3, freeze }) {
+function createNoteTool({ takeVideo, snapshot: snapshot2, view: view4, hero: hero2, hud, save: save3, freeze }) {
   const el2 = document.createElement("div");
   el2.id = "note";
   el2.setAttribute("role", "dialog");
@@ -96795,7 +98369,7 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`;
   });
   let open = false, byPad = false, pad = null, prev = [], drain = false;
-  let returningWithRB = false;
+  let returningWithRB = false, discard = false;
   let shot2 = null, box3 = null, anchor = null, aim = [0, 0], stage = "box", focus = 0, tags = /* @__PURE__ */ new Set();
   let mic = null, rec = null, recAt = 0, clip = null, clipMs = 0, micNote = "", lastMove = 0;
   const ink = el2.querySelector(".ink"), pen = ink.getContext("2d");
@@ -96851,13 +98425,31 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     render();
   }
   __name(redoBox, "redoBox");
+  let video, attach;
+  function toggleVideo() {
+    if (video) {
+      attach = !attach;
+      render();
+    }
+  }
+  __name(toggleVideo, "toggleVideo");
   function show(viaPad) {
     open = true;
     byPad = viaPad;
-    drain = false;
+    drain = discard = false;
     returningWithRB = false;
     dragFrom = drawing = null;
     strokes.length = 0;
+    attach = false;
+    video = takeVideo?.();
+    const pending = video;
+    pending?.then((blob2) => {
+      if (!blob2 && video === pending) {
+        video = null;
+        attach = false;
+        render();
+      }
+    });
     shot2 = snapshot2();
     box3 = anchor = null;
     stage = "box";
@@ -96876,10 +98468,11 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     if (!open) return;
     stopRec();
     const done3 = /* @__PURE__ */ __name(() => {
-      if (keep2 && (box3 || tags.size || input.value.trim() || clip)) save3(...noteOf());
+      if (keep2 && (box3 || tags.size || input.value.trim() || clip || attach)) save3(...noteOf());
       mic?.getTracks().forEach((t2) => t2.stop());
       mic = null;
       shot2 = null;
+      video = null;
     }, "done");
     if (rec) rec.addEventListener("stop", done3, { once: true });
     else done3();
@@ -96892,7 +98485,7 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
   function noteOf() {
     const v3 = view4(), id3 = [...crypto.getRandomValues(new Uint8Array(6))].map((b2) => b2.toString(16).padStart(2, "0")).join("");
     const frac = box3 && [(box3[0] - v3.x) / v3.w, (box3[1] - v3.y) / v3.h, box3[2] / v3.w, box3[3] / v3.h].map((n2) => Math.round(n2 * 1e3) / 1e3);
-    return [{ id: id3, tags: TAGS.filter((t2) => tags.has(t2)), text: input.value.trim(), box: frac, img: !!box3, clip: Math.round(clipMs / 100) / 10 }, { img: box3 && crop(box3, v3), clip }];
+    return [{ id: id3, tags: TAGS.filter((t2) => tags.has(t2)), text: input.value.trim(), box: frac, img: !!box3, video: attach, clip: Math.round(clipMs / 100) / 10 }, { img: box3 && crop(box3, v3), clip, video: attach ? video : null }];
   }
   __name(noteOf, "noteOf");
   function crop([x2, y2, w2, h2], v3) {
@@ -96939,7 +98532,7 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
   }
   __name(stopRec, "stopRec");
   let keyHeld = false;
-  const holding = /* @__PURE__ */ __name(() => keyHeld || !!pad?.buttons[X2]?.pressed || pointerTalk, "holding");
+  const holding = /* @__PURE__ */ __name(() => keyHeld || !!pad?.buttons[TALK]?.pressed || pointerTalk, "holding");
   const clampToView = /* @__PURE__ */ __name(([x2, y2]) => {
     const v3 = view4();
     return [Math.min(Math.max(x2, v3.x), v3.x + v3.w), Math.min(Math.max(y2, v3.y), v3.y + v3.h)];
@@ -96949,6 +98542,7 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
   let dragFrom = null, pointerTalk = false;
   el2.addEventListener("pointerdown", (e2) => {
     if (e2.target.closest(".card") || !e2.isPrimary || e2.button !== 0) return;
+    discard = false;
     byPad = false;
     const p2 = [e2.clientX, e2.clientY];
     if (stage === "tags" && box3) stage = "draw";
@@ -96993,6 +98587,7 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     }
     if (act3 === "undo" || act3 === "clear") erase(act3 === "clear");
     if (act3 === "redo") redoBox();
+    if (act3 === "video") toggleVideo();
     if (act3 === "save") close(true);
     if (act3 === "drop") close(false);
   });
@@ -97024,9 +98619,10 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     }
     if (!open) return false;
     if (byPad && !e2.target?.closest?.("button")) {
-      byPad = false;
+      discard = byPad = false;
       render();
     }
+    discard = false;
     const typing = e2.target?.name === "text";
     if (e2.key === "Control") {
       if (!keyHeld) {
@@ -97071,10 +98667,37 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     if (prev[5] === false) returningWithRB = false;
     const wasPad = byPad;
     if (edge(A2) || edge(B2) || edge(5) || edge(X2) || edge(Y2) || edge(START) || edge(L3) || Math.abs(gp2.axes[0]) > 0.5 || Math.abs(gp2.axes[1]) > 0.5) byPad = true;
-    if (edge(X2)) startRec();
-    if (was2[X2] && !prev[X2]) stopRec();
+    if (edge(TALK)) {
+      byPad = true;
+      startRec();
+    }
+    if (was2[TALK] && !prev[TALK]) stopRec();
     if (edge(START) || edge(L3)) {
       close(true);
+      return true;
+    }
+    if (discard) {
+      if (edge(B2)) {
+        discard = false;
+        render();
+      } else if (edge(A2)) close(false);
+      return true;
+    }
+    if (edge(VIDEO)) {
+      byPad = true;
+      toggleVideo();
+    }
+    if (edge(B2)) {
+      drawing = null;
+      if (stage === "tags") stage = box3 ? "draw" : "box";
+      else if (stage === "draw") stage = "box";
+      else if (box3 || strokes.length || tags.size || input.value || clip || rec || attach) discard = true;
+      else if (anchor) anchor = null;
+      else {
+        close(false);
+        return true;
+      }
+      render();
       return true;
     }
     let dx = gp2.axes[0] ?? 0, dy = gp2.axes[1] ?? 0;
@@ -97089,18 +98712,18 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
       const next3 = [aim[0] + dead2(dx) * speed3 * dt2, aim[1] + dead2(dy) * speed3 * dt2];
       if (stage === "draw") {
         const clear3 = edge(5) && !returningWithRB;
-        if (edge(B2) || clear3) erase(clear3);
-        else if (edge(Y2)) {
+        if (edge(X2) || clear3) erase(clear3);
+        else if (edge(A2)) {
           drawing = null;
           stage = "tags";
         } else {
-          if (edge(A2)) mark2(aim, "pad");
-          if (!prev[A2] && drawing === "pad") drawing = null;
+          if (edge(Y2)) mark2(aim, "pad");
+          if (!prev[Y2] && drawing === "pad") drawing = null;
           aim = inBox(next3);
           if (drawing === "pad") mark2(aim, "pad");
         }
         if (dead2(dx) || dead2(dy)) byPad = true;
-        if (wasPad !== byPad || edge(Y2)) render();
+        if (wasPad !== byPad || edge(A2)) render();
         else if (byPad) moveAim();
         return true;
       }
@@ -97110,24 +98733,20 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
         render();
       }
       if (edge(A2)) {
-        if (!anchor) {
+        if (box3 && !anchor) {
+          stage = "draw";
+          aim = inBox(aim);
+        } else if (!anchor) {
           anchor = aim;
           box3 = null;
         } else if (big(span(anchor, aim))) selectBox(span(anchor, aim));
         render();
       }
-      if (edge(Y2)) {
-        box3 = anchor = null;
+      if (edge(Y2) && !box3 && !anchor) {
         stage = "tags";
         render();
       }
-      if (edge(B2)) {
-        if (anchor) {
-          anchor = null;
-          box3 = null;
-          render();
-        } else close(false);
-      }
+      if (edge(X2)) redoBox();
     } else {
       const dir = Math.abs(dx) > 0.5 ? Math.sign(dx) : 0;
       if (dir && now - lastMove > 180) {
@@ -97136,9 +98755,12 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
         render();
       }
       if (!dir) lastMove = 0;
-      if (edge(A2)) toggle(focus);
-      if (edge(B2)) redoBox();
-      else if (edge(5) && box3) {
+      if (edge(A2)) {
+        close(true);
+        return true;
+      }
+      if (edge(X2)) toggle(focus);
+      if (edge(5) && box3) {
         returningWithRB = true;
         stage = "draw";
         render();
@@ -97162,7 +98784,7 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     if (!open) return;
     el2.classList.toggle("boxed", !!box3);
     if (box3) Object.assign(boxEl.style, { left: `${box3[0]}px`, top: `${box3[1]}px`, width: `${box3[2]}px`, height: `${box3[3]}px` });
-    ink.hidden = !box3 || stage === "box";
+    ink.hidden = !box3 || !!anchor || !!dragFrom;
     aimEl.classList.toggle("drawing", stage === "draw");
     aimEl.style.display = byPad && stage !== "tags" ? "block" : "none";
     moveAim();
@@ -97173,12 +98795,18 @@ function createNoteTool({ snapshot: snapshot2, view: view4, hero: hero2, hud, sa
     const half = card.offsetWidth / 2;
     card.style.left = top ? `${Math.min(Math.max(v3.x + v3.w / 2, hud().right + 16 + half), v3.x + v3.w - 16 - half)}px` : "";
     const recording = !!rec, voice = recording ? `<b class="rec">\u25CF ${secs(performance.now() - recAt)}</b>` : clip ? `Clip ${secs(clipMs)} \u2713` : micNote || "";
-    const step5 = stage === "box" ? byPad ? anchor ? `${cap2(A2, "a")} other corner \xB7 ${cap2(B2, "b")} undo` : `${cap2(A2, "a")} set a corner \xB7 ${cap2(Y2, "y")} no box \xB7 ${cap2(B2, "b")} drop note` : "Drag a box over it, or just pick tags" : stage === "draw" ? byPad ? `Hold ${cap2(A2, "a")} draw \xB7 ${cap2(B2, "b")} undo \xB7 ${capWord(5)} clear \xB7 ${cap2(Y2, "y")} tags` : 'Draw inside the box (optional) <button data-act="undo">Undo</button><button data-act="clear">Clear</button><button data-act="redo">Redo box</button>' : byPad ? `${cap2(A2, "a")} tag \xB7 ${cap2(B2, "b")} redo box${box3 ? ` \xB7 ${capWord(5)} draw` : ""}` : "Pick tags";
+    const back3 = `${cap2(B2, "b")} back`;
+    const boxHint = anchor ? `${cap2(A2, "a")} other corner \xB7 ${cap2(X2, "x")} reset` : box3 ? `${cap2(A2, "a")} draw \xB7 ${cap2(X2, "x")} redo box` : `${cap2(A2, "a")} set a corner \xB7 ${cap2(Y2, "y")} no box`;
+    const step5 = discard ? `Discard note? ${cap2(A2, "a")} discard \xB7 ${cap2(B2, "b")} keep editing` : stage === "box" ? byPad ? `${boxHint} \xB7 ${back3}` : "Drag a box over it, or just pick tags" : stage === "draw" ? byPad ? `Hold ${cap2(Y2, "y")} draw \xB7 ${cap2(X2, "x")} undo \xB7 ${capWord(5)} clear \xB7 ${cap2(A2, "a")} tags \xB7 ${back3}` : 'Draw inside the box (optional) <button data-act="undo">Undo</button><button data-act="clear">Clear</button><button data-act="redo">Redo box</button>' : byPad ? `${cap2(X2, "x")} tag \xB7 ${cap2(A2, "a")} save \xB7 ${back3}` : "Pick tags";
     const tagsHtml = TAGS.map((t2, i2) => `<button type="button" class="tag${tags.has(t2) ? " on" : ""}${byPad && stage === "tags" && i2 === focus ? " focus" : ""}" data-tag="${i2}">${t2}</button>`).join("");
-    const talk2 = byPad ? `Hold ${cap2(X2, "x")} to talk` : '<button type="button" class="talk" data-act="talk">Hold to talk</button><span class="cap">Ctrl</span>';
+    const talk2 = byPad ? `Hold ${capWord(TALK)} to talk` : '<button type="button" class="talk" data-act="talk">Hold to talk</button><span class="cap">Ctrl</span>';
     const save4 = byPad ? `${capWord(START)} save` : '<button type="button" class="save" data-act="save">Save</button><button type="button" class="drop" data-act="drop">Drop</button>';
     stepEl.innerHTML = step5;
-    tagsEl.innerHTML = tagsHtml;
+    const activeBtn = document.activeElement?.dataset?.act === "video" ? '[data-act="video"]' : document.activeElement?.dataset?.tag != null ? `[data-tag="${document.activeElement.dataset.tag}"]` : null;
+    const still2 = video ? '<canvas width="64" height="40" style="vertical-align:middle"></canvas>' : "";
+    tagsEl.innerHTML = tagsHtml + (video ? `<button type="button" class="tag${attach ? " on" : ""}" data-act="video" aria-pressed="${attach}">${byPad ? capWord(VIDEO) : ""} ${still2} Video: last 10 s \xB7 ${attach ? "On" : "Off"}</button>` : "");
+    if (video) tagsEl.querySelector("canvas").getContext("2d").drawImage(shot2, 0, 0, 64, 40);
+    if (activeBtn) tagsEl.querySelector(activeBtn)?.focus?.();
     footEl.innerHTML = `<span class="voice">${talk2}<span class="said">${voice}</span></span><span class="end">${save4}</span>`;
     input.hidden = byPad && stage !== "tags";
     hint.innerHTML = byPad && stage === "tags" ? `${cap2(Y2, "y")} Type a note \xB7 Steam+X opens the keyboard on Deck` : "";
@@ -97405,6 +99033,404 @@ function createHitFeel(scene2) {
 }
 __name(createHitFeel, "createHitFeel");
 
+// swingfx.js
+var INK3 = "#3b2b25";
+var WHITE = "#ffffff";
+var RIM = "rgba(59, 43, 37, 0.36)";
+var WAND_FLASH = 0.18;
+var PALETTES = {
+  Cavalier: { primary: "#e04338", secondary: "#ffd166", ink: INK3 },
+  Knight: { primary: "#d9413b", secondary: "#eef3f8", ink: INK3 },
+  Paladin: { primary: "#f0be42", secondary: "#fff8de", ink: INK3 },
+  Warrior: { primary: "#359486", secondary: "#f4c77b", ink: INK3 },
+  Berserker: { primary: "#d63b33", secondary: "#ffb399", ink: INK3 },
+  Thief: { primary: "#56687a", secondary: "#f2c75c", ink: INK3 },
+  Bandit: { primary: "#49639c", secondary: "#f05a4f", ink: INK3 },
+  Duelist: { primary: "#cc3d86", secondary: "#ffd9ed", ink: INK3 },
+  Trickster: { primary: "#e04343", secondary: "#4a78d6", ink: INK3 },
+  Cleric: { primary: "#f0be42", secondary: "#fff8db", ink: INK3 },
+  Bard: { primary: "#9f47b8", secondary: "#f7cb58", ink: INK3 },
+  Wizard: { primary: "#9d6bff", secondary: "#ffe270", ink: INK3 },
+  Sorcerer: { primary: "#7c66f5", secondary: "#8ef0ff", ink: INK3 },
+  Witch: { primary: "#52d977", secondary: "#d2a8ff", ink: INK3 },
+  Hunter: { primary: "#5a9c49", secondary: "#c99457", ink: INK3 },
+  Alchemist: { primary: "#48c78e", secondary: "#b6f26b", ink: INK3 },
+  default: { primary: "#cfdbe6", secondary: "#fff8e8", ink: INK3 }
+};
+var WEAPON_MAP = {
+  lance: "lance",
+  spear: "lance",
+  sword: "sword",
+  greatsword: "greatsword",
+  flamberge: "greatsword",
+  "twin axes": "greatsword",
+  dagger: "dagger",
+  katars: "dagger",
+  "razor cards": "dagger",
+  "twin sabres": "dagger",
+  mace: "mace",
+  hammer: "mace",
+  lute: "mace",
+  staff: "staff",
+  wand: "staff",
+  "hex wand": "staff",
+  bow: "bow",
+  flask: "none"
+};
+var CLASS_MAP = {
+  Cavalier: "lance",
+  Knight: "sword",
+  Paladin: "sword",
+  Warrior: "greatsword",
+  Berserker: "greatsword",
+  Thief: "dagger",
+  Bandit: "dagger",
+  Duelist: "dagger",
+  Trickster: "dagger",
+  Cleric: "mace",
+  Bard: "mace",
+  Wizard: "staff",
+  Sorcerer: "staff",
+  Witch: "staff",
+  Hunter: "bow",
+  Alchemist: "none"
+};
+var CANVAS_SIZE = {
+  lance: { w: 384, h: 128 },
+  sword: { w: 256, h: 224 },
+  greatsword: { w: 288, h: 240 },
+  dagger: { w: 256, h: 192 },
+  mace: { w: 256, h: 256 },
+  staff: { w: 256, h: 160 }
+};
+function weaponFamily(input, formName = "Plain") {
+  if (formName === "Stab") return "lance";
+  if (formName === "Sweep") return "greatsword";
+  if (formName === "Rend") return "dagger";
+  if (typeof input === "string") return WEAPON_MAP[input.trim().toLowerCase()] ?? CLASS_MAP[input.trim()] ?? "sword";
+  const w2 = input?.weapon?.trim?.().toLowerCase?.();
+  if (w2 && WEAPON_MAP[w2]) return WEAPON_MAP[w2];
+  const c2 = input?.className?.trim?.();
+  return c2 && CLASS_MAP[c2] || "sword";
+}
+__name(weaponFamily, "weaponFamily");
+var hasSwingEffect = /* @__PURE__ */ __name((family2) => family2 !== "bow" && family2 !== "none" && !!CANVAS_SIZE[family2], "hasSwingEffect");
+var classPalette = /* @__PURE__ */ __name((className) => PALETTES[className] ?? PALETTES.default, "classPalette");
+var familyCanvasSize = /* @__PURE__ */ __name((family2) => CANVAS_SIZE[family2] ?? CANVAS_SIZE.sword, "familyCanvasSize");
+function poly(g2, pts) {
+  g2.beginPath();
+  pts.forEach(([x2, y2], i2) => i2 ? g2.lineTo(x2, y2) : g2.moveTo(x2, y2));
+  g2.closePath();
+}
+__name(poly, "poly");
+function starPts(n2, cx, cy, outer, inner, phase = 0, stretchX = 1) {
+  return Array.from({ length: n2 * 2 }, (_2, i2) => {
+    const a2 = phase + i2 * Math.PI / n2, r2 = i2 % 2 ? inner : outer;
+    return [cx + Math.cos(a2) * r2 * (Math.cos(a2) > 0 ? stretchX : 1), cy + Math.sin(a2) * r2];
+  });
+}
+__name(starPts, "starPts");
+function paintSticker(g2, shapes2, palette, opts = {}) {
+  const ink = opts.ink ?? 3.2, sticker2 = opts.sticker ?? 6.8, rim = opts.rim ?? 1.6;
+  g2.lineJoin = g2.lineCap = "round";
+  const outline2 = /* @__PURE__ */ __name((style, width3, fillWhite = false) => {
+    g2.strokeStyle = style;
+    g2.lineWidth = width3;
+    for (const s2 of shapes2) {
+      s2.path(g2);
+      g2.stroke();
+      if (fillWhite) {
+        g2.fillStyle = WHITE;
+        g2.fill();
+      }
+    }
+  }, "outline");
+  outline2(RIM, 2 * (ink + sticker2 + rim));
+  outline2(WHITE, 2 * (ink + sticker2), true);
+  for (const s2 of shapes2) {
+    s2.path(g2);
+    g2.strokeStyle = palette.ink ?? INK3;
+    g2.lineWidth = 2 * ink;
+    g2.stroke();
+    g2.fillStyle = s2.fill;
+    g2.fill();
+    if (s2.detail) {
+      g2.save();
+      s2.path(g2);
+      g2.clip();
+      s2.detail(g2);
+      g2.restore();
+    }
+  }
+}
+__name(paintSticker, "paintSticker");
+function lanceShapes(pal2) {
+  const line3 = /* @__PURE__ */ __name((x0, x1, y2, half) => (g2) => {
+    const xm2 = (x0 + x1) * 0.56;
+    poly(g2, [[x0, y2], [xm2, y2 - half], [x1, y2], [xm2, y2 + half]]);
+  }, "line");
+  const main = /* @__PURE__ */ __name((g2) => {
+    g2.beginPath();
+    g2.moveTo(56, 64);
+    g2.quadraticCurveTo(176, 52, 276, 40);
+    g2.quadraticCurveTo(328, 46, 366, 64);
+    g2.quadraticCurveTo(328, 82, 276, 88);
+    g2.quadraticCurveTo(176, 76, 56, 64);
+    g2.closePath();
+  }, "main");
+  return [
+    { path: line3(22, 246, 26, 4.2), fill: pal2.secondary },
+    { path: line3(46, 224, 102, 4.2), fill: pal2.secondary },
+    {
+      path: main,
+      fill: pal2.primary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        poly(g2, [[114, 64], [280, 51], [350, 64], [280, 77]]);
+        g2.fillStyle = pal2.secondary;
+        g2.fill();
+        poly(g2, [[284, 60], [336, 64], [284, 68], [298, 64]]);
+        g2.fillStyle = WHITE;
+        g2.fill();
+      }, "detail")
+    }
+  ];
+}
+__name(lanceShapes, "lanceShapes");
+function swordShapes(pal2) {
+  const arc2 = /* @__PURE__ */ __name((cp2) => (g2) => {
+    g2.beginPath();
+    g2.moveTo(42, 24);
+    g2.bezierCurveTo(290, 38, 290, 186, 42, 200);
+    g2.bezierCurveTo(cp2, 174, cp2, 50, 42, 24);
+    g2.closePath();
+  }, "arc");
+  return [{ path: arc2(212), fill: pal2.primary, detail: /* @__PURE__ */ __name((g2) => {
+    arc2(250)(g2);
+    g2.fillStyle = pal2.secondary;
+    g2.fill();
+  }, "detail") }];
+}
+__name(swordShapes, "swordShapes");
+function greatswordShapes(pal2) {
+  const arc2 = /* @__PURE__ */ __name((cp2) => (g2) => {
+    g2.beginPath();
+    g2.moveTo(26, 20);
+    g2.bezierCurveTo(340, 24, 340, 216, 26, 220);
+    g2.bezierCurveTo(cp2, 194, cp2, 46, 26, 20);
+    g2.closePath();
+  }, "arc");
+  return [{
+    path: arc2(194),
+    fill: pal2.primary,
+    detail: /* @__PURE__ */ __name((g2) => {
+      arc2(266)(g2);
+      g2.fillStyle = pal2.secondary;
+      g2.fill();
+      g2.beginPath();
+      g2.moveTo(74, 32);
+      g2.bezierCurveTo(318, 40, 318, 200, 74, 208);
+      g2.bezierCurveTo(298, 194, 298, 46, 74, 32);
+      g2.closePath();
+      g2.fillStyle = WHITE;
+      g2.fill();
+    }, "detail")
+  }];
+}
+__name(greatswordShapes, "greatswordShapes");
+function daggerShapes(pal2) {
+  const slash = /* @__PURE__ */ __name((x0, y0, x1, y1, ox, oy, ix, iy) => (g2) => {
+    g2.beginPath();
+    g2.moveTo(x0, y0);
+    g2.quadraticCurveTo(ox, oy, x1, y1);
+    g2.quadraticCurveTo(ix, iy, x0, y0);
+    g2.closePath();
+  }, "slash");
+  return [
+    {
+      path: slash(28, 64, 188, 170, 204, 88, 134, 118),
+      fill: pal2.secondary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        slash(28, 64, 188, 170, 174, 102, 134, 118)(g2);
+        g2.fillStyle = pal2.primary;
+        g2.fill();
+      }, "detail")
+    },
+    {
+      path: slash(68, 22, 226, 128, 240, 44, 174, 74),
+      fill: pal2.primary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        slash(68, 22, 226, 128, 240, 44, 208, 60)(g2);
+        g2.fillStyle = pal2.secondary;
+        g2.fill();
+      }, "detail")
+    }
+  ];
+}
+__name(daggerShapes, "daggerShapes");
+function maceShapes(pal2) {
+  const cx = 126, cy = 128, spikes = [104, 92, 100, 86, 92, 84, 90, 92, 100];
+  const burst4 = Array.from({ length: spikes.length * 2 }, (_2, i2) => {
+    const a2 = i2 * Math.PI / spikes.length, r2 = i2 % 2 ? 52 : spikes[i2 >> 1];
+    return [cx + Math.cos(a2) * r2 * (Math.cos(a2) > 0 ? 1.07 : 0.94), cy + Math.sin(a2) * r2];
+  });
+  const chip = /* @__PURE__ */ __name((x2, y2, s2) => (g2) => poly(g2, [[x2 - s2, y2], [x2, y2 - s2 * 0.75], [x2 + s2, y2], [x2, y2 + s2 * 0.75]]), "chip");
+  return [
+    { path: chip(228, 56, 12), fill: pal2.secondary },
+    { path: chip(228, 200, 11), fill: pal2.secondary },
+    {
+      path: /* @__PURE__ */ __name((g2) => poly(g2, burst4), "path"),
+      fill: pal2.primary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        poly(g2, starPts(9, cx + 4, cy, 62, 33, Math.PI / 9, 1.07));
+        g2.fillStyle = pal2.secondary;
+        g2.fill();
+        poly(g2, starPts(4, cx + 6, cy, 26, 10, 0, 1.1));
+        g2.fillStyle = WHITE;
+        g2.fill();
+      }, "detail")
+    }
+  ];
+}
+__name(maceShapes, "maceShapes");
+function staffShapes(pal2) {
+  const ribbon = /* @__PURE__ */ __name((g2) => {
+    g2.beginPath();
+    g2.moveTo(22, 98);
+    g2.bezierCurveTo(86, 56, 152, 54, 206, 74);
+    g2.bezierCurveTo(150, 76, 88, 80, 22, 98);
+    g2.closePath();
+  }, "ribbon");
+  const glint2 = /* @__PURE__ */ __name((x2, y2, r2, fill) => ({
+    path: /* @__PURE__ */ __name((g2) => poly(g2, starPts(4, x2, y2, r2, r2 * 0.3, 0)), "path"),
+    fill,
+    detail: /* @__PURE__ */ __name((g2) => {
+      poly(g2, starPts(4, x2, y2, r2 * 0.45, r2 * 0.16, 0));
+      g2.fillStyle = WHITE;
+      g2.fill();
+    }, "detail")
+  }), "glint");
+  return [
+    { path: ribbon, fill: pal2.primary },
+    glint2(54, 58, 15, pal2.primary),
+    glint2(132, 38, 21, pal2.secondary),
+    glint2(142, 118, 18, pal2.primary),
+    glint2(214, 74, 28, pal2.secondary)
+  ];
+}
+__name(staffShapes, "staffShapes");
+function paintSwing(g2, family2, palette = PALETTES.default) {
+  if (!hasSwingEffect(family2)) return false;
+  const shapes2 = family2 === "lance" ? lanceShapes(palette) : family2 === "greatsword" ? greatswordShapes(palette) : family2 === "dagger" ? daggerShapes(palette) : family2 === "mace" ? maceShapes(palette) : family2 === "staff" ? staffShapes(palette) : swordShapes(palette);
+  paintSticker(g2, shapes2, palette, family2 === "lance" ? { ink: 2.8, sticker: 6.2, rim: 1.5 } : void 0);
+  return true;
+}
+__name(paintSwing, "paintSwing");
+function swingLayout(rect, { family: family2, dir = "Forward", side: side2 = 1, formName = "Plain", part = 0.5, calm: calm2 = false, offsetX = 0, offsetY = 0, angled = false }) {
+  const t2 = calm2 ? 0.5 : Math.min(1, Math.max(0, part));
+  const diag = angled && (dir === "Up" || dir === "Down");
+  const ax = diag ? side2 * Math.SQRT1_2 : dir === "Forward" ? side2 : 0;
+  const ay = diag ? (dir === "Up" ? 1 : -1) * Math.SQRT1_2 : dir === "Up" ? 1 : dir === "Down" ? -1 : 0;
+  const rot = diag ? Math.atan2(ay, ax) : formName === "Launcher" ? side2 * 0.6 : dir === "Up" ? Math.PI / 2 : dir === "Down" ? -Math.PI / 2 : 0;
+  const back3 = formName === "Cross" ? -1 : 1;
+  let w2 = dir === "Forward" || diag ? rect.w : rect.h, h2 = dir === "Forward" || diag ? rect.h : rect.w;
+  if (family2 === "lance") {
+    w2 *= 1.08;
+    h2 = dir === "Forward" ? Math.max(h2 * 1.6, w2 / 3.4) : Math.min(h2, w2 * 0.55);
+  } else if (family2 === "dagger") {
+    w2 *= 1.14;
+    h2 = Math.max(h2 * 1.2, 0.8);
+  } else {
+    w2 *= 1.14;
+    h2 *= 1.14;
+  }
+  const pop = calm2 ? 1 : family2 === "mace" ? 0.8 + 0.28 * Math.sin(Math.min(1, t2 * 1.35) * Math.PI * 0.65) : 0.92 + 0.1 * Math.sin(t2 * Math.PI);
+  const drift2 = calm2 ? 0 : family2 === "lance" ? (t2 - 0.35) * 0.18 * w2 : family2 === "staff" ? t2 * 0.22 * w2 : 0;
+  const alpha = calm2 ? 1 : t2 > 0.72 ? Math.max(0.35, 1 - (t2 - 0.72) / 0.28 * 0.6) : 1;
+  const x2 = rect.x + rect.w / 2 + offsetX + ax * drift2;
+  const y2 = rect.y + rect.h / 2 + offsetY + ay * drift2;
+  const sx = (diag ? w2 : dir === "Forward" ? w2 * side2 : w2) * pop;
+  const sy = (diag ? h2 * (side2 < 0 ? -1 : 1) : dir === "Forward" ? h2 * back3 : h2) * pop;
+  return { x: x2, y: y2, sx, sy, rot, alpha };
+}
+__name(swingLayout, "swingLayout");
+function wandCastRect(p2, dir, elapsed, angled = false) {
+  if (elapsed < 0 || elapsed > WAND_FLASH) return null;
+  const w2 = 1.65, h2 = 0.95, cx = p2.x, cy = p2.y + 0.85, dist = 0.35 + w2 / 2;
+  if (angled && (dir === "Up" || dir === "Down")) {
+    const ax = p2.facing * Math.SQRT1_2, ay = (dir === "Up" ? 1 : -1) * Math.SQRT1_2;
+    return { x: cx + ax * dist - w2 / 2, y: cy + ay * dist - h2 / 2, w: w2, h: h2 };
+  }
+  if (dir === "Up") return { x: cx - h2 / 2, y: p2.y + 1.45, w: h2, h: w2 };
+  if (dir === "Down") return { x: cx - h2 / 2, y: p2.y - w2 + 0.3, w: h2, h: w2 };
+  return { x: p2.facing > 0 ? cx + 0.35 : cx - 0.35 - w2, y: cy - h2 / 2, w: w2, h: h2 };
+}
+__name(wandCastRect, "wandCastRect");
+function createSwingFx(THREE, scene2, ice2) {
+  const geom = new THREE.PlaneGeometry(1, 1);
+  const makeMesh = /* @__PURE__ */ __name(() => {
+    const m2 = new THREE.Mesh(geom, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }));
+    m2.visible = false;
+    m2.position.z = 1;
+    scene2.add(m2);
+    return m2;
+  }, "makeMesh");
+  const meshes = [makeMesh(), makeMesh()], textures2 = /* @__PURE__ */ new Map();
+  ice2?.reflect?.(...meshes);
+  function textureFor(className, family2) {
+    const key5 = `${className || "default"}:${family2}`;
+    let tex = textures2.get(key5);
+    if (tex) return tex;
+    const { w: w2, h: h2 } = familyCanvasSize(family2), c2 = document.createElement("canvas");
+    c2.width = w2;
+    c2.height = h2;
+    paintSwing(c2.getContext("2d"), family2, classPalette(className));
+    tex = new THREE.CanvasTexture(c2);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    textures2.set(key5, tex);
+    return tex;
+  }
+  __name(textureFor, "textureFor");
+  return {
+    meshes,
+    update({ p: p2, px, py, boxes, myClass, formName = "Plain", part = 0.5, elapsed = 0, calm: calm2 = false }) {
+      const family2 = weaponFamily({ weapon: p2.weapon?.name, className: myClass }, formName);
+      if (!hasSwingEffect(family2)) {
+        for (const m2 of meshes) m2.visible = false;
+        return [];
+      }
+      const atk = p2.attack?.[0], dir = atk?.dir?.constructor?.name ?? "Forward", angled = !!atk?.angled;
+      let drawBoxes = boxes, drawPart = part, melee = true;
+      if (boxes.length === 0 && family2 === "staff" && atk) {
+        const wandBox = wandCastRect(p2, dir, elapsed, angled);
+        if (wandBox) {
+          drawBoxes = [wandBox];
+          drawPart = Math.min(1, elapsed / WAND_FLASH);
+          melee = false;
+        }
+      }
+      const tex = drawBoxes.length ? textureFor(myClass, family2) : null, active = [];
+      meshes.forEach((m2, i2) => {
+        const r2 = drawBoxes[i2];
+        m2.visible = !!r2;
+        if (!r2) return;
+        if (m2.material.map !== tex) {
+          m2.material.map = tex;
+          m2.material.needsUpdate = true;
+        }
+        const side2 = dir === "Forward" ? r2.x + r2.w / 2 >= p2.x ? 1 : -1 : p2.facing;
+        const pose = swingLayout(r2, { family: family2, dir, side: side2, formName, part: drawPart, calm: calm2, offsetX: px - p2.x, offsetY: py - p2.y, angled: !melee && angled });
+        m2.position.set(pose.x, pose.y, 1);
+        m2.rotation.z = pose.rot;
+        m2.scale.set(pose.sx, pose.sy, 1);
+        m2.material.opacity = pose.alpha;
+        if (melee) active.push(m2);
+      });
+      return active;
+    }
+  };
+}
+__name(createSwingFx, "createSwingFx");
+
 // desktop.js
 var shell = /* @__PURE__ */ __name(() => globalThis.tripDesktop, "shell");
 var padAtStart = /* @__PURE__ */ __name(() => shell()?.deck === true, "padAtStart");
@@ -97489,6 +99515,7 @@ function autoPause(win, doc, canPause, pause, clocks = { wall: /* @__PURE__ */ _
   }, "frame"));
 }
 __name(autoPause, "autoPause");
+var doorOpensTree = /* @__PURE__ */ __name((depth, p2) => depth > 0 && p2.points > p2.banked, "doorOpensTree");
 
 // help.js
 var helpKey = /* @__PURE__ */ __name((e2, open) => open ? "close" : e2.key === "/" || e2.key === "?" || e2.code === "Slash" ? "open" : null, "helpKey");
@@ -97624,7 +99651,7 @@ var EYES = {
   "enemies/charger-2": { w: 303, fur: "#7d6e6c", eyes: [[53, 129, 7, 9], [117.5, 131, 9, 10]] },
   "enemies/charger-3": { w: 318, fur: "#a6504a", eyes: [[77.5, 134, 7, 10], [139, 136, 8.5, 10]] }
 };
-var INK3 = "#3b2b25";
+var INK4 = "#3b2b25";
 var made = /* @__PURE__ */ new Map();
 function shutEyes(THREE, art, still2) {
   const face = EYES[art], image = still2.image;
@@ -97647,7 +99674,7 @@ function shutEyes(THREE, art, still2) {
     g2.beginPath();
     g2.ellipse(x2 * k2, (y2 + ry * 0.15) * k2, (rx + 3) * k2, ry * 0.6 * k2, 0, 0.15 * Math.PI, 0.85 * Math.PI);
     g2.lineWidth = 4 * k2;
-    g2.strokeStyle = INK3;
+    g2.strokeStyle = INK4;
     g2.stroke();
   }
   const t2 = new THREE.CanvasTexture(c2);
@@ -97679,7 +99706,7 @@ function cacheHazard({ THREE, texture, kind: kind2, zone, rect: r2, roof }) {
     return { group: group4, pivot, hangs: false, len: 0 };
   }
   const a2 = HANG[name4], cx = r2.x + r2.w / 2, cy = r2.y + r2.h / 2;
-  const join2 = cy + a2.mid - a2.top, len = Math.max(0, roof - join2);
+  const join3 = cy + a2.mid - a2.top, len = Math.max(0, roof - join3);
   pivot.position.set(cx + a2.join - a2.w / 2, roof, 0);
   const m2 = plane(THREE, texture(`cache/${name4}-hang`), a2.w, a2.h);
   m2.position.set(a2.w / 2 - a2.join, -len - a2.h / 2 + a2.top, 0);
@@ -97890,7 +99917,7 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
 __name(createCampScreen, "createCampScreen");
 
 // camp.js
-var INK4 = "#3b2b25";
+var INK5 = "#3b2b25";
 var PX = { gate: [900, 642], firepit: [220, 116], bench: [300, 105], tent: [330, 197], flame: [108, 162] };
 var Z2 = { back: -0.9, prop: -0.75, glow: -0.95, front: -0.65, ground: 0.04 };
 var ZONE_CSS = ["#5c9a45", "#a9825a", "#6f8fa8", "#e0a21b"];
@@ -97971,7 +99998,7 @@ var dotMap = /* @__PURE__ */ __name((THREE, fill, soft2) => canvasTexture(THREE,
 }), "dotMap");
 var birdMap = /* @__PURE__ */ __name((THREE, flying2) => canvasTexture(THREE, 64, 48, (g2) => {
   g2.lineWidth = 4;
-  g2.strokeStyle = INK4;
+  g2.strokeStyle = INK5;
   g2.fillStyle = "#6b5246";
   if (flying2) {
     g2.beginPath();
@@ -98024,7 +100051,7 @@ var bannerMap = /* @__PURE__ */ __name((THREE, fill, zone) => canvasTexture(THRE
   g2.fillStyle = fill;
   g2.fill();
   g2.lineWidth = 5;
-  g2.strokeStyle = INK4;
+  g2.strokeStyle = INK5;
   g2.stroke();
   g2.fillStyle = "#fbf6ee";
   g2.strokeStyle = "#fbf6ee";
@@ -98090,7 +100117,7 @@ var flagMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 96, 88, (g2
 }), "flagMap");
 var wingMap = /* @__PURE__ */ __name((THREE, fill) => canvasTexture(THREE, 64, 48, (g2) => {
   g2.lineWidth = 3;
-  g2.strokeStyle = INK4;
+  g2.strokeStyle = INK5;
   g2.fillStyle = fill;
   for (const s2 of [-1, 1]) {
     g2.beginPath();
@@ -98197,7 +100224,7 @@ function washed(g2, draw, fill, tones, seed) {
   g2.beginPath();
   draw();
   g2.lineWidth = 6;
-  g2.strokeStyle = INK4;
+  g2.strokeStyle = INK5;
   g2.stroke();
 }
 __name(washed, "washed");
@@ -98241,7 +100268,7 @@ var stoneMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, SHRINE.w, 
   heartPath(g2, hx, hy, hr2);
   g2.fillStyle = "#7f786e";
   g2.fill();
-  g2.strokeStyle = INK4;
+  g2.strokeStyle = INK5;
   g2.stroke();
   g2.lineWidth = 2.5;
   for (const [x2, y2, rx, ry] of [[40, 446, 22, 7], [250, 446, 16, 6], [70, 402, 12, 5], [232, 98, 14, 5]]) {
@@ -98254,7 +100281,7 @@ var stoneMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, SHRINE.w, 
   }
 }), "stoneMap");
 var heartMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 128, 128, (g2) => {
-  g2.strokeStyle = INK4;
+  g2.strokeStyle = INK5;
   g2.lineWidth = 7;
   heartPath(g2, 64, 68, 44);
   g2.fillStyle = "#f0609a";
@@ -98338,7 +100365,7 @@ var wellMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, WELL.w, WEL
   g2.moveTo(150, 150);
   g2.lineTo(150, 172);
   g2.stroke();
-  g2.strokeStyle = INK4;
+  g2.strokeStyle = INK5;
   washed(g2, () => {
     g2.moveTo(126, 172);
     g2.lineTo(174, 172);
@@ -98397,7 +100424,7 @@ var dropMap = /* @__PURE__ */ __name((THREE) => canvasTexture(THREE, 48, 64, (g2
   g2.fillStyle = "#8fd0ee";
   g2.fill();
   g2.lineWidth = 4;
-  g2.strokeStyle = INK4;
+  g2.strokeStyle = INK5;
   g2.stroke();
   g2.beginPath();
   g2.ellipse(18, 42, 4, 7, 0.3, 0, Math.PI * 2);
@@ -99221,7 +101248,7 @@ var Moment = class extends CustomType {
   static {
     __name(this, "Moment");
   }
-  constructor(class$, room5, zone, entered, cleared, kills, hits2, hurt2, grounded, volley3, arrows, rebound, hp2, max_hp4, combo, swept2, parried, stamp3, prize, hidden, skipped_teachers) {
+  constructor(class$, room5, zone, entered, cleared, kills, hits2, hurt2, grounded, volley2, arrows, rebound, hp2, max_hp4, combo, swept2, parried, stamp3, prize, hidden, skipped_teachers) {
     super();
     this.class = class$;
     this.room = room5;
@@ -99232,7 +101259,7 @@ var Moment = class extends CustomType {
     this.hits = hits2;
     this.hurt = hurt2;
     this.grounded = grounded;
-    this.volley = volley3;
+    this.volley = volley2;
     this.arrows = arrows;
     this.rebound = rebound;
     this.hp = hp2;
@@ -99747,21 +101774,21 @@ function deltaIcon(px = 18, cls = "delta-ic") {
   return `<svg class="${cls}" width="${px}" height="${Math.round(px * 4 / 3)}" viewBox="0 0 24 32" aria-hidden="true"><path d="M2.5 3 H21.5 L13.6 30 H10.4Z" fill="#e0a21b" stroke="#3b2b25" stroke-width="2.6" stroke-linejoin="round"/><path d="M6.5 6 L10.6 25" stroke="#fff1c2" stroke-width="1.8" stroke-linecap="round"/><circle cx="12.6" cy="9.5" r="3.1" fill="#fbf6ee" stroke="#3b2b25" stroke-width="2.2"/></svg>`;
 }
 __name(deltaIcon, "deltaIcon");
-var esc = /* @__PURE__ */ __name((s2) => String(s2).replace(/[&<>"]/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c2]), "esc");
+var esc2 = /* @__PURE__ */ __name((s2) => String(s2).replace(/[&<>"]/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c2]), "esc");
 var signed = /* @__PURE__ */ __name((n2) => n2 < 0 ? `\u2212${-n2}` : `+${n2}`, "signed");
 function tallyHtml(t2) {
-  const rows2 = t2.lines.map((l2, i2) => `<div class="ln${l2.step ? " step" : ""}" style="--i:${i2}"><span>${esc(l2.label)}</span><b>${signed(l2.amount)}</b></div>`).join("");
-  return `<h2>${esc(t2.title)}</h2>` + (t2.kept ? `<p class="kept">Kept: ${esc(t2.kept)}</p>` : "") + (t2.sub ? `<p class="dim">${esc(t2.sub)}</p>` : "") + (t2.more ?? []).map((m2) => `<p>${esc(m2)}</p>`).join("") + `<div class="tally">${rows2 || '<div class="ln"><span>Nothing cleared this time</span><b>+0</b></div>'}<div class="ln tot" style="--i:${t2.lines.length}"><span>Delta</span><span>${deltaIcon(16)}<b class="count" data-to="${t2.total}">${signed(t2.total)}</b></span></div></div><p class="bank">Banked: ${deltaIcon(14)} <b>${t2.bank}</b>${t2.note ? ` \xB7 ${esc(t2.note)}` : ""}</p>` + (t2.stamps?.length ? stampsHtml(t2.stamps) : "") + (t2.achieved?.length ? `<p class="ach">Achievement${t2.achieved.length === 1 ? "" : "s"}: <b>${t2.achieved.map(esc).join(", ")}</b></p>` : "") + (t2.near ? nearHtml(t2.near) : "") + `<p class="dim">${esc(t2.hint ?? "Esc or Enter to close")}</p>`;
+  const rows2 = t2.lines.map((l2, i2) => `<div class="ln${l2.step ? " step" : ""}" style="--i:${i2}"><span>${esc2(l2.label)}</span><b>${signed(l2.amount)}</b></div>`).join("");
+  return `<h2>${esc2(t2.title)}</h2>` + (t2.kept ? `<p class="kept">Kept: ${esc2(t2.kept)}</p>` : "") + (t2.sub ? `<p class="dim">${esc2(t2.sub)}</p>` : "") + (t2.more ?? []).map((m2) => `<p>${esc2(m2)}</p>`).join("") + `<div class="tally">${rows2 || '<div class="ln"><span>Nothing cleared this time</span><b>+0</b></div>'}<div class="ln tot" style="--i:${t2.lines.length}"><span>Delta</span><span>${deltaIcon(16)}<b class="count" data-to="${t2.total}">${signed(t2.total)}</b></span></div></div><p class="bank">Banked: ${deltaIcon(14)} <b>${t2.bank}</b>${t2.note ? ` \xB7 ${esc2(t2.note)}` : ""}</p>` + (t2.stamps?.length ? stampsHtml(t2.stamps) : "") + (t2.achieved?.length ? `<p class="ach">Achievement${t2.achieved.length === 1 ? "" : "s"}: <b>${t2.achieved.map(esc2).join(", ")}</b></p>` : "") + (t2.near ? nearHtml(t2.near) : "") + `<p class="dim">${esc2(t2.hint ?? "Esc or Enter to close")}</p>`;
 }
 __name(tallyHtml, "tallyHtml");
 var stampMarks = /* @__PURE__ */ __name((got) => got.map((on5) => on5 ? "\u2605" : "\u2606").join(""), "stampMarks");
 function stampsHtml(stamps) {
-  return `<p class="stamps">Stamps ${stamps.map((s2) => `<span>${esc(s2.zone)} <b>${stampMarks(s2.got)}</b></span>`).join("")}</p>`;
+  return `<p class="stamps">Stamps ${stamps.map((s2) => `<span>${esc2(s2.zone)} <b>${stampMarks(s2.got)}</b></span>`).join("")}</p>`;
 }
 __name(stampsHtml, "stampsHtml");
 function nearHtml(n2) {
   const ready2 = n2.k >= 1;
-  return `<div class="next"><span>${ready2 ? `Ready: <b>${esc(n2.name)}</b>, ${esc(n2.where)}` : `So close: <b>${esc(n2.name)}</b>, ${esc(n2.need)}`}</span><i class="track"><i style="width:${Math.round(100 * Math.min(1, n2.k))}%"></i></i></div>`;
+  return `<div class="next"><span>${ready2 ? `Ready: <b>${esc2(n2.name)}</b>, ${esc2(n2.where)}` : `So close: <b>${esc2(n2.name)}</b>, ${esc2(n2.need)}`}</span><i class="track"><i style="width:${Math.round(100 * Math.min(1, n2.k))}%"></i></i></div>`;
 }
 __name(nearHtml, "nearHtml");
 function countUp(el2, calm2) {
@@ -99782,7 +101809,7 @@ __name(countUp, "countUp");
 // shopscreen.js
 var COLS = 6;
 var featHint = { chimney: "Climb chimney", win: "Win a run" };
-var esc2 = /* @__PURE__ */ __name((s2) => String(s2).replace(/[&<>"]/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c2]), "esc");
+var esc3 = /* @__PURE__ */ __name((s2) => String(s2).replace(/[&<>"]/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c2]), "esc");
 function createShopScreen({ save: save3, changed, padIn: padIn2 = /* @__PURE__ */ __name(() => null, "padIn") }) {
   const el2 = document.createElement("div");
   el2.id = "shop";
@@ -99803,13 +101830,13 @@ function createShopScreen({ save: save3, changed, padIn: padIn2 = /* @__PURE__ *
     const face = it2.slot === "palette" ? `<i class="sw" style="background:${it2.swatch}"></i>` : `<i class="sw trim" style="border-color:${it2.color}"></i>`;
     const price = st2 === "worn" ? "Worn" : st2 === "owned" ? "Owned" : st2 === "feat" ? featHint[it2.feat] : `${deltaIcon(12)}${it2.price}`;
     const tag = it2.price == null ? "Feat" : { palette: "Palette", trim: "Trim" }[it2.slot];
-    return `<button data-i="${i2}" class="tile ${st2}${i2 === at3 ? " on" : ""}"><span class="tag">${tag}</span>${face}<b>${esc2(it2.name)}</b><span class="price">${price}</span></button>`;
+    return `<button data-i="${i2}" class="tile ${st2}${i2 === at3 ? " on" : ""}"><span class="tag">${tag}</span>${face}<b>${esc3(it2.name)}</b><span class="price">${price}</span></button>`;
   }
   __name(tile, "tile");
   function render() {
     const s2 = save3.get(), it2 = CATALOG[at3], st2 = state2(it2), gp2 = padIn2(), ok = buttonOr("A", "Enter", gp2);
     const act3 = { buy: `${ok}: buy for ${it2.price}`, dear: `${it2.price - s2.delta} more Delta to buy`, owned: `${ok}: put on`, worn: `${ok}: take off`, feat: "Earned on the feat board, not sold" }[st2];
-    el2.innerHTML = `<h2>Shop</h2><p class="bank">${deltaIcon(16)} <b>${s2.delta}</b> Delta</p><div class="wall">${CATALOG.map(tile).join("")}</div><p class="what"><b>${esc2(it2.name)}</b> \xB7 ${esc2(it2.what)}</p><p class="dim">${esc2(said || act3)} \xB7 Looks only: no stats \xB7 ${buttonOr("B", "Esc", gp2)}: close</p>`;
+    el2.innerHTML = `<h2>Shop</h2><p class="bank">${deltaIcon(16)} <b>${s2.delta}</b> Delta</p><div class="wall">${CATALOG.map(tile).join("")}</div><p class="what"><b>${esc3(it2.name)}</b> \xB7 ${esc3(it2.what)}</p><p class="dim">${esc3(said || act3)} \xB7 Looks only: no stats \xB7 ${buttonOr("B", "Esc", gp2)}: close</p>`;
     el2.querySelectorAll("button.tile").forEach((b2) => b2.addEventListener("click", () => {
       at3 = Number(b2.dataset.i);
       pick6();
@@ -99895,7 +101922,7 @@ function createShopScreen({ save: save3, changed, padIn: padIn2 = /* @__PURE__ *
 __name(createShopScreen, "createShopScreen");
 
 // featboard.js
-var esc3 = /* @__PURE__ */ __name((s2) => String(s2).replace(/[&<>"]/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c2]), "esc");
+var esc4 = /* @__PURE__ */ __name((s2) => String(s2).replace(/[&<>"]/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c2]), "esc");
 function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name(() => null, "padIn") }) {
   const el2 = document.createElement("div");
   el2.id = "feats";
@@ -99904,12 +101931,12 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
   let open = false;
   const padPrev = [];
   function render() {
-    const s2 = save3.get(), notes2 = board(s2), done3 = s2.feats.done.length;
-    const note = /* @__PURE__ */ __name((f2, i2) => `<div class="note" style="--r:${[-1.5, 1.2, -0.6][i2 % 3]}deg"><b>${esc3(f2.name)}</b><span>${esc3(f2.what)}</span>` + (progress(s2, f2) ? `<i>${esc3(progress(s2, f2))}</i>` : "") + `<em>${deltaIcon(12)}+${f2.pay}${f2.look ? ` and ${esc3(item(f2.look).name)}` : ""}</em></div>`, "note");
-    const trick = /* @__PURE__ */ __name((t2) => s2.feats.tricks.includes(t2.id) ? `<li class="found"><b>${esc3(t2.cls)}</b><span>${esc3(t2.name)} \u2713</span></li>` : `<li><b>${esc3(t2.cls)}</b><span>${esc3(t2.hint)}</span><em>${deltaIcon(12)}+${t2.pay}</em></li>`, "trick");
+    const gp2 = padIn2(), s2 = save3.get(), notes2 = board(s2), done3 = s2.feats.done.length;
+    const note = /* @__PURE__ */ __name((f2, i2) => `<div class="note" style="--r:${[-1.5, 1.2, -0.6][i2 % 3]}deg"><b>${esc4(f2.name)}</b><span>${esc4(f2.what)}</span>` + (progress(s2, f2) ? `<i>${esc4(progress(s2, f2))}</i>` : "") + `<em>${deltaIcon(12)}+${f2.pay}${f2.look ? ` and ${esc4(item(f2.look).name)}` : ""}</em></div>`, "note");
+    const trick = /* @__PURE__ */ __name((t2) => s2.feats.tricks.includes(t2.id) ? `<li class="found"><b>${esc4(t2.cls)}</b><span>${esc4(t2.name)} \u2713</span></li>` : `<li><b>${esc4(t2.cls)}</b><span>${esc4(t2.hint)}</span><em>${deltaIcon(12)}+${t2.pay}</em></li>`, "trick");
     const got = all2().toArray().filter((a2) => s2.achieved.includes(id2(a2)));
-    const ach = /* @__PURE__ */ __name((a2) => `<li class="got" title="${esc3(rule(a2))}">\u2713 ${esc3(name3(a2))}</li>`, "ach");
-    el2.innerHTML = `<h2>Feats</h2>` + (notes2.length ? `<div class="notes">${notes2.map(note).join("")}</div>` : "<p>Every feat on the board is done.</p>") + `<h3>Class tricks</h3><ul class="tricks">${CLASS_FEATS.map(trick).join("")}</ul><h3>Achievements \xB7 ${got.length}</h3>` + (got.length ? `<ul class="ach">${got.map(ach).join("")}</ul>` : '<p class="dim">None yet. Each one is a secret until you earn it.</p>') + `<p class="dim">${done3} done \xB7 finish one and the next goes up \xB7 ${buttonOr("B", "Esc", padIn2())}: close</p>`;
+    const ach = /* @__PURE__ */ __name((a2) => `<li class="got" title="${esc4(rule(a2))}">\u2713 ${esc4(name3(a2))}</li>`, "ach");
+    el2.innerHTML = `<h2>Feats</h2>` + (notes2.length ? `<div class="notes">${notes2.map(note).join("")}</div>` : "<p>Every feat on the board is done.</p>") + `<h3>Class tricks</h3><ul class="tricks">${CLASS_FEATS.map(trick).join("")}</ul><h3>Achievements \xB7 ${got.length}</h3>` + (got.length ? `<ul class="ach">${got.map(ach).join("")}</ul>` : '<p class="dim">None yet. Each one is a secret until you earn it.</p>') + `<p class="dim">${done3} done \xB7 finish one and the next goes up \xB7 ${gp2 ? `${padName("A", gp2)} or ${padName("B", gp2)} close` : "Esc: close"}</p>`;
   }
   __name(render, "render");
   function close() {
@@ -99942,12 +101969,143 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
         if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
         return open;
       }
-      if ([0, 1, 12].map(edge).some(Boolean)) close();
+      if ([0, 1].map(edge).some(Boolean)) close();
       return true;
     }
   };
 }
 __name(createFeatBoard, "createFeatBoard");
+
+// toasts.js
+var TOAST_TIMING = {
+  progress: { durationMs: 4500, fadeMs: 900 },
+  achievement: { durationMs: 7e3, fadeMs: 1e3 },
+  gapMs: 150
+};
+function featProgressToast(feat2, value, bestText = null) {
+  const step5 = feat2.id === "golds" || !bestText ? `${value}/${feat2.goal}` : bestText;
+  return {
+    kind: "progress",
+    key: `feat:${feat2.id}`,
+    kicker: "Progress",
+    title: `Feat: ${feat2.name} \xB7 ${step5}`,
+    detail: feat2.what ?? ""
+  };
+}
+__name(featProgressToast, "featProgressToast");
+function achievementToast(name4, rule2 = "") {
+  return {
+    kind: "achievement",
+    kicker: "Achievement",
+    title: name4,
+    detail: rule2 ?? ""
+  };
+}
+__name(achievementToast, "achievementToast");
+function renderToast(doc, toast) {
+  const el2 = doc.createElement("div");
+  el2.className = `sticker toast toast-${toast.kind}`;
+  el2.dataset.kind = toast.kind;
+  el2.style.setProperty("--toast-fade", `${toast.fadeMs}ms`);
+  const small = doc.createElement("small");
+  small.textContent = toast.kicker;
+  const title = doc.createElement("b");
+  title.textContent = toast.title;
+  el2.append(small, title);
+  if (toast.detail) {
+    const span = doc.createElement("span");
+    span.textContent = toast.detail;
+    el2.append(span);
+  }
+  return el2;
+}
+__name(renderToast, "renderToast");
+function createToastQueue(container, opts = {}) {
+  const timing2 = {
+    progress: { ...TOAST_TIMING.progress, ...opts.timing?.progress },
+    achievement: { ...TOAST_TIMING.achievement, ...opts.timing?.achievement },
+    gapMs: opts.timing?.gapMs ?? TOAST_TIMING.gapMs
+  };
+  const setTimer = opts.setTimeout ?? ((fn2, ms2) => globalThis.setTimeout(fn2, ms2));
+  const clearTimer = opts.clearTimeout ?? ((id3) => globalThis.clearTimeout(id3));
+  const doc = opts.document ?? container?.ownerDocument ?? globalThis.document;
+  const pending = [];
+  let active = null;
+  let gapTimer = null;
+  function resolve(toast) {
+    const kind2 = toast.kind === "achievement" ? "achievement" : "progress";
+    const base = timing2[kind2];
+    const durationMs = Math.max(0, toast.durationMs ?? base.durationMs);
+    const fadeMs = Math.max(0, Math.min(durationMs, toast.fadeMs ?? base.fadeMs));
+    return { ...toast, kind: kind2, durationMs, fadeMs, holdMs: durationMs - fadeMs };
+  }
+  __name(resolve, "resolve");
+  function showNext() {
+    if (active || !pending.length || !container) return;
+    const item2 = pending.shift();
+    const el2 = renderToast(doc, item2);
+    container.append(el2);
+    const entry = { item: item2, el: el2, fading: false, holdTimer: null, removeTimer: null };
+    active = entry;
+    entry.holdTimer = setTimer(() => {
+      if (active !== entry) return;
+      entry.fading = true;
+      el2.classList.add("fading");
+    }, item2.holdMs);
+    entry.removeTimer = setTimer(() => {
+      if (active !== entry) return;
+      el2.remove();
+      active = null;
+      if (!pending.length) return;
+      if (timing2.gapMs > 0) {
+        gapTimer = setTimer(() => {
+          gapTimer = null;
+          showNext();
+        }, timing2.gapMs);
+      } else {
+        showNext();
+      }
+    }, item2.durationMs);
+  }
+  __name(showNext, "showNext");
+  function enqueue(toast) {
+    if (!toast) return;
+    const item2 = resolve(toast);
+    if (item2.key) {
+      const idx = pending.findIndex((p2) => p2.key === item2.key);
+      if (idx >= 0) {
+        pending[idx] = item2;
+        return;
+      }
+    }
+    pending.push(item2);
+    if (!active && gapTimer == null) showNext();
+  }
+  __name(enqueue, "enqueue");
+  function clear3() {
+    if (gapTimer != null) {
+      clearTimer(gapTimer);
+      gapTimer = null;
+    }
+    if (active) {
+      clearTimer(active.holdTimer);
+      clearTimer(active.removeTimer);
+      active.el.remove();
+      active = null;
+    }
+    pending.length = 0;
+  }
+  __name(clear3, "clear");
+  function state2() {
+    return {
+      active: active ? { ...active.item, fading: active.fading } : null,
+      queued: pending.length
+    };
+  }
+  __name(state2, "state");
+  return { enqueue, clear: clear3, state: state2 };
+}
+__name(createToastQueue, "createToastQueue");
 
 // hold.js
 var HOLD_MAX = 1500;
@@ -99978,6 +102136,13 @@ function drawnFacing(s2, facing, dx, t2, alive2 = true) {
   return s2.face;
 }
 __name(drawnFacing, "drawnFacing");
+var statueFacing = /* @__PURE__ */ __name((x2, centre2) => x2 < centre2 ? 1 : -1, "statueFacing");
+function liveHeroFacing(npc, player3, fixed = null) {
+  if (fixed != null) return fixed;
+  const near = Math.abs(player3.x - npc.x) < 7 && Math.abs(player3.y - npc.y) < 4;
+  return near ? Math.sign(player3.x - npc.x) || 1 : -1;
+}
+__name(liveHeroFacing, "liveHeroFacing");
 
 // recolour.js
 var hsl = /* @__PURE__ */ __name((r2, gr2, b2) => {
@@ -100157,7 +102322,7 @@ var CORNERS = [
   { name: "Mage", color: "#5a5fd6", light: "#b9bcff" }
 ];
 function trainJuice(v3, label3, now) {
-  return v3 >= 0 && v3 < CORNERS.length ? { corner: v3, label: label3, born: now, end: now + TRAIN.ms } : null;
+  return v3 >= 0 && v3 < CORNERS.length ? { corner: v3, label: label3, born: now, end: now + TRAIN.ms, flourish: true } : null;
 }
 __name(trainJuice, "trainJuice");
 function pickShows(a2, b2) {
@@ -100170,7 +102335,10 @@ function juiceAt(j2, now) {
 }
 __name(juiceAt, "juiceAt");
 var skips = /* @__PURE__ */ __name(({ jump: jump4, dash: dash3, attack: attack2, mx }) => !!(jump4 || dash3 || attack2 || mx), "skips");
-var skipJuice = /* @__PURE__ */ __name((j2, now) => j2 && now < j2.end ? { ...j2, end: Math.max(j2.born, now) } : j2, "skipJuice");
+function onTrainInput(j2, input) {
+  return j2 && j2.flourish && skips(input) ? { ...j2, flourish: false } : j2;
+}
+__name(onTrainInput, "onTrainInput");
 function burst3(u2, calm2) {
   const out = calm2 ? 1 : 1 - (1 - u2) ** 3, fade2 = Math.min(1, 2 - 2 * u2);
   const ring2 = { d: 1.2 + 2.3 * out, alpha: (1 - u2) ** 1.5 };
@@ -100207,7 +102375,8 @@ function ask2(answer) {
   $2("share-on").focus({ focusVisible: true });
 }
 __name(ask2, "ask");
-function init2(log2, pick6) {
+function init2(log2, pick6, code = "") {
+  initTester(code);
   for (const d2 of $2("start-info").querySelectorAll("details")) d2.addEventListener("toggle", () => {
     if (d2.open) d2.scrollIntoView({ block: "nearest" });
   });
@@ -100229,7 +102398,16 @@ function init2(log2, pick6) {
 __name(init2, "init");
 var items = /* @__PURE__ */ __name(() => [...$2("start-menu").querySelectorAll("button")], "items");
 var firstItem = /* @__PURE__ */ __name(() => items().find((b2) => !b2.hidden), "firstItem");
+var endRunAsked = false;
+function confirmEndRun() {
+  if (endRunAsked) return true;
+  endRunAsked = true;
+  label2("new", "End this run? Press again");
+  return false;
+}
+__name(confirmEndRun, "confirmEndRun");
 function menu({ resume, quit: quit2 }) {
+  endRunAsked = false;
   for (const b2 of items()) b2.hidden = b2.dataset.do === "continue" && !resume || b2.dataset.do === "quit" && !quit2;
   label2("new", "New run");
   firstItem().focus({ focusVisible: true });
@@ -100259,13 +102437,38 @@ function activate() {
 }
 __name(activate, "activate");
 function back2() {
+  if (asking()) return $2("share-off").click();
+  if (endRunAsked) {
+    endRunAsked = false;
+    label2("new", "New run");
+    return;
+  }
   const open = $2("start-info").querySelector("details[open]");
-  if (!open) return;
+  if (!open) return firstItem().focus({ focusVisible: true });
   open.open = false;
   (open.id === "start-credits" ? items().find((b2) => b2.dataset.do === "credits") : open.querySelector("summary")).focus({ focusVisible: true });
 }
 __name(back2, "back");
 function key3(e2) {
+  if (e2.ctrlKey || e2.metaKey || e2.altKey) return false;
+  if (onSlot()) {
+    const slot = document.activeElement, char2 = e2.key?.toUpperCase();
+    if (char2?.length === 1 && CODE_CHARS.includes(char2)) {
+      setSlot(slot, char2);
+      move2(1);
+    } else if (e2.code === "Backspace") {
+      setSlot(slot, "");
+      move2(-1);
+    } else if (e2.code === "ArrowLeft" || e2.code === "ArrowRight") cycle(e2.code === "ArrowLeft" ? -1 : 1);
+    else if (e2.code === "Enter") $2("tester-save").click();
+    else return menuKey(e2);
+    e2.preventDefault();
+    return true;
+  }
+  return menuKey(e2);
+}
+__name(key3, "key");
+function menuKey(e2) {
   const side2 = asking() && (e2.code === "ArrowLeft" || e2.code === "ArrowRight");
   if (side2 || e2.code === "ArrowUp" || e2.code === "KeyW" || e2.code === "ArrowDown" || e2.code === "KeyS") move2(["ArrowUp", "KeyW", "ArrowLeft"].includes(e2.code) ? -1 : 1);
   else if (e2.code === "Escape") back2();
@@ -100275,7 +102478,59 @@ function key3(e2) {
   e2.preventDefault();
   return true;
 }
-__name(key3, "key");
+__name(menuKey, "menuKey");
+var onSlot = /* @__PURE__ */ __name(() => document.activeElement?.parentElement?.id === "tester-slots", "onSlot");
+function setSlot(slot, char2) {
+  slot.value = char2;
+  slot.textContent = char2 || "\u2013";
+  $2("tester-message").textContent = "";
+}
+__name(setSlot, "setSlot");
+function cycle(dir, slot = document.activeElement) {
+  const chars2 = " " + CODE_CHARS;
+  const index2 = chars2.indexOf(slot.value || " ");
+  setSlot(slot, chars2[(index2 + dir + chars2.length) % chars2.length].trim());
+}
+__name(cycle, "cycle");
+function initTester(code) {
+  const fold5 = $2("tester-fold");
+  if (!fold5) return;
+  const slots2 = Array.from({ length: CODE_SIZE }, (_2, i2) => {
+    const slot = $2("tester-slots").appendChild(document.createElement("button"));
+    slot.setAttribute("aria-label", `Character ${i2 + 1}`);
+    setSlot(slot, code[i2] || "");
+    slot.onclick = () => cycle(1, slot);
+    return slot;
+  });
+  function refresh() {
+    try {
+      const name4 = testerName(localStorage);
+      $2("tester-name").textContent = name4 === "anon" ? "None" : name4;
+    } catch {
+      $2("tester-message").textContent = "Browser storage unavailable.";
+    }
+  }
+  __name(refresh, "refresh");
+  function save3(value) {
+    try {
+      const [ok, message] = enterCode(value, localStorage);
+      if (ok && !value) slots2.forEach((slot) => setSlot(slot, ""));
+      $2("tester-message").textContent = message;
+      refresh();
+    } catch {
+      $2("tester-message").textContent = "Browser storage unavailable.";
+    }
+  }
+  __name(save3, "save");
+  $2("tester-save").onclick = () => save3(slots2.map((slot) => slot.value).join(""));
+  $2("tester-clear").onclick = () => save3("");
+  refresh();
+  if (code) {
+    fold5.open = true;
+    $2("tester-message").textContent = "Tester code saved from link.";
+  }
+}
+__name(initTester, "initTester");
 
 // perf.js
 var STEP2 = 1 / 60;
@@ -100379,6 +102634,23 @@ __name(createFrameMeter, "createFrameMeter");
 
 // changelog.json
 var changelog_default = [
+  { date: "2026-12-19", lines: [
+    "Opening a hidden-room chest fills the screen: most are normal, 1 in 5 pays double, 1 in 100 is epic.",
+    "Secret rooms: hit the cracked wall to break it open. The crack is fainter.",
+    "Every class has its own attack swing effect.",
+    "Doors open the skill tree whenever you have points to spend.",
+    "Gamepad: A confirms and B goes back in every menu.",
+    "Progress and achievement pop-ups stay long enough to read.",
+    "Moving no longer cuts off the campfire's enchant animation.",
+    "Boss doors no longer carry a sign.",
+    "Totems and other standing foes keep off thin planks and ledge edges.",
+    "The Warrior stands up properly after a Ram lands.",
+    "The hub's hero statues stop turning when you do.",
+    "Dropped shards glow a soft teal.",
+    "The start screen takes a tester code.",
+    "Playtest: notes can attach a short gameplay video (off by default).",
+    "Lab: the Knight's attack combo is a slash, a wide sweep and a lunging stab."
+  ] },
   { date: "2026-12-18", lines: [
     "The top room label now updates immediately when you enter a new room instead of lingering on the previous room.",
     "Fixed a crash in rooms with hidden wall cracks.",
@@ -100806,7 +103078,8 @@ var labRows = /* @__PURE__ */ __name(() => [
 ], "labRows");
 
 // doorlabels.js
-var showDoorNote = /* @__PURE__ */ __name((kind2, note) => !(kind2 === "Fight" && note === "Enemies for experience"), "showDoorNote");
+var showDoorSign = /* @__PURE__ */ __name((kind2) => kind2 !== "Boss", "showDoorSign");
+var showDoorNote = /* @__PURE__ */ __name((kind2, note) => showDoorSign(kind2) && !(kind2 === "Fight" && note === "Enemies for experience"), "showDoorNote");
 var visibleDoorLayers = /* @__PURE__ */ __name((rows2) => rows2.length ? [rows2[0]] : [], "visibleDoorLayers");
 
 // firebolt.js
@@ -101241,6 +103514,17 @@ var FLASH_R = 3.5;
 var tellFlash = /* @__PURE__ */ __name((since, noFlash) => noFlash ? 0 : Math.max(0, 1 - since / 250), "tellFlash");
 var MAX = 64;
 var BLOCKS = 1024;
+function shardLights(shards, dark, now, calm2) {
+  const lights = [];
+  const strength3 = (dark ? 0.31 : 0.12) * (calm2 ? 1 : 1 + 0.1 * Math.sin(now / 650));
+  for (const { x: x2, y: y2 } of shards) {
+    if (lights.some((l2) => (l2.x - x2) ** 2 + (l2.y - y2) ** 2 < 1)) continue;
+    lights.push({ x: x2, y: y2, r: dark ? 1.65 : 1.15, c: [0.1 * strength3, strength3, 0.83 * strength3], steady: true });
+    if (lights.length === 12) break;
+  }
+  return lights;
+}
+__name(shardLights, "shardLights");
 function createLight(THREE, renderer2, scene2) {
   const keyRt = new THREE.WebGLRenderTarget(1, 1);
   const rt2 = new THREE.WebGLRenderTarget(1, 1, poolTargetOptions(THREE, renderer2.extensions));
@@ -101441,7 +103725,7 @@ function createLight(THREE, renderer2, scene2) {
   const tells = /* @__PURE__ */ new Map();
   let darkness = 0, last4 = 0;
   const m2 = new THREE.Matrix4(), col = new THREE.Color(), clear3 = new THREE.Color(), screen = new THREE.Vector2();
-  function frame2(world2, zone, camera2, now, calm2, back3 = 0) {
+  function frame2(world2, zone, camera2, now, calm2, back3 = 0, shards = []) {
     const key5 = KEY4[zone], level = labLevel("lighting"), st2 = BOOST * level;
     layer.visible = !!key5 && labOn("lighting") && level > 0;
     if (!layer.visible) return;
@@ -101489,6 +103773,7 @@ function createLight(THREE, renderer2, scene2) {
       lights.push({ x: x2, y: y2, r: 6, c: TELL });
       if (k2 > u2.tell.value.w) u2.tell.value.set((x2 - camera2.position.x) / vw + 0.5, (y2 - camera2.position.y) / vh2 + 0.5, FLASH_R / vh2, k2);
     }
+    lights.push(...shards);
     let n2 = 0;
     for (const L2 of lights) {
       const flicker = calm2 || L2.steady ? 1 : 1 + 0.04 * Math.sin(now / 70 + L2.x * 3);
@@ -101533,7 +103818,9 @@ function createLight(THREE, renderer2, scene2) {
     }
   }
   __name(warmCandle, "warmCandle");
-  return { frame: frame2, warmCandle };
+  return { frame: frame2, warmCandle, get active() {
+    return layer.visible;
+  } };
 }
 __name(createLight, "createLight");
 
@@ -102194,6 +104481,110 @@ function createLook(THREE, { room: room5, zone, fill, span = 4, deco, now }) {
   return { group: group4, frame: frame2 };
 }
 __name(createLook, "createLook");
+var CRACK_ALPHA = 0.75;
+var CRUMBLE_MS = 320;
+var CRUMBLE_CHUNKS = 10;
+var WALL_BREAK_SOUND = "wall.break";
+var CRUMBLE_COLOURS = {
+  Forest: [12753772, 10253900, 8018232],
+  Mine: [10185558, 8147264, 6175792],
+  Castle: [9209745, 7170421, 5394266],
+  Spire: [9215154, 7175574, 5530232]
+};
+function crackOpacity({ open = false, visited = false } = {}) {
+  return open || visited ? 1 : CRACK_ALPHA;
+}
+__name(crackOpacity, "crackOpacity");
+function bevelOpacity({ distance: distance2 = 0, calm: calm2 = false, first: first3 = false, open = false, visited = false } = {}) {
+  const base = calm2 || first3 ? 1 : Math.max(0.32, Math.min(1, (6 - distance2) / 3));
+  return base * crackOpacity({ open, visited });
+}
+__name(bevelOpacity, "bevelOpacity");
+function crumbleProgress(elapsedMs) {
+  return Math.max(0, Math.min(1, elapsedMs / CRUMBLE_MS));
+}
+__name(crumbleProgress, "crumbleProgress");
+function crumbleChips(face = "right", zone = "Forest") {
+  const colours = CRUMBLE_COLOURS[zone] ?? CRUMBLE_COLOURS.Forest;
+  const ceiling3 = face === "ceiling";
+  const dx = face === "left" ? 1 : face === "right" ? -1 : 0;
+  return Array.from({ length: CRUMBLE_CHUNKS }, (_2, i2) => {
+    const u2 = hash(i2 * 1.7 + 0.13), v3 = hash(i2 * 2.3 + 0.41), w2 = hash(i2 * 3.1 + 0.77);
+    const spread4 = ((i2 + 0.5) / CRUMBLE_CHUNKS - 0.5) * 1.1;
+    return {
+      ox: ceiling3 ? spread4 : (u2 - 0.5) * 0.24,
+      oy: ceiling3 ? (u2 - 0.5) * 0.2 : spread4,
+      vx: ceiling3 ? (v3 - 0.5) * 4.4 : dx * (1.8 + v3 * 2.8),
+      vy: ceiling3 ? -(0.6 + w2 * 2) : 0.8 + w2 * 2.6,
+      size: 0.18 + u2 * 0.16,
+      rot: w2 * Math.PI * 2,
+      spin: (v3 - 0.5) * 14,
+      colour: colours[i2 % colours.length]
+    };
+  });
+}
+__name(crumbleChips, "crumbleChips");
+var chunkTex = /* @__PURE__ */ __name((THREE) => picture(THREE, "chunk", 32, 32, (g2) => {
+  g2.beginPath();
+  g2.moveTo(6, 5);
+  g2.lineTo(22, 3);
+  g2.lineTo(29, 13);
+  g2.lineTo(25, 27);
+  g2.lineTo(10, 29);
+  g2.lineTo(3, 18);
+  g2.closePath();
+  g2.fillStyle = "#ffffff";
+  g2.fill();
+  g2.strokeStyle = "#291811";
+  g2.lineWidth = 3;
+  g2.stroke();
+}), "chunkTex");
+function createCrumble(THREE, { x: x2, y: y2, face = "right", zone = "Forest", born = 0, calm: calm2 = false }) {
+  const group4 = new THREE.Group();
+  const chips2 = crumbleChips(face, zone);
+  const puff = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ map: softDot(THREE), color: 15391944, transparent: true, opacity: 0.72, depthWrite: false })
+  );
+  puff.position.set(x2, y2, 0.52);
+  group4.add(puff);
+  const tex = chunkTex(THREE);
+  const meshes = chips2.map((c2) => {
+    const m2 = new THREE.Mesh(
+      new THREE.PlaneGeometry(c2.size, c2.size),
+      new THREE.MeshBasicMaterial({ map: tex, color: c2.colour, transparent: true, opacity: 1, depthWrite: false })
+    );
+    m2.position.set(x2 + c2.ox, y2 + c2.oy, 0.55);
+    m2.rotation.z = c2.rot;
+    group4.add(m2);
+    return m2;
+  });
+  function frame2(now) {
+    const elapsed = Math.max(0, now - born);
+    const t2 = crumbleProgress(elapsed);
+    const s2 = elapsed / 1e3;
+    const puffScale = 0.65 + 1.45 * (1 - (1 - t2) ** 2);
+    puff.scale.set(puffScale, puffScale, 1);
+    puff.material.opacity = (1 - t2) * (calm2 ? 0.55 : 0.72);
+    for (let i2 = 0; i2 < chips2.length; i2++) {
+      const c2 = chips2[i2], m2 = meshes[i2];
+      if (calm2) {
+        m2.position.set(x2 + c2.ox, y2 + c2.oy, 0.55);
+        m2.material.opacity = (1 - t2) * 0.7;
+      } else {
+        m2.position.set(x2 + c2.ox + c2.vx * s2, y2 + c2.oy + c2.vy * s2 - 9 * s2 * s2, 0.55);
+        m2.rotation.z = c2.rot + c2.spin * s2;
+        const sc2 = 1 - 0.65 * t2;
+        m2.scale.set(sc2, sc2, 1);
+        m2.material.opacity = Math.min(1, (1 - t2) * 2.2);
+      }
+    }
+  }
+  __name(frame2, "frame");
+  frame2(born);
+  return { group: group4, born, face, zone, chunks: chips2, frame: frame2, done: /* @__PURE__ */ __name((now) => now - born >= CRUMBLE_MS, "done") };
+}
+__name(createCrumble, "createCrumble");
 
 // build/dev/javascript/triangle_platformer/foliage.mjs
 var gust_width = 6;
@@ -102297,7 +104688,7 @@ var SWAY2 = `uniform float swayT, swayA;
 vec2 swayUv(vec2 uv) { float h = clamp(uv.y, 0.0, 1.0); return vec2(uv.x + swayA * h * h * sin(swayT * 0.9 + uv.x * 9.4), uv.y); }
 `;
 var RIM_W = 0.07;
-var RIM = 0.7;
+var RIM2 = 0.7;
 var FIRE = 1;
 var STRONG2 = 6;
 var FIRES = 2;
@@ -102392,7 +104783,7 @@ function createFoliage() {
       const key5 = KEY4[zone] ?? KEY4.Forest, [kx, ky] = keyDir(zone), kl2 = Math.hypot(kx, ky);
       rim.rimKey.value.set(kx / kl2 * RIM_W, ky / kl2 * RIM_W);
       const gives = key5.lit.map((c2, i2) => Math.max(0, c2 - key5.shade[i2])), most2 = Math.max(...gives);
-      rim.rimKeyC.value.set(...gives.map((c2) => on5 && most2 > 0 ? c2 / most2 * RIM * level : 0));
+      rim.rimKeyC.value.set(...gives.map((c2) => on5 && most2 > 0 ? c2 / most2 * RIM2 * level : 0));
       const strong = on5 ? lightsOf(world2, zone).filter((L2) => L2.r >= STRONG2) : [];
       for (let i2 = 0; i2 < FIRES; i2++) {
         const L2 = strong[i2];
@@ -102600,12 +104991,108 @@ function bodyAnchor(name4, art) {
 }
 __name(bodyAnchor, "bodyAnchor");
 
+// heroframe.js
+var MOMENT = { land: 0.1, slam: 0.32, tuck: 0.28, block: 0.3, skid: 0.14, swing: 0.25 };
+var HARD_FALL = -15;
+var DUCK_BREATH = 0.4;
+function heroFrameStart() {
+  return {
+    grounded: true,
+    vy: 0,
+    airJumps: 0,
+    shield: 0,
+    facing: 1,
+    moment: null,
+    left: 0,
+    slashing: false,
+    ran: 0,
+    idled: 0,
+    downLanded: false,
+    downTime: -1,
+    downFacing: 0
+  };
+}
+__name(heroFrameStart, "heroFrameStart");
+function heroFacing(seen2, p2) {
+  if (seen2.downLanded && p2.grounded) {
+    if (Math.abs(p2.vx) > 0.5) return Math.sign(p2.vx);
+    if (seen2.downFacing) return seen2.downFacing;
+  }
+  return p2.facing;
+}
+__name(heroFacing, "heroFacing");
+function heroFrame(seen2, p2, s2, dt2, { death: death2 = false, slashing = false } = {}) {
+  const melee = p2.attack instanceof Some && !(p2.weapon.shot instanceof Some);
+  const a2 = melee ? p2.attack[0] : null;
+  const dir = a2 ? a2.dir.constructor.name : null;
+  const downMelee = dir === "Down";
+  if (!downMelee || a2.time < seen2.downTime) {
+    seen2.downLanded = false;
+    seen2.downFacing = 0;
+  }
+  if (downMelee) {
+    seen2.downTime = a2.time;
+    if (p2.grounded) seen2.downLanded = true;
+  } else {
+    seen2.downTime = -1;
+  }
+  if (seen2.downLanded && p2.grounded && Math.abs(p2.vx) > 0.5) seen2.downFacing = Math.sign(p2.vx);
+  const facing = heroFacing(seen2, p2);
+  if (p2.grounded && !seen2.grounded) {
+    const hard = seen2.vy < HARD_FALL || p2.ram || p2.slam instanceof FastFall;
+    [seen2.moment, seen2.left] = hard ? ["slam", MOMENT.slam] : ["land", MOMENT.land];
+  }
+  if (!p2.grounded && p2.air_jumps < seen2.airJumps) [seen2.moment, seen2.left] = ["tuck", MOMENT.tuck];
+  if (p2.shield < seen2.shield && p2.invuln > 0) [seen2.moment, seen2.left] = ["block", MOMENT.block];
+  if (p2.grounded && facing !== seen2.facing && p2.vx * facing < -3) [seen2.moment, seen2.left] = ["skid", MOMENT.skid];
+  if (!p2.grounded && seen2.grounded && seen2.moment !== "swing") seen2.moment = null;
+  if (slashing && !seen2.slashing) [seen2.moment, seen2.left] = ["swing", MOMENT.swing];
+  Object.assign(seen2, { grounded: p2.grounded, vy: p2.vy, airJumps: p2.air_jumps, shield: p2.shield, facing, slashing });
+  seen2.left -= dt2;
+  const moment2 = seen2.left > 0 ? seen2.moment : null;
+  if (p2.hurt > 0 || death2) return s2.hurt;
+  if (moment2 === "block") return s2.block;
+  if (p2.dash_time > 0) return s2.dash;
+  if (p2.attack instanceof Some && p2.weapon.shot instanceof Some && s2.shoot !== void 0) {
+    const shotDir = p2.attack[0].dir.constructor.name;
+    return (shotDir === "Up" ? s2.shoot_up : shotDir === "Down" ? s2.shoot_down : null) ?? s2.shoot;
+  }
+  if (melee && !seen2.downLanded) {
+    const t2 = a2.time * speed2(p2);
+    const wu2 = a2.windup;
+    if (dir === "Down" && p2.ram) return s2.down;
+    if (a2.form instanceof Sweep && t2 >= wu2 && t2 < wu2 + p2.weapon.active) return s2.smear;
+    if (a2.form instanceof Stab && t2 < wu2) return s2.windup;
+    if (t2 < wu2) return dir === "Forward" && t2 >= wu2 / 2 ? s2.smear : s2.windup;
+    if (dir !== "Forward") return dir === "Up" ? s2.up : s2.down;
+    return t2 < wu2 + p2.weapon.active ? s2.slash : s2.follow;
+  }
+  if (moment2 === "swing") return seen2.left > MOMENT.swing - 0.06 ? s2.smear : seen2.left > 0.1 ? s2.slash : s2.follow;
+  if (moment2 === "tuck") return s2.tuck;
+  if (!p2.grounded) {
+    if (p2.floating && s2.hover !== void 0) return s2.hover;
+    if (p2.mods.wall_jump && p2.wall * p2.facing > 0 && p2.vy < 0 && p2.vy > -4.5) return s2.wall;
+    if (p2.vy > 0) return p2.rebound ? s2.kick : s2.jump;
+    return s2.fall;
+  }
+  if (p2.crouch > 0 && s2.duck !== void 0) return Math.floor(p2.crouch / DUCK_BREATH) % 2 ? s2.duck2 : s2.duck;
+  if (moment2 === "land" || moment2 === "slam" || moment2 === "skid") return s2[moment2];
+  if (Math.abs(p2.vx) <= 0.5) {
+    seen2.idled += dt2;
+    return s2.idle[Math.floor(seen2.idled / s2.breath) % s2.idle.length];
+  }
+  seen2.idled = 0;
+  seen2.ran += Math.abs(p2.vx) * dt2;
+  return s2.run[Math.floor(seen2.ran / s2.stride * s2.run.length) % s2.run.length];
+}
+__name(heroFrame, "heroFrame");
+
 // lab-sticker-rules.js
 var MAP_SIDE = 1024;
 var REACH3 = 56;
 var liftShadowOpacity = /* @__PURE__ */ __name((strength3, air3, materialOpacity = 1, flightOpacity = 1) => 0.7 * Math.min(0.9, (0.55 - air3 * 0.25) * strength3) * materialOpacity * flightOpacity, "liftShadowOpacity");
 var DOME = 0.9;
-var INK5 = 1;
+var INK6 = 1;
 var ROWS = 48;
 function* blur(a2, w2, h2, r2) {
   const mid2 = new Float32Array(a2.length), out = new Float32Array(a2.length), k2 = 1 / (2 * r2 + 1);
@@ -102648,7 +105135,7 @@ function* normalSteps(rgba2, w2, h2, radius, flipY) {
     const a2 = alpha[i2], lum = (0.3 * rgba2[i2 * 4] + 0.59 * rgba2[i2 * 4 + 1] + 0.11 * rgba2[i2 * 4 + 2]) / 255;
     const ink = a2 * Math.min(1, Math.max(0, (0.45 - lum) / 0.3));
     const d2 = dome[i2];
-    height3[i2] = d2 * d2 * (3 - 2 * d2) * DOME * radius + ink * INK5;
+    height3[i2] = d2 * d2 * (3 - 2 * d2) * DOME * radius + ink * INK6;
   }
   const out = new Uint8Array(n2 * 4), up3 = flipY ? -1 : 1;
   yield;
@@ -103388,7 +105875,7 @@ var GUST = { every: [7, 12], time: 1.6, wind: -9, streaks: 18, most: 128 };
 var SKY_Z = -1;
 var FX_Z = 0.9;
 var BOOST6 = 1.5;
-var HARD_FALL = -15;
+var HARD_FALL2 = -15;
 var EDGE2 = 1;
 var AGED = 5;
 var DASH_CARRY = [0.2, 0.45];
@@ -103592,7 +106079,7 @@ function createParticles(scene2) {
       }
     }
     if (me3.wall_jumped && !then.wall_jumped) burst4("dust", Math.round(5 * more), me3.x - Math.sign(me3.vx || 1) * 0.45, me3.y + 0.7, Math.PI / 2 + (me3.vx > 0 ? 0.6 : -0.6), 1.4);
-    if (me3.grounded && !then.grounded && (me3.slam instanceof FastFall || (me3.slam instanceof DownDash ? me3.mods.quake : then.vy < HARD_FALL)))
+    if (me3.grounded && !then.grounded && (me3.slam instanceof FastFall || (me3.slam instanceof DownDash ? me3.mods.quake : then.vy < HARD_FALL2)))
       for (const side2 of [-1, 1]) for (let k2 = Math.round(3 * more); k2 > 0; k2--) spawn3("kick", me3.x + side2 * rand(0.55, 0.9), me3.y + rand(0.05, 0.25), side2 > 0 ? rand(0.1, 0.5) : Math.PI - rand(0.1, 0.5));
     if (me3.air_jumped && !me3.wall_jumped) for (let k2 = Math.round(2 * more); k2 > 0; k2--) {
       const side2 = k2 % 2 ? 1 : -1;
@@ -103945,7 +106432,7 @@ var ATMOS = {
   Spire: { haze: 0.5, clouds: 7 }
 };
 var STEPS2 = [0.35, 0.35, 0.35];
-var TAU2 = Math.PI * 2;
+var TAU3 = Math.PI * 2;
 var textures = null;
 function canvas(w2, h2, draw) {
   const c2 = document.createElement("canvas");
@@ -103961,7 +106448,7 @@ function band2(waves) {
       const top = 14 + i2 * 30;
       g2.beginPath();
       g2.moveTo(0, h2);
-      for (let x2 = 0; x2 <= w2; x2 += 8) g2.lineTo(x2, top + waves.reduce((y2, [n2, amp], k2) => y2 + amp * Math.sin(TAU2 * n2 * x2 / w2 + i2 * 1.7 + k2), 0));
+      for (let x2 = 0; x2 <= w2; x2 += 8) g2.lineTo(x2, top + waves.reduce((y2, [n2, amp], k2) => y2 + amp * Math.sin(TAU3 * n2 * x2 / w2 + i2 * 1.7 + k2), 0));
       g2.lineTo(w2, h2);
       g2.closePath();
       g2.fillStyle = `rgba(255,255,255,${a2})`;
@@ -103986,7 +106473,7 @@ var shaft2 = /* @__PURE__ */ __name(() => canvas(64, 256, (g2, w2, h2) => {
 var cloud2 = /* @__PURE__ */ __name(() => canvas(256, 48, (g2) => {
   for (const [rx, ry, a2] of [[124, 14, 0.5], [84, 7, 0.5]]) {
     g2.beginPath();
-    g2.ellipse(128, 26, rx, ry, -0.04, 0, TAU2);
+    g2.ellipse(128, 26, rx, ry, -0.04, 0, TAU3);
     g2.fillStyle = `rgba(255,255,255,${a2})`;
     g2.fill();
   }
@@ -104796,20 +107283,7 @@ var box2 = /* @__PURE__ */ __name((w2, h2, color, opts = {}) => new Bs(new ks(w2
 var seeThrough = /* @__PURE__ */ __name((opts = {}) => new es({ transparent: true, side: p, forceSinglePass: true, ...opts }), "seeThrough");
 var player2 = box2(width2, height2, 16777215);
 scene.add(player2);
-var crescent = new Su();
-crescent.moveTo(-0.5, 0.5);
-crescent.quadraticCurveTo(1.5, 0, -0.5, -0.5);
-crescent.quadraticCurveTo(0.6, 0, -0.5, 0.5);
-var slash = new Bs(new nd(crescent, 16), new es({ color: 16773560, side: p }));
-var slashEdge = new Bs(slash.geometry, new es({ color: 3877669, side: p }));
-slashEdge.scale.set(1.14, 1.14, 1);
-slashEdge.position.z = -0.01;
-slash.add(slashEdge);
-slash.position.z = 1;
-scene.add(slash);
-var slashBack = slash.clone();
-scene.add(slashBack);
-ice.reflect(slash, slashBack);
+var swingFx = createSwingFx(three_module_min_exports, scene, ice);
 var roomGroup = new jl();
 var doorGroup = new jl();
 var signGroup = new jl();
@@ -105647,57 +108121,9 @@ function preloadFor(w2) {
   }
 }
 __name(preloadFor, "preloadFor");
-var MOMENT = { land: 0.1, slam: 0.32, tuck: 0.28, block: 0.3, skid: 0.14, swing: 0.25 };
-var HARD_FALL2 = -15;
-var ran = 0;
-var idled = 0;
-var seen = { grounded: true, vy: 0, airJumps: 0, shield: 0, facing: 1, moment: null, left: 0, slashing: false };
+var seen = heroFrameStart();
 var jumpSlashing = /* @__PURE__ */ __name(() => world.strikes.toArray().some((s2) => s2.owner === 0 && s2.effect.constructor.name === "JumpSlash"), "jumpSlashing");
-var DUCK_BREATH = 0.4;
-function spriteFrame(p2, s2, dt2) {
-  if (p2.grounded && !seen.grounded) [seen.moment, seen.left] = seen.vy < HARD_FALL2 ? ["slam", MOMENT.slam] : ["land", MOMENT.land];
-  if (!p2.grounded && p2.air_jumps < seen.airJumps) [seen.moment, seen.left] = ["tuck", MOMENT.tuck];
-  if (p2.shield < seen.shield && p2.invuln > 0) [seen.moment, seen.left] = ["block", MOMENT.block];
-  if (p2.grounded && p2.facing !== seen.facing && p2.vx * p2.facing < -3) [seen.moment, seen.left] = ["skid", MOMENT.skid];
-  if (!p2.grounded && seen.grounded && seen.moment !== "swing") seen.moment = null;
-  const slashing = jumpSlashing();
-  if (slashing && !seen.slashing) [seen.moment, seen.left] = ["swing", MOMENT.swing];
-  Object.assign(seen, { grounded: p2.grounded, vy: p2.vy, airJumps: p2.air_jumps, shield: p2.shield, facing: p2.facing, slashing });
-  seen.left -= dt2;
-  const moment2 = seen.left > 0 ? seen.moment : null;
-  if (p2.hurt > 0 || death) return s2.hurt;
-  if (moment2 === "block") return s2.block;
-  if (p2.dash_time > 0) return s2.dash;
-  if (p2.attack instanceof Some && p2.weapon.shot instanceof Some && s2.shoot !== void 0) {
-    const dir = p2.attack[0].dir.constructor.name;
-    return (dir === "Up" ? s2.shoot_up : dir === "Down" ? s2.shoot_down : null) ?? s2.shoot;
-  }
-  if (p2.attack instanceof Some && !(p2.weapon.shot instanceof Some)) {
-    const a2 = p2.attack[0], t2 = a2.time * speed2(p2), dir = a2.dir.constructor.name;
-    const wu2 = a2.windup;
-    if (t2 < wu2) return dir === "Forward" && t2 >= wu2 / 2 ? s2.smear : s2.windup;
-    if (dir !== "Forward") return dir === "Up" ? s2.up : s2.down;
-    return t2 < wu2 + p2.weapon.active ? s2.slash : s2.follow;
-  }
-  if (moment2 === "swing") return seen.left > MOMENT.swing - 0.06 ? s2.smear : seen.left > 0.1 ? s2.slash : s2.follow;
-  if (moment2 === "tuck") return s2.tuck;
-  if (!p2.grounded) {
-    if (p2.floating && s2.hover !== void 0) return s2.hover;
-    if (p2.mods.wall_jump && p2.wall * p2.facing > 0 && p2.vy < 0 && p2.vy > -4.5) return s2.wall;
-    if (p2.vy > 0) return p2.rebound ? s2.kick : s2.jump;
-    return s2.fall;
-  }
-  if (p2.crouch > 0 && s2.duck !== void 0) return Math.floor(p2.crouch / DUCK_BREATH) % 2 ? s2.duck2 : s2.duck;
-  if (moment2 === "land" || moment2 === "slam" || moment2 === "skid") return s2[moment2];
-  if (Math.abs(p2.vx) <= 0.5) {
-    idled += dt2;
-    return s2.idle[Math.floor(idled / s2.breath) % s2.idle.length];
-  }
-  idled = 0;
-  ran += Math.abs(p2.vx) * dt2;
-  return s2.run[Math.floor(ran / s2.stride * s2.run.length) % s2.run.length];
-}
-__name(spriteFrame, "spriteFrame");
+var spriteFrame = /* @__PURE__ */ __name((p2, s2, dt2) => heroFrame(seen, p2, s2, dt2, { death: !!death, slashing: jumpSlashing() }), "spriteFrame");
 var landed = 0;
 var stride2 = 0;
 var recoil2 = 0;
@@ -106277,13 +108703,17 @@ function syncCache(now) {
 __name(syncCache, "syncCache");
 var hiddenGroup = new jl();
 scene.add(hiddenGroup);
+var crumbleGroup = new jl();
+scene.add(crumbleGroup);
 var hiddenBuilt = null;
 var hiddenFor = null;
+var hiddenOpen = null;
 var hiddenDraft = null;
 var hiddenPrize = null;
 var hiddenSign = null;
 var hiddenSaid = "";
 var hiddenLook = null;
+var crumbles = [];
 var secretAhead = null;
 var lookPending = null;
 var LOOK_STEPS = 2;
@@ -106373,9 +108803,11 @@ window.game.entrancePreview = (mode = "") => {
 function carvedEntrance(h2, at3, zone) {
   const save3 = delta.get();
   const glyph = hollow_seal(h2), visited = been_in(h2);
+  const opened = !!(h2.open || visited);
   const locked2 = glyph && !visited;
   const first3 = !visited && (entrancePreview ? entrancePreview === "first" : !save3.feats.done.includes("hidden") && !save3.achieved.includes("off-the-map"));
   const { x: x2, y: y2 } = crackTile(h2.box, hollow_face(h2), world.level.toArray(), locked2);
+  const alpha = crackOpacity({ open: !!h2.open, visited });
   const layer = /* @__PURE__ */ __name((bevel) => {
     const map5 = drawn((g2) => {
       const cut = /* @__PURE__ */ __name((dx, dy) => {
@@ -106385,8 +108817,25 @@ function carvedEntrance(h2, at3, zone) {
         g2.save();
         g2.translate(48, 48);
         if (!at3.vertical) g2.rotate(Math.PI / 2);
+        if (opened && !bevel) {
+          g2.fillStyle = "#1d100c";
+          g2.beginPath();
+          g2.moveTo(-9, -37);
+          g2.lineTo(5, -31);
+          g2.lineTo(5, -18);
+          g2.lineTo(1, -4);
+          g2.lineTo(5, 6);
+          g2.lineTo(2, 24);
+          g2.lineTo(8, 35);
+          g2.lineTo(-5, 34);
+          g2.lineTo(-8, 20);
+          g2.lineTo(-7, -4);
+          g2.lineTo(-4, -22);
+          g2.closePath();
+          g2.fill();
+        }
         g2.strokeStyle = ink;
-        g2.lineWidth = locked2 ? 2 : visited ? 7 : 4;
+        g2.lineWidth = locked2 ? 2 : opened ? 7 : 4;
         g2.beginPath();
         g2.moveTo(-7, -39);
         g2.lineTo(2, -34);
@@ -106412,7 +108861,7 @@ function carvedEntrance(h2, at3, zone) {
     }, 192);
     const mesh = new Bs(
       new ha(at3.vertical ? 0.9 : 1.6, at3.vertical ? 1.6 : 0.9),
-      new es({ map: map5, transparent: true })
+      new es({ map: map5, transparent: true, opacity: alpha })
     );
     mesh.userData.ownsMap = true;
     mesh.position.set(x2, y2, bevel ? 0.15 : 0.16);
@@ -106421,10 +108870,26 @@ function carvedEntrance(h2, at3, zone) {
   }, "layer");
   entranceBevel = layer(true);
   entranceBevel.userData.first = first3;
+  entranceBevel.userData.open = !!h2.open;
+  entranceBevel.userData.visited = visited;
   layer(false);
-  if (first3) hiddenDraft = draft({ ...at3, x: x2, y: y2 }, zone === 0, true);
+  if (first3 || opened) hiddenDraft = draft({ ...at3, x: x2, y: y2 }, zone === 0, true);
 }
 __name(carvedEntrance, "carvedEntrance");
+function crumbleWall(ev, now) {
+  const face = face_name(ev.face);
+  const h2 = world.hollow instanceof Some ? world.hollow[0] : null;
+  const pos = h2 ? crackTile(h2.box, face, world.level.toArray(), false) : { x: ev.x, y: ev.y };
+  play(WALL_BREAK_SOUND, pos.x);
+  const c2 = createCrumble(three_module_min_exports, { x: pos.x, y: pos.y, face, zone: pal.name, born: now, calm });
+  crumbleGroup.add(c2.group);
+  crumbles.push(c2);
+  if (!calm) {
+    const dir = face === "left" ? 0 : face === "right" ? Math.PI : -Math.PI / 2;
+    particles.burst("poof", 4, pos.x, pos.y, dir, 1.4);
+  }
+}
+__name(crumbleWall, "crumbleWall");
 function syncHidden(now) {
   const h2 = world.hollow instanceof Some ? world.hollow[0] : null;
   const a2 = world.hideaway instanceof Some ? world.hideaway[0] : null;
@@ -106435,9 +108900,14 @@ function syncHidden(now) {
       lookPending = null;
     }
   }
-  if (hiddenBuilt !== world.level || hiddenFor !== (h2 && h2.box)) {
+  if (hiddenBuilt !== world.level || hiddenFor !== (h2 && h2.box) || hiddenOpen !== (h2 && h2.open)) {
+    if (hiddenBuilt !== world.level) {
+      empty(crumbleGroup);
+      crumbles = [];
+    }
     hiddenBuilt = world.level;
     hiddenFor = h2 && h2.box;
+    hiddenOpen = h2 && h2.open;
     empty(hiddenGroup);
     hiddenDraft = hiddenPrize = hiddenSign = hiddenLook = lookPending = null;
     hiddenSaid = "";
@@ -106465,7 +108935,21 @@ function syncHidden(now) {
   if (entranceBevel) {
     const p2 = world.players.head, { x: x2, y: y2 } = entranceBevel.position;
     const distance2 = Math.hypot(p2.x - x2, p2.y + height2 / 2 - y2);
-    entranceBevel.material.opacity = calm || entranceBevel.userData.first ? 1 : Zn.clamp((6 - distance2) / 3, 0.32, 1);
+    entranceBevel.material.opacity = bevelOpacity({
+      distance: distance2,
+      calm,
+      first: entranceBevel.userData.first,
+      open: entranceBevel.userData.open,
+      visited: entranceBevel.userData.visited
+    });
+  }
+  for (let i2 = crumbles.length - 1; i2 >= 0; i2--) {
+    crumbles[i2].frame(now);
+    if (crumbles[i2].done(now)) {
+      empty(crumbles[i2].group);
+      crumbleGroup.remove(crumbles[i2].group);
+      crumbles.splice(i2, 1);
+    }
   }
   if (hiddenDraft) for (const l2 of hiddenDraft) {
     const t2 = calm ? l2.phase : (now / 2400 + l2.phase) % 1, { at: at3 } = l2;
@@ -106487,15 +108971,9 @@ function syncHidden(now) {
   if (!prize && hiddenPrize.openedAt == null) openChest(hiddenPrize, now);
   animateChest(hiddenPrize, now);
   hiddenLook?.frame(now, calm, prize ? hiddenPrize : null);
-  let said = prize ? "prize" : spent ? "open" : "taken";
-  if (said === "taken") {
-    for (const drop2 of world.drops) {
-      if (drop2.loot instanceof Token) {
-        said = "token";
-        break;
-      }
-    }
-  }
+  let tokenCount = 0;
+  for (const drop2 of world.drops) if (drop2.loot instanceof Token) tokenCount++;
+  let said = prize ? "prize" : spent ? "open" : tokenCount > 0 ? `token:${tokenCount}` : "taken";
   if (said !== hiddenSaid) {
     hiddenSaid = said;
     if (hiddenSign) {
@@ -106505,8 +108983,8 @@ function syncHidden(now) {
       hiddenSign.geometry.dispose();
     }
     const pts = `${hidden_points} tree point${hidden_points === 1 ? "" : "s"}`;
-    const hint = said === "token" ? "Pick up the token for +1" : "Walk into the crack to leave";
-    hiddenSign = signCard(prize ? ["A hidden room!", `The chest holds ${pts}`] : [spent ? "The chest is open" : `+${pts}`, hint]);
+    const hint = tokenCount > 1 ? `Pick up ${tokenCount} tokens` : tokenCount === 1 ? "Pick up the token for +1" : "Walk into the crack to leave";
+    hiddenSign = signCard(prize ? ["A hidden room!", `The chest holds ${pts}`] : [spent ? "The chest is open" : "Chest opened", hint]);
     const [sx, sy] = a2.room.sign;
     hiddenSign.position.set(sx, sy + hiddenSign.userData.tall / 2, LABEL_Z);
     hiddenGroup.add(hiddenSign);
@@ -106523,7 +109001,7 @@ function chestTexture(open) {
   const c2 = document.createElement("canvas"), g2 = c2.getContext("2d"), W3 = 300, H3 = 256;
   c2.width = W3;
   c2.height = H3;
-  const INK6 = "#3b2b25", WOOD2 = "#b0703d", DARK = "#7f4a28", GOLD4 = "#ffc21a", GOLD_D = "#c98a12";
+  const INK7 = "#3b2b25", WOOD2 = "#b0703d", DARK = "#7f4a28", GOLD4 = "#ffc21a", GOLD_D = "#c98a12";
   const body3 = /* @__PURE__ */ __name(() => {
     g2.beginPath();
     g2.roundRect(40, 120, 220, 112, 14);
@@ -106543,7 +109021,7 @@ function chestTexture(open) {
     g2.lineTo(260, 128);
     g2.closePath();
   };
-  for (const [shape4, w2, col] of [[lid, 30, "#fff"], [body3, 30, "#fff"], [lid, 10, INK6], [body3, 10, INK6]]) {
+  for (const [shape4, w2, col] of [[lid, 30, "#fff"], [body3, 30, "#fff"], [lid, 10, INK7], [body3, 10, INK7]]) {
     shape4();
     g2.lineJoin = "round";
     g2.lineWidth = w2;
@@ -106557,7 +109035,7 @@ function chestTexture(open) {
   g2.fill();
   if (open) {
     g2.fillStyle = GOLD4;
-    g2.strokeStyle = INK6;
+    g2.strokeStyle = INK7;
     g2.lineWidth = 5;
     g2.beginPath();
     g2.moveTo(78, 30);
@@ -106583,7 +109061,7 @@ function chestTexture(open) {
     g2.quadraticCurveTo(150, 52, 252, 108);
     g2.stroke();
     g2.fillStyle = GOLD4;
-    g2.strokeStyle = INK6;
+    g2.strokeStyle = INK7;
     g2.lineWidth = 5;
     for (const x2 of [70, 214]) {
       g2.beginPath();
@@ -106604,7 +109082,7 @@ function chestTexture(open) {
     g2.stroke();
   }
   g2.fillStyle = GOLD4;
-  g2.strokeStyle = INK6;
+  g2.strokeStyle = INK7;
   g2.lineWidth = 5;
   for (const x2 of [70, 214]) {
     g2.beginPath();
@@ -106619,7 +109097,7 @@ function chestTexture(open) {
   g2.stroke();
   g2.beginPath();
   g2.arc(150, open ? 158 : 130, 6, 0, Math.PI * 2);
-  g2.fillStyle = INK6;
+  g2.fillStyle = INK7;
   g2.fill();
   g2.fillStyle = GOLD_D;
   g2.fillRect(146, open ? 162 : 134, 8, 14);
@@ -106629,7 +109107,7 @@ function chestTexture(open) {
     g2.fillStyle = "#fff1a8";
     g2.fill();
     g2.lineWidth = 6;
-    g2.strokeStyle = INK6;
+    g2.strokeStyle = INK7;
     g2.stroke();
     g2.beginPath();
     g2.ellipse(150, 122, 70, 8, 0, 0, Math.PI * 2);
@@ -106938,7 +109416,9 @@ function syncRoom() {
     enemyMood.clear();
     enemyMeshes = new Map(world.enemies.toArray().map((e2) => [e2.id, enemyMesh(e2)]));
     const cells3 = world.tree.cells.toArray();
-    npcMeshes = world.npcs.toArray().map((n2) => {
+    const npcs = world.npcs.toArray(), statueXs = npcs.filter((n2) => n2.role instanceof Statue).map((n2) => n2.x);
+    const statueCentre = statueXs.length ? (Math.min(...statueXs) + Math.max(...statueXs)) / 2 : 0;
+    npcMeshes = npcs.map((n2) => {
       if (n2.role instanceof Campfire) return campfire(n2);
       if (n2.role instanceof HeartShrine) return shrine(n2, pal);
       if (n2.role instanceof Teacher) return teacherAt(n2, cells3);
@@ -106955,7 +109435,7 @@ function syncRoom() {
       live.visible = false;
       roomGroup.add(dressSticker(live));
       const pedestal = campProp("plinth", n2.x, n2.y - 0.05, -1.2);
-      return { hero: hero2, live, pedestal, n: n2, statue, lift: lift2, name: name4, parked: parked(name4), tint: tint(cell).lerp(new Kr(16777215), 0.35), y: hero2.position.y };
+      return { hero: hero2, live, pedestal, n: n2, statue, lift: lift2, name: name4, face: statueFacing(n2.x, statueCentre), parked: parked(name4), tint: tint(cell).lerp(new Kr(16777215), 0.35), y: hero2.position.y };
     });
     npcLabels = npcMeshes.map(({ n: n2, lift: lift2, name: name4, parked: soon }) => {
       const mesh = nameLabel(soon ? `${name4} \xB7 coming soon` : name4, true);
@@ -107015,6 +109495,8 @@ function syncRoom() {
           aheadCards.push({ x: d2.x, y: b2.y, card });
         }
       }
+      doorGroup.add(m2);
+      if (!showDoorSign(room5?.kind)) continue;
       let top = b2.y + DOOR_H + 0.12;
       const note = door_note(world, d2), stack = [], dial = has_dial(world, d2);
       const showNote = showDoorNote(room5?.kind, note);
@@ -107028,7 +109510,7 @@ function syncRoom() {
       const named = (world.depth > 0 || world.trail instanceof Some) && d2.reward instanceof None ? onward_label(world) : reward_label(d2.reward);
       const label3 = nameLabel(named + (dial && world.peak > 0 ? ` \xB7 Peak ${world.peak}` : ""), false, { shrine: SHRINE_RED, challenge: CHALLENGE_PURPLE }[kind2] || false, kind2 === "locked" ? "Locked" : null);
       label3.position.set(d2.x, top + label3.userData.tall / 2, DOOR_UI_Z);
-      doorGroup.add(m2, label3);
+      doorGroup.add(label3);
       stack.push(label3);
       for (const it2 of stack) it2.userData.y = it2.position.y;
       doorStacks.push({ stack, top: top + label3.userData.tall, x: d2.x, teacherExit: teaching(world) });
@@ -108914,12 +111396,12 @@ function staggerPlates(plates, marks3) {
   }
 }
 __name(staggerPlates, "staggerPlates");
-function stickers(texture, band3, depthWrite = true, mirrored3 = false) {
+function stickers(texture, band3, depthWrite = true, mirrored3 = false, blending = f) {
   const meshes = [];
   return (items2) => {
     items2.forEach((it2, i2) => {
       if (!meshes[i2]) {
-        scene.add(meshes[i2] = new Bs(new ha(1, 1), seeThrough({ map: texture, depthWrite })));
+        scene.add(meshes[i2] = new Bs(new ha(1, 1), seeThrough({ map: texture, depthWrite, blending })));
         if (mirrored3) ice.reflect(meshes[i2]);
       }
       const m2 = meshes[i2];
@@ -108934,6 +111416,14 @@ function stickers(texture, band3, depthWrite = true, mirrored3 = false) {
   };
 }
 __name(stickers, "stickers");
+var showShardHalos = stickers(drawn((g2) => {
+  const glow = g2.createRadialGradient(48, 48, 0, 48, 48, 48);
+  glow.addColorStop(0, "#20ffda");
+  glow.addColorStop(0.45, "#20ffda65");
+  glow.addColorStop(1, "#20ffda00");
+  g2.fillStyle = glow;
+  g2.fillRect(0, 0, 96, 96);
+}), 0, false, false, g);
 var SHOW = Object.fromEntries(Object.keys(ART).map((k2, band3) => [k2, stickers(ART[k2], band3, !k2.startsWith("puddle"), reflects(k2))]));
 function swingPart(p2) {
   const a2 = p2.attack[0], w2 = p2.weapon;
@@ -109008,7 +111498,7 @@ function dust(a2, b2, now) {
   }
   if (p2.air_jumped && !p2.wall_jumped) rings2.push({ x: q2.x, y: q2.y, born: now });
   if (!(p2.grounded && !q2.grounded && q2.vy < -6)) return;
-  const kind2 = q2.vy < HARD_FALL2 ? PUFF2.hard : PUFF2.land;
+  const kind2 = q2.vy < HARD_FALL ? PUFF2.hard : PUFF2.land;
   for (const side2 of [-1, 1]) for (let i2 = 0; i2 < kind2.n; i2++) puffs.push({ x: p2.x, y: p2.y, side: side2, reach: kind2.out * (1 - i2 * 0.45), size: kind2.size * (1 - i2 * 0.3), live: kind2.live, born: now });
 }
 __name(dust, "dust");
@@ -109313,6 +111803,7 @@ addEventListener("keydown", (e2) => {
   if (options2.key(e2)) return;
   if (treeScreen.key(e2)) return;
   if (camp.key(e2)) return;
+  if (chestReveal.key(e2)) return;
   if (shop.key(e2)) return;
   if (feats.key(e2)) return;
   const helpDo = helpKey(e2, helpEl.style.display === "block");
@@ -109362,7 +111853,7 @@ function readInput() {
   const start2 = btn(9);
   if (start2 && !prevStart) {
     if (options2.isOpen()) options2.start();
-    else if (!treeScreen.isOpen()) options2.open();
+    else if (!treeScreen.isOpen() && !chestReveal.isOpen()) options2.open();
   }
   prevStart = start2;
   pendJump ||= jump4 && !prevJump;
@@ -109387,7 +111878,7 @@ function arrive(title, sub = "", boss2 = false, gold = false) {
 }
 __name(arrive, "arrive");
 var payoffWord = null;
-var FLOURISH_SOUND = { Quake: "wave.shock", Bash: "block", Pinned: "block", Rend: "hit.heavy", Launch: "jump.air", Pierce: "hit.magic" };
+var FLOURISH_SOUND = { Quake: "wave.shock", Stab: "hit.heavy", Rend: "hit.heavy", Launch: "jump.air" };
 function floatText(x2, y2, text2, cls, ms2 = 800) {
   const [sx, sy] = toScreen(x2, y2);
   const el2 = document.createElement("div");
@@ -109767,7 +112258,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "d950ece92630" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "9396c6c4101b" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -109806,9 +112297,11 @@ var camp = createCampScreen({ padIn, getWorld: /* @__PURE__ */ __name(() => worl
   replay.log.push(["k", replay.steps, v3]);
   campPicked(v3, a2, w2);
 }, "choose") });
+var chestReveal = createChestReveal({ play, padIn, isCalm: /* @__PURE__ */ __name(() => calm, "isCalm"), isDim: /* @__PURE__ */ __name(() => dim, "isDim") });
 window.game.view.number = (x2, y2, text2, cls = "dmg") => damageText(x2, y2, text2, cls);
 window.game.view.numbersInAir = () => flying.length;
 window.game.view.campCards = () => camp.open();
+window.game.view.chestReveal = (rarity = "normal", points = rarity === "epic" ? 3 : rarity === "double" ? 2 : 1, tokens = points, shards = rarity === "epic" ? 6 : 0, shard_xp = 30) => chestReveal.open({ rarity, points, tokens, shards, shard_xp });
 var treeScreen = createTreeScreen({
   layers,
   combos: /* @__PURE__ */ __name(() => delta.get().combos, "combos"),
@@ -109824,7 +112317,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"710e5d3f"} \xB7 built ${true ? "2026-12-18" : "?"} \xB7 sim ${true ? "d950ece92630" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"01c9e0eb"} \xB7 built ${true ? "2026-12-19" : "?"} \xB7 sim ${true ? "9396c6c4101b" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -109891,6 +112384,7 @@ var options2 = createOptionsScreen({ version: VERSION2, guide: hudTips.guide, so
         }
       }, "enter") }
     },
+    { name: "Note video", value: /* @__PURE__ */ __name(() => onOff(noteVideo), "value"), flip: /* @__PURE__ */ __name(() => toggleNoteVideo(), "flip"), shown: /* @__PURE__ */ __name(() => canShare, "shown") },
     { name: "Body hitbox", key: "B", value: /* @__PURE__ */ __name(() => onOff(showBox), "value"), flip: /* @__PURE__ */ __name(() => {
       showBox = !showBox;
     }, "flip") },
@@ -109901,7 +112395,7 @@ var options2 = createOptionsScreen({ version: VERSION2, guide: hudTips.guide, so
     }, "run") }
   ]
 } });
-autoPause(window, document, () => started && !watch && !death && !notes.isOpen() && ![options2, treeScreen, camp, shop, feats].some((s2) => s2.isOpen()), (why) => {
+autoPause(window, document, () => started && !watch && !death && !notes.isOpen() && ![options2, treeScreen, camp, shop, feats, chestReveal].some((s2) => s2.isOpen()), (why) => {
   options2.open();
   options2.say(why === "pad" ? "Paused: the controller disconnected." : "Paused while you were away.");
 });
@@ -109925,12 +112419,18 @@ var goalAsked = false;
 function askGoal() {
   const asking2 = asks_goal(world);
   if (!asking2) goalAsked = false;
-  else if (!goalAsked && !watch && !drive && !death && !camp.isOpen()) {
+  else if (!goalAsked && !watch && !drive && !death && !camp.isOpen() && !chestReveal.isOpen()) {
     goalAsked = true;
     treeScreen.ask();
   }
 }
 __name(askGoal, "askGoal");
+var doorInto = null;
+function openAtDoor() {
+  if (doorInto !== null && doorOpensTree(doorInto, world.players.head) && !treeScreen.isOpen() && !watch && !drive && !death) treeScreen.teach("Spend your points");
+  doorInto = null;
+}
+__name(openAtDoor, "openAtDoor");
 var DASH_HINT_KEY = "trip.dashHint";
 var ATTACK_HINT_KEY = "trip.attackHint";
 var dashHintEl = document.getElementById("dashhint");
@@ -110155,11 +112655,13 @@ function feat(on5) {
   floatText(world.players.head.x, world.players.head.y + 3.4, `FEAT \xB7 ${f2.name} \xB7 +${f2.pay} Delta`, "lvl");
 }
 __name(feat, "feat");
+var toasts = document.getElementById("toasts");
+var toastQueue = createToastQueue(toasts);
+window.game.view.toasts = toastQueue;
 function featMoved(id3, value) {
   const better = delta.best(id3, value), f2 = board(delta.get()).find((x2) => x2.id === id3);
   if (!f2 || (id3 === "golds" ? value >= f2.goal : !better || value < f2.goal)) return;
-  const said = id3 === "golds" ? `${value} of ${f2.goal}` : progress(delta.get(), f2);
-  floatText(world.players.head.x, world.players.head.y + 2.4, `${f2.name} \xB7 ${said}`, "moved", 1800);
+  toastQueue.enqueue(featProgressToast(f2, value, id3 === "golds" ? null : progress(delta.get(), f2)));
 }
 __name(featMoved, "featMoved");
 function discover(before, after) {
@@ -110185,16 +112687,12 @@ function discover(before, after) {
 __name(discover, "discover");
 var achieveRun = fresh2();
 var runAchieved = [];
-var toasts = document.getElementById("toasts");
 function earn(a2, quiet2 = false) {
   if (!delta.achieve(id2(a2))) return;
   if (quiet2) return;
   runAchieved.push(name3(a2));
   play("pick");
-  const el2 = Object.assign(document.createElement("div"), { className: "sticker" });
-  el2.append(Object.assign(document.createElement("small"), { textContent: "Achievement" }), Object.assign(document.createElement("b"), { textContent: name3(a2) }), Object.assign(document.createElement("span"), { textContent: rule(a2) }));
-  toasts.append(el2);
-  setTimeout(() => el2.remove(), 3500);
+  toastQueue.enqueue(achievementToast(name3(a2), rule(a2)));
 }
 __name(earn, "earn");
 function earnKept(quiet2 = false) {
@@ -110343,9 +112841,8 @@ function liveHero(s2, p2, dt2, pose = null) {
     [wide, tall] = stickerSize(t2.image, ME_H);
   }
   stickerAnchor(s2.live, bodyAnchor(s2.name, framed ? "atlas" : "still"));
-  const near = Math.abs(p2.x - s2.n.x) < 7 && Math.abs(p2.y - s2.n.y) < 4;
-  const want2 = near ? Math.sign(p2.x - s2.n.x) || 1 : -1;
-  s2.turn = calm ? want2 : Math.max(-1, Math.min(1, (s2.turn ?? want2) + Math.sign(want2 - (s2.turn ?? want2)) * dt2 / 0.12));
+  const want2 = liveHeroFacing(s2.n, p2, s2.face);
+  s2.turn = calm || s2.face != null ? want2 : Math.max(-1, Math.min(1, (s2.turn ?? want2) + Math.sign(want2 - (s2.turn ?? want2)) * dt2 / 0.12));
   const flip3 = FACES_LEFT.has(s2.name) && !framed ? -1 : 1;
   s2.live.scale.set(wide * flip3 * stickerTurn(s2.live, s2.turn), tall, 1);
   s2.live.position.set(s2.n.x, s2.n.y + s2.lift + tall / 2 - foot, -0.55);
@@ -110540,11 +113037,6 @@ function campPicked(v3, a2, b2) {
   if (training) pickLine.style.color = CORNERS[v3].light;
 }
 __name(campPicked, "campPicked");
-function skipTraining(now) {
-  training = skipJuice(training, now);
-  pickLine?.remove();
-}
-__name(skipTraining, "skipTraining");
 function trainMarks(marks3, x2, y2, now) {
   const u2 = juiceAt(training, now);
   if (u2 === null) return;
@@ -110556,7 +113048,7 @@ function trainMarks(marks3, x2, y2, now) {
 __name(trainMarks, "trainMarks");
 window.game.view.training = () => {
   const u2 = juiceAt(training, performance.now());
-  return u2 === null ? null : { u: u2, corner: training.corner, label: training.label, float: !!pickLine?.isConnected, frame: me2.userData.frame };
+  return u2 === null ? null : { u: u2, corner: training.corner, label: training.label, float: !!pickLine?.isConnected, flourish: training.flourish, frame: me2.userData.frame };
 };
 function drawHp(p2, dt2) {
   const max4 = max_hp3(p2), bar = max4 + shrine_hp(p2);
@@ -110594,13 +113086,6 @@ function drawPar() {
   parEl.style.display = show ? "" : "none";
   const tip = show && world.depth === 1 && delta.get().runs === 0;
   const stamped = show && c2.took[0] != null;
-  if (show && !stamped && parEl.classList.contains("done")) {
-    const lower = toasts.children[1];
-    if (lower) {
-      lower.classList.add("carried");
-      lower.addEventListener("animationend", () => lower.remove(), { once: true });
-    }
-  }
   if (!stamped) toasts.classList.remove("stamp-right");
   if (stamped || !show || !toasts.childElementCount) toasts.classList.toggle("below-par", stamped);
   toasts.classList.toggle("below-tip", tip);
@@ -110914,7 +113399,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "d950ece92630" : "dev";
+var BUILD = true ? "9396c6c4101b" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -110933,13 +113418,14 @@ function installId() {
   }
 }
 __name(installId, "installId");
+var linkedCode = "";
 try {
-  if (playtest) codeFromLink(location.search, localStorage);
+  linkedCode = consumeCode(new URL(location.href), history);
 } catch {
 }
 var tester = /* @__PURE__ */ __name(() => {
   try {
-    return playtest ? testerName(localStorage) : "anon";
+    return testerName(localStorage);
   } catch {
     return "anon";
   }
@@ -111016,13 +113502,36 @@ async function sendUploads() {
   uploading = false;
 }
 __name(sendUploads, "sendUploads");
+var videoBuffer = rollingVideo();
+var noteVideo = false;
+try {
+  noteVideo = playtest && localStorage.getItem("trip.noteVideo") === "on";
+} catch {
+}
+function setNoteVideo(on5) {
+  noteVideo = playtest && !!on5;
+  try {
+    localStorage.setItem("trip.noteVideo", noteVideo ? "on" : "off");
+  } catch {
+  }
+  if (!noteVideo) videoBuffer.clear();
+}
+__name(setNoteVideo, "setNoteVideo");
+function toggleNoteVideo() {
+  setNoteVideo(!noteVideo);
+  if (noteVideo && !sharing) return "Run uploads are off \u2014 video will buffer once uploads are on.";
+}
+__name(toggleNoteVideo, "toggleNoteVideo");
 function setSharing(on5) {
   sharing = on5;
   try {
     localStorage.setItem("trip.share", sharing ? "on" : "off");
   } catch {
   }
-  if (!sharing) setUploads([]);
+  if (!sharing) {
+    videoBuffer.clear();
+    setUploads([]);
+  }
 }
 __name(setSharing, "setSharing");
 function toggleSharing() {
@@ -111063,8 +113572,8 @@ function saveNote(note, media) {
   floatText(world.players.head.x, world.players.head.y + 3.4, "Note saved", "lvl noted", 1800);
   const install = installId();
   if (!canShare || !sharing || !install) return;
-  Promise.resolve(media.img).then((img) => {
-    for (const [kind2, blob2] of [["img", img], ["clip", media.clip]]) if (blob2) {
+  for (const [kind2, value] of Object.entries(media)) Promise.resolve(value).then((blob2) => {
+    if (blob2 && sharing) {
       fetch(`${NOTES_URL}?${new URLSearchParams({ install, build: BUILD, id: note.id, kind: kind2 })}`, { method: "POST", headers: { "content-type": blob2.type }, body: blob2 }).catch(() => {
       });
     }
@@ -111097,6 +113606,7 @@ var heroOnScreen = /* @__PURE__ */ __name(() => {
   return [view3.x + x2 * view3.ui, view3.y + y2 * view3.ui];
 }, "heroOnScreen");
 var notes = createNoteTool({
+  takeVideo: /* @__PURE__ */ __name(() => playtest && canShare && sharing && noteVideo && !watch ? videoBuffer.take() : null, "takeVideo"),
   snapshot,
   view: /* @__PURE__ */ __name(() => view3, "view"),
   hero: heroOnScreen,
@@ -111265,6 +113775,7 @@ function watchSay(text2) {
 __name(watchSay, "watchSay");
 function watchRun(it2, runs) {
   pickEl.style.display = "none";
+  videoBuffer.clear();
   if (!watch) {
     endRun("left", world);
     saveReplay();
@@ -111557,7 +114068,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "d950ece92630" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "9396c6c4101b" : "dev"}]`);
   }
   schedulePerch(world.time !== before, performance.now() - t0);
   meter.frame(now, performance.now() - t0);
@@ -111585,7 +114096,6 @@ function frameBody(now) {
   slowLeft = Math.max(0, slowLeft - frameDt);
   const { mx, my, jump: jump4, attack: attack2 } = watch ? { mx: 0, my: 0, jump: false, attack: false } : readInput();
   if (pendJump || pendDash) slowLeft = 0;
-  if (training && skips({ jump: pendJump, dash: pendDash, attack: pendAttack, mx })) skipTraining(now);
   const gp2 = [...navigator.getGamepads()].find(Boolean);
   const tallied = !watch && tallyPad(gp2);
   if (death) {
@@ -111593,9 +114103,12 @@ function frameBody(now) {
     pendJump = pendDash = pendAttack = false;
   } else if (watch) {
     if (watchWaits(frameDt)) acc = 0;
-  } else if (options2.pad(gp2, now) || treeScreen.pad(gp2, now) || camp.pad(gp2, now) || shop.pad(gp2) || feats.pad(gp2) || tallied) {
+    else if (training) training = onTrainInput(training, { jump: watch.input.jump_pressed, dash: watch.input.dash_pressed, attack: watch.input.attack_pressed, mx: watch.input.move_x });
+  } else if (options2.pad(gp2, now) || treeScreen.pad(gp2, now) || camp.pad(gp2, now) || chestReveal.pad(gp2, now) || shop.pad(gp2) || feats.pad(gp2) || tallied) {
     acc = 0;
     pendJump = pendDash = pendAttack = false;
+  } else if (training) {
+    training = onTrainInput(training, { jump: pendJump, dash: pendDash, attack: pendAttack, mx });
   }
   if (!watch && treeScreen.isOpen() !== treeLogged) {
     treeLogged = !treeLogged;
@@ -111705,7 +114218,10 @@ function frameBody(now) {
         fx.hurt();
       }
       if (ev instanceof Died) play("die");
-      if (ev instanceof EnteredRoom) play("door");
+      if (ev instanceof EnteredRoom) {
+        play("door");
+        doorInto = ev.depth;
+      }
       if (ev instanceof RunComplete) play("win");
       if (ev instanceof Blocked) floatText(ev.x, ev.y, "BLOCK", "lvl");
       if (ev instanceof LevelUp) {
@@ -111763,12 +114279,20 @@ function frameBody(now) {
         const clutch2 = floatText(world.players.head.x, world.players.head.y + 4.2, "Clutch! \xB7 a shard", "lvl clutch", 1600);
         if (firstPlatinum) stackPlatinum(firstPlatinum, clutch2);
       }
-      if (ev instanceof Jackpot) jackpot2(ev, now);
+      if (ev instanceof Jackpot) {
+        if (chestReveal.isOpen()) pops.push({ x: ev.x, y: ev.y + 0.7, born: now, k: 3 });
+        else jackpot2(ev, now);
+      }
+      if (ev instanceof ChestOpened && !watch && !drive) {
+        chestReveal.open(ev, now);
+        acc = 0;
+      }
       if (ev instanceof Wished) wished(ev, now);
       if (ev instanceof Rang) {
         play("gong", ev.x);
         floatText(ev.x, ev.y + 4, "Gong!", "lvl", 1200);
       }
+      if (ev instanceof WallBroken) crumbleWall(ev, now);
       if (ev instanceof Swept) swept = { at: now, kills: ev.kills };
       if (ev instanceof Camped && !watch) camp.open();
     }
@@ -111777,6 +114301,7 @@ function frameBody(now) {
   score();
   teachTree();
   askGoal();
+  openAtDoor();
   const touching = at_beacon(world);
   if (touching && !beaconTouched && !treeScreen.isOpen() && !death) treeScreen.beacon();
   beaconTouched = touching;
@@ -111785,6 +114310,7 @@ function frameBody(now) {
   syncGongs(now);
   syncCache(now);
   syncHidden(now);
+  chestReveal.frame(now);
   saveTrails();
   animateBeacon(now);
   const p2 = world.players.head;
@@ -111826,7 +114352,7 @@ function frameBody(now) {
       me2.material.needsUpdate = true;
     }
     let wide, tall;
-    const tu2 = juiceAt(training, now), fl2 = tu2 === null ? null : flourish2(tu2, calm);
+    const tu2 = juiceAt(training, now), fl2 = tu2 === null || !training.flourish ? null : flourish2(tu2, calm);
     if (sheet2) {
       let f2 = spriteFrame(p2, sheet2, frameDt);
       if (fl2?.pose) f2 = fl2.pose === "land" ? sheet2.land : sheet2.up ?? sheet2.shoot_up;
@@ -111838,7 +114364,7 @@ function frameBody(now) {
       [wide, tall] = stickerSize(t2.image, ME_H);
     }
     stickerAnchor(me2, bodyAnchor(myClass, sheet2 ? "atlas" : "still"));
-    const want3 = p2.facing * (FACES_LEFT.has(myClass) && !sheet2 ? -1 : 1);
+    const want3 = heroFacing(seen, p2) * (FACES_LEFT.has(myClass) && !sheet2 ? -1 : 1);
     turn = calm ? want3 : Math.max(-1, Math.min(1, turn + Math.sign(want3 - turn) * frameDt / 0.09));
     const pose = stickerPose(p2, frameDt, !!sheet2, sheet2?.duck !== void 0);
     const lean = feelHero(pose, p2, frameDt, calm || !!death || !!fl2);
@@ -111865,21 +114391,24 @@ function frameBody(now) {
   }
   const boxes = slashes(p2).toArray();
   const cards = [];
-  [slash, slashBack].forEach((m2, i2) => {
-    const r2 = boxes[i2];
-    m2.visible = !!r2;
-    if (!r2) return;
-    m2.position.set(r2.x + r2.w / 2 + px - p2.x, r2.y + r2.h / 2 + py - p2.y, 1);
-    const dir = p2.attack[0].dir.constructor.name, side2 = r2.x + r2.w / 2 >= p2.x ? 1 : -1;
-    m2.rotation.z = dir === "Up" ? Math.PI / 2 : dir === "Down" ? -Math.PI / 2 : 0;
-    const form = swing_form(p2);
-    const back4 = form instanceof Backhand || form instanceof Cross ? -1 : 1;
-    if (form instanceof Launcher) m2.rotation.z = side2 * 0.6;
-    if (dir === "Forward") m2.scale.set(r2.w * side2, r2.h * back4, 1);
-    else m2.scale.set(r2.h, r2.w, 1);
+  const form = swing_form(p2);
+  const formName = form instanceof Sweep ? "Sweep" : form instanceof Stab ? "Stab" : form instanceof Cross ? "Cross" : form instanceof Launcher ? "Launcher" : form?.constructor?.name ?? "Plain";
+  const attacking = p2.attack instanceof Some;
+  const activeSwings = swingFx.update({
+    p: p2,
+    px,
+    py,
+    boxes,
+    myClass,
+    formName,
+    part: attacking ? swingPart(p2) : 0,
+    elapsed: attacking ? p2.attack[0].time * speed2(p2) : -1,
+    calm
+  });
+  for (const m2 of activeSwings) {
     if (myClass === "Trickster") cards.push(...cardFan(m2, swingPart(p2)));
     if (p2.materials > 0) cards.push(...sparkFan(m2, swingPart(p2), p2.materials));
-  });
+  }
   let keeperAlert;
   const marks3 = [];
   if (p2.venom > 0 && p2.doses > 0 && p2.hp > 0) {
@@ -112277,13 +114806,25 @@ function frameBody(now) {
     if (started) requestAnimationFrame(frame);
     return;
   }
-  light.frame(world, pal.name, camera, now, calm, back3);
+  const shards = shardLights(flying2.shard, pal.name === "Mine" || world.hideaway instanceof Some, now, calm);
+  light.frame(world, pal.name, camera, now, calm, back3, shards);
+  showShardHalos(light.active ? [] : shards.map(({ x: x2, y: y2, r: r2, c: c2 }) => ({ x: x2, y: y2, z: 0.9, w: 2 * r2, h: 2 * r2, alpha: c2[1] })));
   stickerFrame(world, pal.name, now, frameDt, calm);
   snow.frame(world, calm);
   particles.frame(world, camera, frameDt);
   decals.frame(world, frameDt);
   ice.frame(camera, now, calm);
   post.render(scene, camera, world.depth === 0 ? -1 : zone_at(world.depth), now);
+  if (playtest && noteVideo) {
+    const paused = !started || document.hidden || notes.isOpen() || options2.isOpen() || treeScreen.isOpen() || camp.isOpen() || chestReveal.isOpen() || shop.isOpen() || feats.isOpen() || summary.style.display === "block";
+    if (shouldRecord({ playtest, canShare, sharing, enabled: noteVideo, watching: !!watch, paused })) {
+      videoBuffer.frame(renderer.domElement, performance.now());
+    } else if (canShare && sharing && !watch) {
+      videoBuffer.pause(performance.now());
+    } else {
+      videoBuffer.clear();
+    }
+  }
   drawArrows(foesNow, px, frameDt);
   drawNumbers(now);
   const unlockedNow = new Set(world.unlocked.toArray());
@@ -112383,8 +114924,9 @@ var startEl = document.getElementById("start");
 var holdEl = document.getElementById("hold");
 var startBar = document.getElementById("start-fill");
 var startText = document.getElementById("start-text");
+if (false) for (const el2 of startEl.querySelectorAll("[data-tester]")) el2.remove();
 if (!playtest) for (const el2 of startEl.querySelectorAll("[data-playtest]")) el2.remove();
-init2(changelog_default, pick5);
+init2(changelog_default, pick5, linkedCode);
 var nextFrame = /* @__PURE__ */ __name(() => new Promise((ok) => requestAnimationFrame(ok)), "nextFrame");
 var mb = /* @__PURE__ */ __name((n2) => (n2 / 1048576).toFixed(1), "mb");
 function showLoad(share, text2) {
@@ -112509,7 +115051,12 @@ async function boot() {
   ready();
 }
 __name(boot, "boot");
-var startKeys = /* @__PURE__ */ __name(() => setText(document.getElementById("start-keys"), [usingPad ? HINT.pad() : HINT.keys(), shareNote()].filter(Boolean).join("\n")), "startKeys");
+function startKeys() {
+  const menu2 = usingPad ? `${padName("A", lastPad)} select \xB7 ${padName("B", lastPad)} back` : "";
+  setText(document.getElementById("share-keys"), usingPad ? `${padName("A", lastPad)} select \xB7 ${padName("B", lastPad)} Don't share` : "");
+  setText(document.getElementById("start-keys"), [menu2, usingPad ? HINT.pad() : HINT.keys(), shareNote()].filter(Boolean).join("\n"));
+}
+__name(startKeys, "startKeys");
 function ready() {
   loading.state = "ready";
   idle3(() => prime(track(world.depth, world.cleared, false), ambience(world.depth, false)), 100);
@@ -112542,9 +115089,7 @@ function ready() {
 }
 __name(ready, "ready");
 var NEW_RUN = "trip.newRun";
-var endRunAsked = false;
 function showTitle() {
-  endRunAsked = false;
   titleWas.length = 0;
   for (const gp2 of navigator.getGamepads()) if (gp2) titleWas[gp2.index] = padOnTitle(gp2.buttons.map((b2) => b2.pressed), []);
   startEl.classList.remove("gone");
@@ -112558,6 +115103,7 @@ function showTitle() {
 __name(showTitle, "showTitle");
 function toTitle() {
   options2.close();
+  videoBuffer.clear();
   started = false;
   loading.state = "ready";
   keys3.clear();
@@ -112570,10 +115116,7 @@ function pick5(what) {
   if (what === "options") return options2.open(false);
   if (what === "quit") return quit();
   if (!run) return start();
-  if (!endRunAsked) {
-    endRunAsked = true;
-    return label2("new", "End this run? Press again");
-  }
+  if (!confirmEndRun()) return;
   try {
     sessionStorage.setItem(NEW_RUN, "1");
   } catch {
@@ -112608,10 +115151,11 @@ function titlePad(now) {
       if (startDown) options2.start();
       continue;
     }
-    const side2 = asking() ? on5[14] || x2 < -0.5 ? -1 : on5[15] || x2 > 0.5 ? 1 : 0 : 0;
+    const side2 = asking() || onSlot() ? on5[14] || x2 < -0.5 ? -1 : on5[15] || x2 > 0.5 ? 1 : 0 : 0;
     const dir = on5[12] || y2 < -0.5 ? -1 : on5[13] || y2 > 0.5 ? 1 : side2;
     if (dir && (dir !== w2.dir || now - w2.at > NEXT * (w2.steps > 1 ? 1 : 2))) {
-      move2(dir);
+      if (side2 && onSlot()) cycle(side2);
+      else move2(dir);
       w2.steps = dir === w2.dir ? w2.steps + 1 : 1;
       w2.at = now;
     }
