@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open decisions — Dec 19</title>
+<style>
+:root { --bg:#f4f6f9; --surface:#fff; --surface-2:#eef1f6; --ink:#17202c; --muted:#5a6575; --line:#dbe0e8;
+  --accent:#2553c9; --accent-soft:#e6edfc; --good:#1b7f3b; --good-soft:#e4f4e8; --warn:#9a5b00; --warn-soft:#fdf1dc;
+  --sans: system-ui,-apple-system,"Segoe UI",sans-serif; --mono: ui-monospace,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1319; --surface:#161c25; --surface-2:#1c2330; --ink:#e4e9f0;
+  --muted:#98a3b3; --line:#2a3240; --accent:#8aa8ff; --accent-soft:#1f2b47; --good:#7fd69a; --good-soft:#1a3324;
+  --warn:#f0b35a; --warn-soft:#3a2c14; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { background:var(--bg); color:var(--ink); font:15px/1.6 var(--sans); margin:0; padding:28px 16px 120px; }
+.wrap { max-width:880px; margin:0 auto; display:grid; gap:14px; }
+.eyebrow { font:12px var(--mono); color:var(--muted); }
+h1 { font:600 28px/1.2 var(--sans); margin:4px 0 6px; }
+h3 { font:600 16px/1.35 var(--sans); margin:0; flex:1; }
+p { margin:0 0 8px; max-width:76ch; }
+ul { margin:0 0 8px; padding-left:20px; max-width:76ch; }
+code { font:.86em var(--mono); background:var(--surface-2); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+a { color:var(--accent); overflow-wrap:anywhere; }
+table { border-collapse:collapse; margin:4px 0 10px; font-size:14px; }
+th, td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+th { background:var(--surface-2); }
+.intro p { color:var(--muted); }
+nav.jump { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:6px; padding:8px 0; background:var(--bg); }
+nav.jump a { font:12px var(--mono); text-decoration:none; color:var(--muted); border:1px solid var(--line);
+  border-radius:999px; padding:2px 9px; background:var(--surface); }
+nav.jump a.done { color:var(--good); border-color:var(--good); background:var(--good-soft); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); background:var(--warn-soft); }
+/* Mini map: the questions down the side, on screens wide enough to hold it beside the cards. */
+aside.minimap { display:none; }
+@media (min-width: 1360px) {
+  aside.minimap { display:block; position:fixed; top:24px; bottom:90px; width:230px; overflow-y:auto;
+    left:max(12px, calc(50% - 440px - 254px)); font-size:12.5px; line-height:1.35; }
+  aside.minimap a { display:flex; gap:7px; align-items:baseline; padding:4px 8px; margin-bottom:2px; border-radius:6px;
+    color:var(--muted); text-decoration:none; border-left:3px solid transparent; }
+  aside.minimap a:hover { background:var(--surface-2); color:var(--ink); }
+  aside.minimap .n { font:11px var(--mono); min-width:18px; }
+  aside.minimap .t { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  aside.minimap .b { color:var(--warn); }
+  aside.minimap a.done { color:var(--good); background:var(--good-soft); }
+  aside.minimap a.deferred { color:var(--warn); background:var(--warn-soft); }
+  aside.minimap a.current { border-left-color:var(--accent); color:var(--ink); }
+}
+.card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; scroll-margin-top:48px; }
+.card.focus { outline:2px solid var(--accent); outline-offset:2px; }
+.card.done { background:var(--good-soft); border-color:var(--good); }
+.card.deferred { background:var(--warn-soft); border-color:var(--warn); }
+.head { display:flex; gap:10px; align-items:baseline; margin-bottom:8px; }
+.num { font:500 13px var(--mono); color:var(--accent); }
+.pill { font:11px var(--mono); color:var(--warn); border:1px solid var(--warn); border-radius:999px; padding:0 7px; }
+.why { margin:8px 0; padding:8px 10px; border-left:3px solid var(--line); }
+.why .lbl { display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+.why p:first-of-type { margin-top:0; } .why p:last-child { margin-bottom:0; }
+figure.diagram { margin:10px 0; padding:10px; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:auto; text-align:center; }
+figure.diagram svg { max-width:100%; height:auto; }
+details { margin:4px 0 8px; } summary { cursor:pointer; color:var(--muted); font-size:13px; }
+details .body { border-left:3px solid var(--line); padding-left:10px; margin-top:6px; }
+.opts { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.opt { display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:start; padding:8px 10px;
+  border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+.opt:hover { border-color:var(--accent); }
+.opt:has(input:checked) { border-color:var(--accent); background:var(--accent-soft); }
+.opt.defer { border-style:dashed; color:var(--muted); }
+.opt input { margin-top:4px; }
+kbd { font:500 12px var(--mono); color:var(--accent); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; margin-right:6px; }
+.sub { display:block; color:var(--muted); font-size:13px; margin-top:2px; }
+.loc { font:11px var(--mono); color:var(--muted); border:1px solid currentColor; border-radius:4px; padding:0 5px; margin-left:8px; }
+.tag { font:11px var(--mono); color:var(--good); background:var(--good-soft); border-radius:4px; padding:1px 6px; margin-left:8px; }
+textarea { width:100%; margin-top:8px; font:14px/1.5 var(--sans); padding:8px 10px; border:1px solid var(--line);
+  border-radius:8px; background:var(--surface); color:var(--ink); resize:vertical; }
+.row { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
+.qstate { font:12px var(--mono); color:var(--muted); }
+button { font:500 14px var(--sans); border-radius:8px; padding:8px 14px; cursor:pointer; border:1px solid var(--accent);
+  background:var(--accent); color:#fff; }
+button.ghost { background:transparent; color:var(--muted); border-color:var(--line); padding:4px 10px; font-size:13px; }
+.bar { position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--line); padding:10px 16px; }
+.bar .in { max-width:880px; margin:0 auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+#status { flex:1; font-size:13px; color:var(--muted); }
+#out { font:12px/1.4 var(--mono); min-height:160px; }
+dialog#keys { border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); max-width:560px; padding:18px 20px; }
+dialog#keys::backdrop { background:rgba(0,0,0,.35); }
+dialog#keys td:first-child { white-space:nowrap; }
+.keys { font:12px var(--mono); color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="intro"><div class="eyebrow">Three Corners · Dec 19 · blocking combat/tree calls + queued backlog design</div><h1>Open decisions — Dec 19</h1><p>Two blocking calls are ready to implement immediately from overnight read-only investigations (Warrior Ram down-air placement and Paladin vs. Foreman numbers), followed by four open design and housekeeping calls from the backlog. Pick options and hit Send answers (or press ⌘C to copy).</p>
+<p class="keys">Keyboard: press <kbd>⌘</kbd><kbd>K</kbd> (<kbd>Ctrl</kbd><kbd>K</kbd>) for the cheatsheet.</p></header>
+<nav class="jump"><a href="#q-warrior-ram" data-nav="warrior-ram">1</a><a href="#q-paladin-foreman" data-nav="paladin-foreman">2</a><a href="#q-respec-reroll" data-nav="respec-reroll">3</a><a href="#q-newcomer-difficulty" data-nav="newcomer-difficulty">4</a><a href="#q-backlog-ideas" data-nav="backlog-ideas">5</a><a href="#q-github-actions-ci" data-nav="github-actions-ci">6</a></nav>
+<aside class="minimap" aria-label="Questions"><a href="#q-warrior-ram" data-nav="warrior-ram"><span class="n">1</span><span class="t">Warrior&#x27;s fast down-air (&quot;Ram!&quot;): move to Meteor&#x27;s vacated 3-point node, or fold into Heavy?</span><span class=b>●</span></a><a href="#q-paladin-foreman" data-nav="paladin-foreman"><span class="n">2</span><span class="t">Paladin vs. Foreman tuning: apply the 3-number Paladin rebalance?</span><span class=b>●</span></a><a href="#q-respec-reroll" data-nav="respec-reroll"><span class="n">3</span><span class="t">Rest-stop respec &amp; once-per-run tree re-roll: what can each one change?</span></a><a href="#q-newcomer-difficulty" data-nav="newcomer-difficulty"><span class="n">4</span><span class="t">Newcomer difficulty: collapse Easy into an Assist toggle, and what win rate should Normal target?</span></a><a href="#q-backlog-ideas" data-nav="backlog-ideas"><span class="n">5</span><span class="t">Queued playtest ideas: which ones should we green-light next?</span></a><a href="#q-github-actions-ci" data-nav="github-actions-ci"><span class="n">6</span><span class="t">GitHub Actions CI billing block: disable the PR workflow, fix billing, or leave red Xs?</span></a></aside>
+<section class="card" id="q-warrior-ram" data-qid="warrior-ram" data-type="single" data-title="Warrior&#x27;s fast down-air (&quot;Ram!&quot;): move to Meteor&#x27;s vacated 3-point node, or fold into Heavy?" data-rec="slot-306-keep-cost"><div class="head"><span class="num">1</span><h3>Warrior's fast down-air ("Ram!"): move to Meteor's vacated 3-point node, or fold into Heavy?</h3><span class="pill">blocks work</span></div><div class="why"><span class="lbl">Zoom out</span><p>You asked for a read-only check before touching the sim because a level-1 Warrior in the hub fast-falls on down-air, clashing with our Heavy-only fast-fall rule. Moving Ram out of the starting kit restores that rule and amends the decision that made Ram the Warrior's keystone.</p></div><div class="body"><p>Investigation confirmed the plunge is caused strictly by <code>tree.Ram</code> sitting in the Warrior's starting kit (<code>src/tree.gleam:285, 432-445</code>) — not the greatsword itself. Without Ram, a down-air falls under normal gravity and bounces cleanly on hit (pogo).</p><p>Two clean places exist on the Warrior's part of the tree: - <b>Meteor's vacated slot (<code>id=306</code>, 3 points from statue):</b> zero layout churn, keeps the Warrior ring at 5 rule nodes, and keeps <code>Heavy</code> separate. - <b>Riding on <code>Heavy</code> (<code>id=242</code>, 5 points from statue):</b> strictly confines all fast-falling to <code>Heavy</code>, but costs 5 points and breaks <code>Heavy</code>'s plain down-air pogo.</p><p><b>Paired keystone slot:</b> all 16 classes currently have a keystone badge card (pinned by tests and Alchemist Transmute). Promoting <b><code>LandingCancel</code></b> (already in the Warrior's L1 kit) to the Warrior's keystone preserves L1 feel and keeps all 16 keystones intact.</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="1128" height="326" viewBox="0 0 1128 326" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Warrior Ram placement</title>
+  <defs>
+    <marker id="r053befef-arrow-7c83a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c83a0"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1128" height="326" fill="#ffffff"/>
+  <path d="M48 40 H212 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="130" y="68.4" fill="#1f2328" text-anchor="middle">Warrior statue</text>
+  <text x="130" y="85.2" fill="#6e7781" font-size="12px" text-anchor="middle">L1 kit: LandingCancel</text>
+  <path d="M348 40 H486 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H348 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#f5f5f5" stroke="#616161"/>
+  <text x="417" y="68.4" fill="#1f2328" text-anchor="middle">Ring +1 Fighter</text>
+  <text x="417" y="85.2" fill="#6e7781" font-size="12px" text-anchor="middle">1 pt</text>
+  <path d="M622 40 H752 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H622 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#f5f5f5" stroke="#616161"/>
+  <text x="687" y="68.4" fill="#1f2328" text-anchor="middle">+10% shockwave</text>
+  <text x="687" y="85.2" fill="#6e7781" font-size="12px" text-anchor="middle">2 pts</text>
+  <path d="M888 40 H1080 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H888 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="984" y="68.4" fill="#1f2328" text-anchor="middle">Option A: Ram</text>
+  <text x="984" y="85.2" fill="#6e7781" font-size="12px" text-anchor="middle">3 pts · Meteor's old slot</text>
+  <path d="M331 223 H503 a8 8 0 0 1 8 8 V278 a8 8 0 0 1 -8 8 H331 a8 8 0 0 1 -8 -8 V231 a8 8 0 0 1 8 -8 Z" fill="#f5f5f5" stroke="#616161"/>
+  <text x="417" y="251.4" fill="#1f2328" text-anchor="middle">Ring +10% shockwave</text>
+  <text x="417" y="268.2" fill="#6e7781" font-size="12px" text-anchor="middle">1 pt</text>
+  <path d="M639 223 H752 a8 8 0 0 1 8 8 V278 a8 8 0 0 1 -8 8 H639 a8 8 0 0 1 -8 -8 V231 a8 8 0 0 1 8 -8 Z" fill="#f5f5f5" stroke="#616161"/>
+  <text x="695.5" y="251.4" fill="#1f2328" text-anchor="middle">3 spur nodes</text>
+  <text x="695.5" y="268.2" fill="#6e7781" font-size="12px" text-anchor="middle">2 to 4 pts</text>
+  <path d="M888 223 H1077 a8 8 0 0 1 8 8 V278 a8 8 0 0 1 -8 8 H888 a8 8 0 0 1 -8 -8 V231 a8 8 0 0 1 8 -8 Z" fill="#fff3e0" stroke="#e65100"/>
+  <text x="982.5" y="251.4" fill="#1f2328" text-anchor="middle">Option B: Heavy + Ram</text>
+  <text x="982.5" y="268.2" fill="#6e7781" font-size="12px" text-anchor="middle">5 pts · breaks pogo</text>
+  <line x1="220" y1="71.5" x2="340" y2="71.5" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#r053befef-arrow-7c83a0)"/>
+  <line x1="494" y1="71.5" x2="614" y2="71.5" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#r053befef-arrow-7c83a0)"/>
+  <line x1="760" y1="71.5" x2="880" y2="71.5" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#r053befef-arrow-7c83a0)"/>
+  <path d="M 130 103 L 130 254.5 L 323 254.5" fill="none" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#r053befef-arrow-7c83a0)"/>
+  <line x1="511" y1="254.5" x2="631" y2="254.5" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#r053befef-arrow-7c83a0)"/>
+  <line x1="760" y1="254.5" x2="880" y2="254.5" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#r053befef-arrow-7c83a0)"/>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>Putting Ram in Meteor's vacated 3-point slot (<code>id=306</code>) and promoting Landing Cancel to the Warrior's keystone gives the exact earned-skill curve you asked for with zero tree-layout movement and without breaking Heavy's down-air pogo. Keeping Ram's −25% sideways air damage keeps it a true rule-bender rather than a free stat stick. What would change my mind: if you want literally zero fast-falling anywhere outside Heavy, or if 3 points feels too cheap to carry a side-air drawback.</p></div><details><summary>Evidence and details</summary><div class="body"><table><thead><tr><th>Option</th><th>Cost</th><th>Layout churn</th><th>L1 Warrior down-air</th><th>Heavy pogo</th><th>Replays affected</th></tr></thead><tbody><tr><td>Slot <code>306</code> + keep −25% side-air</td><td>3 pts</td><td>None (0 nodes move)</td><td>Normal pogo</td><td>Intact</td><td>Warrior early runs + Warrior foothold roll (3→4)</td></tr><tr><td>Slot <code>306</code> + drop −25% side-air</td><td>3 pts</td><td>None</td><td>Normal pogo</td><td>Intact</td><td>Same</td></tr><tr><td>Ride on <code>Heavy</code> (<code>242</code>)</td><td>5 pts</td><td>None</td><td>Normal pogo</td><td>Broken (down-air plunges)</td><td>Warrior early runs + Heavy down-air</td></tr><tr><td>Keep at L1</td><td>0 pts</td><td>None</td><td>Fast-fall plunge</td><td>Intact</td><td>None</td></tr></tbody></table><p>Code anchors: <code>src/tree.gleam:285, 432-445, 752-756, 1769-1772</code>, <code>src/game.gleam:1050-1057, 2889-2921, 4045-4046</code>.</p></div></details><div class="opts"><label class="opt"><input type="radio" name="q-warrior-ram" value="slot-306-keep-cost" data-label="Move Ram to Meteor&#x27;s 3-pt slot (id=306), promote Landing Cancel to keystone, keep −25% side-air" data-key="a"><span><kbd>a</kbd> Move Ram to Meteor's 3-pt slot (id=306), promote Landing Cancel to keystone, keep −25% side-air<span class="loc">~90 LOC</span><span class="tag">recommended</span><span class=sub>Earned early on the Warrior ring; keeps Ram a rule-bender and leaves Heavy's pogo intact.</span><span class=sub><b>Then:</b> We dispatch a sim + tree PR moving Ram to id=306 (slam icon), adding Landing Cancel's keystone badge, updating 4 tests, and disclosing Warrior replay drift.</span></span></label><label class="opt"><input type="radio" name="q-warrior-ram" value="slot-306-no-cost" data-label="Move Ram to id=306 + Landing Cancel keystone, but drop the −25% side-air penalty" data-key="s"><span><kbd>s</kbd> Move Ram to id=306 + Landing Cancel keystone, but drop the −25% side-air penalty<span class="loc">~95 LOC</span><span class=sub>Same 3-pt placement, treated as a pure earned dive upgrade once you pay 3 points for it.</span><span class=sub><b>Then:</b> Same sim + tree PR as above, plus removing the 0.75 sideways air multiplier in src/game.gleam:4045-4046.</span></span></label><label class="opt"><input type="radio" name="q-warrior-ram" value="ride-heavy" data-label="Fold Ram into Heavy (id=242, 5 pts) + promote Landing Cancel to keystone" data-key="d"><span><kbd>d</kbd> Fold Ram into Heavy (id=242, 5 pts) + promote Landing Cancel to keystone<span class="loc">~110 LOC</span><span class=sub>Only Heavy ever enters FastFall; costs 5 points and removes plain down-air pogo while Heavy is owned.</span><span class=sub><b>Then:</b> We merge Ram into Heavy's behavior, update Heavy's card text and down-air pogo test, and leave id=306 as a plain stat node.</span></span></label><label class="opt"><input type="radio" name="q-warrior-ram" value="keep-l1" data-label="Keep Ram in Warrior&#x27;s starting kit" data-key="f"><span><kbd>f</kbd> Keep Ram in Warrior's starting kit<span class="loc">~0 LOC</span><span class=sub>Accept that a level-1 Warrior plunges on down-air as part of its starting identity.</span><span class=sub><b>Then:</b> We close the issue with no sim changes and record Ram as an explicit L1 exception to Heavy-only fast-fall.</span></span></label><label class="opt defer"><input type="radio" name="q-warrior-ram" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="warrior-ram" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="warrior-ram">Clear</button></div></section><section class="card" id="q-paladin-foreman" data-qid="paladin-foreman" data-type="single" data-title="Paladin vs. Foreman tuning: apply the 3-number Paladin rebalance?" data-rec="three-numbers"><div class="head"><span class="num">2</span><h3>Paladin vs. Foreman tuning: apply the 3-number Paladin rebalance?</h3><span class="pill">blocks work</span></div><div class="why"><span class="lbl">Zoom out</span><p>You flagged from a real Paladin run that the Foreman (Mine boss) took very little damage while your healing easily outpaced him. We are in balance mode: numbers only, no new systems, targeting ~60 s per boss fight.</p></div><div class="body"><p>Replaying your exact Room 25 recording (<code>102.2 s</code> active combat, 5,500 HP Foreman) and benchmarking all 15 classes across 6 seeds showed <b>the Foreman is right on target</b> (all-class median <b>61.6 s</b>).</p><p>The mismatch is entirely two-sided on Paladin: - <b>Damage too low:</b> Aegis cuts all Paladin damage by <code>−25%</code> (<code>aegis_keep = 0.75</code>), and Hammer of Light hits for only <code>1.5×</code> Physical (halved during Foreman's cart guard). Paladin took <code>102–112 s</code> on Foreman and timed out <code>0/6</code> on Warden. - <b>Sustain too high:</b> Hammer shares Cleric's full <code>2 + level</code>% Heal (<code>3–7%</code>) on top of Aegis (<code>−50%</code> taken, no knockback) and Rally (<code>92.9%</code> recovery), yielding <b>4.19 raw HPS vs 3.43 incoming DPS</b> — you never dropped below 83% HP.</p><p>The smallest fix changes three Paladin-only numbers (Cleric, Foreman, and Rally untouched): <code>aegis_keep</code> <code>0.75 → 0.90</code>, <code>hammer_hit</code> <code>1.5 → 3.0</code>, and Hammer heal halved (<code>3–7% → 1–3%</code>).</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="757" height="692" viewBox="0 0 757 692" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Paladin vs Foreman sustain loop</title>
+  <defs>
+    <marker id="r39550b37-arrow-7c83a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c83a0"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="757" height="692" fill="#ffffff"/>
+  <path d="M48 131.5 H161 a8 8 0 0 1 8 8 V186.5 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V139.5 a8 8 0 0 1 8 -8 Z" fill="#fff3e0" stroke="#ef6c00"/>
+  <text x="104.5" y="159.9" fill="#1f2328" text-anchor="middle">The Foreman</text>
+  <text x="104.5" y="176.7" fill="#6e7781" font-size="12px" text-anchor="middle">3.43 DPS taken</text>
+  <path d="M345 40 H696 a8 8 0 0 1 8 8 V278 a8 8 0 0 1 -8 8 H345 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#ffebee" stroke="#c62828"/>
+  <text x="440.5" y="68.4" fill="#1f2328" text-anchor="start">Today (102 s fight)</text>
+  <path d="M359 83 H682 a8 8 0 0 1 8 8 V122 a8 8 0 0 1 -8 8 H359 a8 8 0 0 1 -8 -8 V91 a8 8 0 0 1 8 -8 Z" fill="#eef0f7" stroke="#8a90a8"/>
+  <text x="520.5" y="111.4" fill="#1f2328" text-anchor="middle">Aegis: -50% taken, -25% dealt</text>
+  <path d="M359 154 H682 a8 8 0 0 1 8 8 V193 a8 8 0 0 1 -8 8 H359 a8 8 0 0 1 -8 -8 V162 a8 8 0 0 1 8 -8 Z" fill="#eef0f7" stroke="#8a90a8"/>
+  <text x="520.5" y="182.4" fill="#1f2328" text-anchor="middle">Rally: 1.55 HPS + Hammer: 2.64 HPS</text>
+  <path d="M359 225 H682 a8 8 0 0 1 8 8 V264 a8 8 0 0 1 -8 8 H359 a8 8 0 0 1 -8 -8 V233 a8 8 0 0 1 8 -8 Z" fill="#eef0f7" stroke="#8a90a8"/>
+  <text x="520.5" y="253.4" fill="#1f2328" text-anchor="middle">Total: 4.19 HPS &gt; 3.43 DPS (immortal)</text>
+  <path d="M332.5 406 H708.5 a8 8 0 0 1 8 8 V644 a8 8 0 0 1 -8 8 H332.5 a8 8 0 0 1 -8 -8 V414 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="394.5" y="434.4" fill="#1f2328" text-anchor="start">Proposed 3-number tune (~70 s)</text>
+  <path d="M346.5 449 H694.5 a8 8 0 0 1 8 8 V488 a8 8 0 0 1 -8 8 H346.5 a8 8 0 0 1 -8 -8 V457 a8 8 0 0 1 8 -8 Z" fill="#eef0f7" stroke="#8a90a8"/>
+  <text x="520.5" y="477.4" fill="#1f2328" text-anchor="middle">Aegis: -10% dealt · Hammer: 3.0x hit</text>
+  <path d="M346.5 520 H694.5 a8 8 0 0 1 8 8 V559 a8 8 0 0 1 -8 8 H346.5 a8 8 0 0 1 -8 -8 V528 a8 8 0 0 1 8 -8 Z" fill="#eef0f7" stroke="#8a90a8"/>
+  <text x="520.5" y="548.4" fill="#1f2328" text-anchor="middle">Rally: 1.55 HPS + Hammer: 1.17 HPS</text>
+  <path d="M346.5 591 H694.5 a8 8 0 0 1 8 8 V630 a8 8 0 0 1 -8 8 H346.5 a8 8 0 0 1 -8 -8 V599 a8 8 0 0 1 8 -8 Z" fill="#eef0f7" stroke="#8a90a8"/>
+  <text x="520.5" y="619.4" fill="#1f2328" text-anchor="middle">Total: 2.72 HPS &lt; 3.43 DPS (real threat)</text>
+  <line x1="169" y1="163" x2="337" y2="163" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#r39550b37-arrow-7c83a0)"/>
+  <rect x="227" y="138" width="52" height="19" fill="#ffffff"/>
+  <text x="253" y="152.4" fill="#1f2328" text-anchor="middle">today</text>
+  <path d="M 104.5 194.5 L 104.5 529 L 324.5 529" fill="none" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#r39550b37-arrow-7c83a0)"/>
+  <rect x="65.5" y="535" width="78" height="19" fill="#ffffff"/>
+  <text x="104.5" y="549.4" fill="#1f2328" text-anchor="middle">proposed</text>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>Fixing both halves together solves both symptoms in 3 constants without touching any other class: Foreman drops from 98–112 s into the 69–75 s target band, Thornmother drops from 105 s to 66 s, Warden goes from 0/6 timeouts to 6/6 kills, and Paladin healing drops below Foreman's 3.43 DPS (2.72 vs 3.43) so boss hits actually create tension while normal packs stay safe. What would change my mind: if you want Paladin to keep its near-immortal identity and only speed up kills.</p></div><details><summary>Evidence and details</summary><div class="body"><table><thead><tr><th>Scenario (6 seeds)</th><th>TTK Before → After</th><th>Boss DPS Before → After</th><th>Heal/s Before → After</th><th>Min HP% / Deaths</th></tr></thead><tbody><tr><td>Foreman (recording build, 140 HP)</td><td>98.5 s → <b>69.6 s</b></td><td>52.9 → <b>75.2</b></td><td>4.5 → <b>3.0</b></td><td>22% (2/6) → <b>5% (4/6)</b></td></tr><tr><td>Foreman (boss2 + Rally, 228 HP)</td><td>112.4 s → <b>75.0 s</b></td><td>49.0 → <b>73.9</b></td><td>5.1 → <b>3.9</b></td><td>75% (0/6) → <b>48% (0/6)</b></td></tr><tr><td>Thornmother (boss1)</td><td>105.0 s → <b>65.6 s</b></td><td>17.0 → <b>28.2</b></td><td>0.9 → <b>0.5</b></td><td>3% (5/6) → 6% (4/6)</td></tr><tr><td>Warden (boss3)</td><td>timeout (0/6) → <b>109.2 s (6/6)</b></td><td>55.4 → <b>92.6</b></td><td>12.4 → <b>9.1</b></td><td>6/6 @93s → 6/6 @38s</td></tr><tr><td>Castle pack</td><td>38.8 s → <b>32.5 s</b></td><td>—</td><td>8.0 → <b>5.5</b></td><td>19% (1/6) → <b>30% (0/6)</b></td></tr></tbody></table><p>Code anchors: <code>src/game.gleam:1348</code> (<code>aegis_keep</code>), <code>src/skills.gleam:184</code> (<code>hammer_hit</code>), <code>src/game.gleam:5511</code> (<code>skills.Hammer</code> heal).</p></div></details><div class="opts"><label class="opt"><input type="radio" name="q-paladin-foreman" value="three-numbers" data-label="Apply all 3 Paladin numbers: Aegis −10% dmg, Hammer 3.0× hit, Hammer heal halved (1–3%)" data-key="a"><span><kbd>a</kbd> Apply all 3 Paladin numbers: Aegis −10% dmg, Hammer 3.0× hit, Hammer heal halved (1–3%)<span class="loc">~60 LOC</span><span class="tag">recommended</span><span class=sub>Hits ~66–75 s boss target and puts Paladin sustain slightly below Foreman DPS; Cleric and Rally unchanged.</span><span class=sub><b>Then:</b> We dispatch a focused sim + tooltip + test PR with the 3 constants and disclose Paladin replay drift.</span></span></label><label class="opt"><input type="radio" name="q-paladin-foreman" value="damage-only" data-label="Buff Paladin damage only (Aegis −10%, Hammer 3.0×), keep current Hammer heal (3–7%)" data-key="s"><span><kbd>s</kbd> Buff Paladin damage only (Aegis −10%, Hammer 3.0×), keep current Hammer heal (3–7%)<span class="loc">~40 LOC</span><span class=sub>Fixes the slow boss slog (~70 s kills) while preserving Paladin's tanky out-healing identity.</span><span class=sub><b>Then:</b> We change only aegis_keep and hammer_hit; Paladin will still out-heal Foreman if Rally is taken.</span></span></label><label class="opt"><input type="radio" name="q-paladin-foreman" value="stronger-sustain-cut" data-label="Apply the 3 numbers and also trim Hammer heal further (flat 1% or Rally cap on Aegis)" data-key="d"><span><kbd>d</kbd> Apply the 3 numbers and also trim Hammer heal further (flat 1% or Rally cap on Aegis)<span class="loc">~75 LOC</span><span class=sub>Makes Paladin boss fights noticeably deadlier even with Rally + Mage cooldown scaling.</span><span class=sub><b>Then:</b> We run one quick 6-seed sensitivity sweep to pick the lower heal/Rally cap before opening the PR.</span></span></label><label class="opt"><input type="radio" name="q-paladin-foreman" value="wait-more-runs" data-label="Hold tuning until more Paladin playtest runs come in" data-key="f"><span><kbd>f</kbd> Hold tuning until more Paladin playtest runs come in<span class="loc">~0 LOC</span><span class=sub>Keep current numbers unchanged for now.</span><span class=sub><b>Then:</b> We leave the issue parked in todo with the measurement table attached.</span></span></label><label class="opt defer"><input type="radio" name="q-paladin-foreman" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="paladin-foreman" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="paladin-foreman">Clear</button></div></section><section class="card" id="q-respec-reroll" data-qid="respec-reroll" data-type="single" data-title="Rest-stop respec &amp; once-per-run tree re-roll: what can each one change?" data-rec="points-only-reroll-footholds"><div class="head"><span class="num">3</span><h3>Rest-stop respec &amp; once-per-run tree re-roll: what can each one change?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>The tree-respec decision is already accepted in principle, but two pieces were left undefined so implementation has been blocked in the backlog: whether a rest-stop respec can swap your class keystone, and what 're-roll the tree once per run' actually re-rolls given our fixed tree geometry.</p></div><div class="body"><p>Every run plays on the same fixed triangle tree, while <b>boss footholds</b> (starting anchor points unlocked by zone bosses) are rolled per run.</p><ul><li><b>Rest-stop respec:</b> refunding normal nodes lets you pivot between spurs cleanly; allowing keystone swaps lets you effectively change class mid-run (at the cost of weaker class identity and extra UI/kit state transitions).</li><li><b>Once-per-run tree re-roll:</b> since node positions are fixed, re-rolling has to mean either <b>re-rolling your boss footholds</b> (plus refunding points spent from them) or simply granting <b>one free full tree refund</b>.</li></ul></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="606" height="461" viewBox="0 0 606 461" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Rest-stop respec vs once-per-run re-roll</title>
+  <defs>
+    <marker id="rbfbb02a9-arrow-7c83a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c83a0"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="606" height="461" fill="#ffffff"/>
+  <path d="M48 207 H136 a8 8 0 0 1 8 8 V246 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V215 a8 8 0 0 1 8 -8 Z" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="92" y="235.4" fill="#1f2328" text-anchor="middle">Rest stop</text>
+  <path d="M344 199 H558 a8 8 0 0 1 8 8 V254 a8 8 0 0 1 -8 8 H344 a8 8 0 0 1 -8 -8 V207 a8 8 0 0 1 8 -8 Z" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="451" y="227.4" fill="#1f2328" text-anchor="middle">Boss footholds</text>
+  <text x="451" y="244.2" fill="#6e7781" font-size="12px" text-anchor="middle">Re-rolled once per run (Rec)</text>
+  <path d="M369 40 H533 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H369 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="451" y="68.4" fill="#1f2328" text-anchor="middle">Normal tree points</text>
+  <text x="451" y="85.2" fill="#6e7781" font-size="12px" text-anchor="middle">Always refundable</text>
+  <path d="M358.5 358 H543.5 a8 8 0 0 1 8 8 V413 a8 8 0 0 1 -8 8 H358.5 a8 8 0 0 1 -8 -8 V366 a8 8 0 0 1 8 -8 Z" fill="#fff3e0" stroke="#e65100"/>
+  <text x="451" y="386.4" fill="#1f2328" text-anchor="middle">Class keystone</text>
+  <text x="451" y="403.2" fill="#6e7781" font-size="12px" text-anchor="middle">Fixed (Rec) or swappable</text>
+  <path d="M 92 207 L 92 71.5 L 361 71.5" fill="none" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#rbfbb02a9-arrow-7c83a0)"/>
+  <rect x="229.38" y="46.5" width="61" height="19" fill="#ffffff"/>
+  <text x="259.88" y="60.9" fill="#1f2328" text-anchor="middle">respec</text>
+  <line x1="144" y1="230.5" x2="336" y2="230.5" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#rbfbb02a9-arrow-7c83a0)"/>
+  <rect x="205.5" y="205.5" width="69" height="19" fill="#ffffff"/>
+  <text x="240" y="219.9" fill="#1f2328" text-anchor="middle">re-roll</text>
+  <path d="M 92 254 L 92 389.5 L 350.5 389.5" fill="none" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#rbfbb02a9-arrow-7c83a0)"/>
+  <rect x="196.5" y="395.5" width="111" height="19" fill="#ffffff"/>
+  <text x="252" y="409.9" fill="#1f2328" text-anchor="middle">only if swap</text>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>Keeping class keystones fixed preserves why picking a hero at the hub matters, while making the once-per-run re-roll re-roll your boss footholds gives the phrase a real, exciting roguelite payoff on a fixed tree (a bad foothold roll is no longer dead weight). What would change my mind: if you want mid-run class-swapping fantasy, or prefer the simpler zero-RNG free full refund.</p></div><details><summary>Evidence and details</summary><div class="body"><p>Related accepted docs: <code>tree-respec</code>, <code>boss-reward-tree-unlock</code>, <code>footholds-boss2-bard-2026-12-17</code>.</p></div></details><div class="opts"><label class="opt"><input type="radio" name="q-respec-reroll" value="points-only-reroll-footholds" data-label="Respec refunds normal nodes (keystone stays fixed); once-per-run re-roll re-rolls boss footholds" data-key="a"><span><kbd>a</kbd> Respec refunds normal nodes (keystone stays fixed); once-per-run re-roll re-rolls boss footholds<span class="loc">~140 LOC</span><span class="tag">recommended</span><span class=sub>Preserves class identity while letting a run recover from an awkward boss foothold roll.</span><span class=sub><b>Then:</b> We update the tree-respec decision doc with both rules and queue implementation after balance mode.</span></span></label><label class="opt"><input type="radio" name="q-respec-reroll" value="free-full-refund" data-label="Respec refunds individual nodes (keystone fixed); once-per-run re-roll is one free full point refund" data-key="s"><span><kbd>s</kbd> Respec refunds individual nodes (keystone fixed); once-per-run re-roll is one free full point refund<span class="loc">~90 LOC</span><span class=sub>Simpler, zero RNG; keeps footholds fixed for the run.</span><span class=sub><b>Then:</b> We simplify the spec to point refunds only and cut foothold re-roll logic.</span></span></label><label class="opt"><input type="radio" name="q-respec-reroll" value="swap-keystone-too" data-label="Allow rest-stop respec to swap your class keystone as well" data-key="d"><span><kbd>d</kbd> Allow rest-stop respec to swap your class keystone as well<span class="loc">~200 LOC</span><span class=sub>Lets players pivot into a different keystone/playstyle mid-run.</span><span class=sub><b>Then:</b> We design a keystone-swap picker at rest stops and audit kit-rule/weapon assumptions across all 16 classes.</span></span></label><label class="opt"><input type="radio" name="q-respec-reroll" value="drop-reroll" data-label="Keep simple node refunds at rest stops and drop &#x27;re-roll the tree&#x27;" data-key="f"><span><kbd>f</kbd> Keep simple node refunds at rest stops and drop 're-roll the tree'<span class="loc">~60 LOC</span><span class=sub>Smallest scope; no special once-per-run mechanic.</span><span class=sub><b>Then:</b> We amend tree-respec to remove the re-roll clause and keep only node refunds.</span></span></label><label class="opt defer"><input type="radio" name="q-respec-reroll" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="respec-reroll" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="respec-reroll">Clear</button></div></section><section class="card" id="q-newcomer-difficulty" data-qid="newcomer-difficulty" data-type="single" data-title="Newcomer difficulty: collapse Easy into an Assist toggle, and what win rate should Normal target?" data-rec="assist-toggle-40pct"><div class="head"><span class="num">4</span><h3>Newcomer difficulty: collapse Easy into an Assist toggle, and what win rate should Normal target?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>Normal is now designated as the entry tier for newcomers, which leaves Easy and Normal competing for the same audience. Meanwhile, tuning Normal for a 1-in-3 win rate on a 35–40 minute run means a new player loses roughly two full runs (~70 minutes) before their first win.</p></div><div class="body"><p>Two overlapping backlog items depend on this call: whether Easy stays as a separate difficulty door, and what win-rate target Normal balance tuning should aim for once real playtest runs accumulate.</p><ul><li><b>Two entry doors (Easy + Normal):</b> splits newcomer feedback and makes Normal feel unclear — is Normal the default or the second step?</li><li><b>One entry door (Normal) + optional Assist toggle:</b> keeps difficulty progression clean (<code>Normal → Hard → Peaks</code>), gives struggling players a zero-stigma safety valve, and lets us tune Normal to ~40–50% newcomer clears with generous between-run Delta on losses.</li></ul></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="780" height="440" viewBox="0 0 780 440" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Entry difficulty tiers</title>
+  <defs>
+    <marker id="re0aee8ab-arrow-7c83a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c83a0"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="780" height="440" fill="#ffffff"/>
+  <path d="M110 40 H670 a8 8 0 0 1 8 8 V152 a8 8 0 0 1 -8 8 H110 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#f5f5f5" stroke="#616161"/>
+  <text x="293" y="68.4" fill="#1f2328" text-anchor="start">Today (two entry tiers)</text>
+  <path d="M124 83 H172 a8 8 0 0 1 8 8 V138 a8 8 0 0 1 -8 8 H124 a8 8 0 0 1 -8 -8 V91 a8 8 0 0 1 8 -8 Z" fill="#eef0f7" stroke="#8a90a8"/>
+  <text x="148" y="111.4" fill="#1f2328" text-anchor="middle">Easy</text>
+  <text x="148" y="128.2" fill="#6e7781" font-size="12px" text-anchor="middle">entry</text>
+  <path d="M308 83 H407 a8 8 0 0 1 8 8 V138 a8 8 0 0 1 -8 8 H308 a8 8 0 0 1 -8 -8 V91 a8 8 0 0 1 8 -8 Z" fill="#eef0f7" stroke="#8a90a8"/>
+  <text x="357.5" y="111.4" fill="#1f2328" text-anchor="middle">Normal</text>
+  <text x="357.5" y="128.2" fill="#6e7781" font-size="12px" text-anchor="middle">1-in-3 entry</text>
+  <path d="M543 83 H656 a8 8 0 0 1 8 8 V138 a8 8 0 0 1 -8 8 H543 a8 8 0 0 1 -8 -8 V91 a8 8 0 0 1 8 -8 Z" fill="#eef0f7" stroke="#8a90a8"/>
+  <text x="599.5" y="111.4" fill="#1f2328" text-anchor="middle">Hard + Peaks</text>
+  <text x="599.5" y="128.2" fill="#6e7781" font-size="12px" text-anchor="middle">unlocked</text>
+  <path d="M48 280 H732 a8 8 0 0 1 8 8 V392 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V288 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="285" y="308.4" fill="#1f2328" text-anchor="start">Proposed (one entry tier)</text>
+  <path d="M62 323 H184 a8 8 0 0 1 8 8 V378 a8 8 0 0 1 -8 8 H62 a8 8 0 0 1 -8 -8 V331 a8 8 0 0 1 8 -8 Z" fill="#eef0f7" stroke="#8a90a8"/>
+  <text x="123" y="351.4" fill="#1f2328" text-anchor="middle">Assist toggle</text>
+  <text x="123" y="368.2" fill="#6e7781" font-size="12px" text-anchor="middle">Options</text>
+  <path d="M320 323 H469 a8 8 0 0 1 8 8 V378 a8 8 0 0 1 -8 8 H320 a8 8 0 0 1 -8 -8 V331 a8 8 0 0 1 8 -8 Z" fill="#eef0f7" stroke="#8a90a8"/>
+  <text x="394.5" y="351.4" fill="#1f2328" text-anchor="middle">Normal</text>
+  <text x="394.5" y="368.2" fill="#6e7781" font-size="12px" text-anchor="middle">~40-50% win + Delta</text>
+  <path d="M605 323 H718 a8 8 0 0 1 8 8 V378 a8 8 0 0 1 -8 8 H605 a8 8 0 0 1 -8 -8 V331 a8 8 0 0 1 8 -8 Z" fill="#eef0f7" stroke="#8a90a8"/>
+  <text x="661.5" y="351.4" fill="#1f2328" text-anchor="middle">Hard + Peaks</text>
+  <text x="661.5" y="368.2" fill="#6e7781" font-size="12px" text-anchor="middle">unlocked</text>
+  <line x1="180" y1="114.5" x2="300" y2="114.5" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#re0aee8ab-arrow-7c83a0)"/>
+  <line x1="415" y1="114.5" x2="535" y2="114.5" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#re0aee8ab-arrow-7c83a0)"/>
+  <line x1="192" y1="354.5" x2="312" y2="354.5" stroke="#7c83a0" stroke-width="1.6" stroke-dasharray="6.4 4.8" marker-end="url(#re0aee8ab-arrow-7c83a0)"/>
+  <line x1="477" y1="354.5" x2="597" y2="354.5" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#re0aee8ab-arrow-7c83a0)"/>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>One clear entry tier (Normal) paired with an Options Assist toggle removes the ambiguity between Easy and Normal, concentrates all newcomer telemetry on one curve, and targeting ~40–50% wins (with steady Delta on losses) respects a 35-minute run length far better than forcing two 35-minute wipes before a first clear. What would change my mind: if playtesters actively love picking Easy right at the hub door.</p></div><details><summary>Evidence and details</summary><div class="body"><p>Touches accepted docs <code>audience-newcomers</code> and <code>difficulty-doors</code>, and sets the target for the newcomer Normal tuning pass.</p></div></details><div class="opts"><label class="opt"><input type="radio" name="q-newcomer-difficulty" value="assist-toggle-40pct" data-label="Turn Easy into an Options Assist toggle; tune Normal as sole entry tier (~40–50% newcomer win rate + generous loss Delta)" data-key="a"><span><kbd>a</kbd> Turn Easy into an Options Assist toggle; tune Normal as sole entry tier (~40–50% newcomer win rate + generous loss Delta)<span class="loc">~80 LOC</span><span class="tag">recommended</span><span class=sub>Cleaner difficulty ladder (<code>Normal → Hard → Peaks</code>), gentler first-hour hook, unified newcomer data.</span><span class=sub><b>Then:</b> We amend audience-newcomers and difficulty-doors, and tune Normal toward ~40–50% once playtest data arrives.</span></span></label><label class="opt"><input type="radio" name="q-newcomer-difficulty" value="drop-easy-keep-1in3" data-label="Drop Easy entirely, keep Normal at 1-in-3 wins, and raise Delta rewards on lost runs" data-key="s"><span><kbd>s</kbd> Drop Easy entirely, keep Normal at 1-in-3 wins, and raise Delta rewards on lost runs<span class="loc">~60 LOC</span><span class=sub>Keeps Normal punchy and roguelite-tough while making lost runs feel productive.</span><span class=sub><b>Then:</b> We remove the Easy tier and tune meta-currency payouts for failed runs.</span></span></label><label class="opt"><input type="radio" name="q-newcomer-difficulty" value="keep-both-1in3" data-label="Keep both Easy and Normal doors and keep the 1-in-3 Normal target" data-key="d"><span><kbd>d</kbd> Keep both Easy and Normal doors and keep the 1-in-3 Normal target<span class="loc">~0 LOC</span><span class=sub>No difficulty-menu change; Easy stays the relaxed door and Normal stays 1-in-3.</span><span class=sub><b>Then:</b> We close the difficulty-review issue with no changes and wait on playtest runs to tune Normal.</span></span></label><label class="opt defer"><input type="radio" name="q-newcomer-difficulty" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="newcomer-difficulty" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="newcomer-difficulty">Clear</button></div></section><section class="card" id="q-backlog-ideas" data-qid="backlog-ideas" data-type="multi" data-title="Queued playtest ideas: which ones should we green-light next?" data-rec="scout-sight"><div class="head"><span class="num">5</span><h3>Queued playtest ideas: which ones should we green-light next?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>Three small, well-scoped player/design ideas are sitting in the backlog waiting for a go/no-go: a Rogue two-layer door-preview tree node (Scout), a 10% nested secret room inside secret rooms, and counted movement feats (distance walked + single-run airtime).</p></div><div class="body"><p>Select any combination you want queued for implementation next (or select only the last option to hold all three until after balance mode):</p><ul><li><b>Rogue Scout node:</b> lets a Rogue who buys Scout inspect <b>two room layers ahead</b> at doors while every other class keeps the clean 1-layer preview (read-only route peek; zero RNG drift).</li><li><b>Secret room inside a secret room (~10%):</b> about 1 in 10 secret rooms hides a second cracked wall leading to a deeper room with a bigger prize (now extra fun with hit-to-break cracked walls!).</li><li><b>Distance &amp; airtime feats:</b> adds counted feats (e.g. "Run 10 km", "1 minute in the air in one run") to the existing <code>FEATS</code> goal tracker.</li></ul></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="934" height="143" viewBox="0 0 934 143" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Door preview: default vs Rogue Scout node</title>
+  <defs>
+    <marker id="r752c3dc6-arrow-7c83a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c83a0"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="934" height="143" fill="#ffffff"/>
+  <path d="M48 48 H178 a8 8 0 0 1 8 8 V87 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V56 a8 8 0 0 1 8 -8 Z" fill="#f5f5f5" stroke="#616161"/>
+  <text x="113" y="76.4" fill="#1f2328" text-anchor="middle">Room door fork</text>
+  <path d="M338 40 H502 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H338 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#f5f5f5" stroke="#616161"/>
+  <text x="420" y="68.4" fill="#1f2328" text-anchor="middle">Layer 1: next room</text>
+  <text x="420" y="85.2" fill="#6e7781" font-size="12px" text-anchor="middle">Shown to all classes</text>
+  <path d="M686 40 H886 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H686 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="786" y="68.4" fill="#1f2328" text-anchor="middle">Layer 2: room after</text>
+  <text x="786" y="85.2" fill="#6e7781" font-size="12px" text-anchor="middle">Shown only with Scout node</text>
+  <line x1="186" y1="71.5" x2="330" y2="71.5" stroke="#7c83a0" stroke-width="1.6" marker-end="url(#r752c3dc6-arrow-7c83a0)"/>
+  <rect x="227.5" y="46.5" width="61" height="19" fill="#ffffff"/>
+  <text x="258" y="60.9" fill="#1f2328" text-anchor="middle">always</text>
+  <line x1="510" y1="71.5" x2="678" y2="71.5" stroke="#7c83a0" stroke-width="1.6" stroke-dasharray="6.4 4.8" marker-end="url(#r752c3dc6-arrow-7c83a0)"/>
+  <rect x="542.5" y="46.5" width="103" height="19" fill="#ffffff"/>
+  <text x="594" y="60.9" fill="#1f2328" text-anchor="middle">Scout owned</text>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>Rogue's Scout node directly fulfills the door-preview refinement decision (keep 1 layer by default, earn 2 layers via a skill) with zero RNG drift and strong Rogue class flavor. The other two are fun polish ideas that are easy to pick up if you want extra discovery/meta hooks before Next Fest. What would change my mind: if you want strict zero-new-features discipline during balance mode.</p></div><details><summary>Evidence and details</summary><div class="body"><p>Scout sight leaves RNG, route selection, and replays completely untouched (reads already-planned route data). Nested secret rooms will touch room generation / replays.</p></div></details><div class="opts"><label class="opt"><input type="checkbox" name="q-backlog-ideas" value="scout-sight" data-label="Green-light Rogue&#x27;s Scout node (see 2 room layers ahead at doors)" data-key="a"><span><kbd>a</kbd> Green-light Rogue's Scout node (see 2 room layers ahead at doors)<span class="loc">~160 LOC</span><span class="tag">recommended</span><span class=sub>Read-only route peek; preserves 1-layer default for everyone else and adds zero RNG drift.</span><span class=sub><b>Then:</b> We pick the exact Rogue tree slot and dispatch a PR with 1/2/3-door fork tests and 1280×800 screenshots.</span></span></label><label class="opt"><input type="checkbox" name="q-backlog-ideas" value="nested-secret" data-label="Green-light nested secret rooms (~10% chance of a second crack inside a secret room)" data-key="s"><span><kbd>s</kbd> Green-light nested secret rooms (~10% chance of a second crack inside a secret room)<span class="loc">~130 LOC</span><span class=sub>Deeper secret room with an upgraded reward; pairs naturally with hit-to-open cracked walls.</span><span class=sub><b>Then:</b> We spec the inner-room prize and dispatch a sim + display PR (with replay-drift disclosure).</span></span></label><label class="opt"><input type="checkbox" name="q-backlog-ideas" value="movement-feats" data-label="Green-light counted feats for distance walked and airtime" data-key="d"><span><kbd>d</kbd> Green-light counted feats for distance walked and airtime<span class="loc">~70 LOC</span><span class=sub>Hooks into the existing counted-feats progress bar and new 4 s/6 s toast queue.</span><span class=sub><b>Then:</b> We add distance/airtime counters and feat thresholds in delta.js + tests.</span></span></label><label class="opt"><input type="checkbox" name="q-backlog-ideas" value="hold-all" data-label="Hold all three in the backlog until balance mode wraps" data-key="f"><span><kbd>f</kbd> Hold all three in the backlog until balance mode wraps<span class="loc">~0 LOC</span><span class=sub>Keep focus strictly on combat, bosses, and demo polish.</span><span class=sub><b>Then:</b> All three stay parked in backlog with no worker time spent.</span></span></label><label class="opt defer"><input type="checkbox" name="q-backlog-ideas" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="backlog-ideas" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="backlog-ideas">Clear</button></div></section><section class="card" id="q-github-actions-ci" data-qid="github-actions-ci" data-type="single" data-title="GitHub Actions CI billing block: disable the PR workflow, fix billing, or leave red Xs?" data-rec="disable-pr-trigger"><div class="head"><span class="num">6</span><h3>GitHub Actions CI billing block: disable the PR workflow, fix billing, or leave red Xs?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>Every GitHub PR currently gets an instant red X from GitHub Actions (<code>The job was not started because recent account payments have failed or your spending limit needs to be increased</code>). Meanwhile, PR #507 just landed our local 22-second quick gate (<code>mise run test</code>) and 170-second full release gate (<code>mise run test-full</code>).</p></div><div class="body"><p>Because our real merge gate runs locally on bazzite (22 s per PR, 170 s full), GitHub Actions hasn't executed a single test in over 40 runs — it only adds noise to every PR status bar.</p></div><div class="why"><span class="lbl">Why the recommendation</span><p>Switching <code>.github/workflows/ci.yml</code> to manual <code>workflow_dispatch</code> removes the fake red Xs on every PR in 5 lines while keeping the workflow file ready whenever you turn GitHub billing back on. What would change my mind: if you're already about to fix GitHub billing today and want automatic cloud CI back on every PR.</p></div><details><summary>Evidence and details</summary><div class="body"><p>Workflow file: <code>.github/workflows/ci.yml</code>. Local gate: <code>mise run test</code> (22 s, 1,264 Gleam + 476 Node tests) and <code>mise run test-full</code> (170 s, all 1,295 Gleam + 510 Node tests).</p></div></details><div class="opts"><label class="opt"><input type="radio" name="q-github-actions-ci" value="disable-pr-trigger" data-label="Switch ci.yml to manual dispatch only (clear the bogus red Xs)" data-key="a"><span><kbd>a</kbd> Switch ci.yml to manual dispatch only (clear the bogus red Xs)<span class="loc">~10 LOC</span><span class="tag">recommended</span><span class=sub>Keeps the file intact for later while gating PRs cleanly on our 22 s local test runner.</span><span class=sub><b>Then:</b> We open a tiny PR switching ci.yml triggers to workflow_dispatch (and updating it to call tools/test.mjs).</span></span></label><label class="opt"><input type="radio" name="q-github-actions-ci" value="fix-billing" data-label="I will fix GitHub Billing — update ci.yml to use the new fast runner" data-key="s"><span><kbd>s</kbd> I will fix GitHub Billing — update ci.yml to use the new fast runner<span class="loc">~15 LOC</span><span class=sub>Once billing is active, GitHub Actions will run the parallel runner cleanly.</span><span class=sub><b>Then:</b> We update ci.yml to run node tools/test.mjs once you confirm billing is restored.</span></span></label><label class="opt"><input type="radio" name="q-github-actions-ci" value="leave-as-is" data-label="Leave ci.yml untouched and ignore the red Xs" data-key="d"><span><kbd>d</kbd> Leave ci.yml untouched and ignore the red Xs<span class="loc">~0 LOC</span><span class=sub>Zero changes.</span><span class=sub><b>Then:</b> We keep ignoring GitHub's billing error on PRs.</span></span></label><label class="opt defer"><input type="radio" name="q-github-actions-ci" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="github-actions-ci" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="github-actions-ci">Clear</button></div></section>
+<section class="card"><div class="head"><span class="num">+</span><h3>Anything else?</h3></div>
+<textarea data-note="_general" rows="3" placeholder="Optional."></textarea></section>
+<section class="card" id="outcard" hidden><div class="head"><h3>Your answers</h3></div>
+<p>If copying failed, select this text and copy it.</p><textarea id="out" readonly></textarea></section>
+</div>
+<div class="bar"><div class="in"><span id="status"></span>
+<button type="button" id="send">Send answers</button> <button type="button" id="copy" class="ghost">Copy answers as JSON (⌘C)</button></div></div>
+<dialog id="keys"><h3>Keyboard</h3><table>
+<tr><td><kbd>a</kbd> <kbd>s</kbd> <kbd>d</kbd> <kbd>f</kbd> <kbd>g</kbd> <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Pick the 1st-9th option of the highlighted question. Single choice moves on to the next unanswered question; multi choice toggles and stays.</td></tr>
+<tr><td><kbd>?</kbd></td><td>Defer the highlighted question</td></tr>
+<tr><td><kbd>n</kbd></td><td>Open the highlighted question's note</td></tr>
+<tr><td><kbd>N</kbd></td><td>Open the note of the question you just answered</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Leave a note (the highlight returns to the first unanswered question)</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous question, from a note too</td></tr>
+<tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Next / previous question</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>K</kbd></td><td>Open or close this sheet</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>C</kbd></td><td>Copy the answers as JSON (when no text is selected and you are not in a note)</td></tr>
+</table><p class="keys">The highlighted question is the first unanswered one, until you move.</p>
+<div class="row"><span></span><button type="button" class="ghost" id="keys-close">Close</button></div></dialog>
+<script id="meta" type="application/json">{"form": "dec19-open-questions", "spec": "01b7752e12", "ids": ["warrior-ram", "paladin-foreman", "respec-reroll", "newcomer-difficulty", "backlog-ideas", "github-actions-ci"]}</script>
+<script>
+(function () {
+  var META = JSON.parse(document.getElementById("meta").textContent);
+  var KEY = "decision-form:" + META.form + ":" + META.spec, store = null;
+  try { store = window.localStorage; store.getItem("x"); } catch (e) { store = null; }
+  var cards = Array.prototype.slice.call(document.querySelectorAll("section[data-qid]"));
+  function inputs(id) { return document.querySelectorAll('input[name="q-' + CSS.escape(id) + '"]'); }
+  function checked(id) { return Array.prototype.filter.call(inputs(id), function (x) { return x.checked; }); }
+  function note(id) { var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]');
+    return t ? t.value.replace(/^(\s*\n)+/, "").replace(/\s+$/, "") : ""; }
+  function card(id) { return document.getElementById("q-" + id); }
+  function state(id) { var c = checked(id), n = note(id);
+    if (c.some(function (x) { return x.value === "defer"; })) return "deferred";
+    return (c.length || n) ? "done" : "open"; }
+  function answer(id) {
+    var el = card(id), c = checked(id), n = note(id), rec = el.dataset.rec ? el.dataset.rec.split(",") : [];
+    var a = { title: el.dataset.title };
+    if (el.dataset.type === "multi") {
+      a.keys = c.map(function (x) { return x.dataset.key; });
+      a.choices = c.map(function (x) { return x.value; });
+      a.labels = c.map(function (x) { return x.dataset.label; });
+    } else if (el.dataset.type === "single") {
+      if (c.length) a.key = c[0].dataset.key;
+      a.choice = c.length ? c[0].value : (n ? "other" : null);
+      if (c.length) a.label = c[0].dataset.label;
+    }
+    if (rec.length) { a.recommended = el.dataset.type === "multi" ? rec : rec[0];
+      a.followed_recommendation = el.dataset.type === "multi"
+        ? JSON.stringify((a.choices || []).slice().sort()) === JSON.stringify(rec.slice().sort())
+        : a.choice === rec[0]; }
+    if (n) a.note = n;
+    return a; }
+  function json() { var answers = {}; META.ids.forEach(function (id) { answers[id] = answer(id); });
+    var out = { form: META.form, spec: META.spec, answered_at: new Date().toISOString(), answers: answers };
+    var g = note("_general"); if (g) out.note = g;
+    out.summary = { answered: META.ids.filter(function (id) { return state(id) === "done"; }).length,
+      deferred: META.ids.filter(function (id) { return state(id) === "deferred"; }),
+      unanswered: META.ids.filter(function (id) { return state(id) === "open"; }) };
+    return JSON.stringify(out, null, 2); }
+  // What the copy button gives: one line per question, `*` where the pick is not the recommendation, unanswered ones left out;
+  // a note's further lines follow indented by two spaces.
+  function compact() {
+    var lines = ["form " + META.form + " spec " + META.spec];
+    META.ids.forEach(function (id) { var a = answer(id), pick;
+      if (a.choices) pick = a.choices.length ? a.choices.join(",") : (a.note ? "other" : "-");
+      else if (a.choice === undefined) pick = a.note ? "text" : "-";
+      else pick = a.choice == null ? "-" : a.choice;
+      var off = a.recommended !== undefined && pick !== "-" && pick !== "defer" && pick !== "other" && !a.followed_recommendation;
+      if (pick === "-") return;
+      lines.push(id + ": " + pick + (off ? " *" : "") + (a.note ? " - " + a.note.replace(/\n/g, "\n  ") : "")); });
+    var g = note("_general"); if (g) lines.push("note: " + g.replace(/\n/g, "\n  "));
+    return lines.join("\n"); }
+  function snapshot() { var s = {};
+    META.ids.forEach(function (id) { s[id] = { c: checked(id).map(function (x) { return x.value; }), n: note(id) }; });
+    s._general = note("_general"); return JSON.stringify(s); }
+  // ?answers= mirrors the page, so the URL can be shared as a partly filled form.
+  // It is deflated and base64url-encoded: URL-escaped JSON is ~3x longer.
+  function pack(s) { return new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("deflate-raw")))
+    .arrayBuffer().then(function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }); }
+  function unpack(v) { var b = atob(v.replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
+  // Debounced: Safari throws once replaceState runs ~100 times in 10s, which typing a note would hit.
+  // seq keeps a slow, older pack from overwriting a newer one.
+  var timer = null, seq = 0;
+  function setParam() { clearTimeout(timer); timer = null; var mine = ++seq;
+    pack(snapshot()).then(function (v) { if (mine !== seq) return;
+      var u = new URL(location.href); u.searchParams.set("answers", v); history.replaceState(null, "", u); }); }
+  function save() { clearTimeout(timer); timer = setTimeout(setParam, 300);
+    if (!store) return; try { store.setItem(KEY, snapshot()); } catch (e) {} }
+  function load(raw) { try { var s = JSON.parse(raw);
+    META.ids.forEach(function (id) { if (!s[id]) return;
+      inputs(id).forEach(function (x) { x.checked = s[id].c.indexOf(x.value) >= 0; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = s[id].n || ""; });
+    var g = document.querySelector('textarea[data-note="_general"]'); if (g && s._general) g.value = s._general;
+  } catch (e) {} }
+  function refresh() { var done = 0, def = 0;
+    META.ids.forEach(function (id) { var st = state(id);
+      if (st === "done") done++; if (st === "deferred") def++;
+      document.querySelectorAll('[data-nav="' + CSS.escape(id) + '"]').forEach(function (a) {
+        a.classList.toggle("done", st === "done"); a.classList.toggle("deferred", st === "deferred"); });
+      card(id).classList.toggle("done", st === "done"); card(id).classList.toggle("deferred", st === "deferred");
+      var q = card(id).querySelector(".qstate"); q.textContent = st === "open" ? "" : st; });
+    document.getElementById("status").textContent = done + " answered, " + def + " deferred, "
+      + (META.ids.length - done - def) + " open of " + META.ids.length;
+    save(); }
+  function here(id) { document.querySelectorAll("aside.minimap a").forEach(function (a) {
+      a.classList.toggle("current", a.dataset.nav === id); }); }
+  // While scrolling, the current question is the first card whose bottom is still below the sticky bar.
+  var ticking = false;
+  function follow() { ticking = false;
+    var top = cards.filter(function (c) { return c.getBoundingClientRect().bottom > 80; })[0];
+    if (top) here(top.dataset.qid); }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(follow); } },
+    { passive: true });
+  follow();
+  // A radio cannot be unchecked by a click, so remember whether it was checked before the click.
+  var was = null;
+  document.addEventListener("pointerdown", function (e) { var l = e.target.closest && e.target.closest("label.opt");
+    var r = l && l.querySelector("input[type=radio]"); was = r && r.checked ? r : null; });
+  document.addEventListener("click", function (e) {
+    var clear = e.target.closest && e.target.closest("[data-clear]");
+    if (clear) { var id = clear.dataset.clear; inputs(id).forEach(function (x) { x.checked = false; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = ""; refresh(); return; }
+    var l = e.target.closest && e.target.closest("label.opt"), r = l && l.querySelector("input[type=radio]");
+    if (r && was === r) { setTimeout(function () { r.checked = false; refresh(); }, 0); } was = null; });
+  document.addEventListener("change", refresh);
+  document.addEventListener("input", refresh);
+  document.getElementById("copy").addEventListener("click", function () {
+    var t = compact(), out = document.getElementById("out"), status = document.getElementById("status");
+    out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    function fallback() { out.focus(); out.select(); status.textContent = "Copy failed: select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { status.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else fallback(); });
+  document.getElementById("send").addEventListener("click", function () {
+    var t = compact(), btn = this, st = document.getElementById("status");
+    if (t.split("\n").length < 2) { st.textContent = "Pick at least one answer first."; return; }
+    btn.disabled = true; st.textContent = "Sending…"; setParam();
+    fetch("/api/three-corners-answers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ form: META.form, answers: { text: t } }) })
+      .then(function (r) { if (!r.ok) throw new Error("the server said " + r.status); st.textContent = "Sent. Thanks! You can change answers and send again; the newest counts."; })
+      .catch(function (e) { st.textContent = "Send failed (" + e.message + "). Use Copy and paste it to hq."; })
+      .then(function () { btn.disabled = false; }); });
+  // Keyboard. The target is the question you moved to with j/k; otherwise the first unanswered one.
+  // a s d f g h j k l pick that question's nth option (multi: toggle, and stay until an arrow key), ? defers it, n opens its note.
+  // After answering a single-choice question, the target moves on to the next unanswered one.
+  var cur = -1;
+  function firstOpen() { for (var i = 0; i < cards.length; i++) if (state(cards[i].dataset.qid) === "open") return i; return -1; }
+  function target() { return cur >= 0 ? cur : firstOpen(); }
+  function mark(scroll) { var t = target();
+    cards.forEach(function (c, j) { c.classList.toggle("focus", j === t); });
+    if (t >= 0) here(cards[t].dataset.qid);
+    if (scroll && t >= 0) cards[t].scrollIntoView({ block: "center", behavior: "smooth" }); }
+  var last = -1;
+  function pick(input) { var c = input.closest("section[data-qid]"); last = cards.indexOf(c);
+    if (input.type === "checkbox") { input.checked = !input.checked; cur = cards.indexOf(c); refresh(); mark(false); return; }
+    input.checked = true; refresh(); cur = -1; mark(true); }
+  // Cmd/Ctrl+C with nothing selected (and not in a note) copies the answers, the same as the button.
+  document.addEventListener("copy", function (e) {
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "TEXTAREA" || tag === "INPUT" || String(window.getSelection()) !== "") return;
+    var t = compact(); e.clipboardData.setData("text/plain", t); e.preventDefault();
+    var out = document.getElementById("out"); out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    var open = META.ids.filter(function (id) { return state(id) === "open"; }).length;
+    document.getElementById("status").textContent = "Copied" + (open ? " (" + open + " still open)" : "") + ". Paste it into the chat."; });
+  var sheet = document.getElementById("keys");
+  document.getElementById("keys-close").addEventListener("click", function () { sheet.close(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+      if (sheet.open) sheet.close(); else sheet.showModal(); e.preventDefault(); return; }
+    if (sheet.open) return;
+    // Tab / Shift+Tab move the highlight one question, from a note too (leaving it).
+    if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.target.tagName === "TEXTAREA") e.target.blur();
+      var from = target() < 0 ? (e.shiftKey ? cards.length : -1) : target();
+      cur = Math.max(0, Math.min(cards.length - 1, from + (e.shiftKey ? -1 : 1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "Escape" && e.target.tagName === "TEXTAREA") { e.target.blur(); cur = -1; mark(true); return; }
+    if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = target();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { var base = t < 0 ? 0 : t;
+      cur = Math.max(0, Math.min(cards.length - 1, base + (e.key === "ArrowDown" ? 1 : -1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "N" && last >= 0) { var lt = cards[last].querySelector("textarea"); if (lt) { cur = last; mark(true); lt.focus(); e.preventDefault(); } return; }
+    if (t < 0) return;
+    var el = cards[t];
+    if (e.key === "n") { var ta = el.querySelector("textarea"); if (ta) { ta.focus(); e.preventDefault(); } return; }
+    if (e.key === "?") { var d = el.querySelector('input[value="defer"]'); if (d) { pick(d); e.preventDefault(); } return; }
+    var i = "asdfghjkl".indexOf(e.key);
+    if (i >= 0) { var opts = el.querySelectorAll(".opt:not(.defer) input"); if (opts[i]) { pick(opts[i]); e.preventDefault(); } } });
+  // Clicking anywhere in a question makes it the target. A radio click then hands it on (below).
+  document.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest("section[data-qid]");
+    if (c) { cur = cards.indexOf(c); mark(false); } });
+  // Clicking an option hands the target back to "first unanswered".
+  // Any option change (mouse included) also records the question N reopens.
+  document.addEventListener("change", function (e) { if (!e.target.matches || !e.target.matches(".opt input")) return;
+    last = cards.indexOf(e.target.closest("section[data-qid]"));
+    if (e.target.type === "radio") { cur = -1; mark(false); } });
+  var param = new URLSearchParams(location.search).get("answers"), bad = false;
+  Promise.resolve(param).then(function (v) { return v && unpack(v); }).catch(function () { bad = true; return null; }).then(function (fromUrl) {
+    load(fromUrl || (store && store.getItem(KEY)) || "{}"); refresh(); mark(false);
+    if (bad) document.getElementById("status").textContent = "This link's answers could not be read; showing your saved answers."; });
+})();
+</script>
+</body>
+</html>
