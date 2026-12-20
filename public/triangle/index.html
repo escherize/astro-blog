@@ -199,6 +199,14 @@
       @keyframes combopop { from { transform: scale(1.25); } }
       /* the first fight room of a save's first run says what par is for (TRIP-240) */
       #par-tip { white-space: nowrap; padding: 3px 10px; border-width: 2px; font: 700 14px/1.25 Nunito, system-ui; color: var(--strong); text-align: center; }
+      /* Basecamp Trial Room live drill banner/pill (TRIP-668): shares #room/#boss column clamp so it never overlaps #status at 150% text */
+      #trial { --w: clamp(300px, 100cqw - 2 * 360px, 560px); display: none; position: fixed; top: 68px; left: max(50%, 360px + var(--w) / 2); transform: translateX(-50%); width: var(--w); box-sizing: border-box; padding: 6px 14px 7px; border-width: 2.5px; pointer-events: none; text-align: center; transition: border-color 0.15s; }
+      #trial.lit { border-color: #1f7a68; box-shadow: 0 3px 0 #1f7a68; }
+      #trial .row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+      #trial-title { font: 800 17px/1.15 "Baloo 2", system-ui; color: var(--strong); }
+      #trial-feedback { display: none; font: 800 14px/1.2 "Baloo 2", system-ui; color: #fff; background: #1f7a68; border: 2px solid var(--ink); border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
+      #trial-feedback.pop { animation: combopop 0.2s ease-out; }
+      #trial-prompt { margin-top: 2px; font: 700 14px/1.25 Nunito, system-ui; color: var(--section); }
       /* a heal (TRIP-119): a bright green flash over the bar that fades at once (main.js onHeal) */
       #hp::after { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none;
                    background: rgba(200, 255, 204, 0.55); box-shadow: inset 0 0 0 3px #c8ffcc, inset 0 0 14px #5fd36e; }
@@ -515,9 +523,10 @@
       #shop .what { margin: 4px 18px; }
       #shop .dim { margin: 6px 18px 12px; color: var(--section); font-size: 1rem; }
       @media (max-width: 560px) { #shop .wall { grid-template-columns: repeat(3, 1fr); } }
-      /* the feat board (TRIP-201, featboard.js): three notes pinned to cork */
-      #feats { position: fixed; top: 4%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; width: min(680px, 94cqw); }
-      #feats h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--green); border-bottom: 3px solid var(--ink); }
+      /* the feat board (TRIP-201, TRIP-667, featboard.js): three notes pinned to cork + scrollable packs */
+      #feats { position: fixed; top: 4%; left: 50%; transform: translateX(-50%); display: none; flex-direction: column; overflow: hidden; text-align: center; z-index: 5; width: min(700px, 94cqw); max-height: calc(96cqh - 16px); box-sizing: border-box; }
+      #feats h2 { flex: none; margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--green); border-bottom: 3px solid var(--ink); }
+      #feats .feats-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; outline: none; }
       #feats .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 14px 18px 4px; padding: 14px; background: #c99a63; border: 3px solid var(--ink); border-radius: 10px; }
       #feats .note { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: #fffbe8; border: 2px solid var(--ink); border-radius: 6px; text-align: left; transform: rotate(var(--r)); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25); }
       #feats .note b { font: var(--title); color: var(--strong); }
@@ -531,10 +540,14 @@
       #feats .tricks .found span { color: var(--green); font-weight: 800; }
       #feats .tricks em { display: inline-flex; align-items: center; gap: 3px; font-style: normal; font-weight: 800; font-size: 0.85rem; color: var(--strong); background: var(--gold); border-radius: 6px; padding: 0 6px; }
       @media (max-width: 560px) { #feats .tricks { grid-template-columns: 1fr; } }
-      #feats .ach { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 10px; margin: 6px 18px 0; padding: 0 14px; list-style: none; color: var(--section); font-weight: 800; }
+      #feats .ach-packs { display: flex; flex-direction: column; gap: 8px; margin: 6px 18px 4px; }
+      #feats .ach-pack { padding: 6px 10px; background: #fbf6ee; border: 2px solid #e6d9ca; border-radius: 10px; }
+      #feats .ach-pack h4 { margin: 0 0 4px; font: 800 0.88rem/1.2 Nunito, system-ui; color: var(--section); text-transform: uppercase; letter-spacing: 0.03em; }
+      #feats .ach { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 10px; margin: 0; padding: 0 4px; list-style: none; color: var(--section); font-weight: 800; text-align: left; }
       #feats .ach .got { color: var(--green); }
       #feats .dim { margin: 8px 18px 12px; color: var(--section); font-size: 1rem; }
-      @media (max-width: 560px) { #feats .notes { grid-template-columns: 1fr; } }
+      #feats .foot { flex: none; margin: 0; padding: 8px 18px 10px; border-top: 2px dashed #e6d9ca; background: #fff; }
+      @media (max-width: 560px) { #feats .notes { grid-template-columns: 1fr; } #feats .ach { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       /* a big text size (TRIP-346) leaves #ui 608 px high at 125% and 507 at 150%: the hub's cards move
          up and close their gaps to fit, the feat board widens, and the tally starts higher (main.js shrinks one still too tall) */
       @container (max-height: 640px) {
@@ -548,11 +561,13 @@
         #shop .bank { margin-top: 6px; }
         #shop .wall { padding: 8px 18px 4px; }
         #shop .dim { margin-bottom: 8px; }
-        #feats { width: 94cqw; }
+        #feats { width: 94cqw; max-height: calc(100cqh - 16px); }
         #feats .notes { margin: 8px 18px 0; padding: 10px; }
         #feats h3 { margin-top: 8px; }
-        #feats .ach { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; }
+        #feats .ach-packs { margin: 6px 14px 4px; gap: 6px; }
+        #feats .ach { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; }
         #feats .dim { margin-bottom: 8px; }
+        #feats .foot { padding: 6px 14px 8px; margin-bottom: 0; }
         #summary { top: 8%; }
       }
       /* the run-end tally (TRIP-201, deltaui.js): a run's Delta, a line at a time */
@@ -786,6 +801,7 @@
       <div id="combo"><b></b><span>combo</span><i></i></div>
     </div>
     <div id="room"><div class="row"><span id="where"></span><div id="par"></div></div><div id="par-tip" class="sticker" style="display: none"><span class="long">Clear the room under</span><span class="short">Beat</span> par for bonus shards</div></div>
+    <div id="trial" class="sticker" role="status"><div class="row"><b id="trial-title"></b><span id="trial-feedback"></span></div><div id="trial-prompt"></div></div>
     <div id="vignette"></div>
     <div id="veil"></div>
     <div id="boss" class="sticker"><b id="boss-name">The Warden</b><div class="bar"><div id="boss-fill"></div><i id="boss-mark"></i></div></div>
@@ -872,15 +888,21 @@
       // If the game cannot start, or crashes, say why instead of leaving an empty page or a frozen
       // frame (TRIP-344): what happened, Copy details (C or pad X) and Restart (Enter or pad A).
       // Once it shows, main.js's frame loop stops (`fatal.shown`, TRIP-350).
-      function fatal(why) {
+      function fatal(why, err) {
         const el = document.getElementById('fatal');
         if (fatal.shown) return; // (the first error says the most)
         fatal.shown = true;
         const title = window.game ? 'The game crashed' : 'Could not start the game';
+        let reported = false;
+        try { reported = !!(window.__reportCrash && window.__reportCrash(err || why, title)); } catch {}
         const details = [title, why, navigator.userAgent, location.href].join('\n');
-        el.innerHTML = '<b></b><p>Sorry! Restart to play on: your save is kept. Copy the details to send them to us.</p><pre></pre>' +
+        const note = reported
+          ? 'Sorry! Restart to play on: your save is kept. A crash report was sent automatically — you can also copy details below.'
+          : 'Sorry! Restart to play on: your save is kept. Copy the details to send them to us.';
+        el.innerHTML = '<b></b><p></p><pre></pre>' +
           '<div class="row"><button type="button">Copy details · C / X</button><button type="button" class="go">Restart · Enter / A</button></div>';
         el.children[0].textContent = title;
+        el.children[1].textContent = note;
         el.querySelector('pre').textContent = why;
         const [copyBtn, restartBtn] = el.querySelectorAll('button');
         const copy = () => navigator.clipboard.writeText(details).then(() => { copyBtn.textContent = 'Copied'; }, () => { copyBtn.textContent = 'Copy failed'; });
@@ -914,9 +936,9 @@
         // "Script error." with no file, and its wallet setting window.ethereum, filed under the page's address)
         if (e.message && !/\/main\.js(\?|$)/.test(e.filename || '')) { console.warn('ignored an error from outside the game:', e.message); return; }
         const at = e.filename ? ` (${e.filename.split('/').pop()}:${e.lineno})` : '';
-        fatal(e.message ? e.message + at : 'Game script did not load. Check ad blocker or privacy settings.');
+        fatal(e.message ? e.message + at : 'Game script did not load. Check ad blocker or privacy settings.', e.error);
       }, true);
-      addEventListener('unhandledrejection', (e) => fatal(String((e.reason && e.reason.message) || e.reason)));
+      addEventListener('unhandledrejection', (e) => fatal(String((e.reason && e.reason.message) || e.reason), e.reason));
     </script>
     <script type="module" src="main.js"></script>
   </body>
