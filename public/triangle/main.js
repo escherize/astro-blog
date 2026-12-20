@@ -42282,8 +42282,8 @@ function back(r2) {
   );
 }
 __name(back, "back");
-function no_traps(r2, goals) {
-  let escapes = back_spread(back(r2), goals, cells(goals));
+function no_traps(r2, goals2) {
+  let escapes = back_spread(back(r2), goals2, cells(goals2));
   return fold(
     r2.seen,
     true,
@@ -42696,12 +42696,12 @@ function check(zone, cols, rows2, chunks) {
         () => {
           let entry = node(2, 0, 0);
           let base = reach(g2, prepend(entry, List$Empty$const), false);
-          let goals = map3(doors, (d2) => {
+          let goals2 = map3(doors, (d2) => {
             return node(d2[0], d2[1], 0);
           });
           return guard(
             !all(
-              goals,
+              goals2,
               (_capture) => {
                 return has2(base.seen, _capture);
               }
@@ -42734,7 +42734,7 @@ function check(zone, cols, rows2, chunks) {
                 new Error2("too few enemies"),
                 () => {
                   return guard(
-                    !no_traps(base, goals),
+                    !no_traps(base, goals2),
                     new Error2("trap"),
                     () => {
                       let walls2 = reach(
@@ -48718,6 +48718,37 @@ var Far = class extends CustomType {
   }
 };
 var Band$Far$const = new Far();
+var EdgeGoal = class extends CustomType {
+  static {
+    __name(this, "EdgeGoal");
+  }
+};
+var GoalKind$EdgeGoal$const = new EdgeGoal();
+var CapstoneGoal = class extends CustomType {
+  static {
+    __name(this, "CapstoneGoal");
+  }
+};
+var GoalKind$CapstoneGoal$const = new CapstoneGoal();
+var StatGoal = class extends CustomType {
+  static {
+    __name(this, "StatGoal");
+  }
+  constructor(id3, kind2, name4, req, summary2, detail, axes, active) {
+    super();
+    this.id = id3;
+    this.kind = kind2;
+    this.name = name4;
+    this.req = req;
+    this.summary = summary2;
+    this.detail = detail;
+    this.axes = axes;
+    this.active = active;
+  }
+};
+var edge_threshold = 6;
+var corner_threshold = 15;
+var triangle_threshold = 6;
 var base_hp = 70;
 var base_damage = 20;
 var growth_points = 2;
@@ -48799,21 +48830,45 @@ function band_name(b2) {
   }
 }
 __name(band_name, "band_name");
-function step_every(w2, axis) {
+function step_base(w2, axis) {
   let $3 = band(w2, axis);
   if ($3 instanceof Home) {
     return 3;
   } else if ($3 instanceof Shared) {
     return 4;
   } else {
-    return 8;
+    return 5;
   }
 }
-__name(step_every, "step_every");
+__name(step_base, "step_base");
+function step_progress(loop$pts, loop$cost, loop$done) {
+  while (true) {
+    let pts = loop$pts;
+    let cost2 = loop$cost;
+    let done3 = loop$done;
+    let $3 = pts >= cost2;
+    if ($3) {
+      loop$pts = pts - cost2;
+      loop$cost = cost2 + 1;
+      loop$done = done3 + 1;
+    } else {
+      return [done3, cost2, cost2 - pts];
+    }
+  }
+}
+__name(step_progress, "step_progress");
+function progress(s2, w2, axis) {
+  return step_progress(max(0, get2(s2, axis)), step_base(w2, axis), 0);
+}
+__name(progress, "progress");
 function steps(s2, w2, axis) {
-  return divideInt(get2(s2, axis), step_every(w2, axis));
+  return progress(s2, w2, axis)[0];
 }
 __name(steps, "steps");
+function next_step_cost(s2, w2, axis) {
+  return progress(s2, w2, axis)[1];
+}
+__name(next_step_cost, "next_step_cost");
 function step_name(axis) {
   if (axis instanceof Fighter) {
     return "+1 block";
@@ -48825,16 +48880,146 @@ function step_name(axis) {
 }
 __name(step_name, "step_name");
 function to_next_step(s2, w2, axis) {
-  let every = step_every(w2, axis);
-  return every - remainderInt(get2(s2, axis), every);
+  return progress(s2, w2, axis)[2];
 }
 __name(to_next_step, "to_next_step");
 function band_note(w2, axis) {
-  return "Your " + band_name(band(w2, axis)) + " axis: a step every " + to_string(
-    step_every(w2, axis)
-  ) + " points.";
+  return "Your " + band_name(band(w2, axis)) + " axis: a step starts at " + to_string(
+    step_base(w2, axis)
+  ) + " (+1 each).";
 }
 __name(band_note, "band_note");
+function has_counter_block(s2) {
+  return s2.fighter >= edge_threshold && s2.rogue >= edge_threshold;
+}
+__name(has_counter_block, "has_counter_block");
+function has_crit_shave(s2) {
+  return s2.rogue >= edge_threshold && s2.mage >= edge_threshold;
+}
+__name(has_crit_shave, "has_crit_shave");
+function has_cast_shield(s2) {
+  return s2.fighter >= edge_threshold && s2.mage >= edge_threshold;
+}
+__name(has_cast_shield, "has_cast_shield");
+function has_block_regen(s2) {
+  return s2.fighter >= corner_threshold;
+}
+__name(has_block_regen, "has_block_regen");
+function has_fifth_crit(s2) {
+  return s2.rogue >= corner_threshold;
+}
+__name(has_fifth_crit, "has_fifth_crit");
+function has_twin_cast(s2) {
+  return s2.mage >= corner_threshold;
+}
+__name(has_twin_cast, "has_twin_cast");
+function has_triangle(s2) {
+  return s2.fighter >= triangle_threshold && s2.rogue >= triangle_threshold && s2.mage >= triangle_threshold;
+}
+__name(has_triangle, "has_triangle");
+function goals(s2) {
+  return prepend(
+    new StatGoal(
+      "counter",
+      GoalKind$EdgeGoal$const,
+      "Counter",
+      "F6+ \xB7 R6+",
+      "Counter-hit on block",
+      "Fighter 6+ & Rogue 6+: when a block absorbs a hit, counter-strike the attacker and nearby foes.",
+      prepend(
+        Axis$Fighter$const,
+        prepend(Axis$Rogue$const, List$Empty$const)
+      ),
+      has_counter_block(s2)
+    ),
+    prepend(
+      new StatGoal(
+        "shave",
+        GoalKind$EdgeGoal$const,
+        "Crit \u22121s",
+        "R6+ \xB7 M6+",
+        "Crits shave 1s off skills",
+        "Rogue 6+ & Mage 6+: landing a crit shaves 1.0 s off active timed skill waits.",
+        prepend(
+          Axis$Rogue$const,
+          prepend(Axis$Mage$const, List$Empty$const)
+        ),
+        has_crit_shave(s2)
+      ),
+      prepend(
+        new StatGoal(
+          "ward",
+          GoalKind$EdgeGoal$const,
+          "Cast Ward",
+          "F6+ \xB7 M6+",
+          "Skill cast grants ward",
+          "Fighter 6+ & Mage 6+: casting a skill grants a brief ward that eats 1 hit (2.5 s; off with Retribution).",
+          prepend(
+            Axis$Fighter$const,
+            prepend(Axis$Mage$const, List$Empty$const)
+          ),
+          has_cast_shield(s2)
+        ),
+        prepend(
+          new StatGoal(
+            "regen",
+            GoalKind$CapstoneGoal$const,
+            "Regen",
+            "Fighter 15",
+            "Blocks regen in combat",
+            "Fighter 15: spent blocks regenerate every 6.0 s during combat up to your block cap (off with Retribution).",
+            prepend(Axis$Fighter$const, List$Empty$const),
+            has_block_regen(s2)
+          ),
+          prepend(
+            new StatGoal(
+              "fifth",
+              GoalKind$CapstoneGoal$const,
+              "5th Crit",
+              "Rogue 15",
+              "Every 5th hit crits",
+              "Rogue 15: every 5th hit you land is a guaranteed crit.",
+              prepend(Axis$Rogue$const, List$Empty$const),
+              has_fifth_crit(s2)
+            ),
+            prepend(
+              new StatGoal(
+                "twin",
+                GoalKind$CapstoneGoal$const,
+                "Twin Cast",
+                "Mage 15",
+                "Skills fire twice",
+                "Mage 15: your skills fire a second time on each cast without changing cooldowns.",
+                prepend(Axis$Mage$const, List$Empty$const),
+                has_twin_cast(s2)
+              ),
+              prepend(
+                new StatGoal(
+                  "triangle",
+                  GoalKind$CapstoneGoal$const,
+                  "Triangle",
+                  "6 / 6 / 6",
+                  "+1 step to all axes",
+                  "Centre 6/6/6: +1 bonus step to every axis (+1 block, +5% crit, +1 skill level).",
+                  prepend(
+                    Axis$Fighter$const,
+                    prepend(
+                      Axis$Rogue$const,
+                      prepend(Axis$Mage$const, List$Empty$const)
+                    )
+                  ),
+                  has_triangle(s2)
+                ),
+                List$Empty$const
+              )
+            )
+          )
+        )
+      )
+    )
+  );
+}
+__name(goals, "goals");
 function max_hp2(s2) {
   return base_hp + 10 * s2.fighter;
 }
@@ -54721,7 +54906,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks3, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, block_charge, crash_wait, swings, risen2, attack2, stats2, lvl, xp3, points, hp2, invuln, hurt2, scalded, rockets, rocket_coyote, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, rerolled, materials, offer2, route, banked, goal_due, recoil3, sig) {
+  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge2, fling, attack_buffer, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed2, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks3, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, ward, block_regen, block_charge, crash_wait, swings, hit_count, risen2, attack2, stats2, lvl, xp3, points, hp2, invuln, hurt2, scalded, rockets, rocket_coyote, hexed, venom, doses, rush, hits2, lunge, stall2, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, footholds, rerolled, materials, offer2, route, banked, goal_due, recoil3, sig) {
     super();
     this.x = x2;
     this.y = y2;
@@ -54786,9 +54971,12 @@ var Player = class extends CustomType {
     this.mods = mods;
     this.tree_stats = tree_stats;
     this.shield = shield;
+    this.ward = ward;
+    this.block_regen = block_regen;
     this.block_charge = block_charge;
     this.crash_wait = crash_wait;
     this.swings = swings;
+    this.hit_count = hit_count;
     this.risen = risen2;
     this.attack = attack2;
     this.stats = stats2;
@@ -55274,6 +55462,7 @@ var red_shrine_health = 80;
 var rally_time = 3;
 var block_kills = 3;
 var crescendo_hits = 12;
+var crit_shave_time = 1;
 var riposte_pct = 150;
 var shatter_pct = 80;
 var duel_reach = 6;
@@ -55437,6 +55626,15 @@ var hard_ramp = 90;
 var normal_ramp = 70;
 var late_from = 24;
 var assist_hit_pct = 50;
+var air_bonus = 1.25;
+var dash_edge_bonus = 1.5;
+var momentum_fast = 1.25;
+var aegis_keep = 0.9;
+var crash_keep = 0.8;
+var smite_bonus = 1.5;
+var crescendo_cold = 0.9;
+var counter_damage = 1.5;
+var counter_reach = 3.5;
 var crash_recharge = 8;
 var hex_charge = 0.6;
 var fling_time2 = 0.6;
@@ -55460,13 +55658,6 @@ var venom_keep = 0.85;
 var ram_side_keep = 0.75;
 var plunge_ground = 0.8;
 var encore_bonus = 1.25;
-var air_bonus = 1.25;
-var dash_edge_bonus = 1.5;
-var momentum_fast = 1.25;
-var aegis_keep = 0.9;
-var crash_keep = 0.8;
-var smite_bonus = 1.5;
-var crescendo_cold = 0.9;
 var recoil = 0.33;
 var pogo_speed = 15;
 var hard_windup = 0.9;
@@ -55474,8 +55665,11 @@ var peak_windup = 0.8;
 var lost_far = 1e3;
 var arrive_grace = 1.5;
 var orb_rooms = 1;
+var block_regen_time = 6;
 var smite_time = 4;
+var cast_ward_time = 2.5;
 var smite_heal = 0.75;
+var twin_cast_gap = 0.16;
 var evil_eye_chill = 1;
 var evil_eye_spread = 0.6;
 var evil_eye_reach = 5;
@@ -55723,6 +55917,15 @@ function bought_level(p2, effect) {
   })();
 }
 __name(bought_level, "bought_level");
+function triangle_step(p2) {
+  let $3 = has_triangle(p2.stats);
+  if ($3) {
+    return 1;
+  } else {
+    return 0;
+  }
+}
+__name(triangle_step, "triangle_step");
 function weights2(p2) {
   let $3 = class_cell(p2);
   if ($3 instanceof Ok) {
@@ -55761,7 +55964,12 @@ function mage_levels(p2, effect) {
   let held3 = _block;
   let $3 = fold2(
     held3,
-    [steps(step_stats(p2), weights2(p2), Axis$Mage$const), 0],
+    [
+      steps(step_stats(p2), weights2(p2), Axis$Mage$const) + triangle_step(
+        p2
+      ),
+      0
+    ],
     (acc2, e2) => {
       let left = acc2[0];
       let mine2 = acc2[1];
@@ -55827,15 +56035,15 @@ function player(world2) {
       "let_assert",
       FILEPATH4,
       "game",
-      2498,
+      2511,
       "player",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 80775,
-        end: 80809,
-        pattern_start: 80786,
-        pattern_end: 80793
+        start: 81308,
+        end: 81342,
+        pattern_start: 81319,
+        pattern_end: 81326
       }
     );
   } else {
@@ -55921,9 +56129,12 @@ function spare(world2, ids) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -56097,9 +56308,12 @@ function crash_ready(world2) {
           p2.mods,
           p2.tree_stats,
           1,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -56601,7 +56815,9 @@ function blocks2(p2) {
   if ($3) {
     return 0;
   } else {
-    return p2.mods.shields + blocks(step_stats(p2), weights2(p2));
+    return p2.mods.shields + blocks(step_stats(p2), weights2(p2)) + triangle_step(
+      p2
+    );
   }
 }
 __name(blocks2, "blocks");
@@ -56668,9 +56884,22 @@ function thaw(e2, yes) {
   }
 }
 __name(thaw, "thaw");
+function has_timed_wait(s2) {
+  let $3 = s2.trigger;
+  if ($3 instanceof OnJump) {
+    return true;
+  } else if ($3 instanceof OnDash && s2.effect instanceof Shadowstep) {
+    return true;
+  } else if ($3 instanceof Every) {
+    return true;
+  } else {
+    return false;
+  }
+}
+__name(has_timed_wait, "has_timed_wait");
 function crit_chance(p2) {
   let s2 = fighting_stats(p2);
-  let chance = crit(past_start(p2, s2), weights2(p2)) + p2.mods.crit_pct;
+  let chance = crit(past_start(p2, s2), weights2(p2)) + 5 * triangle_step(p2) + p2.mods.crit_pct;
   let $3 = crit_times(p2.weapon);
   if ($3 === 1) {
     return chance;
@@ -56771,9 +57000,12 @@ function vaulted(world2, targets2) {
             p2.mods,
             p2.tree_stats,
             p2.shield,
+            p2.ward,
+            p2.block_regen,
             p2.block_charge,
             p2.crash_wait,
             p2.swings,
+            p2.hit_count,
             p2.risen,
             p2.attack,
             p2.stats,
@@ -57111,8 +57343,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
   }, "bent");
   let $22 = map_fold(
     targets$1,
-    world$2.seed,
-    (seed2, e2) => {
+    [world$2.seed, p2.hit_count],
+    (acc2, e2) => {
+      let seed2 = acc2[0];
+      let hc2 = acc2[1];
       let $33 = unit(seed2);
       let seed$1 = $33[0];
       let u2 = $33[1];
@@ -57120,7 +57354,22 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
       let seed$2 = $42[0];
       let spread4 = $42[1];
       let rolled = roll2(spread4);
-      let crit2 = marked(p2, e2) || (() => {
+      let _block2;
+      let $62 = has_fifth_crit(p2.stats);
+      if ($62) {
+        let $73 = hc2 + 1 >= 5;
+        if ($73) {
+          _block2 = [0, true];
+        } else {
+          _block2 = [hc2 + 1, false];
+        }
+      } else {
+        _block2 = [hc2, false];
+      }
+      let $52 = _block2;
+      let hc$1 = $52[0];
+      let fifth = $52[1];
+      let crit2 = marked(p2, e2) || fifth || (() => {
         if (crits instanceof RollCrit) {
           return has3(p2, Rule$Punish$const) && telegraphing(e2) || has3(
             p2,
@@ -57137,38 +57386,42 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
       let of2 = /* @__PURE__ */ __name((d3, pc2) => {
         return d3 * identity(pc2) / 100;
       }, "of");
-      let _block2;
+      let _block$12;
       if (crit2) {
-        _block2 = dmg$1 * 2;
+        _block$12 = dmg$1 * 2;
       } else {
-        _block2 = dmg$1;
+        _block$12 = dmg$1;
       }
-      let d2 = _block2;
+      let d2 = _block$12;
       let d$1 = of2(d2, bent(e2, crit2));
       let d$2 = of2(d$1, armor_at(e2, element2, run_peak(world$2) >= 5));
       let d$3 = of2(d$2, rolled);
-      let _block$12;
-      let $52 = slammed(e2);
-      if ($52) {
-        _block$12 = d$3 + of2(dmg$1, rolled);
-      } else {
-        _block$12 = d$3;
-      }
-      let d$4 = _block$12;
-      let d$5 = max(1, round(d$4) - plate(e2));
       let _block$22;
-      let $62 = protected$(e2);
-      if ($62) {
-        _block$22 = 0;
+      let $72 = slammed(e2);
+      if ($72) {
+        _block$22 = d$3 + of2(dmg$1, rolled);
       } else {
-        _block$22 = d$5;
+        _block$22 = d$3;
       }
-      let d$6 = _block$22;
-      return [seed$2, [e2.id, d$6, crit2]];
+      let d$4 = _block$22;
+      let d$5 = max(1, round(d$4) - plate(e2));
+      let _block$32;
+      let $82 = protected$(e2);
+      if ($82) {
+        _block$32 = 0;
+      } else {
+        _block$32 = d$5;
+      }
+      let d$6 = _block$32;
+      return [[seed$2, hc$1], [e2.id, d$6, crit2]];
     }
   );
-  let seed = $22[0];
-  let rolls = $22[1];
+  let seed;
+  let hit_count;
+  let rolls;
+  rolls = $22[1];
+  seed = $22[0][0];
+  hit_count = $22[0][1];
   let roll3 = /* @__PURE__ */ __name((id3) => {
     let $33 = find(rolls, (r3) => {
       return r3[0] === id3;
@@ -57181,15 +57434,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
         "let_assert",
         FILEPATH4,
         "game",
-        5036,
+        5061,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 162995,
-          end: 163051,
-          pattern_start: 163006,
-          pattern_end: 163011
+          start: 163986,
+          end: 164042,
+          pattern_start: 163997,
+          pattern_end: 164002
         }
       );
     }
@@ -57264,9 +57517,12 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
     p2.mods,
     p2.tree_stats,
     p2.shield,
+    p2.ward,
+    p2.block_regen,
     p2.block_charge,
     p2.crash_wait,
     p2.swings,
+    hit_count,
     p2.risen,
     p2.attack,
     p2.stats,
@@ -57307,24 +57563,159 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
     p2.recoil,
     p2.sig
   );
+  let crits_landed = count(rolls, (r2) => {
+    return r2[2] && r2[1] > 0;
+  });
+  let _block;
+  let $32 = crits_landed > 0 && has_crit_shave(p$1.stats);
+  if ($32) {
+    let shave = crit_shave_time * identity(crits_landed);
+    _block = new Player(
+      p$1.x,
+      p$1.y,
+      p$1.vx,
+      p$1.vy,
+      p$1.grounded,
+      p$1.on_platform,
+      p$1.wall,
+      p$1.facing,
+      p$1.coyote,
+      p$1.jump_buffer,
+      p$1.air_jumps,
+      p$1.dash_time,
+      p$1.carry,
+      p$1.dashes,
+      p$1.aloft,
+      p$1.can_cut,
+      p$1.up_held,
+      p$1.attack_held,
+      p$1.attack_spent,
+      p$1.charge,
+      p$1.fling,
+      p$1.attack_buffer,
+      p$1.down_held,
+      p$1.jumped,
+      p$1.dashed,
+      p$1.air_jumped,
+      p$1.wall_jumped,
+      p$1.float_grace_left,
+      p$1.vaults,
+      p$1.vaulting,
+      p$1.struck,
+      p$1.landed,
+      p$1.plunged,
+      p$1.encore,
+      p$1.pogos,
+      p$1.slam,
+      p$1.conduit,
+      p$1.quick,
+      p$1.rebound,
+      p$1.wall_coyote,
+      p$1.wall_side,
+      p$1.touchdown,
+      p$1.poise,
+      p$1.run,
+      p$1.run_left,
+      p$1.marks,
+      p$1.crossed,
+      p$1.ram,
+      p$1.bashed,
+      p$1.crouch,
+      p$1.primed,
+      p$1.sharp,
+      p$1.crescendo,
+      p$1.grey,
+      p$1.rally,
+      p$1.weapon,
+      map3(
+        p$1.loadout,
+        (s2) => {
+          let $42 = has_timed_wait(s2) && s2.timer > 0;
+          if ($42) {
+            return new Skill(
+              s2.trigger,
+              s2.effect,
+              max3(0, s2.timer - shave)
+            );
+          } else {
+            return s2;
+          }
+        }
+      ),
+      p$1.trained,
+      p$1.class,
+      p$1.allocated,
+      p$1.mods,
+      p$1.tree_stats,
+      p$1.shield,
+      p$1.ward,
+      p$1.block_regen,
+      p$1.block_charge,
+      p$1.crash_wait,
+      p$1.swings,
+      p$1.hit_count,
+      p$1.risen,
+      p$1.attack,
+      p$1.stats,
+      p$1.lvl,
+      p$1.xp,
+      p$1.points,
+      p$1.hp,
+      p$1.invuln,
+      p$1.hurt,
+      p$1.scalded,
+      p$1.rockets,
+      p$1.rocket_coyote,
+      p$1.hexed,
+      p$1.venom,
+      p$1.doses,
+      p$1.rush,
+      p$1.hits,
+      p$1.lunge,
+      p$1.stall,
+      p$1.blessed,
+      p$1.lit,
+      p$1.shadow,
+      p$1.ambush,
+      p$1.hover,
+      p$1.floating,
+      p$1.floated,
+      p$1.down_from_ground,
+      p$1.orbs_away,
+      p$1.curses,
+      p$1.opened,
+      p$1.footholds,
+      p$1.rerolled,
+      p$1.materials,
+      p$1.offer,
+      p$1.route,
+      p$1.banked,
+      p$1.goal_due,
+      p$1.recoil,
+      p$1.sig
+    );
+  } else {
+    _block = p$1;
+  }
+  let p$2 = _block;
   let enemies = map3(
     world$2.enemies,
     (e2) => {
-      let $33 = contains(ids, e2.id);
-      if ($33) {
-        let $42 = push2(e2);
-        let push_x = $42[0];
-        let push_y = $42[1];
+      let $42 = contains(ids, e2.id);
+      if ($42) {
+        let $52 = push2(e2);
+        let push_x = $52[0];
+        let push_y = $52[1];
         let _pipe2 = take_hit(
           e2,
           roll3(e2.id)[1],
           push_x * shove,
           push_y * shove
         );
-        let _pipe$12 = thaw(_pipe2, shatters(p$1, e2));
+        let _pipe$12 = thaw(_pipe2, shatters(p$2, e2));
         return ((e3) => {
-          let $52 = e3.pin.ready;
-          if ($52) {
+          let $62 = e3.pin.ready;
+          if ($62) {
             return new Enemy(
               e3.id,
               e3.kind,
@@ -57393,130 +57784,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
       return e2.hp === 0 && contains(ids, e2.id);
     }
   );
-  let _block;
-  let $32 = !(killed instanceof Empty) && has3(
-    p$1,
-    Rule$KillRefreshesDash$const
-  );
-  if ($32) {
-    _block = new Player(
-      p$1.x,
-      p$1.y,
-      p$1.vx,
-      p$1.vy,
-      p$1.grounded,
-      p$1.on_platform,
-      p$1.wall,
-      p$1.facing,
-      p$1.coyote,
-      p$1.jump_buffer,
-      p$1.air_jumps,
-      p$1.dash_time,
-      p$1.carry,
-      p$1.mods.dashes,
-      p$1.aloft,
-      p$1.can_cut,
-      p$1.up_held,
-      p$1.attack_held,
-      p$1.attack_spent,
-      p$1.charge,
-      p$1.fling,
-      p$1.attack_buffer,
-      p$1.down_held,
-      p$1.jumped,
-      p$1.dashed,
-      p$1.air_jumped,
-      p$1.wall_jumped,
-      p$1.float_grace_left,
-      p$1.vaults,
-      p$1.vaulting,
-      p$1.struck,
-      p$1.landed,
-      p$1.plunged,
-      p$1.encore,
-      p$1.pogos,
-      p$1.slam,
-      p$1.conduit,
-      p$1.quick,
-      p$1.rebound,
-      p$1.wall_coyote,
-      p$1.wall_side,
-      p$1.touchdown,
-      p$1.poise,
-      p$1.run,
-      p$1.run_left,
-      p$1.marks,
-      p$1.crossed,
-      p$1.ram,
-      p$1.bashed,
-      p$1.crouch,
-      p$1.primed,
-      p$1.sharp,
-      p$1.crescendo,
-      p$1.grey,
-      p$1.rally,
-      p$1.weapon,
-      p$1.loadout,
-      p$1.trained,
-      p$1.class,
-      p$1.allocated,
-      p$1.mods,
-      p$1.tree_stats,
-      p$1.shield,
-      p$1.block_charge,
-      p$1.crash_wait,
-      p$1.swings,
-      p$1.risen,
-      p$1.attack,
-      p$1.stats,
-      p$1.lvl,
-      p$1.xp,
-      p$1.points,
-      p$1.hp,
-      p$1.invuln,
-      p$1.hurt,
-      p$1.scalded,
-      p$1.rockets,
-      p$1.rocket_coyote,
-      p$1.hexed,
-      p$1.venom,
-      p$1.doses,
-      p$1.rush,
-      p$1.hits,
-      p$1.lunge,
-      p$1.stall,
-      p$1.blessed,
-      p$1.lit,
-      p$1.shadow,
-      p$1.ambush,
-      p$1.hover,
-      p$1.floating,
-      p$1.floated,
-      p$1.down_from_ground,
-      p$1.orbs_away,
-      p$1.curses,
-      p$1.opened,
-      p$1.footholds,
-      p$1.rerolled,
-      p$1.materials,
-      p$1.offer,
-      p$1.route,
-      p$1.banked,
-      p$1.goal_due,
-      p$1.recoil,
-      p$1.sig
-    );
-  } else {
-    _block = p$1;
-  }
-  let p$2 = _block;
-  let kills = count(killed, (e2) => {
-    return !(e2.kind instanceof Dummy);
-  });
   let _block$1;
-  let $4 = !(targets$1 instanceof Empty) && has3(
+  let $4 = !(killed instanceof Empty) && has3(
     p$2,
-    Rule$Crescendo$const
+    Rule$KillRefreshesDash$const
   );
   if ($4) {
     _block$1 = new Player(
@@ -57533,7 +57804,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
       p$2.air_jumps,
       p$2.dash_time,
       p$2.carry,
-      p$2.dashes,
+      p$2.mods.dashes,
       p$2.aloft,
       p$2.can_cut,
       p$2.up_held,
@@ -57572,7 +57843,7 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
       p$2.crouch,
       p$2.primed,
       p$2.sharp,
-      min(crescendo_hits, p$2.crescendo + 1),
+      p$2.crescendo,
       p$2.grey,
       p$2.rally,
       p$2.weapon,
@@ -57583,9 +57854,12 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
       p$2.mods,
       p$2.tree_stats,
       p$2.shield,
+      p$2.ward,
+      p$2.block_regen,
       p$2.block_charge,
       p$2.crash_wait,
       p$2.swings,
+      p$2.hit_count,
       p$2.risen,
       p$2.attack,
       p$2.stats,
@@ -57630,750 +57904,891 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
     _block$1 = p$2;
   }
   let p$3 = _block$1;
-  let charge2 = p$3.block_charge + kills;
+  let kills = count(killed, (e2) => {
+    return !(e2.kind instanceof Dummy);
+  });
   let _block$2;
-  let $6 = p$3.shield < blocks2(p$3);
-  let $7 = charge2 >= block_kills;
-  if ($6) {
-    if ($7) {
-      _block$2 = [
+  let $5 = !(targets$1 instanceof Empty) && has3(
+    p$3,
+    Rule$Crescendo$const
+  );
+  if ($5) {
+    _block$2 = new Player(
+      p$3.x,
+      p$3.y,
+      p$3.vx,
+      p$3.vy,
+      p$3.grounded,
+      p$3.on_platform,
+      p$3.wall,
+      p$3.facing,
+      p$3.coyote,
+      p$3.jump_buffer,
+      p$3.air_jumps,
+      p$3.dash_time,
+      p$3.carry,
+      p$3.dashes,
+      p$3.aloft,
+      p$3.can_cut,
+      p$3.up_held,
+      p$3.attack_held,
+      p$3.attack_spent,
+      p$3.charge,
+      p$3.fling,
+      p$3.attack_buffer,
+      p$3.down_held,
+      p$3.jumped,
+      p$3.dashed,
+      p$3.air_jumped,
+      p$3.wall_jumped,
+      p$3.float_grace_left,
+      p$3.vaults,
+      p$3.vaulting,
+      p$3.struck,
+      p$3.landed,
+      p$3.plunged,
+      p$3.encore,
+      p$3.pogos,
+      p$3.slam,
+      p$3.conduit,
+      p$3.quick,
+      p$3.rebound,
+      p$3.wall_coyote,
+      p$3.wall_side,
+      p$3.touchdown,
+      p$3.poise,
+      p$3.run,
+      p$3.run_left,
+      p$3.marks,
+      p$3.crossed,
+      p$3.ram,
+      p$3.bashed,
+      p$3.crouch,
+      p$3.primed,
+      p$3.sharp,
+      min(crescendo_hits, p$3.crescendo + 1),
+      p$3.grey,
+      p$3.rally,
+      p$3.weapon,
+      p$3.loadout,
+      p$3.trained,
+      p$3.class,
+      p$3.allocated,
+      p$3.mods,
+      p$3.tree_stats,
+      p$3.shield,
+      p$3.ward,
+      p$3.block_regen,
+      p$3.block_charge,
+      p$3.crash_wait,
+      p$3.swings,
+      p$3.hit_count,
+      p$3.risen,
+      p$3.attack,
+      p$3.stats,
+      p$3.lvl,
+      p$3.xp,
+      p$3.points,
+      p$3.hp,
+      p$3.invuln,
+      p$3.hurt,
+      p$3.scalded,
+      p$3.rockets,
+      p$3.rocket_coyote,
+      p$3.hexed,
+      p$3.venom,
+      p$3.doses,
+      p$3.rush,
+      p$3.hits,
+      p$3.lunge,
+      p$3.stall,
+      p$3.blessed,
+      p$3.lit,
+      p$3.shadow,
+      p$3.ambush,
+      p$3.hover,
+      p$3.floating,
+      p$3.floated,
+      p$3.down_from_ground,
+      p$3.orbs_away,
+      p$3.curses,
+      p$3.opened,
+      p$3.footholds,
+      p$3.rerolled,
+      p$3.materials,
+      p$3.offer,
+      p$3.route,
+      p$3.banked,
+      p$3.goal_due,
+      p$3.recoil,
+      p$3.sig
+    );
+  } else {
+    _block$2 = p$3;
+  }
+  let p$4 = _block$2;
+  let charge2 = p$4.block_charge + kills;
+  let _block$3;
+  let $7 = p$4.shield < blocks2(p$4);
+  let $8 = charge2 >= block_kills;
+  if ($7) {
+    if ($8) {
+      _block$3 = [
         new Player(
-          p$3.x,
-          p$3.y,
-          p$3.vx,
-          p$3.vy,
-          p$3.grounded,
-          p$3.on_platform,
-          p$3.wall,
-          p$3.facing,
-          p$3.coyote,
-          p$3.jump_buffer,
-          p$3.air_jumps,
-          p$3.dash_time,
-          p$3.carry,
-          p$3.dashes,
-          p$3.aloft,
-          p$3.can_cut,
-          p$3.up_held,
-          p$3.attack_held,
-          p$3.attack_spent,
-          p$3.charge,
-          p$3.fling,
-          p$3.attack_buffer,
-          p$3.down_held,
-          p$3.jumped,
-          p$3.dashed,
-          p$3.air_jumped,
-          p$3.wall_jumped,
-          p$3.float_grace_left,
-          p$3.vaults,
-          p$3.vaulting,
-          p$3.struck,
-          p$3.landed,
-          p$3.plunged,
-          p$3.encore,
-          p$3.pogos,
-          p$3.slam,
-          p$3.conduit,
-          p$3.quick,
-          p$3.rebound,
-          p$3.wall_coyote,
-          p$3.wall_side,
-          p$3.touchdown,
-          p$3.poise,
-          p$3.run,
-          p$3.run_left,
-          p$3.marks,
-          p$3.crossed,
-          p$3.ram,
-          p$3.bashed,
-          p$3.crouch,
-          p$3.primed,
-          p$3.sharp,
-          p$3.crescendo,
-          p$3.grey,
-          p$3.rally,
-          p$3.weapon,
-          p$3.loadout,
-          p$3.trained,
-          p$3.class,
-          p$3.allocated,
-          p$3.mods,
-          p$3.tree_stats,
-          p$3.shield + 1,
+          p$4.x,
+          p$4.y,
+          p$4.vx,
+          p$4.vy,
+          p$4.grounded,
+          p$4.on_platform,
+          p$4.wall,
+          p$4.facing,
+          p$4.coyote,
+          p$4.jump_buffer,
+          p$4.air_jumps,
+          p$4.dash_time,
+          p$4.carry,
+          p$4.dashes,
+          p$4.aloft,
+          p$4.can_cut,
+          p$4.up_held,
+          p$4.attack_held,
+          p$4.attack_spent,
+          p$4.charge,
+          p$4.fling,
+          p$4.attack_buffer,
+          p$4.down_held,
+          p$4.jumped,
+          p$4.dashed,
+          p$4.air_jumped,
+          p$4.wall_jumped,
+          p$4.float_grace_left,
+          p$4.vaults,
+          p$4.vaulting,
+          p$4.struck,
+          p$4.landed,
+          p$4.plunged,
+          p$4.encore,
+          p$4.pogos,
+          p$4.slam,
+          p$4.conduit,
+          p$4.quick,
+          p$4.rebound,
+          p$4.wall_coyote,
+          p$4.wall_side,
+          p$4.touchdown,
+          p$4.poise,
+          p$4.run,
+          p$4.run_left,
+          p$4.marks,
+          p$4.crossed,
+          p$4.ram,
+          p$4.bashed,
+          p$4.crouch,
+          p$4.primed,
+          p$4.sharp,
+          p$4.crescendo,
+          p$4.grey,
+          p$4.rally,
+          p$4.weapon,
+          p$4.loadout,
+          p$4.trained,
+          p$4.class,
+          p$4.allocated,
+          p$4.mods,
+          p$4.tree_stats,
+          p$4.shield + 1,
+          p$4.ward,
+          p$4.block_regen,
           0,
-          p$3.crash_wait,
-          p$3.swings,
-          p$3.risen,
-          p$3.attack,
-          p$3.stats,
-          p$3.lvl,
-          p$3.xp,
-          p$3.points,
-          p$3.hp,
-          p$3.invuln,
-          p$3.hurt,
-          p$3.scalded,
-          p$3.rockets,
-          p$3.rocket_coyote,
-          p$3.hexed,
-          p$3.venom,
-          p$3.doses,
-          p$3.rush,
-          p$3.hits,
-          p$3.lunge,
-          p$3.stall,
-          p$3.blessed,
-          p$3.lit,
-          p$3.shadow,
-          p$3.ambush,
-          p$3.hover,
-          p$3.floating,
-          p$3.floated,
-          p$3.down_from_ground,
-          p$3.orbs_away,
-          p$3.curses,
-          p$3.opened,
-          p$3.footholds,
-          p$3.rerolled,
-          p$3.materials,
-          p$3.offer,
-          p$3.route,
-          p$3.banked,
-          p$3.goal_due,
-          p$3.recoil,
-          p$3.sig
+          p$4.crash_wait,
+          p$4.swings,
+          p$4.hit_count,
+          p$4.risen,
+          p$4.attack,
+          p$4.stats,
+          p$4.lvl,
+          p$4.xp,
+          p$4.points,
+          p$4.hp,
+          p$4.invuln,
+          p$4.hurt,
+          p$4.scalded,
+          p$4.rockets,
+          p$4.rocket_coyote,
+          p$4.hexed,
+          p$4.venom,
+          p$4.doses,
+          p$4.rush,
+          p$4.hits,
+          p$4.lunge,
+          p$4.stall,
+          p$4.blessed,
+          p$4.lit,
+          p$4.shadow,
+          p$4.ambush,
+          p$4.hover,
+          p$4.floating,
+          p$4.floated,
+          p$4.down_from_ground,
+          p$4.orbs_away,
+          p$4.curses,
+          p$4.opened,
+          p$4.footholds,
+          p$4.rerolled,
+          p$4.materials,
+          p$4.offer,
+          p$4.route,
+          p$4.banked,
+          p$4.goal_due,
+          p$4.recoil,
+          p$4.sig
         ),
         prepend(new Said("Block ready"), List$Empty$const)
       ];
     } else {
-      _block$2 = [
+      _block$3 = [
         new Player(
-          p$3.x,
-          p$3.y,
-          p$3.vx,
-          p$3.vy,
-          p$3.grounded,
-          p$3.on_platform,
-          p$3.wall,
-          p$3.facing,
-          p$3.coyote,
-          p$3.jump_buffer,
-          p$3.air_jumps,
-          p$3.dash_time,
-          p$3.carry,
-          p$3.dashes,
-          p$3.aloft,
-          p$3.can_cut,
-          p$3.up_held,
-          p$3.attack_held,
-          p$3.attack_spent,
-          p$3.charge,
-          p$3.fling,
-          p$3.attack_buffer,
-          p$3.down_held,
-          p$3.jumped,
-          p$3.dashed,
-          p$3.air_jumped,
-          p$3.wall_jumped,
-          p$3.float_grace_left,
-          p$3.vaults,
-          p$3.vaulting,
-          p$3.struck,
-          p$3.landed,
-          p$3.plunged,
-          p$3.encore,
-          p$3.pogos,
-          p$3.slam,
-          p$3.conduit,
-          p$3.quick,
-          p$3.rebound,
-          p$3.wall_coyote,
-          p$3.wall_side,
-          p$3.touchdown,
-          p$3.poise,
-          p$3.run,
-          p$3.run_left,
-          p$3.marks,
-          p$3.crossed,
-          p$3.ram,
-          p$3.bashed,
-          p$3.crouch,
-          p$3.primed,
-          p$3.sharp,
-          p$3.crescendo,
-          p$3.grey,
-          p$3.rally,
-          p$3.weapon,
-          p$3.loadout,
-          p$3.trained,
-          p$3.class,
-          p$3.allocated,
-          p$3.mods,
-          p$3.tree_stats,
-          p$3.shield,
+          p$4.x,
+          p$4.y,
+          p$4.vx,
+          p$4.vy,
+          p$4.grounded,
+          p$4.on_platform,
+          p$4.wall,
+          p$4.facing,
+          p$4.coyote,
+          p$4.jump_buffer,
+          p$4.air_jumps,
+          p$4.dash_time,
+          p$4.carry,
+          p$4.dashes,
+          p$4.aloft,
+          p$4.can_cut,
+          p$4.up_held,
+          p$4.attack_held,
+          p$4.attack_spent,
+          p$4.charge,
+          p$4.fling,
+          p$4.attack_buffer,
+          p$4.down_held,
+          p$4.jumped,
+          p$4.dashed,
+          p$4.air_jumped,
+          p$4.wall_jumped,
+          p$4.float_grace_left,
+          p$4.vaults,
+          p$4.vaulting,
+          p$4.struck,
+          p$4.landed,
+          p$4.plunged,
+          p$4.encore,
+          p$4.pogos,
+          p$4.slam,
+          p$4.conduit,
+          p$4.quick,
+          p$4.rebound,
+          p$4.wall_coyote,
+          p$4.wall_side,
+          p$4.touchdown,
+          p$4.poise,
+          p$4.run,
+          p$4.run_left,
+          p$4.marks,
+          p$4.crossed,
+          p$4.ram,
+          p$4.bashed,
+          p$4.crouch,
+          p$4.primed,
+          p$4.sharp,
+          p$4.crescendo,
+          p$4.grey,
+          p$4.rally,
+          p$4.weapon,
+          p$4.loadout,
+          p$4.trained,
+          p$4.class,
+          p$4.allocated,
+          p$4.mods,
+          p$4.tree_stats,
+          p$4.shield,
+          p$4.ward,
+          p$4.block_regen,
           charge2,
-          p$3.crash_wait,
-          p$3.swings,
-          p$3.risen,
-          p$3.attack,
-          p$3.stats,
-          p$3.lvl,
-          p$3.xp,
-          p$3.points,
-          p$3.hp,
-          p$3.invuln,
-          p$3.hurt,
-          p$3.scalded,
-          p$3.rockets,
-          p$3.rocket_coyote,
-          p$3.hexed,
-          p$3.venom,
-          p$3.doses,
-          p$3.rush,
-          p$3.hits,
-          p$3.lunge,
-          p$3.stall,
-          p$3.blessed,
-          p$3.lit,
-          p$3.shadow,
-          p$3.ambush,
-          p$3.hover,
-          p$3.floating,
-          p$3.floated,
-          p$3.down_from_ground,
-          p$3.orbs_away,
-          p$3.curses,
-          p$3.opened,
-          p$3.footholds,
-          p$3.rerolled,
-          p$3.materials,
-          p$3.offer,
-          p$3.route,
-          p$3.banked,
-          p$3.goal_due,
-          p$3.recoil,
-          p$3.sig
+          p$4.crash_wait,
+          p$4.swings,
+          p$4.hit_count,
+          p$4.risen,
+          p$4.attack,
+          p$4.stats,
+          p$4.lvl,
+          p$4.xp,
+          p$4.points,
+          p$4.hp,
+          p$4.invuln,
+          p$4.hurt,
+          p$4.scalded,
+          p$4.rockets,
+          p$4.rocket_coyote,
+          p$4.hexed,
+          p$4.venom,
+          p$4.doses,
+          p$4.rush,
+          p$4.hits,
+          p$4.lunge,
+          p$4.stall,
+          p$4.blessed,
+          p$4.lit,
+          p$4.shadow,
+          p$4.ambush,
+          p$4.hover,
+          p$4.floating,
+          p$4.floated,
+          p$4.down_from_ground,
+          p$4.orbs_away,
+          p$4.curses,
+          p$4.opened,
+          p$4.footholds,
+          p$4.rerolled,
+          p$4.materials,
+          p$4.offer,
+          p$4.route,
+          p$4.banked,
+          p$4.goal_due,
+          p$4.recoil,
+          p$4.sig
         ),
         List$Empty$const
       ];
     }
   } else {
-    _block$2 = [
+    _block$3 = [
       new Player(
-        p$3.x,
-        p$3.y,
-        p$3.vx,
-        p$3.vy,
-        p$3.grounded,
-        p$3.on_platform,
-        p$3.wall,
-        p$3.facing,
-        p$3.coyote,
-        p$3.jump_buffer,
-        p$3.air_jumps,
-        p$3.dash_time,
-        p$3.carry,
-        p$3.dashes,
-        p$3.aloft,
-        p$3.can_cut,
-        p$3.up_held,
-        p$3.attack_held,
-        p$3.attack_spent,
-        p$3.charge,
-        p$3.fling,
-        p$3.attack_buffer,
-        p$3.down_held,
-        p$3.jumped,
-        p$3.dashed,
-        p$3.air_jumped,
-        p$3.wall_jumped,
-        p$3.float_grace_left,
-        p$3.vaults,
-        p$3.vaulting,
-        p$3.struck,
-        p$3.landed,
-        p$3.plunged,
-        p$3.encore,
-        p$3.pogos,
-        p$3.slam,
-        p$3.conduit,
-        p$3.quick,
-        p$3.rebound,
-        p$3.wall_coyote,
-        p$3.wall_side,
-        p$3.touchdown,
-        p$3.poise,
-        p$3.run,
-        p$3.run_left,
-        p$3.marks,
-        p$3.crossed,
-        p$3.ram,
-        p$3.bashed,
-        p$3.crouch,
-        p$3.primed,
-        p$3.sharp,
-        p$3.crescendo,
-        p$3.grey,
-        p$3.rally,
-        p$3.weapon,
-        p$3.loadout,
-        p$3.trained,
-        p$3.class,
-        p$3.allocated,
-        p$3.mods,
-        p$3.tree_stats,
-        p$3.shield,
+        p$4.x,
+        p$4.y,
+        p$4.vx,
+        p$4.vy,
+        p$4.grounded,
+        p$4.on_platform,
+        p$4.wall,
+        p$4.facing,
+        p$4.coyote,
+        p$4.jump_buffer,
+        p$4.air_jumps,
+        p$4.dash_time,
+        p$4.carry,
+        p$4.dashes,
+        p$4.aloft,
+        p$4.can_cut,
+        p$4.up_held,
+        p$4.attack_held,
+        p$4.attack_spent,
+        p$4.charge,
+        p$4.fling,
+        p$4.attack_buffer,
+        p$4.down_held,
+        p$4.jumped,
+        p$4.dashed,
+        p$4.air_jumped,
+        p$4.wall_jumped,
+        p$4.float_grace_left,
+        p$4.vaults,
+        p$4.vaulting,
+        p$4.struck,
+        p$4.landed,
+        p$4.plunged,
+        p$4.encore,
+        p$4.pogos,
+        p$4.slam,
+        p$4.conduit,
+        p$4.quick,
+        p$4.rebound,
+        p$4.wall_coyote,
+        p$4.wall_side,
+        p$4.touchdown,
+        p$4.poise,
+        p$4.run,
+        p$4.run_left,
+        p$4.marks,
+        p$4.crossed,
+        p$4.ram,
+        p$4.bashed,
+        p$4.crouch,
+        p$4.primed,
+        p$4.sharp,
+        p$4.crescendo,
+        p$4.grey,
+        p$4.rally,
+        p$4.weapon,
+        p$4.loadout,
+        p$4.trained,
+        p$4.class,
+        p$4.allocated,
+        p$4.mods,
+        p$4.tree_stats,
+        p$4.shield,
+        p$4.ward,
+        p$4.block_regen,
         0,
-        p$3.crash_wait,
-        p$3.swings,
-        p$3.risen,
-        p$3.attack,
-        p$3.stats,
-        p$3.lvl,
-        p$3.xp,
-        p$3.points,
-        p$3.hp,
-        p$3.invuln,
-        p$3.hurt,
-        p$3.scalded,
-        p$3.rockets,
-        p$3.rocket_coyote,
-        p$3.hexed,
-        p$3.venom,
-        p$3.doses,
-        p$3.rush,
-        p$3.hits,
-        p$3.lunge,
-        p$3.stall,
-        p$3.blessed,
-        p$3.lit,
-        p$3.shadow,
-        p$3.ambush,
-        p$3.hover,
-        p$3.floating,
-        p$3.floated,
-        p$3.down_from_ground,
-        p$3.orbs_away,
-        p$3.curses,
-        p$3.opened,
-        p$3.footholds,
-        p$3.rerolled,
-        p$3.materials,
-        p$3.offer,
-        p$3.route,
-        p$3.banked,
-        p$3.goal_due,
-        p$3.recoil,
-        p$3.sig
+        p$4.crash_wait,
+        p$4.swings,
+        p$4.hit_count,
+        p$4.risen,
+        p$4.attack,
+        p$4.stats,
+        p$4.lvl,
+        p$4.xp,
+        p$4.points,
+        p$4.hp,
+        p$4.invuln,
+        p$4.hurt,
+        p$4.scalded,
+        p$4.rockets,
+        p$4.rocket_coyote,
+        p$4.hexed,
+        p$4.venom,
+        p$4.doses,
+        p$4.rush,
+        p$4.hits,
+        p$4.lunge,
+        p$4.stall,
+        p$4.blessed,
+        p$4.lit,
+        p$4.shadow,
+        p$4.ambush,
+        p$4.hover,
+        p$4.floating,
+        p$4.floated,
+        p$4.down_from_ground,
+        p$4.orbs_away,
+        p$4.curses,
+        p$4.opened,
+        p$4.footholds,
+        p$4.rerolled,
+        p$4.materials,
+        p$4.offer,
+        p$4.route,
+        p$4.banked,
+        p$4.goal_due,
+        p$4.recoil,
+        p$4.sig
       ),
       List$Empty$const
     ];
   }
-  let $5 = _block$2;
-  let p$4 = $5[0];
-  let ready2 = $5[1];
-  let _block$3;
-  let $8 = has3(p$4, Rule$Bloodlust$const);
-  if ($8) {
-    _block$3 = min(
-      max_hp3(p$4),
-      p$4.hp + kills * max(
-        3,
-        globalThis.Math.trunc(max_hp3(p$4) * 6 / 100)
-      )
-    ) - p$4.hp;
-  } else {
-    _block$3 = 0;
-  }
-  let fed = _block$3;
-  let p$5 = new Player(
-    p$4.x,
-    p$4.y,
-    p$4.vx,
-    p$4.vy,
-    p$4.grounded,
-    p$4.on_platform,
-    p$4.wall,
-    p$4.facing,
-    p$4.coyote,
-    p$4.jump_buffer,
-    p$4.air_jumps,
-    p$4.dash_time,
-    p$4.carry,
-    p$4.dashes,
-    p$4.aloft,
-    p$4.can_cut,
-    p$4.up_held,
-    p$4.attack_held,
-    p$4.attack_spent,
-    p$4.charge,
-    p$4.fling,
-    p$4.attack_buffer,
-    p$4.down_held,
-    p$4.jumped,
-    p$4.dashed,
-    p$4.air_jumped,
-    p$4.wall_jumped,
-    p$4.float_grace_left,
-    p$4.vaults,
-    p$4.vaulting,
-    p$4.struck,
-    p$4.landed,
-    p$4.plunged,
-    p$4.encore,
-    p$4.pogos,
-    p$4.slam,
-    p$4.conduit,
-    p$4.quick,
-    p$4.rebound,
-    p$4.wall_coyote,
-    p$4.wall_side,
-    p$4.touchdown,
-    p$4.poise,
-    p$4.run,
-    p$4.run_left,
-    p$4.marks,
-    p$4.crossed,
-    p$4.ram,
-    p$4.bashed,
-    p$4.crouch,
-    p$4.primed,
-    p$4.sharp,
-    p$4.crescendo,
-    p$4.grey,
-    p$4.rally,
-    p$4.weapon,
-    p$4.loadout,
-    p$4.trained,
-    p$4.class,
-    p$4.allocated,
-    p$4.mods,
-    p$4.tree_stats,
-    p$4.shield,
-    p$4.block_charge,
-    p$4.crash_wait,
-    p$4.swings,
-    p$4.risen,
-    p$4.attack,
-    p$4.stats,
-    p$4.lvl,
-    p$4.xp,
-    p$4.points,
-    p$4.hp + fed,
-    p$4.invuln,
-    p$4.hurt,
-    p$4.scalded,
-    p$4.rockets,
-    p$4.rocket_coyote,
-    p$4.hexed,
-    p$4.venom,
-    p$4.doses,
-    p$4.rush,
-    p$4.hits,
-    p$4.lunge,
-    p$4.stall,
-    p$4.blessed,
-    p$4.lit,
-    p$4.shadow,
-    p$4.ambush,
-    p$4.hover,
-    p$4.floating,
-    p$4.floated,
-    p$4.down_from_ground,
-    p$4.orbs_away,
-    p$4.curses,
-    p$4.opened,
-    p$4.footholds,
-    p$4.rerolled,
-    p$4.materials,
-    p$4.offer,
-    p$4.route,
-    p$4.banked,
-    p$4.goal_due,
-    p$4.recoil,
-    p$4.sig
-  );
+  let $6 = _block$3;
+  let p$5 = $6[0];
+  let ready2 = $6[1];
   let _block$4;
+  let $9 = has3(p$5, Rule$Bloodlust$const);
+  if ($9) {
+    _block$4 = min(
+      max_hp3(p$5),
+      p$5.hp + kills * max(
+        3,
+        globalThis.Math.trunc(max_hp3(p$5) * 6 / 100)
+      )
+    ) - p$5.hp;
+  } else {
+    _block$4 = 0;
+  }
+  let fed = _block$4;
+  let p$6 = new Player(
+    p$5.x,
+    p$5.y,
+    p$5.vx,
+    p$5.vy,
+    p$5.grounded,
+    p$5.on_platform,
+    p$5.wall,
+    p$5.facing,
+    p$5.coyote,
+    p$5.jump_buffer,
+    p$5.air_jumps,
+    p$5.dash_time,
+    p$5.carry,
+    p$5.dashes,
+    p$5.aloft,
+    p$5.can_cut,
+    p$5.up_held,
+    p$5.attack_held,
+    p$5.attack_spent,
+    p$5.charge,
+    p$5.fling,
+    p$5.attack_buffer,
+    p$5.down_held,
+    p$5.jumped,
+    p$5.dashed,
+    p$5.air_jumped,
+    p$5.wall_jumped,
+    p$5.float_grace_left,
+    p$5.vaults,
+    p$5.vaulting,
+    p$5.struck,
+    p$5.landed,
+    p$5.plunged,
+    p$5.encore,
+    p$5.pogos,
+    p$5.slam,
+    p$5.conduit,
+    p$5.quick,
+    p$5.rebound,
+    p$5.wall_coyote,
+    p$5.wall_side,
+    p$5.touchdown,
+    p$5.poise,
+    p$5.run,
+    p$5.run_left,
+    p$5.marks,
+    p$5.crossed,
+    p$5.ram,
+    p$5.bashed,
+    p$5.crouch,
+    p$5.primed,
+    p$5.sharp,
+    p$5.crescendo,
+    p$5.grey,
+    p$5.rally,
+    p$5.weapon,
+    p$5.loadout,
+    p$5.trained,
+    p$5.class,
+    p$5.allocated,
+    p$5.mods,
+    p$5.tree_stats,
+    p$5.shield,
+    p$5.ward,
+    p$5.block_regen,
+    p$5.block_charge,
+    p$5.crash_wait,
+    p$5.swings,
+    p$5.hit_count,
+    p$5.risen,
+    p$5.attack,
+    p$5.stats,
+    p$5.lvl,
+    p$5.xp,
+    p$5.points,
+    p$5.hp + fed,
+    p$5.invuln,
+    p$5.hurt,
+    p$5.scalded,
+    p$5.rockets,
+    p$5.rocket_coyote,
+    p$5.hexed,
+    p$5.venom,
+    p$5.doses,
+    p$5.rush,
+    p$5.hits,
+    p$5.lunge,
+    p$5.stall,
+    p$5.blessed,
+    p$5.lit,
+    p$5.shadow,
+    p$5.ambush,
+    p$5.hover,
+    p$5.floating,
+    p$5.floated,
+    p$5.down_from_ground,
+    p$5.orbs_away,
+    p$5.curses,
+    p$5.opened,
+    p$5.footholds,
+    p$5.rerolled,
+    p$5.materials,
+    p$5.offer,
+    p$5.route,
+    p$5.banked,
+    p$5.goal_due,
+    p$5.recoil,
+    p$5.sig
+  );
+  let _block$5;
   let _pipe = min(
-    rally_grey(p$5),
+    rally_grey(p$6),
     fold2(rolls, 0, (sum3, r2) => {
       return sum3 + r2[1];
     })
   );
-  let _pipe$1 = min(_pipe, max_hp3(p$5) - p$5.hp);
-  _block$4 = max(_pipe$1, 0);
-  let rallied = _block$4;
-  let _block$5;
-  let $9 = rallied > 0;
-  if ($9) {
-    _block$5 = new Player(
-      p$5.x,
-      p$5.y,
-      p$5.vx,
-      p$5.vy,
-      p$5.grounded,
-      p$5.on_platform,
-      p$5.wall,
-      p$5.facing,
-      p$5.coyote,
-      p$5.jump_buffer,
-      p$5.air_jumps,
-      p$5.dash_time,
-      p$5.carry,
-      p$5.dashes,
-      p$5.aloft,
-      p$5.can_cut,
-      p$5.up_held,
-      p$5.attack_held,
-      p$5.attack_spent,
-      p$5.charge,
-      p$5.fling,
-      p$5.attack_buffer,
-      p$5.down_held,
-      p$5.jumped,
-      p$5.dashed,
-      p$5.air_jumped,
-      p$5.wall_jumped,
-      p$5.float_grace_left,
-      p$5.vaults,
-      p$5.vaulting,
-      p$5.struck,
-      p$5.landed,
-      p$5.plunged,
-      p$5.encore,
-      p$5.pogos,
-      p$5.slam,
-      p$5.conduit,
-      p$5.quick,
-      p$5.rebound,
-      p$5.wall_coyote,
-      p$5.wall_side,
-      p$5.touchdown,
-      p$5.poise,
-      p$5.run,
-      p$5.run_left,
-      p$5.marks,
-      p$5.crossed,
-      p$5.ram,
-      p$5.bashed,
-      p$5.crouch,
-      p$5.primed,
-      p$5.sharp,
-      p$5.crescendo,
-      p$5.grey - rallied,
-      p$5.rally,
-      p$5.weapon,
-      p$5.loadout,
-      p$5.trained,
-      p$5.class,
-      p$5.allocated,
-      p$5.mods,
-      p$5.tree_stats,
-      p$5.shield,
-      p$5.block_charge,
-      p$5.crash_wait,
-      p$5.swings,
-      p$5.risen,
-      p$5.attack,
-      p$5.stats,
-      p$5.lvl,
-      p$5.xp,
-      p$5.points,
-      p$5.hp + rallied,
-      p$5.invuln,
-      p$5.hurt,
-      p$5.scalded,
-      p$5.rockets,
-      p$5.rocket_coyote,
-      p$5.hexed,
-      p$5.venom,
-      p$5.doses,
-      p$5.rush,
-      p$5.hits,
-      p$5.lunge,
-      p$5.stall,
-      p$5.blessed,
-      p$5.lit,
-      p$5.shadow,
-      p$5.ambush,
-      p$5.hover,
-      p$5.floating,
-      p$5.floated,
-      p$5.down_from_ground,
-      p$5.orbs_away,
-      p$5.curses,
-      p$5.opened,
-      p$5.footholds,
-      p$5.rerolled,
-      p$5.materials,
-      p$5.offer,
-      p$5.route,
-      p$5.banked,
-      p$5.goal_due,
-      p$5.recoil,
-      p$5.sig
+  let _pipe$1 = min(_pipe, max_hp3(p$6) - p$6.hp);
+  _block$5 = max(_pipe$1, 0);
+  let rallied = _block$5;
+  let _block$6;
+  let $10 = rallied > 0;
+  if ($10) {
+    _block$6 = new Player(
+      p$6.x,
+      p$6.y,
+      p$6.vx,
+      p$6.vy,
+      p$6.grounded,
+      p$6.on_platform,
+      p$6.wall,
+      p$6.facing,
+      p$6.coyote,
+      p$6.jump_buffer,
+      p$6.air_jumps,
+      p$6.dash_time,
+      p$6.carry,
+      p$6.dashes,
+      p$6.aloft,
+      p$6.can_cut,
+      p$6.up_held,
+      p$6.attack_held,
+      p$6.attack_spent,
+      p$6.charge,
+      p$6.fling,
+      p$6.attack_buffer,
+      p$6.down_held,
+      p$6.jumped,
+      p$6.dashed,
+      p$6.air_jumped,
+      p$6.wall_jumped,
+      p$6.float_grace_left,
+      p$6.vaults,
+      p$6.vaulting,
+      p$6.struck,
+      p$6.landed,
+      p$6.plunged,
+      p$6.encore,
+      p$6.pogos,
+      p$6.slam,
+      p$6.conduit,
+      p$6.quick,
+      p$6.rebound,
+      p$6.wall_coyote,
+      p$6.wall_side,
+      p$6.touchdown,
+      p$6.poise,
+      p$6.run,
+      p$6.run_left,
+      p$6.marks,
+      p$6.crossed,
+      p$6.ram,
+      p$6.bashed,
+      p$6.crouch,
+      p$6.primed,
+      p$6.sharp,
+      p$6.crescendo,
+      p$6.grey - rallied,
+      p$6.rally,
+      p$6.weapon,
+      p$6.loadout,
+      p$6.trained,
+      p$6.class,
+      p$6.allocated,
+      p$6.mods,
+      p$6.tree_stats,
+      p$6.shield,
+      p$6.ward,
+      p$6.block_regen,
+      p$6.block_charge,
+      p$6.crash_wait,
+      p$6.swings,
+      p$6.hit_count,
+      p$6.risen,
+      p$6.attack,
+      p$6.stats,
+      p$6.lvl,
+      p$6.xp,
+      p$6.points,
+      p$6.hp + rallied,
+      p$6.invuln,
+      p$6.hurt,
+      p$6.scalded,
+      p$6.rockets,
+      p$6.rocket_coyote,
+      p$6.hexed,
+      p$6.venom,
+      p$6.doses,
+      p$6.rush,
+      p$6.hits,
+      p$6.lunge,
+      p$6.stall,
+      p$6.blessed,
+      p$6.lit,
+      p$6.shadow,
+      p$6.ambush,
+      p$6.hover,
+      p$6.floating,
+      p$6.floated,
+      p$6.down_from_ground,
+      p$6.orbs_away,
+      p$6.curses,
+      p$6.opened,
+      p$6.footholds,
+      p$6.rerolled,
+      p$6.materials,
+      p$6.offer,
+      p$6.route,
+      p$6.banked,
+      p$6.goal_due,
+      p$6.recoil,
+      p$6.sig
     );
   } else {
-    _block$5 = p$5;
+    _block$6 = p$6;
   }
-  let p$6 = _block$5;
+  let p$7 = _block$6;
   let riposted = filter_map(
     targets$1,
     (e2) => {
-      let $102 = riposte(p$6, e2);
-      if ($102) {
+      let $112 = riposte(p$7, e2);
+      if ($112) {
         return new Ok(e2.id);
       } else {
         return new Error2(void 0);
       }
     }
   );
-  let p$7 = new Player(
-    p$6.x,
-    p$6.y,
-    p$6.vx,
-    p$6.vy,
-    p$6.grounded,
-    p$6.on_platform,
-    p$6.wall,
-    p$6.facing,
-    p$6.coyote,
-    p$6.jump_buffer,
-    p$6.air_jumps,
-    p$6.dash_time,
-    p$6.carry,
-    p$6.dashes,
-    p$6.aloft,
-    p$6.can_cut,
-    p$6.up_held,
-    p$6.attack_held,
-    p$6.attack_spent,
-    p$6.charge,
-    p$6.fling,
-    p$6.attack_buffer,
-    p$6.down_held,
-    p$6.jumped,
-    p$6.dashed,
-    p$6.air_jumped,
-    p$6.wall_jumped,
-    p$6.float_grace_left,
-    p$6.vaults,
-    p$6.vaulting,
-    p$6.struck,
-    p$6.landed,
-    p$6.plunged,
-    p$6.encore,
-    p$6.pogos,
-    p$6.slam,
-    p$6.conduit,
-    p$6.quick,
-    p$6.rebound,
-    p$6.wall_coyote,
-    p$6.wall_side,
-    p$6.touchdown,
-    p$6.poise,
-    p$6.run,
-    p$6.run_left,
-    p$6.marks,
+  let p$8 = new Player(
+    p$7.x,
+    p$7.y,
+    p$7.vx,
+    p$7.vy,
+    p$7.grounded,
+    p$7.on_platform,
+    p$7.wall,
+    p$7.facing,
+    p$7.coyote,
+    p$7.jump_buffer,
+    p$7.air_jumps,
+    p$7.dash_time,
+    p$7.carry,
+    p$7.dashes,
+    p$7.aloft,
+    p$7.can_cut,
+    p$7.up_held,
+    p$7.attack_held,
+    p$7.attack_spent,
+    p$7.charge,
+    p$7.fling,
+    p$7.attack_buffer,
+    p$7.down_held,
+    p$7.jumped,
+    p$7.dashed,
+    p$7.air_jumped,
+    p$7.wall_jumped,
+    p$7.float_grace_left,
+    p$7.vaults,
+    p$7.vaulting,
+    p$7.struck,
+    p$7.landed,
+    p$7.plunged,
+    p$7.encore,
+    p$7.pogos,
+    p$7.slam,
+    p$7.conduit,
+    p$7.quick,
+    p$7.rebound,
+    p$7.wall_coyote,
+    p$7.wall_side,
+    p$7.touchdown,
+    p$7.poise,
+    p$7.run,
+    p$7.run_left,
+    p$7.marks,
     map3(
-      p$6.crossed,
+      p$7.crossed,
       (c2) => {
-        let $102 = contains(riposted, c2[0]);
-        if ($102) {
+        let $112 = contains(riposted, c2[0]);
+        if ($112) {
           return [c2[0], riposte_wait];
         } else {
           return c2;
         }
       }
     ),
-    p$6.ram,
-    p$6.bashed,
-    p$6.crouch,
-    p$6.primed,
-    p$6.sharp,
-    p$6.crescendo,
-    p$6.grey,
-    p$6.rally,
-    p$6.weapon,
-    p$6.loadout,
-    p$6.trained,
-    p$6.class,
-    p$6.allocated,
-    p$6.mods,
-    p$6.tree_stats,
-    p$6.shield,
-    p$6.block_charge,
-    p$6.crash_wait,
-    p$6.swings,
-    p$6.risen,
-    p$6.attack,
-    p$6.stats,
-    p$6.lvl,
-    p$6.xp,
-    p$6.points,
-    p$6.hp,
-    p$6.invuln,
-    p$6.hurt,
-    p$6.scalded,
-    p$6.rockets,
-    p$6.rocket_coyote,
-    p$6.hexed,
-    p$6.venom,
-    p$6.doses,
-    p$6.rush,
-    p$6.hits,
-    p$6.lunge,
-    p$6.stall,
-    p$6.blessed,
-    p$6.lit,
-    p$6.shadow,
-    p$6.ambush,
-    p$6.hover,
-    p$6.floating,
-    p$6.floated,
-    p$6.down_from_ground,
-    p$6.orbs_away,
-    p$6.curses,
-    p$6.opened,
-    p$6.footholds,
-    p$6.rerolled,
-    p$6.materials,
-    p$6.offer,
-    p$6.route,
-    p$6.banked,
-    p$6.goal_due,
-    p$6.recoil,
-    p$6.sig
+    p$7.ram,
+    p$7.bashed,
+    p$7.crouch,
+    p$7.primed,
+    p$7.sharp,
+    p$7.crescendo,
+    p$7.grey,
+    p$7.rally,
+    p$7.weapon,
+    p$7.loadout,
+    p$7.trained,
+    p$7.class,
+    p$7.allocated,
+    p$7.mods,
+    p$7.tree_stats,
+    p$7.shield,
+    p$7.ward,
+    p$7.block_regen,
+    p$7.block_charge,
+    p$7.crash_wait,
+    p$7.swings,
+    p$7.hit_count,
+    p$7.risen,
+    p$7.attack,
+    p$7.stats,
+    p$7.lvl,
+    p$7.xp,
+    p$7.points,
+    p$7.hp,
+    p$7.invuln,
+    p$7.hurt,
+    p$7.scalded,
+    p$7.rockets,
+    p$7.rocket_coyote,
+    p$7.hexed,
+    p$7.venom,
+    p$7.doses,
+    p$7.rush,
+    p$7.hits,
+    p$7.lunge,
+    p$7.stall,
+    p$7.blessed,
+    p$7.lit,
+    p$7.shadow,
+    p$7.ambush,
+    p$7.hover,
+    p$7.floating,
+    p$7.floated,
+    p$7.down_from_ground,
+    p$7.orbs_away,
+    p$7.curses,
+    p$7.opened,
+    p$7.footholds,
+    p$7.rerolled,
+    p$7.materials,
+    p$7.offer,
+    p$7.route,
+    p$7.banked,
+    p$7.goal_due,
+    p$7.recoil,
+    p$7.sig
   );
-  let _block$6;
-  if (riposted instanceof Empty) {
-    _block$6 = ready2;
-  } else {
-    _block$6 = prepend(new Said("Riposte!"), ready2);
-  }
-  let ready$1 = _block$6;
   let _block$7;
-  let $10 = fed + rallied > 0;
-  if ($10) {
-    _block$7 = prepend(
-      new Healed(p$7.x, p$7.y + height2, fed + rallied),
+  if (riposted instanceof Empty) {
+    _block$7 = ready2;
+  } else {
+    _block$7 = prepend(new Said("Riposte!"), ready2);
+  }
+  let ready$1 = _block$7;
+  let _block$8;
+  let $11 = fed + rallied > 0;
+  if ($11) {
+    _block$8 = prepend(
+      new Healed(p$8.x, p$8.y + height2, fed + rallied),
       ready$1
     );
   } else {
-    _block$7 = ready$1;
+    _block$8 = ready$1;
   }
-  let ready$2 = _block$7;
+  let ready$2 = _block$8;
   let hits2 = map3(
     targets$1,
     (e2) => {
       let b2 = body(e2);
-      let $11 = roll3(e2.id);
-      let d2 = $11[1];
-      let crit2 = $11[2];
-      let $12 = push2(e2);
-      let way_x = $12[0];
-      let way_y = $12[1];
+      let $12 = roll3(e2.id);
+      let d2 = $12[1];
+      let crit2 = $12[2];
+      let $13 = push2(e2);
+      let way_x = $13[0];
+      let way_y = $13[1];
       return new Hit(
         e2.x,
         b2.y + b2.h,
@@ -58395,16 +58810,16 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
     }
   );
   let _pipe$2 = new World(
-    prepend(p$7, others(world$2)),
+    prepend(p$8, others(world$2)),
     world$2.level,
     (() => {
-      let $11 = any(
+      let $12 = any(
         killed,
         (e2) => {
           return e2.kind instanceof Totem;
         }
       );
-      if ($11) {
+      if ($12) {
         return shields(enemies);
       } else {
         return enemies;
@@ -58986,9 +59401,12 @@ function leapfrog(world2, before, dt2) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -59174,9 +59592,12 @@ function crouch_buff(world2) {
       p2.mods,
       p2.tree_stats,
       p2.shield,
+      p2.ward,
+      p2.block_regen,
       p2.block_charge,
       p2.crash_wait,
       p2.swings,
+      p2.hit_count,
       p2.risen,
       p2.attack,
       p2.stats,
@@ -59407,9 +59828,12 @@ function cross_up(world2, before, dt2) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -59542,15 +59966,15 @@ function arena_at(run_seed, depth) {
       "let_assert",
       FILEPATH4,
       "game",
-      1485,
+      1494,
       "arena_at",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 51260,
-        end: 51303,
-        pattern_start: 51271,
-        pattern_end: 51283
+        start: 51706,
+        end: 51749,
+        pattern_start: 51717,
+        pattern_end: 51729
       }
     );
   } else {
@@ -62271,9 +62695,12 @@ function load_room(world2, t2, depth, breather, extra_foes) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           Option$None$const,
           p2.stats,
@@ -62511,6 +62938,9 @@ function new_world(seed) {
     List$Empty$const,
     sandbox,
     new Stats(0, 0, 0),
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -63200,9 +63630,12 @@ function with_route(world2, route) {
           _record.mods,
           _record.tree_stats,
           _record.shield,
+          _record.ward,
+          _record.block_regen,
           _record.block_charge,
           _record.crash_wait,
           _record.swings,
+          _record.hit_count,
           _record.risen,
           _record.attack,
           _record.stats,
@@ -63369,9 +63802,12 @@ function with_goal_due(world2, due) {
           _record.mods,
           _record.tree_stats,
           _record.shield,
+          _record.ward,
+          _record.block_regen,
           _record.block_charge,
           _record.crash_wait,
           _record.swings,
+          _record.hit_count,
           _record.risen,
           _record.attack,
           _record.stats,
@@ -63689,9 +64125,12 @@ function raise2(p2, axis, n2) {
     p2.mods,
     p2.tree_stats,
     p2.shield,
+    p2.ward,
+    p2.block_regen,
     p2.block_charge,
     p2.crash_wait,
     p2.swings,
+    p2.hit_count,
     p2.risen,
     p2.attack,
     new$2,
@@ -63796,9 +64235,12 @@ function raise2(p2, axis, n2) {
     q2.mods,
     q2.tree_stats,
     max(0, p2.shield + blocks2(q2) - blocks2(p2)),
+    q2.ward,
+    q2.block_regen,
     q2.block_charge,
     q2.crash_wait,
     q2.swings,
+    q2.hit_count,
     q2.risen,
     q2.attack,
     q2.stats,
@@ -63908,9 +64350,12 @@ function apply_node(p2, kind2) {
       m3,
       p2.tree_stats,
       p2.shield,
+      p2.ward,
+      p2.block_regen,
       p2.block_charge,
       p2.crash_wait,
       p2.swings,
+      p2.hit_count,
       p2.risen,
       p2.attack,
       p2.stats,
@@ -64037,9 +64482,12 @@ function apply_node(p2, kind2) {
           })
         ),
         q2.shield,
+        q2.ward,
+        q2.block_regen,
         q2.block_charge,
         q2.crash_wait,
         q2.swings,
+        q2.hit_count,
         q2.risen,
         q2.attack,
         q2.stats,
@@ -64172,9 +64620,12 @@ function apply_node(p2, kind2) {
         q2.mods,
         q2.tree_stats,
         q2.shield,
+        q2.ward,
+        q2.block_regen,
         q2.block_charge,
         q2.crash_wait,
         q2.swings,
+        q2.hit_count,
         q2.risen,
         q2.attack,
         q2.stats,
@@ -64558,9 +65009,12 @@ function apply_node(p2, kind2) {
         p$1.mods,
         p$1.tree_stats,
         min(p$1.shield + 1, blocks2(p$1)),
+        p$1.ward,
+        p$1.block_regen,
         p$1.block_charge,
         p$1.crash_wait,
         p$1.swings,
+        p$1.hit_count,
         p$1.risen,
         p$1.attack,
         p$1.stats,
@@ -64849,9 +65303,12 @@ function apply_node(p2, kind2) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -64961,9 +65418,12 @@ function apply_node(p2, kind2) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -65214,9 +65674,12 @@ function apply_node(p2, kind2) {
           p$1.mods,
           p$1.tree_stats,
           p$1.shield,
+          p$1.ward,
+          p$1.block_regen,
           p$1.block_charge,
           p$1.crash_wait,
           p$1.swings,
+          p$1.hit_count,
           p$1.risen,
           p$1.attack,
           p$1.stats,
@@ -65322,9 +65785,12 @@ function apply_node(p2, kind2) {
           p$1.mods,
           p$1.tree_stats,
           0,
+          0,
+          0,
           p$1.block_charge,
           p$1.crash_wait,
           p$1.swings,
+          p$1.hit_count,
           p$1.risen,
           p$1.attack,
           p$1.stats,
@@ -65453,9 +65919,12 @@ function apply_node(p2, kind2) {
           ),
           p$1.tree_stats,
           p$1.shield,
+          p$1.ward,
+          p$1.block_regen,
           p$1.block_charge,
           p$1.crash_wait,
           p$1.swings,
+          p$1.hit_count,
           p$1.risen,
           p$1.attack,
           p$1.stats,
@@ -65561,9 +66030,12 @@ function apply_node(p2, kind2) {
           p$1.mods,
           p$1.tree_stats,
           p$1.shield,
+          p$1.ward,
+          p$1.block_regen,
           p$1.block_charge,
           p$1.crash_wait,
           p$1.swings,
+          p$1.hit_count,
           p$1.risen,
           p$1.attack,
           p$1.stats,
@@ -65669,9 +66141,12 @@ function apply_node(p2, kind2) {
           p$1.mods,
           p$1.tree_stats,
           p$1.shield,
+          p$1.ward,
+          p$1.block_regen,
           p$1.block_charge,
           p$1.crash_wait,
           p$1.swings,
+          p$1.hit_count,
           p$1.risen,
           p$1.attack,
           p$1.stats,
@@ -65777,9 +66252,12 @@ function apply_node(p2, kind2) {
           p$1.mods,
           p$1.tree_stats,
           p$1.shield,
+          p$1.ward,
+          p$1.block_regen,
           p$1.block_charge,
           p$1.crash_wait,
           p$1.swings,
+          p$1.hit_count,
           p$1.risen,
           p$1.attack,
           p$1.stats,
@@ -65948,9 +66426,12 @@ function transmute(world2, id3, otherwise) {
             })(),
             p2.tree_stats,
             p2.shield,
+            p2.ward,
+            p2.block_regen,
             p2.block_charge,
             p2.crash_wait,
             p2.swings,
+            p2.hit_count,
             p2.risen,
             p2.attack,
             p2.stats,
@@ -66179,9 +66660,12 @@ function level_up(world2, id3, otherwise) {
               p2.mods,
               p2.tree_stats,
               p2.shield,
+              p2.ward,
+              p2.block_regen,
               p2.block_charge,
               p2.crash_wait,
               p2.swings,
+              p2.hit_count,
               p2.risen,
               p2.attack,
               p2.stats,
@@ -66370,9 +66854,12 @@ function level_up(world2, id3, otherwise) {
               })(),
               p2.tree_stats,
               p2.shield,
+              p2.ward,
+              p2.block_regen,
               p2.block_charge,
               p2.crash_wait,
               p2.swings,
+              p2.hit_count,
               p2.risen,
               p2.attack,
               p2.stats,
@@ -66562,9 +67049,12 @@ function take_node(world2, id3) {
               p2.mods,
               p2.tree_stats,
               p2.shield,
+              p2.ward,
+              p2.block_regen,
               p2.block_charge,
               p2.crash_wait,
               p2.swings,
+              p2.hit_count,
               p2.risen,
               p2.attack,
               p2.stats,
@@ -66766,9 +67256,12 @@ function spend_route(loop$world, loop$budget) {
               p2.mods,
               p2.tree_stats,
               p2.shield,
+              p2.ward,
+              p2.block_regen,
               p2.block_charge,
               p2.crash_wait,
               p2.swings,
+              p2.hit_count,
               p2.risen,
               p2.attack,
               p2.stats,
@@ -67336,9 +67829,12 @@ function gain_xp(loop$p, loop$xp, loop$events) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -67471,9 +67967,12 @@ function gain_xp(loop$p, loop$xp, loop$events) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -67609,9 +68108,12 @@ function wish(world2, n2) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -67993,9 +68495,12 @@ function camp_rest(world2) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -68441,9 +68946,12 @@ function choose_class(world2, keystone) {
           })(),
           new Stats(0, 0, 0),
           0,
+          0,
+          0,
           p2.block_charge,
           0,
           p2.swings,
+          0,
           p2.risen,
           p2.attack,
           s2,
@@ -69134,9 +69642,12 @@ function apply_reward(p2, r2) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -69242,9 +69753,12 @@ function apply_reward(p2, r2) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -69958,15 +70472,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      11914,
+      12195,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 397111,
-        end: 397161,
-        pattern_start: 397122,
-        pattern_end: 397129
+        start: 405811,
+        end: 405861,
+        pattern_start: 405822,
+        pattern_end: 405829
       }
     );
   } else {
@@ -70241,9 +70755,12 @@ function enter_room(p2, reward, depth) {
     p2.mods,
     p2.tree_stats,
     p2.shield,
+    0,
+    0,
     p2.block_charge,
     p2.crash_wait,
     p2.swings,
+    p2.hit_count,
     p2.risen,
     p2.attack,
     p2.stats,
@@ -70348,9 +70865,12 @@ function enter_room(p2, reward, depth) {
     p$1.mods,
     p$1.tree_stats,
     p$1.shield,
+    p$1.ward,
+    p$1.block_regen,
     p$1.block_charge,
     p$1.crash_wait,
     p$1.swings,
+    p$1.hit_count,
     p$1.risen,
     p$1.attack,
     p$1.stats,
@@ -70629,9 +71149,12 @@ function enter_trail(world2, moves, d2) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           Option$None$const,
           p2.stats,
@@ -70858,9 +71381,12 @@ function enter_teachers(world2, offer2, d2) {
           _record.mods,
           _record.tree_stats,
           _record.shield,
+          _record.ward,
+          _record.block_regen,
           _record.block_charge,
           _record.crash_wait,
           _record.swings,
+          _record.hit_count,
           _record.risen,
           _record.attack,
           _record.stats,
@@ -71352,9 +71878,12 @@ function use_door(world2, up_fresh, prep) {
                 p2.mods,
                 p2.tree_stats,
                 p2.shield,
+                p2.ward,
+                p2.block_regen,
                 p2.block_charge,
                 p2.crash_wait,
                 p2.swings,
+                p2.hit_count,
                 p2.risen,
                 p2.attack,
                 p2.stats,
@@ -72523,9 +73052,9 @@ function stamp_clock(world2) {
     }
     let paid$1 = _block$2;
     let $4 = sweep(world2);
-    let swept2 = $4[0];
+    let swept = $4[0];
     let said = $4[1];
-    let paid$2 = pop_out(x2, y2, p2, append(paid$1, swept2));
+    let paid$2 = pop_out(x2, y2, p2, append(paid$1, swept));
     return new World(
       world2.players,
       world2.level,
@@ -72845,9 +73374,12 @@ function check_clear(world2) {
               p2.mods,
               p2.tree_stats,
               p2.shield,
+              p2.ward,
+              p2.block_regen,
               p2.block_charge,
               p2.crash_wait,
               p2.swings,
+              p2.hit_count,
               p2.risen,
               p2.attack,
               p2.stats,
@@ -72963,9 +73495,12 @@ function check_clear(world2) {
             p$1.mods,
             p$1.tree_stats,
             p$1.shield,
+            p$1.ward,
+            p$1.block_regen,
             p$1.block_charge,
             p$1.crash_wait,
             p$1.swings,
+            p$1.hit_count,
             p$1.risen,
             p$1.attack,
             p$1.stats,
@@ -73101,9 +73636,12 @@ function check_clear(world2) {
               p2.mods,
               p2.tree_stats,
               p2.shield,
+              p2.ward,
+              p2.block_regen,
               p2.block_charge,
               p2.crash_wait,
               p2.swings,
+              p2.hit_count,
               p2.risen,
               p2.attack,
               p2.stats,
@@ -73829,9 +74367,12 @@ function go_in(world2, h2) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           Option$None$const,
           p2.stats,
@@ -74243,9 +74784,12 @@ function go_in_deep(world2, outer_a, h2) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           Option$None$const,
           p2.stats,
@@ -74488,9 +75032,12 @@ function come_back(world2, a2) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           Option$None$const,
           p2.stats,
@@ -74857,9 +75404,12 @@ function away(world2, a2, up_fresh, move_x, landed2) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -75180,15 +75730,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      11342,
+      11623,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 377899,
-        end: 377950,
-        pattern_start: 377910,
-        pattern_end: 377920
+        start: 386599,
+        end: 386650,
+        pattern_start: 386610,
+        pattern_end: 386620
       }
     );
   }
@@ -75233,15 +75783,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        11399,
+        11680,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 379605,
-          end: 379736,
-          pattern_start: 379616,
-          pattern_end: 379629
+          start: 388305,
+          end: 388436,
+          pattern_start: 388316,
+          pattern_end: 388329
         }
       );
     }
@@ -75254,15 +75804,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        11403,
+        11684,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 379743,
-          end: 379793,
-          pattern_start: 379754,
-          pattern_end: 379770
+          start: 388443,
+          end: 388493,
+          pattern_start: 388454,
+          pattern_end: 388470
         }
       );
     }
@@ -75335,9 +75885,12 @@ function climb(world2) {
         p3.mods,
         p3.tree_stats,
         p3.shield,
+        p3.ward,
+        p3.block_regen,
         p3.block_charge,
         p3.crash_wait,
         p3.swings,
+        p3.hit_count,
         p3.risen,
         p3.attack,
         p3.stats,
@@ -75463,9 +76016,12 @@ function climb(world2) {
             p2.mods,
             p2.tree_stats,
             p2.shield,
+            p2.ward,
+            p2.block_regen,
             p2.block_charge,
             p2.crash_wait,
             p2.swings,
+            p2.hit_count,
             p2.risen,
             p2.attack,
             p2.stats,
@@ -75593,9 +76149,12 @@ function climb(world2) {
             p2.mods,
             p2.tree_stats,
             p2.shield,
+            p2.ward,
+            p2.block_regen,
             p2.block_charge,
             p2.crash_wait,
             p2.swings,
+            p2.hit_count,
             p2.risen,
             p2.attack,
             p2.stats,
@@ -75742,9 +76301,12 @@ function climb(world2) {
             p$1.mods,
             p$1.tree_stats,
             p$1.shield,
+            p$1.ward,
+            p$1.block_regen,
             p$1.block_charge,
             p$1.crash_wait,
             p$1.swings,
+            p$1.hit_count,
             p$1.risen,
             p$1.attack,
             p$1.stats,
@@ -76106,9 +76668,12 @@ function forge(p2, events) {
     p2.mods,
     p2.tree_stats,
     p2.shield,
+    p2.ward,
+    p2.block_regen,
     p2.block_charge,
     p2.crash_wait,
     p2.swings,
+    p2.hit_count,
     p2.risen,
     p2.attack,
     p2.stats,
@@ -76202,15 +76767,15 @@ function fall2(d2, level, home3, dt2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5388,
+            5435,
             "fall",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $12,
-              start: 174227,
-              end: 174467,
-              pattern_start: 174238,
-              pattern_end: 174251
+              start: 175901,
+              end: 176141,
+              pattern_start: 175912,
+              pattern_end: 175925
             }
           );
         } else {
@@ -76458,9 +77023,12 @@ function loot(world2, dt2) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -76586,9 +77154,12 @@ function loot(world2, dt2) {
                     _record.mods,
                     _record.tree_stats,
                     _record.shield,
+                    _record.ward,
+                    _record.block_regen,
                     _record.block_charge,
                     _record.crash_wait,
                     _record.swings,
+                    _record.hit_count,
                     _record.risen,
                     _record.attack,
                     _record.stats,
@@ -76987,9 +77558,12 @@ function sicken(world2, dt2) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -77132,11 +77706,232 @@ function enemy_hit_with_assist(difficulty, depth, assist2, damage3) {
   );
 }
 __name(enemy_hit_with_assist, "enemy_hit_with_assist");
-function blocked_by_shield(world2, k2) {
-  let p2 = player(world2);
-  let $3 = p2.shield > 0;
+function slip_step(p2) {
+  let vx = absolute_value2(p2.vx);
+  let _block;
+  let _pipe = square_root(p2.vx * p2.vx + p2.vy * p2.vy);
+  _block = unwrap2(_pipe, 0);
+  let speed$1 = _block;
+  let run2 = top_speed(p2);
+  let $3 = p2.dash_time > 0 || vx > run2 + 0.5 || p2.vy < -15;
   if ($3) {
-    return new World(
+    return 3;
+  } else {
+    let $1 = vx >= run2 - 0.5;
+    let $22 = speed$1 < run2 / 2;
+    if ($1) {
+      return 2;
+    } else if ($22) {
+      return 0;
+    } else {
+      return 1;
+    }
+  }
+}
+__name(slip_step, "slip_step");
+function slipstream(step5) {
+  if (step5 === 0) {
+    return 0.8;
+  } else if (step5 === 1) {
+    return 1;
+  } else if (step5 === 2) {
+    return 1.2;
+  } else {
+    return 1.6;
+  }
+}
+__name(slipstream, "slipstream");
+function surge(p2) {
+  let when3 = /* @__PURE__ */ __name((rule2, yes, no2, cond) => {
+    let $4 = has3(p2, rule2);
+    if ($4) {
+      if (cond) {
+        return yes;
+      } else {
+        return no2;
+      }
+    } else {
+      return 1;
+    }
+  }, "when");
+  let fast = p2.dash_time > 0 || absolute_value2(p2.vx) >= top_speed(
+    p2
+  ) - 0.5;
+  let still2 = p2.dash_time <= 0 && absolute_value2(p2.vx) < 0.5;
+  let _block;
+  let $3 = has3(p2, Rule$Crescendo$const);
+  if ($3) {
+    _block = crescendo_cold + 0.05 * identity(p2.crescendo);
+  } else {
+    _block = 1;
+  }
+  let crescendo = _block;
+  return crescendo * (() => {
+    let $1 = p2.blessed > 0;
+    if ($1) {
+      return smite_bonus;
+    } else {
+      return 1;
+    }
+  })() * when3(Rule$LastStand$const, 2, 1, p2.hp * 3 < max_hp3(p2)) * when3(
+    Rule$GlassCannon$const,
+    1.6,
+    1.6,
+    true
+  ) * when3(Rule$Crash$const, crash_keep, 1, p2.shield > 0) * when3(
+    Rule$Aegis$const,
+    aegis_keep,
+    aegis_keep,
+    true
+  ) * when3(Rule$Aerialist$const, 1.4, 0.7, !p2.grounded) * (() => {
+    let $1 = has3(p2, Rule$Momentum$const);
+    if ($1) {
+      if (fast) {
+        return momentum_fast;
+      } else if (still2) {
+        return 0.7;
+      } else {
+        return 1;
+      }
+    } else {
+      return 1;
+    }
+  })() * (() => {
+    let $1 = has3(p2, Rule$Slipstream$const);
+    if ($1) {
+      return slipstream(slip_step(p2));
+    } else {
+      return 1;
+    }
+  })() * (() => {
+    let $1 = corner2(p2);
+    if ($1 instanceof FighterCorner && !p2.grounded) {
+      return air_bonus;
+    } else if ($1 instanceof RogueCorner && p2.dash_time > 0 - 0.5) {
+      return dash_edge_bonus;
+    } else {
+      return 1;
+    }
+  })();
+}
+__name(surge, "surge");
+function counter_on_block(world2, attacker) {
+  let p2 = player(world2);
+  return guard(
+    !has_counter_block(p2.stats),
+    world2,
+    () => {
+      let py = p2.y + height2 / 2;
+      let targets2 = filter(
+        world2.enemies,
+        (e2) => {
+          let b2 = body(e2);
+          let ey = b2.y + b2.h / 2;
+          let near = absolute_value2(e2.x - p2.x) <= counter_reach && absolute_value2(
+            ey - py
+          ) <= 2.5;
+          let _block;
+          if (attacker instanceof Some) {
+            let id3 = attacker[0];
+            _block = e2.id === id3;
+          } else {
+            _block = false;
+          }
+          let is_attacker = _block;
+          return alive(e2) && present(e2) && (near || is_attacker);
+        }
+      );
+      if (targets2 instanceof Empty) {
+        return world2;
+      } else {
+        let _pipe = hit_enemies(
+          world2,
+          targets2,
+          Element$Physical$const,
+          counter_damage * swing_damage(p2) * surge(p2),
+          Crits$RollCrit$const,
+          (e2) => {
+            let $3 = e2.x >= p2.x;
+            if ($3) {
+              return [6, 3];
+            } else {
+              return [-6, 3];
+            }
+          }
+        );
+        return ((w2) => {
+          return new World(
+            w2.players,
+            w2.level,
+            w2.enemies,
+            w2.projectiles,
+            w2.strikes,
+            append(
+              w2.events,
+              prepend(new Said("Counter!"), List$Empty$const)
+            ),
+            w2.depth,
+            w2.cleared,
+            w2.doors,
+            w2.exits,
+            w2.spare,
+            w2.seed,
+            w2.tree,
+            w2.unlocked,
+            w2.npcs,
+            w2.time,
+            w2.kills,
+            w2.room_time,
+            w2.safe_x,
+            w2.sealed,
+            w2.plan,
+            w2.difficulty,
+            w2.assist,
+            w2.assist_used,
+            w2.hard_open,
+            w2.won,
+            w2.peak,
+            w2.peaks_open,
+            w2.danger,
+            w2.map,
+            w2.lane,
+            w2.run_seed,
+            w2.drops,
+            w2.trail,
+            w2.trails_done,
+            w2.beacon,
+            w2.thorns,
+            w2.climb,
+            w2.ahead,
+            w2.hollow,
+            w2.hideaway,
+            w2.hollow_zone,
+            w2.sealed_zone,
+            w2.waves,
+            w2.wave_in,
+            w2.clock,
+            w2.golds,
+            w2.fell,
+            w2.combo,
+            w2.reading,
+            w2.demo,
+            w2.combos
+          );
+        })(_pipe);
+      }
+    }
+  );
+}
+__name(counter_on_block, "counter_on_block");
+function blocked_by_shield(world2, attacker, k2) {
+  let p2 = player(world2);
+  let $3 = has3(p2, Rule$Retribution$const);
+  let $1 = p2.ward > 0;
+  let $22 = p2.shield > 0;
+  if ($3) {
+    return k2();
+  } else if ($1) {
+    let _pipe = new World(
       prepend(
         new Player(
           p2.x,
@@ -77201,10 +77996,13 @@ function blocked_by_shield(world2, k2) {
           p2.allocated,
           p2.mods,
           p2.tree_stats,
-          p2.shield - 1,
+          p2.shield,
+          0,
+          p2.block_regen,
           p2.block_charge,
-          crash_recharge,
+          p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -77302,15 +78100,188 @@ function blocked_by_shield(world2, k2) {
       world2.demo,
       world2.combos
     );
+    return counter_on_block(_pipe, attacker);
+  } else if ($22) {
+    let _pipe = new World(
+      prepend(
+        new Player(
+          p2.x,
+          p2.y,
+          p2.vx,
+          p2.vy,
+          p2.grounded,
+          p2.on_platform,
+          p2.wall,
+          p2.facing,
+          p2.coyote,
+          p2.jump_buffer,
+          p2.air_jumps,
+          p2.dash_time,
+          p2.carry,
+          p2.dashes,
+          p2.aloft,
+          p2.can_cut,
+          p2.up_held,
+          p2.attack_held,
+          p2.attack_spent,
+          p2.charge,
+          p2.fling,
+          p2.attack_buffer,
+          p2.down_held,
+          p2.jumped,
+          p2.dashed,
+          p2.air_jumped,
+          p2.wall_jumped,
+          p2.float_grace_left,
+          p2.vaults,
+          p2.vaulting,
+          p2.struck,
+          p2.landed,
+          p2.plunged,
+          p2.encore,
+          p2.pogos,
+          p2.slam,
+          p2.conduit,
+          p2.quick,
+          p2.rebound,
+          p2.wall_coyote,
+          p2.wall_side,
+          p2.touchdown,
+          p2.poise,
+          p2.run,
+          p2.run_left,
+          p2.marks,
+          p2.crossed,
+          p2.ram,
+          p2.bashed,
+          p2.crouch,
+          p2.primed,
+          p2.sharp,
+          p2.crescendo,
+          p2.grey,
+          p2.rally,
+          p2.weapon,
+          p2.loadout,
+          p2.trained,
+          p2.class,
+          p2.allocated,
+          p2.mods,
+          p2.tree_stats,
+          p2.shield - 1,
+          p2.ward,
+          p2.block_regen,
+          p2.block_charge,
+          crash_recharge,
+          p2.swings,
+          p2.hit_count,
+          p2.risen,
+          p2.attack,
+          p2.stats,
+          p2.lvl,
+          p2.xp,
+          p2.points,
+          p2.hp,
+          invuln_time,
+          p2.hurt,
+          p2.scalded,
+          p2.rockets,
+          p2.rocket_coyote,
+          p2.hexed,
+          p2.venom,
+          p2.doses,
+          p2.rush,
+          p2.hits,
+          p2.lunge,
+          p2.stall,
+          p2.blessed,
+          p2.lit,
+          p2.shadow,
+          p2.ambush,
+          p2.hover,
+          p2.floating,
+          p2.floated,
+          p2.down_from_ground,
+          p2.orbs_away,
+          p2.curses,
+          p2.opened,
+          p2.footholds,
+          p2.rerolled,
+          p2.materials,
+          p2.offer,
+          p2.route,
+          p2.banked,
+          p2.goal_due,
+          p2.recoil,
+          p2.sig
+        ),
+        others(world2)
+      ),
+      world2.level,
+      world2.enemies,
+      world2.projectiles,
+      world2.strikes,
+      append(
+        world2.events,
+        prepend(new Blocked(p2.x, p2.y + height2), List$Empty$const)
+      ),
+      world2.depth,
+      world2.cleared,
+      world2.doors,
+      world2.exits,
+      world2.spare,
+      world2.seed,
+      world2.tree,
+      world2.unlocked,
+      world2.npcs,
+      world2.time,
+      world2.kills,
+      world2.room_time,
+      world2.safe_x,
+      world2.sealed,
+      world2.plan,
+      world2.difficulty,
+      world2.assist,
+      world2.assist_used,
+      world2.hard_open,
+      world2.won,
+      world2.peak,
+      world2.peaks_open,
+      world2.danger,
+      world2.map,
+      world2.lane,
+      world2.run_seed,
+      world2.drops,
+      world2.trail,
+      world2.trails_done,
+      world2.beacon,
+      world2.thorns,
+      world2.climb,
+      world2.ahead,
+      world2.hollow,
+      world2.hideaway,
+      world2.hollow_zone,
+      world2.sealed_zone,
+      world2.waves,
+      world2.wave_in,
+      world2.clock,
+      world2.golds,
+      world2.fell,
+      world2.combo,
+      world2.reading,
+      world2.demo,
+      world2.combos
+    );
+    return counter_on_block(_pipe, attacker);
   } else {
     return k2();
   }
 }
 __name(blocked_by_shield, "blocked_by_shield");
-function hurt(world2, damage3, from_x, by, how) {
+function hurt(world2, damage3, from_x, by, how, attacker) {
   let p2 = player(world2);
   return blocked_by_shield(
     world2,
+    attacker,
     () => {
       let damage$1 = enemy_hit_with_assist(
         world2.difficulty,
@@ -77417,9 +78388,12 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.mods,
                 p2.tree_stats,
                 p2.shield,
+                p2.ward,
+                p2.block_regen,
                 p2.block_charge,
                 p2.crash_wait,
                 p2.swings,
+                p2.hit_count,
                 true,
                 p2.attack,
                 p2.stats,
@@ -77593,9 +78567,12 @@ function hurt(world2, damage3, from_x, by, how) {
                 p2.mods,
                 p2.tree_stats,
                 p2.shield,
+                p2.ward,
+                p2.block_regen,
                 p2.block_charge,
                 p2.crash_wait,
                 p2.swings,
+                p2.hit_count,
                 p2.risen,
                 p2.attack,
                 p2.stats,
@@ -77821,9 +78798,12 @@ function hurt(world2, damage3, from_x, by, how) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -77931,9 +78911,12 @@ function hurt(world2, damage3, from_x, by, how) {
             p$1.mods,
             p$1.tree_stats,
             p$1.shield,
+            p$1.ward,
+            p$1.block_regen,
             p$1.block_charge,
             p$1.crash_wait,
             p$1.swings,
+            p$1.hit_count,
             p$1.risen,
             p$1.attack,
             p$1.stats,
@@ -78046,9 +79029,12 @@ function hurt(world2, damage3, from_x, by, how) {
             p$2.mods,
             p$2.tree_stats,
             p$2.shield,
+            p$2.ward,
+            p$2.block_regen,
             p$2.block_charge,
             p$2.crash_wait,
             p$2.swings,
+            p$2.hit_count,
             p$2.risen,
             Option$None$const,
             p$2.stats,
@@ -78169,7 +79155,7 @@ function take_damage(world2) {
           ) > 0 && overlaps(me3, body(e2)) && !rammed(p2, e2);
         }
       );
-      let swung2 = find(
+      let swung = find(
         world2.enemies,
         (e2) => {
           let $4 = present(e2);
@@ -78228,26 +79214,27 @@ function take_damage(world2) {
           contact_damage(e2),
           e2.x,
           blame(e2),
-          Blow$Touch$const
+          Blow$Touch$const,
+          new Some(e2.id)
         );
-      } else if (!isEqual(swung2, new Error2(void 0))) {
+      } else if (!isEqual(swung, new Error2(void 0))) {
         let e2;
-        if (swung2 instanceof Ok) {
-          e2 = swung2[0];
+        if (swung instanceof Ok) {
+          e2 = swung[0];
         } else {
           throw makeError(
             "let_assert",
             FILEPATH4,
             "game",
-            6942,
+            7086,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
-              value: swung2,
-              start: 228507,
-              end: 228531,
-              pattern_start: 228518,
-              pattern_end: 228523
+              value: swung,
+              start: 233096,
+              end: 233120,
+              pattern_start: 233107,
+              pattern_end: 233112
             }
           );
         }
@@ -78256,7 +79243,8 @@ function take_damage(world2) {
           ball_damage(e2),
           e2.x,
           blame(e2),
-          Blow$Shot$const
+          Blow$Shot$const,
+          new Some(e2.id)
         );
       } else if (!isEqual(thorn, new Error2(void 0))) {
         let t2;
@@ -78267,23 +79255,31 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            6947,
+            7091,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 228708,
-              end: 228732,
-              pattern_start: 228719,
-              pattern_end: 228724
+              start: 233309,
+              end: 233333,
+              pattern_start: 233320,
+              pattern_end: 233325
             }
           );
         }
-        return hurt(world2, t2.damage, t2.x, t2.by, Blow$Bramble$const);
+        return hurt(
+          world2,
+          t2.damage,
+          t2.x,
+          t2.by,
+          Blow$Bramble$const,
+          Option$None$const
+        );
       } else if (shot_hits instanceof Empty) {
         return world2;
       } else {
         let s2 = shot_hits.head;
+        let before_events = length(world2.events);
         let w2 = hurt(
           new World(
             world2.players,
@@ -78342,12 +79338,23 @@ function take_damage(world2) {
           s2.damage,
           s2.x - s2.vx,
           s2.by,
-          Blow$Shot$const
+          Blow$Shot$const,
+          Option$None$const
         );
-        let landed2 = player(w2).shield === player(world2).shield && !contains(
-          w2.events,
-          Event$Died$const
+        let _block;
+        let _pipe = drop(w2.events, before_events);
+        _block = any(
+          _pipe,
+          (ev) => {
+            if (ev instanceof Blocked) {
+              return true;
+            } else {
+              return false;
+            }
+          }
         );
+        let blocked = _block;
+        let landed2 = !blocked && !contains(w2.events, Event$Died$const);
         let $1 = s2.hex && landed2;
         let $22 = s2.poison && landed2 && player(w2).hp > 0;
         if ($1) {
@@ -78419,9 +79426,12 @@ function take_damage(world2) {
                   _record.mods,
                   _record.tree_stats,
                   _record.shield,
+                  _record.ward,
+                  _record.block_regen,
                   _record.block_charge,
                   _record.crash_wait,
                   _record.swings,
+                  _record.hit_count,
                   _record.risen,
                   _record.attack,
                   _record.stats,
@@ -78591,9 +79601,12 @@ function take_damage(world2) {
                 p$1.mods,
                 p$1.tree_stats,
                 p$1.shield,
+                p$1.ward,
+                p$1.block_regen,
                 p$1.block_charge,
                 p$1.crash_wait,
                 p$1.swings,
+                p$1.hit_count,
                 p$1.risen,
                 p$1.attack,
                 p$1.stats,
@@ -78727,15 +79740,15 @@ function bowl(world2, dt2) {
               "let_assert",
               FILEPATH4,
               "game",
-              4636,
+              4650,
               "bowl",
               "Pattern match failed, no pattern matched the value.",
               {
                 value: $3,
-                start: 149831,
-                end: 149892,
-                pattern_start: 149842,
-                pattern_end: 149847
+                start: 150404,
+                end: 150465,
+                pattern_start: 150415,
+                pattern_end: 150420
               }
             );
           }
@@ -79647,9 +80660,12 @@ function scald(world2, s2, box3, blasts) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -79765,9 +80781,12 @@ function scald(world2, s2, box3, blasts) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -80052,603 +81071,703 @@ function strikes_act(world2, me3, dt2) {
       world2.combos
     ),
     (w3, s2) => {
-      let box3 = strike_box(s2, p2.x, p2.y);
-      let mid2 = [box3.x + box3.w / 2, box3.y + box3.h / 2];
-      let _block;
-      let $1 = s2.follow;
+      let $1 = s2.wait > 0 && !(s2.effect instanceof Orb);
       if ($1) {
-        _block = middle2(p2);
+        let $22 = advance(s2, dt2);
+        if ($22 instanceof Ok) {
+          let s$1 = $22[0];
+          return new World(
+            w3.players,
+            w3.level,
+            w3.enemies,
+            w3.projectiles,
+            prepend(s$1, w3.strikes),
+            w3.events,
+            w3.depth,
+            w3.cleared,
+            w3.doors,
+            w3.exits,
+            w3.spare,
+            w3.seed,
+            w3.tree,
+            w3.unlocked,
+            w3.npcs,
+            w3.time,
+            w3.kills,
+            w3.room_time,
+            w3.safe_x,
+            w3.sealed,
+            w3.plan,
+            w3.difficulty,
+            w3.assist,
+            w3.assist_used,
+            w3.hard_open,
+            w3.won,
+            w3.peak,
+            w3.peaks_open,
+            w3.danger,
+            w3.map,
+            w3.lane,
+            w3.run_seed,
+            w3.drops,
+            w3.trail,
+            w3.trails_done,
+            w3.beacon,
+            w3.thorns,
+            w3.climb,
+            w3.ahead,
+            w3.hollow,
+            w3.hideaway,
+            w3.hollow_zone,
+            w3.sealed_zone,
+            w3.waves,
+            w3.wave_in,
+            w3.clock,
+            w3.golds,
+            w3.fell,
+            w3.combo,
+            w3.reading,
+            w3.demo,
+            w3.combos
+          );
+        } else {
+          return w3;
+        }
       } else {
-        _block = prepend(
-          out_of(w3.level, mid2[0], mid2[1]),
-          List$Empty$const
-        );
-      }
-      let from = _block;
-      let rose = s2.wait <= 0 && (contains(
-        prepend(
-          Effect$Arrow$const,
+        let box3 = strike_box(s2, p2.x, p2.y);
+        let mid2 = [box3.x + box3.w / 2, box3.y + box3.h / 2];
+        let _block;
+        let $22 = s2.follow;
+        if ($22) {
+          _block = middle2(p2);
+        } else {
+          _block = prepend(
+            out_of(w3.level, mid2[0], mid2[1]),
+            List$Empty$const
+          );
+        }
+        let from = _block;
+        let rose = s2.wait <= 0 && (contains(
           prepend(
-            Effect$Knife$const,
-            prepend(Effect$Bolt$const, List$Empty$const)
-          )
-        ),
-        s2.effect
-      ) || flying_firebolt(s2)) && rises_through_plank(
-        w3.level,
-        mid2[0] - s2.vx * dt2,
-        mid2[1] - s2.vy * dt2,
-        mid2[0],
-        mid2[1]
-      );
-      let flying2 = lobbed(s2);
-      let before = box3.y - (s2.vy + gravity * dt2) * dt2;
-      let was_over = /* @__PURE__ */ __name((r2) => {
-        return before >= r2.y + r2.h - 0.01;
-      }, "was_over");
-      let _block$1;
-      if (flying2) {
-        let up_through2 = filter(
+            Effect$Arrow$const,
+            prepend(
+              Effect$Knife$const,
+              prepend(Effect$Bolt$const, List$Empty$const)
+            )
+          ),
+          s2.effect
+        ) || flying_firebolt(s2)) && rises_through_plank(
           w3.level,
-          (r2) => {
-            return r2.one_way && box3.x < r2.x + r2.w && box3.x + box3.w > r2.x && before < r2.y + r2.h && box3.y + box3.h > r2.y + r2.h;
-          }
+          mid2[0] - s2.vx * dt2,
+          mid2[1] - s2.vy * dt2,
+          mid2[0],
+          mid2[1]
         );
-        let on5 = /* @__PURE__ */ __name((e2) => {
-          let b2 = body(e2);
-          return any(
-            up_through2,
+        let flying2 = lobbed(s2);
+        let before = box3.y - (s2.vy + gravity * dt2) * dt2;
+        let was_over = /* @__PURE__ */ __name((r2) => {
+          return before >= r2.y + r2.h - 0.01;
+        }, "was_over");
+        let _block$1;
+        if (flying2) {
+          let up_through2 = filter(
+            w3.level,
             (r2) => {
-              return b2.x < r2.x + r2.w && b2.x + b2.w > r2.x && b2.y >= r2.y + r2.h - 0.05 && b2.y <= r2.y + r2.h + 0.3;
+              return r2.one_way && box3.x < r2.x + r2.w && box3.x + box3.w > r2.x && before < r2.y + r2.h && box3.y + box3.h > r2.y + r2.h;
             }
           );
-        }, "on");
-        if (up_through2 instanceof Empty) {
-          _block$1 = s2;
-        } else {
-          _block$1 = new Strike(
-            s2.effect,
-            s2.x,
-            s2.y,
-            s2.w,
-            s2.h,
-            s2.vx,
-            s2.vy,
-            s2.ttl,
-            s2.follow,
-            s2.pierce,
-            s2.damage,
-            append(
-              filter_map(
-                w3.enemies,
-                (e2) => {
-                  let $23 = on5(e2) && !contains(s2.hit, e2.id);
-                  if ($23) {
-                    return new Ok(e2.id);
-                  } else {
-                    return new Error2(void 0);
+          let on5 = /* @__PURE__ */ __name((e2) => {
+            let b2 = body(e2);
+            return any(
+              up_through2,
+              (r2) => {
+                return b2.x < r2.x + r2.w && b2.x + b2.w > r2.x && b2.y >= r2.y + r2.h - 0.05 && b2.y <= r2.y + r2.h + 0.3;
+              }
+            );
+          }, "on");
+          if (up_through2 instanceof Empty) {
+            _block$1 = s2;
+          } else {
+            _block$1 = new Strike(
+              s2.effect,
+              s2.x,
+              s2.y,
+              s2.w,
+              s2.h,
+              s2.vx,
+              s2.vy,
+              s2.ttl,
+              s2.follow,
+              s2.pierce,
+              s2.damage,
+              append(
+                filter_map(
+                  w3.enemies,
+                  (e2) => {
+                    let $33 = on5(e2) && !contains(s2.hit, e2.id);
+                    if ($33) {
+                      return new Ok(e2.id);
+                    } else {
+                      return new Error2(void 0);
+                    }
                   }
-                }
+                ),
+                s2.hit
               ),
-              s2.hit
-            ),
-            s2.wait,
-            s2.bounces,
-            s2.owner,
-            s2.weapon,
-            s2.form
-          );
-        }
-      } else {
-        _block$1 = s2;
-      }
-      let s$1 = _block$1;
-      let _block$2;
-      let $22 = s$1.wait <= 0 && !rose && !(s$1.effect instanceof Puddle);
-      if ($22) {
-        let _block$32;
-        let $33 = s$1.follow;
-        if ($33) {
-          _block$32 = from;
-        } else {
-          _block$32 = prepend(
-            [mid2[0] - s$1.vx * dt2, mid2[1] - s$1.vy * dt2],
-            from
-          );
-        }
-        let hollow_from = _block$32;
-        _block$2 = break_hollow(w3, box3, hollow_from);
-      } else {
-        _block$2 = w3;
-      }
-      let w$1 = _block$2;
-      let _block$3;
-      let $32 = s$1.wait > 0 || rose;
-      if ($32) {
-        _block$3 = List$Empty$const;
-      } else {
-        _block$3 = filter(
-          w$1.enemies,
-          (e2) => {
-            return alive(e2) && overlaps(box3, body(e2)) && reaches2(
-              w$1.level,
-              from,
-              box3,
-              body(e2)
+              s2.wait,
+              s2.bounces,
+              s2.owner,
+              s2.weapon,
+              s2.form
             );
           }
-        );
-      }
-      let over = _block$3;
-      let touching = filter(
-        over,
-        (e2) => {
-          return !contains(s$1.hit, e2.id) && (!e2.guard || s$1.pierce && !flying2 && !flying_firebolt(
-            s$1
-          ));
+        } else {
+          _block$1 = s2;
         }
-      );
-      let at_wall = any(
-        w$1.level,
-        (r2) => {
-          return !r2.one_way && overlaps(box3, r2);
+        let s$1 = _block$1;
+        let _block$2;
+        let $32 = s$1.wait <= 0 && !rose && !(s$1.effect instanceof Puddle);
+        if ($32) {
+          let _block$32;
+          let $42 = s$1.follow;
+          if ($42) {
+            _block$32 = from;
+          } else {
+            _block$32 = prepend(
+              [mid2[0] - s$1.vx * dt2, mid2[1] - s$1.vy * dt2],
+              from
+            );
+          }
+          let hollow_from = _block$32;
+          _block$2 = break_hollow(w3, box3, hollow_from);
+        } else {
+          _block$2 = w3;
         }
-      );
-      let bursts = flying_firebolt(s$1) && (!(touching instanceof Empty) || at_wall || rose);
-      let lands = flying2 && (s$1.effect instanceof Acid && !(touching instanceof Empty) || any(
-        w$1.level,
-        (r2) => {
-          return overlaps(box3, r2) && (!r2.one_way || s$1.vy < 0 && was_over(
-            r2
-          ));
-        }
-      ));
-      let _block$4;
-      let $4 = bursts || flying2;
-      let $5 = s$1.pierce;
-      if ($4) {
-        _block$4 = List$Empty$const;
-      } else if ($5) {
-        _block$4 = touching;
-      } else {
-        _block$4 = take(touching, 1);
-      }
-      let targets2 = _block$4;
-      let _block$5;
-      let $7 = s$1.effect instanceof Acid && has3(
-        p2,
-        Rule$Catalyst$const
-      );
-      if ($7) {
-        _block$5 = catalyse(w$1, targets2);
-      } else {
-        _block$5 = [w$1, List$Empty$const];
-      }
-      let $6 = _block$5;
-      let w$2 = $6[0];
-      let blasts = $6[1];
-      let _block$6;
-      if (blasts instanceof Empty) {
-        _block$6 = targets2;
-      } else {
-        _block$6 = map3(
-          targets2,
-          (e2) => {
-            let $82 = find(w$2.enemies, (c2) => {
-              return c2.id === e2.id;
-            });
-            let current;
-            if ($82 instanceof Ok) {
-              current = $82[0];
-            } else {
-              throw makeError(
-                "let_assert",
-                FILEPATH4,
-                "game",
-                6029,
-                "strikes_act",
-                "Pattern match failed, no pattern matched the value.",
-                {
-                  value: $82,
-                  start: 196709,
-                  end: 196792,
-                  pattern_start: 196720,
-                  pattern_end: 196731
-                }
+        let w$1 = _block$2;
+        let _block$3;
+        let $4 = s$1.wait > 0 || rose;
+        if ($4) {
+          _block$3 = List$Empty$const;
+        } else {
+          _block$3 = filter(
+            w$1.enemies,
+            (e2) => {
+              return alive(e2) && overlaps(box3, body(e2)) && reaches2(
+                w$1.level,
+                from,
+                box3,
+                body(e2)
               );
             }
-            return new Enemy(
-              e2.id,
-              e2.kind,
-              e2.x,
-              e2.y,
-              e2.vx,
-              e2.vy,
-              e2.home_x,
-              e2.home_y,
-              e2.facing,
-              e2.grounded,
-              e2.wall,
-              e2.hp,
-              e2.max_hp,
-              e2.respawn,
-              e2.flash,
-              e2.mode,
-              e2.cooldown,
-              e2.pattern,
-              e2.awake,
-              e2.tier,
-              e2.ail,
-              e2.robbed,
-              e2.ward,
-              e2.stroll,
-              e2.seed,
-              e2.tether,
-              e2.mend,
-              e2.mended,
-              e2.dead,
-              e2.grace,
-              e2.linked,
-              current.guard,
-              e2.risen,
-              e2.halved,
-              e2.elite,
-              e2.bare,
-              e2.phase,
-              e2.pin
-            );
-          }
-        );
-      }
-      let targets$1 = _block$6;
-      let w$3 = scald(w$2, s$1, box3, blasts);
-      let w$4 = hit_enemies(
-        w$3,
-        (() => {
-          let $82 = s$1.effect;
-          if ($82 instanceof Puddle) {
-            return List$Empty$const;
-          } else {
-            return targets$1;
-          }
-        })(),
-        element(s$1.effect),
-        rebounding(p2, s$1.damage),
-        (() => {
-          let $82 = far2(s$1);
-          if ($82) {
-            return Crits$SureCrit$const;
-          } else {
-            return Crits$RollCrit$const;
-          }
-        })(),
-        (e2) => {
-          let _block$72;
-          let $92 = s$1.effect;
-          if ($92 instanceof Shockwave) {
-            _block$72 = [7, 4];
-          } else if ($92 instanceof Hammer) {
-            _block$72 = [7, 4];
-          } else {
-            _block$72 = [4, 3];
-          }
-          let $82 = _block$72;
-          let kx = $82[0];
-          let ky = $82[1];
-          let $102 = e2.x >= p2.x;
-          if ($102) {
-            return [kx, ky];
-          } else {
-            return [0 - kx, ky];
-          }
+          );
         }
-      );
-      let ids = /* @__PURE__ */ __name((es2) => {
-        return map3(es2, (e2) => {
-          return e2.id;
-        });
-      }, "ids");
-      let status = strike_status(p2, s$1);
-      let _block$7;
-      if (status instanceof Some && status[0][0] instanceof Chill) {
-        _block$7 = filter(targets$1, (e2) => {
-          return !shatters(p2, e2);
-        });
-      } else {
-        _block$7 = targets$1;
-      }
-      let afflicted = _block$7;
-      let w$5 = afflict2(w$4, ids(afflicted), status);
-      let w$6 = brew(w$5, ids(afflicted), p2, s$1);
-      let _block$8;
-      let $8 = s$1.weapon && !(s$1.effect instanceof Puddle) && !(targets$1 instanceof Empty);
-      if ($8) {
-        let q2 = player(w$6);
-        _block$8 = new World(
-          prepend(
-            new Player(
-              q2.x,
-              q2.y,
-              q2.vx,
-              q2.vy,
-              q2.grounded,
-              q2.on_platform,
-              q2.wall,
-              q2.facing,
-              q2.coyote,
-              q2.jump_buffer,
-              q2.air_jumps,
-              q2.dash_time,
-              q2.carry,
-              q2.dashes,
-              q2.aloft,
-              q2.can_cut,
-              q2.up_held,
-              q2.attack_held,
-              q2.attack_spent,
-              q2.charge,
-              q2.fling,
-              q2.attack_buffer,
-              q2.down_held,
-              q2.jumped,
-              q2.dashed,
-              q2.air_jumped,
-              q2.wall_jumped,
-              q2.float_grace_left,
-              q2.vaults,
-              q2.vaulting,
-              true,
-              q2.landed,
-              q2.plunged,
-              q2.encore,
-              q2.pogos,
-              q2.slam,
-              q2.conduit + 1,
-              q2.quick,
-              q2.rebound,
-              q2.wall_coyote,
-              q2.wall_side,
-              q2.touchdown,
-              q2.poise,
-              q2.run,
-              q2.run_left,
-              q2.marks,
-              q2.crossed,
-              q2.ram,
-              q2.bashed,
-              q2.crouch,
-              q2.primed,
-              q2.sharp,
-              q2.crescendo,
-              q2.grey,
-              q2.rally,
-              q2.weapon,
-              q2.loadout,
-              q2.trained,
-              q2.class,
-              q2.allocated,
-              q2.mods,
-              q2.tree_stats,
-              q2.shield,
-              q2.block_charge,
-              q2.crash_wait,
-              q2.swings,
-              q2.risen,
-              q2.attack,
-              q2.stats,
-              q2.lvl,
-              q2.xp,
-              q2.points,
-              q2.hp,
-              q2.invuln,
-              q2.hurt,
-              q2.scalded,
-              q2.rockets,
-              q2.rocket_coyote,
-              q2.hexed,
-              q2.venom,
-              q2.doses,
-              q2.rush,
-              prepend(0, q2.hits),
-              q2.lunge,
-              q2.stall,
-              q2.blessed,
-              q2.lit,
-              q2.shadow,
-              q2.ambush,
-              q2.hover,
-              q2.floating,
-              q2.floated,
-              q2.down_from_ground,
-              q2.orbs_away,
-              q2.curses,
-              q2.opened,
-              q2.footholds,
-              q2.rerolled,
-              q2.materials,
-              q2.offer,
-              q2.route,
-              q2.banked,
-              q2.goal_due,
-              q2.recoil,
-              q2.sig
-            ),
-            others(w$6)
-          ),
-          w$6.level,
-          w$6.enemies,
-          w$6.projectiles,
-          w$6.strikes,
-          w$6.events,
-          w$6.depth,
-          w$6.cleared,
-          w$6.doors,
-          w$6.exits,
-          w$6.spare,
-          w$6.seed,
-          w$6.tree,
-          w$6.unlocked,
-          w$6.npcs,
-          w$6.time,
-          w$6.kills,
-          w$6.room_time,
-          w$6.safe_x,
-          w$6.sealed,
-          w$6.plan,
-          w$6.difficulty,
-          w$6.assist,
-          w$6.assist_used,
-          w$6.hard_open,
-          w$6.won,
-          w$6.peak,
-          w$6.peaks_open,
-          w$6.danger,
-          w$6.map,
-          w$6.lane,
-          w$6.run_seed,
-          w$6.drops,
-          w$6.trail,
-          w$6.trails_done,
-          w$6.beacon,
-          w$6.thorns,
-          w$6.climb,
-          w$6.ahead,
-          w$6.hollow,
-          w$6.hideaway,
-          w$6.hollow_zone,
-          w$6.sealed_zone,
-          w$6.waves,
-          w$6.wave_in,
-          w$6.clock,
-          w$6.golds,
-          w$6.fell,
-          w$6.combo,
-          w$6.reading,
-          w$6.demo,
-          w$6.combos
-        );
-      } else {
-        _block$8 = w$6;
-      }
-      let w$7 = _block$8;
-      let _block$9;
-      let $9 = venomous(p2, s$1);
-      if ($9) {
-        _block$9 = envenom2(w$7, ids(targets$1), p2, s$1.damage);
-      } else {
-        _block$9 = w$7;
-      }
-      let w$8 = _block$9;
-      let s$2 = new Strike(
-        s$1.effect,
-        s$1.x,
-        s$1.y,
-        s$1.w,
-        s$1.h,
-        s$1.vx,
-        s$1.vy,
-        s$1.ttl,
-        s$1.follow,
-        s$1.pierce,
-        s$1.damage,
-        (() => {
-          let $102 = s$1.effect;
-          if ($102 instanceof Orb) {
-            return ids(over);
-          } else {
-            return append(ids(targets$1), s$1.hit);
+        let over = _block$3;
+        let touching = filter(
+          over,
+          (e2) => {
+            return !contains(s$1.hit, e2.id) && (!e2.guard || s$1.pierce && !flying2 && !flying_firebolt(
+              s$1
+            ));
           }
-        })(),
-        s$1.wait,
-        s$1.bounces,
-        s$1.owner,
-        s$1.weapon,
-        s$1.form
-      );
-      let walled = contains(
-        prepend(
-          Effect$Arrow$const,
-          prepend(
-            Effect$Knife$const,
+        );
+        let at_wall = any(
+          w$1.level,
+          (r2) => {
+            return !r2.one_way && overlaps(box3, r2);
+          }
+        );
+        let bursts = flying_firebolt(s$1) && (!(touching instanceof Empty) || at_wall || rose);
+        let lands = flying2 && (s$1.effect instanceof Acid && !(touching instanceof Empty) || any(
+          w$1.level,
+          (r2) => {
+            return overlaps(box3, r2) && (!r2.one_way || s$1.vy < 0 && was_over(
+              r2
+            ));
+          }
+        ));
+        let _block$4;
+        let $5 = bursts || flying2;
+        let $6 = s$1.pierce;
+        if ($5) {
+          _block$4 = List$Empty$const;
+        } else if ($6) {
+          _block$4 = touching;
+        } else {
+          _block$4 = take(touching, 1);
+        }
+        let targets2 = _block$4;
+        let _block$5;
+        let $8 = s$1.effect instanceof Acid && has3(
+          p2,
+          Rule$Catalyst$const
+        );
+        if ($8) {
+          _block$5 = catalyse(w$1, targets2);
+        } else {
+          _block$5 = [w$1, List$Empty$const];
+        }
+        let $7 = _block$5;
+        let w$2 = $7[0];
+        let blasts = $7[1];
+        let _block$6;
+        if (blasts instanceof Empty) {
+          _block$6 = targets2;
+        } else {
+          _block$6 = map3(
+            targets2,
+            (e2) => {
+              let $92 = find(w$2.enemies, (c2) => {
+                return c2.id === e2.id;
+              });
+              let current;
+              if ($92 instanceof Ok) {
+                current = $92[0];
+              } else {
+                throw makeError(
+                  "let_assert",
+                  FILEPATH4,
+                  "game",
+                  6171,
+                  "strikes_act",
+                  "Pattern match failed, no pattern matched the value.",
+                  {
+                    value: $92,
+                    start: 201268,
+                    end: 201351,
+                    pattern_start: 201279,
+                    pattern_end: 201290
+                  }
+                );
+              }
+              return new Enemy(
+                e2.id,
+                e2.kind,
+                e2.x,
+                e2.y,
+                e2.vx,
+                e2.vy,
+                e2.home_x,
+                e2.home_y,
+                e2.facing,
+                e2.grounded,
+                e2.wall,
+                e2.hp,
+                e2.max_hp,
+                e2.respawn,
+                e2.flash,
+                e2.mode,
+                e2.cooldown,
+                e2.pattern,
+                e2.awake,
+                e2.tier,
+                e2.ail,
+                e2.robbed,
+                e2.ward,
+                e2.stroll,
+                e2.seed,
+                e2.tether,
+                e2.mend,
+                e2.mended,
+                e2.dead,
+                e2.grace,
+                e2.linked,
+                current.guard,
+                e2.risen,
+                e2.halved,
+                e2.elite,
+                e2.bare,
+                e2.phase,
+                e2.pin
+              );
+            }
+          );
+        }
+        let targets$1 = _block$6;
+        let w$3 = scald(w$2, s$1, box3, blasts);
+        let w$4 = hit_enemies(
+          w$3,
+          (() => {
+            let $92 = s$1.effect;
+            if ($92 instanceof Puddle) {
+              return List$Empty$const;
+            } else {
+              return targets$1;
+            }
+          })(),
+          element(s$1.effect),
+          rebounding(p2, s$1.damage),
+          (() => {
+            let $92 = far2(s$1);
+            if ($92) {
+              return Crits$SureCrit$const;
+            } else {
+              return Crits$RollCrit$const;
+            }
+          })(),
+          (e2) => {
+            let _block$72;
+            let $102 = s$1.effect;
+            if ($102 instanceof Shockwave) {
+              _block$72 = [7, 4];
+            } else if ($102 instanceof Hammer) {
+              _block$72 = [7, 4];
+            } else {
+              _block$72 = [4, 3];
+            }
+            let $92 = _block$72;
+            let kx = $92[0];
+            let ky = $92[1];
+            let $112 = e2.x >= p2.x;
+            if ($112) {
+              return [kx, ky];
+            } else {
+              return [0 - kx, ky];
+            }
+          }
+        );
+        let ids = /* @__PURE__ */ __name((es2) => {
+          return map3(es2, (e2) => {
+            return e2.id;
+          });
+        }, "ids");
+        let status = strike_status(p2, s$1);
+        let _block$7;
+        if (status instanceof Some && status[0][0] instanceof Chill) {
+          _block$7 = filter(targets$1, (e2) => {
+            return !shatters(p2, e2);
+          });
+        } else {
+          _block$7 = targets$1;
+        }
+        let afflicted = _block$7;
+        let w$5 = afflict2(w$4, ids(afflicted), status);
+        let w$6 = brew(w$5, ids(afflicted), p2, s$1);
+        let _block$8;
+        let $9 = s$1.weapon && !(s$1.effect instanceof Puddle) && !(targets$1 instanceof Empty);
+        if ($9) {
+          let q2 = player(w$6);
+          _block$8 = new World(
             prepend(
-              Effect$Bolt$const,
+              new Player(
+                q2.x,
+                q2.y,
+                q2.vx,
+                q2.vy,
+                q2.grounded,
+                q2.on_platform,
+                q2.wall,
+                q2.facing,
+                q2.coyote,
+                q2.jump_buffer,
+                q2.air_jumps,
+                q2.dash_time,
+                q2.carry,
+                q2.dashes,
+                q2.aloft,
+                q2.can_cut,
+                q2.up_held,
+                q2.attack_held,
+                q2.attack_spent,
+                q2.charge,
+                q2.fling,
+                q2.attack_buffer,
+                q2.down_held,
+                q2.jumped,
+                q2.dashed,
+                q2.air_jumped,
+                q2.wall_jumped,
+                q2.float_grace_left,
+                q2.vaults,
+                q2.vaulting,
+                true,
+                q2.landed,
+                q2.plunged,
+                q2.encore,
+                q2.pogos,
+                q2.slam,
+                q2.conduit + 1,
+                q2.quick,
+                q2.rebound,
+                q2.wall_coyote,
+                q2.wall_side,
+                q2.touchdown,
+                q2.poise,
+                q2.run,
+                q2.run_left,
+                q2.marks,
+                q2.crossed,
+                q2.ram,
+                q2.bashed,
+                q2.crouch,
+                q2.primed,
+                q2.sharp,
+                q2.crescendo,
+                q2.grey,
+                q2.rally,
+                q2.weapon,
+                q2.loadout,
+                q2.trained,
+                q2.class,
+                q2.allocated,
+                q2.mods,
+                q2.tree_stats,
+                q2.shield,
+                q2.ward,
+                q2.block_regen,
+                q2.block_charge,
+                q2.crash_wait,
+                q2.swings,
+                q2.hit_count,
+                q2.risen,
+                q2.attack,
+                q2.stats,
+                q2.lvl,
+                q2.xp,
+                q2.points,
+                q2.hp,
+                q2.invuln,
+                q2.hurt,
+                q2.scalded,
+                q2.rockets,
+                q2.rocket_coyote,
+                q2.hexed,
+                q2.venom,
+                q2.doses,
+                q2.rush,
+                prepend(0, q2.hits),
+                q2.lunge,
+                q2.stall,
+                q2.blessed,
+                q2.lit,
+                q2.shadow,
+                q2.ambush,
+                q2.hover,
+                q2.floating,
+                q2.floated,
+                q2.down_from_ground,
+                q2.orbs_away,
+                q2.curses,
+                q2.opened,
+                q2.footholds,
+                q2.rerolled,
+                q2.materials,
+                q2.offer,
+                q2.route,
+                q2.banked,
+                q2.goal_due,
+                q2.recoil,
+                q2.sig
+              ),
+              others(w$6)
+            ),
+            w$6.level,
+            w$6.enemies,
+            w$6.projectiles,
+            w$6.strikes,
+            w$6.events,
+            w$6.depth,
+            w$6.cleared,
+            w$6.doors,
+            w$6.exits,
+            w$6.spare,
+            w$6.seed,
+            w$6.tree,
+            w$6.unlocked,
+            w$6.npcs,
+            w$6.time,
+            w$6.kills,
+            w$6.room_time,
+            w$6.safe_x,
+            w$6.sealed,
+            w$6.plan,
+            w$6.difficulty,
+            w$6.assist,
+            w$6.assist_used,
+            w$6.hard_open,
+            w$6.won,
+            w$6.peak,
+            w$6.peaks_open,
+            w$6.danger,
+            w$6.map,
+            w$6.lane,
+            w$6.run_seed,
+            w$6.drops,
+            w$6.trail,
+            w$6.trails_done,
+            w$6.beacon,
+            w$6.thorns,
+            w$6.climb,
+            w$6.ahead,
+            w$6.hollow,
+            w$6.hideaway,
+            w$6.hollow_zone,
+            w$6.sealed_zone,
+            w$6.waves,
+            w$6.wave_in,
+            w$6.clock,
+            w$6.golds,
+            w$6.fell,
+            w$6.combo,
+            w$6.reading,
+            w$6.demo,
+            w$6.combos
+          );
+        } else {
+          _block$8 = w$6;
+        }
+        let w$7 = _block$8;
+        let _block$9;
+        let $10 = venomous(p2, s$1);
+        if ($10) {
+          _block$9 = envenom2(w$7, ids(targets$1), p2, s$1.damage);
+        } else {
+          _block$9 = w$7;
+        }
+        let w$8 = _block$9;
+        let s$2 = new Strike(
+          s$1.effect,
+          s$1.x,
+          s$1.y,
+          s$1.w,
+          s$1.h,
+          s$1.vx,
+          s$1.vy,
+          s$1.ttl,
+          s$1.follow,
+          s$1.pierce,
+          s$1.damage,
+          (() => {
+            let $112 = s$1.effect;
+            if ($112 instanceof Orb) {
+              return ids(over);
+            } else {
+              return append(ids(targets$1), s$1.hit);
+            }
+          })(),
+          s$1.wait,
+          s$1.bounces,
+          s$1.owner,
+          s$1.weapon,
+          s$1.form
+        );
+        let walled = contains(
+          prepend(
+            Effect$Arrow$const,
+            prepend(
+              Effect$Knife$const,
               prepend(
-                Effect$Crescent$const,
+                Effect$Bolt$const,
                 prepend(
-                  Effect$HexDrop$const,
-                  prepend(Effect$BigDrop$const, List$Empty$const)
+                  Effect$Crescent$const,
+                  prepend(
+                    Effect$HexDrop$const,
+                    prepend(Effect$BigDrop$const, List$Empty$const)
+                  )
                 )
               )
             )
-          )
-        ),
-        s$2.effect
-      ) && (any(
-        w$8.level,
-        (r2) => {
-          return !r2.one_way && overlaps(box3, r2) && flying_into(
-            box3,
-            s$2.vx,
-            s$2.vy,
-            r2
-          );
-        }
-      ) || rose);
-      let _block$10;
-      let $10 = s$2.pierce;
-      {
-        if (lands) {
-          _block$10 = come_down(p2, s$2, box3, ids(over), w$8.level, dt2);
-        } else if (bursts) {
-          let _block$112;
-          if (rose) {
-            _block$112 = new Strike(
-              s$2.effect,
-              s$2.x - s$2.vx * dt2,
-              s$2.y - s$2.vy * dt2,
-              s$2.w,
-              s$2.h,
+          ),
+          s$2.effect
+        ) && (any(
+          w$8.level,
+          (r2) => {
+            return !r2.one_way && overlaps(box3, r2) && flying_into(
+              box3,
               s$2.vx,
               s$2.vy,
-              s$2.ttl,
-              s$2.follow,
-              s$2.pierce,
-              s$2.damage,
-              s$2.hit,
-              s$2.wait,
-              s$2.bounces,
-              s$2.owner,
-              s$2.weapon,
-              s$2.form
+              r2
             );
-          } else {
-            _block$112 = s$2;
           }
-          let s$3 = _block$112;
-          _block$10 = prepend(
-            burst(s$3, skill_level(p2, Effect$Firebolt$const)),
-            List$Empty$const
-          );
-        } else if (walled) {
-          _block$10 = List$Empty$const;
-        } else if (!$10) {
-          if (targets$1 instanceof Empty) {
-            let $112 = advance(
+        ) || rose);
+        let _block$10;
+        let $11 = s$2.pierce;
+        {
+          if (lands) {
+            _block$10 = come_down(p2, s$2, box3, ids(over), w$8.level, dt2);
+          } else if (bursts) {
+            let _block$112;
+            if (rose) {
+              _block$112 = new Strike(
+                s$2.effect,
+                s$2.x - s$2.vx * dt2,
+                s$2.y - s$2.vy * dt2,
+                s$2.w,
+                s$2.h,
+                s$2.vx,
+                s$2.vy,
+                s$2.ttl,
+                s$2.follow,
+                s$2.pierce,
+                s$2.damage,
+                s$2.hit,
+                s$2.wait,
+                s$2.bounces,
+                s$2.owner,
+                s$2.weapon,
+                s$2.form
+              );
+            } else {
+              _block$112 = s$2;
+            }
+            let s$3 = _block$112;
+            _block$10 = prepend(
+              burst(s$3, skill_level(p2, Effect$Firebolt$const)),
+              List$Empty$const
+            );
+          } else if (walled) {
+            _block$10 = List$Empty$const;
+          } else if (!$11) {
+            if (targets$1 instanceof Empty) {
+              let $122 = advance(
+                s$2,
+                (() => {
+                  let $13 = s$2.effect;
+                  if ($13 instanceof Orb) {
+                    return dt2 * skill_haste(p2) * spin(p2)[1] * orbit_run(p2);
+                  } else {
+                    return dt2;
+                  }
+                })()
+              );
+              if ($122 instanceof Ok) {
+                let s$3 = $122[0];
+                if (s$3.effect instanceof Orb) {
+                  let $13 = has3(p2, Rule$SpinUp$const);
+                  if ($13) {
+                    _block$10 = prepend(
+                      orb_reach(s$3, spin(p2)[0]),
+                      List$Empty$const
+                    );
+                  } else {
+                    _block$10 = prepend(s$3, List$Empty$const);
+                  }
+                } else {
+                  let s$4 = $122[0];
+                  _block$10 = prepend(s$4, List$Empty$const);
+                }
+              } else {
+                _block$10 = List$Empty$const;
+              }
+            } else {
+              _block$10 = List$Empty$const;
+            }
+          } else {
+            let $122 = advance(
               s$2,
               (() => {
-                let $12 = s$2.effect;
-                if ($12 instanceof Orb) {
+                let $13 = s$2.effect;
+                if ($13 instanceof Orb) {
                   return dt2 * skill_haste(p2) * spin(p2)[1] * orbit_run(p2);
                 } else {
                   return dt2;
                 }
               })()
             );
-            if ($112 instanceof Ok) {
-              let s$3 = $112[0];
+            if ($122 instanceof Ok) {
+              let s$3 = $122[0];
               if (s$3.effect instanceof Orb) {
-                let $12 = has3(p2, Rule$SpinUp$const);
-                if ($12) {
+                let $13 = has3(p2, Rule$SpinUp$const);
+                if ($13) {
                   _block$10 = prepend(
                     orb_reach(s$3, spin(p2)[0]),
                     List$Empty$const
@@ -80657,57 +81776,41 @@ function strikes_act(world2, me3, dt2) {
                   _block$10 = prepend(s$3, List$Empty$const);
                 }
               } else {
-                let s$4 = $112[0];
+                let s$4 = $122[0];
                 _block$10 = prepend(s$4, List$Empty$const);
               }
             } else {
               _block$10 = List$Empty$const;
             }
-          } else {
-            _block$10 = List$Empty$const;
           }
-        } else {
-          let $112 = advance(
-            s$2,
-            (() => {
-              let $12 = s$2.effect;
-              if ($12 instanceof Orb) {
-                return dt2 * skill_haste(p2) * spin(p2)[1] * orbit_run(p2);
-              } else {
-                return dt2;
-              }
-            })()
-          );
-          if ($112 instanceof Ok) {
-            let s$3 = $112[0];
-            if (s$3.effect instanceof Orb) {
-              let $12 = has3(p2, Rule$SpinUp$const);
-              if ($12) {
-                _block$10 = prepend(
-                  orb_reach(s$3, spin(p2)[0]),
+        }
+        let next$1 = _block$10;
+        let _block$11;
+        let $12 = s$2.effect;
+        if (next$1 instanceof Empty) {
+          if (targets$1 instanceof Empty) {
+            if (walled) {
+              if ($12 instanceof Bolt) {
+                let $13 = has3(p2, Rule$Orbit$const);
+                if ($13) {
+                  _block$11 = prepend(
+                    popped(box3, Effect$Bolt$const),
+                    List$Empty$const
+                  );
+                } else {
+                  _block$11 = List$Empty$const;
+                }
+              } else if ($12 instanceof Arrow) {
+                _block$11 = prepend(
+                  new ArrowStopped(box3, s$2.vx, s$2.vy, ArrowStop$InWall$const),
                   List$Empty$const
                 );
               } else {
-                _block$10 = prepend(s$3, List$Empty$const);
+                _block$11 = List$Empty$const;
               }
-            } else {
-              let s$4 = $112[0];
-              _block$10 = prepend(s$4, List$Empty$const);
-            }
-          } else {
-            _block$10 = List$Empty$const;
-          }
-        }
-      }
-      let next$1 = _block$10;
-      let _block$11;
-      let $11 = s$2.effect;
-      if (next$1 instanceof Empty) {
-        if (targets$1 instanceof Empty) {
-          if (walled) {
-            if ($11 instanceof Bolt) {
-              let $12 = has3(p2, Rule$Orbit$const);
-              if ($12) {
+            } else if ($12 instanceof Bolt) {
+              let $13 = has3(p2, Rule$Orbit$const);
+              if ($13) {
                 _block$11 = prepend(
                   popped(box3, Effect$Bolt$const),
                   List$Empty$const
@@ -80715,17 +81818,12 @@ function strikes_act(world2, me3, dt2) {
               } else {
                 _block$11 = List$Empty$const;
               }
-            } else if ($11 instanceof Arrow) {
-              _block$11 = prepend(
-                new ArrowStopped(box3, s$2.vx, s$2.vy, ArrowStop$InWall$const),
-                List$Empty$const
-              );
             } else {
               _block$11 = List$Empty$const;
             }
-          } else if ($11 instanceof Bolt) {
-            let $12 = has3(p2, Rule$Orbit$const);
-            if ($12) {
+          } else if ($12 instanceof Bolt) {
+            let $13 = has3(p2, Rule$Orbit$const);
+            if ($13) {
               _block$11 = prepend(
                 popped(box3, Effect$Bolt$const),
                 List$Empty$const
@@ -80733,98 +81831,86 @@ function strikes_act(world2, me3, dt2) {
             } else {
               _block$11 = List$Empty$const;
             }
-          } else {
-            _block$11 = List$Empty$const;
-          }
-        } else if ($11 instanceof Bolt) {
-          let $12 = has3(p2, Rule$Orbit$const);
-          if ($12) {
+          } else if ($12 instanceof Arrow) {
+            let e2 = targets$1.head;
             _block$11 = prepend(
-              popped(box3, Effect$Bolt$const),
+              new ArrowStopped(
+                box3,
+                s$2.vx,
+                s$2.vy,
+                (() => {
+                  let $13 = present(e2);
+                  if ($13) {
+                    return new InEnemy(e2.id);
+                  } else {
+                    return new OffEnemy(e2.id);
+                  }
+                })()
+              ),
               List$Empty$const
             );
           } else {
             _block$11 = List$Empty$const;
           }
-        } else if ($11 instanceof Arrow) {
-          let e2 = targets$1.head;
-          _block$11 = prepend(
-            new ArrowStopped(
-              box3,
-              s$2.vx,
-              s$2.vy,
-              (() => {
-                let $12 = present(e2);
-                if ($12) {
-                  return new InEnemy(e2.id);
-                } else {
-                  return new OffEnemy(e2.id);
-                }
-              })()
-            ),
-            List$Empty$const
-          );
         } else {
           _block$11 = List$Empty$const;
         }
-      } else {
-        _block$11 = List$Empty$const;
+        let stopped = _block$11;
+        return new World(
+          w$8.players,
+          w$8.level,
+          w$8.enemies,
+          w$8.projectiles,
+          append(reverse2(next$1), w$8.strikes),
+          append(w$8.events, stopped),
+          w$8.depth,
+          w$8.cleared,
+          w$8.doors,
+          w$8.exits,
+          w$8.spare,
+          w$8.seed,
+          w$8.tree,
+          w$8.unlocked,
+          w$8.npcs,
+          w$8.time,
+          w$8.kills,
+          w$8.room_time,
+          w$8.safe_x,
+          w$8.sealed,
+          w$8.plan,
+          w$8.difficulty,
+          w$8.assist,
+          w$8.assist_used,
+          w$8.hard_open,
+          w$8.won,
+          w$8.peak,
+          w$8.peaks_open,
+          w$8.danger,
+          w$8.map,
+          w$8.lane,
+          w$8.run_seed,
+          w$8.drops,
+          w$8.trail,
+          w$8.trails_done,
+          w$8.beacon,
+          w$8.thorns,
+          w$8.climb,
+          w$8.ahead,
+          w$8.hollow,
+          w$8.hideaway,
+          w$8.hollow_zone,
+          w$8.sealed_zone,
+          w$8.waves,
+          w$8.wave_in,
+          w$8.clock,
+          w$8.golds,
+          w$8.fell,
+          w$8.combo,
+          w$8.reading,
+          w$8.demo,
+          w$8.combos
+        );
       }
-      let stopped = _block$11;
-      return new World(
-        w$8.players,
-        w$8.level,
-        w$8.enemies,
-        w$8.projectiles,
-        append(reverse2(next$1), w$8.strikes),
-        append(w$8.events, stopped),
-        w$8.depth,
-        w$8.cleared,
-        w$8.doors,
-        w$8.exits,
-        w$8.spare,
-        w$8.seed,
-        w$8.tree,
-        w$8.unlocked,
-        w$8.npcs,
-        w$8.time,
-        w$8.kills,
-        w$8.room_time,
-        w$8.safe_x,
-        w$8.sealed,
-        w$8.plan,
-        w$8.difficulty,
-        w$8.assist,
-        w$8.assist_used,
-        w$8.hard_open,
-        w$8.won,
-        w$8.peak,
-        w$8.peaks_open,
-        w$8.danger,
-        w$8.map,
-        w$8.lane,
-        w$8.run_seed,
-        w$8.drops,
-        w$8.trail,
-        w$8.trails_done,
-        w$8.beacon,
-        w$8.thorns,
-        w$8.climb,
-        w$8.ahead,
-        w$8.hollow,
-        w$8.hideaway,
-        w$8.hollow_zone,
-        w$8.sealed_zone,
-        w$8.waves,
-        w$8.wave_in,
-        w$8.clock,
-        w$8.golds,
-        w$8.fell,
-        w$8.combo,
-        w$8.reading,
-        w$8.demo,
-        w$8.combos
-      );
     }
   );
   return new World(
@@ -80982,7 +82068,8 @@ function pricked(world2, targets2) {
       thorns(e2),
       e2.x,
       blame(e2),
-      Blow$Thorns$const
+      Blow$Thorns$const,
+      new Some(e2.id)
     );
     return ((w2) => {
       return new World(
@@ -81647,115 +82734,6 @@ function quickdrawn(p2) {
   return p2.quick && has3(p2, Rule$Quickdraw$const);
 }
 __name(quickdrawn, "quickdrawn");
-function slip_step(p2) {
-  let vx = absolute_value2(p2.vx);
-  let _block;
-  let _pipe = square_root(p2.vx * p2.vx + p2.vy * p2.vy);
-  _block = unwrap2(_pipe, 0);
-  let speed$1 = _block;
-  let run2 = top_speed(p2);
-  let $3 = p2.dash_time > 0 || vx > run2 + 0.5 || p2.vy < -15;
-  if ($3) {
-    return 3;
-  } else {
-    let $1 = vx >= run2 - 0.5;
-    let $22 = speed$1 < run2 / 2;
-    if ($1) {
-      return 2;
-    } else if ($22) {
-      return 0;
-    } else {
-      return 1;
-    }
-  }
-}
-__name(slip_step, "slip_step");
-function slipstream(step5) {
-  if (step5 === 0) {
-    return 0.8;
-  } else if (step5 === 1) {
-    return 1;
-  } else if (step5 === 2) {
-    return 1.2;
-  } else {
-    return 1.6;
-  }
-}
-__name(slipstream, "slipstream");
-function surge(p2) {
-  let when3 = /* @__PURE__ */ __name((rule2, yes, no2, cond) => {
-    let $4 = has3(p2, rule2);
-    if ($4) {
-      if (cond) {
-        return yes;
-      } else {
-        return no2;
-      }
-    } else {
-      return 1;
-    }
-  }, "when");
-  let fast = p2.dash_time > 0 || absolute_value2(p2.vx) >= top_speed(
-    p2
-  ) - 0.5;
-  let still2 = p2.dash_time <= 0 && absolute_value2(p2.vx) < 0.5;
-  let _block;
-  let $3 = has3(p2, Rule$Crescendo$const);
-  if ($3) {
-    _block = crescendo_cold + 0.05 * identity(p2.crescendo);
-  } else {
-    _block = 1;
-  }
-  let crescendo = _block;
-  return crescendo * (() => {
-    let $1 = p2.blessed > 0;
-    if ($1) {
-      return smite_bonus;
-    } else {
-      return 1;
-    }
-  })() * when3(Rule$LastStand$const, 2, 1, p2.hp * 3 < max_hp3(p2)) * when3(
-    Rule$GlassCannon$const,
-    1.6,
-    1.6,
-    true
-  ) * when3(Rule$Crash$const, crash_keep, 1, p2.shield > 0) * when3(
-    Rule$Aegis$const,
-    aegis_keep,
-    aegis_keep,
-    true
-  ) * when3(Rule$Aerialist$const, 1.4, 0.7, !p2.grounded) * (() => {
-    let $1 = has3(p2, Rule$Momentum$const);
-    if ($1) {
-      if (fast) {
-        return momentum_fast;
-      } else if (still2) {
-        return 0.7;
-      } else {
-        return 1;
-      }
-    } else {
-      return 1;
-    }
-  })() * (() => {
-    let $1 = has3(p2, Rule$Slipstream$const);
-    if ($1) {
-      return slipstream(slip_step(p2));
-    } else {
-      return 1;
-    }
-  })() * (() => {
-    let $1 = corner2(p2);
-    if ($1 instanceof FighterCorner && !p2.grounded) {
-      return air_bonus;
-    } else if ($1 instanceof RogueCorner && p2.dash_time > 0 - 0.5) {
-      return dash_edge_bonus;
-    } else {
-      return 1;
-    }
-  })();
-}
-__name(surge, "surge");
 function plunging(p2) {
   let $3 = p2.attack;
   if ($3 instanceof Some && $3[0].dir instanceof Down) {
@@ -81891,9 +82869,12 @@ function strike(world2, a2, box3) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         Option$None$const,
         p2.stats,
@@ -81999,9 +82980,12 @@ function strike(world2, a2, box3) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         new Some(
           new Attack(
@@ -82124,9 +83108,12 @@ function strike(world2, a2, box3) {
         p$1.mods,
         p$1.tree_stats,
         p$1.shield,
+        p$1.ward,
+        p$1.block_regen,
         p$1.block_charge,
         p$1.crash_wait,
         p$1.swings,
+        p$1.hit_count,
         p$1.risen,
         p$1.attack,
         p$1.stats,
@@ -82232,9 +83219,12 @@ function strike(world2, a2, box3) {
         p$1.mods,
         p$1.tree_stats,
         p$1.shield,
+        p$1.ward,
+        p$1.block_regen,
         p$1.block_charge,
         p$1.crash_wait,
         p$1.swings,
+        p$1.hit_count,
         p$1.risen,
         p$1.attack,
         p$1.stats,
@@ -82457,9 +83447,12 @@ function strike(world2, a2, box3) {
       p$2.mods,
       p$2.tree_stats,
       p$2.shield,
+      p$2.ward,
+      p$2.block_regen,
       p$2.block_charge,
       p$2.crash_wait,
       p$2.swings,
+      p$2.hit_count,
       p$2.risen,
       p$2.attack,
       p$2.stats,
@@ -83376,9 +84369,12 @@ function combat(world2, me3) {
             p2.mods,
             p2.tree_stats,
             p2.shield,
+            p2.ward,
+            p2.block_regen,
             p2.block_charge,
             p2.crash_wait,
             p2.swings,
+            p2.hit_count,
             p2.risen,
             Option$None$const,
             p2.stats,
@@ -83627,9 +84623,12 @@ function blink(world2) {
               p2.mods,
               p2.tree_stats,
               p2.shield,
+              p2.ward,
+              p2.block_regen,
               p2.block_charge,
               p2.crash_wait,
               p2.swings,
+              p2.hit_count,
               p2.risen,
               p2.attack,
               p2.stats,
@@ -84838,9 +85837,12 @@ function orbit(world2, me3) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -84993,12 +85995,556 @@ function orbit(world2, me3) {
   }
 }
 __name(orbit, "orbit");
+function regen_blocks(world2, dt2) {
+  let p2 = player(world2);
+  let cap2 = blocks2(p2);
+  let in_combat = any(
+    world2.enemies,
+    (e2) => {
+      return alive(e2) && !(e2.kind instanceof Dummy);
+    }
+  );
+  let $3 = has_block_regen(p2.stats) && !has3(
+    p2,
+    Rule$Retribution$const
+  ) && in_combat && p2.shield < cap2;
+  if ($3) {
+    let t2 = p2.block_regen + dt2;
+    let $1 = t2 >= block_regen_time;
+    if ($1) {
+      return new World(
+        prepend(
+          new Player(
+            p2.x,
+            p2.y,
+            p2.vx,
+            p2.vy,
+            p2.grounded,
+            p2.on_platform,
+            p2.wall,
+            p2.facing,
+            p2.coyote,
+            p2.jump_buffer,
+            p2.air_jumps,
+            p2.dash_time,
+            p2.carry,
+            p2.dashes,
+            p2.aloft,
+            p2.can_cut,
+            p2.up_held,
+            p2.attack_held,
+            p2.attack_spent,
+            p2.charge,
+            p2.fling,
+            p2.attack_buffer,
+            p2.down_held,
+            p2.jumped,
+            p2.dashed,
+            p2.air_jumped,
+            p2.wall_jumped,
+            p2.float_grace_left,
+            p2.vaults,
+            p2.vaulting,
+            p2.struck,
+            p2.landed,
+            p2.plunged,
+            p2.encore,
+            p2.pogos,
+            p2.slam,
+            p2.conduit,
+            p2.quick,
+            p2.rebound,
+            p2.wall_coyote,
+            p2.wall_side,
+            p2.touchdown,
+            p2.poise,
+            p2.run,
+            p2.run_left,
+            p2.marks,
+            p2.crossed,
+            p2.ram,
+            p2.bashed,
+            p2.crouch,
+            p2.primed,
+            p2.sharp,
+            p2.crescendo,
+            p2.grey,
+            p2.rally,
+            p2.weapon,
+            p2.loadout,
+            p2.trained,
+            p2.class,
+            p2.allocated,
+            p2.mods,
+            p2.tree_stats,
+            min(cap2, p2.shield + 1),
+            p2.ward,
+            t2 - block_regen_time,
+            p2.block_charge,
+            p2.crash_wait,
+            p2.swings,
+            p2.hit_count,
+            p2.risen,
+            p2.attack,
+            p2.stats,
+            p2.lvl,
+            p2.xp,
+            p2.points,
+            p2.hp,
+            p2.invuln,
+            p2.hurt,
+            p2.scalded,
+            p2.rockets,
+            p2.rocket_coyote,
+            p2.hexed,
+            p2.venom,
+            p2.doses,
+            p2.rush,
+            p2.hits,
+            p2.lunge,
+            p2.stall,
+            p2.blessed,
+            p2.lit,
+            p2.shadow,
+            p2.ambush,
+            p2.hover,
+            p2.floating,
+            p2.floated,
+            p2.down_from_ground,
+            p2.orbs_away,
+            p2.curses,
+            p2.opened,
+            p2.footholds,
+            p2.rerolled,
+            p2.materials,
+            p2.offer,
+            p2.route,
+            p2.banked,
+            p2.goal_due,
+            p2.recoil,
+            p2.sig
+          ),
+          others(world2)
+        ),
+        world2.level,
+        world2.enemies,
+        world2.projectiles,
+        world2.strikes,
+        append(
+          world2.events,
+          prepend(new Said("Block ready"), List$Empty$const)
+        ),
+        world2.depth,
+        world2.cleared,
+        world2.doors,
+        world2.exits,
+        world2.spare,
+        world2.seed,
+        world2.tree,
+        world2.unlocked,
+        world2.npcs,
+        world2.time,
+        world2.kills,
+        world2.room_time,
+        world2.safe_x,
+        world2.sealed,
+        world2.plan,
+        world2.difficulty,
+        world2.assist,
+        world2.assist_used,
+        world2.hard_open,
+        world2.won,
+        world2.peak,
+        world2.peaks_open,
+        world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
+        world2.drops,
+        world2.trail,
+        world2.trails_done,
+        world2.beacon,
+        world2.thorns,
+        world2.climb,
+        world2.ahead,
+        world2.hollow,
+        world2.hideaway,
+        world2.hollow_zone,
+        world2.sealed_zone,
+        world2.waves,
+        world2.wave_in,
+        world2.clock,
+        world2.golds,
+        world2.fell,
+        world2.combo,
+        world2.reading,
+        world2.demo,
+        world2.combos
+      );
+    } else {
+      return new World(
+        prepend(
+          new Player(
+            p2.x,
+            p2.y,
+            p2.vx,
+            p2.vy,
+            p2.grounded,
+            p2.on_platform,
+            p2.wall,
+            p2.facing,
+            p2.coyote,
+            p2.jump_buffer,
+            p2.air_jumps,
+            p2.dash_time,
+            p2.carry,
+            p2.dashes,
+            p2.aloft,
+            p2.can_cut,
+            p2.up_held,
+            p2.attack_held,
+            p2.attack_spent,
+            p2.charge,
+            p2.fling,
+            p2.attack_buffer,
+            p2.down_held,
+            p2.jumped,
+            p2.dashed,
+            p2.air_jumped,
+            p2.wall_jumped,
+            p2.float_grace_left,
+            p2.vaults,
+            p2.vaulting,
+            p2.struck,
+            p2.landed,
+            p2.plunged,
+            p2.encore,
+            p2.pogos,
+            p2.slam,
+            p2.conduit,
+            p2.quick,
+            p2.rebound,
+            p2.wall_coyote,
+            p2.wall_side,
+            p2.touchdown,
+            p2.poise,
+            p2.run,
+            p2.run_left,
+            p2.marks,
+            p2.crossed,
+            p2.ram,
+            p2.bashed,
+            p2.crouch,
+            p2.primed,
+            p2.sharp,
+            p2.crescendo,
+            p2.grey,
+            p2.rally,
+            p2.weapon,
+            p2.loadout,
+            p2.trained,
+            p2.class,
+            p2.allocated,
+            p2.mods,
+            p2.tree_stats,
+            p2.shield,
+            p2.ward,
+            t2,
+            p2.block_charge,
+            p2.crash_wait,
+            p2.swings,
+            p2.hit_count,
+            p2.risen,
+            p2.attack,
+            p2.stats,
+            p2.lvl,
+            p2.xp,
+            p2.points,
+            p2.hp,
+            p2.invuln,
+            p2.hurt,
+            p2.scalded,
+            p2.rockets,
+            p2.rocket_coyote,
+            p2.hexed,
+            p2.venom,
+            p2.doses,
+            p2.rush,
+            p2.hits,
+            p2.lunge,
+            p2.stall,
+            p2.blessed,
+            p2.lit,
+            p2.shadow,
+            p2.ambush,
+            p2.hover,
+            p2.floating,
+            p2.floated,
+            p2.down_from_ground,
+            p2.orbs_away,
+            p2.curses,
+            p2.opened,
+            p2.footholds,
+            p2.rerolled,
+            p2.materials,
+            p2.offer,
+            p2.route,
+            p2.banked,
+            p2.goal_due,
+            p2.recoil,
+            p2.sig
+          ),
+          others(world2)
+        ),
+        world2.level,
+        world2.enemies,
+        world2.projectiles,
+        world2.strikes,
+        world2.events,
+        world2.depth,
+        world2.cleared,
+        world2.doors,
+        world2.exits,
+        world2.spare,
+        world2.seed,
+        world2.tree,
+        world2.unlocked,
+        world2.npcs,
+        world2.time,
+        world2.kills,
+        world2.room_time,
+        world2.safe_x,
+        world2.sealed,
+        world2.plan,
+        world2.difficulty,
+        world2.assist,
+        world2.assist_used,
+        world2.hard_open,
+        world2.won,
+        world2.peak,
+        world2.peaks_open,
+        world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
+        world2.drops,
+        world2.trail,
+        world2.trails_done,
+        world2.beacon,
+        world2.thorns,
+        world2.climb,
+        world2.ahead,
+        world2.hollow,
+        world2.hideaway,
+        world2.hollow_zone,
+        world2.sealed_zone,
+        world2.waves,
+        world2.wave_in,
+        world2.clock,
+        world2.golds,
+        world2.fell,
+        world2.combo,
+        world2.reading,
+        world2.demo,
+        world2.combos
+      );
+    }
+  } else {
+    let $1 = p2.block_regen > 0;
+    if ($1) {
+      return new World(
+        prepend(
+          new Player(
+            p2.x,
+            p2.y,
+            p2.vx,
+            p2.vy,
+            p2.grounded,
+            p2.on_platform,
+            p2.wall,
+            p2.facing,
+            p2.coyote,
+            p2.jump_buffer,
+            p2.air_jumps,
+            p2.dash_time,
+            p2.carry,
+            p2.dashes,
+            p2.aloft,
+            p2.can_cut,
+            p2.up_held,
+            p2.attack_held,
+            p2.attack_spent,
+            p2.charge,
+            p2.fling,
+            p2.attack_buffer,
+            p2.down_held,
+            p2.jumped,
+            p2.dashed,
+            p2.air_jumped,
+            p2.wall_jumped,
+            p2.float_grace_left,
+            p2.vaults,
+            p2.vaulting,
+            p2.struck,
+            p2.landed,
+            p2.plunged,
+            p2.encore,
+            p2.pogos,
+            p2.slam,
+            p2.conduit,
+            p2.quick,
+            p2.rebound,
+            p2.wall_coyote,
+            p2.wall_side,
+            p2.touchdown,
+            p2.poise,
+            p2.run,
+            p2.run_left,
+            p2.marks,
+            p2.crossed,
+            p2.ram,
+            p2.bashed,
+            p2.crouch,
+            p2.primed,
+            p2.sharp,
+            p2.crescendo,
+            p2.grey,
+            p2.rally,
+            p2.weapon,
+            p2.loadout,
+            p2.trained,
+            p2.class,
+            p2.allocated,
+            p2.mods,
+            p2.tree_stats,
+            p2.shield,
+            p2.ward,
+            0,
+            p2.block_charge,
+            p2.crash_wait,
+            p2.swings,
+            p2.hit_count,
+            p2.risen,
+            p2.attack,
+            p2.stats,
+            p2.lvl,
+            p2.xp,
+            p2.points,
+            p2.hp,
+            p2.invuln,
+            p2.hurt,
+            p2.scalded,
+            p2.rockets,
+            p2.rocket_coyote,
+            p2.hexed,
+            p2.venom,
+            p2.doses,
+            p2.rush,
+            p2.hits,
+            p2.lunge,
+            p2.stall,
+            p2.blessed,
+            p2.lit,
+            p2.shadow,
+            p2.ambush,
+            p2.hover,
+            p2.floating,
+            p2.floated,
+            p2.down_from_ground,
+            p2.orbs_away,
+            p2.curses,
+            p2.opened,
+            p2.footholds,
+            p2.rerolled,
+            p2.materials,
+            p2.offer,
+            p2.route,
+            p2.banked,
+            p2.goal_due,
+            p2.recoil,
+            p2.sig
+          ),
+          others(world2)
+        ),
+        world2.level,
+        world2.enemies,
+        world2.projectiles,
+        world2.strikes,
+        world2.events,
+        world2.depth,
+        world2.cleared,
+        world2.doors,
+        world2.exits,
+        world2.spare,
+        world2.seed,
+        world2.tree,
+        world2.unlocked,
+        world2.npcs,
+        world2.time,
+        world2.kills,
+        world2.room_time,
+        world2.safe_x,
+        world2.sealed,
+        world2.plan,
+        world2.difficulty,
+        world2.assist,
+        world2.assist_used,
+        world2.hard_open,
+        world2.won,
+        world2.peak,
+        world2.peaks_open,
+        world2.danger,
+        world2.map,
+        world2.lane,
+        world2.run_seed,
+        world2.drops,
+        world2.trail,
+        world2.trails_done,
+        world2.beacon,
+        world2.thorns,
+        world2.climb,
+        world2.ahead,
+        world2.hollow,
+        world2.hideaway,
+        world2.hollow_zone,
+        world2.sealed_zone,
+        world2.waves,
+        world2.wave_in,
+        world2.clock,
+        world2.golds,
+        world2.fell,
+        world2.combo,
+        world2.reading,
+        world2.demo,
+        world2.combos
+      );
+    } else {
+      return world2;
+    }
+  }
+}
+__name(regen_blocks, "regen_blocks");
 function lunge_window(p2) {
   return lunge_time(skill_level(p2, Effect$Lunge$const)) * skill_haste(
     p2
   );
 }
 __name(lunge_window, "lunge_window");
+function is_cast_shield_skill(s2) {
+  let $3 = s2.trigger;
+  if ($3 instanceof OnJump) {
+    return true;
+  } else if ($3 instanceof OnDash && s2.effect instanceof Shadowstep) {
+    return true;
+  } else if ($3 instanceof Every) {
+    return true;
+  } else if ($3 instanceof OnSwings) {
+    return true;
+  } else {
+    return false;
+  }
+}
+__name(is_cast_shield_skill, "is_cast_shield_skill");
 function under_the_ceiling(s2, level, feet) {
   let $3 = s2.effect instanceof Firebolt;
   if ($3) {
@@ -85214,9 +86760,12 @@ function fire_skills(world2, before, me3, dt2) {
         p2.mods,
         p2.tree_stats,
         1,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -85276,9 +86825,10 @@ function fire_skills(world2, before, me3, dt2) {
   let aim = aim_at_nearest(world2);
   let conduit = has3(p$1, Rule$Conduit$const);
   let dripped = drip(before, p$1);
+  let twin2 = has_twin_cast(p$1.stats);
   let $32 = map_fold(
     p$1.loadout,
-    [List$Empty$const, 0, false, false, false],
+    [List$Empty$const, 0, false, false, false, false],
     (acc2, w2) => {
       let _block$22;
       let $52 = w2.trigger;
@@ -85416,10 +86966,10 @@ function fire_skills(world2, before, me3, dt2) {
             );
           })(),
           (() => {
-            let $92 = w$1.effect;
-            if ($92 instanceof Caltrops) {
+            let $93 = w$1.effect;
+            if ($93 instanceof Caltrops) {
               return [p$1.facing, 0];
-            } else if ($92 instanceof Acid) {
+            } else if ($93 instanceof Acid) {
               return [p$1.facing, 0];
             } else {
               return aim;
@@ -85441,24 +86991,65 @@ function fire_skills(world2, before, me3, dt2) {
         );
         let strikes = _block$52;
         let _block$62;
-        let $9 = w$1.effect;
-        if ($9 instanceof Heal) {
-          _block$62 = 2 + skill_level(p$1, w$1.effect);
-        } else if ($9 instanceof Hammer) {
-          _block$62 = globalThis.Math.trunc(
+        if (twin2) {
+          _block$62 = append(
+            strikes,
+            map3(
+              strikes,
+              (s2) => {
+                return new Strike(
+                  s2.effect,
+                  s2.x,
+                  s2.y,
+                  s2.w,
+                  s2.h,
+                  s2.vx,
+                  s2.vy,
+                  s2.ttl,
+                  s2.follow,
+                  s2.pierce,
+                  s2.damage,
+                  s2.hit,
+                  s2.wait + twin_cast_gap,
+                  s2.bounces,
+                  s2.owner,
+                  s2.weapon,
+                  s2.form
+                );
+              }
+            )
+          );
+        } else {
+          _block$62 = strikes;
+        }
+        let strikes$1 = _block$62;
+        let _block$72;
+        let $92 = w$1.effect;
+        if ($92 instanceof Heal) {
+          _block$72 = 2 + skill_level(p$1, w$1.effect);
+        } else if ($92 instanceof Hammer) {
+          _block$72 = globalThis.Math.trunc(
             (2 + skill_level(p$1, w$1.effect)) / 2
           );
         } else {
-          _block$62 = 0;
+          _block$72 = 0;
         }
-        let heal = _block$62;
+        let heal = _block$72;
+        let _block$82;
+        if (twin2) {
+          _block$82 = 2 * heal;
+        } else {
+          _block$82 = heal;
+        }
+        let heal$1 = _block$82;
         return [
           [
-            append(strikes, acc2[0]),
-            acc2[1] + heal,
+            append(strikes$1, acc2[0]),
+            acc2[1] + heal$1,
             acc2[2] || w$1.effect instanceof Rush,
             acc2[3] || w$1.effect instanceof Lunge,
-            acc2[4] || w$1.effect instanceof Shadowstep
+            acc2[4] || w$1.effect instanceof Shadowstep,
+            acc2[5] || is_cast_shield_skill(w$1)
           ],
           w$1
         ];
@@ -85472,6 +87063,7 @@ function fire_skills(world2, before, me3, dt2) {
   let rushed;
   let lunged;
   let stepped;
+  let warded;
   let loadout;
   loadout = $32[1];
   new$2 = $32[0][0];
@@ -85479,6 +87071,7 @@ function fire_skills(world2, before, me3, dt2) {
   rushed = $32[0][2];
   lunged = $32[0][3];
   stepped = $32[0][4];
+  warded = $32[0][5];
   let _block$2;
   let $4 = has3(p$1, Rule$Bloodlust$const) || heals === 0;
   if ($4) {
@@ -85516,9 +87109,16 @@ function fire_skills(world2, before, me3, dt2) {
   }
   let said$2 = _block$5;
   let _block$6;
+  if (twin2) {
+    _block$6 = 2;
+  } else {
+    _block$6 = 1;
+  }
+  let twin_scale = _block$6;
+  let _block$7;
   if (rushed) {
-    _block$6 = [
-      rush_time * skill_haste(p$1),
+    _block$7 = [
+      rush_time * skill_haste(p$1) * twin_scale,
       prepend(
         new Said(
           "+" + to_string(
@@ -85529,19 +87129,42 @@ function fire_skills(world2, before, me3, dt2) {
       )
     ];
   } else {
-    _block$6 = [p$1.rush, said$2];
+    _block$7 = [p$1.rush, said$2];
   }
-  let $7 = _block$6;
+  let $7 = _block$7;
   let rush = $7[0];
   let said$3 = $7[1];
-  let _block$7;
-  let $8 = conduit && p$1.struck && p$1.conduit >= 3;
-  if ($8) {
-    _block$7 = 0;
+  let _block$8;
+  let $9 = warded && has_cast_shield(p$1.stats) && !has3(
+    p$1,
+    Rule$Retribution$const
+  );
+  if ($9) {
+    _block$8 = [
+      cast_ward_time,
+      (() => {
+        let $102 = p$1.ward <= 0;
+        if ($102) {
+          return prepend(new Said("Ward"), said$3);
+        } else {
+          return said$3;
+        }
+      })()
+    ];
   } else {
-    _block$7 = p$1.conduit;
+    _block$8 = [p$1.ward, said$3];
   }
-  let conduit_count = _block$7;
+  let $8 = _block$8;
+  let ward = $8[0];
+  let said$4 = $8[1];
+  let _block$9;
+  let $10 = conduit && p$1.struck && p$1.conduit >= 3;
+  if ($10) {
+    _block$9 = 0;
+  } else {
+    _block$9 = p$1.conduit;
+  }
+  let conduit_count = _block$9;
   return new World(
     prepend(
       new Player(
@@ -85608,9 +87231,12 @@ function fire_skills(world2, before, me3, dt2) {
         p$1.mods,
         p$1.tree_stats,
         p$1.shield,
+        ward,
+        p$1.block_regen,
         p$1.block_charge,
         p$1.crash_wait,
         p$1.swings,
+        p$1.hit_count,
         p$1.risen,
         p$1.attack,
         p$1.stats,
@@ -85636,7 +87262,7 @@ function fire_skills(world2, before, me3, dt2) {
         })(),
         (() => {
           if (lunged) {
-            return lunge_window(p$1);
+            return lunge_window(p$1) * twin_scale;
           } else {
             return p$1.lunge;
           }
@@ -85654,7 +87280,7 @@ function fire_skills(world2, before, me3, dt2) {
           if (stepped) {
             return shadow_time(
               skill_level(p$1, Effect$Shadowstep$const)
-            );
+            ) * twin_scale;
           } else {
             return p$1.shadow;
           }
@@ -85691,7 +87317,7 @@ function fire_skills(world2, before, me3, dt2) {
     flatten(
       prepend(
         world2.events,
-        prepend(said$3, prepend(events, List$Empty$const))
+        prepend(said$4, prepend(events, List$Empty$const))
       )
     ),
     world2.depth,
@@ -86011,9 +87637,12 @@ function halo(world2) {
             q2.mods,
             q2.tree_stats,
             q2.shield,
+            q2.ward,
+            q2.block_regen,
             q2.block_charge,
             q2.crash_wait,
             q2.swings,
+            q2.hit_count,
             q2.risen,
             q2.attack,
             q2.stats,
@@ -86358,9 +87987,12 @@ function swing(p2, input, charged2, combos2) {
     p2.mods,
     p2.tree_stats,
     p2.shield,
+    p2.ward,
+    p2.block_regen,
     p2.block_charge,
     p2.crash_wait,
     p2.swings + 1,
+    p2.hit_count,
     p2.risen,
     new Some(
       new Attack(
@@ -86507,9 +88139,12 @@ function heave(p2, input, dt2) {
       p2.mods,
       p2.tree_stats,
       p2.shield,
+      p2.ward,
+      p2.block_regen,
       p2.block_charge,
       p2.crash_wait,
       p2.swings,
+      p2.hit_count,
       p2.risen,
       p2.attack,
       p2.stats,
@@ -86617,9 +88252,12 @@ function heave(p2, input, dt2) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -86730,9 +88368,12 @@ function heave(p2, input, dt2) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -86839,9 +88480,12 @@ function heave(p2, input, dt2) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -86953,9 +88597,12 @@ function heave(p2, input, dt2) {
           p$2.mods,
           p$2.tree_stats,
           p$2.shield,
+          p$2.ward,
+          p$2.block_regen,
           p$2.block_charge,
           p$2.crash_wait,
           p$2.swings,
+          p$2.hit_count,
           p$2.risen,
           map(
             p$2.attack,
@@ -87079,9 +88726,12 @@ function heave(p2, input, dt2) {
       p2.mods,
       p2.tree_stats,
       p2.shield,
+      p2.ward,
+      p2.block_regen,
       p2.block_charge,
       p2.crash_wait,
       p2.swings,
+      p2.hit_count,
       p2.risen,
       p2.attack,
       p2.stats,
@@ -87220,9 +88870,12 @@ function hold_charge(p2, input, dt2, combos2) {
     p2.mods,
     p2.tree_stats,
     p2.shield,
+    p2.ward,
+    p2.block_regen,
     p2.block_charge,
     p2.crash_wait,
     p2.swings,
+    p2.hit_count,
     p2.risen,
     p2.attack,
     p2.stats,
@@ -87338,9 +88991,12 @@ function hold_charge(p2, input, dt2, combos2) {
         p$1.mods,
         p$1.tree_stats,
         p$1.shield,
+        p$1.ward,
+        p$1.block_regen,
         p$1.block_charge,
         p$1.crash_wait,
         p$1.swings,
+        p$1.hit_count,
         p$1.risen,
         p$1.attack,
         p$1.stats,
@@ -87448,9 +89104,12 @@ function hold_charge(p2, input, dt2, combos2) {
           p$1.mods,
           p$1.tree_stats,
           p$1.shield,
+          p$1.ward,
+          p$1.block_regen,
           p$1.block_charge,
           p$1.crash_wait,
           p$1.swings,
+          p$1.hit_count,
           p$1.risen,
           p$1.attack,
           p$1.stats,
@@ -87561,9 +89220,12 @@ function hold_charge(p2, input, dt2, combos2) {
           p$1.mods,
           p$1.tree_stats,
           p$1.shield,
+          p$1.ward,
+          p$1.block_regen,
           p$1.block_charge,
           p$1.crash_wait,
           p$1.swings,
+          p$1.hit_count,
           p$1.risen,
           p$1.attack,
           p$1.stats,
@@ -87671,9 +89333,12 @@ function hold_charge(p2, input, dt2, combos2) {
           p$1.mods,
           p$1.tree_stats,
           p$1.shield,
+          p$1.ward,
+          p$1.block_regen,
           p$1.block_charge,
           p$1.crash_wait,
           p$1.swings,
+          p$1.hit_count,
           p$1.risen,
           p$1.attack,
           p$1.stats,
@@ -87790,9 +89455,12 @@ function hold_charge(p2, input, dt2, combos2) {
               p$2.mods,
               p$2.tree_stats,
               p$2.shield,
+              p$2.ward,
+              p$2.block_regen,
               p$2.block_charge,
               p$2.crash_wait,
               p$2.swings,
+              p$2.hit_count,
               p$2.risen,
               p$2.attack,
               p$2.stats,
@@ -87907,9 +89575,12 @@ function hold_charge(p2, input, dt2, combos2) {
         p$1.mods,
         p$1.tree_stats,
         p$1.shield,
+        p$1.ward,
+        p$1.block_regen,
         p$1.block_charge,
         p$1.crash_wait,
         p$1.swings,
+        p$1.hit_count,
         p$1.risen,
         p$1.attack,
         p$1.stats,
@@ -88020,9 +89691,12 @@ function hold_charge(p2, input, dt2, combos2) {
         p$1.mods,
         p$1.tree_stats,
         p$1.shield,
+        p$1.ward,
+        p$1.block_regen,
         p$1.block_charge,
         p$1.crash_wait,
         p$1.swings,
+        p$1.hit_count,
         p$1.risen,
         p$1.attack,
         p$1.stats,
@@ -88144,9 +89818,12 @@ function vault(p2, before) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -88252,9 +89929,12 @@ function vault(p2, before) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -88369,9 +90049,12 @@ function vault(p2, before) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -88536,9 +90219,12 @@ function slide_back(p2, level, dt2) {
       p2.mods,
       p2.tree_stats,
       p2.shield,
+      p2.ward,
+      p2.block_regen,
       p2.block_charge,
       p2.crash_wait,
       p2.swings,
+      p2.hit_count,
       p2.risen,
       p2.attack,
       p2.stats,
@@ -88644,9 +90330,12 @@ function slide_back(p2, level, dt2) {
       p2.mods,
       p2.tree_stats,
       p2.shield,
+      p2.ward,
+      p2.block_regen,
       p2.block_charge,
       p2.crash_wait,
       p2.swings,
+      p2.hit_count,
       p2.risen,
       p2.attack,
       p2.stats,
@@ -88858,9 +90547,12 @@ function move(p2, level, dt2) {
     p2.mods,
     p2.tree_stats,
     p2.shield,
+    p2.ward,
+    p2.block_regen,
     p2.block_charge,
     p2.crash_wait,
     p2.swings,
+    p2.hit_count,
     p2.risen,
     p2.attack,
     p2.stats,
@@ -89014,9 +90706,12 @@ function dive(p2, input) {
     p2.mods,
     p2.tree_stats,
     p2.shield,
+    p2.ward,
+    p2.block_regen,
     p2.block_charge,
     p2.crash_wait,
     p2.swings,
+    p2.hit_count,
     p2.risen,
     p2.attack,
     p2.stats,
@@ -89136,9 +90831,12 @@ function dash2(p2, input, combos2) {
       p2.mods,
       p2.tree_stats,
       p2.shield,
+      p2.ward,
+      p2.block_regen,
       p2.block_charge,
       p2.crash_wait,
       p2.swings,
+      p2.hit_count,
       p2.risen,
       Option$None$const,
       p2.stats,
@@ -89271,9 +90969,12 @@ function dash2(p2, input, combos2) {
           p$1.mods,
           p$1.tree_stats,
           p$1.shield,
+          p$1.ward,
+          p$1.block_regen,
           p$1.block_charge,
           p$1.crash_wait,
           p$1.swings,
+          p$1.hit_count,
           p$1.risen,
           p$1.attack,
           p$1.stats,
@@ -89390,9 +91091,12 @@ function float_start(p2, input) {
     p2.mods,
     p2.tree_stats,
     p2.shield,
+    p2.ward,
+    p2.block_regen,
     p2.block_charge,
     p2.crash_wait,
     p2.swings,
+    p2.hit_count,
     p2.risen,
     p2.attack,
     p2.stats,
@@ -89505,9 +91209,12 @@ function float_start(p2, input) {
           start2.mods,
           start2.tree_stats,
           start2.shield,
+          start2.ward,
+          start2.block_regen,
           start2.block_charge,
           start2.crash_wait,
           start2.swings,
+          start2.hit_count,
           start2.risen,
           start2.attack,
           start2.stats,
@@ -89624,9 +91331,12 @@ function jump2(p2, input) {
       p2.mods,
       p2.tree_stats,
       p2.shield,
+      p2.ward,
+      p2.block_regen,
       p2.block_charge,
       p2.crash_wait,
       p2.swings,
+      p2.hit_count,
       p2.risen,
       p2.attack,
       p2.stats,
@@ -89753,9 +91463,12 @@ function jump2(p2, input) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -89862,9 +91575,12 @@ function jump2(p2, input) {
             p2.mods,
             p2.tree_stats,
             p2.shield,
+            p2.ward,
+            p2.block_regen,
             p2.block_charge,
             p2.crash_wait,
             p2.swings,
+            p2.hit_count,
             p2.risen,
             p2.attack,
             p2.stats,
@@ -89970,9 +91686,12 @@ function jump2(p2, input) {
             p2.mods,
             p2.tree_stats,
             p2.shield,
+            p2.ward,
+            p2.block_regen,
             p2.block_charge,
             p2.crash_wait,
             p2.swings,
+            p2.hit_count,
             p2.risen,
             p2.attack,
             p2.stats,
@@ -90091,9 +91810,12 @@ function jump2(p2, input) {
               p2.mods,
               p2.tree_stats,
               p2.shield,
+              p2.ward,
+              p2.block_regen,
               p2.block_charge,
               p2.crash_wait,
               p2.swings,
+              p2.hit_count,
               p2.risen,
               p2.attack,
               p2.stats,
@@ -90216,9 +91938,12 @@ function jump2(p2, input) {
             p2.mods,
             p2.tree_stats,
             p2.shield,
+            p2.ward,
+            p2.block_regen,
             p2.block_charge,
             p2.crash_wait,
             p2.swings,
+            p2.hit_count,
             p2.risen,
             p2.attack,
             p2.stats,
@@ -90404,9 +92129,12 @@ function vertical(p2, input, dt2) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -90573,9 +92301,12 @@ function horizontal(p2, input, dt2) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -90690,9 +92421,12 @@ function air_shot(p2) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -90959,9 +92693,12 @@ function tick2(p2, input, dt2) {
     p2.mods,
     p2.tree_stats,
     p2.shield,
+    max3(0, p2.ward - dt2),
+    p2.block_regen,
     p2.block_charge,
     p2.crash_wait - dt2,
     p2.swings,
+    p2.hit_count,
     p2.risen,
     map(
       p2.attack,
@@ -91134,9 +92871,12 @@ function sig_watch(p2, input) {
     p2.mods,
     p2.tree_stats,
     p2.shield,
+    p2.ward,
+    p2.block_regen,
     p2.block_charge,
     p2.crash_wait,
     p2.swings,
+    p2.hit_count,
     p2.risen,
     p2.attack,
     p2.stats,
@@ -91279,9 +93019,12 @@ function move_player(p2, input, level, dt2, combos2) {
         p$2.mods,
         p$2.tree_stats,
         p$2.shield,
+        p$2.ward,
+        p$2.block_regen,
         p$2.block_charge,
         p$2.crash_wait,
         p$2.swings,
+        p$2.hit_count,
         p$2.risen,
         Option$None$const,
         p$2.stats,
@@ -91397,9 +93140,12 @@ function move_player(p2, input, level, dt2, combos2) {
     p$4.mods,
     p$4.tree_stats,
     p$4.shield,
+    p$4.ward,
+    p$4.block_regen,
     p$4.block_charge,
     p$4.crash_wait,
     p$4.swings,
+    p$4.hit_count,
     p$4.risen,
     p$4.attack,
     p$4.stats,
@@ -91557,10 +93303,11 @@ function advance2(world2, inputs, dt2, prep) {
           let _pipe$110 = halo(w2);
           let _pipe$29 = evil_eye_chills(_pipe$110);
           let _pipe$32 = fire_skills(_pipe$29, turn2[0], turn2[1], dt2);
-          let _pipe$42 = ram_landing(_pipe$32, turn2[0]);
-          let _pipe$52 = leapfrog(_pipe$42, turn2[0], dt2);
-          let _pipe$62 = cross_up(_pipe$52, turn2[0], dt2);
-          return crouch_buff(_pipe$62);
+          let _pipe$42 = regen_blocks(_pipe$32, dt2);
+          let _pipe$52 = ram_landing(_pipe$42, turn2[0]);
+          let _pipe$62 = leapfrog(_pipe$52, turn2[0], dt2);
+          let _pipe$72 = cross_up(_pipe$62, turn2[0], dt2);
+          return crouch_buff(_pipe$72);
         }
       );
     }
@@ -92196,9 +93943,12 @@ function take_foothold(world2, id3) {
       p2.mods,
       p2.tree_stats,
       p2.shield,
+      p2.ward,
+      p2.block_regen,
       p2.block_charge,
       p2.crash_wait,
       p2.swings,
+      p2.hit_count,
       p2.risen,
       p2.attack,
       p2.stats,
@@ -92551,9 +94301,12 @@ function shrine_hp(p2) {
       p2.mods,
       p2.tree_stats,
       p2.shield,
+      p2.ward,
+      p2.block_regen,
       p2.block_charge,
       p2.crash_wait,
       p2.swings,
+      p2.hit_count,
       p2.risen,
       p2.attack,
       p2.stats,
@@ -92727,9 +94480,12 @@ function climb_again(world2, door) {
         p2.mods,
         p2.tree_stats,
         p2.shield,
+        p2.ward,
+        p2.block_regen,
         p2.block_charge,
         p2.crash_wait,
         p2.swings,
+        p2.hit_count,
         p2.risen,
         p2.attack,
         p2.stats,
@@ -93269,9 +95025,12 @@ function rebuild_player(world2, kept_nodes, new_footholds, new_opened, keep_leve
       })(),
       new Stats(0, 0, 0),
       p2.shield,
+      p2.ward,
+      p2.block_regen,
       p2.block_charge,
       p2.crash_wait,
       p2.swings,
+      p2.hit_count,
       p2.risen,
       p2.attack,
       base_stats,
@@ -93442,9 +95201,12 @@ function rebuild_player(world2, kept_nodes, new_footholds, new_opened, keep_leve
               })(),
               q3.tree_stats,
               q3.shield,
+              q3.ward,
+              q3.block_regen,
               q3.block_charge,
               q3.crash_wait,
               q3.swings,
+              q3.hit_count,
               q3.risen,
               q3.attack,
               q3.stats,
@@ -93552,9 +95314,12 @@ function rebuild_player(world2, kept_nodes, new_footholds, new_opened, keep_leve
                 q3.mods,
                 q3.tree_stats,
                 q3.shield,
+                q3.ward,
+                q3.block_regen,
                 q3.block_charge,
                 q3.crash_wait,
                 q3.swings,
+                q3.hit_count,
                 q3.risen,
                 q3.attack,
                 q3.stats,
@@ -93715,9 +95480,12 @@ function rebuild_player(world2, kept_nodes, new_footholds, new_opened, keep_leve
         })(),
         q$2.tree_stats,
         q$2.shield,
+        q$2.ward,
+        q$2.block_regen,
         q$2.block_charge,
         q$2.crash_wait,
         q$2.swings,
+        q$2.hit_count,
         q$2.risen,
         q$2.attack,
         q$2.stats,
@@ -93917,9 +95685,39 @@ function rebuild_player(world2, kept_nodes, new_footholds, new_opened, keep_leve
       q$3.mods,
       q$3.tree_stats,
       shield,
+      (() => {
+        let $32 = has_cast_shield(q$3.stats) && !has3(
+          q$3,
+          Rule$Retribution$const
+        );
+        if ($32) {
+          return p2.ward;
+        } else {
+          return 0;
+        }
+      })(),
+      (() => {
+        let $32 = has_block_regen(q$3.stats) && !has3(
+          q$3,
+          Rule$Retribution$const
+        );
+        if ($32) {
+          return p2.block_regen;
+        } else {
+          return 0;
+        }
+      })(),
       q$3.block_charge,
       q$3.crash_wait,
       q$3.swings,
+      (() => {
+        let $32 = has_fifth_crit(q$3.stats);
+        if ($32) {
+          return p2.hit_count;
+        } else {
+          return 0;
+        }
+      })(),
       q$3.risen,
       q$3.attack,
       q$3.stats,
@@ -94047,9 +95845,12 @@ function respec(world2) {
             q2.mods,
             q2.tree_stats,
             q2.shield,
+            q2.ward,
+            q2.block_regen,
             q2.block_charge,
             q2.crash_wait,
             q2.swings,
+            q2.hit_count,
             q2.risen,
             q2.attack,
             q2.stats,
@@ -94331,9 +96132,12 @@ function reroll_footholds2(world2) {
           p2.mods,
           p2.tree_stats,
           p2.shield,
+          p2.ward,
+          p2.block_regen,
           p2.block_charge,
           p2.crash_wait,
           p2.swings,
+          p2.hit_count,
           p2.risen,
           p2.attack,
           p2.stats,
@@ -94541,9 +96345,12 @@ function reroll_footholds2(world2) {
                 q2.mods,
                 q2.tree_stats,
                 q2.shield,
+                q2.ward,
+                q2.block_regen,
                 q2.block_charge,
                 q2.crash_wait,
                 q2.swings,
+                q2.hit_count,
                 q2.risen,
                 q2.attack,
                 q2.stats,
@@ -94803,9 +96610,9 @@ function cache_payoff_now(world2) {
   }
 }
 __name(cache_payoff_now, "cache_payoff_now");
-function attack_hint(world2, swung2) {
+function attack_hint(world2, swung) {
   let p2 = player(world2);
-  return swung2 < attack_lessons && any(
+  return swung < attack_lessons && any(
     world2.enemies,
     (e2) => {
       return alive(e2) && absolute_value2(e2.x - p2.x) <= 8 && absolute_value2(
@@ -94934,15 +96741,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        11593,
+        11874,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 386387,
-          end: 386438,
-          pattern_start: 386398,
-          pattern_end: 386406
+          start: 395087,
+          end: 395138,
+          pattern_start: 395098,
+          pattern_end: 395106
         }
       );
     }
@@ -94954,15 +96761,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        11595,
+        11876,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 386503,
-          end: 386565,
-          pattern_start: 386514,
-          pattern_end: 386532
+          start: 395203,
+          end: 395265,
+          pattern_start: 395214,
+          pattern_end: 395232
         }
       );
     } else {
@@ -94972,15 +96779,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          11595,
+          11876,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 386503,
-            end: 386565,
-            pattern_start: 386514,
-            pattern_end: 386532
+            start: 395203,
+            end: 395265,
+            pattern_start: 395214,
+            pattern_end: 395232
           }
         );
       } else {
@@ -96995,7 +98802,7 @@ function createEventRouter(deps) {
     bitten: bitten2,
     damageText: damageText2,
     floatText: floatText2,
-    arrive: arrive2,
+    arrive,
     levelBannerMs = 1300,
     startDeath: startDeath2,
     getDeath,
@@ -97005,13 +98812,13 @@ function createEventRouter(deps) {
     onYouBitten,
     onPointsFrom,
     onDoorInto,
-    drawHudLabels: drawHudLabels2,
+    drawHudLabels,
     hideSummary,
     showSummary: showSummary2,
     onRunWon,
     forgedCard: forgedCard2,
-    stampText: stampText2,
-    stackPlatinum: stackPlatinum2,
+    stampText,
+    stackPlatinum,
     popTokens: popTokens2,
     orbPop: orbPop2,
     jackpot: jackpot3,
@@ -97100,11 +98907,11 @@ function createEventRouter(deps) {
     } else if (ev instanceof EnteredRoom) {
       play2("door");
       onDoorInto(ev.depth);
-      drawHudLabels2(world2.players.head);
+      drawHudLabels(world2.players.head);
       hideSummary();
       const gold = gilded(world2);
       if (ev.depth > 0 || world2.trail instanceof Some) {
-        arrive2(
+        arrive(
           room_label(world2),
           gold ? "Gilded: gold enemies drop extra shards" : arrival_note(world2),
           is_boss2(ev.depth),
@@ -97130,18 +98937,18 @@ function createEventRouter(deps) {
       forgedCard2(ev);
     } else if (ev instanceof WaveComing) {
       play2("wave");
-      arrive2(ev.left === 1 ? "Final wave" : "Next wave", ev.left === 1 ? "" : `${ev.left} waves to go`);
+      arrive(ev.left === 1 ? "Final wave" : "Next wave", ev.left === 1 ? "" : `${ev.left} waves to go`);
     } else if (ev instanceof Said) {
       floatText2(world2.players.head.x, world2.players.head.y + 2.5, ev.text, "lvl");
     } else if (ev instanceof Stamped) {
-      return stampText2(ev, now);
+      return stampText(ev, now);
     } else if (ev instanceof GotToken) {
       play2("token");
       floatText2(world2.players.head.x, world2.players.head.y + 2.5, "+1 skill point", "lvl token");
       onPointsFrom("Skill point", false);
     } else if (ev instanceof Clutched) {
       const clutch2 = floatText2(world2.players.head.x, world2.players.head.y + 4.2, "Clutch! \xB7 a shard", "lvl clutch", 1600);
-      if (firstPlatinum) stackPlatinum2(firstPlatinum, clutch2);
+      if (firstPlatinum) stackPlatinum(firstPlatinum, clutch2);
     } else if (ev instanceof Jackpot) {
       if (chestReveal2.isOpen()) pops2.push({ x: ev.x, y: ev.y + 0.7, born: now, k: 3 });
       else jackpot3(ev, now);
@@ -97192,6 +98999,1624 @@ function createEventRouter(deps) {
   return { dispatch, reset: reset2 };
 }
 __name(createEventRouter, "createEventRouter");
+
+// build/dev/javascript/triangle_platformer/hud_view.mjs
+var NormalRoom = class extends CustomType {
+  static {
+    __name(this, "NormalRoom");
+  }
+};
+var RoomTone$NormalRoom$const = new NormalRoom();
+var BossRoom2 = class extends CustomType {
+  static {
+    __name(this, "BossRoom");
+  }
+};
+var RoomTone$BossRoom$const = new BossRoom2();
+var ClearedRoom = class extends CustomType {
+  static {
+    __name(this, "ClearedRoom");
+  }
+};
+var RoomTone$ClearedRoom$const = new ClearedRoom();
+var SpendPill = class extends CustomType {
+  static {
+    __name(this, "SpendPill");
+  }
+};
+var PillKind$SpendPill$const = new SpendPill();
+var PlanPill = class extends CustomType {
+  static {
+    __name(this, "PlanPill");
+  }
+};
+var PillKind$PlanPill$const = new PlanPill();
+var RestPill = class extends CustomType {
+  static {
+    __name(this, "RestPill");
+  }
+};
+var PillKind$RestPill$const = new RestPill();
+var PointPill = class extends CustomType {
+  static {
+    __name(this, "PointPill");
+  }
+  constructor(kind2, urgent, text2) {
+    super();
+    this.kind = kind2;
+    this.urgent = urgent;
+    this.text = text2;
+  }
+};
+var HudLabels = class extends CustomType {
+  static {
+    __name(this, "HudLabels");
+  }
+  constructor(who, level, room_text, room_tone, pills) {
+    super();
+    this.who = who;
+    this.level = level;
+    this.room_text = room_text;
+    this.room_tone = room_tone;
+    this.pills = pills;
+  }
+};
+var ParView = class extends CustomType {
+  static {
+    __name(this, "ParView");
+  }
+  constructor(show, stamped, text2, class_name2) {
+    super();
+    this.show = show;
+    this.stamped = stamped;
+    this.text = text2;
+    this.class_name = class_name2;
+  }
+};
+var StampBanner = class extends CustomType {
+  static {
+    __name(this, "StampBanner");
+  }
+  constructor(text2, class_name2, y_offset, duration_ms, is_platinum, is_first_platinum) {
+    super();
+    this.text = text2;
+    this.class_name = class_name2;
+    this.y_offset = y_offset;
+    this.duration_ms = duration_ms;
+    this.is_platinum = is_platinum;
+    this.is_first_platinum = is_first_platinum;
+  }
+};
+var BossBar = class extends CustomType {
+  static {
+    __name(this, "BossBar");
+  }
+  constructor(id3, name4, hp_frac, phase_mark_pct) {
+    super();
+    this.id = id3;
+    this.name = name4;
+    this.hp_frac = hp_frac;
+    this.phase_mark_pct = phase_mark_pct;
+  }
+};
+var ComboView = class extends CustomType {
+  static {
+    __name(this, "ComboView");
+  }
+  constructor(count_text, bonus_text) {
+    super();
+    this.count_text = count_text;
+    this.bonus_text = bonus_text;
+  }
+};
+var MiniPie = class extends CustomType {
+  static {
+    __name(this, "MiniPie");
+  }
+  constructor(name4, left, filled, soon) {
+    super();
+    this.name = name4;
+    this.left = left;
+    this.filled = filled;
+    this.soon = soon;
+  }
+};
+var MiniPies = class extends CustomType {
+  static {
+    __name(this, "MiniPies");
+  }
+  constructor(pies, extra) {
+    super();
+    this.pies = pies;
+    this.extra = extra;
+  }
+};
+var RunSummary = class extends CustomType {
+  static {
+    __name(this, "RunSummary");
+  }
+  constructor(title, more, hint) {
+    super();
+    this.title = title;
+    this.more = more;
+    this.hint = hint;
+  }
+};
+var no_countdown = 1e9;
+var max_mini_pies = 4;
+function clock_text(seconds) {
+  let total = max(0, truncate(floor(seconds)));
+  let mins = globalThis.Math.trunc(total / 60);
+  let secs = total % 60;
+  let _block;
+  let $3 = secs < 10;
+  if ($3) {
+    _block = "0";
+  } else {
+    _block = "";
+  }
+  let pad = _block;
+  return to_string(mins) + ":" + pad + to_string(secs);
+}
+__name(clock_text, "clock_text");
+function room_tone_class(tone2) {
+  if (tone2 instanceof NormalRoom) {
+    return "";
+  } else if (tone2 instanceof BossRoom2) {
+    return "boss";
+  } else {
+    return "cleared";
+  }
+}
+__name(room_tone_class, "room_tone_class");
+function pill_class(pill) {
+  let $3 = pill.kind;
+  let $1 = pill.urgent;
+  if ($1) {
+    if ($3 instanceof SpendPill) {
+      return "pill gold urgent";
+    } else if ($3 instanceof PlanPill) {
+      return "pill plan";
+    } else {
+      return "pill plan";
+    }
+  } else if ($3 instanceof SpendPill) {
+    return "pill gold";
+  } else if ($3 instanceof PlanPill) {
+    return "pill plan";
+  } else {
+    return "pill plan";
+  }
+}
+__name(pill_class, "pill_class");
+function node_name(t2, id3) {
+  let $3 = get(t2.nodes, id3);
+  if ($3 instanceof Ok) {
+    let node3 = $3[0];
+    return label_brief(node3);
+  } else {
+    return "node " + to_string(id3);
+  }
+}
+__name(node_name, "node_name");
+function hud_labels(world2, tree_key) {
+  let p2 = player(world2);
+  let name4 = class_name(world2);
+  let classless = name4 === "No class";
+  let _block;
+  if (classless) {
+    _block = "Choose a class";
+  } else {
+    _block = name4;
+  }
+  let who = _block;
+  let _block$1;
+  if (classless) {
+    _block$1 = "";
+  } else {
+    _block$1 = "Lv " + to_string(p2.lvl);
+  }
+  let level = _block$1;
+  let boss2 = is_boss2(world2.depth);
+  let cleared = room_cleared(world2) && world2.depth > 0;
+  let base = room_label(world2);
+  let diff = difficulty_name(world2);
+  let _block$2;
+  let $3 = diff !== "normal" && world2.depth > 0;
+  if ($3) {
+    _block$2 = base + " \xB7 " + diff;
+  } else {
+    _block$2 = base;
+  }
+  let with_diff = _block$2;
+  let _block$3;
+  let $1 = world2.assist && world2.depth > 0;
+  if ($1) {
+    _block$3 = with_diff + " \xB7 assist";
+  } else {
+    _block$3 = with_diff;
+  }
+  let with_assist = _block$3;
+  let _block$4;
+  let $22 = world2.peak > 0 && world2.depth > 0;
+  if ($22) {
+    _block$4 = with_assist + " \xB7 Peak " + to_string(world2.peak);
+  } else {
+    _block$4 = with_assist;
+  }
+  let with_peak = _block$4;
+  let _block$5;
+  let $32 = cleared && !is_rest(world2.depth);
+  if ($32) {
+    _block$5 = with_peak + " \xB7 cleared";
+  } else {
+    _block$5 = with_peak;
+  }
+  let room_text = _block$5;
+  let _block$6;
+  if (boss2) {
+    _block$6 = RoomTone$BossRoom$const;
+  } else if (cleared) {
+    _block$6 = RoomTone$ClearedRoom$const;
+  } else {
+    _block$6 = RoomTone$NormalRoom$const;
+  }
+  let room_tone = _block$6;
+  let remind = spend_reminder(world2);
+  let _block$7;
+  if (remind) {
+    let _block$82;
+    let $42 = p2.points > 1;
+    if ($42) {
+      _block$82 = "s";
+    } else {
+      _block$82 = "";
+    }
+    let plural = _block$82;
+    _block$7 = prepend(
+      new PointPill(
+        PillKind$SpendPill$const,
+        p2.points > 1,
+        "Press " + tree_key + " to spend " + to_string(p2.points) + " point" + plural
+      ),
+      List$Empty$const
+    );
+  } else {
+    _block$7 = List$Empty$const;
+  }
+  let spend_pills = _block$7;
+  let _block$8;
+  let $4 = last(p2.route);
+  if ($4 instanceof Ok) {
+    let last_id = $4[0];
+    let pts = plan_points(world2);
+    let _block$92;
+    let $52 = pts === 1;
+    if ($52) {
+      _block$92 = "";
+    } else {
+      _block$92 = "s";
+    }
+    let plural = _block$92;
+    _block$8 = prepend(
+      new PointPill(
+        PillKind$PlanPill$const,
+        false,
+        "Next: " + node_name(world2.tree, last_id) + " \xB7 " + to_string(
+          pts
+        ) + " pt" + plural
+      ),
+      List$Empty$const
+    );
+  } else {
+    _block$8 = List$Empty$const;
+  }
+  let plan_pills = _block$8;
+  let _block$9;
+  let $5 = is_rest(world2.depth) && !remind;
+  if ($5) {
+    let can_r = can_respec(world2);
+    let can_f = can_reroll_footholds(world2);
+    if (can_r) {
+      if (can_f) {
+        _block$9 = prepend(
+          new PointPill(
+            PillKind$RestPill$const,
+            false,
+            "Press " + tree_key + ": respec / re-roll footholds"
+          ),
+          List$Empty$const
+        );
+      } else {
+        _block$9 = prepend(
+          new PointPill(
+            PillKind$RestPill$const,
+            false,
+            "Press " + tree_key + ": respec tree"
+          ),
+          List$Empty$const
+        );
+      }
+    } else if (can_f) {
+      _block$9 = prepend(
+        new PointPill(
+          PillKind$RestPill$const,
+          false,
+          "Press " + tree_key + ": re-roll footholds"
+        ),
+        List$Empty$const
+      );
+    } else {
+      _block$9 = List$Empty$const;
+    }
+  } else {
+    _block$9 = List$Empty$const;
+  }
+  let rest_pills = _block$9;
+  let pills = flatten(
+    prepend(
+      spend_pills,
+      prepend(plan_pills, prepend(rest_pills, List$Empty$const))
+    )
+  );
+  return new HudLabels(who, level, room_text, room_tone, pills);
+}
+__name(hud_labels, "hud_labels");
+function par_view(world2) {
+  let $3 = world2.clock;
+  let $1 = world2.hideaway;
+  if ($3 instanceof Some && $1 instanceof None) {
+    let par = $3[0].par;
+    let took = $3[0].took;
+    let t2 = unwrap(took, world2.room_time);
+    let _block;
+    if (took instanceof Some) {
+      let tk = took[0];
+      if (tk <= par * platinum_par) {
+        _block = "platinum";
+      } else {
+        let $22 = t2 <= par;
+        if ($22) {
+          _block = "gold";
+        } else {
+          let $32 = t2 <= par * silver_par;
+          if ($32) {
+            _block = "silver";
+          } else {
+            _block = "over";
+          }
+        }
+      }
+    } else {
+      let $22 = t2 <= par;
+      if ($22) {
+        _block = "gold";
+      } else {
+        let $32 = t2 <= par * silver_par;
+        if ($32) {
+          _block = "silver";
+        } else {
+          _block = "over";
+        }
+      }
+    }
+    let tone2 = _block;
+    let _block$1;
+    if (took instanceof Some) {
+      if (tone2 === "platinum") {
+        _block$1 = "Platinum ";
+      } else if (tone2 === "gold") {
+        _block$1 = "Gold ";
+      } else if (tone2 === "silver") {
+        _block$1 = "Silver ";
+      } else {
+        _block$1 = "";
+      }
+    } else {
+      _block$1 = "";
+    }
+    let word = _block$1;
+    let stamped = is_some(took);
+    let _block$2;
+    if (stamped) {
+      _block$2 = tone2 + " done";
+    } else {
+      _block$2 = tone2;
+    }
+    let class_name2 = _block$2;
+    return new ParView(
+      true,
+      stamped,
+      word + clock_text(t2) + " / " + clock_text(par),
+      class_name2
+    );
+  } else {
+    return new ParView(false, false, "", "");
+  }
+}
+__name(par_view, "par_view");
+function stamp_banner(stamp3, took, first_platinum, level_banner_ms) {
+  let t2 = clock_text(took);
+  if (stamp3 instanceof Platinum) {
+    if (first_platinum) {
+      return new StampBanner(
+        "Platinum!",
+        "lvl levelup platinum",
+        4.6,
+        level_banner_ms,
+        true,
+        true
+      );
+    } else {
+      return new StampBanner(
+        "PLATINUM " + t2 + " \xB7 a skill point",
+        "lvl platinum",
+        3,
+        1600,
+        true,
+        false
+      );
+    }
+  } else if (stamp3 instanceof Gold) {
+    return new StampBanner(
+      "GOLD " + t2 + " \xB7 3 shards and a heart",
+      "lvl",
+      3,
+      1600,
+      false,
+      false
+    );
+  } else if (stamp3 instanceof Silver) {
+    return new StampBanner(
+      "SILVER " + t2 + " \xB7 a shard",
+      "lvl",
+      3,
+      1600,
+      false,
+      false
+    );
+  } else {
+    return new StampBanner(t2 + ": over par", "npc", 3, 1200, false, false);
+  }
+}
+__name(stamp_banner, "stamp_banner");
+function boss_title(kind2) {
+  if (kind2 instanceof Boss) {
+    return "The Warden";
+  } else if (kind2 instanceof Thornmother) {
+    return "The Thornmother";
+  } else if (kind2 instanceof Foreman) {
+    return "The Foreman";
+  } else if (kind2 instanceof BellKeeper) {
+    return "The Bell-Keeper";
+  } else {
+    return "";
+  }
+}
+__name(boss_title, "boss_title");
+function phase_mark_at(marks3, phase) {
+  let $3 = phase >= 1;
+  if ($3) {
+    let $1 = drop(marks3, phase - 1);
+    if ($1 instanceof Empty) {
+      return Option$None$const;
+    } else {
+      let mark2 = $1.head;
+      return new Some(mark2);
+    }
+  } else {
+    return Option$None$const;
+  }
+}
+__name(phase_mark_at, "phase_mark_at");
+function boss_bar_for(boss2) {
+  let _block;
+  let $3 = boss2.max_hp > 0;
+  if ($3) {
+    _block = divideFloat(identity(boss2.hp), identity(boss2.max_hp));
+  } else {
+    _block = 0;
+  }
+  let hp_frac = _block;
+  return new BossBar(
+    boss2.id,
+    boss_title(boss2.kind),
+    hp_frac,
+    phase_mark_at(phase_marks(boss2.kind), boss2.phase)
+  );
+}
+__name(boss_bar_for, "boss_bar_for");
+function combo_view(count3, depth, swept_gold, swept_kills) {
+  if (swept_gold) {
+    return new ComboView(
+      "\xD7" + to_string(swept_kills),
+      "whole room +" + to_string(sweep_xp(zone_at(depth))) + " XP"
+    );
+  } else {
+    return new ComboView(
+      "\xD7" + to_string(count3),
+      "+" + to_string(combo_bonus(count3 + 1)) + "% XP"
+    );
+  }
+}
+__name(combo_view, "combo_view");
+function effect_key(effect) {
+  if (effect instanceof JumpSlash) {
+    return "JumpSlash";
+  } else if (effect instanceof DashStrike) {
+    return "DashStrike";
+  } else if (effect instanceof Rush) {
+    return "Rush";
+  } else if (effect instanceof Lunge) {
+    return "Lunge";
+  } else if (effect instanceof Shadowstep) {
+    return "Shadowstep";
+  } else if (effect instanceof Shockwave) {
+    return "Shockwave";
+  } else if (effect instanceof Knife) {
+    return "Knife";
+  } else if (effect instanceof Caltrops) {
+    return "Caltrops";
+  } else if (effect instanceof Acid) {
+    return "Acid";
+  } else if (effect instanceof Puddle) {
+    return "Puddle";
+  } else if (effect instanceof Bolt) {
+    return "Bolt";
+  } else if (effect instanceof Arrow) {
+    return "Arrow";
+  } else if (effect instanceof Orb) {
+    return "Orb";
+  } else if (effect instanceof Crescent) {
+    return "Crescent";
+  } else if (effect instanceof Heal) {
+    return "Heal";
+  } else if (effect instanceof Bash) {
+    return "Bash";
+  } else if (effect instanceof Hammer) {
+    return "Hammer";
+  } else if (effect instanceof HexDrop) {
+    return "HexDrop";
+  } else if (effect instanceof BigDrop) {
+    return "BigDrop";
+  } else {
+    return "Firebolt";
+  }
+}
+__name(effect_key, "effect_key");
+function timed_pie(p2, s2, conduit) {
+  let $3 = s2.trigger;
+  let $1 = s2.effect;
+  if ($3 instanceof Every) {
+    if (conduit) {
+      return new Some(
+        new MiniPie(
+          effect_key(s2.effect),
+          no_countdown,
+          min2(1, identity(min(p2.conduit, 3)) / 3),
+          false
+        )
+      );
+    } else {
+      let period2 = skill_period(p2, s2);
+      let left = max3(0, s2.timer);
+      let _block;
+      let $22 = period2 > 0;
+      if ($22) {
+        _block = min2(1, 1 - divideFloat(left, period2));
+      } else {
+        _block = 1;
+      }
+      let filled = _block;
+      return new Some(
+        new MiniPie(
+          effect_key(s2.effect),
+          left,
+          filled,
+          left < 0.3 && left > 0
+        )
+      );
+    }
+  } else if ($1 instanceof Shadowstep) {
+    let period2 = skill_period(p2, s2);
+    let left = max3(0, s2.timer);
+    let _block;
+    let $22 = period2 > 0;
+    if ($22) {
+      _block = min2(1, 1 - divideFloat(left, period2));
+    } else {
+      _block = 1;
+    }
+    let filled = _block;
+    return new Some(
+      new MiniPie(
+        effect_key(s2.effect),
+        left,
+        filled,
+        left < 0.3 && left > 0
+      )
+    );
+  } else {
+    return Option$None$const;
+  }
+}
+__name(timed_pie, "timed_pie");
+function swing_pie(p2, s2) {
+  let $3 = s2.trigger;
+  if ($3 instanceof OnSwings) {
+    let need = skill_swings(p2, s2);
+    let _block;
+    let $1 = need > 0;
+    if ($1) {
+      _block = min2(1, divideFloat(s2.timer, need));
+    } else {
+      _block = 1;
+    }
+    let filled = _block;
+    return new Some(
+      new MiniPie(effect_key(s2.effect), no_countdown, filled, false)
+    );
+  } else {
+    return Option$None$const;
+  }
+}
+__name(swing_pie, "swing_pie");
+function mini_pies(p2) {
+  let $3 = p2.loadout;
+  let $1 = p2.rush > 0;
+  if ($3 instanceof Empty && !$1) {
+    return new MiniPies(List$Empty$const, 0);
+  } else {
+    let conduit = any(
+      p2.mods.rules,
+      (r2) => {
+        return r2 instanceof Conduit;
+      }
+    );
+    let _block;
+    let _pipe = filter_map(
+      p2.loadout,
+      (s2) => {
+        return to_result(timed_pie(p2, s2, conduit), void 0);
+      }
+    );
+    _block = sort(
+      _pipe,
+      (a2, b2) => {
+        return compare2(a2.left, b2.left);
+      }
+    );
+    let timed = _block;
+    let swings = filter_map(
+      p2.loadout,
+      (s2) => {
+        return to_result(swing_pie(p2, s2), void 0);
+      }
+    );
+    let combined = append(timed, swings);
+    let _block$1;
+    let $22 = p2.rush > 0;
+    if ($22) {
+      let max_rush = rush_time * skill_haste(p2);
+      let _block$2;
+      let $32 = max_rush > 0;
+      if ($32) {
+        _block$2 = min2(1, divideFloat(p2.rush, max_rush));
+      } else {
+        _block$2 = 1;
+      }
+      let filled = _block$2;
+      _block$1 = prepend(
+        new MiniPie("Rush", p2.rush, filled, p2.rush < 0.3 && p2.rush > 0),
+        combined
+      );
+    } else {
+      _block$1 = combined;
+    }
+    let all3 = _block$1;
+    let total = length(all3);
+    return new MiniPies(
+      take(all3, max_mini_pies),
+      max(0, total - max_mini_pies)
+    );
+  }
+}
+__name(mini_pies, "mini_pies");
+function won_title(demo) {
+  if (demo) {
+    return "The mountain goes on";
+  } else {
+    return "Spire cleared!";
+  }
+}
+__name(won_title, "won_title");
+function run_summary(world2, seconds, kills, level, demo) {
+  let p2 = player(world2);
+  let skills_count = length(p2.loadout);
+  let title = won_title(demo);
+  let _block;
+  let $3 = run_assisted(world2);
+  if ($3) {
+    _block = " \xB7 assist";
+  } else {
+    _block = "";
+  }
+  let assist_part = _block;
+  let _block$1;
+  let $1 = world2.peak > 0;
+  if ($1) {
+    _block$1 = " \xB7 Peak " + to_string(world2.peak);
+  } else {
+    _block$1 = "";
+  }
+  let peak_part = _block$1;
+  let _block$2;
+  let $22 = skills_count === 1;
+  if ($22) {
+    _block$2 = "";
+  } else {
+    _block$2 = "s";
+  }
+  let skill_plural = _block$2;
+  let line1 = class_name(world2) + " \xB7 level " + to_string(
+    level
+  ) + " \xB7 " + difficulty_name(world2) + " run" + assist_part + peak_part;
+  let line22 = "Time " + clock_text(seconds) + " \xB7 " + to_string(
+    kills
+  ) + " kills \xB7 " + to_string(skills_count) + " skill" + skill_plural;
+  let _block$3;
+  if (demo) {
+    _block$3 = prepend(
+      line1,
+      prepend(
+        line22,
+        prepend(
+          "This demo ends here. The full climb goes on through the Mine, the Castle and the Spire.",
+          prepend("Wishlist Three Corners on Steam.", List$Empty$const)
+        )
+      )
+    );
+  } else {
+    _block$3 = prepend(line1, prepend(line22, List$Empty$const));
+  }
+  let more = _block$3;
+  return new RunSummary(title, more, "Take the door back to the hub.");
+}
+__name(run_summary, "run_summary");
+
+// hudtips.js
+var sec = /* @__PURE__ */ __name((t2) => `${Math.max(0, t2).toFixed(1)} s`, "sec");
+var clock = /* @__PURE__ */ __name((t2) => `${Math.floor(t2 / 60)}:${String(Math.floor(t2 % 60)).padStart(2, "0")}`, "clock");
+var cap = /* @__PURE__ */ __name((s2) => s2[0].toUpperCase() + s2.slice(1), "cap");
+var mid = /* @__PURE__ */ __name((b2) => Math.round((b2.top + b2.bottom) / 2), "mid");
+var nth3 = /* @__PURE__ */ __name((n2) => n2 === 1 ? "every" : `every ${n2}${n2 === 2 ? "nd" : n2 === 3 ? "rd" : "th"}`, "nth");
+function skillTip(p2, effect) {
+  if (effect === "Rush") return `Rush: more Rogue for ${sec(p2.rush)} (of ${sec(rush_time * skill_haste(p2))})`;
+  const s2 = p2.loadout.toArray().find((k2) => k2.effect.constructor.name === effect);
+  if (!s2) return null;
+  const title = `${cap(name(s2.effect))} Lv ${skill_level(p2, s2.effect)}`;
+  const trigger = s2.trigger.constructor.name;
+  if (trigger === "OnSwings") {
+    const need = Math.round(skill_swings(p2, s2));
+    return `${title}: casts on ${nth3(need)} landed swing \xB7 ${Math.min(need, Math.floor(s2.timer))} of ${need}`;
+  }
+  if (trigger === "Every" && p2.mods.rules.toArray().some((r2) => r2.constructor.name === "Conduit")) {
+    return `${title}: fires every 3rd landed swing (Conduit) \xB7 ${Math.min(p2.conduit, 3)} of 3`;
+  }
+  const verb = effect === "Shadowstep" ? "recharges in" : "fires every";
+  return `${title}: ${verb} ${sec(skill_period(p2, s2))}` + (s2.timer > 0 ? ` \xB7 next in ${sec(s2.timer)}` : " \xB7 ready");
+}
+__name(skillTip, "skillTip");
+var xpLabel = /* @__PURE__ */ __name((p2, key5) => `Lv ${p2.lvl} \xB7 ${p2.xp} / ${xp_needed(p2.lvl)} XP` + (p2.points ? ` \xB7 ${p2.points} tree point${p2.points > 1 ? "s" : ""} (${key5()})` : ""), "xpLabel");
+var blockTip = /* @__PURE__ */ __name((p2) => `Blocks ${p2.shield} of ${Math.max(p2.shield, blocks2(p2))}. Every 3 kills recharges one.`, "blockTip");
+var PIECES = [
+  ["#xp", (p2) => `Level ${p2.lvl}: ${p2.xp} / ${xp_needed(p2.lvl)} XP. Each level gives a tree point.`],
+  ["#hp", (p2) => `Health ${p2.hp} / ${max_hp3(p2)}. At 0 you are down.` + (rally_grey(p2) > 0 ? ` Grey ${rally_grey(p2)}: land hits soon to win it back.` : "") + (shrine_hp(p2) > 0 ? ` The Red Shrine took ${shrine_hp(p2)} max HP, until the rest stop.` : "")],
+  ["#shields", blockTip],
+  ["#par", (p2, w2) => {
+    const c2 = w2.clock[0];
+    if (!c2) return null;
+    return `Room clock ${clock(c2.took[0] ?? w2.room_time)}. Clear by par ${clock(c2.par)} for gold (3 shards and a heart), by ${clock(c2.par * silver_par)} for silver (+1 shard).`;
+  }],
+  ["#mini [data-tip=jump]", (p2) => `Air jumps: ${p2.air_jumps} of ${Math.max(p2.air_jumps, p2.mods.air_jumps)} ready. They come back when you land.`],
+  ["#mini [data-tip=dash]", (p2) => {
+    const f2 = dash_refill(p2);
+    return `Dash: ${p2.dashes} of ${p2.mods.dashes} ready` + (p2.dashes >= p2.mods.dashes ? "." : f2 >= 1 ? ". The next comes back when you land." : `. Recharging: ${Math.round(f2 * 100)}%.`);
+  }],
+  ["#mini [data-tip=block]", blockTip],
+  ['#mini [data-tip^="skill:"]', (p2, w2, el2) => skillTip(p2, el2.dataset.tip.slice(6))],
+  ["#crouchring.on", (p2) => {
+    if (p2.primed <= 0) return `Crouch: hold down ${sec(crouch_time - p2.crouch)} more for your crouch buff.`;
+    const buffs = [p2.sharp > 0 && `Sharpen: ${p2.sharp} swing${p2.sharp === 1 ? "" : "s"} deal 2\xD7`, p2.ambush && "Lurk: enemies lose you, your next hit crits"].filter(Boolean);
+    return `${buffs.join(". ") || "Crouch buff"}. ${sec(p2.primed)} of ${sec(primed_time)} left.`;
+  }],
+  ["#runup.on", (p2) => `Run-up: ${sec(p2.run)}. Run ${sec(charge_run(p2))} for a shield bash, ${sec(charge_double_run(p2))} for a double one.`],
+  ["#holdring.on", (p2) => `Charge move: ${Math.round(charge_frac(p2) * 100)}%. Let go when it is full to fire it.`]
+];
+function pieces(world2) {
+  const p2 = world2.players.head, out = [];
+  for (const [sel, text2] of PIECES) {
+    for (const el2 of document.querySelectorAll(sel)) {
+      const box3 = el2.getBoundingClientRect();
+      if (!box3.width || !box3.height) continue;
+      const t2 = text2(p2, world2, el2);
+      if (t2) out.push({ el: el2, box: box3, text: t2, at: el2.closest("#status, #xp") ? "card" : el2.closest("#room") ? "room" : "hero" });
+    }
+  }
+  return out;
+}
+__name(pieces, "pieces");
+function createHudTips({ getWorld }) {
+  const tip = document.createElement("div");
+  tip.id = "hudtip";
+  tip.className = "sticker";
+  const guide = document.createElement("div");
+  guide.id = "hudguide";
+  document.body.append(tip, guide);
+  let mouse = null;
+  addEventListener("mousemove", (e2) => {
+    mouse = [e2.clientX, e2.clientY];
+  });
+  addEventListener("mouseout", (e2) => {
+    if (!e2.relatedTarget) mouse = null;
+  });
+  function hover(on5) {
+    const hit = on5 && mouse && pieces(getWorld()).find(({ box: b2 }) => mouse[0] >= b2.left - 3 && mouse[0] <= b2.right + 3 && mouse[1] >= b2.top - 3 && mouse[1] <= b2.bottom + 3);
+    tip.style.display = hit ? "block" : "none";
+    if (!hit) return;
+    if (tip.textContent !== hit.text) tip.textContent = hit.text;
+    const x2 = Math.min(mouse[0] + 14, innerWidth - tip.offsetWidth - 8), y2 = mouse[1] + 18 + tip.offsetHeight > innerHeight ? mouse[1] - tip.offsetHeight - 10 : mouse[1] + 18;
+    tip.style.transform = `translate(${x2}px, ${y2}px)`;
+  }
+  __name(hover, "hover");
+  function showGuide() {
+    const all3 = pieces(getWorld());
+    guide.innerHTML = all3.map((s2) => `<p class="label">${s2.text}</p>`).join("") + "<svg></svg>";
+    guide.style.display = "block";
+    const labels = [...guide.querySelectorAll(".label")];
+    const status = document.getElementById("status").getBoundingClientRect(), under = Math.max(...["#xp", "#room .row"].map((q2) => document.querySelector(q2).getBoundingClientRect().bottom)) + 8;
+    const lines = [];
+    let end = under;
+    for (const at3 of ["card", "room", "hero"]) {
+      const hero2 = at3 === "hero", room5 = at3 === "room";
+      const group4 = all3.map((s2, i2) => ({ ...s2, label: labels[i2] })).filter((s2) => s2.at === at3).sort((a2, b2) => mid(a2.box) - mid(b2.box) || a2.box.left - b2.box.left);
+      if (!group4.length) continue;
+      const w2 = Math.max(...group4.map((s2) => s2.label.offsetWidth));
+      const left = Math.min(...group4.map((s2) => s2.box.left)), right = Math.max(...group4.map((s2) => s2.box.right));
+      const toRight = !hero2 || right + 60 + w2 < innerWidth - 8;
+      const x2 = room5 ? Math.max(8, Math.min(innerWidth - w2 - 8, left)) : !hero2 ? status.right + 40 : toRight ? right + 60 : left - 60 - w2;
+      const total = group4.reduce((h2, s2) => h2 + s2.label.offsetHeight + 8, 0);
+      let y2 = hero2 ? Math.max(8, Math.min(innerHeight - total - 8, (group4[0].box.top + group4.at(-1).box.bottom) / 2 - total / 2)) : room5 ? Math.max(end, ...group4.map((s2) => s2.box.bottom)) + 16 : under;
+      for (const s2 of group4) {
+        s2.label.style.width = `${w2}px`;
+        const h2 = s2.label.offsetHeight;
+        if (at3 === "card") y2 = Math.max(y2, mid(s2.box) - h2 / 2);
+        s2.label.style.transform = `translate(${x2}px, ${y2}px)`;
+        const ax = room5 ? x2 + w2 / 2 : toRight ? x2 : x2 + w2, ay = room5 ? y2 : y2 + h2 / 2;
+        const tx = Math.max(s2.box.left, Math.min(s2.box.right, ax)), ty = Math.max(s2.box.top, Math.min(s2.box.bottom, ay));
+        lines.push(`<path d="M${ax} ${ay} L${tx} ${ty}"/><circle cx="${tx}" cy="${ty}" r="3.5"/>`);
+        y2 += h2 + 8;
+      }
+      end = Math.max(end, y2);
+    }
+    guide.querySelector("svg").innerHTML = lines.join("");
+  }
+  __name(showGuide, "showGuide");
+  const hideGuide = /* @__PURE__ */ __name(() => {
+    guide.style.display = "none";
+  }, "hideGuide");
+  return { hover, guide: { show: showGuide, hide: hideGuide } };
+}
+__name(createHudTips, "createHudTips");
+
+// hud-dom.js
+var ARRIVE_MS = 2600;
+var SWEPT_FOR = 1800;
+var DASH_HINT_KEY = "trip.dashHint";
+var ATTACK_HINT_KEY = "trip.attackHint";
+var PLATINUM_KEY = "trip.platinum";
+var MAX_PIPS = 3;
+var SHAPE = Object.freeze({
+  jump: "M6 1.5 L11 10.5 H1 Z",
+  dash: "M1 2 L11 6 L1 10 L4 6 Z",
+  block: "M6 1 L11 3 V6.5 C11 9 8.5 10.8 6 11.5 C3.5 10.8 1 9 1 6.5 V3 Z"
+});
+var PIP_COLOR = Object.freeze({
+  jump: "#1f9fb5",
+  dash: "#3aa5ee",
+  block: "#e0a21b"
+});
+var SKILL_COLOR = Object.freeze({
+  Rush: "#4f9e3f",
+  Firebolt: "#ff7a3d",
+  Bolt: "#2aa9ee",
+  HexDrop: "#9b4fe0",
+  Orb: "#8b8ff5",
+  Knife: "#5fbf4a",
+  Caltrops: "#9aa4ad",
+  Acid: "#7ed957",
+  Arrow: "#5fbf4a",
+  Heal: "#ef6b9a",
+  Hammer: "#ffe27a",
+  Shadowstep: "#6b5b95"
+});
+var clamp3 = /* @__PURE__ */ __name((v3, lo2, hi2) => Math.max(lo2, Math.min(hi2, v3)), "clamp");
+function setText(el2, s2) {
+  if (el2.textContent !== s2) el2.textContent = s2;
+}
+__name(setText, "setText");
+function setHtml(el2, s2) {
+  if (!el2.dataset) el2.dataset = {};
+  if (el2.dataset.html !== s2) {
+    el2.dataset.html = s2;
+    el2.innerHTML = s2;
+  }
+}
+__name(setHtml, "setHtml");
+function placeOver(el2, sx, sy) {
+  const t2 = `translate(${Math.round(sx * 10) / 10}px, ${Math.round(sy * 10) / 10}px) translate(-50%, -100%)`;
+  if (el2.style.transform !== t2) el2.style.transform = t2;
+}
+__name(placeOver, "placeOver");
+function setFill(el2, k2) {
+  const t2 = `scaleX(${Math.round(Math.max(0, Math.min(1, k2)) * 1e3) / 1e3})`;
+  if (el2.style.transform !== t2) el2.style.transform = t2;
+}
+__name(setFill, "setFill");
+function setDisplay(el2, value) {
+  if (el2.style.display !== value) el2.style.display = value;
+}
+__name(setDisplay, "setDisplay");
+function setClass(el2, cls, on5) {
+  if (el2.classList.contains(cls) !== on5) el2.classList.toggle(cls, on5);
+}
+__name(setClass, "setClass");
+function setPx(el2, prop, px) {
+  const v3 = `${px}px`;
+  if (el2.style[prop] !== v3) el2.style[prop] = v3;
+}
+__name(setPx, "setPx");
+function drawnURL(doc, draw) {
+  const c2 = doc.createElement("canvas");
+  c2.width = c2.height = 48;
+  const ctx3 = c2.getContext?.("2d");
+  if (!ctx3) return "";
+  draw(ctx3);
+  return `url(${c2.toDataURL()})`;
+}
+__name(drawnURL, "drawnURL");
+function findLiveBoss(enemies) {
+  if (Array.isArray(enemies)) {
+    for (let i2 = 0; i2 < enemies.length; i2++) {
+      const e2 = enemies[i2];
+      if (is_boss(e2.kind) && e2.hp > 0) return e2;
+    }
+    return void 0;
+  }
+  for (let cur = enemies; cur instanceof NonEmpty; cur = cur.tail) {
+    const e2 = cur.head;
+    if (is_boss(e2.kind) && e2.hp > 0) return e2;
+  }
+  return void 0;
+}
+__name(findLiveBoss, "findLiveBoss");
+function formatRunSummary(world2, ev, demo) {
+  const s2 = run_summary(world2, ev.seconds, ev.kills, ev.level, demo);
+  const more = [];
+  for (let cur = s2.more; cur instanceof NonEmpty; cur = cur.tail) more.push(cur.head);
+  return { title: s2.title, more, hint: s2.hint };
+}
+__name(formatRunSummary, "formatRunSummary");
+function createMiniHud(miniEl, deps) {
+  const {
+    toScreen: toScreen2,
+    placeOverFn = placeOver,
+    getBlocks = blocks2,
+    getDashRefill = dash_refill,
+    getMiniPies = mini_pies
+  } = deps;
+  let miniKey = null;
+  let pieKey = null;
+  let piesContainer = null;
+  let dashOffEls = [];
+  let dashOffFill = [];
+  let dashOffWait = [];
+  let pieEls = [];
+  let pieFill = [];
+  let pieSoon = [];
+  const pieBuf = [];
+  const svg = /* @__PURE__ */ __name((kind2, cls = "") => `<svg class="${cls}" viewBox="0 0 12 12"><path d="${SHAPE[kind2]}"/></svg>`, "svg");
+  const pip = /* @__PURE__ */ __name((kind2, on5) => kind2 === "dash" ? `<i class="pip dash ${on5 ? "ready" : "off"}" data-tip="dash" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}${on5 ? "" : svg(kind2, "fill")}</i>` : `<i class="pip ${on5 ? "" : "off"}" data-tip="${kind2}" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}</i>`, "pip");
+  function pipGroup(kind2, ready2, all3) {
+    if (all3 > MAX_PIPS) return pip(kind2, ready2 > 0) + `<b>${ready2}</b>`;
+    let out = "";
+    for (let i2 = 0; i2 < all3; i2++) out += pip(kind2, i2 < ready2);
+    return out;
+  }
+  __name(pipGroup, "pipGroup");
+  function draw(p2, x2, top, hidden = false) {
+    if (hidden) {
+      setDisplay(miniEl, "none");
+      return;
+    }
+    const pieView = getMiniPies(p2);
+    pieBuf.length = 0;
+    for (let cur = pieView.pies; cur instanceof NonEmpty; cur = cur.tail) {
+      pieBuf.push(cur.head);
+    }
+    const pieCount = pieBuf.length;
+    const extra = pieView.extra;
+    const jumpAll = Math.max(p2.air_jumps, p2.mods.air_jumps);
+    const dashAll = p2.mods.dashes;
+    const blockAll = Math.max(p2.shield, getBlocks(p2));
+    const hasRows = jumpAll > 0 || dashAll > 0 || blockAll > 0;
+    const key5 = (jumpAll > 0 ? `jump/${p2.air_jumps}/${jumpAll}` : "") + "|" + (dashAll > 0 ? `dash/${p2.dashes}/${dashAll}` : "") + "|" + (blockAll > 0 ? `block/${p2.shield}/${blockAll}` : "");
+    if (key5 !== miniKey) {
+      miniKey = key5;
+      const groups = [];
+      if (jumpAll > 0) groups.push(pipGroup("jump", p2.air_jumps, jumpAll));
+      if (dashAll > 0) groups.push(pipGroup("dash", p2.dashes, dashAll));
+      if (blockAll > 0) groups.push(pipGroup("block", p2.shield, blockAll));
+      miniEl.innerHTML = groups.join('<i class="gap"></i>') + '<span class="pies" style="display:contents"></span>';
+      piesContainer = miniEl.querySelector(".pies");
+      dashOffEls = [...miniEl.querySelectorAll(".dash.off")];
+      dashOffFill = new Array(dashOffEls.length);
+      dashOffWait = new Array(dashOffEls.length);
+      pieKey = null;
+    }
+    let order = "";
+    for (let i2 = 0; i2 < pieCount; i2++) order += (i2 ? "," : "") + pieBuf[i2].name;
+    order += "|" + (pieCount + extra);
+    if (order !== pieKey) {
+      pieKey = order;
+      const gap = hasRows && pieCount > 0 ? '<i class="gap"></i>' : "";
+      let html = gap;
+      for (let i2 = 0; i2 < pieCount; i2++) {
+        const name4 = pieBuf[i2].name;
+        html += `<i class="pip pie" data-tip="skill:${name4}" style="--c:${SKILL_COLOR[name4] ?? "#ffc23d"}"></i>`;
+      }
+      if (extra > 0) html += `<b>+${extra}</b>`;
+      piesContainer.innerHTML = html;
+      pieEls = [...miniEl.querySelectorAll(".pie")];
+      pieFill = new Array(pieEls.length);
+      pieSoon = new Array(pieEls.length);
+    }
+    if (dashOffEls.length > 0) {
+      const refill = getDashRefill(p2);
+      const waiting = refill >= 1;
+      for (let i2 = 0; i2 < dashOffEls.length; i2++) {
+        if (dashOffFill[i2] !== refill) {
+          dashOffFill[i2] = refill;
+          dashOffEls[i2].style.setProperty("--f", refill);
+        }
+        if (dashOffWait[i2] !== waiting) {
+          dashOffWait[i2] = waiting;
+          dashOffEls[i2].classList.toggle("waiting", waiting);
+        }
+      }
+    }
+    for (let i2 = 0; i2 < pieEls.length && i2 < pieCount; i2++) {
+      const pie = pieBuf[i2];
+      if (pieFill[i2] !== pie.filled) {
+        pieFill[i2] = pie.filled;
+        pieEls[i2].style.setProperty("--f", pie.filled);
+      }
+      if (pieSoon[i2] !== pie.soon) {
+        pieSoon[i2] = pie.soon;
+        pieEls[i2].classList.toggle("soon", pie.soon);
+      }
+    }
+    const show = hasRows || pieCount > 0 ? "" : "none";
+    setDisplay(miniEl, show);
+    if (show === "none") return;
+    const [sx, sy] = toScreen2(x2, top + 0.12);
+    placeOverFn(miniEl, sx, sy);
+  }
+  __name(draw, "draw");
+  function reset2() {
+    miniKey = null;
+    pieKey = null;
+    piesContainer = null;
+    dashOffEls = [];
+    dashOffFill = [];
+    dashOffWait = [];
+    pieEls = [];
+    pieFill = [];
+    pieSoon = [];
+  }
+  __name(reset2, "reset");
+  return { draw, reset: reset2 };
+}
+__name(createMiniHud, "createMiniHud");
+function createHudController(deps) {
+  const {
+    document: doc = globalThis.document,
+    storage = (() => {
+      try {
+        return globalThis.localStorage;
+      } catch {
+        return null;
+      }
+    })(),
+    setTimeout: setTimer = /* @__PURE__ */ __name((fn2, ms2) => globalThis.setTimeout(fn2, ms2), "setTimer"),
+    clearTimeout: clearTimer = /* @__PURE__ */ __name((id3) => globalThis.clearTimeout(id3), "clearTimer"),
+    view: view4,
+    uiHigh: uiHigh2,
+    toScreen: toScreen2,
+    fromScreen: fromScreen2,
+    treeKey: treeKey2,
+    controlHint: controlHint2,
+    getRuns,
+    isCalm,
+    isTreeOpen,
+    isWatching,
+    isDead,
+    play: play2,
+    floatText: floatText2,
+    popTokens: popTokens2,
+    drawIcon: drawIcon2,
+    drawGlyph: drawGlyph2,
+    meHeight = 1.6,
+    levelBannerMs = 1300,
+    onWatchDraw,
+    onLayoutChange,
+    onHoldChange
+  } = deps;
+  const ui3 = deps.ui ?? doc.getElementById("ui");
+  const statusEl2 = doc.getElementById("status");
+  const whoEl = doc.getElementById("who");
+  const lvlEl = doc.getElementById("lvl");
+  const whereEl2 = doc.getElementById("where");
+  const pointsEl2 = doc.getElementById("points");
+  const hpEl = doc.getElementById("hp");
+  const hpFill = doc.getElementById("hp-fill");
+  const hpGhost = doc.getElementById("hp-ghost");
+  const hpText = doc.getElementById("hp-text");
+  const hpGrey = doc.getElementById("hp-grey");
+  const hpShrine = doc.getElementById("hp-shrine");
+  const shieldsEl = doc.getElementById("shields");
+  const vignette = doc.getElementById("vignette");
+  const parEl2 = doc.getElementById("par");
+  const parTip2 = doc.getElementById("par-tip");
+  const toasts2 = doc.getElementById("toasts");
+  const xpEl = doc.getElementById("xp");
+  const xpFill = doc.getElementById("xp-fill");
+  const xpText = doc.getElementById("xp-text");
+  const bossEl2 = doc.getElementById("boss");
+  const bossFill = doc.getElementById("boss-fill");
+  const bossName = doc.getElementById("boss-name");
+  const bossMark = doc.getElementById("boss-mark");
+  const comboEl = doc.getElementById("combo");
+  const comboText = comboEl.querySelector("b");
+  const comboWord = comboEl.querySelector("span");
+  const comboFill = comboEl.querySelector("i");
+  const miniEl = doc.getElementById("mini");
+  const arriveEl = doc.getElementById("arrive");
+  const arriveTitle = arriveEl.querySelector("b");
+  const arriveSub = arriveEl.querySelector("span");
+  const dashHintEl = doc.getElementById("dashhint");
+  const runup = doc.getElementById("runup");
+  const crouchring = doc.getElementById("crouchring");
+  const crouchDots = crouchring.querySelector(".dots");
+  const holdring = doc.getElementById("holdring");
+  if (drawIcon2) {
+    const iconUrl = drawnURL(doc, (g2) => drawIcon2(g2, "RedShrine", 24, 24, 18));
+    if (iconUrl) hpShrine.style.setProperty("--icon", iconUrl);
+  }
+  if (drawGlyph2) {
+    const clockUrl = drawnURL(doc, (g2) => drawGlyph2(g2, "speed", 24, 24, 20, "#3b2b25"));
+    if (clockUrl) parEl2.style.setProperty("--icon", clockUrl);
+  }
+  xpEl.addEventListener?.("animationend", (e2) => {
+    if (e2.animationName === "lvlup") xpEl.classList.remove("up");
+  });
+  const miniHud = createMiniHud(miniEl, { toScreen: toScreen2 });
+  let ghostHp = null;
+  let ghostHold = 0;
+  let healFlash = 0;
+  let cardBox = null;
+  let arriveTimer = null;
+  let swept = { at: -1e9, kills: 0 };
+  let comboShown = 0;
+  let holdFull = false;
+  let dashHintSeen = false;
+  let dashHintLeft = 0;
+  let swung = 0;
+  let swingsWas = 0;
+  try {
+    if (storage) {
+      dashHintSeen = storage.getItem(DASH_HINT_KEY) === "1";
+      swung = +storage.getItem(ATTACK_HINT_KEY) || 0;
+    }
+  } catch {
+  }
+  let parCache = { valid: false, sec: -1, band: -1, par: -1, took: void 0 };
+  let bossCache = { id: -1, kind: null, hp: -1, maxHp: -1, phase: -1, name: "", hpFrac: 0, markLeft: "" };
+  let comboCache = { valid: false, n: -1, depth: -1, gold: false, kills: -1 };
+  let runupF = "";
+  let runupT = "";
+  let crouchF = "";
+  let holdF = "";
+  function flashHeal() {
+    healFlash = 0.3;
+    hpEl.classList.remove("flash");
+    void hpEl.offsetWidth;
+    hpEl.classList.add("flash");
+  }
+  __name(flashHeal, "flashHeal");
+  function flashHurt() {
+    vignette.classList.remove("hit");
+    void vignette.offsetWidth;
+    vignette.classList.add("hit");
+    ghostHold = 0.45;
+  }
+  __name(flashHurt, "flashHurt");
+  function flashLevelUp() {
+    xpEl.classList.remove("up");
+    void xpEl.offsetWidth;
+    xpEl.classList.add("up");
+  }
+  __name(flashLevelUp, "flashLevelUp");
+  function onSwept(now, kills) {
+    swept.at = now;
+    swept.kills = kills;
+  }
+  __name(onSwept, "onSwept");
+  function drawPar(world2) {
+    const c2 = world2.clock instanceof Some ? world2.clock[0] : null;
+    const show = !!c2 && !(world2.hideaway instanceof Some);
+    setDisplay(parEl2, show ? "" : "none");
+    const tip = show && world2.depth === 1 && getRuns() === 0;
+    const took = show && c2.took instanceof Some ? c2.took[0] : null;
+    const stamped = show && took != null;
+    if (!stamped && toasts2.classList.contains("stamp-right")) toasts2.classList.remove("stamp-right");
+    if (stamped || !show || !toasts2.childElementCount) setClass(toasts2, "below-par", stamped);
+    setClass(toasts2, "below-tip", tip);
+    setDisplay(parTip2, tip ? "" : "none");
+    if (!show) {
+      parCache.valid = false;
+      return;
+    }
+    const t2 = took ?? world2.room_time;
+    const sec2 = Math.floor(t2);
+    const band3 = took != null && took <= c2.par * platinum_par ? 0 : t2 <= c2.par ? 1 : t2 <= c2.par * silver_par ? 2 : 3;
+    if (!parCache.valid || parCache.sec !== sec2 || parCache.band !== band3 || parCache.par !== c2.par || parCache.took !== took) {
+      parCache.valid = true;
+      parCache.sec = sec2;
+      parCache.band = band3;
+      parCache.par = c2.par;
+      parCache.took = took;
+      const pv = par_view(world2);
+      setText(parEl2, pv.text);
+      if (parEl2.className !== pv.class_name) parEl2.className = pv.class_name;
+    }
+  }
+  __name(drawPar, "drawPar");
+  function drawHp(world2, p2, dt2) {
+    const max4 = max_hp3(p2);
+    const bar = max4 + shrine_hp(p2);
+    if (ghostHp === null || p2.hp > ghostHp) ghostHp = p2.hp;
+    if ((ghostHold -= dt2) <= 0) ghostHp = Math.max(p2.hp, ghostHp - max4 * 1.5 * dt2);
+    setFill(hpFill, p2.hp / bar);
+    setFill(hpGhost, ghostHp / bar);
+    setFill(hpGrey, (p2.hp + rally_grey(p2)) / bar);
+    const shrine2 = `${Math.round((1 - max4 / bar) * 1e3) / 10}%`;
+    if (hpShrine.style.width !== shrine2) hpShrine.style.width = shrine2;
+    setText(hpText, `${p2.hp} / ${max4}`);
+    setClass(hpEl, "low", p2.hp / max4 < 0.3);
+    setClass(hpEl, "healed", (healFlash -= dt2) > 0);
+    drawPar(world2);
+    setHtml(shieldsEl, p2.shield ? `<span class="pill teal">\u25C6 ${p2.shield}</span>` : "");
+  }
+  __name(drawHp, "drawHp");
+  function drawCard(world2) {
+    if (!cardBox) return;
+    const [x0, y0] = fromScreen2(cardBox.left, cardBox.bottom);
+    const [x1, y1] = fromScreen2(cardBox.right, cardBox.top);
+    const o2 = under_card(world2, new Rect(x0, y0, x1 - x0, y1 - y0, false)) ? String(card_faded) : "";
+    if (statusEl2.style.opacity !== o2) statusEl2.style.opacity = o2;
+  }
+  __name(drawCard, "drawCard");
+  function drawXp(world2, p2) {
+    const need = xp_needed(p2.lvl);
+    setFill(xpFill, p2.xp / need);
+    setClass(xpEl, "owed", spend_reminder(world2));
+    setText(xpText, xpLabel(p2, treeKey2));
+  }
+  __name(drawXp, "drawXp");
+  function drawBossBar(world2) {
+    const b2 = findLiveBoss(world2.enemies);
+    setDisplay(bossEl2, b2 ? "block" : "none");
+    let name4 = "";
+    let markLeft = "";
+    if (b2) {
+      if (bossCache.id !== b2.id || bossCache.kind !== b2.kind || bossCache.hp !== b2.hp || bossCache.maxHp !== b2.max_hp || bossCache.phase !== b2.phase) {
+        const bar = boss_bar_for(b2);
+        bossCache.id = b2.id;
+        bossCache.kind = b2.kind;
+        bossCache.hp = b2.hp;
+        bossCache.maxHp = b2.max_hp;
+        bossCache.phase = b2.phase;
+        bossCache.name = bar.name;
+        bossCache.hpFrac = bar.hp_frac;
+        bossCache.markLeft = bar.phase_mark_pct instanceof Some ? `${bar.phase_mark_pct[0]}%` : "";
+      }
+      name4 = bossCache.name;
+      markLeft = bossCache.markLeft;
+      setFill(bossFill, bossCache.hpFrac);
+      setText(bossName, name4);
+    } else {
+      bossCache.id = -1;
+      bossCache.kind = null;
+    }
+    const room5 = !!b2 || is_boss2(world2.depth);
+    const edge = room5 && cardBox ? `${Math.ceil(cardBox.right) + 8}px` : "";
+    if (ui3.style.getPropertyValue("--hero-edge") !== edge || ui3.classList.contains("boss-room") !== room5) {
+      ui3.style.setProperty("--hero-edge", edge);
+      ui3.classList.toggle("boss-room", room5);
+      onLayoutChange?.();
+    }
+    if (bossMark.style.left !== markLeft) {
+      bossMark.style.left = markLeft;
+      bossMark.style.display = markLeft ? "block" : "none";
+    }
+    return b2 && name4 ? b2 : void 0;
+  }
+  __name(drawBossBar, "drawBossBar");
+  function drawCombo(world2, now) {
+    const n2 = world2.combo.count;
+    const gold = now - swept.at < SWEPT_FOR;
+    const on5 = gold || n2 >= 2;
+    setClass(comboEl, "on", on5);
+    setClass(comboEl, "swept", gold);
+    if (on5) {
+      if (!comboCache.valid || comboCache.n !== n2 || comboCache.depth !== world2.depth || comboCache.gold !== gold || gold && comboCache.kills !== swept.kills) {
+        comboCache.valid = true;
+        comboCache.n = n2;
+        comboCache.depth = world2.depth;
+        comboCache.gold = gold;
+        comboCache.kills = swept.kills;
+        const cv = combo_view(n2, world2.depth, gold, swept.kills);
+        setText(comboText, cv.count_text);
+        setText(comboWord, cv.bonus_text);
+      }
+    }
+    if (n2 > comboShown && n2 >= 2 && !isCalm()) {
+      comboEl.classList.remove("pop");
+      void comboEl.offsetWidth;
+      comboEl.classList.add("pop");
+    }
+    comboShown = n2;
+    setFill(comboFill, world2.combo.left / combo_window);
+  }
+  __name(drawCombo, "drawCombo");
+  function drawLabels(world2) {
+    if (isWatching()) onWatchDraw?.();
+    const labels = hud_labels(world2, treeKey2());
+    setText(whoEl, labels.who);
+    setText(lvlEl, labels.level);
+    setText(whereEl2, labels.room_text);
+    const toneCls = room_tone_class(labels.room_tone);
+    if (whereEl2.className !== toneCls) whereEl2.className = toneCls;
+    let pts = "";
+    for (let cur = labels.pills; cur instanceof NonEmpty; cur = cur.tail) {
+      const pill = cur.head;
+      pts += `<span class="${pill_class(pill)}">${pill.text}</span>`;
+    }
+    setHtml(pointsEl2, pts);
+    const r2 = statusEl2.getBoundingClientRect();
+    onLayoutChange?.();
+    cardBox = {
+      left: r2.left / view4.ui,
+      right: r2.right / view4.ui,
+      top: (r2.top - view4.y) / view4.ui,
+      bottom: (r2.bottom - view4.y) / view4.ui
+    };
+  }
+  __name(drawLabels, "drawLabels");
+  function arrive(world2, title, sub = "", boss2 = false, gold = false) {
+    arriveEl.classList.toggle("low", in_arena(world2));
+    arriveTitle.textContent = title;
+    arriveSub.textContent = sub;
+    arriveEl.classList.toggle("boss", boss2);
+    arriveEl.classList.toggle("gilded", gold);
+    arriveEl.classList.add("on");
+    if (arriveTimer !== null) clearTimer(arriveTimer);
+    arriveTimer = setTimer(() => {
+      arriveTimer = null;
+      arriveEl.classList.remove("on");
+    }, ARRIVE_MS);
+  }
+  __name(arrive, "arrive");
+  function stampText(world2, ev, now) {
+    const { x: x2, y: y2 } = world2.players.head;
+    toasts2.classList.toggle("stamp-right", toScreen2(x2, y2)[0] > view4.w / view4.ui / 2);
+    let firstPlatinum = false;
+    const preview2 = stamp_banner(ev.stamp, ev.took, false, levelBannerMs);
+    if (preview2.is_platinum) {
+      popTokens2(now);
+      let seen2 = true;
+      try {
+        if (storage) {
+          seen2 = !!storage.getItem(PLATINUM_KEY);
+          if (!isWatching()) storage.setItem(PLATINUM_KEY, "1");
+        }
+      } catch {
+      }
+      play2("platinum");
+      firstPlatinum = !seen2;
+    }
+    const banner2 = firstPlatinum ? stamp_banner(ev.stamp, ev.took, true, levelBannerMs) : preview2;
+    const el2 = floatText2(x2, y2 + banner2.y_offset, banner2.text, banner2.class_name, banner2.duration_ms);
+    return banner2.is_first_platinum ? el2 : void 0;
+  }
+  __name(stampText, "stampText");
+  function stackPlatinum(world2, banner2, clutch2) {
+    const { x: x2, y: y2 } = world2.players.head;
+    const [sx, feet] = toScreen2(x2, y2);
+    const left = clamp3(sx, 160, view4.w / view4.ui - 160);
+    const above2 = parseFloat(banner2.style.top) - 60;
+    const top = clamp3(above2 < 150 ? feet + 120 : above2, 150, uiHigh2() - 96);
+    for (const line3 of [banner2, clutch2]) {
+      line3.style.whiteSpace = "nowrap";
+      line3.style.left = `${left}px`;
+    }
+    banner2.style.top = `${top}px`;
+    clutch2.style.top = `${top + 84}px`;
+  }
+  __name(stackPlatinum, "stackPlatinum");
+  function dashHint(world2, p2, px, py, dt2) {
+    if (p2.swings > swingsWas && swung < attack_lessons && !isWatching() && !isDead()) {
+      swung += p2.swings - swingsWas;
+      try {
+        storage?.setItem(ATTACK_HINT_KEY, String(swung));
+      } catch {
+      }
+    }
+    swingsWas = p2.swings;
+    const quiet2 = isTreeOpen() || world2.reading instanceof Some || isWatching() || isDead();
+    if (!quiet2 && attack_hint(world2, swung)) {
+      setDisplay(dashHintEl, "block");
+      setText(dashHintEl, `${controlHint2("attack")}: attack`);
+      const [sx2, sy2] = toScreen2(px, py + height2 + 1.4);
+      placeOver(dashHintEl, sx2, sy2);
+      return;
+    }
+    if (!dashHintSeen && p2.class instanceof Some && p2.mods.dashes > 0) {
+      dashHintSeen = true;
+      dashHintLeft = 6;
+      try {
+        storage?.setItem(DASH_HINT_KEY, "1");
+      } catch {
+      }
+    }
+    if (p2.dash_time > 0) dashHintLeft = 0;
+    if (!isTreeOpen()) dashHintLeft -= dt2;
+    const on5 = dashHintLeft > 0 && !isTreeOpen() && !(world2.reading instanceof Some);
+    setDisplay(dashHintEl, on5 ? "block" : "none");
+    if (!on5) return;
+    setText(dashHintEl, `${controlHint2("dash", 2)}: dash`);
+    const [sx, sy] = toScreen2(px, py + height2 + 1.4);
+    placeOver(dashHintEl, sx, sy);
+  }
+  __name(dashHint, "dashHint");
+  function runupMeter(p2, px, py, grade2) {
+    const need = p2.hp > 0 ? charge_run(p2) : 0;
+    const full = need > 0 ? charge_double_run(p2) : 0;
+    const on5 = full > 0 && p2.run > 0;
+    setClass(runup, "on", on5);
+    if (!full) return;
+    const fStr = String(Math.min(1, p2.run / full));
+    if (fStr !== runupF) {
+      runupF = fStr;
+      runup.style.setProperty("--f", fStr);
+    }
+    const tStr = String(need / full);
+    if (tStr !== runupT) {
+      runupT = tStr;
+      runup.style.setProperty("--t", tStr);
+    }
+    setClass(runup, "flip", p2.facing < 0);
+    setClass(runup, "g1", grade2 === 1);
+    setClass(runup, "g2", grade2 > 1);
+    const [sx, sy] = toScreen2(px, py - 0.08);
+    setPx(runup, "left", sx);
+    setPx(runup, "top", sy);
+  }
+  __name(runupMeter, "runupMeter");
+  function crouchMeter(p2, px, py) {
+    const primed = p2.hp > 0 && p2.primed > 0;
+    const charging = p2.hp > 0 && p2.crouch > 0;
+    setClass(crouchring, "on", primed || charging);
+    setClass(crouchring, "primed", primed);
+    const dots = primed ? p2.sharp : 0;
+    if (crouchDots.childElementCount !== dots) crouchDots.innerHTML = "<i></i>".repeat(dots);
+    if (!primed && !charging) return;
+    const fStr = String(primed ? p2.primed / primed_time : Math.min(1, p2.crouch / crouch_time));
+    if (fStr !== crouchF) {
+      crouchF = fStr;
+      crouchring.style.setProperty("--f", fStr);
+    }
+    const [sx, sy] = toScreen2(px, py + 0.15);
+    setPx(crouchring, "left", sx);
+    setPx(crouchring, "top", sy);
+  }
+  __name(crouchMeter, "crouchMeter");
+  function holdMeter(p2, px, py) {
+    const f2 = p2.hp > 0 ? charge_frac(p2) : 0;
+    const full = f2 >= 1;
+    setClass(holdring, "on", f2 > 0);
+    const fStr = String(f2);
+    if (fStr !== holdF) {
+      holdF = fStr;
+      holdring.style.setProperty("--f", fStr);
+    }
+    if (full && !holdFull) {
+      play2("charged");
+      holdring.classList.remove("flash");
+      if (!isCalm()) {
+        void holdring.offsetWidth;
+        holdring.classList.add("flash");
+      }
+    }
+    holdFull = full;
+    setClass(holdring, "full", full);
+    onHoldChange?.(f2);
+    if (!f2) return;
+    const [sx, sy] = toScreen2(px, py + meHeight + 0.12);
+    setPx(holdring, "left", sx);
+    setPx(holdring, "top", sy - 52);
+  }
+  __name(holdMeter, "holdMeter");
+  function reset2() {
+    if (arriveTimer !== null) {
+      clearTimer(arriveTimer);
+      arriveTimer = null;
+    }
+    ghostHp = null;
+    ghostHold = 0;
+    healFlash = 0;
+    cardBox = null;
+    swept = { at: -1e9, kills: 0 };
+    comboShown = 0;
+    holdFull = false;
+    parCache = { valid: false, sec: -1, band: -1, par: -1, took: void 0 };
+    bossCache = { id: -1, kind: null, hp: -1, maxHp: -1, phase: -1, name: "", hpFrac: 0, markLeft: "" };
+    comboCache = { valid: false, n: -1, depth: -1, gold: false, kills: -1 };
+    runupF = "";
+    runupT = "";
+    crouchF = "";
+    holdF = "";
+    miniHud.reset();
+  }
+  __name(reset2, "reset");
+  return {
+    drawLabels,
+    drawHp,
+    drawPar,
+    drawCard,
+    drawXp,
+    drawBossBar,
+    drawCombo,
+    drawMini: miniHud.draw,
+    dashHint,
+    runupMeter,
+    crouchMeter,
+    holdMeter,
+    arrive,
+    stampText,
+    stackPlatinum,
+    flashHeal,
+    flashHurt,
+    flashLevelUp,
+    onSwept,
+    isDashHintShown: /* @__PURE__ */ __name(() => dashHintEl.style.display === "block", "isDashHintShown"),
+    getCardBox: /* @__PURE__ */ __name(() => cardBox, "getCardBox"),
+    elements: { statusEl: statusEl2, whereEl: whereEl2, parEl: parEl2, pointsEl: pointsEl2, bossEl: bossEl2, parTip: parTip2, toasts: toasts2 },
+    reset: reset2
+  };
+}
+__name(createHudController, "createHudController");
 
 // build/dev/javascript/triangle_platformer/music.mjs
 var Change = class extends CustomType {
@@ -99657,7 +103082,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   let cam2 = null;
   let hoverId = null;
   let pointing = false;
-  let altHeld = false, padHeld = false, cardId = null, axisRows = [], axisHover = null;
+  let altHeld = false, padHeld = false, cardId = null, axisRows = [], axisHover = null, goalRows = [], goalHover = null;
   const more = /* @__PURE__ */ __name(() => altHeld || padHeld, "more");
   const ALT = ["AltLeft", "AltRight"];
   globalThis.addEventListener?.("keyup", (e2) => {
@@ -99751,11 +103176,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     return out;
   }
   __name(wrap, "wrap");
-  function clamp6(lines, n2, font, max4) {
+  function clamp7(lines, n2, font, max4) {
     if (lines.length <= n2) return lines;
     return [...lines.slice(0, n2 - 1), fit(lines.slice(n2 - 1).join(" "), font, max4)];
   }
-  __name(clamp6, "clamp");
+  __name(clamp7, "clamp");
   function fit(s2, font, max4) {
     if (width3(s2, font) <= max4) return s2;
     while (s2.length > 1 && width3(s2 + "\u2026", font) > max4) s2 = s2.slice(0, -1);
@@ -100328,6 +103753,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     mouseNode = null;
     hoverConfirm = null;
     axisHover = axisRows.find((r2) => mx > r2.x && mx < r2.x + r2.w && my > r2.y && my < r2.y + r2.h)?.name ?? null;
+    goalHover = goalRows.find((r2) => hitBox(r2, mx, my))?.id ?? null;
     if (derive().choosing) {
       hoverRest = null;
       const hit = cardRects.find((c2) => mx > c2.x && mx < c2.x + c2.w && my > c2.y && my < c2.y + c2.h);
@@ -100355,7 +103781,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     hoverId = mouseNode;
   });
   cv.addEventListener("mouseleave", () => {
-    mouseNode = hoverId = axisHover = hoverRest = hoverConfirm = null;
+    mouseNode = hoverId = axisHover = goalHover = hoverRest = hoverConfirm = null;
     pointing = false;
   });
   cv.addEventListener("click", (e2) => {
@@ -100639,7 +104065,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     }
     const wrapped = body3.flatMap((l2) => wrap(l2, F2.body, textW));
     const wide = statue && !kb && wrapped.length > lineCap;
-    body3 = wide ? clamp6(body3.flatMap((l2) => wrap(l2, F2.body, cw - 42)), lineCap, F2.body, cw - 42) : clamp6(wrapped, lineCap, F2.body, textW);
+    body3 = wide ? clamp7(body3.flatMap((l2) => wrap(l2, F2.body, cw - 42)), lineCap, F2.body, cw - 42) : clamp7(wrapped, lineCap, F2.body, textW);
     let status, go2 = false, plan = null, extension = null;
     const points = /* @__PURE__ */ __name((n2) => `${n2} point${n2 === 1 ? "" : "s"}`, "points"), pressA = /* @__PURE__ */ __name(() => `Press ${takeName()}`, "pressA");
     const lv = d2.levelOf(f2);
@@ -100707,7 +104133,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     }
     if (short && !d2.offered(f2) && !fog) body3 = [];
     if (extension) {
-      body3 = [...extension, ...clamp6(body3, lineCap - extension.length, F2.body, textW)];
+      body3 = [...extension, ...clamp7(body3, lineCap - extension.length, F2.body, textW)];
     }
     const ch2 = short && body3.length <= 1 ? WHOLE_CARD_H * T2 : kb ? 56 * T2 + bh2 : (72 + Math.max(body3.length, 1) * 23) * T2;
     return { title, body: body3, kb, bh: bh2, badge: badge2, fog, status, go: go2, plan, cw, ch: ch2, below, wide: wide || !!extension };
@@ -100945,7 +104371,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     say("Pick a foothold", CARD.x + 4, 14 + 32 * T2, F2.name, STRONG);
     const points = foothold_points(d2.w);
     const gift = points ? `Whichever you pick: the node is yours free, and +${pointWords(points)} buys its rule. Its class and the classes next to it come out of the fog.` : "Whichever you pick: the node is yours free, with no point. Its rule costs 1.";
-    const lines = clamp6(wrap(gift, F2.hint, W2 - 40), T2 > 1 ? 2 : 1, F2.hint, W2 - 40);
+    const lines = clamp7(wrap(gift, F2.hint, W2 - 40), T2 > 1 ? 2 : 1, F2.hint, W2 - 40);
     lines.forEach((l2, i2) => say(l2, CARD.x + 4, 14 + 62 * T2 + i2 * 23 * T2, F2.hint, BODY));
     const top = 34 + 62 * T2 + (lines.length - 1) * 23 * T2;
     cardRects = order.map((id3, i2) => ({ id: id3, x: CARD.x + i2 * (cw + CARD.gap), y: top, w: cw, h: PANE_AREA.y + PANE_AREA.h + 10 - top }));
@@ -100973,8 +104399,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const [head, ...rest] = details(d2.w.tree, rule2).toArray(), cut = head.indexOf(": ");
     const rows2 = T2 > 1.25 ? 0 : T2 > 1 ? 1 : 2;
     yy += 14;
-    const effect = clamp6(wrap(cut > 0 ? head.slice(0, cut) : head, F2.effect, iw - 24), T2 > 1 ? 1 : 2, F2.effect, iw - 24);
-    const lines = /* @__PURE__ */ __name((l2, n2) => clamp6(l2.flatMap((s2) => wrap(s2, F2.small, iw - 24)), n2, F2.small, iw - 24), "lines");
+    const effect = clamp7(wrap(cut > 0 ? head.slice(0, cut) : head, F2.effect, iw - 24), T2 > 1 ? 1 : 2, F2.effect, iw - 24);
+    const lines = /* @__PURE__ */ __name((l2, n2) => clamp7(l2.flatMap((s2) => wrap(s2, F2.small, iw - 24)), n2, F2.small, iw - 24), "lines");
     const more2 = rows2 ? [...lines([...cut > 0 ? [head.slice(cut + 2)] : [], ...rest], rows2), ...lines([`This node: ${cardLines(d2, f2)[0]}`], 1)] : [];
     const bh2 = (32 + effect.length * 24 + more2.length * 21) * T2;
     ctx3.fillStyle = "#fdf0cf";
@@ -100989,7 +104415,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     more2.forEach((l2, i2) => say(l2, ix + 12, yy + (42 + effect.length * 24 + i2 * 21) * T2, F2.small, BODY));
     yy += bh2 + 12;
     const names = opens2.map((c2) => byId.get(c2).kind.name);
-    const fog = clamp6(wrap(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), 2, F2.strong, iw);
+    const fog = clamp7(wrap(names.length ? `Out of the fog: ${names.join(", ")}` : "Already out of the fog", F2.strong, iw), 2, F2.strong, iw);
     const fogY = y2 + h2 - 44 * T2 - 12 - (fog.length - 1) * 23 * T2;
     const L2 = r2.lens = { a: { x: ix, y: yy, w: iw, h: fogY - 24 * T2 - yy }, sc: baseScale(FOOT_PANE) * FOOT_ZOOM, c: [f2.x, f2.y], dy: 0, whole: false, k: FOOT_K, name: FONTS.tag, nameY: 32 };
     lens = L2;
@@ -101019,8 +104445,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   __name(drawFootholdCard, "drawFootholdCard");
   function drawTeacher(d2) {
     const cw = Math.min(600 * T2, W2 - 40), x2 = (W2 - cw) / 2, tw = cw - 32 - 104 - 16;
-    const says = clamp6(wrap(teacher.says, F2.body, tw), 3, F2.body, tw);
-    const gift = clamp6(wrap("Learn it: the node is yours free, with no point. Its rule costs 1.", F2.hint, tw), 2, F2.hint, tw);
+    const says = clamp7(wrap(teacher.says, F2.body, tw), 3, F2.body, tw);
+    const gift = clamp7(wrap("Learn it: the node is yours free, with no point. Its rule costs 1.", F2.hint, tw), 2, F2.hint, tw);
     const hh2 = Math.max(124, (40 + says.length * 24 + 8 + gift.length * 22) * T2) + 32;
     card(x2, 16, cw, hh2, "#fffaf0");
     const K2 = byId.get(byId.get(teacher.id).cell), c2 = cells3.find((k2) => k2.id === K2.id);
@@ -101091,13 +104517,14 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   }
   __name(portrait, "portrait");
   const sheetHead = /* @__PURE__ */ __name(() => Math.max(156, 32 + 122 * T2), "sheetHead");
-  const SECTION_H = { build: /* @__PURE__ */ __name(() => 34 + 146 * T2, "build"), vitals: /* @__PURE__ */ __name(() => 10 + 74 * T2, "vitals"), kit: /* @__PURE__ */ __name(() => 28 + 154 * T2, "kit"), stats: /* @__PURE__ */ __name(() => 123 * T2, "stats") };
+  const SECTION_H = { build: /* @__PURE__ */ __name(() => 40 + 189 * T2, "build"), vitals: /* @__PURE__ */ __name(() => 6 + 68 * T2, "vitals"), kit: /* @__PURE__ */ __name(() => 22 + 132 * T2, "kit"), stats: /* @__PURE__ */ __name(() => 114 * T2, "stats") };
   const paged = /* @__PURE__ */ __name(() => sheetHead() + Object.values(SECTION_H).reduce((s2, h2) => s2 + h2(), 0) > 16 + PANE_AREA.h, "paged");
   const sheetTabs = /* @__PURE__ */ __name(() => [...paged() ? ["Build", "Kit"] : [], "Offense", "Defense", "Movement", ...foundCombos().length ? ["Combos"] : []], "sheetTabs");
   function drawSheet(d2) {
     const { p: p2, w: w2 } = d2, x2 = 16, sw = SHEET_W;
     card(x2, 16, sw, PANE_AREA.h);
     axisRows = [];
+    goalRows = [];
     const st2 = p2.stats;
     const name4 = d2.picking ? "Choose a class" : class_name(w2);
     portrait(d2.picking ? null : name4, x2 + 16, 32, d2.picking ? "#c9bdb3" : mix3(st2.fighter, st2.rogue, st2.mage));
@@ -101126,9 +104553,37 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       return drawAxisTips(d2, rows3, x2, sheetHead(), sw);
     }
     const tot = st2.fighter + st2.rogue + st2.mage;
+    function drawGoalAxes(axList, cx, cy, lit) {
+      ctx3.save();
+      ctx3.globalAlpha = lit ? 1 : 0.5;
+      const dot = /* @__PURE__ */ __name((px, py, r2, col2) => {
+        ctx3.fillStyle = col2;
+        ctx3.beginPath();
+        ctx3.arc(px, py, r2, 0, Math.PI * 2);
+        ctx3.fill();
+        if (lit) {
+          ctx3.strokeStyle = INK2;
+          ctx3.lineWidth = 1.2;
+          ctx3.stroke();
+        }
+      }, "dot");
+      if (axList.length === 1) dot(cx + 5, cy, 4, AX(axList[0]));
+      else if (axList.length === 2) {
+        dot(cx + 3.5, cy - 1.5, 3.5, AX(axList[0]));
+        dot(cx + 10, cy + 1.5, 3.5, AX(axList[1]));
+      } else {
+        dot(cx + 6, cy - 3.5, 2.8, RED);
+        dot(cx + 2.5, cy + 2.5, 2.8, GREEN);
+        dot(cx + 9.5, cy + 2.5, 2.8, BLUE);
+      }
+      ctx3.restore();
+    }
+    __name(drawGoalAxes, "drawGoalAxes");
     function build4(y0) {
-      const tx = x2 + 30, ty = y0 + 40, ts2 = 104, th2 = ts2 * Math.sqrt(3) / 2;
+      const tx = x2 + 26, ty = y0 + 36, ts2 = 98, th2 = ts2 * Math.sqrt(3) / 2;
       const top = [tx + ts2 / 2, ty], bl2 = [tx, ty + th2], br2 = [tx + ts2, ty + th2];
+      const allGoals = goals(st2).toArray();
+      const byGoal = Object.fromEntries(allGoals.map((g2) => [g2.id, g2]));
       ctx3.beginPath();
       ctx3.moveTo(...top);
       ctx3.lineTo(...br2);
@@ -101139,7 +104594,29 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx3.strokeStyle = INK2;
       ctx3.lineWidth = 2;
       ctx3.stroke();
-      const corner3 = /* @__PURE__ */ __name((pt2, col2) => {
+      const edgeHighlight = /* @__PURE__ */ __name((a2, b2, lit) => {
+        if (!lit) return;
+        ctx3.save();
+        ctx3.strokeStyle = GOLD2;
+        ctx3.lineWidth = 4;
+        ctx3.lineCap = "round";
+        ctx3.beginPath();
+        ctx3.moveTo(...a2);
+        ctx3.lineTo(...b2);
+        ctx3.stroke();
+        ctx3.restore();
+      }, "edgeHighlight");
+      edgeHighlight(top, bl2, byGoal.counter?.active);
+      edgeHighlight(bl2, br2, byGoal.shave?.active);
+      edgeHighlight(top, br2, byGoal.ward?.active);
+      const corner3 = /* @__PURE__ */ __name((pt2, col2, lit) => {
+        if (lit) {
+          ctx3.strokeStyle = GOLD2;
+          ctx3.lineWidth = 3;
+          ctx3.beginPath();
+          ctx3.arc(pt2[0], pt2[1], 10.5, 0, Math.PI * 2);
+          ctx3.stroke();
+        }
         ctx3.fillStyle = col2;
         ctx3.beginPath();
         ctx3.arc(pt2[0], pt2[1], 7, 0, Math.PI * 2);
@@ -101148,9 +104625,14 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         ctx3.lineWidth = 1.5;
         ctx3.stroke();
       }, "corner");
-      corner3(top, RED);
-      corner3(bl2, GREEN);
-      corner3(br2, BLUE);
+      corner3(top, RED, byGoal.regen?.active);
+      corner3(bl2, GREEN, byGoal.fifth?.active);
+      corner3(br2, BLUE, byGoal.twin?.active);
+      const mid2 = [(top[0] + bl2[0] + br2[0]) / 3, (top[1] + bl2[1] + br2[1]) / 3];
+      ctx3.fillStyle = byGoal.triangle?.active ? GOLD2 : "rgba(138,118,109,0.35)";
+      ctx3.beginPath();
+      ctx3.arc(mid2[0], mid2[1], byGoal.triangle?.active ? 4.5 : 2.5, 0, Math.PI * 2);
+      ctx3.fill();
       if (tot > 0) {
         const dot = [0, 1].map((i2) => (top[i2] * st2.fighter + bl2[i2] * st2.rogue + br2[i2] * st2.mage) / tot);
         ctx3.fillStyle = INK2;
@@ -101163,41 +104645,114 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         ctx3.arc(dot[0], dot[1], 11, 0, Math.PI * 2);
         ctx3.stroke();
       }
-      const wt2 = weights2(p2), leanY = y0 + 34 + 16 * T2;
+      const wt2 = weights2(p2), earned = step_stats(p2), leanY = y0 + 34 + 16 * T2;
+      const axDotX = x2 + 162, axNameX = x2 + 174, rightEdge = x2 + sw - 16;
       axes.forEach(([n2, v3, c2, ax], i2) => {
         const yy = leanY + 22 * T2 + i2 * 38 * T2;
         ctx3.fillStyle = c2;
         ctx3.beginPath();
-        ctx3.arc(x2 + 170, yy - 5 * T2, 6, 0, Math.PI * 2);
+        ctx3.arc(axDotX, yy - 5 * T2, 6, 0, Math.PI * 2);
         ctx3.fill();
-        say(n2, x2 + 184, yy, F2.body, BODY);
-        say(String(v3), x2 + 184 + 70 * T2, yy, F2.strong, STRONG);
-        axisRows.push({ name: n2, ax, col: c2, x: x2 + 160, y: yy - 22 * T2, w: sw - 160, h: 38 * T2 });
+        say(n2, axNameX, yy, F2.body, BODY);
+        say(String(v3), axNameX + 66 * T2, yy, F2.strong, STRONG);
+        axisRows.push({ name: n2, ax, col: c2, x: x2 + 154, y: yy - 22 * T2, w: sw - 154, h: 38 * T2 });
         if (d2.picking) return;
-        const b2 = band(wt2, ax), every = step_every(wt2, ax), left = to_next_step(step_stats(p2), wt2, ax);
-        const tag = `${band_name(b2)} \xB7 every ${every}`, gx = x2 + 184 + 98 * T2;
-        ctx3.font = F2.small;
-        const tw = ctx3.measureText(tag).width + 14 * T2;
+        const b2 = band(wt2, ax), cost2 = next_step_cost(earned, wt2, ax), left = to_next_step(earned, wt2, ax), filled = cost2 - left;
+        const tag = `${band_name(b2)} \xB7 ${cost2} pts`, gx = axNameX + 92 * T2;
+        const tagPad = 12 * T2, maxTagW = rightEdge - gx;
+        const shownTag = fit(tag, F2.small, Math.max(24, maxTagW - tagPad));
+        const tw = Math.min(maxTagW, width3(shownTag, F2.small) + tagPad);
         ctx3.fillStyle = b2 instanceof Home ? "#9be564" : b2 instanceof Shared ? "#ffe08a" : "#ffb3b3";
         ctx3.beginPath();
         ctx3.roundRect(gx, yy - 16 * T2, tw, 22 * T2, 11 * T2);
         ctx3.fill();
-        say(tag, gx + 7 * T2, yy, F2.small, STRONG);
-        for (let k2 = 0; k2 < every; k2++) {
-          ctx3.fillStyle = k2 < every - left ? GOLD2 : "#fff";
+        say(shownTag, gx + tagPad / 2, yy, F2.small, STRONG);
+        const nextText = `${step_name(ax)} in ${left}`;
+        const labelW = width3(nextText, F2.small);
+        const availPips = Math.max(40, rightEdge - axNameX - labelW - 8);
+        const pipY = yy + 13.5 * T2 - 4.5;
+        let pipsW;
+        if (cost2 * 11 <= availPips) {
+          for (let k2 = 0; k2 < cost2; k2++) {
+            ctx3.fillStyle = k2 < filled ? GOLD2 : "#fff";
+            ctx3.strokeStyle = INK2;
+            ctx3.lineWidth = 1.5;
+            ctx3.beginPath();
+            ctx3.roundRect(axNameX + k2 * 11, pipY, 9, 9, 2);
+            ctx3.fill();
+            ctx3.stroke();
+          }
+          pipsW = cost2 * 11;
+        } else if (cost2 * 6 <= availPips) {
+          const stride3 = Math.floor(availPips / cost2), pw = Math.max(4, stride3 - 2);
+          for (let k2 = 0; k2 < cost2; k2++) {
+            ctx3.fillStyle = k2 < filled ? GOLD2 : "#fff";
+            ctx3.strokeStyle = INK2;
+            ctx3.lineWidth = 1.2;
+            ctx3.beginPath();
+            ctx3.roundRect(axNameX + k2 * stride3, pipY, pw, 9, 2);
+            ctx3.fill();
+            ctx3.stroke();
+          }
+          pipsW = cost2 * stride3;
+        } else {
+          pipsW = Math.min(availPips, 72);
+          ctx3.fillStyle = "#fff";
           ctx3.strokeStyle = INK2;
           ctx3.lineWidth = 1.5;
           ctx3.beginPath();
-          ctx3.roundRect(x2 + 184 + k2 * 11, yy + 13.5 * T2 - 4.5, 9, 9, 2);
+          ctx3.roundRect(axNameX, pipY, pipsW, 9, 4);
           ctx3.fill();
+          if (filled > 0) {
+            ctx3.fillStyle = GOLD2;
+            ctx3.beginPath();
+            ctx3.roundRect(axNameX, pipY, Math.max(4, pipsW * filled / cost2), 9, 4);
+            ctx3.fill();
+          }
+          ctx3.beginPath();
+          ctx3.roundRect(axNameX, pipY, pipsW, 9, 4);
           ctx3.stroke();
         }
-        const nx = x2 + 184 + every * 11 + 6;
-        say(fit(`${step_name(ax)} in ${left}`, F2.small, x2 + sw - 16 - nx), nx, yy + 19 * T2, F2.small, SECTION);
+        const nx = axNameX + pipsW + 6;
+        say(fit(nextText, F2.small, Math.max(20, rightEdge - nx)), nx, yy + 19 * T2, F2.small, SECTION);
       });
       const ranked = [...axes].sort((a2, b2) => b2[1] - a2[1]);
       const lean = tot === 0 ? "No stats yet" : ranked[0][1] === ranked[2][1] ? "Even split" : ranked[1][1] > 0 && ranked[1][1] < ranked[0][1] ? `Mostly ${ranked[0][0]} \xB7 some ${ranked[1][0]}` : ranked[1][1] === ranked[0][1] ? `${ranked[0][0]} / ${ranked[1][0]} split` : `All ${ranked[0][0]}`;
-      say(lean, x2 + 162, leanY, F2.section, SECTION);
+      say(lean, x2 + 154, leanY, F2.section, SECTION);
+      const edgeGoals = allGoals.filter((g2) => g2.kind instanceof EdgeGoal);
+      const capGoals = allGoals.filter((g2) => !(g2.kind instanceof EdgeGoal));
+      const rowY1 = leanY + 22 * T2 + 2 * 38 * T2 + 27 * T2;
+      const pillH = Math.round(22 * T2), rowGap = Math.round(4 * T2), pillGap = 6;
+      const drawGoalRow = /* @__PURE__ */ __name((items2, ry) => {
+        const rw = sw - 32;
+        const specs = items2.map((g2) => {
+          const axList = g2.axes.toArray();
+          const iconW = axList.length === 1 ? 14 : axList.length === 2 ? 18 : 16;
+          const natW = iconW + width3(g2.name, F2.small) + 10;
+          return { g: g2, axList, iconW, natW };
+        });
+        const totalNat = specs.reduce((s2, sp2) => s2 + sp2.natW, 0) + pillGap * (specs.length - 1);
+        const extra = totalNat < rw ? (rw - totalNat) / specs.length : 0;
+        const scale = totalNat > rw ? (rw - pillGap * (specs.length - 1)) / (totalNat - pillGap * (specs.length - 1)) : 1;
+        let gx = x2 + 16;
+        for (const sp2 of specs) {
+          const pw = sp2.natW * scale + extra, lit = sp2.g.active, hovered = goalHover === sp2.g.id;
+          ctx3.fillStyle = lit ? "#fdf0cf" : "#f2eae1";
+          ctx3.strokeStyle = hovered ? GOLD2 : lit ? INK2 : "rgba(59,43,37,0.28)";
+          ctx3.lineWidth = hovered ? 2.5 : lit ? 2 : 1.2;
+          ctx3.beginPath();
+          ctx3.roundRect(gx, ry, pw, pillH, pillH / 2);
+          ctx3.fill();
+          ctx3.stroke();
+          drawGoalAxes(sp2.axList, gx + 4, ry + pillH / 2, lit);
+          const tx2 = gx + sp2.iconW + 4;
+          say(fit(sp2.g.name, F2.small, Math.max(16, gx + pw - tx2 - 5)), tx2, ry + pillH * 0.72, F2.small, lit ? STRONG : SECTION);
+          goalRows.push({ ...sp2.g, axes: sp2.axList, x: gx, y: ry, w: pw, h: pillH });
+          gx += pw + pillGap;
+        }
+      }, "drawGoalRow");
+      drawGoalRow(edgeGoals, rowY1);
+      drawGoalRow(capGoals, rowY1 + pillH + rowGap);
     }
     __name(build4, "build");
     function vitals(vy) {
@@ -101219,25 +104774,25 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         ctx3.strokeStyle = "rgba(59,43,37,0.25)";
         ctx3.lineWidth = 1.5;
         ctx3.beginPath();
-        ctx3.roundRect(vx, vy, tileW, 74 * T2, 12);
+        ctx3.roundRect(vx, vy, tileW, 68 * T2, 12);
         ctx3.fill();
         ctx3.stroke();
-        glyph(g2, vx + 18, vy + 25 * T2, col2);
-        say(v3, vx + 32, vy + 34 * T2, F2.number, STRONG);
-        say(fit(label3, F2.small, tileW - 14), vx + 10, vy + 62 * T2, F2.small, SECTION);
+        glyph(g2, vx + 18, vy + 23 * T2, col2);
+        say(v3, vx + 32, vy + 31 * T2, F2.number, STRONG);
+        say(fit(label3, F2.small, tileW - 14), vx + 10, vy + 57 * T2, F2.small, SECTION);
       });
     }
     __name(vitals, "vitals");
     function kit(y0, named = true) {
-      const tiles2 = kitTiles(p2), ly = y0 + 16 * T2;
+      const tiles2 = kitTiles(p2), ly = y0 + 14 * T2;
       if (named) say("Kit", x2 + 18, ly, F2.section, SECTION);
-      const KIT_N = 3, KW = (sw - 46) / 3, KH = 72 * T2;
+      const KIT_N = 3, KW = (sw - 46) / 3, KH = 66 * T2;
       if (tiles2.length > KIT_N && !onBadge) say(`${tiles2.length} total \xB7 ${padIn2() ? padName("X", padIn2()) : "X"} to browse`, x2 + sw - 18, ly, F2.small, SECTION, "right");
-      if (!tiles2.length) say("Choose a class to get your kit.", x2 + 18, ly + 44 * T2, F2.body, SECTION);
+      if (!tiles2.length) say("Choose a class to get your kit.", x2 + 18, ly + 40 * T2, F2.body, SECTION);
       const ki2 = tiles2.length ? kitIndex % tiles2.length : 0;
       const start2 = Math.max(0, Math.min(ki2 - 1, tiles2.length - KIT_N));
       tiles2.slice(start2, start2 + KIT_N).forEach((t2, j2) => {
-        const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 10, on5 = i2 === ki2;
+        const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 8, on5 = i2 === ki2;
         ctx3.fillStyle = "#fff";
         ctx3.strokeStyle = on5 ? INK2 : "rgba(59,43,37,0.35)";
         ctx3.lineWidth = on5 ? 3 : 1.5;
@@ -101245,13 +104800,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         ctx3.roundRect(kx, ky, KW, KH, 12);
         ctx3.fill();
         ctx3.stroke();
-        shapePath(t2.k, kx + KW / 2, ky + 20 * T2, 10 * T2);
+        shapePath(t2.k, kx + KW / 2, ky + 18 * T2, 9.5 * T2);
         ctx3.fillStyle = KIND[t2.k];
         ctx3.fill();
-        say(fit(t2.name, F2.strong, KW - 8), kx + KW / 2, ky + 48 * T2, F2.strong, STRONG, "center");
-        say(fit(t2.sub, F2.sub, KW - 8), kx + KW / 2, ky + 65 * T2, F2.sub, SECTION, "center");
+        say(fit(t2.name, F2.strong, KW - 8), kx + KW / 2, ky + 43 * T2, F2.strong, STRONG, "center");
+        say(fit(t2.sub, F2.sub, KW - 8), kx + KW / 2, ky + 60 * T2, F2.sub, SECTION, "center");
       });
-      if (tiles2.length) clamp6(wrap(tiles2[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 10 + KH + (24 + i2 * 21) * T2, F2.kit, BODY));
+      if (tiles2.length) clamp7(wrap(tiles2[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 8 + KH + (20 + i2 * 19) * T2, F2.kit, BODY));
     }
     __name(kit, "kit");
     const m2 = p2.mods, found2 = foundCombos(), tabs = sheetTabs();
@@ -101291,7 +104846,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       Combos: found2.map((name5) => [name5, "", true])
     };
     function tabRow(y0) {
-      const ty2 = y0 + 18 * T2;
+      const ty2 = y0 + 16 * T2;
       let tabX = x2 + 16;
       tabX += button(ctl("LT", "Z"), tabX, ty2 + 2 * T2) + 2;
       const pill = /* @__PURE__ */ __name((t2, on5) => {
@@ -101316,7 +104871,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     __name(tabRow, "tabRow");
     function stats2(ty2, list, bottom2) {
       list.forEach(([label3, v3, raised], i2) => {
-        const cx = x2 + 18 + i2 % 2 * col, cy = ty2 + 30 * T2 + Math.floor(i2 / 2) * 23 * T2;
+        const cx = x2 + 18 + i2 % 2 * col, cy = ty2 + 28 * T2 + Math.floor(i2 / 2) * 21 * T2;
         if (cy > bottom2) return;
         ctx3.globalAlpha = raised ? 1 : 0.45;
         say(fit(label3, F2.body, col - 6 - (v3 ? 20 + width3(v3, F2.strong) : 0)), cx, cy, F2.body, BODY);
@@ -101333,9 +104888,9 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       kit(head + H3("build") + H3("vitals"));
       stats2(tabRow(head + H3("build") + H3("vitals") + H3("kit")), rows2[tabs[tab]], bottom);
     } else {
-      vitals(head + 14);
-      const ty2 = tabRow(head + 14 + SECTION_H.vitals() + 8), page = tabs[tab];
-      if (page === "Build") build4(ty2 - 10);
+      vitals(head + 10);
+      const ty2 = tabRow(head + 10 + SECTION_H.vitals() + 8), page = tabs[tab];
+      if (page === "Build") build4(ty2 + 4);
       else if (page === "Kit") kit(ty2 + 12 * T2 + 4, false);
       else stats2(ty2, rows2[page], bottom);
     }
@@ -101355,8 +104910,35 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       said[i2].forEach((l2, j2) => say(l2, tx + 18, y2 + (j2 + 1) * 23 * T2, F2.body, BODY));
       y2 += (30 + said[i2].length * 23) * T2;
     });
+    if (rows2.length === 3) {
+      const bottom = 16 + PANE_AREA.h - 10, lineH = 21 * T2;
+      const allGoals = goals(d2.p.stats).toArray();
+      if (y2 + lineH * 2 <= bottom) {
+        say("Edge perks & capstones", tx + 18, y2, F2.section, SECTION);
+        y2 += 22 * T2;
+        for (const g2 of allGoals) {
+          if (y2 + 5 * T2 > bottom) break;
+          const line3 = `${g2.name} (${g2.req}): ${g2.summary}`;
+          say(fit(line3, F2.small, tw - 36), tx + 18, y2, F2.small, g2.active ? STRONG : BODY);
+          y2 += lineH;
+        }
+      }
+    }
   }
   __name(drawAxisTips, "drawAxisTips");
+  function drawGoalTip(goal, tx, ty, tw) {
+    const lines = wrap(goal.detail, F2.body, tw - 36);
+    const h2 = (52 + lines.length * 23) * T2;
+    const clampedY = Math.max(PANE_AREA.y + 8, Math.min(ty, PANE_AREA.y + PANE_AREA.h - h2 - 8));
+    card(tx, clampedY, tw, h2, goal.active ? "#fffaf0" : "#fff");
+    const title = `${goal.name} \xB7 ${goal.req}`;
+    const status = goal.active ? "Active" : "Goal";
+    const sw2 = width3(status, F2.chip) + 20 * T2;
+    say(fit(title, F2.strong, tw - 48 - sw2), tx + 18, clampedY + 32 * T2, F2.strong, STRONG);
+    chip(status, tx + tw - 18 - sw2, clampedY + 30 * T2, goal.active ? GREEN : SECTION);
+    lines.forEach((l2, i2) => say(l2, tx + 18, clampedY + (56 + i2 * 23) * T2, F2.body, BODY));
+  }
+  __name(drawGoalTip, "drawGoalTip");
   function drawConfirm(d2) {
     const c2 = confirm;
     const cw = Math.min(520 * T2, PANE_AREA.w - 40);
@@ -101496,7 +105078,9 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       drawPane(d2);
       drawSheet(d2);
       const row = axisRows.find((r2) => r2.name === axisHover);
+      const goal = goalRows.find((r2) => r2.id === goalHover);
       if (row) drawAxisTips(d2, [row], PANE_AREA.x + 12, row.y - 8, Math.min(400 * T2, PANE_AREA.w - 40));
+      else if (goal) drawGoalTip(goal, PANE_AREA.x + 12, goal.y - 8, Math.min(420 * T2, PANE_AREA.w - 40));
     }
     drawPrompts(d2);
     if (confirm) drawConfirm(d2);
@@ -101510,7 +105094,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   }, "point");
   const nodeName = /* @__PURE__ */ __name((id3) => byId.has(id3) ? label_brief(byId.get(id3)) : `node ${id3}`, "nodeName");
   const cards = /* @__PURE__ */ __name(() => cardRects.map(({ id: id3, x: x2, y: y2, w: w2, h: h2, lens: L2 }) => ({ id: id3, box: { x: x2, y: y2, w: w2, h: h2 }, window: L2.a, at: /* @__PURE__ */ __name((tx, ty) => project(tx, ty, L2), "at") })), "cards");
-  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, hear: hear2, ask: ask3, key: key5, pad, draw, point: point2, nodeName, nodeIcon, focus: /* @__PURE__ */ __name(() => focusId, "focus"), hover: /* @__PURE__ */ __name(() => hoverId, "hover"), camera: /* @__PURE__ */ __name(() => cam2, "camera"), whole: /* @__PURE__ */ __name(() => wholeTree, "whole"), cards, card: /* @__PURE__ */ __name(() => pinned, "card"), asking: /* @__PURE__ */ __name(() => asking2 === true, "asking"), restButtons: /* @__PURE__ */ __name(() => restBarButtons, "restButtons"), confirmBoxes: /* @__PURE__ */ __name(() => confirmRects, "confirmBoxes"), confirming: /* @__PURE__ */ __name(() => confirm, "confirming"), restFocus: /* @__PURE__ */ __name(() => restFocus, "restFocus") };
+  return { isOpen: /* @__PURE__ */ __name(() => open, "isOpen"), toggle, teach, beacon: beacon2, hear: hear2, ask: ask3, key: key5, pad, draw, point: point2, nodeName, nodeIcon, focus: /* @__PURE__ */ __name(() => focusId, "focus"), hover: /* @__PURE__ */ __name(() => hoverId, "hover"), camera: /* @__PURE__ */ __name(() => cam2, "camera"), whole: /* @__PURE__ */ __name(() => wholeTree, "whole"), cards, card: /* @__PURE__ */ __name(() => pinned, "card"), asking: /* @__PURE__ */ __name(() => asking2 === true, "asking"), restButtons: /* @__PURE__ */ __name(() => restBarButtons, "restButtons"), confirmBoxes: /* @__PURE__ */ __name(() => confirmRects, "confirmBoxes"), confirming: /* @__PURE__ */ __name(() => confirm, "confirming"), restFocus: /* @__PURE__ */ __name(() => restFocus, "restFocus"), goalBoxes: /* @__PURE__ */ __name(() => goalRows, "goalBoxes") };
 }
 __name(createTreeScreen, "createTreeScreen");
 
@@ -101678,7 +105262,7 @@ var Y2 = 3;
 var TALK = 4;
 var VIDEO = 7;
 var START = 9;
-function createNoteTool({ takeVideo, snapshot: snapshot2, view: view4, hero: hero2, hud, save: save3, freeze }) {
+function createNoteTool({ takeVideo, snapshot: snapshot2, view: view4, hero: hero2, hud: hud2, save: save3, freeze }) {
   const el2 = document.createElement("div");
   el2.id = "note";
   el2.setAttribute("role", "dialog");
@@ -102117,7 +105701,7 @@ function createNoteTool({ takeVideo, snapshot: snapshot2, view: view4, hero: her
     const top = lookY > v3.y + v3.h * 0.6 || stage === "tags" && document.activeElement === input;
     card.classList.toggle("top", top);
     const half = card.offsetWidth / 2;
-    card.style.left = top ? `${Math.min(Math.max(v3.x + v3.w / 2, hud().right + 16 + half), v3.x + v3.w - 16 - half)}px` : "";
+    card.style.left = top ? `${Math.min(Math.max(v3.x + v3.w / 2, hud2().right + 16 + half), v3.x + v3.w - 16 - half)}px` : "";
     const recording = !!rec, voice = recording ? `<b class="rec">\u25CF ${secs(performance.now() - recAt)}</b>` : clip ? `Clip ${secs(clipMs)} \u2713` : micNote || "";
     const back3 = `${cap2(B2, "b")} back`;
     const boxHint = anchor ? `${cap2(A2, "a")} other corner \xB7 ${cap2(X2, "x")} reset` : box3 ? `${cap2(A2, "a")} draw \xB7 ${cap2(X2, "x")} redo box` : `${cap2(A2, "a")} set a corner \xB7 ${cap2(Y2, "y")} no box`;
@@ -102843,131 +106427,6 @@ var doorOpensTree = /* @__PURE__ */ __name((depth, p2) => depth > 0 && p2.points
 
 // help.js
 var helpKey = /* @__PURE__ */ __name((e2, open) => open ? "close" : e2.key === "/" || e2.key === "?" || e2.code === "Slash" ? "open" : null, "helpKey");
-
-// hudtips.js
-var sec = /* @__PURE__ */ __name((t2) => `${Math.max(0, t2).toFixed(1)} s`, "sec");
-var clock = /* @__PURE__ */ __name((t2) => `${Math.floor(t2 / 60)}:${String(Math.floor(t2 % 60)).padStart(2, "0")}`, "clock");
-var cap = /* @__PURE__ */ __name((s2) => s2[0].toUpperCase() + s2.slice(1), "cap");
-var mid = /* @__PURE__ */ __name((b2) => Math.round((b2.top + b2.bottom) / 2), "mid");
-var nth3 = /* @__PURE__ */ __name((n2) => n2 === 1 ? "every" : `every ${n2}${n2 === 2 ? "nd" : n2 === 3 ? "rd" : "th"}`, "nth");
-function skillTip(p2, effect) {
-  if (effect === "Rush") return `Rush: more Rogue for ${sec(p2.rush)} (of ${sec(rush_time * skill_haste(p2))})`;
-  const s2 = p2.loadout.toArray().find((k2) => k2.effect.constructor.name === effect);
-  if (!s2) return null;
-  const title = `${cap(name(s2.effect))} Lv ${skill_level(p2, s2.effect)}`;
-  const trigger = s2.trigger.constructor.name;
-  if (trigger === "OnSwings") {
-    const need = Math.round(skill_swings(p2, s2));
-    return `${title}: casts on ${nth3(need)} landed swing \xB7 ${Math.min(need, Math.floor(s2.timer))} of ${need}`;
-  }
-  if (trigger === "Every" && p2.mods.rules.toArray().some((r2) => r2.constructor.name === "Conduit")) {
-    return `${title}: fires every 3rd landed swing (Conduit) \xB7 ${Math.min(p2.conduit, 3)} of 3`;
-  }
-  const verb = effect === "Shadowstep" ? "recharges in" : "fires every";
-  return `${title}: ${verb} ${sec(skill_period(p2, s2))}` + (s2.timer > 0 ? ` \xB7 next in ${sec(s2.timer)}` : " \xB7 ready");
-}
-__name(skillTip, "skillTip");
-var xpLabel = /* @__PURE__ */ __name((p2, key5) => `Lv ${p2.lvl} \xB7 ${p2.xp} / ${xp_needed(p2.lvl)} XP` + (p2.points ? ` \xB7 ${p2.points} tree point${p2.points > 1 ? "s" : ""} (${key5()})` : ""), "xpLabel");
-var blockTip = /* @__PURE__ */ __name((p2) => `Blocks ${p2.shield} of ${Math.max(p2.shield, blocks2(p2))}. Every 3 kills recharges one.`, "blockTip");
-var PIECES = [
-  ["#xp", (p2) => `Level ${p2.lvl}: ${p2.xp} / ${xp_needed(p2.lvl)} XP. Each level gives a tree point.`],
-  ["#hp", (p2) => `Health ${p2.hp} / ${max_hp3(p2)}. At 0 you are down.` + (rally_grey(p2) > 0 ? ` Grey ${rally_grey(p2)}: land hits soon to win it back.` : "") + (shrine_hp(p2) > 0 ? ` The Red Shrine took ${shrine_hp(p2)} max HP, until the rest stop.` : "")],
-  ["#shields", blockTip],
-  ["#par", (p2, w2) => {
-    const c2 = w2.clock[0];
-    if (!c2) return null;
-    return `Room clock ${clock(c2.took[0] ?? w2.room_time)}. Clear by par ${clock(c2.par)} for gold (3 shards and a heart), by ${clock(c2.par * silver_par)} for silver (+1 shard).`;
-  }],
-  ["#mini [data-tip=jump]", (p2) => `Air jumps: ${p2.air_jumps} of ${Math.max(p2.air_jumps, p2.mods.air_jumps)} ready. They come back when you land.`],
-  ["#mini [data-tip=dash]", (p2) => {
-    const f2 = dash_refill(p2);
-    return `Dash: ${p2.dashes} of ${p2.mods.dashes} ready` + (p2.dashes >= p2.mods.dashes ? "." : f2 >= 1 ? ". The next comes back when you land." : `. Recharging: ${Math.round(f2 * 100)}%.`);
-  }],
-  ["#mini [data-tip=block]", blockTip],
-  ['#mini [data-tip^="skill:"]', (p2, w2, el2) => skillTip(p2, el2.dataset.tip.slice(6))],
-  ["#crouchring.on", (p2) => {
-    if (p2.primed <= 0) return `Crouch: hold down ${sec(crouch_time - p2.crouch)} more for your crouch buff.`;
-    const buffs = [p2.sharp > 0 && `Sharpen: ${p2.sharp} swing${p2.sharp === 1 ? "" : "s"} deal 2\xD7`, p2.ambush && "Lurk: enemies lose you, your next hit crits"].filter(Boolean);
-    return `${buffs.join(". ") || "Crouch buff"}. ${sec(p2.primed)} of ${sec(primed_time)} left.`;
-  }],
-  ["#runup.on", (p2) => `Run-up: ${sec(p2.run)}. Run ${sec(charge_run(p2))} for a shield bash, ${sec(charge_double_run(p2))} for a double one.`],
-  ["#holdring.on", (p2) => `Charge move: ${Math.round(charge_frac(p2) * 100)}%. Let go when it is full to fire it.`]
-];
-function pieces(world2) {
-  const p2 = world2.players.head, out = [];
-  for (const [sel, text2] of PIECES) {
-    for (const el2 of document.querySelectorAll(sel)) {
-      const box3 = el2.getBoundingClientRect();
-      if (!box3.width || !box3.height) continue;
-      const t2 = text2(p2, world2, el2);
-      if (t2) out.push({ el: el2, box: box3, text: t2, at: el2.closest("#status, #xp") ? "card" : el2.closest("#room") ? "room" : "hero" });
-    }
-  }
-  return out;
-}
-__name(pieces, "pieces");
-function createHudTips({ getWorld }) {
-  const tip = document.createElement("div");
-  tip.id = "hudtip";
-  tip.className = "sticker";
-  const guide = document.createElement("div");
-  guide.id = "hudguide";
-  document.body.append(tip, guide);
-  let mouse = null;
-  addEventListener("mousemove", (e2) => {
-    mouse = [e2.clientX, e2.clientY];
-  });
-  addEventListener("mouseout", (e2) => {
-    if (!e2.relatedTarget) mouse = null;
-  });
-  function hover(on5) {
-    const hit = on5 && mouse && pieces(getWorld()).find(({ box: b2 }) => mouse[0] >= b2.left - 3 && mouse[0] <= b2.right + 3 && mouse[1] >= b2.top - 3 && mouse[1] <= b2.bottom + 3);
-    tip.style.display = hit ? "block" : "none";
-    if (!hit) return;
-    if (tip.textContent !== hit.text) tip.textContent = hit.text;
-    const x2 = Math.min(mouse[0] + 14, innerWidth - tip.offsetWidth - 8), y2 = mouse[1] + 18 + tip.offsetHeight > innerHeight ? mouse[1] - tip.offsetHeight - 10 : mouse[1] + 18;
-    tip.style.transform = `translate(${x2}px, ${y2}px)`;
-  }
-  __name(hover, "hover");
-  function showGuide() {
-    const all3 = pieces(getWorld());
-    guide.innerHTML = all3.map((s2) => `<p class="label">${s2.text}</p>`).join("") + "<svg></svg>";
-    guide.style.display = "block";
-    const labels = [...guide.querySelectorAll(".label")];
-    const status = document.getElementById("status").getBoundingClientRect(), under = Math.max(...["#xp", "#room .row"].map((q2) => document.querySelector(q2).getBoundingClientRect().bottom)) + 8;
-    const lines = [];
-    let end = under;
-    for (const at3 of ["card", "room", "hero"]) {
-      const hero2 = at3 === "hero", room5 = at3 === "room";
-      const group4 = all3.map((s2, i2) => ({ ...s2, label: labels[i2] })).filter((s2) => s2.at === at3).sort((a2, b2) => mid(a2.box) - mid(b2.box) || a2.box.left - b2.box.left);
-      if (!group4.length) continue;
-      const w2 = Math.max(...group4.map((s2) => s2.label.offsetWidth));
-      const left = Math.min(...group4.map((s2) => s2.box.left)), right = Math.max(...group4.map((s2) => s2.box.right));
-      const toRight = !hero2 || right + 60 + w2 < innerWidth - 8;
-      const x2 = room5 ? Math.max(8, Math.min(innerWidth - w2 - 8, left)) : !hero2 ? status.right + 40 : toRight ? right + 60 : left - 60 - w2;
-      const total = group4.reduce((h2, s2) => h2 + s2.label.offsetHeight + 8, 0);
-      let y2 = hero2 ? Math.max(8, Math.min(innerHeight - total - 8, (group4[0].box.top + group4.at(-1).box.bottom) / 2 - total / 2)) : room5 ? Math.max(end, ...group4.map((s2) => s2.box.bottom)) + 16 : under;
-      for (const s2 of group4) {
-        s2.label.style.width = `${w2}px`;
-        const h2 = s2.label.offsetHeight;
-        if (at3 === "card") y2 = Math.max(y2, mid(s2.box) - h2 / 2);
-        s2.label.style.transform = `translate(${x2}px, ${y2}px)`;
-        const ax = room5 ? x2 + w2 / 2 : toRight ? x2 : x2 + w2, ay = room5 ? y2 : y2 + h2 / 2;
-        const tx = Math.max(s2.box.left, Math.min(s2.box.right, ax)), ty = Math.max(s2.box.top, Math.min(s2.box.bottom, ay));
-        lines.push(`<path d="M${ax} ${ay} L${tx} ${ty}"/><circle cx="${tx}" cy="${ty}" r="3.5"/>`);
-        y2 += h2 + 8;
-      }
-      end = Math.max(end, y2);
-    }
-    guide.querySelector("svg").innerHTML = lines.join("");
-  }
-  __name(showGuide, "showGuide");
-  const hideGuide = /* @__PURE__ */ __name(() => {
-    guide.style.display = "none";
-  }, "hideGuide");
-  return { hover, guide: { show: showGuide, hide: hideGuide } };
-}
-__name(createHudTips, "createHudTips");
 
 // sleeper.js
 var EYES = {
@@ -104191,14 +107650,14 @@ var FEATS = [
 var BOARD = 3;
 var board = /* @__PURE__ */ __name((s2) => FEATS.filter((f2) => !s2.feats.done.includes(f2.id)).slice(0, BOARD), "board");
 var clock2 = /* @__PURE__ */ __name((t2) => `${Math.floor(t2 / 60)}:${String(Math.floor(t2 % 60)).padStart(2, "0")}`, "clock");
-function progress(s2, f2) {
+function progress2(s2, f2) {
   const best = s2.feats.best[f2.id];
   if (!f2.goal || best == null) return null;
   if (f2.under) return `Best: ${clock2(best)}`;
   const shown2 = Math.floor(best);
   return f2.unit ? `Best run: ${shown2} of ${f2.goal} ${f2.unit}` : `Best run: ${shown2} of ${f2.goal}`;
 }
-__name(progress, "progress");
+__name(progress2, "progress");
 var CLASS_FEATS = [
   { id: "rocket-jump", cls: "Alchemist", name: "Rocket jump", hint: "Ride your own splash.", pay: 15 },
   { id: "pogo", cls: "Thief", name: "Pogo", hint: "Three heads, no ground.", pay: 15 },
@@ -104602,7 +108061,7 @@ var Moment = class extends CustomType {
   static {
     __name(this, "Moment");
   }
-  constructor(class$, room5, zone, entered, cleared, kills, hits2, hurt2, grounded, volley2, arrows, rebound, hp2, max_hp4, combo, swept2, parried, stamp3, prize, hidden, skipped_teachers) {
+  constructor(class$, room5, zone, entered, cleared, kills, hits2, hurt2, grounded, volley2, arrows, rebound, hp2, max_hp4, combo, swept, parried, stamp3, prize, hidden, skipped_teachers) {
     super();
     this.class = class$;
     this.room = room5;
@@ -104619,7 +108078,7 @@ var Moment = class extends CustomType {
     this.hp = hp2;
     this.max_hp = max_hp4;
     this.combo = combo;
-    this.swept = swept2;
+    this.swept = swept;
     this.parried = parried;
     this.stamp = stamp3;
     this.prize = prize;
@@ -105286,7 +108745,7 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
   const padPrev = [];
   function render() {
     const gp2 = padIn2(), s2 = save3.get(), notes2 = board(s2), done3 = s2.feats.done.length;
-    const note = /* @__PURE__ */ __name((f2, i2) => `<div class="note" style="--r:${[-1.5, 1.2, -0.6][i2 % 3]}deg"><b>${esc4(f2.name)}</b><span>${esc4(f2.what)}</span>` + (progress(s2, f2) ? `<i>${esc4(progress(s2, f2))}</i>` : "") + `<em>${deltaIcon(12)}+${f2.pay}${f2.look ? ` and ${esc4(item(f2.look).name)}` : ""}</em></div>`, "note");
+    const note = /* @__PURE__ */ __name((f2, i2) => `<div class="note" style="--r:${[-1.5, 1.2, -0.6][i2 % 3]}deg"><b>${esc4(f2.name)}</b><span>${esc4(f2.what)}</span>` + (progress2(s2, f2) ? `<i>${esc4(progress2(s2, f2))}</i>` : "") + `<em>${deltaIcon(12)}+${f2.pay}${f2.look ? ` and ${esc4(item(f2.look).name)}` : ""}</em></div>`, "note");
     const trick = /* @__PURE__ */ __name((t2) => s2.feats.tricks.includes(t2.id) ? `<li class="found"><b>${esc4(t2.cls)}</b><span>${esc4(t2.name)} \u2713</span></li>` : `<li><b>${esc4(t2.cls)}</b><span>${esc4(t2.hint)}</span><em>${deltaIcon(12)}+${t2.pay}</em></li>`, "trick");
     const got = all2().toArray().filter((a2) => s2.achieved.includes(id2(a2)));
     const ach = /* @__PURE__ */ __name((a2) => `<li class="got" title="${esc4(rule(a2))}">\u2713 ${esc4(name3(a2))}</li>`, "ach");
@@ -105503,7 +108962,7 @@ function createMovementTracker({
   }
   __name(reset2, "reset");
   function check2(active = null) {
-    const progress2 = [];
+    const progress3 = [];
     const completed = [];
     if (!walkDone && isActive(active, "walked")) {
       if (walked + EPS >= walkGoal) {
@@ -105514,7 +108973,7 @@ function createMovementTracker({
         const next3 = Math.floor((walked + EPS) / walkStep) * walkStep;
         if (next3 > walkMark && next3 < walkGoal) {
           walkMark = next3;
-          progress2.push({ id: "walked", value: next3 });
+          progress3.push({ id: "walked", value: next3 });
         }
       }
     }
@@ -105527,11 +108986,11 @@ function createMovementTracker({
         const next3 = Math.floor((airtime + EPS) / airStep) * airStep;
         if (next3 > airMark && next3 < airGoal) {
           airMark = next3;
-          progress2.push({ id: "airtime", value: next3 });
+          progress3.push({ id: "airtime", value: next3 });
         }
       }
     }
-    return progress2.length || completed.length ? { progress: progress2, completed } : EMPTY;
+    return progress3.length || completed.length ? { progress: progress3, completed } : EMPTY;
   }
   __name(check2, "check");
   function step5(before, after, active = null) {
@@ -106555,7 +110014,7 @@ var doorLayerEntries = /* @__PURE__ */ __name((rows2, scout = false) => visibleD
   later: index2 > 0,
   rooms
 })), "doorLayerEntries");
-var clamp3 = /* @__PURE__ */ __name((v3, lo2, hi2) => lo2 <= hi2 ? Math.max(lo2, Math.min(hi2, v3)) : (lo2 + hi2) / 2, "clamp");
+var clamp4 = /* @__PURE__ */ __name((v3, lo2, hi2) => lo2 <= hi2 ? Math.max(lo2, Math.min(hi2, v3)) : (lo2 + hi2) / 2, "clamp");
 var overlaps3 = /* @__PURE__ */ __name((a0, a1, b0, b1) => a0 < b1 && b0 < a1, "overlaps");
 var rectsOverlap = /* @__PURE__ */ __name((a2, b2, pad = 0) => overlaps3(a2.x0 - pad, a2.x1 + pad, b2.x0, b2.x1) && overlaps3(a2.y0 - pad, a2.y1 + pad, b2.y0, b2.y1), "rectsOverlap");
 function hudCeilingAt(x2, cardW, hudBoxes, viewTop) {
@@ -106580,7 +110039,7 @@ function placeDoorAheadCard({
   const padX = 0.15, padY = 0.14;
   const minX = viewBounds.left + cardW / 2 + padX;
   const maxX = viewBounds.right - cardW / 2 - padX;
-  const x2 = clamp3(doorX, minX, maxX);
+  const x2 = clamp4(doorX, minX, maxX);
   const ceilingTop = hudCeilingAt(x2, cardW, hudBoxes, viewBounds.top);
   const x0 = x2 - cardW / 2, x1 = x2 + cardW / 2;
   const overlappingStacks = stacks.filter((s2) => overlaps3(x0 - 0.12, x1 + 0.12, s2.x - s2.halfW, s2.x + s2.halfW));
@@ -106608,13 +110067,13 @@ function placeDoorAheadCard({
   candidates.sort((a2, b2) => Math.abs(a2 - doorX) - Math.abs(b2 - doorX));
   for (const cx of candidates) {
     const sideCeil = hudCeilingAt(cx, cardW, hudBoxes, viewBounds.top);
-    const cy = clamp3(doorY + 1.4, viewBounds.bottom + 0.2 + cardTall / 2, sideCeil - cardTall / 2);
+    const cy = clamp4(doorY + 1.4, viewBounds.bottom + 0.2 + cardTall / 2, sideCeil - cardTall / 2);
     const box3 = { x0: cx - cardW / 2, x1: cx + cardW / 2, y0: cy - cardTall / 2, y1: cy + cardTall / 2 };
     if (!rectsOverlap(box3, heroBox, 0.08) && !stackBoxes.some((b2) => rectsOverlap(box3, b2, 0.08)) && !hudBoxes.some((b2) => rectsOverlap(box3, b2, 0.08))) {
       return { x: cx, y: cy, placement: "side" };
     }
   }
-  const y2 = clamp3(clearAbove + cardTall / 2, viewBounds.bottom + 0.2 + cardTall / 2, ceilingTop - cardTall / 2);
+  const y2 = clamp4(clearAbove + cardTall / 2, viewBounds.bottom + 0.2 + cardTall / 2, ceilingTop - cardTall / 2);
   return { x: x2, y: y2, placement: "clamped" };
 }
 __name(placeDoorAheadCard, "placeDoorAheadCard");
@@ -108367,11 +111826,11 @@ var Grade = class extends CustomType {
   static {
     __name(this, "Grade");
   }
-  constructor(saturation, contrast, vignette2) {
+  constructor(saturation, contrast, vignette) {
     super();
     this.saturation = saturation;
     this.contrast = contrast;
-    this.vignette = vignette2;
+    this.vignette = vignette;
   }
 };
 var Flash = class extends CustomType {
@@ -109440,7 +112899,7 @@ var SPIN = 9;
 var GRAV = 10;
 var DRAG = 11;
 var COL = 12;
-var SHAPE = 13;
+var SHAPE2 = 13;
 var SWAY3 = 14;
 var ALIGN = 15;
 var OPAC = 16;
@@ -109510,7 +112969,7 @@ function pool2(scene2, z2, cap2, wrap) {
     p2[i2 + GRAV] = d2.grav;
     p2[i2 + DRAG] = d2.drag;
     p2[i2 + COL] = colour ?? pick4(d2.colours);
-    p2[i2 + SHAPE] = d2.shape;
+    p2[i2 + SHAPE2] = d2.shape;
     p2[i2 + SWAY3] = (d2.sway ?? 0) * (Math.random() < 0.5 ? -1 : 1);
     p2[i2 + ALIGN] = d2.align ?? 0;
     p2[i2 + OPAC] = d2.opacity ?? 1;
@@ -109548,7 +113007,7 @@ function pool2(scene2, z2, cap2, wrap) {
       const k2 = Math.max(0, 1 - p2[i2 + DRAG] * dt2);
       p2[i2 + VX] *= k2;
       p2[i2 + VY] = p2[i2 + VY] * k2 + p2[i2 + GRAV] * dt2;
-      const sway = p2[i2 + SWAY3] ? p2[i2 + SWAY3] * Math.sin(age * 2.2 + i2) : 0, blown = p2[i2 + GRAV] < 0 && p2[i2 + SHAPE] !== SPARK && p2[i2 + SHAPE] !== DOT ? wind2 : 0;
+      const sway = p2[i2 + SWAY3] ? p2[i2 + SWAY3] * Math.sin(age * 2.2 + i2) : 0, blown = p2[i2 + GRAV] < 0 && p2[i2 + SHAPE2] !== SPARK && p2[i2 + SHAPE2] !== DOT ? wind2 : 0;
       p2[i2 + X3] += (p2[i2 + VX] + sway + blown) * dt2;
       p2[i2 + Y3] += p2[i2 + VY] * dt2;
       if (wrap) {
@@ -109564,7 +113023,7 @@ function pool2(scene2, z2, cap2, wrap) {
       B3[o2] = (c2 >> 16 & 255) / 255;
       B3[o2 + 1] = (c2 >> 8 & 255) / 255;
       B3[o2 + 2] = (c2 & 255) / 255;
-      B3[o2 + 3] = p2[i2 + SHAPE] + alpha * 0.999;
+      B3[o2 + 3] = p2[i2 + SHAPE2] + alpha * 0.999;
       n2++;
     }
     geo.instanceCount = n2;
@@ -109707,13 +113166,13 @@ var STRENGTH = 1;
 var made2 = null;
 var solids = [];
 var ground = /* @__PURE__ */ __name((level) => level === made2 ? solids : (made2 = level, solids = level.toArray().filter((r2) => !r2.one_way)), "ground");
-var clamp4 = /* @__PURE__ */ __name((v3, a2, b2) => Math.max(a2, Math.min(b2, v3)), "clamp");
+var clamp5 = /* @__PURE__ */ __name((v3, a2, b2) => Math.max(a2, Math.min(b2, v3)), "clamp");
 var inside4 = /* @__PURE__ */ __name((r2, x2, y2) => x2 > r2.x && x2 < r2.x + r2.w && y2 > r2.y && y2 < r2.y + r2.h, "inside");
 var overlap = /* @__PURE__ */ __name((p2, q2) => p2.x < q2.x + q2.w && p2.x + p2.w > q2.x && p2.y < q2.y + q2.h && p2.y + p2.h > q2.y, "overlap");
 function surface2(rects2, x2, y2, reach5, out = Math.PI / 2) {
   let best = null;
   for (const r2 of rects2) {
-    const px = clamp4(x2, r2.x, r2.x + r2.w), py = clamp4(y2, r2.y, r2.y + r2.h), d2 = Math.hypot(x2 - px, y2 - py);
+    const px = clamp5(x2, r2.x, r2.x + r2.w), py = clamp5(y2, r2.y, r2.y + r2.h), d2 = Math.hypot(x2 - px, y2 - py);
     if (d2 <= reach5 && (!best || d2 < best.d)) best = { d: d2, x: px, y: py };
   }
   if (!best) return null;
@@ -110636,7 +114095,7 @@ __name(createSnow, "createSnow");
 
 // lab-camera.js
 var on4 = /* @__PURE__ */ __name((id3) => labOn("camera") && labOn(id3), "on");
-var clamp5 = /* @__PURE__ */ __name((v3, lo2, hi2) => Math.min(Math.max(v3, lo2), hi2), "clamp");
+var clamp6 = /* @__PURE__ */ __name((v3, lo2, hi2) => Math.min(Math.max(v3, lo2), hi2), "clamp");
 var eased = /* @__PURE__ */ __name((rate, dt2) => 1 - Math.exp(-rate * dt2), "eased");
 var LEAD = 3.5;
 var WINDOW = 1.5;
@@ -110657,7 +114116,7 @@ function pullFor(foes2, edge, side2, x2, y2) {
   for (const e2 of foes2) {
     if ((x2 - e2.x) * side2 <= 0) continue;
     const past = (edge - e2.x) * side2;
-    most2 = Math.max(most2, clamp5((HIGH2 - Math.abs(e2.y - y2)) / 2, 0, 1) * clamp5(BAND - past, 0, PULL));
+    most2 = Math.max(most2, clamp6((HIGH2 - Math.abs(e2.y - y2)) / 2, 0, 1) * clamp6(BAND - past, 0, PULL));
   }
   return most2 && -side2 * most2;
 }
@@ -110695,7 +114154,7 @@ function stepLead(s2, h2, foes2, box3, now, dt2, calm2, fresh3) {
   s2.size = fresh3 ? size3 : s2.size + (size3 - s2.size) * eased(SIZE_EASE, dt2);
   let to2 = s2.side * s2.size;
   if (on4("camera.pull") && !calm2) {
-    const lo2 = box3.x0 + box3.halfW, hi2 = box3.x1 - box3.halfW, at3 = lo2 > hi2 ? (lo2 + hi2) / 2 : clamp5(h2.x + to2, lo2, hi2);
+    const lo2 = box3.x0 + box3.halfW, hi2 = box3.x1 - box3.halfW, at3 = lo2 > hi2 ? (lo2 + hi2) / 2 : clamp6(h2.x + to2, lo2, hi2);
     to2 += pullFor(near, at3 - s2.side * box3.halfW, s2.side, h2.x, h2.y);
   }
   if (fresh3) s2.lead = to2;
@@ -113483,6 +116942,7 @@ function sowMarks(e2, ex, ey, w2, h2, tall, marks3, now) {
 __name(sowMarks, "sowMarks");
 var chargerHud;
 function chargerCeiling(x2, radius) {
+  const cardBox = hud.getCardBox();
   if (!chargerHud || chargerHud.box !== cardBox || chargerHud.level !== world.level || chargerHud.ui !== view3.ui || chargerHud.width !== view3.w || chargerHud.y !== view3.y) {
     const cards = [whereEl, parEl, statusEl, pointsEl, bossEl, parTip].map((el2) => el2.getBoundingClientRect()).filter((r2) => r2.width && r2.height);
     chargerHud = { cards, box: cardBox, level: world.level, ui: view3.ui, width: view3.w, y: view3.y };
@@ -115287,37 +118747,6 @@ function floatMarks(p2, px, py, marks3) {
 }
 __name(floatMarks, "floatMarks");
 var charge = { grade: 0, since: 0 };
-var runup = document.getElementById("runup");
-function runupMeter(p2, px, py, grade2) {
-  const need = p2.hp > 0 ? charge_run(p2) : 0, full = need > 0 ? charge_double_run(p2) : 0;
-  const on5 = full > 0 && p2.run > 0;
-  runup.classList.toggle("on", on5);
-  if (!full) return;
-  runup.style.setProperty("--f", Math.min(1, p2.run / full));
-  runup.style.setProperty("--t", need / full);
-  runup.classList.toggle("flip", p2.facing < 0);
-  runup.classList.toggle("g1", grade2 === 1);
-  runup.classList.toggle("g2", grade2 > 1);
-  const [sx, sy] = toScreen(px, py - 0.08);
-  runup.style.left = `${sx}px`;
-  runup.style.top = `${sy}px`;
-}
-__name(runupMeter, "runupMeter");
-var crouchring = document.getElementById("crouchring");
-var crouchDots = crouchring.querySelector(".dots");
-function crouchMeter(p2, px, py) {
-  const primed = p2.hp > 0 && p2.primed > 0, charging = p2.hp > 0 && p2.crouch > 0;
-  crouchring.classList.toggle("on", primed || charging);
-  crouchring.classList.toggle("primed", primed);
-  const dots = primed ? p2.sharp : 0;
-  if (crouchDots.childElementCount !== dots) crouchDots.innerHTML = "<i></i>".repeat(dots);
-  if (!primed && !charging) return;
-  crouchring.style.setProperty("--f", primed ? p2.primed / primed_time : Math.min(1, p2.crouch / crouch_time));
-  const [sx, sy] = toScreen(px, py + 0.15);
-  crouchring.style.left = `${sx}px`;
-  crouchring.style.top = `${sy}px`;
-}
-__name(crouchMeter, "crouchMeter");
 function chargeMarks(p2, px, py, marks3, now) {
   const grade2 = p2.hp > 0 ? bash_grade(p2) : 0;
   if (grade2 !== charge.grade) {
@@ -115325,7 +118754,7 @@ function chargeMarks(p2, px, py, marks3, now) {
     charge.since = now;
   }
   window.game.view.charge = grade2;
-  runupMeter(p2, px, py, grade2);
+  hud.runupMeter(p2, px, py, grade2);
   if (!grade2) return;
   const pop = calm ? 1 : 1 + 0.6 * Math.max(0, 1 - (now - charge.since) / 160);
   const breathe2 = calm ? 1 : 1 + 0.08 * Math.sin(now / (grade2 > 1 ? 90 : 160));
@@ -115334,29 +118763,6 @@ function chargeMarks(p2, px, py, marks3, now) {
   if (grade2 > 1) marks3.push({ art: "shieldGold", x: x2 + p2.facing * 0.32, y: y2 + 0.38, w: k2 * 0.45, h: k2 * 0.45, z: 1.2 });
 }
 __name(chargeMarks, "chargeMarks");
-var holdring = document.getElementById("holdring");
-var holdFull = false;
-function holdMeter(p2, px, py) {
-  const f2 = p2.hp > 0 ? charge_frac(p2) : 0, full = f2 >= 1;
-  holdring.classList.toggle("on", f2 > 0);
-  holdring.style.setProperty("--f", f2);
-  if (full && !holdFull) {
-    play("charged");
-    holdring.classList.remove("flash");
-    if (!calm) {
-      void holdring.offsetWidth;
-      holdring.classList.add("flash");
-    }
-  }
-  holdFull = full;
-  holdring.classList.toggle("full", full);
-  window.game.view.hold = f2;
-  if (!f2) return;
-  const [sx, sy] = toScreen(px, py + ME_H + 0.12);
-  holdring.style.left = `${sx}px`;
-  holdring.style.top = `${sy - 52}px`;
-}
-__name(holdMeter, "holdMeter");
 var keys3 = /* @__PURE__ */ new Set();
 var prevJump = false;
 var prevDash = false;
@@ -115456,20 +118862,6 @@ function readInput() {
   return { mx, my, jump: jump4, attack: attack2 };
 }
 __name(readInput, "readInput");
-var ARRIVE_MS = 2600;
-var arriveEl = document.getElementById("arrive");
-var arriveTimer = 0;
-function arrive(title, sub = "", boss2 = false, gold = false) {
-  arriveEl.classList.toggle("low", in_arena(world));
-  arriveEl.querySelector("b").textContent = title;
-  arriveEl.querySelector("span").textContent = sub;
-  arriveEl.classList.toggle("boss", boss2);
-  arriveEl.classList.toggle("gilded", gold);
-  arriveEl.classList.add("on");
-  clearTimeout(arriveTimer);
-  arriveTimer = setTimeout(() => arriveEl.classList.remove("on"), ARRIVE_MS);
-}
-__name(arrive, "arrive");
 function floatText(x2, y2, text2, cls, ms2 = 800) {
   const [sx, sy] = toScreen(x2, y2);
   const el2 = document.createElement("div");
@@ -115850,7 +119242,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "58d585099747" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, ...world.assist && { assist: true }, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "06f2e45a93f0" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, ...world.assist && { assist: true }, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input) {
   const s2 = input.join();
@@ -115909,7 +119301,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"e5c83b9"} \xB7 built ${true ? "2026-12-19" : "?"} \xB7 sim ${true ? "58d585099747" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"2aa77a3"} \xB7 built ${true ? "2026-12-19" : "?"} \xB7 sim ${true ? "06f2e45a93f0" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -116032,51 +119424,7 @@ function openAtDoor() {
   doorInto = null;
 }
 __name(openAtDoor, "openAtDoor");
-var DASH_HINT_KEY = "trip.dashHint";
-var ATTACK_HINT_KEY = "trip.attackHint";
-var dashHintEl = document.getElementById("dashhint");
-var dashHintSeen = false;
-var dashHintLeft = 0;
-var swung = 0;
-var swingsWas = 0;
 var controlHint = /* @__PURE__ */ __name((id3, keys4 = 1) => usingPad ? padHint(id3, lastPad, 1) : keyHint(id3, keys4), "controlHint");
-try {
-  dashHintSeen = localStorage.getItem(DASH_HINT_KEY) === "1";
-  swung = +localStorage.getItem(ATTACK_HINT_KEY) || 0;
-} catch {
-}
-function dashHint(p2, px, py, dt2) {
-  if (p2.swings > swingsWas && swung < attack_lessons && !watch && !death) {
-    swung += p2.swings - swingsWas;
-    try {
-      localStorage.setItem(ATTACK_HINT_KEY, swung);
-    } catch {
-    }
-  }
-  swingsWas = p2.swings;
-  const quiet2 = treeScreen.isOpen() || world.reading instanceof Some || watch || death;
-  if (!quiet2 && attack_hint(world, swung)) {
-    if (dashHintEl.style.display !== "block") dashHintEl.style.display = "block";
-    setText(dashHintEl, `${controlHint("attack")}: attack`);
-    return placeOver(dashHintEl, ...toScreen(px, py + height2 + 1.4));
-  }
-  if (!dashHintSeen && p2.class instanceof Some && p2.mods.dashes > 0) {
-    dashHintSeen = true;
-    dashHintLeft = 6;
-    try {
-      localStorage.setItem(DASH_HINT_KEY, "1");
-    } catch {
-    }
-  }
-  if (p2.dash_time > 0) dashHintLeft = 0;
-  if (!treeScreen.isOpen()) dashHintLeft -= dt2;
-  const on5 = dashHintLeft > 0 && !treeScreen.isOpen() && !(world.reading instanceof Some);
-  if (dashHintEl.style.display !== (on5 ? "block" : "none")) dashHintEl.style.display = on5 ? "block" : "none";
-  if (!on5) return;
-  setText(dashHintEl, `${controlHint("dash", 2)}: dash`);
-  placeOver(dashHintEl, ...toScreen(px, py + height2 + 1.4));
-}
-__name(dashHint, "dashHint");
 var HINT = {
   keys: /* @__PURE__ */ __name(() => {
     const k2 = keyHint, upW = boundKeys("up").includes("KeyW");
@@ -116088,117 +119436,52 @@ var HINT = {
   }, "pad")
 };
 var treeKey = /* @__PURE__ */ __name(() => usingPad ? padHint("tree", lastPad, 1) : keyHint("tree"), "treeKey");
-var whoEl = document.getElementById("who");
-var lvlEl = document.getElementById("lvl");
-var whereEl = document.getElementById("where");
-var pointsEl = document.getElementById("points");
-var setText = /* @__PURE__ */ __name((el2, s2) => {
-  if (el2.textContent !== s2) el2.textContent = s2;
-}, "setText");
-var setHtml = /* @__PURE__ */ __name((el2, s2) => {
-  if (el2.dataset.html !== s2) {
-    el2.dataset.html = s2;
-    el2.innerHTML = s2;
-  }
-}, "setHtml");
-var placeOver = /* @__PURE__ */ __name((el2, sx, sy) => {
-  const t2 = `translate(${Math.round(sx * 10) / 10}px, ${Math.round(sy * 10) / 10}px) translate(-50%, -100%)`;
-  if (el2.style.transform !== t2) el2.style.transform = t2;
-}, "placeOver");
-var setFill = /* @__PURE__ */ __name((el2, k2) => {
-  const t2 = `scaleX(${Math.round(Math.max(0, Math.min(1, k2)) * 1e3) / 1e3})`;
-  if (el2.style.transform !== t2) el2.style.transform = t2;
-}, "setFill");
-var hpEl = document.getElementById("hp");
-var hpFill = document.getElementById("hp-fill");
-var hpGhost = document.getElementById("hp-ghost");
-var hpText = document.getElementById("hp-text");
-var hpGrey = document.getElementById("hp-grey");
-var hpShrine = document.getElementById("hp-shrine");
-var drawnURL = /* @__PURE__ */ __name((draw) => {
-  const c2 = document.createElement("canvas");
-  c2.width = c2.height = 48;
-  draw(c2.getContext("2d"));
-  return `url(${c2.toDataURL()})`;
-}, "drawnURL");
-hpShrine.style.setProperty("--icon", drawnURL((g2) => drawIcon(g2, "RedShrine", 24, 24, 18)));
-var shieldsEl = document.getElementById("shields");
-var vignette = document.getElementById("vignette");
-var parEl = document.getElementById("par");
-var parTip = document.getElementById("par-tip");
-parEl.style.setProperty("--icon", drawnURL((g2) => drawGlyph(g2, "speed", 24, 24, 20, "#3b2b25")));
-var ghostHp = null;
-var ghostHold = 0;
+var LEVEL_UP = { slow: 0.35, slowFor: 0.3, ringLive: 0.55, ringFrom: 0.6, ringTo: 4.2, ringCalm: 2.2, banner: 1300 };
+var hud = createHudController({
+  ui: ui2,
+  view: view3,
+  uiHigh,
+  toScreen,
+  fromScreen,
+  treeKey,
+  controlHint,
+  getRuns: /* @__PURE__ */ __name(() => delta.get().runs, "getRuns"),
+  isCalm: /* @__PURE__ */ __name(() => calm, "isCalm"),
+  isTreeOpen: /* @__PURE__ */ __name(() => treeScreen.isOpen(), "isTreeOpen"),
+  isWatching: /* @__PURE__ */ __name(() => !!watch, "isWatching"),
+  isDead: /* @__PURE__ */ __name(() => !!death, "isDead"),
+  play,
+  floatText,
+  popTokens,
+  drawIcon,
+  drawGlyph,
+  meHeight: ME_H,
+  levelBannerMs: LEVEL_UP.banner,
+  onWatchDraw: /* @__PURE__ */ __name(() => drawWatch(), "onWatchDraw"),
+  onLayoutChange: /* @__PURE__ */ __name(() => {
+    keeperHud = null;
+  }, "onLayoutChange"),
+  onHoldChange: /* @__PURE__ */ __name((f2) => {
+    window.game.view.hold = f2;
+  }, "onHoldChange")
+});
+var { statusEl, whereEl, parEl, pointsEl, bossEl, parTip, toasts } = hud.elements;
 var hurtFlash = 0;
-var healFlash = 0;
 function onHeal(ev, now) {
   damageText(ev.x, ev.y, `+${ev.amount}`, "heal");
   play("heal");
   healed.set("you", now);
-  healFlash = 0.3;
-  hpEl.classList.remove("flash");
-  void hpEl.offsetWidth;
-  hpEl.classList.add("flash");
+  hud.flashHeal();
 }
 __name(onHeal, "onHeal");
 function onHurt() {
-  vignette.classList.remove("hit");
-  void vignette.offsetWidth;
-  vignette.classList.add("hit");
+  hud.flashHurt();
   hurtFlash = 0.15;
-  ghostHold = 0.45;
 }
 __name(onHurt, "onHurt");
-var xpEl = document.getElementById("xp");
-var xpFill = document.getElementById("xp-fill");
-var xpText = document.getElementById("xp-text");
-function drawXp(p2) {
-  const need = xp_needed(p2.lvl);
-  setFill(xpFill, p2.xp / need);
-  xpEl.classList.toggle("owed", spend_reminder(world));
-  setText(xpText, xpLabel(p2, treeKey));
-}
-__name(drawXp, "drawXp");
-var bossEl = document.getElementById("boss");
-var bossFill = document.getElementById("boss-fill");
-var bossName = document.getElementById("boss-name");
-var bossMark = document.getElementById("boss-mark");
-var BOSS_NAMES = { Boss: "The Warden", Thornmother: "The Thornmother", Foreman: "The Foreman", BellKeeper: "The Bell-Keeper" };
-function drawBossBar() {
-  const b2 = world.enemies.toArray().find((e2) => is_boss(e2.kind) && e2.hp > 0);
-  if (bossEl.style.display !== (b2 ? "block" : "none")) bossEl.style.display = b2 ? "block" : "none";
-  if (b2) setFill(bossFill, b2.hp / b2.max_hp);
-  if (b2) setText(bossName, BOSS_NAMES[b2.kind.constructor.name]);
-  const room5 = !!b2 || is_boss2(world.depth);
-  const edge = room5 && cardBox ? `${Math.ceil(cardBox.right) + 8}px` : "";
-  if (ui2.style.getPropertyValue("--hero-edge") !== edge || ui2.classList.contains("boss-room") !== room5) {
-    ui2.style.setProperty("--hero-edge", edge);
-    ui2.classList.toggle("boss-room", room5);
-    keeperHud = null;
-  }
-  const mark2 = b2 ? phase_marks(b2.kind).toArray()[b2.phase - 1] : void 0, left = mark2 === void 0 ? "" : `${mark2}%`;
-  if (bossMark.style.left !== left) {
-    bossMark.style.left = left;
-    bossMark.style.display = left ? "block" : "none";
-  }
-  return b2 && BOSS_NAMES[b2.kind.constructor.name] ? b2 : void 0;
-}
-__name(drawBossBar, "drawBossBar");
 var summary = document.getElementById("summary");
-var WON = DEMO ? "The mountain goes on" : "Spire cleared!";
-var DEMO_END = ["This demo ends here. The full climb goes on through the Mine, the Castle and the Spire.", "Wishlist Three Corners on Steam."];
 function showSummary(ev) {
-  const m2 = Math.floor(ev.seconds / 60), s2 = Math.floor(ev.seconds % 60).toString().padStart(2, "0");
-  const skills = world.players.head.loadout.toArray().length;
-  showTally({
-    title: WON,
-    more: [
-      `${class_name(world)} \xB7 level ${ev.level} \xB7 ${difficulty_name(world)} run${run_assisted(world) ? " \xB7 assist" : ""}${world.peak ? ` \xB7 Peak ${world.peak}` : ""}`,
-      `Time ${m2}:${s2} \xB7 ${ev.kills} kills \xB7 ${skills} skill${skills === 1 ? "" : "s"}`,
-      ...DEMO ? DEMO_END : []
-    ],
-    hint: "Take the door back to the hub."
-  });
+  showTally(formatRunSummary(world, ev, DEMO));
 }
 __name(showSummary, "showSummary");
 var runPay = null;
@@ -116259,7 +119542,6 @@ function feat(on5) {
   return f2;
 }
 __name(feat, "feat");
-var toasts = document.getElementById("toasts");
 var toastQueue = createToastQueue(toasts);
 window.game.view.toasts = toastQueue;
 function featMoved(id3, value) {
@@ -116267,7 +119549,7 @@ function featMoved(id3, value) {
   if (!f2 || (f2.under ? value < f2.goal : value >= f2.goal)) return;
   const better = delta.best(id3, value);
   if (f2.under && !better) return;
-  toastQueue.enqueue(featProgressToast(f2, value, f2.under ? progress(delta.get(), f2) : null));
+  toastQueue.enqueue(featProgressToast(f2, value, f2.under ? progress2(delta.get(), f2) : null));
 }
 __name(featMoved, "featMoved");
 function syncMovement(moved = runMovement.check(board(delta.get()))) {
@@ -116587,11 +119869,10 @@ function climbAgain() {
   track2(before, world);
   play("door");
   const gold = gilded(world);
-  arrive(room_label(world), gold ? "Gilded: gold enemies drop extra shards" : arrival_note(world), false, gold);
+  hud.arrive(world, room_label(world), gold ? "Gilded: gold enemies drop extra shards" : arrival_note(world), false, gold);
   return true;
 }
 __name(climbAgain, "climbAgain");
-var LEVEL_UP = { slow: 0.35, slowFor: 0.3, ringLive: 0.55, ringFrom: 0.6, ringTo: 4.2, ringCalm: 2.2, banner: 1300 };
 var slowLeft = 0;
 var levelBorn = -1e9;
 var levelRing = [[0.8, 1.06, 3877669, 0.578], [0.86, 1, 16766287, 0.579]].map(([inner, outer, color, z2]) => {
@@ -116602,9 +119883,7 @@ var levelRing = [[0.8, 1.06, 3877669, 0.578], [0.86, 1, 16766287, 0.579]].map(([
   return m2;
 });
 function onLevelUp(now) {
-  xpEl.classList.remove("up");
-  void xpEl.offsetWidth;
-  xpEl.classList.add("up");
+  hud.flashLevelUp();
   levelBorn = now;
   slowLeft = LEVEL_UP.slowFor;
 }
@@ -116618,9 +119897,6 @@ function lastKill(prior, after) {
   slowLeft = left.length && blow >= LAST_KILL.overkill * Math.max(...left) ? LAST_KILL.overkillFor : LAST_KILL.slowFor;
 }
 __name(lastKill, "lastKill");
-xpEl.addEventListener("animationend", (e2) => {
-  if (e2.animationName === "lvlup") xpEl.classList.remove("up");
-});
 function drawLevelRing(x2, y2, now) {
   const u2 = (now - levelBorn) / 1e3 / LEVEL_UP.ringLive;
   const on5 = u2 >= 0 && u2 < 1 && !death;
@@ -116661,170 +119937,11 @@ window.game.view.training = () => {
   const u2 = juiceAt(training, performance.now());
   return u2 === null ? null : { u: u2, corner: training.corner, label: training.label, float: !!pickLine?.isConnected, flourish: training.flourish, frame: me2.userData.frame };
 };
-function drawHp(p2, dt2) {
-  const max4 = max_hp3(p2), bar = max4 + shrine_hp(p2);
-  if (ghostHp === null || p2.hp > ghostHp) ghostHp = p2.hp;
-  if ((ghostHold -= dt2) <= 0) ghostHp = Math.max(p2.hp, ghostHp - max4 * 1.5 * dt2);
-  setFill(hpFill, p2.hp / bar);
-  setFill(hpGhost, ghostHp / bar);
-  setFill(hpGrey, (p2.hp + rally_grey(p2)) / bar);
-  const shrine2 = `${Math.round((1 - max4 / bar) * 1e3) / 10}%`;
-  if (hpShrine.style.width !== shrine2) hpShrine.style.width = shrine2;
-  setText(hpText, `${p2.hp} / ${max4}`);
-  hpEl.classList.toggle("low", p2.hp / max4 < 0.3);
-  hpEl.classList.toggle("healed", (healFlash -= dt2) > 0);
-  drawPar();
-  setHtml(shieldsEl, p2.shield ? `<span class="pill teal">\u25C6 ${p2.shield}</span>` : "");
-}
-__name(drawHp, "drawHp");
-var statusEl = document.getElementById("status");
-var cardBox = null;
 function fromScreen(sx, sy) {
   v2.set(sx / (view3.w / view3.ui) * 2 - 1, 1 - sy / uiHigh() * 2, 0).unproject(camera);
   return [v2.x, v2.y];
 }
 __name(fromScreen, "fromScreen");
-function drawCard() {
-  if (!cardBox) return;
-  const [x0, y0] = fromScreen(cardBox.left, cardBox.bottom), [x1, y1] = fromScreen(cardBox.right, cardBox.top);
-  const o2 = under_card(world, new Rect(x0, y0, x1 - x0, y1 - y0, false)) ? String(card_faded) : "";
-  if (statusEl.style.opacity !== o2) statusEl.style.opacity = o2;
-}
-__name(drawCard, "drawCard");
-var clockText = /* @__PURE__ */ __name((t2) => `${Math.floor(t2 / 60)}:${String(Math.floor(t2 % 60)).padStart(2, "0")}`, "clockText");
-function drawPar() {
-  const c2 = world.clock[0], show = !!c2 && !(world.hideaway instanceof Some);
-  parEl.style.display = show ? "" : "none";
-  const tip = show && world.depth === 1 && delta.get().runs === 0;
-  const stamped = show && c2.took[0] != null;
-  if (!stamped) toasts.classList.remove("stamp-right");
-  if (stamped || !show || !toasts.childElementCount) toasts.classList.toggle("below-par", stamped);
-  toasts.classList.toggle("below-tip", tip);
-  if (parTip.style.display !== (tip ? "" : "none")) parTip.style.display = tip ? "" : "none";
-  if (!show) return;
-  const took = c2.took[0], t2 = took ?? world.room_time;
-  const tone2 = took != null && took <= c2.par * platinum_par ? "platinum" : t2 <= c2.par ? "gold" : t2 <= c2.par * silver_par ? "silver" : "over";
-  const word = took == null ? "" : { platinum: "Platinum ", gold: "Gold ", silver: "Silver ", over: "" }[tone2];
-  setText(parEl, `${word}${clockText(t2)} / ${clockText(c2.par)}`);
-  const cls = `${tone2}${took == null ? "" : " done"}`;
-  if (parEl.className !== cls) parEl.className = cls;
-}
-__name(drawPar, "drawPar");
-var comboEl = document.getElementById("combo");
-var comboText = comboEl.querySelector("b");
-var comboWord = comboEl.querySelector("span");
-var comboFill = comboEl.querySelector("i");
-var SWEPT_FOR = 1800;
-var swept = { at: -1e9, kills: 0 };
-var comboShown = 0;
-function drawCombo(now) {
-  const n2 = world.combo.count, gold = now - swept.at < SWEPT_FOR, on5 = gold || n2 >= 2;
-  comboEl.classList.toggle("on", on5);
-  comboEl.classList.toggle("swept", gold);
-  if (on5) {
-    setText(comboText, `\xD7${gold ? swept.kills : n2}`);
-    setText(comboWord, gold ? `whole room +${sweep_xp(zone_at(world.depth))} XP` : `+${combo_bonus(n2 + 1)}% XP`);
-  }
-  if (n2 > comboShown && n2 >= 2 && !calm) {
-    comboEl.classList.remove("pop");
-    void comboEl.offsetWidth;
-    comboEl.classList.add("pop");
-  }
-  comboShown = n2;
-  setFill(comboFill, world.combo.left / combo_window);
-}
-__name(drawCombo, "drawCombo");
-var PLATINUM_KEY = "trip.platinum";
-function stampText(ev, now) {
-  const { x: x2, y: y2 } = world.players.head, t2 = clockText(ev.took);
-  toasts.classList.toggle("stamp-right", toScreen(x2, y2)[0] > view3.w / view3.ui / 2);
-  if (ev.stamp instanceof Platinum) popTokens(now);
-  if (ev.stamp instanceof Platinum) {
-    let seen2 = true;
-    try {
-      seen2 = !!localStorage.getItem(PLATINUM_KEY);
-      if (!watch) localStorage.setItem(PLATINUM_KEY, "1");
-    } catch {
-    }
-    play("platinum");
-    if (!seen2) return floatText(x2, y2 + 4.6, "Platinum!", "lvl levelup platinum", LEVEL_UP.banner);
-    floatText(x2, y2 + 3, `PLATINUM ${t2} \xB7 a skill point`, "lvl platinum", 1600);
-  } else if (ev.stamp instanceof Gold) floatText(x2, y2 + 3, `GOLD ${t2} \xB7 3 shards and a heart`, "lvl", 1600);
-  else if (ev.stamp instanceof Silver) floatText(x2, y2 + 3, `SILVER ${t2} \xB7 a shard`, "lvl", 1600);
-  else floatText(x2, y2 + 3, `${t2}: over par`, "npc", 1200);
-}
-__name(stampText, "stampText");
-function stackPlatinum(banner2, clutch2) {
-  const { x: x2, y: y2 } = world.players.head;
-  const [sx, feet] = toScreen(x2, y2);
-  const left = Zn.clamp(sx, 160, view3.w / view3.ui - 160);
-  const above2 = parseFloat(banner2.style.top) - 60;
-  const top = Zn.clamp(above2 < 150 ? feet + 120 : above2, 150, uiHigh() - 96);
-  for (const line3 of [banner2, clutch2]) {
-    line3.style.whiteSpace = "nowrap";
-    line3.style.left = `${left}px`;
-  }
-  banner2.style.top = `${top}px`;
-  clutch2.style.top = `${top + 84}px`;
-}
-__name(stackPlatinum, "stackPlatinum");
-var mini = document.getElementById("mini");
-var SHAPE2 = {
-  jump: "M6 1.5 L11 10.5 H1 Z",
-  dash: "M1 2 L11 6 L1 10 L4 6 Z",
-  block: "M6 1 L11 3 V6.5 C11 9 8.5 10.8 6 11.5 C3.5 10.8 1 9 1 6.5 V3 Z"
-};
-var PIP_COLOR = { jump: "#1f9fb5", dash: "#3aa5ee", block: "#e0a21b" };
-var SKILL_COLOR = { Rush: "#4f9e3f", Firebolt: "#ff7a3d", Bolt: "#2aa9ee", HexDrop: "#9b4fe0", Orb: "#8b8ff5", Knife: "#5fbf4a", Caltrops: "#9aa4ad", Acid: "#7ed957", Arrow: "#5fbf4a", Heal: "#ef6b9a", Hammer: "#ffe27a", Shadowstep: "#6b5b95" };
-var MAX_PIPS = 3;
-var MAX_PIES = 4;
-var miniKey = null;
-var pieKey = null;
-function drawMini(p2, x2, top) {
-  const conduit = p2.mods.rules.toArray().some((r2) => r2.constructor.name === "Conduit");
-  const timed = p2.loadout.toArray().filter((s2) => s2.trigger.period !== void 0 || s2.effect.constructor.name === "Shadowstep").map((s2) => {
-    if (conduit && s2.trigger.constructor.name === "Every") return { name: s2.effect.constructor.name, left: Infinity, filled: Math.min(p2.conduit, 3) / 3 };
-    const period2 = skill_period(p2, s2), left = Math.max(0, s2.timer);
-    return { name: s2.effect.constructor.name, left, filled: Math.min(1, 1 - left / period2) };
-  }).sort((a2, b2) => a2.left - b2.left);
-  for (const s2 of p2.loadout.toArray()) {
-    if (s2.trigger.constructor.name !== "OnSwings") continue;
-    const need = skill_swings(p2, s2);
-    timed.push({ name: s2.effect.constructor.name, left: Infinity, filled: Math.min(1, s2.timer / need) });
-  }
-  if (p2.rush > 0) timed.unshift({ name: "Rush", left: p2.rush, filled: Math.min(1, p2.rush / (rush_time * skill_haste(p2))) });
-  const pies = timed.slice(0, MAX_PIES);
-  const rows2 = [["jump", p2.air_jumps, Math.max(p2.air_jumps, p2.mods.air_jumps)], ["dash", p2.dashes, p2.mods.dashes], ["block", p2.shield, Math.max(p2.shield, blocks2(p2))]].filter((r2) => r2[2] > 0);
-  const key5 = rows2.map((r2) => r2.join("/")).join("|");
-  if (key5 !== miniKey) {
-    miniKey = key5;
-    const svg = /* @__PURE__ */ __name((kind2, cls = "") => `<svg class="${cls}" viewBox="0 0 12 12"><path d="${SHAPE2[kind2]}"/></svg>`, "svg");
-    const pip = /* @__PURE__ */ __name((kind2, on5) => kind2 === "dash" ? `<i class="pip dash ${on5 ? "ready" : "off"}" data-tip="dash" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}${on5 ? "" : svg(kind2, "fill")}</i>` : `<i class="pip ${on5 ? "" : "off"}" data-tip="${kind2}" style="--c:${PIP_COLOR[kind2]}">${svg(kind2)}</i>`, "pip");
-    const groups = rows2.map(([kind2, ready2, all3]) => all3 > MAX_PIPS ? pip(kind2, ready2 > 0) + `<b>${ready2}</b>` : Array.from({ length: all3 }, (_2, i2) => pip(kind2, i2 < ready2)).join(""));
-    mini.innerHTML = groups.join('<i class="gap"></i>') + '<span class="pies" style="display:contents"></span>';
-    pieKey = null;
-  }
-  const order = pies.map((s2) => s2.name).join(",") + "|" + timed.length;
-  if (order !== pieKey) {
-    pieKey = order;
-    const gap = rows2.length && pies.length ? '<i class="gap"></i>' : "";
-    mini.querySelector(".pies").innerHTML = gap + pies.map((s2) => `<i class="pip pie" data-tip="skill:${s2.name}" style="--c:${SKILL_COLOR[s2.name] ?? "#ffc23d"}"></i>`).join("") + (timed.length > MAX_PIES ? `<b>+${timed.length - MAX_PIES}</b>` : "");
-  }
-  const refill = dash_refill(p2);
-  mini.querySelectorAll(".dash.off").forEach((el2) => {
-    el2.style.setProperty("--f", refill);
-    el2.classList.toggle("waiting", refill >= 1);
-  });
-  mini.querySelectorAll(".pie").forEach((el2, i2) => {
-    el2.style.setProperty("--f", pies[i2].filled);
-    el2.classList.toggle("soon", pies[i2].left < 0.3 && pies[i2].left > 0);
-  });
-  const [sx, sy] = toScreen(x2, top + 0.12);
-  const show = rows2.length || pies.length ? "" : "none";
-  if (mini.style.display !== show) mini.style.display = show;
-  placeOver(mini, sx, sy);
-}
-__name(drawMini, "drawMini");
 var glint = (() => {
   const c2 = document.createElement("canvas");
   c2.width = c2.height = 64;
@@ -116977,7 +120094,7 @@ function endRun(end, w2) {
     lastTally = {
       ...t2,
       fell: end !== "won",
-      title: end === "won" ? WON : `You fell in the ${zoneAt2(w2.depth).name}`,
+      title: end === "won" ? won_title(DEMO) : `You fell in the ${zoneAt2(w2.depth).name}`,
       sub: `${class_name(w2)} \xB7 ${difficulty_name(w2)}${run_assisted(w2) ? " \xB7 assist" : ""}${w2.peak ? ` \xB7 Peak ${w2.peak}` : ""} \xB7 ${room_label(w2)}`,
       kept: end === "won" ? null : kept2,
       stamps,
@@ -117017,7 +120134,7 @@ function saveRunLog() {
 __name(saveRunLog, "saveRunLog");
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "58d585099747" : "dev";
+var BUILD = true ? "06f2e45a93f0" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 var uploading = false;
@@ -117702,7 +120819,7 @@ function frame(now) {
     frameBody(now);
   } catch (err) {
     console.error(err);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "58d585099747" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "06f2e45a93f0" : "dev"}]`);
   }
   schedulePerch(world.time !== before, performance.now() - t0);
   meter.frame(now, performance.now() - t0);
@@ -117718,7 +120835,7 @@ var worldEvents = createEventRouter({
   bitten,
   damageText,
   floatText,
-  arrive,
+  arrive: /* @__PURE__ */ __name((title, sub, boss2, gold) => hud.arrive(world, title, sub, boss2, gold), "arrive"),
   levelBannerMs: LEVEL_UP.banner,
   startDeath,
   getDeath: /* @__PURE__ */ __name(() => death, "getDeath"),
@@ -117734,7 +120851,7 @@ var worldEvents = createEventRouter({
   onDoorInto: /* @__PURE__ */ __name((depth) => {
     doorInto = depth;
   }, "onDoorInto"),
-  drawHudLabels,
+  drawHudLabels: /* @__PURE__ */ __name(() => hud.drawLabels(world), "drawHudLabels"),
   hideSummary: /* @__PURE__ */ __name(() => {
     summary.style.display = "none";
   }, "hideSummary"),
@@ -117750,17 +120867,14 @@ var worldEvents = createEventRouter({
     }
   }, "onRunWon"),
   forgedCard,
-  stampText,
-  stackPlatinum,
+  stampText: /* @__PURE__ */ __name((ev, now) => hud.stampText(world, ev, now), "stampText"),
+  stackPlatinum: /* @__PURE__ */ __name((banner2, clutch2) => hud.stackPlatinum(world, banner2, clutch2), "stackPlatinum"),
   popTokens,
   orbPop,
   jackpot: jackpot2,
   wished,
   crumbleWall,
-  onSwept: /* @__PURE__ */ __name((now, kills) => {
-    swept.at = now;
-    swept.kills = kills;
-  }, "onSwept"),
+  onSwept: /* @__PURE__ */ __name((now, kills) => hud.onSwept(now, kills), "onSwept"),
   chestReveal,
   camp,
   resetAcc: /* @__PURE__ */ __name(() => {
@@ -117768,7 +120882,7 @@ var worldEvents = createEventRouter({
   }, "resetAcc"),
   isWatching: /* @__PURE__ */ __name(() => !!watch, "isWatching"),
   isDriving: /* @__PURE__ */ __name(() => !!drive, "isDriving"),
-  isDashHintShown: /* @__PURE__ */ __name(() => dashHintEl.style.display === "block", "isDashHintShown"),
+  isDashHintShown: /* @__PURE__ */ __name(() => hud.isDashHintShown(), "isDashHintShown"),
   toScreen
 });
 function frameBody(now) {
@@ -117880,12 +120994,12 @@ function frameBody(now) {
   drawLevelRing(px, py + height2 / 2, now);
   hurtFlash -= frameDt;
   player2.material.color.set(hurtFlash > 0 ? 16717636 : p2.dash_time > 0 ? 16777215 : p2.dashes > 0 ? 5227511 : 2781071);
-  drawHp(p2, frameDt);
-  drawCard();
-  drawCombo(now);
-  dashHint(p2, px, py, frameDt);
-  drawXp(p2);
-  const namedBoss = drawBossBar();
+  hud.drawHp(world, p2, frameDt);
+  hud.drawCard(world);
+  hud.drawCombo(world, now);
+  hud.dashHint(world, p2, px, py, frameDt);
+  hud.drawXp(world, p2);
+  const namedBoss = hud.drawBossBar(world);
   const shown2 = p2.invuln <= 0 || Math.floor(now / 60) % 2 === 0;
   const myClass = p2.class instanceof Some ? world.tree.cells.toArray()[p2.class[0]].name : null;
   if (p2.class instanceof Some && p2.class[0] !== savedClass && !watch) {
@@ -117939,8 +121053,7 @@ function frameBody(now) {
     me2.material.color.set(hurtFlash > 0 || death && !death.idle ? 16739179 : death ? 12103872 : p2.hexed > 0 ? 13808895 : p2.venom > 0 ? 11989154 : 16777215);
     me2.material.opacity = p2.shadow > 0 ? 0.4 : 1;
   }
-  drawMini(p2, px, py + (SPRITES[myClass] ? ME_H : myClass ? stickerSize(heroTexture(myClass).image, ME_H)[1] : height2));
-  if (death) mini.style.display = "none";
+  hud.drawMini(p2, px, py + (SPRITES[myClass] ? ME_H : myClass ? stickerSize(heroTexture(myClass).image, ME_H)[1] : height2), !!death);
   hudTips.hover(!death && ![options2, treeScreen, camp, shop, feats].some((s2) => s2.isOpen()));
   glint.visible = shown2 && !!myClass && (p2.lunge > 0 || p2.ambush || beat_flash(world));
   if (glint.visible) {
@@ -117984,8 +121097,8 @@ function frameBody(now) {
   haloMarks(marks3, now);
   floatMarks(p2, px, py, marks3);
   chargeMarks(p2, px, py, marks3, now);
-  crouchMeter(p2, px, py);
-  holdMeter(p2, px, py);
+  hud.crouchMeter(p2, px, py);
+  hud.holdMeter(p2, px, py);
   const heads = [];
   const here = /* @__PURE__ */ new Set();
   const gold = gilded(world);
@@ -118321,13 +121434,13 @@ function frameBody(now) {
   camera.position.x = gx + (tx - gx) * ease + cam.jolt.x;
   camera.position.y = gy + (ty - gy) * ease + cam.jolt.y;
   if (keeperAlert) {
-    if ((frames + 1) % 15 === 0) drawHudLabels(p2);
+    if ((frames + 1) % 15 === 0) hud.drawLabels(world);
     clearKeeperTells(keeperAlert, flying2.bell);
   }
   if (flying2.plate.length > 1) staggerPlates(flying2.plate, marks3);
   for (const k2 of Object.keys(ART)) SHOW[k2](flying2[k2]);
-  const swung2 = active_hitbox(p2);
-  fx.rustle(swung2 instanceof Some ? swung2[0] : null, now);
+  const swung = active_hitbox(p2);
+  fx.rustle(swung instanceof Some ? swung[0] : null, now);
   fx.draw(now);
   foliage.draw(world, now, frameDt, pal.name);
   if (death?.number) {
@@ -118480,8 +121593,8 @@ function frameBody(now) {
     if (k2 >= 0 && lines.length > 2) setHtml(speech, open ? statueCard(lines, offer2) : `<b class="tag">${lines[0]}<span>${controlHint("up")}: more</span></b>`);
     else setHtml(speech, `<b>${lines[0]}</b>` + [...lines.slice(1), offer2].filter(Boolean).map((l2) => `<p>${l2}</p>`).join(""));
     const [sx, sy] = toScreen(near[0].x, near[0].y + npc_box(near[0]).h + 1.2), half = speech.offsetWidth / 2;
-    const y2 = Math.max(sy, speech.offsetHeight + 32), hud = document.getElementById("status");
-    const left = y2 - speech.offsetHeight < hud.offsetTop + hud.offsetHeight ? hud.offsetLeft + hud.offsetWidth + 12 : 8;
+    const y2 = Math.max(sy, speech.offsetHeight + 32), hud2 = document.getElementById("status");
+    const left = y2 - speech.offsetHeight < hud2.offsetTop + hud2.offsetHeight ? hud2.offsetLeft + hud2.offsetWidth + 12 : 8;
     const x2 = Math.min(Math.max(sx, left + half), view3.w / view3.ui - half - 8);
     if (k2 >= 0 && !open) {
       const [wx, wy] = fromScreen(x2, y2), unit5 = VIEW_H / camera.zoom / uiHigh();
@@ -118489,38 +121602,11 @@ function frameBody(now) {
       placeOver(speech, x2, toScreen(wx, clear3)[1]);
     } else placeOver(speech, x2, y2);
   }
-  if (++frames % 15 === 0 && !keeperAlert) drawHudLabels(p2);
+  if (++frames % 15 === 0 && !keeperAlert) hud.drawLabels(world);
   treeScreen.draw();
   requestAnimationFrame(frame);
 }
 __name(frameBody, "frameBody");
-function drawHudLabels(p2) {
-  if (watch) drawWatch();
-  const classless = class_name(world) === "No class";
-  setText(whoEl, classless ? "Choose a class" : class_name(world));
-  setText(lvlEl, classless ? "" : `Lv ${p2.lvl}`);
-  const boss2 = is_boss2(world.depth), cleared = room_cleared(world) && world.depth > 0;
-  let where = room_label(world);
-  if (difficulty_name(world) !== "normal" && world.depth > 0) where += ` \xB7 ${difficulty_name(world)}`;
-  if (world.assist && world.depth > 0) where += " \xB7 assist";
-  if (world.peak && world.depth > 0) where += ` \xB7 Peak ${world.peak}`;
-  if (cleared && !is_rest(world.depth)) where += " \xB7 cleared";
-  setText(whereEl, where);
-  if (whereEl.className !== (boss2 ? "boss" : cleared ? "cleared" : "")) whereEl.className = boss2 ? "boss" : cleared ? "cleared" : "";
-  let pts = spend_reminder(world) ? `<span class="pill gold${p2.points > 1 ? " urgent" : ""}">Press ${treeKey()} to spend ${p2.points} point${p2.points > 1 ? "s" : ""}</span>` : "";
-  const route = p2.route.toArray();
-  if (route.length) pts += `<span class="pill plan">Next: ${treeScreen.nodeName(route.at(-1))} \xB7 ${plan_points(world)} pt${plan_points(world) === 1 ? "" : "s"}</span>`;
-  if (is_rest(world.depth) && !spend_reminder(world) && (can_respec(world) || can_reroll_footholds(world))) {
-    const canR = can_respec(world), canF = can_reroll_footholds(world);
-    const restHint = canR && canF ? "respec / re-roll footholds" : canF ? "re-roll footholds" : "respec tree";
-    pts += `<span class="pill plan">Press ${treeKey()}: ${restHint}</span>`;
-  }
-  setHtml(pointsEl, pts);
-  const r2 = statusEl.getBoundingClientRect();
-  keeperHud = null;
-  cardBox = { left: r2.left / view3.ui, right: r2.right / view3.ui, top: (r2.top - view3.y) / view3.ui, bottom: (r2.bottom - view3.y) / view3.ui };
-}
-__name(drawHudLabels, "drawHudLabels");
 var started = false;
 var loading = { state: "loading", bytes: 0, total: 0, failed: [], ms: {}, holds: 0, heldMs: 0, late: /* @__PURE__ */ new Set() };
 window.game.loading = loading;
