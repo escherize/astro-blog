@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Corners: Dec 19 playtest checklist</title>
+<meta name="description" content="A three-run playtest plan for build ad3eafc (22 PRs shipped Dec 19), eight questions to answer from play, and one line per change to try.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--page:#fbf6ee;--card:#fff;--ink:#3b2b25;--body:#5b4a43;--muted:#8a766d;--line:#e6d9ca;--chip:#f4ece2;--call:#ffc93c;--callbg:#fff6d9;--done:#9be564;--key:#3b2b25;--keyink:#fbf6ee;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;--callbg:#3a2f17;--key:#f4ece2;--keyink:#1d1613;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;--callbg:#3a2f17;--key:#f4ece2;--keyink:#1d1613;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--page);color:var(--body);font:17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 72px}
+h1,h2{font-family:"Baloo 2",Nunito,system-ui,sans-serif;color:var(--ink);line-height:1.05;margin:0}
+h1{font-size:40px;font-weight:800}
+h2{font-size:26px;font-weight:800}
+a{color:var(--ink)}
+.lede{margin:8px 0 0;max-width:80ch}
+.key{display:inline-block;font:800 13px/1 Nunito,sans-serif;color:var(--keyink);background:var(--key);border-radius:6px;padding:3px 7px;margin:0 1px;white-space:nowrap;vertical-align:1px}
+.call{display:inline-block;font:800 12px/1 Nunito,sans-serif;color:#3b2b25;background:var(--call);border-radius:999px;padding:4px 8px;white-space:nowrap;vertical-align:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:15px}
+.bar{position:sticky;top:0;z-index:2;background:var(--page);border-bottom:1px solid var(--line);margin:18px -16px 0;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bar a.jump{font-weight:800;text-decoration:none;background:var(--chip);border-radius:999px;padding:6px 12px;font-size:15px}
+.bar .grow{flex:1}
+.bar button{font:800 15px Nunito,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--call);color:#3b2b25;border-color:var(--call)}
+#total{font-weight:800;color:var(--ink);font-size:15px}
+section{margin-top:26px}
+.head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.head .count{font-weight:800;color:var(--muted);font-size:15px}
+ol{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+li+li{border-top:1px solid var(--line)}
+label{display:grid;grid-template-columns:34px minmax(0,5fr) minmax(0,3fr) minmax(0,5fr);gap:4px 16px;align-items:start;padding:10px 14px;cursor:pointer}
+li.is-call label{background:var(--callbg)}
+input{width:24px;height:24px;margin:1px 0 0;accent-color:#5a9e2f;cursor:pointer}
+.what{color:var(--ink);font-weight:700}
+.where{color:var(--muted);font-size:15px}
+.try{font-size:15px}
+.cols{display:grid;grid-template-columns:34px minmax(0,5fr) minmax(0,3fr) minmax(0,5fr);gap:16px;padding:0 14px 4px;font:800 12px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+li.done .what,li.done .where,li.done .try{opacity:.45}
+li.done .what{text-decoration:line-through;text-decoration-thickness:1px}
+body.calls-only li:not(.is-call){display:none}
+body.calls-only section:not(:has(li.is-call)){display:none}
+.foot{margin-top:28px;font-size:15px;color:var(--muted)}
+:focus-visible{outline:3px solid #6ec6ff;outline-offset:2px}
+body{padding-bottom:84px}
+h3{font:800 15px/1.2 Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.sub{margin:4px 0 10px;font-size:15px;max-width:80ch}
+.runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;background:none;border:0;border-radius:0;overflow:visible}
+.runs li,.runs li+li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.runs b{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:20px;color:var(--ink);line-height:1.1;margin-bottom:4px}
+.runs span{font-size:15px}
+.setup{margin:12px 0 0;padding:12px 14px 12px 34px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:15px}
+.setup li,.setup li+li{margin:3px 0;border:0}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.q.has-note{border-color:#5a9e2f}
+.q p{margin:0}
+.q .ask{color:var(--ink);font-weight:800;display:flex;gap:10px}
+.q .n{flex:none;font:800 14px/24px Nunito,sans-serif;width:24px;height:24px;text-align:center;border-radius:999px;background:var(--chip);color:var(--ink)}
+.q.has-note .n{background:#5a9e2f;color:#fff}
+.q .hint{font-size:15px;padding-left:34px}
+textarea{width:100%;min-height:64px;resize:vertical;font:16px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+textarea:focus{outline:none;border-color:var(--ink)}
+.q textarea{margin-left:34px;width:calc(100% - 34px)}
+.general{margin-top:12px}
+.group{margin-top:18px}
+.group:first-of-type{margin-top:0}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(59,43,37,.08)}
+.dock .in{max-width:1180px;margin:0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#status{flex:1;font-size:15px;min-width:12ch}
+#status.ok{color:#3f7d1c;font-weight:800}
+#status.bad{color:#c2412f;font-weight:800}
+.dock button{font:800 16px/1 Nunito,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.dock button#send{background:var(--call);color:#3b2b25;border-color:#3b2b25}
+.dock button:disabled{opacity:.55;cursor:default}
+#outcard{margin-top:14px}
+#outcard textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #status.ok{color:#9be564}}
+:root[data-theme="dark"] #status.ok{color:#9be564}
+@media (max-width:760px){
+  .runs,.qs{grid-template-columns:minmax(0,1fr)}
+  .q .hint{padding-left:0}
+  .q textarea{margin-left:0;width:100%}
+  #status{flex-basis:100%}
+  body{padding-bottom:130px}
+  label{grid-template-columns:30px minmax(0,1fr);}
+  label .where,label .try{grid-column:2}
+  .cols{display:none}
+  h1{font-size:32px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Three Corners: Dec 19 playtest checklist</h1>
+<p class="lede">22 PRs shipped today into live build <b>ad3eafc</b>. Play three targeted runs, answer the eight questions below, and press <b>Send answers</b> (or <b>Copy JSON</b>). Items marked <span class="call">Your call</span> need your feel judgement. Ticks and notes save locally in this browser. <a href="https://escherize.netlify.app/triangle/">Play the live build</a>.</p>
+
+<div class="legend" aria-label="Pad buttons">
+  <span>Pad names as printed on Steam Deck:</span>
+  <span><span class="key">A</span> jump</span>
+  <span><span class="key">X</span> attack</span>
+  <span><span class="key">LB</span> <span class="key">RB</span> <span class="key">LT</span> <span class="key">RT</span> dash</span>
+  <span><span class="key">D-pad ↑</span> use</span>
+  <span><span class="key">Select</span> skill tree</span>
+  <span><span class="key">Start</span> Options</span>
+  <span><span class="key">L3</span> playtest note (<span class="key">LB</span> voice · <span class="key">RT</span> video clip)</span>
+</div>
+
+<nav class="bar" aria-label="Sections">
+  <a class="jump" href="#plan">Plan</a>
+  <a class="jump" href="#questions">Questions</a>
+  <a class="jump" href="#combat">Combat &amp; classes</a>
+  <a class="jump" href="#secrets">Secrets &amp; chests</a>
+  <a class="jump" href="#runs">Runs &amp; rest stops</a>
+  <a class="jump" href="#feel">Polish &amp; tools</a>
+  <span class="grow"></span>
+  <span id="total" aria-live="polite"></span>
+  <button id="calls" type="button" aria-pressed="false">Your calls only</button>
+  <button id="reset" type="button">Clear ticks</button>
+</nav>
+
+<section id="plan">
+  <div class="head"><h2>Session plan: three runs to cover every new system &amp; unblock balance data</h2></div>
+  <p class="sub">Each run exercises a cluster of today's PRs and feeds the open balance tickets (Normal win rate, Paladin vs Foreman, Hunter vs Spire bats, Warden HP).</p>
+  <ol class="runs">
+    <li><b>Run 1: Paladin (Normal, full run)</b><span>Tests the 3-number Paladin rebalance (Aegis 90%, Hammer 3.0 dmg, half heal), Foreman pacing, Totem footing, chest rarity reveal, rest-stop respec &amp; 5-pt foothold re-roll, and Castle Warden HP.</span></li>
+    <li><b>Run 2: Warrior (Normal, Hub → Forest → Mine)</b><span>Tests L1 down-air without Ram, unlocking Ram at the 3-pt node (id 306), LandingCancel keystone, Ram landing pose, per-class swing stickers, hit-to-open secret cracks (&amp; nested secrets), and campfire enchant on move.</span></li>
+    <li><b>Run 3: Rogue or Hunter (Normal or Assist, into Spire)</b><span>Tests Rogue's Scout 2-layer door preview, Options → Assist toggle, Hunter vs Spire bats, hidden boss door sign, 4 s / 6 s queued toasts, distance &amp; airtime feats, and opt-in note video clips.</span></li>
+  </ol>
+  <ul class="setup">
+    <li>Before Run 1, check the <b>tester code box</b> on the landing screen so your runs and notes tag cleanly (no more <code>anon</code> batches).</li>
+    <li>Open Options (<span class="key">Start</span>) and confirm <b>Run uploads: On</b>. If you want to try gameplay clips on notes, flip the opt-in <b>Playtest note video</b> toggle on here too (0 ms cost while off).</li>
+    <li>Press <span class="key">L3</span> whenever something stands out: hold <span class="key">LB</span> for voice, press <span class="key">RT</span> to attach the last 10 s video clip.</li>
+  </ul>
+</section>
+
+<section id="questions">
+  <div class="head"><h2>What HQ needs to know</h2></div>
+  <p class="sub">Short reactions from play — skip any you did not reach. Notes save as you type.</p>
+  <div class="qs">
+    <div class="q" data-qid="paladin-foreman" data-title="Paladin &amp; Foreman"><p class="ask"><span class="n">1</span>How did Paladin feel against Foreman and in Normal overall?</p><p class="hint">Target Foreman fight is ~65–75 s with real sustain tension. Did Aegis 90% + Hammer 3.0 dmg + halved heal hit the sweet spot?</p><textarea data-note="paladin-foreman" aria-label="Note for question 1"></textarea></div>
+    <div class="q" data-qid="warrior-ram" data-title="Warrior L1 &amp; Ram (id 306)"><p class="ask"><span class="n">2</span>Did Level-1 Warrior feel right without Ram, and was 3-pt Ram worth buying?</p><p class="hint">Also: how did LandingCancel feel as Warrior's keystone badge?</p><textarea data-note="warrior-ram" aria-label="Note for question 2"></textarea></div>
+    <div class="q" data-qid="chest-reveal" data-title="Chest rarity reveal (79/20/1%)"><p class="ask"><span class="n">3</span>Did the full-screen chest reveal feel classy and fun, or slow down room flow?</p><p class="hint">Note if you rolled a Double (20%) or Epic (1%) and how the extra animation layers landed.</p><textarea data-note="chest-reveal" aria-label="Note for question 3"></textarea></div>
+    <div class="q" data-qid="secret-walls" data-title="Hit-to-open &amp; nested secrets"><p class="ask"><span class="n">4</span>Could you spot the 25% fainter crack, and did hitting it to open feel good?</p><p class="hint">If you hit a nested secret room (~10% chance), did the inner crack and camera/veil snap read cleanly?</p><textarea data-note="secret-walls" aria-label="Note for question 4"></textarea></div>
+    <div class="q" data-qid="swing-fx" data-title="Per-class swing stickers"><p class="ask"><span class="n">5</span>Do the per-class swing effects read cleanly at full speed?</p><p class="hint">Compare Warrior greatsword, Paladin hammer, Rogue daggers, or Cavalier lance. Any smear too loud or too faint?</p><textarea data-note="swing-fx" aria-label="Note for question 5"></textarea></div>
+    <div class="q" data-qid="respec-reroll" data-title="Rest-stop respec &amp; 5-pt foothold re-roll"><p class="ask"><span class="n">6</span>Did rest-stop respec make sense, and did 5 tree points feel right for foothold re-roll?</p><p class="hint">Normal nodes refund freely; keystone stays fixed; foothold re-roll is once per run for 5 pts.</p><textarea data-note="respec-reroll" aria-label="Note for question 6"></textarea></div>
+    <div class="q" data-qid="assist-scout" data-title="Assist toggle &amp; Rogue Scout"><p class="ask"><span class="n">7</span>Is Options → Assist clear as the newcomer path, and did Rogue's Scout help route choices?</p><p class="hint">Normal is now the sole entry door; Scout previews 2 room layers ahead at doors.</p><textarea data-note="assist-scout" aria-label="Note for question 7"></textarea></div>
+    <div class="q" data-qid="balance-open" data-title="Open balance checks (Spire bats &amp; late bosses)"><p class="ask"><span class="n">8</span>How did Hunter vs Spire bats and Castle Warden / Bell-Keeper HP feel?</p><p class="hint">Name any room or boss where a fight dragged or felt unfair (feeds TRIP-85, TRIP-333, TRIP-384).</p><textarea data-note="balance-open" aria-label="Note for question 8"></textarea></div>
+  </div>
+  <div class="general"><h3>Anything else</h3><textarea data-note="_general" aria-label="Anything else"></textarea></div>
+  <div id="outcard" hidden><h3>Your answers as JSON</h3><textarea id="out" readonly aria-label="Answers as JSON"></textarea></div>
+</section>
+
+<section id="combat">
+  <div class="head"><h2>Combat &amp; classes</h2><span class="count"></span></div>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="c-paladin" class="is-call"><label><input type="checkbox"><span class="what">Paladin 3-number rebalance: Aegis keeps 90% (was 75%), Hammer hit deals 3.0× (was 1.5×), Hammer heal halved (1–3%, was 3–7%). <span class="call">Your call</span></span><span class="where">Paladin, especially Mine / Foreman</span><span class="try">Fight Foreman. Does Hammer chunk meaningfully while still forcing you to respect damage?</span></label></li>
+    <li data-id="c-warrior-ram" class="is-call"><label><input type="checkbox"><span class="what">Warrior L1 down-air no longer fast-falls; Ram moved to Meteor's 3-pt tree slot (id 306, keeping −25% side-air). LandingCancel is now the Warrior keystone badge. <span class="call">Your call</span></span><span class="where">Warrior in hub, Forest, and skill tree</span><span class="try">Test down-air at L1, then buy Ram at node 306. Does the progression feel earned?</span></label></li>
+    <li data-id="c-ram-pose"><label><input type="checkbox"><span class="what">Warrior Ram down-plunge pose ends cleanly on landing instead of lingering on the ground.</span><span class="where">Warrior after unlocking Ram</span><span class="try">Plunge straight to the floor and run or jump immediately. No stuck pose.</span></label></li>
+    <li data-id="c-swingfx" class="is-call"><label><input type="checkbox"><span class="what">Per-class sticker swing effects across all weapon families. <span class="call">Your call</span></span><span class="where">Every melee/ranged hero attack</span><span class="try">Try at least 2–3 classes (greatsword, hammer, daggers, lance). Do the arcs feel crisp and distinct?</span></label></li>
+    <li data-id="c-totems"><label><input type="checkbox"><span class="what">Totems and standing foes now spawn on solid footing, away from platform ledge edges.</span><span class="where">Forest, Mine, Castle, Spire fight rooms</span><span class="try">Watch for floating totems or enemies teetering off ledges. Note the room if you spot one.</span></label></li>
+    <li data-id="c-spire-bats" class="is-call"><label><input type="checkbox"><span class="what">Open balance check: Hunter / Sorcerer vs Spire bats, and Castle Warden / Bell-Keeper HP. <span class="call">Your call</span></span><span class="where">Castle &amp; Spire</span><span class="try">Note if Spire bats feel oppressive with bow/caster aim or if late bosses feel spongy.</span></label></li>
+  </ol>
+</section>
+
+<section id="secrets">
+  <div class="head"><h2>Secrets &amp; chests</h2><span class="count"></span></div>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="s-wall" class="is-call"><label><input type="checkbox"><span class="what">Secret walls are solid until attacked: hitting the crack plays a crumble animation + sound, then opens the passage. Crack contrast is 25% fainter. <span class="call">Your call</span></span><span class="where">Any room with a hidden-room crack</span><span class="try">Walk into the crack first (blocked), then swing to break it open. Is −25% subtle enough without vanishing?</span></label></li>
+    <li data-id="s-nested" class="is-call"><label><input type="checkbox"><span class="what">~10% of secret rooms now hide a second nested secret chamber behind an inner cracked wall, with veil &amp; camera snap. <span class="call">Your call</span></span><span class="where">Inside hidden rooms</span><span class="try">Glance at the far wall inside every secret room you open. If you find a double secret, check the camera transition.</span></label></li>
+    <li data-id="s-chest" class="is-call"><label><input type="checkbox"><span class="what">Chests now trigger a full-screen rarity reveal: 79% Normal, 20% Double (2× + extra layer), 1% Epic (big fanfare). <span class="call">Your call</span></span><span class="where">Hidden-room chests &amp; reward chests</span><span class="try">Open several chests. Check skip/confirm responsiveness, pacing interruption, and visual classiness.</span></label></li>
+  </ol>
+</section>
+
+<section id="runs">
+  <div class="head"><h2>Runs, routing &amp; rest stops</h2><span class="count"></span></div>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="r-assist" class="is-call"><label><input type="checkbox"><span class="what">Easy door removed; Normal is now the sole entry tier (with generous loss Delta), and Easy lives as Options → Assist toggle. <span class="call">Your call</span></span><span class="where">Hub doors &amp; <span class="key">Start</span> Options</span><span class="try">Check the hub doors and toggle Assist in Options. Does it read clearly for a first-time player?</span></label></li>
+    <li data-id="r-scout" class="is-call"><label><input type="checkbox"><span class="what">Rogue's Scout tree node reveals 2 room layers ahead at room doors (read-only preview, no RNG change). <span class="call">Your call</span></span><span class="where">Rogue skill tree &amp; exit doors</span><span class="try">Take Scout on a Rogue run. Does seeing 2 rooms deep actually change which door you pick?</span></label></li>
+    <li data-id="r-respec" class="is-call"><label><input type="checkbox"><span class="what">Rest-stop respec refunds normal tree nodes (keystone stays fixed). Boss footholds can be re-rolled once per run for 5 tree points. <span class="call">Your call</span></span><span class="where">Rest stops between zones</span><span class="try">Try respec'ing a branch, and check whether 5 tree points feels fair for a foothold re-roll.</span></label></li>
+    <li data-id="r-boss-sign"><label><input type="checkbox"><span class="what">Title/subtitle sign over boss doors is hidden so the door stays clean.</span><span class="where">Boss room entrances</span><span class="try">Stand at a boss door. No cluttered floating title/subtitle sign above it.</span></label></li>
+  </ol>
+</section>
+
+<section id="feel">
+  <div class="head"><h2>Polish, UI &amp; playtest tools</h2><span class="count"></span></div>
+  <div class="cols" aria-hidden="true"><span></span><span>What changed</span><span>Where</span><span>Try or look for</span></div>
+  <ol>
+    <li data-id="f-toasts"><label><input type="checkbox"><span class="what">Progress toasts stay 4 s and achievement toasts stay 6 s, queued one by one with smooth fade-out.</span><span class="where">Top of screen when unlocking feats or milestones</span><span class="try">Trigger two toasts close together. Can you read both without overlap?</span></label></li>
+    <li data-id="f-feats"><label><input type="checkbox"><span class="what">New counted movement feats: total distance walked and single-run airtime.</span><span class="where">Feat board in hub &amp; run-end toasts</span><span class="try">Check the feat board after a run to verify both counters increment cleanly.</span></label></li>
+    <li data-id="f-campfire"><label><input type="checkbox"><span class="what">Campfire enchant animation now finishes even if you start moving before it ends.</span><span class="where">Rest-stop campfire</span><span class="try">Trigger a campfire enchant and immediately walk or jump away. The animation and effect should complete cleanly.</span></label></li>
+    <li data-id="f-statues"><label><input type="checkbox"><span class="what">Unlocked hero statues in the hub keep their fixed facing instead of flipping when you walk past.</span><span class="where">Basecamp class triangle</span><span class="try">Run left and right past unlocked statues. Every statue should hold its pose.</span></label></li>
+    <li data-id="f-code"><label><input type="checkbox"><span class="what">Tester code box on the landing page (+ <code>?code=</code> URL redemption) saves your tester ID before you start.</span><span class="where">Title / landing screen</span><span class="try">Enter your code (or open with <code>?code=</code>) and verify it persists across refresh.</span></label></li>
+    <li data-id="f-video"><label><input type="checkbox"><span class="what">Opt-in 10 s WebM gameplay clip on playtest notes: gated behind an Options toggle (0 ms cost when off); <span class="key">RT</span> toggles clip on a note while <span class="key">LB</span> stays hold-to-talk voice.</span><span class="where">Options + <span class="key">L3</span> playtest note</span><span class="try">Enable in Options, open a note mid-run, toggle video with <span class="key">RT</span>, and check frame smoothness + voice (<span class="key">LB</span>) with no button conflict.</span></label></li>
+  </ol>
+</section>
+
+<p class="foot">Build ad3eafc · 19 December 2026 · <a href="./playtest-checklist.html">Previous checklist (12 Dec)</a></p>
+</div>
+<div class="dock"><div class="in"><span id="status" role="status" aria-live="polite"></span>
+<button type="button" id="copy">Copy JSON</button><button type="button" id="send">Send answers</button></div></div>
+<script>
+(() => {
+  const FORM = 'playtest-20261219', BUILD = 'ad3eafc';
+  const KEY = 'three-corners.playtest-checklist.dec19', NKEY = 'three-corners.' + FORM + '.notes';
+  const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+  const save = (k, s) => { try { localStorage.setItem(k, JSON.stringify(s)); } catch {} };
+  let state = load(KEY);
+  const items = [...document.querySelectorAll('li[data-id]')];
+  const tally = () => {
+    let done = 0;
+    for (const sec of document.querySelectorAll('section')) {
+      const lis = sec.querySelectorAll('li[data-id]');
+      if (!lis.length) continue;
+      const d = sec.querySelectorAll('li.done').length;
+      sec.querySelector('.count').textContent = `${d} of ${lis.length}`;
+      done += d;
+    }
+    document.getElementById('total').textContent = `${done} of ${items.length} seen`;
+  };
+  for (const li of items) {
+    const box = li.querySelector('input');
+    box.checked = !!state[li.dataset.id];
+    li.classList.toggle('done', box.checked);
+    box.addEventListener('change', () => {
+      if (box.checked) state[li.dataset.id] = 1; else delete state[li.dataset.id];
+      li.classList.toggle('done', box.checked);
+      save(KEY, state); tally();
+    });
+  }
+  const calls = document.getElementById('calls');
+  calls.addEventListener('click', () => {
+    const on = calls.getAttribute('aria-pressed') !== 'true';
+    calls.setAttribute('aria-pressed', String(on));
+    document.body.classList.toggle('calls-only', on);
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    state = {}; save(KEY, state);
+    for (const li of items) { li.querySelector('input').checked = false; li.classList.remove('done'); }
+    tally();
+  });
+  tally();
+
+  const qs = [...document.querySelectorAll('.q[data-qid]')];
+  const areas = [...document.querySelectorAll('textarea[data-note]')];
+  const notes = load(NKEY);
+  const text = (id) => (document.querySelector(`textarea[data-note="${id}"]`).value || '').trim();
+  const status = document.getElementById('status');
+  const say = (msg, cls) => { status.textContent = msg; status.className = cls || ''; };
+  const count = () => {
+    let n = 0;
+    for (const q of qs) { const has = !!text(q.dataset.qid); q.classList.toggle('has-note', has); if (has) n++; }
+    say(`${n} of ${qs.length} questions answered`);
+  };
+  for (const a of areas) {
+    a.value = notes[a.dataset.note] || '';
+    a.addEventListener('input', () => { notes[a.dataset.note] = a.value; save(NKEY, notes); count(); });
+  }
+  count();
+  const payload = () => {
+    const answers = {};
+    for (const q of qs) { const n = text(q.dataset.qid); answers[q.dataset.qid] = n ? { title: q.dataset.title, note: n } : { title: q.dataset.title }; }
+    const out = { form: FORM, build: BUILD, answered_at: new Date().toISOString(), answers,
+      seen: items.filter((li) => li.classList.contains('done')).map((li) => li.dataset.id),
+      summary: { answered: qs.filter((q) => text(q.dataset.qid)).length, unanswered: qs.filter((q) => !text(q.dataset.qid)).map((q) => q.dataset.qid) } };
+    const g = text('_general'); if (g) out.note = g;
+    return { form: FORM, answers: out };
+  };
+  document.getElementById('copy').addEventListener('click', () => {
+    const t = JSON.stringify(payload(), null, 2), out = document.getElementById('out');
+    out.value = t; document.getElementById('outcard').hidden = false;
+    const fallback = () => { out.focus(); out.select(); say('Copy failed: select the text in the box and copy it.', 'bad'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => say('Copied. Paste it to hq.', 'ok'), fallback);
+    else fallback();
+  });
+  document.getElementById('send').addEventListener('click', function () {
+    const p = payload(), btn = this;
+    if (!p.answers.summary.answered && !p.answers.note && !p.answers.seen.length) { say('Write at least one answer first.', 'bad'); return; }
+    btn.disabled = true; say('Sending…');
+    fetch('/api/three-corners-answers', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p) })
+      .then((r) => { if (!r.ok) throw new Error('the server said ' + r.status); })
+      .then(() => say('Sent. Thanks! You can change answers and send again; the newest one counts.', 'ok'))
+      .catch((e) => say('Send failed (' + e.message + '). Press Copy JSON and paste it to hq instead.', 'bad'))
+      .then(() => { btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
