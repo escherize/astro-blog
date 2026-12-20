@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Three Corners · Playtester codes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--page:#fbf6ee;--card:#fff;--ink:#3b2b25;--body:#5b4a43;--muted:#8a766d;--line:#e6d9ca;--chip:#f4ece2;--gold:#ffc93c;--ok:#3f7d1c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--page:#1d1613;--card:#2a201c;--ink:#f4ece2;--body:#dccfc4;--muted:#b09f94;--line:#46382f;--chip:#3a2d27;--ok:#9be564;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--body);font:16px/1.45 Nunito,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font:800 34px/1.1 "Baloo 2",Nunito,system-ui,sans-serif;color:var(--ink);margin:0}
+.sub{margin:8px 0 18px;max-width:74ch;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th{font:800 12px/1.2 Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--chip)}
+.code{font:800 17px/1 ui-monospace,Menlo,monospace;color:var(--ink);letter-spacing:.06em;background:var(--chip);padding:4px 8px;border-radius:8px;display:inline-block}
+.grp{font:700 13px/1 ui-monospace,Menlo,monospace;color:var(--muted)}
+.slot{font-weight:800;color:var(--ink);white-space:nowrap}
+.link{font:13px/1.3 ui-monospace,Menlo,monospace;color:var(--ink);word-break:break-all}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:800 13px/1 Nunito,sans-serif;padding:7px 11px;border-radius:9px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+button.primary{background:var(--gold);color:#3b2b25;border-color:#3b2b25}
+button.copied{border-color:var(--ok);color:var(--ok)}
+input.who{width:100%;min-width:120px;font:14px/1.3 Nunito,sans-serif;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+input.who:focus{outline:2px solid var(--ink);border-color:var(--ink)}
+.foot{margin-top:16px;font-size:14px;color:var(--muted)}
+@media (max-width:720px){
+  thead{display:none}
+  tr{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;padding:12px;border-bottom:1px solid var(--line)}
+  td{padding:0;border:0}
+  td.link-cell,td.btns-cell,td.who-cell{grid-column:1 / -1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Three Corners · Playtester codes</h1>
+<p class="sub">Unlisted invite links for playtesters. Opening any link saves the code in that browser, strips <code>?code=</code> from the address bar, and tags runs &amp; notes under its neutral group. The <b>Assigned to</b> column saves only in this browser's <code>localStorage</code> (never uploaded).</p>
+
+<div class="card">
+<table>
+  <thead>
+    <tr>
+      <th>Slot</th>
+      <th>Code</th>
+      <th>Group</th>
+      <th>Direct link</th>
+      <th>Copy</th>
+      <th>Assigned to (local)</th>
+    </tr>
+  </thead>
+  <tbody id="rows"></tbody>
+</table>
+</div>
+
+<p class="foot">Base route: <a href="https://escherize.netlify.app/triangle/">https://escherize.netlify.app/triangle/</a> · Codes are case-insensitive and can also be entered on the landing screen or in Options → Playtest.</p>
+</div>
+<script>
+(() => {
+  const BASE = 'https://escherize.netlify.app/triangle/?code=';
+  const KEY = 'three-corners.tester-codes-notes.v1';
+  const CODES = [
+    { slot: 'Owner', code: 'ales', group: 'owner' },
+    { slot: '#1',  code: 'cake', group: 't2' },
+    { slot: '#2',  code: 'file', group: 't3' },
+    { slot: '#3',  code: 'bigs', group: 't4' },
+    { slot: '#4',  code: 'mint', group: 't5' },
+    { slot: '#5',  code: 'fern', group: 't6' },
+    { slot: '#6',  code: 'plum', group: 't7' },
+    { slot: '#7',  code: 'wren', group: 't8' },
+    { slot: '#8',  code: 'kite', group: 't9' },
+    { slot: '#9',  code: 'jade', group: 't10' },
+    { slot: '#10', code: 'dusk', group: 't11' },
+    { slot: '#11', code: 'cove', group: 't12' },
+    { slot: '#12', code: 'bark', group: 't13' },
+    { slot: '#13', code: 'glow', group: 't14' },
+  ];
+
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const save = (m) => { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch {} };
+  const notes = load();
+  const tbody = document.getElementById('rows');
+
+  const copyText = (text, btn, label) => {
+    const done = () => {
+      const prev = btn.textContent;
+      btn.textContent = label;
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = prev; btn.classList.remove('copied'); }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => prompt('Copy:', text));
+    } else {
+      prompt('Copy:', text);
+    }
+  };
+
+  for (const row of CODES) {
+    const url = BASE + row.code;
+    const tr = document.createElement('tr');
+
+    const tdSlot = document.createElement('td');
+    tdSlot.className = 'slot';
+    tdSlot.textContent = row.slot;
+
+    const tdCode = document.createElement('td');
+    const sp = document.createElement('span');
+    sp.className = 'code';
+    sp.textContent = row.code;
+    tdCode.appendChild(sp);
+
+    const tdGrp = document.createElement('td');
+    tdGrp.className = 'grp';
+    tdGrp.textContent = row.group;
+
+    const tdLink = document.createElement('td');
+    tdLink.className = 'link-cell';
+    const a = document.createElement('a');
+    a.className = 'link';
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = url;
+    tdLink.appendChild(a);
+
+    const tdBtns = document.createElement('td');
+    tdBtns.className = 'btns-cell';
+    const wrap = document.createElement('div');
+    wrap.className = 'btns';
+    const bLink = document.createElement('button');
+    bLink.type = 'button';
+    bLink.className = 'primary';
+    bLink.textContent = 'Copy link';
+    bLink.onclick = () => copyText(url, bLink, 'Copied!');
+    const bCode = document.createElement('button');
+    bCode.type = 'button';
+    bCode.textContent = 'Code';
+    bCode.onclick = () => copyText(row.code, bCode, 'Copied!');
+    wrap.append(bLink, bCode);
+    tdBtns.appendChild(wrap);
+
+    const tdWho = document.createElement('td');
+    tdWho.className = 'who-cell';
+    const inp = document.createElement('input');
+    inp.className = 'who';
+    inp.type = 'text';
+    inp.placeholder = row.group === 'owner' ? 'Owner' : 'Name / note...';
+    inp.value = notes[row.code] || '';
+    inp.addEventListener('input', () => { notes[row.code] = inp.value; save(notes); });
+    tdWho.appendChild(inp);
+
+    tr.append(tdSlot, tdCode, tdGrp, tdLink, tdBtns, tdWho);
+    tbody.appendChild(tr);
+  }
+})();
+</script>
+</body>
+</html>
