@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playtest &amp; Visual Lab decisions — Dec 20</title>
+<style>
+:root { --bg:#f4f6f9; --surface:#fff; --surface-2:#eef1f6; --ink:#17202c; --muted:#5a6575; --line:#dbe0e8;
+  --accent:#2553c9; --accent-soft:#e6edfc; --good:#1b7f3b; --good-soft:#e4f4e8; --warn:#9a5b00; --warn-soft:#fdf1dc;
+  --sans: system-ui,-apple-system,"Segoe UI",sans-serif; --mono: ui-monospace,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1319; --surface:#161c25; --surface-2:#1c2330; --ink:#e4e9f0;
+  --muted:#98a3b3; --line:#2a3240; --accent:#8aa8ff; --accent-soft:#1f2b47; --good:#7fd69a; --good-soft:#1a3324;
+  --warn:#f0b35a; --warn-soft:#3a2c14; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { background:var(--bg); color:var(--ink); font:15px/1.6 var(--sans); margin:0; padding:28px 16px 120px; }
+.wrap { max-width:880px; margin:0 auto; display:grid; gap:14px; }
+.eyebrow { font:12px var(--mono); color:var(--muted); }
+h1 { font:600 28px/1.2 var(--sans); margin:4px 0 6px; }
+h3 { font:600 16px/1.35 var(--sans); margin:0; flex:1; }
+p { margin:0 0 8px; max-width:76ch; }
+ul { margin:0 0 8px; padding-left:20px; max-width:76ch; }
+code { font:.86em var(--mono); background:var(--surface-2); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+a { color:var(--accent); overflow-wrap:anywhere; }
+table { border-collapse:collapse; margin:4px 0 10px; font-size:14px; }
+th, td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+th { background:var(--surface-2); }
+.intro p { color:var(--muted); }
+nav.jump { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:6px; padding:8px 0; background:var(--bg); }
+nav.jump a { font:12px var(--mono); text-decoration:none; color:var(--muted); border:1px solid var(--line);
+  border-radius:999px; padding:2px 9px; background:var(--surface); }
+nav.jump a.done { color:var(--good); border-color:var(--good); background:var(--good-soft); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); background:var(--warn-soft); }
+/* Mini map: the questions down the side, on screens wide enough to hold it beside the cards. */
+aside.minimap { display:none; }
+@media (min-width: 1360px) {
+  aside.minimap { display:block; position:fixed; top:24px; bottom:90px; width:230px; overflow-y:auto;
+    left:max(12px, calc(50% - 440px - 254px)); font-size:12.5px; line-height:1.35; }
+  aside.minimap a { display:flex; gap:7px; align-items:baseline; padding:4px 8px; margin-bottom:2px; border-radius:6px;
+    color:var(--muted); text-decoration:none; border-left:3px solid transparent; }
+  aside.minimap a:hover { background:var(--surface-2); color:var(--ink); }
+  aside.minimap .n { font:11px var(--mono); min-width:18px; }
+  aside.minimap .t { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  aside.minimap .b { color:var(--warn); }
+  aside.minimap a.done { color:var(--good); background:var(--good-soft); }
+  aside.minimap a.deferred { color:var(--warn); background:var(--warn-soft); }
+  aside.minimap a.current { border-left-color:var(--accent); color:var(--ink); }
+}
+.card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; scroll-margin-top:48px; }
+.card.focus { outline:2px solid var(--accent); outline-offset:2px; }
+.card.done { background:var(--good-soft); border-color:var(--good); }
+.card.deferred { background:var(--warn-soft); border-color:var(--warn); }
+.head { display:flex; gap:10px; align-items:baseline; margin-bottom:8px; }
+.num { font:500 13px var(--mono); color:var(--accent); }
+.pill { font:11px var(--mono); color:var(--warn); border:1px solid var(--warn); border-radius:999px; padding:0 7px; }
+.why { margin:8px 0; padding:8px 10px; border-left:3px solid var(--line); }
+.why .lbl { display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+.why p:first-of-type { margin-top:0; } .why p:last-child { margin-bottom:0; }
+figure.diagram { margin:10px 0; padding:10px; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:auto; text-align:center; }
+figure.diagram svg { max-width:100%; height:auto; }
+details { margin:4px 0 8px; } summary { cursor:pointer; color:var(--muted); font-size:13px; }
+details .body { border-left:3px solid var(--line); padding-left:10px; margin-top:6px; }
+.opts { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.opt { display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:start; padding:8px 10px;
+  border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+.opt:hover { border-color:var(--accent); }
+.opt:has(input:checked) { border-color:var(--accent); background:var(--accent-soft); }
+.opt.defer { border-style:dashed; color:var(--muted); }
+.opt input { margin-top:4px; }
+kbd { font:500 12px var(--mono); color:var(--accent); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; margin-right:6px; }
+.sub { display:block; color:var(--muted); font-size:13px; margin-top:2px; }
+.loc { font:11px var(--mono); color:var(--muted); border:1px solid currentColor; border-radius:4px; padding:0 5px; margin-left:8px; }
+.tag { font:11px var(--mono); color:var(--good); background:var(--good-soft); border-radius:4px; padding:1px 6px; margin-left:8px; }
+textarea { width:100%; margin-top:8px; font:14px/1.5 var(--sans); padding:8px 10px; border:1px solid var(--line);
+  border-radius:8px; background:var(--surface); color:var(--ink); resize:vertical; }
+.row { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
+.qstate { font:12px var(--mono); color:var(--muted); }
+button { font:500 14px var(--sans); border-radius:8px; padding:8px 14px; cursor:pointer; border:1px solid var(--accent);
+  background:var(--accent); color:#fff; }
+button.ghost { background:transparent; color:var(--muted); border-color:var(--line); padding:4px 10px; font-size:13px; }
+.bar { position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--line); padding:10px 16px; }
+.bar .in { max-width:880px; margin:0 auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+#status { flex:1; font-size:13px; color:var(--muted); }
+#out { font:12px/1.4 var(--mono); min-height:160px; }
+dialog#keys { border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); max-width:560px; padding:18px 20px; }
+dialog#keys::backdrop { background:rgba(0,0,0,.35); }
+dialog#keys td:first-child { white-space:nowrap; }
+.keys { font:12px var(--mono); color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="intro"><div class="eyebrow">Three Corners · Dec 20 · from your 39-note playtest session + TRIP-652</div><h1>Playtest &amp; Visual Lab decisions — Dec 20</h1><p>Already dispatched to workers right now: PC cursor hide, chest reveal 3× flash / 3 s polish, rest-stop Mayor NPC respec, Camp Train live stats, Landing Cancel true interrupt, enemy AI/spawn fixes, Paladin tree cleanup, and LeapFrog 'Double Dip'. These six calls need your taste before we build them. Pick options and hit Send answers (or press ⌘C to copy).</p>
+<p class="keys">Keyboard: press <kbd>⌘</kbd><kbd>K</kbd> (<kbd>Ctrl</kbd><kbd>K</kbd>) for the cheatsheet.</p></header>
+<nav class="jump"><a href="#q-paladin-heal" data-nav="paladin-heal">1</a><a href="#q-lab-graduation" data-nav="lab-graduation">2</a><a href="#q-hearts-analytics" data-nav="hearts-analytics">3</a><a href="#q-trial-room" data-nav="trial-room">4</a><a href="#q-more-feats" data-nav="more-feats">5</a><a href="#q-warrior-downair" data-nav="warrior-downair">6</a></nav>
+<aside class="minimap" aria-label="Questions"><a href="#q-paladin-heal" data-nav="paladin-heal"><span class="n">1</span><span class="t">Paladin + Cleric Heal invincibility: move Heal scaling into Cleric&#x27;s keystone?</span><span class=b>●</span></a><a href="#q-lab-graduation" data-nav="lab-graduation"><span class="n">2</span><span class="t">Visual Lab toggles (TRIP-652): adopt all 13 default-on effects into the core game?</span><span class=b>●</span></a><a href="#q-hearts-analytics" data-nav="hearts-analytics"><span class="n">3</span><span class="t">Heart upgrades feel weak + build analytics (multi-projectile &amp; Hunger): how to proceed?</span></a><a href="#q-trial-room" data-nav="trial-room"><span class="n">4</span><span class="t">Add a dedicated Trial / Gong sandbox room off the hub to practice &amp; test mechanics?</span></a><a href="#q-more-feats" data-nav="more-feats"><span class="n">5</span><span class="t">Running out of feats too fast: which new feat packs should we add? (multi-select)</span></a><a href="#q-warrior-downair" data-nav="warrior-downair"><span class="n">6</span><span class="t">Warrior down-attack near the floor (&#x27;land, then hit with the down attack&#x27;): how should it feel?</span></a></aside>
+<section class="card" id="q-paladin-heal" data-qid="paladin-heal" data-type="single" data-title="Paladin + Cleric Heal invincibility: move Heal scaling into Cleric&#x27;s keystone?" data-rec="cleric-keystone-heal"><div class="head"><span class="num">1</span><h3>Paladin + Cleric Heal invincibility: move Heal scaling into Cleric's keystone?</h3><span class="pill">blocks work</span></div><div class="why"><span class="lbl">Zoom out</span><p>Your Paladin playtest confirmed Paladin's own rebalanced kit felt right in Castle 3 ('I attack, I take damage, and I heal the ~right amount'), but grabbing Cleric's Heal + an even Fighter/Mage split made Thornmother, Foreman, and Castle Warden unlosable.</p></div><div class="body"><p>Right now Cleric's <code>Heal</code> triggers every <code>OnSwings(5)</code> connecting swings for <code>2 + skill_level(p, Heal)</code>% of <b>max HP</b>, with zero class restriction. On a Paladin with 220–240 HP, Aegis (<code>−50%</code> taken), Hammer heal, and Rally, full-strength Cleric Heal + Mage levels out-heals every boss in the game.</p><p>Moving the strong Heal efficiency into <b>Cleric's keystone</b> (keeping the cross-class <code>Heal</code> node modest, e.g. half scaling or capped %) fixes Paladin invincibility without hurting Cleric or re-nerfing Paladin's own Hammer/Rally kit.</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="1003" height="692" viewBox="0 0 1003 692" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Paladin + Cleric Heal sustain stacking</title>
+  <defs>
+    <marker id="r509c91eb-arrow-5c5c7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c5c7c"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1003" height="692" fill="#111111"/>
+  <path d="M48 131.5 H298 a8 8 0 0 1 8 8 V186.5 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V139.5 a8 8 0 0 1 8 -8 Z" fill="#f5f5f5" stroke="#616161"/>
+  <text x="173" y="159.9" fill="#d9d9d9" text-anchor="middle">Paladin base kit</text>
+  <text x="173" y="176.7" fill="#8b8b8b" font-size="12px" text-anchor="middle">Aegis -50% taken + Rally + Hammer</text>
+  <path d="M482 40 H942 a8 8 0 0 1 8 8 V278 a8 8 0 0 1 -8 8 H482 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#ffebee" stroke="#c62828"/>
+  <text x="602.5" y="68.4" fill="#d9d9d9" text-anchor="start">Today (+ Cleric Heal node)</text>
+  <path d="M496 83 H928 a8 8 0 0 1 8 8 V122 a8 8 0 0 1 -8 8 H496 a8 8 0 0 1 -8 -8 V91 a8 8 0 0 1 8 -8 Z" fill="#191728" stroke="#4f5367"/>
+  <text x="712" y="111.4" fill="#d9d9d9" text-anchor="middle">Heal triggers every 5 swings (full strength)</text>
+  <path d="M496 154 H928 a8 8 0 0 1 8 8 V193 a8 8 0 0 1 -8 8 H496 a8 8 0 0 1 -8 -8 V162 a8 8 0 0 1 8 -8 Z" fill="#191728" stroke="#4f5367"/>
+  <text x="712" y="182.4" fill="#d9d9d9" text-anchor="middle">Scales with 220+ HP + Mage skill levels</text>
+  <path d="M496 225 H928 a8 8 0 0 1 8 8 V264 a8 8 0 0 1 -8 8 H496 a8 8 0 0 1 -8 -8 V233 a8 8 0 0 1 8 -8 Z" fill="#191728" stroke="#4f5367"/>
+  <text x="712" y="253.4" fill="#d9d9d9" text-anchor="middle">Result: invincible vs Thornmother, Foreman, Warden</text>
+  <path d="M469 406 H955 a8 8 0 0 1 8 8 V644 a8 8 0 0 1 -8 8 H469 a8 8 0 0 1 -8 -8 V414 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="518.5" y="434.4" fill="#d9d9d9" text-anchor="start">Option A: Move bonus Heal into Cleric keystone</text>
+  <path d="M483 449 H941 a8 8 0 0 1 8 8 V488 a8 8 0 0 1 -8 8 H483 a8 8 0 0 1 -8 -8 V457 a8 8 0 0 1 8 -8 Z" fill="#191728" stroke="#4f5367"/>
+  <text x="712" y="477.4" fill="#d9d9d9" text-anchor="middle">Cleric keystone keeps full Heal scaling</text>
+  <path d="M483 520 H941 a8 8 0 0 1 8 8 V559 a8 8 0 0 1 -8 8 H483 a8 8 0 0 1 -8 -8 V528 a8 8 0 0 1 8 -8 Z" fill="#191728" stroke="#4f5367"/>
+  <text x="712" y="548.4" fill="#d9d9d9" text-anchor="middle">Cross-class Heal node gives modest baseline (~half)</text>
+  <path d="M483 591 H941 a8 8 0 0 1 8 8 V630 a8 8 0 0 1 -8 8 H483 a8 8 0 0 1 -8 -8 V599 a8 8 0 0 1 8 -8 Z" fill="#191728" stroke="#4f5367"/>
+  <text x="712" y="619.4" fill="#d9d9d9" text-anchor="middle">Paladin Castle 3 feel stays intact, bosses stay tense</text>
+  <line x1="306" y1="163" x2="474" y2="163" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r509c91eb-arrow-5c5c7c)"/>
+  <rect x="364" y="138" width="52" height="19" fill="#111111"/>
+  <text x="390" y="152.4" fill="#d9d9d9" text-anchor="middle">today</text>
+  <path d="M 173 194.5 L 173 529 L 461 529" fill="none" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r509c91eb-arrow-5c5c7c)"/>
+  <rect x="134" y="535" width="78" height="19" fill="#111111"/>
+  <text x="173" y="549.4" fill="#d9d9d9" text-anchor="middle">proposed</text>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>Putting strong Heal scaling on Cleric's keystone directly answers your playtest instinct ('shouldn't heals help the Cleric more?'): Cleric keeps its healer identity, Paladin keeps its fun Castle 3 Hammer+Rally feel, and cross-classing Heal stops breaking boss tension. What would change my mind: if you want cross-class Heal to stay strong for everyone and prefer nerfing Rally or capping total HPS per second instead.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-paladin-heal" value="cleric-keystone-heal" data-label="Move strong Heal efficiency into Cleric&#x27;s keystone; halve cross-class Heal scaling" data-key="a"><span><kbd>a</kbd> Move strong Heal efficiency into Cleric's keystone; halve cross-class Heal scaling<span class="loc">~70 LOC</span><span class="tag">recommended</span><span class=sub>Cleric heals at full <code>2 + level</code>% power; non-Clerics taking Heal get ~half rate/scaling so Paladin can't face-tank bosses.</span><span class=sub><b>Then:</b> We update Cleric's keystone &amp; <code>Heal</code> math in src/game.gleam + src/tree.gleam, add tests, and disclose replay drift.</span></span></label><label class="opt"><input type="radio" name="q-paladin-heal" value="global-heal-cap" data-label="Add a global combat heal-rate cap / per-hit ICD on Heal (all classes)" data-key="s"><span><kbd>s</kbd> Add a global combat heal-rate cap / per-hit ICD on Heal (all classes)<span class="loc">~65 LOC</span><span class=sub>Prevents rapid multi-hit/fast-swing infinite healing regardless of class, while keeping Cleric's keystone untouched.</span><span class=sub><b>Then:</b> We add a cooldown/ICD (e.g. max 1 Heal proc every 3–4 s) in src/game.gleam and test boss sustain.</span></span></label><label class="opt"><input type="radio" name="q-paladin-heal" value="audit-rally-first" data-label="Audit Rally + Heal math in your Mine/Castle replay first before changing numbers" data-key="d"><span><kbd>d</kbd> Audit Rally + Heal math in your Mine/Castle replay first before changing numbers<span class="loc">~0 LOC</span><span class=sub>Confirms whether Rally itself has a double-trigger bug alongside Heal before tuning.</span><span class=sub><b>Then:</b> We run a quick read-only investigation on your Mine boss replay and report exact HPS breakdown.</span></span></label><label class="opt defer"><input type="radio" name="q-paladin-heal" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="paladin-heal" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="paladin-heal">Clear</button></div></section><section class="card" id="q-lab-graduation" data-qid="lab-graduation" data-type="single" data-title="Visual Lab toggles (TRIP-652): adopt all 13 default-on effects into the core game?" data-rec="adopt-13-keep-combo"><div class="head"><span class="num">2</span><h3>Visual Lab toggles (TRIP-652): adopt all 13 default-on effects into the core game?</h3><span class="pill">blocks work</span></div><div class="why"><span class="lbl">Zoom out</span><p>Options → Visual lab currently has 26 rows (13 default-ON look/audio/camera groups, 12 sub-toggles, strength sliders, presets, and 1 opt-in gameplay toggle <code>combo</code>). Removing obsolete lab switches cleans up Options, deletes dead fallback branches, and simplifies main.js.</p></div><div class="body"><p>Every one of the 13 cosmetic/audio/camera groups (<code>lighting</code>, <code>foliage</code>, <code>post</code>, <code>bloom</code>, <code>sticker</code>, <code>feel</code> ×5, <code>particles</code>, <code>atmosphere</code>, <code>decals</code>, <code>audio</code> ×3, <code>ice</code>, <code>snow</code>, <code>camera</code> ×4) has been ON by default since Dec 16.</p><p>The only two things worth deciding are: (1) whether to keep any real Display/Performance switch (like <code>Bloom</code> or <code>Screen effects</code> alongside existing <code>Reduce motion</code>), and (2) what to do with <code>combo</code> (Attack signatures, currently opt-in OFF in Visual lab).</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="928" height="480" viewBox="0 0 928 480" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Visual Lab toggles: 26 rows today vs graduated</title>
+  <defs>
+    <marker id="r77201451-arrow-5c5c7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c5c7c"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="928" height="480" fill="#111111"/>
+  <path d="M48 126.5 H408 a8 8 0 0 1 8 8 V364.5 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V134.5 a8 8 0 0 1 8 -8 Z" fill="#fff3e0" stroke="#e65100"/>
+  <text x="97.5" y="154.9" fill="#d9d9d9" text-anchor="start">Options -&gt; Visual lab (26 rows)</text>
+  <path d="M62 169.5 H394 a8 8 0 0 1 8 8 V208.5 a8 8 0 0 1 -8 8 H62 a8 8 0 0 1 -8 -8 V177.5 a8 8 0 0 1 8 -8 Z" fill="#191728" stroke="#4f5367"/>
+  <text x="228" y="197.9" fill="#d9d9d9" text-anchor="middle">13 default-ON look/audio/camera groups</text>
+  <path d="M62 240.5 H394 a8 8 0 0 1 8 8 V279.5 a8 8 0 0 1 -8 8 H62 a8 8 0 0 1 -8 -8 V248.5 a8 8 0 0 1 8 -8 Z" fill="#191728" stroke="#4f5367"/>
+  <text x="228" y="268.9" fill="#d9d9d9" text-anchor="middle">12 sub-toggles + sliders + Lab preset</text>
+  <path d="M62 311.5 H394 a8 8 0 0 1 8 8 V350.5 a8 8 0 0 1 -8 8 H62 a8 8 0 0 1 -8 -8 V319.5 a8 8 0 0 1 8 -8 Z" fill="#191728" stroke="#4f5367"/>
+  <text x="228" y="339.9" fill="#d9d9d9" text-anchor="middle">1 opt-in gameplay toggle: combo</text>
+  <path d="M616 218 H880 a8 8 0 0 1 8 8 V273 a8 8 0 0 1 -8 8 H616 a8 8 0 0 1 -8 -8 V226 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="748" y="246.4" fill="#d9d9d9" text-anchor="middle">Adopted into core game</text>
+  <text x="748" y="263.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Zero toggles, dead branches deleted</text>
+  <path d="M626.5 40 H869.5 a8 8 0 0 1 8 8 V114 a8 8 0 0 1 -8 8 H626.5 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="748" y="68.4" fill="#d9d9d9" text-anchor="middle">Display</text>
+  <text x="748" y="87.4" fill="#d9d9d9" text-anchor="middle">Accessibility</text>
+  <text x="748" y="104.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Reduce motion (+ optional Bloom)</text>
+  <path d="M649.5 377 H846.5 a8 8 0 0 1 8 8 V432 a8 8 0 0 1 -8 8 H649.5 a8 8 0 0 1 -8 -8 V385 a8 8 0 0 1 8 -8 Z" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="748" y="405.4" fill="#d9d9d9" text-anchor="middle">Gameplay Lab (or Core)</text>
+  <text x="748" y="422.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">combo (attack signatures)</text>
+  <path d="M 228 126.5 L 228 81 L 618.5 81" fill="none" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r77201451-arrow-5c5c7c)"/>
+  <rect x="449.5" y="56" width="120" height="19" fill="#111111"/>
+  <text x="509.5" y="70.4" fill="#d9d9d9" text-anchor="middle">accessibility</text>
+  <line x1="416" y1="249.5" x2="608" y2="249.5" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r77201451-arrow-5c5c7c)"/>
+  <rect x="444" y="224.5" width="136" height="19" fill="#111111"/>
+  <text x="512" y="238.9" fill="#d9d9d9" text-anchor="middle">adopt 13 groups</text>
+  <path d="M 228 372.5 L 228 408.5 L 641.5 408.5" fill="none" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r77201451-arrow-5c5c7c)"/>
+  <rect x="469.13" y="414.5" width="120" height="19" fill="#111111"/>
+  <text x="529.13" y="428.9" fill="#d9d9d9" text-anchor="middle">keep or adopt</text>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>Adopting all 13 default-on groups permanently deletes hundreds of lines of branchy <code>labOn(...)</code> scaffolding and gives every player the real game look, while keeping <code>Reduce motion</code> in Display and leaving <code>combo</code> as a single clean opt-in toggle (until attack signatures are playtested enough to graduate) avoids unexpected sim drift mid-balance-mode. What would change my mind: if you're ready to make <code>combo</code> (attack signatures + Splat!) always-on too and retire the Visual Lab tab completely.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-lab-graduation" value="adopt-13-keep-combo" data-label="Adopt all 13 visual/audio/camera groups permanently; remove their lab switches, keep only `combo` as opt-in" data-key="a"><span><kbd>a</kbd> Adopt all 13 visual/audio/camera groups permanently; remove their lab switches, keep only <code>combo</code> as opt-in<span class="loc">~220 LOC</span><span class="tag">recommended</span><span class=sub>Retires 25 of 26 lab rows and deletes dead off-paths; <code>Reduce motion</code> stays in Display; <code>combo</code> stays testable.</span><span class=sub><b>Then:</b> We dispatch TRIP-652 after TRIP-648 Seams 4–5 finish, removing lab switches/sliders for all 13 groups.</span></span></label><label class="opt"><input type="radio" name="q-lab-graduation" value="adopt-all-retire-lab" data-label="Adopt all 13 groups AND graduate `combo` (attack signatures) to core — remove Visual Lab tab completely" data-key="s"><span><kbd>s</kbd> Adopt all 13 groups AND graduate <code>combo</code> (attack signatures) to core — remove Visual Lab tab completely<span class="loc">~260 LOC</span><span class=sub>Zero Visual Lab tab, zero lab.js; everyone plays with attack signatures/Splat! on by default.</span><span class=sub><b>Then:</b> We graduate all 14 groups including <code>combo</code> (disclosing sim/replay drift) and delete <code>lab.js</code> + the Visual Lab tab.</span></span></label><label class="opt"><input type="radio" name="q-lab-graduation" value="adopt-13-keep-perf-switches" data-label="Adopt all 13, remove Visual Lab sliders, but keep 2 clean Display switches (Bloom + Particles) for low-end laptops" data-key="d"><span><kbd>d</kbd> Adopt all 13, remove Visual Lab sliders, but keep 2 clean Display switches (Bloom + Particles) for low-end laptops<span class="loc">~240 LOC</span><span class=sub>Deletes Visual Lab clutter while giving integrated-GPU players a simple performance escape hatch.</span><span class=sub><b>Then:</b> We move Bloom + Particles toggles into Display, delete the rest of Visual Lab, and keep <code>combo</code> opt-in.</span></span></label><label class="opt defer"><input type="radio" name="q-lab-graduation" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="lab-graduation" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="lab-graduation">Clear</button></div></section><section class="card" id="q-hearts-analytics" data-qid="hearts-analytics" data-type="single" data-title="Heart upgrades feel weak + build analytics (multi-projectile &amp; Hunger): how to proceed?" data-rec="buff-hearts-and-analytics"><div class="head"><span class="num">3</span><h3>Heart upgrades feel weak + build analytics (multi-projectile &amp; Hunger): how to proceed?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>You noted heart upgrades rarely feel worth taking, and suggested running analytics on which skills get acquired vs run efficiency (suspecting multi-projectile + Hunger is OP).</p></div><div class="body"><p>Right now Heart / Max HP nodes compete directly against damage, crit, and skill upgrades where faster kills prevent more damage than +10 HP saves. Separately, our uploaded run logs already record builds, skills, deaths, and room clear times — a small local script (<code>tools/build-analytics.mjs</code>) can rank every skill's pick rate, win rate, and room-time delta.</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="830" height="350" viewBox="0 0 830 350" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Heart nodes &amp; build analytics loop</title>
+  <defs>
+    <marker id="rf8bf435a-arrow-5c5c7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c5c7c"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="830" height="350" fill="#111111"/>
+  <path d="M55 40 H298 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H55 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#ffebee" stroke="#c62828"/>
+  <text x="176.5" y="68.4" fill="#d9d9d9" text-anchor="middle">Heart node today</text>
+  <text x="176.5" y="85.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Feels skippable vs damage/skills</text>
+  <path d="M482 40 H710 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H482 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="596" y="68.4" fill="#d9d9d9" text-anchor="middle">Buffed Heart node</text>
+  <text x="596" y="85.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Higher +HP or +HP &amp; small heal</text>
+  <path d="M48 247 H305 a8 8 0 0 1 8 8 V302 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V255 a8 8 0 0 1 8 -8 Z" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="176.5" y="275.4" fill="#d9d9d9" text-anchor="middle">Local run analytics</text>
+  <text x="176.5" y="292.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Pick rate vs win rate &amp; room speed</text>
+  <path d="M489 247 H782 a8 8 0 0 1 8 8 V302 a8 8 0 0 1 -8 8 H489 a8 8 0 0 1 -8 -8 V255 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="635.5" y="275.4" fill="#d9d9d9" text-anchor="middle">Targeted tuning</text>
+  <text x="635.5" y="292.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Verify multi-proj + Hunger &amp; weak nodes</text>
+  <line x1="306" y1="71.5" x2="474" y2="71.5" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#rf8bf435a-arrow-5c5c7c)"/>
+  <rect x="326" y="46.5" width="128" height="19" fill="#111111"/>
+  <text x="390" y="60.9" fill="#d9d9d9" text-anchor="middle">immediate buff</text>
+  <line x1="313" y1="278.5" x2="481" y2="278.5" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#rf8bf435a-arrow-5c5c7c)"/>
+  <rect x="345.5" y="253.5" width="103" height="19" fill="#111111"/>
+  <text x="397" y="267.9" fill="#d9d9d9" text-anchor="middle">data-driven</text>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>Doing both together gives an immediate feel win on Heart nodes AND hands us real numbers on multi-projectile + Hunger (and any other outlier nodes) before our next balance pass. What would change my mind: if you'd rather inspect the analytics report first before bumping Heart values.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-hearts-analytics" value="buff-hearts-and-analytics" data-label="Buff Heart upgrades (+10 → +20 HP, + small instant heal) AND build `tools/build-analytics.mjs`" data-key="a"><span><kbd>a</kbd> Buff Heart upgrades (+10 → +20 HP, + small instant heal) AND build <code>tools/build-analytics.mjs</code><span class="loc">~130 LOC</span><span class="tag">recommended</span><span class=sub>Makes Heart picks immediately tempting while giving us a repeatable pick-rate / efficiency dashboard from run logs.</span><span class=sub><b>Then:</b> We dispatch a small Heart-buff PR and a read-only run-analytics script.</span></span></label><label class="opt"><input type="radio" name="q-hearts-analytics" value="analytics-first" data-label="Build `tools/build-analytics.mjs` first; wait on Heart tuning until we see the numbers" data-key="s"><span><kbd>s</kbd> Build <code>tools/build-analytics.mjs</code> first; wait on Heart tuning until we see the numbers<span class="loc">~90 LOC</span><span class=sub>Zero sim churn until we see pick rates across Heart, Hunger, and multi-projectile builds.</span><span class=sub><b>Then:</b> We ship only the local analytics tool first and bring back the ranked table.</span></span></label><label class="opt"><input type="radio" name="q-hearts-analytics" value="buff-hearts-only" data-label="Just buff Heart upgrades (+10 → +20 HP) now; skip analytics tooling for now" data-key="d"><span><kbd>d</kbd> Just buff Heart upgrades (+10 → +20 HP) now; skip analytics tooling for now<span class="loc">~40 LOC</span><span class=sub>Fastest direct balance tweak.</span><span class=sub><b>Then:</b> We bump Heart node values in src/tree.gleam and skip the analytics script.</span></span></label><label class="opt defer"><input type="radio" name="q-hearts-analytics" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="hearts-analytics" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="hearts-analytics">Clear</button></div></section><section class="card" id="q-trial-room" data-qid="trial-room" data-type="single" data-title="Add a dedicated Trial / Gong sandbox room off the hub to practice &amp; test mechanics?" data-rec="hub-trial-door"><div class="head"><span class="num">4</span><h3>Add a dedicated Trial / Gong sandbox room off the hub to practice &amp; test mechanics?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>While testing Warrior's Landing Cancel you noted: 'we should have a trial/gong room explaining all these kinds of mechanics too. we could even use them to test the mechanics out without having to trek thru entire runs.'</p></div><div class="body"><p>Today the hub has 3 dummies, and lesson gongs live scattered across zone trailheads. A dedicated <b>Trial Room</b> door right in the hub (with selectable mechanic gongs — Landing Cancel, Hover, Air Shot, Charge, Pogo, Wall-Jump — plus live timing/trigger feedback and instant class/node toggles) doubles as both a great player tutorial and a super-fast playtest lab.</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="1144" height="255" viewBox="0 0 1144 255" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Hub Trial / Gong sandbox room</title>
+  <defs>
+    <marker id="rade25287-arrow-5c5c7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c5c7c"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1144" height="255" fill="#111111"/>
+  <path d="M48 104 H161 a8 8 0 0 1 8 8 V143 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V112 a8 8 0 0 1 8 -8 Z" fill="#f5f5f5" stroke="#616161"/>
+  <text x="104.5" y="132.4" fill="#d9d9d9" text-anchor="middle">Hub Basecamp</text>
+  <path d="M321 96 H459 a8 8 0 0 1 8 8 V151 a8 8 0 0 1 -8 8 H321 a8 8 0 0 1 -8 -8 V104 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="390" y="124.4" fill="#d9d9d9" text-anchor="middle">Trial Room door</text>
+  <text x="390" y="141.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Next to dummies</text>
+  <path d="M619 40 H1096 a8 8 0 0 1 8 8 V207 a8 8 0 0 1 -8 8 H619 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="802.5" y="68.4" fill="#d9d9d9" text-anchor="start">Sandbox arena</text>
+  <path d="M633 83 H1082 a8 8 0 0 1 8 8 V122 a8 8 0 0 1 -8 8 H633 a8 8 0 0 1 -8 -8 V91 a8 8 0 0 1 8 -8 Z" fill="#191728" stroke="#4f5367"/>
+  <text x="857.5" y="111.4" fill="#d9d9d9" text-anchor="middle">Gongs: Landing Cancel, Hover, Air Shot, Charge, Pogo</text>
+  <path d="M633 154 H1082 a8 8 0 0 1 8 8 V193 a8 8 0 0 1 -8 8 H633 a8 8 0 0 1 -8 -8 V162 a8 8 0 0 1 8 -8 Z" fill="#191728" stroke="#4f5367"/>
+  <text x="857.5" y="182.4" fill="#d9d9d9" text-anchor="middle">Live frame/trigger readout + zero-trek testing</text>
+  <line x1="169" y1="127.5" x2="313" y2="127.5" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#rade25287-arrow-5c5c7c)"/>
+  <line x1="467" y1="127.5" x2="611" y2="127.5" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#rade25287-arrow-5c5c7c)"/>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>A single hub Trial Room door pays for itself twice: newcomers can safely learn tricky moves like Landing Cancel and Hover on demand, and you (plus testers) can verify combat feel fixes in 10 seconds instead of playing 15 minutes into a run. What would change my mind: if you'd rather keep hub doors strictly to Normal / Hard run doors and put gongs beside the existing hub dummies.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-trial-room" value="hub-trial-door" data-label="Add a Hub Trial Room door with selectable mechanic gongs &amp; live feedback" data-key="a"><span><kbd>a</kbd> Add a Hub Trial Room door with selectable mechanic gongs &amp; live feedback<span class="loc">~240 LOC</span><span class="tag">recommended</span><span class=sub>Clean separate sandbox room off Basecamp for Landing Cancel, Hover, Air Shot, Charge, and Pogo drills.</span><span class=sub><b>Then:</b> We file and build a dedicated Trial Room off the hub with interactive mechanic gongs and dummy targets.</span></span></label><label class="opt"><input type="radio" name="q-trial-room" value="hub-dummy-corner" data-label="Keep everything in Basecamp: add a rotating mechanic gong right beside the hub dummies" data-key="s"><span><kbd>s</kbd> Keep everything in Basecamp: add a rotating mechanic gong right beside the hub dummies<span class="loc">~110 LOC</span><span class=sub>No extra door or room transition; smaller footprint.</span><span class=sub><b>Then:</b> We add a cycleable mechanic gong near the hub training dummies.</span></span></label><label class="opt"><input type="radio" name="q-trial-room" value="defer-trial" data-label="Park Trial Room until after balance mode / demo prep" data-key="d"><span><kbd>d</kbd> Park Trial Room until after balance mode / demo prep<span class="loc">~0 LOC</span><span class=sub>Keep focus on core run balance first.</span><span class=sub><b>Then:</b> We record the idea in backlog for post-demo polish.</span></span></label><label class="opt defer"><input type="radio" name="q-trial-room" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="trial-room" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="trial-room">Clear</button></div></section><section class="card" id="q-more-feats" data-qid="more-feats" data-type="multi" data-title="Running out of feats too fast: which new feat packs should we add? (multi-select)" data-rec="build-milestones,boss-mastery,combat-style"><div class="head"><span class="num">5</span><h3>Running out of feats too fast: which new feat packs should we add? (multi-select)</h3></div><div class="why"><span class="lbl">Zoom out</span><p>You noted at the hub feat board: 'we need to not run out of feats this fast, what else can we add.' LeapFrog 'Double Dip' is already dispatched in TRIP-660.</p></div><div class="body"><p>Pick whichever feat families sound most fun to chase across runs — each pack adds ~4–6 deterministic, tracked feats with Delta rewards and progress bars on the feat board.</p></div><div class="why"><span class="lbl">Why the recommendation</span><p>Combining Build Milestones (celebrating our brand-new Edge Perks &amp; Capstones!), Boss Mastery, and Class Tricks gives players both short-term in-room style goals and run-long build goals so the feat board stays juicy for dozens of runs. What would change my mind: if you want to keep feats tight and strictly skill-based (skipping build milestones).</p></div><div class="opts"><label class="opt"><input type="checkbox" name="q-more-feats" value="build-milestones" data-label="Build milestones (6 feats): unlock each Edge Perk, reach a Corner Capstone (15), reach Triangle (6/6/6), clear with a respec" data-key="a"><span><kbd>a</kbd> Build milestones (6 feats): unlock each Edge Perk, reach a Corner Capstone (15), reach Triangle (6/6/6), clear with a respec<span class="loc">~90 LOC</span><span class="tag">recommended</span><span class=sub>Directly rewards exploring today's new stat-steps rework.</span><span class=sub><b>Then:</b> We add 6 deterministic build-milestone feats to src/achievements.gleam.</span></span></label><label class="opt"><input type="checkbox" name="q-more-feats" value="boss-mastery" data-label="Boss mastery (6 feats): no-hit a boss, beat Thornmother/Foreman/Warden under 45 s, finish a boss with a crit or wall-splat" data-key="s"><span><kbd>s</kbd> Boss mastery (6 feats): no-hit a boss, beat Thornmother/Foreman/Warden under 45 s, finish a boss with a crit or wall-splat<span class="loc">~100 LOC</span><span class="tag">recommended</span><span class=sub>High-replayability skill badges for every zone boss.</span><span class=sub><b>Then:</b> We add 6 boss-mastery feats tracked cleanly in end-of-boss checks.</span></span></label><label class="opt"><input type="checkbox" name="q-more-feats" value="combat-style" data-label="Combat style &amp; tricks (6 feats): 5-pogo chain without landing, 3-enemy single swing, room clear with 100% air kills, nested secret finder" data-key="d"><span><kbd>d</kbd> Combat style &amp; tricks (6 feats): 5-pogo chain without landing, 3-enemy single swing, room clear with 100% air kills, nested secret finder<span class="loc">~110 LOC</span><span class="tag">recommended</span><span class=sub>Stylish moment-to-moment stunts alongside LeapFrog 'Double Dip'.</span><span class=sub><b>Then:</b> We add 6 combat-stunt &amp; secret-hunter feats with toast popups.</span></span></label><label class="opt"><input type="checkbox" name="q-more-feats" value="run-challenges" data-label="Run challenges (5 feats): win with 3 different classes, win on Hard, win without resting at a campfire, 10 gold pars in one run, 0-shop run" data-key="f"><span><kbd>f</kbd> Run challenges (5 feats): win with 3 different classes, win on Hard, win without resting at a campfire, 10 gold pars in one run, 0-shop run<span class="loc">~95 LOC</span><span class=sub>Long-horizon meta goals across multiple sessions.</span><span class=sub><b>Then:</b> We add 5 multi-run / challenge feats to the feat board.</span></span></label><label class="opt defer"><input type="checkbox" name="q-more-feats" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="more-feats" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="more-feats">Clear</button></div></section><section class="card" id="q-warrior-downair" data-qid="warrior-downair" data-type="single" data-title="Warrior down-attack near the floor (&#x27;land, then hit with the down attack&#x27;): how should it feel?" data-rec="cancel-on-touch"><div class="head"><span class="num">6</span><h3>Warrior down-attack near the floor ('land, then hit with the down attack'): how should it feel?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>In Trailhead you noted: 'weird that i land, then hit with the down attack. unclear how to improve it rn.'</p></div><div class="body"><p>Because greatsword down-air has a deliberate startup windup, pressing down-air close to the ground lets your feet touch the floor *before* the active hitbox frame fires — so you stand on the ground and then swing downward into the dirt.</p><p>Two classic platformer solutions (which pair directly with our new Landing Cancel true interrupt in TRIP-660):</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="947" height="432" viewBox="0 0 947 432" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Warrior down-attack when touching the floor</title>
+  <defs>
+    <marker id="r5e2e2908-arrow-5c5c7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c5c7c"/>
+    </marker>
+    <mask id="r5e2e2908-cut-1" maskUnits="userSpaceOnUse" x="0" y="0" width="947" height="432">
+      <rect x="0" y="0" width="947" height="432" fill="white"/>
+      <circle cx="210" cy="222.5" r="6.2" fill="black"/>
+    </mask>
+  </defs>
+  <rect x="0" y="0" width="947" height="432" fill="#111111"/>
+  <path d="M48 48 H287 a8 8 0 0 1 8 8 V87 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V56 a8 8 0 0 1 8 -8 Z" fill="#fff3e0" stroke="#e65100"/>
+  <text x="167.5" y="76.4" fill="#d9d9d9" text-anchor="middle">Down-air started near floor</text>
+  <path d="M471 40 H811 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H471 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#ffebee" stroke="#c62828"/>
+  <text x="641" y="68.4" fill="#d9d9d9" text-anchor="middle">Today: land, then hitbox fires on floor</text>
+  <text x="641" y="85.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Feels awkward</text>
+  <path d="M383 199 H899 a8 8 0 0 1 8 8 V238 a8 8 0 0 1 -8 8 H383 a8 8 0 0 1 -8 -8 V207 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="641" y="227.4" fill="#d9d9d9" text-anchor="middle">Option A: Cancel air hitbox on touch -&gt; instant ground swing</text>
+  <path d="M416.5 342 H865.5 a8 8 0 0 1 8 8 V381 a8 8 0 0 1 -8 8 H416.5 a8 8 0 0 1 -8 -8 V350 a8 8 0 0 1 8 -8 Z" fill="#fff3e0" stroke="#e65100"/>
+  <text x="641" y="370.4" fill="#d9d9d9" text-anchor="middle">Option B: Convert touch into brief ground-slam burst</text>
+  <line x1="295" y1="71.5" x2="463" y2="71.5" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r5e2e2908-arrow-5c5c7c)"/>
+  <rect x="353" y="46.5" width="52" height="19" fill="#111111"/>
+  <text x="379" y="60.9" fill="#d9d9d9" text-anchor="middle">today</text>
+  <path d="M 125 95 L 125 222.5 L 375 222.5" fill="none" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r5e2e2908-arrow-5c5c7c)"/>
+  <rect x="130.75" y="228.5" width="111" height="19" fill="#111111"/>
+  <text x="186.25" y="242.9" fill="#d9d9d9" text-anchor="middle">clean cancel</text>
+  <path d="M 210 95 L 210 365.5 L 408.5 365.5" fill="none" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r5e2e2908-arrow-5c5c7c)" mask="url(#r5e2e2908-cut-1)"/>
+  <rect x="163" y="371.5" width="94" height="19" fill="#111111"/>
+  <text x="210" y="385.9" fill="#d9d9d9" text-anchor="middle">slam burst</text>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>Canceling an unfinished down-air windup cleanly on ground touch (letting Landing Cancel chain straight into an immediate ground swing) matches Hollow Knight / Smash feel and eliminates the awkward 'swinging down while standing' look. What would change my mind: if you want a late down-air to feel like a chunky ground slam when it hits the floor.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-warrior-downair" value="cancel-on-touch" data-label="Cancel unfinished down-air windup on landing (chaining cleanly into Landing Cancel ground swing)" data-key="a"><span><kbd>a</kbd> Cancel unfinished down-air windup on landing (chaining cleanly into Landing Cancel ground swing)<span class="loc">~45 LOC</span><span class="tag">recommended</span><span class=sub>Never fires a downward aerial hitbox after your feet are already planted on the floor.</span><span class=sub><b>Then:</b> We cancel pre-active down-air on touchdown in src/game.gleam and test alongside Landing Cancel.</span></span></label><label class="opt"><input type="radio" name="q-warrior-downair" value="ground-slam-burst" data-label="Convert a late down-air touchdown into a tiny forward/ground slam puff" data-key="s"><span><kbd>s</kbd> Convert a late down-air touchdown into a tiny forward/ground slam puff<span class="loc">~75 LOC</span><span class=sub>Turns the timing overlap into an intentional weighty impact instead of canceling it.</span><span class=sub><b>Then:</b> We trigger a small ground-impact hitbox + dust burst when down-air lands mid-windup.</span></span></label><label class="opt"><input type="radio" name="q-warrior-downair" value="keep-as-is" data-label="Leave as-is until we test the new Landing Cancel interrupt (TRIP-660)" data-key="d"><span><kbd>d</kbd> Leave as-is until we test the new Landing Cancel interrupt (TRIP-660)<span class="loc">~0 LOC</span><span class=sub>Re-evaluate once Landing Cancel feels snappy.</span><span class=sub><b>Then:</b> No extra change until after TRIP-660 playtest.</span></span></label><label class="opt defer"><input type="radio" name="q-warrior-downair" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="warrior-downair" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="warrior-downair">Clear</button></div></section>
+<section class="card"><div class="head"><span class="num">+</span><h3>Anything else?</h3></div>
+<textarea data-note="_general" rows="3" placeholder="Optional."></textarea></section>
+<section class="card" id="outcard" hidden><div class="head"><h3>Your answers</h3></div>
+<p>If copying failed, select this text and copy it.</p><textarea id="out" readonly></textarea></section>
+</div>
+<div class="bar"><div class="in"><span id="status"></span>
+<button type="button" id="send">Send answers</button> <button type="button" id="copy" class="ghost">Copy answers as JSON (⌘C)</button></div></div>
+<dialog id="keys"><h3>Keyboard</h3><table>
+<tr><td><kbd>a</kbd> <kbd>s</kbd> <kbd>d</kbd> <kbd>f</kbd> <kbd>g</kbd> <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Pick the 1st-9th option of the highlighted question. Single choice moves on to the next unanswered question; multi choice toggles and stays.</td></tr>
+<tr><td><kbd>?</kbd></td><td>Defer the highlighted question</td></tr>
+<tr><td><kbd>n</kbd></td><td>Open the highlighted question's note</td></tr>
+<tr><td><kbd>N</kbd></td><td>Open the note of the question you just answered</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Leave a note (the highlight returns to the first unanswered question)</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous question, from a note too</td></tr>
+<tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Next / previous question</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>K</kbd></td><td>Open or close this sheet</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>C</kbd></td><td>Copy the answers as JSON (when no text is selected and you are not in a note)</td></tr>
+</table><p class="keys">The highlighted question is the first unanswered one, until you move.</p>
+<div class="row"><span></span><button type="button" class="ghost" id="keys-close">Close</button></div></dialog>
+<script id="meta" type="application/json">{"form": "dec20-playtest-decisions", "spec": "93eb930a50", "ids": ["paladin-heal", "lab-graduation", "hearts-analytics", "trial-room", "more-feats", "warrior-downair"]}</script>
+<script>
+(function () {
+  var META = JSON.parse(document.getElementById("meta").textContent);
+  var KEY = "decision-form:" + META.form + ":" + META.spec, store = null;
+  try { store = window.localStorage; store.getItem("x"); } catch (e) { store = null; }
+  var cards = Array.prototype.slice.call(document.querySelectorAll("section[data-qid]"));
+  function inputs(id) { return document.querySelectorAll('input[name="q-' + CSS.escape(id) + '"]'); }
+  function checked(id) { return Array.prototype.filter.call(inputs(id), function (x) { return x.checked; }); }
+  function note(id) { var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]');
+    return t ? t.value.replace(/^(\s*\n)+/, "").replace(/\s+$/, "") : ""; }
+  function card(id) { return document.getElementById("q-" + id); }
+  function state(id) { var c = checked(id), n = note(id);
+    if (c.some(function (x) { return x.value === "defer"; })) return "deferred";
+    return (c.length || n) ? "done" : "open"; }
+  function answer(id) {
+    var el = card(id), c = checked(id), n = note(id), rec = el.dataset.rec ? el.dataset.rec.split(",") : [];
+    var a = { title: el.dataset.title };
+    if (el.dataset.type === "multi") {
+      a.keys = c.map(function (x) { return x.dataset.key; });
+      a.choices = c.map(function (x) { return x.value; });
+      a.labels = c.map(function (x) { return x.dataset.label; });
+    } else if (el.dataset.type === "single") {
+      if (c.length) a.key = c[0].dataset.key;
+      a.choice = c.length ? c[0].value : (n ? "other" : null);
+      if (c.length) a.label = c[0].dataset.label;
+    }
+    if (rec.length) { a.recommended = el.dataset.type === "multi" ? rec : rec[0];
+      a.followed_recommendation = el.dataset.type === "multi"
+        ? JSON.stringify((a.choices || []).slice().sort()) === JSON.stringify(rec.slice().sort())
+        : a.choice === rec[0]; }
+    if (n) a.note = n;
+    return a; }
+  function json() { var answers = {}; META.ids.forEach(function (id) { answers[id] = answer(id); });
+    var out = { form: META.form, spec: META.spec, answered_at: new Date().toISOString(), answers: answers };
+    var g = note("_general"); if (g) out.note = g;
+    out.summary = { answered: META.ids.filter(function (id) { return state(id) === "done"; }).length,
+      deferred: META.ids.filter(function (id) { return state(id) === "deferred"; }),
+      unanswered: META.ids.filter(function (id) { return state(id) === "open"; }) };
+    return JSON.stringify(out, null, 2); }
+  // What the copy button gives: one line per question, `*` where the pick is not the recommendation, unanswered ones left out;
+  // a note's further lines follow indented by two spaces.
+  function compact() {
+    var lines = ["form " + META.form + " spec " + META.spec];
+    META.ids.forEach(function (id) { var a = answer(id), pick;
+      if (a.choices) pick = a.choices.length ? a.choices.join(",") : (a.note ? "other" : "-");
+      else if (a.choice === undefined) pick = a.note ? "text" : "-";
+      else pick = a.choice == null ? "-" : a.choice;
+      var off = a.recommended !== undefined && pick !== "-" && pick !== "defer" && pick !== "other" && !a.followed_recommendation;
+      if (pick === "-") return;
+      lines.push(id + ": " + pick + (off ? " *" : "") + (a.note ? " - " + a.note.replace(/\n/g, "\n  ") : "")); });
+    var g = note("_general"); if (g) lines.push("note: " + g.replace(/\n/g, "\n  "));
+    return lines.join("\n"); }
+  function snapshot() { var s = {};
+    META.ids.forEach(function (id) { s[id] = { c: checked(id).map(function (x) { return x.value; }), n: note(id) }; });
+    s._general = note("_general"); return JSON.stringify(s); }
+  // ?answers= mirrors the page, so the URL can be shared as a partly filled form.
+  // It is deflated and base64url-encoded: URL-escaped JSON is ~3x longer.
+  function pack(s) { return new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("deflate-raw")))
+    .arrayBuffer().then(function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }); }
+  function unpack(v) { var b = atob(v.replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
+  // Debounced: Safari throws once replaceState runs ~100 times in 10s, which typing a note would hit.
+  // seq keeps a slow, older pack from overwriting a newer one.
+  var timer = null, seq = 0;
+  function setParam() { clearTimeout(timer); timer = null; var mine = ++seq;
+    pack(snapshot()).then(function (v) { if (mine !== seq) return;
+      var u = new URL(location.href); u.searchParams.set("answers", v); history.replaceState(null, "", u); }); }
+  function save() { clearTimeout(timer); timer = setTimeout(setParam, 300);
+    if (!store) return; try { store.setItem(KEY, snapshot()); } catch (e) {} }
+  function load(raw) { try { var s = JSON.parse(raw);
+    META.ids.forEach(function (id) { if (!s[id]) return;
+      inputs(id).forEach(function (x) { x.checked = s[id].c.indexOf(x.value) >= 0; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = s[id].n || ""; });
+    var g = document.querySelector('textarea[data-note="_general"]'); if (g && s._general) g.value = s._general;
+  } catch (e) {} }
+  function refresh() { var done = 0, def = 0;
+    META.ids.forEach(function (id) { var st = state(id);
+      if (st === "done") done++; if (st === "deferred") def++;
+      document.querySelectorAll('[data-nav="' + CSS.escape(id) + '"]').forEach(function (a) {
+        a.classList.toggle("done", st === "done"); a.classList.toggle("deferred", st === "deferred"); });
+      card(id).classList.toggle("done", st === "done"); card(id).classList.toggle("deferred", st === "deferred");
+      var q = card(id).querySelector(".qstate"); q.textContent = st === "open" ? "" : st; });
+    document.getElementById("status").textContent = done + " answered, " + def + " deferred, "
+      + (META.ids.length - done - def) + " open of " + META.ids.length;
+    save(); }
+  function here(id) { document.querySelectorAll("aside.minimap a").forEach(function (a) {
+      a.classList.toggle("current", a.dataset.nav === id); }); }
+  // While scrolling, the current question is the first card whose bottom is still below the sticky bar.
+  var ticking = false;
+  function follow() { ticking = false;
+    var top = cards.filter(function (c) { return c.getBoundingClientRect().bottom > 80; })[0];
+    if (top) here(top.dataset.qid); }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(follow); } },
+    { passive: true });
+  follow();
+  // A radio cannot be unchecked by a click, so remember whether it was checked before the click.
+  var was = null;
+  document.addEventListener("pointerdown", function (e) { var l = e.target.closest && e.target.closest("label.opt");
+    var r = l && l.querySelector("input[type=radio]"); was = r && r.checked ? r : null; });
+  document.addEventListener("click", function (e) {
+    var clear = e.target.closest && e.target.closest("[data-clear]");
+    if (clear) { var id = clear.dataset.clear; inputs(id).forEach(function (x) { x.checked = false; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = ""; refresh(); return; }
+    var l = e.target.closest && e.target.closest("label.opt"), r = l && l.querySelector("input[type=radio]");
+    if (r && was === r) { setTimeout(function () { r.checked = false; refresh(); }, 0); } was = null; });
+  document.addEventListener("change", refresh);
+  document.addEventListener("input", refresh);
+  document.getElementById("copy").addEventListener("click", function () {
+    var t = compact(), out = document.getElementById("out"), status = document.getElementById("status");
+    out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    function fallback() { out.focus(); out.select(); status.textContent = "Copy failed: select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { status.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else fallback(); });
+  document.getElementById("send").addEventListener("click", function () {
+    var t = compact(), btn = this, st = document.getElementById("status");
+    if (t.split("\n").length < 2) { st.textContent = "Pick at least one answer first."; return; }
+    btn.disabled = true; st.textContent = "Sending…"; setParam();
+    fetch("/api/three-corners-answers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ form: META.form, answers: { text: t } }) })
+      .then(function (r) { if (!r.ok) throw new Error("the server said " + r.status); st.textContent = "Sent. Thanks! You can change answers and send again; the newest counts."; })
+      .catch(function (e) { st.textContent = "Send failed (" + e.message + "). Use Copy and paste it to hq."; })
+      .then(function () { btn.disabled = false; }); });
+  // Keyboard. The target is the question you moved to with j/k; otherwise the first unanswered one.
+  // a s d f g h j k l pick that question's nth option (multi: toggle, and stay until an arrow key), ? defers it, n opens its note.
+  // After answering a single-choice question, the target moves on to the next unanswered one.
+  var cur = -1;
+  function firstOpen() { for (var i = 0; i < cards.length; i++) if (state(cards[i].dataset.qid) === "open") return i; return -1; }
+  function target() { return cur >= 0 ? cur : firstOpen(); }
+  function mark(scroll) { var t = target();
+    cards.forEach(function (c, j) { c.classList.toggle("focus", j === t); });
+    if (t >= 0) here(cards[t].dataset.qid);
+    if (scroll && t >= 0) cards[t].scrollIntoView({ block: "center", behavior: "smooth" }); }
+  var last = -1;
+  function pick(input) { var c = input.closest("section[data-qid]"); last = cards.indexOf(c);
+    if (input.type === "checkbox") { input.checked = !input.checked; cur = cards.indexOf(c); refresh(); mark(false); return; }
+    input.checked = true; refresh(); cur = -1; mark(true); }
+  // Cmd/Ctrl+C with nothing selected (and not in a note) copies the answers, the same as the button.
+  document.addEventListener("copy", function (e) {
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "TEXTAREA" || tag === "INPUT" || String(window.getSelection()) !== "") return;
+    var t = compact(); e.clipboardData.setData("text/plain", t); e.preventDefault();
+    var out = document.getElementById("out"); out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    var open = META.ids.filter(function (id) { return state(id) === "open"; }).length;
+    document.getElementById("status").textContent = "Copied" + (open ? " (" + open + " still open)" : "") + ". Paste it into the chat."; });
+  var sheet = document.getElementById("keys");
+  document.getElementById("keys-close").addEventListener("click", function () { sheet.close(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+      if (sheet.open) sheet.close(); else sheet.showModal(); e.preventDefault(); return; }
+    if (sheet.open) return;
+    // Tab / Shift+Tab move the highlight one question, from a note too (leaving it).
+    if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.target.tagName === "TEXTAREA") e.target.blur();
+      var from = target() < 0 ? (e.shiftKey ? cards.length : -1) : target();
+      cur = Math.max(0, Math.min(cards.length - 1, from + (e.shiftKey ? -1 : 1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "Escape" && e.target.tagName === "TEXTAREA") { e.target.blur(); cur = -1; mark(true); return; }
+    if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = target();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { var base = t < 0 ? 0 : t;
+      cur = Math.max(0, Math.min(cards.length - 1, base + (e.key === "ArrowDown" ? 1 : -1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "N" && last >= 0) { var lt = cards[last].querySelector("textarea"); if (lt) { cur = last; mark(true); lt.focus(); e.preventDefault(); } return; }
+    if (t < 0) return;
+    var el = cards[t];
+    if (e.key === "n") { var ta = el.querySelector("textarea"); if (ta) { ta.focus(); e.preventDefault(); } return; }
+    if (e.key === "?") { var d = el.querySelector('input[value="defer"]'); if (d) { pick(d); e.preventDefault(); } return; }
+    var i = "asdfghjkl".indexOf(e.key);
+    if (i >= 0) { var opts = el.querySelectorAll(".opt:not(.defer) input"); if (opts[i]) { pick(opts[i]); e.preventDefault(); } } });
+  // Clicking anywhere in a question makes it the target. A radio click then hands it on (below).
+  document.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest("section[data-qid]");
+    if (c) { cur = cards.indexOf(c); mark(false); } });
+  // Clicking an option hands the target back to "first unanswered".
+  // Any option change (mouse included) also records the question N reopens.
+  document.addEventListener("change", function (e) { if (!e.target.matches || !e.target.matches(".opt input")) return;
+    last = cards.indexOf(e.target.closest("section[data-qid]"));
+    if (e.target.type === "radio") { cur = -1; mark(false); } });
+  var param = new URLSearchParams(location.search).get("answers"), bad = false;
+  Promise.resolve(param).then(function (v) { return v && unpack(v); }).catch(function () { bad = true; return null; }).then(function (fromUrl) {
+    load(fromUrl || (store && store.getItem(KEY)) || "{}"); refresh(); mark(false);
+    if (bad) document.getElementById("status").textContent = "This link's answers could not be read; showing your saved answers."; });
+})();
+</script>
+</body>
+</html>
