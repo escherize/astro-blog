@@ -26,16 +26,19 @@
         --ts: 1; /* the text size (TRIP-346, settings.js): 1, 1.25 or 1.5 */
       }
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b0b; }
+      /* hide PC mouse cursor over the game canvas during active play (TRIP-658); HUD controls & overlays show it */
+      body.hide-cursor, body.hide-cursor > canvas { cursor: none; }
       /* laid out for a 760 px high screen (main.js REF_H); main.js sizes it to the game's rectangle and scales it.
          Text is 16 px at least (TRIP-220: 16.8 px on a Steam Deck's 800 px screen). A bigger text size
          (TRIP-346) makes it a smaller box scaled up more: 507 px high at 150%, so the cards below fit that.
          A transform makes it the box its fixed children sit in, so they move and scale with it. */
       #ui { position: fixed; left: 0; top: 0; width: 1216px; height: 760px; transform-origin: 0 0; pointer-events: none; container-type: size; }
-      #ui > * { pointer-events: auto; }
-      #ui > .float, #ui > #mini, #ui > #runup, #ui > #crouchring, #ui > #holdring, #ui > #speech, #ui > #vignette, #ui > #veil { pointer-events: none; }
+      #ui > * { pointer-events: auto; cursor: default; }
+      #ui > #room, #ui > .float, #ui > #mini, #ui > #runup, #ui > #crouchring, #ui > #holdring, #ui > #speech, #ui > #vignette, #ui > #veil { pointer-events: none; }
+      #room .row, #par-tip { pointer-events: auto; cursor: default; }
       .sticker { background: #fff; border: 3px solid var(--ink); border-radius: 14px; color: var(--body); font: var(--text); }
       #fatal { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 99;
-        width: min(30rem, 86vw); padding: 1rem 1.25rem; }
+        width: min(30rem, 86vw); padding: 1rem 1.25rem; cursor: default; }
       /* the start screen (TRIP-183): the title over warm paper while every picture loads, then the title
          menu (TRIP-343, landing.js). main.js fills the bar, adds .ready, and .gone while you play (Quit to
          title shows it again). The title sits about where centring put it, and an open fold (TRIP-284)
@@ -320,10 +323,13 @@
       .lvl.platinum { color: #eef4fb; }
       .lvl.jackpot { color: #ffd54f; font-size: 28px; -webkit-text-stroke: 7px var(--ink); text-shadow: 0 3px 0 var(--ink); } /* (TRIP-257: inked to read on its gold flare) */
       .lvl.clutch { color: #ff7043; font-size: 30px; } /* (TRIP-257: a narrow escape, louder than the stamp under it) */
-      /* an attack signature's payoff word (TRIP-593): a crit's size and ink, popped like the level banner, above the foe's bar;
-         a wall splat in the open-guard orange, a finisher in gold */
-      .float.payoff { color: #ffd54f; font-size: 40px; -webkit-text-stroke: 8px var(--ink); text-shadow: 0 4px 0 var(--ink); animation: levelup 0.9s ease-out forwards; }
-      .float.payoff.splat { color: #ff7043; font-size: 34px; }
+      /* an attack signature's payoff word (TRIP-593, TRIP-658): a crit's size and ink, popped like the level banner, above the foe's bar;
+         a wall splat in the open-guard orange with a clarifying wall-pin subtitle, a finisher in gold */
+      .float.payoff { color: #ffd54f; font-size: 40px; -webkit-text-stroke: 8px var(--ink); text-shadow: 0 4px 0 var(--ink); animation: levelup 1.5s ease-out forwards; text-align: center; white-space: nowrap; }
+      .float.payoff small { display: block; margin-top: 2px; font: 800 16px/1.1 Nunito, system-ui; color: #fff7e6; -webkit-text-stroke: 4px var(--ink); text-shadow: 0 2px 0 var(--ink); }
+      .float.payoff.splat { color: #ff7043; font-size: 34px; animation-duration: 1.6s; }
+      /* longer combat callouts (feats, tricks, rewards): hold clearly before fading */
+      .float.callout { animation: levelfade 2.2s linear forwards; }
       /* the LEVEL banner (TRIP-29): big and gold, it pops, holds a moment, then rises away */
       .levelup { color: #ffd54f; font-size: 48px; -webkit-text-stroke: 9px var(--ink); text-shadow: 0 5px 0 var(--ink); animation: levelup 1.3s ease-out forwards; }
       @keyframes levelup {
@@ -344,7 +350,11 @@
       /* a corner trained at a Camp's fire (TRIP-359): the gain, in its corner's colour (main.js), pops and rises off inside the juice's 0.9 s */
       .float.train { font-size: 40px; -webkit-text-stroke: 8px var(--ink); text-shadow: 0 4px 0 var(--ink); animation: levelup 0.9s ease-out forwards; }
       #dashhint { display: none; animation: none; left: 0; top: 0; } /* (no z-index: a card covers it, TRIP-368) */
-      @keyframes rise { to { transform: translate(-50%, -260%); opacity: 0; } }
+      @keyframes rise {
+        0% { opacity: 1; }
+        62% { transform: translate(-50%, -180%); opacity: 1; }
+        100% { transform: translate(-50%, -260%); opacity: 0; }
+      }
 
       /* world labels: doors and statues as small white pills */
 
@@ -373,15 +383,80 @@
       #speech b.tag span { margin-left: 12px; font: 700 1rem/1.2 Nunito, system-ui; opacity: 0.85; }
 
       /* run summary */
-      /* the Camp's choice (TRIP-169): a sticker card of two (or three) cards */
-      #camp { position: fixed; top: 20%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; }
+      /* the Camp's choice (TRIP-169, TRIP-659): a sticker card of two (or three) cards + live Train overlay */
+      #camp { position: fixed; top: 20%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; max-width: 96cqw; }
+      #camp.train-view { top: 8%; width: min(780px, 96cqw); }
       #camp h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--red); border-bottom: 3px solid var(--ink); }
       #camp .dim { margin: 8px 18px; color: var(--section); font-size: 1rem; }
       #camp .cards { display: flex; gap: 12px; padding: 4px 18px; justify-content: center; }
-      #camp .card { width: 210px; padding: 10px 12px; background: var(--page); border: 3px solid var(--ink); border-radius: 12px; font: var(--text); color: var(--body); cursor: pointer; text-align: left; }
-      #camp .card b { display: block; font: var(--title); color: var(--strong); font-size: 1.15rem; margin-bottom: 4px; }
+      #camp .card { width: 210px; padding: 10px 12px; background: var(--page); border: 3px solid var(--ink); border-radius: 12px; font: var(--text); color: var(--body); cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+      #camp .card b { display: block; font: var(--title); color: var(--strong); font-size: 1.15rem; margin-bottom: 2px; }
+      #camp .card .root-stats { display: block; margin-top: 2px; font: 800 0.85rem/1.2 Nunito, system-ui; color: var(--section); }
       #camp .card.on { background: #fff3cf; box-shadow: 0 0 0 3px var(--gold); }
       #camp .card.off { opacity: 0.45; cursor: default; }
+      #camp .stats-bar { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 0 18px 8px; }
+      #camp .stat-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px; background: #f4ece2; border: 2px solid rgba(59, 43, 37, 0.28); font: 700 0.92rem/1.2 Nunito, system-ui; color: var(--body); }
+      #camp .stat-chip b { font: 800 1rem/1 "Baloo 2", system-ui; color: var(--strong); }
+      #camp .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink); flex: none; }
+      #camp .fighter .dot, #camp .dot.fighter { background: var(--red); }
+      #camp .rogue .dot, #camp .dot.rogue { background: var(--green); }
+      #camp .mage .dot, #camp .dot.mage { background: #5a5fd6; }
+      #camp.train-view .card.axis { flex: 1 1 0; width: auto; min-width: 0; padding: 9px 11px; }
+      #camp .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+      #camp .card-head b { margin-bottom: 0; }
+      #camp .card-head .shift { font: 800 0.95rem/1 "Baloo 2", system-ui; font-style: normal; color: var(--strong); background: #efe5d8; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+      #camp .card.axis.fighter .card-head b { color: #9c2b24; }
+      #camp .card.axis.rogue .card-head b { color: #2a6e20; }
+      #camp .card.axis.mage .card-head b { color: #363aa6; }
+      #camp .step-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+      #camp .band { display: inline-block; font: 800 0.8rem/1.1 Nunito, system-ui; color: var(--strong); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+      #camp .band.home { background: #9be564; }
+      #camp .band.shared { background: #ffe08a; }
+      #camp .band.far { background: #ffb3b3; }
+      #camp .pips { display: inline-flex; gap: 2px; align-items: center; }
+      #camp .pip { width: 8px; height: 8px; border-radius: 2px; border: 1.5px solid var(--ink); background: #fff; box-sizing: border-box; }
+      #camp .pip.on { background: var(--gold); }
+      #camp .pip.next { background: #9be564; border-color: #2a6e20; }
+      #camp .pip-bar { position: relative; display: inline-block; width: 64px; height: 9px; border-radius: 4px; border: 1.5px solid var(--ink); background: #fff; overflow: hidden; }
+      #camp .pip-bar .fill-next { position: absolute; inset: 0 auto 0 0; background: #9be564; }
+      #camp .pip-bar .fill-now { position: absolute; inset: 0 auto 0 0; background: var(--gold); }
+      #camp .step-hint { display: block; font: 700 0.88rem/1.2 Nunito, system-ui; color: var(--section); }
+      #camp .step-hint.hit { color: #1d5b2a; font-weight: 800; }
+      #camp .prox-hint { display: block; font: 700 0.84rem/1.2 Nunito, system-ui; color: var(--body); }
+      #camp .prox-hint.unlock { color: #8a5a00; font-weight: 800; background: #fdf0cf; border: 1.5px solid var(--gold); border-radius: 8px; padding: 2px 7px; }
+      #camp .explain { display: block; font: 600 0.84rem/1.25 Nunito, system-ui; color: var(--section); margin-top: auto; padding-top: 2px; }
+      #camp .goals-panel { margin: 8px 18px 2px; padding: 7px 10px; background: #f4ece2; border: 2px solid rgba(59, 43, 37, 0.25); border-radius: 10px; display: flex; flex-direction: column; gap: 5px; }
+      #camp .goal-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      #camp .row-tag { font: 800 0.78rem/1 Nunito, system-ui; color: var(--section); text-transform: uppercase; letter-spacing: 0.03em; min-width: 78px; text-align: left; }
+      #camp .goal-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: #f9f4ed; border: 1.5px solid rgba(59, 43, 37, 0.25); font: 700 0.82rem/1.2 Nunito, system-ui; color: var(--section); }
+      #camp .goal-chip .dots { display: inline-flex; gap: 2px; }
+      #camp .goal-chip .dot { width: 7px; height: 7px; border-width: 1px; }
+      #camp .goal-chip b { font: 800 0.84rem/1.1 Nunito, system-ui; color: var(--body); }
+      #camp .goal-chip small { font: 700 0.78rem/1.1 Nunito, system-ui; color: var(--section); font-variant-numeric: tabular-nums; }
+      #camp .goal-chip.lit { background: #fdf0cf; border-color: var(--ink); color: var(--strong); }
+      #camp .goal-chip.lit b, #camp .goal-chip.lit small { color: #8a5a00; }
+      #camp .goal-chip.will-unlock { background: #fff3cf; border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); color: var(--strong); }
+      #camp .goal-chip.will-unlock b { color: #8a5a00; }
+      #camp .goal-chip.will-advance { background: #fff; border-color: var(--ink); color: var(--strong); }
+      #camp .goal-chip.will-advance b { color: var(--strong); }
+      /* rest-stop Mayor/Mentor dialog (TRIP-659, mentorscreen.js) */
+      #mentor { position: fixed; top: 16%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; width: min(720px, 94cqw); }
+      #mentor h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--teal); border-bottom: 3px solid var(--ink); }
+      #mentor .dim { margin: 8px 18px; color: var(--section); font-size: 1rem; }
+      #mentor .notice { margin: 6px 18px; padding: 6px 12px; background: #e7f7d6; border: 2px solid var(--ink); border-radius: 10px; font: 800 0.95rem/1.25 Nunito, system-ui; color: #1d5b2a; }
+      #mentor .cards { display: flex; gap: 12px; padding: 4px 18px; justify-content: center; }
+      #mentor .card { flex: 1 1 0; min-width: 0; padding: 10px 12px; background: var(--page); border: 3px solid var(--ink); border-radius: 12px; font: var(--text); color: var(--body); cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+      #mentor .card b { display: block; font: var(--title); color: var(--strong); font-size: 1.1rem; }
+      #mentor .card small { display: block; margin-top: auto; padding-top: 4px; font: 800 0.82rem/1.1 Nunito, system-ui; color: var(--teal); }
+      #mentor .card.on { background: #fff3cf; box-shadow: 0 0 0 3px var(--gold); }
+      #mentor .card.off { opacity: 0.5; cursor: default; }
+      #mentor .confirm-copy { margin: 8px 22px 0; color: var(--strong); font: 700 1rem/1.35 Nunito, system-ui; }
+      #mentor .confirm-copy.dim { color: var(--section); font-weight: 600; }
+      #mentor .confirm-row { display: flex; justify-content: center; gap: 12px; margin: 14px 18px 6px; }
+      #mentor .btn { padding: 8px 18px; background: var(--page); border: 3px solid var(--ink); border-radius: 999px; font: 800 1.05rem/1.1 "Baloo 2", system-ui; color: var(--strong); cursor: pointer; }
+      #mentor .btn.go { background: #e7f7d6; color: #1d5b2a; }
+      #mentor .btn.go.warn { background: #fff3cf; color: #8a5a00; }
+      #mentor .btn.on { box-shadow: 0 0 0 3px var(--gold); }
       /* the room you walked into, and the gate shutting behind you (TRIP-204): a card at the top that
          holds long enough to read, not a quick float over the player (main.js arrive) */
       #arrive { position: fixed; top: 150px; left: 50%; transform: translateX(-50%) scale(0.95); padding: 8px 26px 10px; text-align: center;
@@ -463,8 +538,13 @@
       /* a big text size (TRIP-346) leaves #ui 608 px high at 125% and 507 at 150%: the hub's cards move
          up and close their gaps to fit, the feat board widens, and the tally starts higher (main.js shrinks one still too tall) */
       @container (max-height: 640px) {
-        #shop, #feats { top: 8px; }
-        #shop h2, #feats h2, #summary h2 { padding: 6px 18px; }
+        #shop, #feats, #camp.train-view, #mentor { top: 8px; }
+        #shop h2, #feats h2, #summary h2, #camp h2, #mentor h2 { padding: 6px 18px; }
+        #camp.train-view .dim, #mentor .dim { margin: 4px 14px; }
+        #camp.train-view .stats-bar { margin: 0 14px 4px; gap: 6px; }
+        #camp.train-view .cards, #mentor .cards { gap: 8px; padding: 2px 14px; }
+        #camp.train-view .card.axis { padding: 6px 9px; gap: 2px; }
+        #camp.train-view .goals-panel { margin: 5px 14px 2px; padding: 5px 8px; gap: 3px; }
         #shop .bank { margin-top: 6px; }
         #shop .wall { padding: 8px 18px 4px; }
         #shop .dim { margin-bottom: 8px; }
@@ -624,26 +704,29 @@
       #chest-reveal .chest-card.tier-epic { background: linear-gradient(180deg, #fffdf7 0%, #f6f2ff 100%);
         box-shadow: 0 0 0 4px #ffd242, 0 0 0 8px var(--ink), 0 14px 0 var(--ink), 0 24px 60px rgba(90, 95, 214, 0.46); }
       #chest-reveal .chest-banner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-        padding: 8px 16px; background: var(--gold); color: var(--strong); border-bottom: 3px solid var(--ink);
+        padding: 8px 16px; background: linear-gradient(90deg, #d89618 0%, #f5c955 50%, #d89618 100%); color: var(--strong); border-bottom: 3px solid var(--ink);
         font: 800 1.05rem/1.1 "Baloo 2", system-ui; overflow: hidden; }
       #chest-reveal .tier-double .chest-banner { background: linear-gradient(90deg, #e0a21b 0%, #f8cf52 50%, #e0a21b 100%); }
       #chest-reveal .tier-epic .chest-banner { background: linear-gradient(90deg, #4b4fc4 0%, #6d69e6 50%, #4b4fc4 100%); color: #fff; }
-      #chest-reveal .tier-double .chest-banner::after, #chest-reveal .tier-epic .chest-banner::after {
+      #chest-reveal .chest-banner::after {
         content: ""; position: absolute; inset: 0; width: 42%; pointer-events: none;
-        background: linear-gradient(110deg, transparent 10%, rgba(255, 255, 255, 0.55) 50%, transparent 90%);
-        animation: chestSheen 2.1s ease-in-out infinite; }
+        background: linear-gradient(110deg, transparent 10%, rgba(255, 255, 255, 0.52) 50%, transparent 90%);
+        animation: chestSheen 2.2s ease-in-out infinite; }
       #chest-reveal .chest-stars { letter-spacing: 2px; font-size: 1.1rem; }
       #chest-reveal .tier-epic .chest-stars { color: #ffd242; }
       #chest-reveal .chest-badge { text-transform: uppercase; letter-spacing: 0.05em; font-size: 1.05rem; }
-      #chest-reveal .chest-odds { font: 800 0.88rem/1 Nunito, system-ui; padding: 3px 9px; border-radius: 999px;
-        background: #fff; color: var(--strong); border: 2px solid var(--ink); }
-      #chest-reveal .chest-hero { display: flex; align-items: center; justify-content: center; margin: 8px auto 2px; width: 138px; height: 118px; }
-      #chest-reveal .chest-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 0 rgba(59, 43, 37, 0.22)); }
-      #chest-reveal .chest-hero.shut .chest-svg { animation: chestRattle 0.32s ease-in-out infinite; }
+      #chest-reveal .chest-hero { position: relative; display: flex; align-items: center; justify-content: center; margin: 8px auto 2px; width: 138px; height: 118px; }
+      #chest-reveal .chest-hero.open::before { content: ""; position: absolute; inset: -14px; border-radius: 50%; pointer-events: none;
+        background: radial-gradient(circle, rgba(255, 224, 118, 0.55) 0%, rgba(255, 210, 66, 0.16) 52%, transparent 72%);
+        animation: chestGlow 1.9s ease-in-out infinite; }
+      #chest-reveal .tier-epic .chest-hero.open::before {
+        background: radial-gradient(circle, rgba(255, 224, 118, 0.6) 0%, rgba(125, 120, 240, 0.25) 52%, transparent 74%); }
+      #chest-reveal .chest-svg { position: relative; z-index: 1; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 0 rgba(59, 43, 37, 0.22)); }
+      #chest-reveal .chest-hero.shut .chest-svg { animation: chestRattle 0.3s ease-in-out infinite; }
       #chest-reveal[data-tier="double"] .chest-hero.shut .chest-svg { animation-duration: 0.24s; }
       #chest-reveal[data-tier="epic"] .chest-hero.shut .chest-svg { animation-duration: 0.18s; }
-      #chest-reveal .chest-hero.open .chest-svg { animation: chestPop 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) both; }
-      #chest-reveal .tier-epic .chest-hero.open .chest-svg { animation: chestPop 0.52s cubic-bezier(0.22, 1.45, 0.36, 1) both, chestFloat 2.4s ease-in-out 0.52s infinite; }
+      #chest-reveal .chest-hero.open .chest-svg { animation: chestPop 0.48s cubic-bezier(0.22, 1.42, 0.36, 1) both, chestFloat 2.4s ease-in-out 0.48s infinite; }
+      #chest-reveal .tier-epic .chest-hero.open .chest-svg { animation: chestPop 0.52s cubic-bezier(0.22, 1.45, 0.36, 1) both, chestFloat 2.2s ease-in-out 0.52s infinite; }
       #chest-reveal .chest-title { margin: 2px 16px 0; font: 800 1.65rem/1.08 "Baloo 2", system-ui; color: var(--strong); }
       #chest-reveal .tier-double .chest-title { color: #2b4a1e; }
       #chest-reveal .tier-epic .chest-title { color: #3d3aa8; }
@@ -673,8 +756,9 @@
       @keyframes chestPop { 0% { transform: scale(0.82, 1.18); } 45% { transform: scale(1.12, 0.92); } 100% { transform: scale(1, 1); } }
       @keyframes chestFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
       @keyframes chestSheen { 0% { transform: translateX(-160%); } 55%, 100% { transform: translateX(340%); } }
+      @keyframes chestGlow { 0%, 100% { transform: scale(0.95); opacity: 0.78; } 50% { transform: scale(1.08); opacity: 1; } }
       :root.calm #chest-reveal .chest-card, :root.calm #chest-reveal .chest-svg,
-      :root.calm #chest-reveal .chest-banner::after { animation: none !important; }
+      :root.calm #chest-reveal .chest-banner::after, :root.calm #chest-reveal .chest-hero.open::before { animation: none !important; }
       :root.calm #chest-reveal .chest-chip { transition: none; }
       /* less motion: the Options screen's Reduce motion, which starts from the system's (settings.js) */
       :root.calm .float { animation-name: levelfade; } /* text over the world holds still, then fades (it used to vanish at once) */
