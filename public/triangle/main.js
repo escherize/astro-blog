@@ -96903,6 +96903,296 @@ function createChestReveal({
 }
 __name(createChestReveal, "createChestReveal");
 
+// world-events.js
+var FLOURISH_SOUND = Object.freeze({
+  Quake: "wave.shock",
+  Stab: "hit.heavy",
+  Rend: "hit.heavy",
+  Launch: "jump.air"
+});
+var PAYING_REWARDS = /* @__PURE__ */ new Set([kind_name(new RedShrine()), kind_name(new Dangerous())]);
+function overlapRect(px, py, pw, ph2, q2) {
+  return px < q2.x + q2.w && px + pw > q2.x && py < q2.y + q2.h && py + ph2 > q2.y;
+}
+__name(overlapRect, "overlapRect");
+function containsDied(events) {
+  if (Array.isArray(events)) {
+    for (let i2 = 0; i2 < events.length; i2++) if (events[i2] instanceof Died) return true;
+    return false;
+  }
+  for (let cur = events; cur instanceof NonEmpty; cur = cur.tail) {
+    if (cur.head instanceof Died) return true;
+  }
+  return false;
+}
+__name(containsDied, "containsDied");
+function findEnemyById(enemies, id3) {
+  if (Array.isArray(enemies)) {
+    for (let i2 = 0; i2 < enemies.length; i2++) if (enemies[i2].id === id3) return enemies[i2];
+    return void 0;
+  }
+  for (let cur = enemies; cur instanceof NonEmpty; cur = cur.tail) {
+    if (cur.head.id === id3) return cur.head;
+  }
+  return void 0;
+}
+__name(findEnemyById, "findEnemyById");
+function findEnemyByX(enemies, x2) {
+  if (Array.isArray(enemies)) {
+    for (let i2 = 0; i2 < enemies.length; i2++) if (enemies[i2].x === x2) return enemies[i2];
+    return void 0;
+  }
+  for (let cur = enemies; cur instanceof NonEmpty; cur = cur.tail) {
+    if (cur.head.x === x2) return cur.head;
+  }
+  return void 0;
+}
+__name(findEnemyByX, "findEnemyByX");
+function findOffEnemy(enemies, id3, box3, enemyBody) {
+  if (Array.isArray(enemies)) {
+    for (let i2 = 0; i2 < enemies.length; i2++) {
+      const e2 = enemies[i2];
+      if (e2.id === id3 && overlapRect(box3.x, box3.y, box3.w, box3.h, enemyBody(e2))) return e2;
+    }
+    return void 0;
+  }
+  for (let cur = enemies; cur instanceof NonEmpty; cur = cur.tail) {
+    const e2 = cur.head;
+    if (e2.id === id3 && overlapRect(box3.x, box3.y, box3.w, box3.h, enemyBody(e2))) return e2;
+  }
+  return void 0;
+}
+__name(findOffEnemy, "findOffEnemy");
+function hasChargingThornmother(enemies, x2, y2, enemyBody) {
+  const px = x2 - width2 / 2;
+  const py = y2 - height2;
+  if (Array.isArray(enemies)) {
+    for (let i2 = 0; i2 < enemies.length; i2++) {
+      const e2 = enemies[i2];
+      if (e2.kind.constructor.name === "Thornmother" && e2.mode.constructor.name === "Charging" && e2.vx !== 0 && overlapRect(px, py, width2, height2, enemyBody(e2))) {
+        return true;
+      }
+    }
+    return false;
+  }
+  for (let cur = enemies; cur instanceof NonEmpty; cur = cur.tail) {
+    const e2 = cur.head;
+    if (e2.kind.constructor.name === "Thornmother" && e2.mode.constructor.name === "Charging" && e2.vx !== 0 && overlapRect(px, py, width2, height2, enemyBody(e2))) {
+      return true;
+    }
+  }
+  return false;
+}
+__name(hasChargingThornmother, "hasChargingThornmother");
+function createEventRouter(deps) {
+  const {
+    play: play2,
+    fx: fx2,
+    post: post2,
+    pops: pops2,
+    flares: flares2,
+    haloes: haloes2,
+    bitten: bitten2,
+    damageText: damageText2,
+    floatText: floatText2,
+    arrive: arrive2,
+    levelBannerMs = 1300,
+    startDeath: startDeath2,
+    getDeath,
+    onLevelUp: onLevelUp2,
+    onHurt: onHurt2,
+    onHeal: onHeal2,
+    onYouBitten,
+    onPointsFrom,
+    onDoorInto,
+    drawHudLabels: drawHudLabels2,
+    hideSummary,
+    showSummary: showSummary2,
+    onRunWon,
+    forgedCard: forgedCard2,
+    stampText: stampText2,
+    stackPlatinum: stackPlatinum2,
+    popTokens: popTokens2,
+    orbPop: orbPop2,
+    jackpot: jackpot3,
+    wished: wished2,
+    crumbleWall: crumbleWall2,
+    onSwept,
+    chestReveal: chestReveal2,
+    camp: camp2,
+    resetAcc,
+    isWatching,
+    isDriving,
+    isDashHintShown,
+    toScreen: toScreen2,
+    enemyBody = body
+  } = deps;
+  let payoffWord = null;
+  function handleEvent(ev, world2, now, firstPlatinum) {
+    if (ev instanceof Hit) {
+      const armor2 = (ev.armor < 100 ? " guard" : ev.armor > 100 ? " open" : "") + (ev.plated > 0 ? " plated" : "");
+      const struck = findEnemyById(world2.enemies, ev.id);
+      damageText2(ev.x, ev.y, ev.crit ? `${ev.damage}!` : ev.damage, (ev.crit ? "dmg crit" : "dmg") + armor2, struck);
+      const w2 = world2.players.head.weapon;
+      play2(ev.armor < 100 || ev.plated > 0 ? "clank" : ev.crit ? "crit" : `hit.${family(w2)}`, ev.x);
+      if (ev.step === big_moment) play2("last", ev.x);
+      if (struck) {
+        fx2.hit(ev, struck, w2.shot instanceof Some, now);
+        post2.hit(ev.step, now);
+      }
+    } else if (ev instanceof Poisoned) {
+      damageText2(ev.x, ev.y, ev.damage, "dmg poison");
+      const e2 = findEnemyByX(world2.enemies, ev.x);
+      if (e2) bitten2.set(e2.id, now);
+    } else if (ev instanceof Hurt) {
+      play2("hurt");
+      fx2.hurt();
+      const death2 = getDeath();
+      let y2 = death2 ? ev.y + 0.6 : ev.y;
+      if (!death2 && hasChargingThornmother(world2.enemies, ev.x, ev.y, enemyBody)) {
+        const lift2 = isDashHintShown() ? 2.5 : 1.25;
+        if (toScreen2(ev.x, y2 + lift2)[1] > 200) y2 += lift2;
+      }
+      const el2 = floatText2(ev.x, y2, `-${ev.damage}`, death2 ? "hurt fatal" : "hurt");
+      if (death2) death2.number = { el: el2, x: ev.x, y: y2 };
+      onHurt2();
+    } else if (ev instanceof ArrowStopped) {
+      if (ev.on instanceof OffEnemy) {
+        const e2 = findOffEnemy(world2.enemies, ev.on.id, ev.box, enemyBody);
+        const b2 = e2 ? enemyBody(e2) : ev.box;
+        damageText2(b2.x + b2.w / 2, b2.y + b2.h, 0, "dmg guard");
+        play2("clank", b2.x + b2.w / 2);
+      }
+    } else if (ev instanceof Popped) {
+      orbPop2(ev, now);
+    } else if (ev instanceof Sickened) {
+      damageText2(ev.x, ev.y, ev.damage, "dmg poison");
+      onYouBitten(now);
+    } else if (ev instanceof Detonated) {
+      damageText2(ev.x, ev.y, `${ev.damage}!`, "dmg crit catalyst");
+      play2("crit", ev.x);
+    } else if (ev instanceof Blocked) {
+      play2("block");
+      floatText2(ev.x, ev.y, "BLOCK", "lvl");
+    } else if (ev instanceof Parried) {
+      pops2.push({ x: ev.x, y: ev.y, born: now, k: 1.6 });
+      floatText2(ev.x, ev.y + 0.6, "PARRY", "lvl");
+      play2("parry", ev.x);
+      fx2.parry(now);
+    } else if (ev instanceof Flourish) {
+      const along2 = ev.what === "Splat" || ev.what === "Juggle";
+      pops2.push({ x: ev.x, y: ev.y, born: now, k: along2 ? 1.2 : 1.8 });
+      payoffWord?.remove();
+      payoffWord = floatText2(ev.x, ev.y + 1, `${ev.what.toUpperCase()}!`, along2 ? "payoff splat" : "payoff", 900);
+      if (ev.what === "Splat") play2("parry", ev.x);
+      else if (ev.what === "Juggle") play2("crit", ev.x);
+      else {
+        play2(FLOURISH_SOUND[ev.what] ?? "crit", ev.x);
+        play2("last", ev.x);
+      }
+    } else if (ev instanceof LevelUp) {
+      play2("level");
+      onLevelUp2(now);
+      onPointsFrom("level", true);
+      floatText2(world2.players.head.x, world2.players.head.y + 3, `LEVEL ${ev.level}`, "lvl levelup", levelBannerMs);
+    } else if (ev instanceof Died) {
+      play2("die");
+    } else if (ev instanceof EnteredRoom) {
+      play2("door");
+      onDoorInto(ev.depth);
+      drawHudLabels2(world2.players.head);
+      hideSummary();
+      const gold = gilded(world2);
+      if (ev.depth > 0 || world2.trail instanceof Some) {
+        arrive2(
+          room_label(world2),
+          gold ? "Gilded: gold enemies drop extra shards" : arrival_note(world2),
+          is_boss2(ev.depth),
+          gold
+        );
+      }
+    } else if (ev instanceof RunComplete) {
+      play2("win");
+      showSummary2(ev);
+      if (!isWatching()) onRunWon(world2);
+    } else if (ev instanceof Rewarded) {
+      if (PAYING_REWARDS.has(ev.label)) onPointsFrom(ev.label, false);
+      if (ev.label === "Rested") play2("rested");
+      floatText2(world2.players.head.x, world2.players.head.y + 2.5, ev.label, "lvl");
+      if (ev.label.includes("tree point")) popTokens2(now);
+    } else if (ev instanceof Healed) {
+      onHeal2(ev, now);
+    } else if (ev instanceof Flared) {
+      flares2.push({ x: ev.x, y: ev.y, reach: ev.reach, born: now });
+    } else if (ev instanceof Haloed) {
+      haloes2.push({ x: ev.x, y: ev.y, w: ev.w, h: ev.h, born: now });
+    } else if (ev instanceof Forged) {
+      forgedCard2(ev);
+    } else if (ev instanceof WaveComing) {
+      play2("wave");
+      arrive2(ev.left === 1 ? "Final wave" : "Next wave", ev.left === 1 ? "" : `${ev.left} waves to go`);
+    } else if (ev instanceof Said) {
+      floatText2(world2.players.head.x, world2.players.head.y + 2.5, ev.text, "lvl");
+    } else if (ev instanceof Stamped) {
+      return stampText2(ev, now);
+    } else if (ev instanceof GotToken) {
+      play2("token");
+      floatText2(world2.players.head.x, world2.players.head.y + 2.5, "+1 skill point", "lvl token");
+      onPointsFrom("Skill point", false);
+    } else if (ev instanceof Clutched) {
+      const clutch2 = floatText2(world2.players.head.x, world2.players.head.y + 4.2, "Clutch! \xB7 a shard", "lvl clutch", 1600);
+      if (firstPlatinum) stackPlatinum2(firstPlatinum, clutch2);
+    } else if (ev instanceof Jackpot) {
+      if (chestReveal2.isOpen()) pops2.push({ x: ev.x, y: ev.y + 0.7, born: now, k: 3 });
+      else jackpot3(ev, now);
+    } else if (ev instanceof ChestOpened) {
+      if (!isWatching() && !isDriving()) {
+        chestReveal2.open(ev, now);
+        resetAcc();
+      }
+    } else if (ev instanceof Wished) {
+      wished2(ev, now);
+    } else if (ev instanceof Rang) {
+      play2("gong", ev.x);
+      floatText2(ev.x, ev.y + 4, "Gong!", "lvl", 1200);
+    } else if (ev instanceof WallBroken) {
+      crumbleWall2(ev, now);
+    } else if (ev instanceof Swept) {
+      onSwept(now, ev.kills);
+    } else if (ev instanceof Camped) {
+      if (!isWatching()) camp2.open();
+    }
+    return firstPlatinum;
+  }
+  __name(handleEvent, "handleEvent");
+  function dispatch(prior, world2, now) {
+    const events = world2.events;
+    if (!events || events instanceof Empty) return world2;
+    if (Array.isArray(events)) {
+      if (events.length === 0) return world2;
+      if (containsDied(events)) world2 = startDeath2(prior, world2, now);
+      let firstPlatinum2;
+      for (let i2 = 0; i2 < events.length; i2++) {
+        firstPlatinum2 = handleEvent(events[i2], world2, now, firstPlatinum2);
+      }
+      return world2;
+    }
+    if (containsDied(events)) world2 = startDeath2(prior, world2, now);
+    let firstPlatinum;
+    for (let cur = events; cur instanceof NonEmpty; cur = cur.tail) {
+      firstPlatinum = handleEvent(cur.head, world2, now, firstPlatinum);
+    }
+    return world2;
+  }
+  __name(dispatch, "dispatch");
+  function reset2() {
+    payoffWord = null;
+  }
+  __name(reset2, "reset");
+  return { dispatch, reset: reset2 };
+}
+__name(createEventRouter, "createEventRouter");
+
 // build/dev/javascript/triangle_platformer/music.mjs
 var Change = class extends CustomType {
   static {
@@ -101299,9 +101589,22 @@ __name(cacheRuleLines, "cacheRuleLines");
 
 // testers.js
 var TESTERS = typeof STORE_BUILD === "boolean" && STORE_BUILD ? {} : {
-  FJ97: "owner"
+  ALES: "owner",
+  CAKE: "t2",
+  FILE: "t3",
+  BIGS: "t4",
+  MINT: "t5",
+  FERN: "t6",
+  PLUM: "t7",
+  WREN: "t8",
+  KITE: "t9",
+  JADE: "t10",
+  DUSK: "t11",
+  COVE: "t12",
+  BARK: "t13",
+  GLOW: "t14"
 };
-var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+var CODE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ23456789";
 var CODE_SIZE = 4;
 var KEY2 = "trip.code";
 var validTesterName = typeof STORE_BUILD === "boolean" && STORE_BUILD ? () => false : (name4) => typeof name4 === "string" && /^(?:owner|anon|t(?:[2-9]|[1-9][0-9]{1,22}))$/.test(name4);
@@ -115167,8 +115470,6 @@ function arrive(title, sub = "", boss2 = false, gold = false) {
   arriveTimer = setTimeout(() => arriveEl.classList.remove("on"), ARRIVE_MS);
 }
 __name(arrive, "arrive");
-var payoffWord = null;
-var FLOURISH_SOUND = { Quake: "wave.shock", Stab: "hit.heavy", Rend: "hit.heavy", Launch: "jump.air" };
 function floatText(x2, y2, text2, cls, ms2 = 800) {
   const [sx, sy] = toScreen(x2, y2);
   const el2 = document.createElement("div");
@@ -115608,7 +115909,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"ad3eafc"} \xB7 built ${true ? "2026-12-19" : "?"} \xB7 sim ${true ? "58d585099747" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"e5c83b9"} \xB7 built ${true ? "2026-12-19" : "?"} \xB7 sim ${true ? "58d585099747" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -115700,7 +116001,6 @@ autoPause(window, document, () => started && !watch && !death && !notes.isOpen()
   options2.open();
   options2.say(why === "pad" ? "Paused: the controller disconnected." : "Paused while you were away.");
 });
-var PAYING = /* @__PURE__ */ new Set([kind_name(new RedShrine()), kind_name(new Dangerous())]);
 var taughtTree = false;
 var prevPoints = 0;
 var pointsFrom = null;
@@ -117408,6 +117708,69 @@ function frame(now) {
   meter.frame(now, performance.now() - t0);
 }
 __name(frame, "frame");
+var worldEvents = createEventRouter({
+  play,
+  fx,
+  post,
+  pops,
+  flares,
+  haloes,
+  bitten,
+  damageText,
+  floatText,
+  arrive,
+  levelBannerMs: LEVEL_UP.banner,
+  startDeath,
+  getDeath: /* @__PURE__ */ __name(() => death, "getDeath"),
+  onLevelUp,
+  onHurt,
+  onHeal,
+  onYouBitten: /* @__PURE__ */ __name((now) => {
+    youBitten = now;
+  }, "onYouBitten"),
+  onPointsFrom: /* @__PURE__ */ __name((source, overwrite) => {
+    if (overwrite || pointsFrom == null) pointsFrom = source;
+  }, "onPointsFrom"),
+  onDoorInto: /* @__PURE__ */ __name((depth) => {
+    doorInto = depth;
+  }, "onDoorInto"),
+  drawHudLabels,
+  hideSummary: /* @__PURE__ */ __name(() => {
+    summary.style.display = "none";
+  }, "hideSummary"),
+  showSummary,
+  onRunWon: /* @__PURE__ */ __name((w2) => {
+    try {
+      localStorage.setItem(WON_KEY, "1");
+      if (w2.hard_open) {
+        localStorage.setItem(HARD_KEY, "1");
+        localStorage.setItem(PEAKS_KEY, String(w2.peaks_open));
+      }
+    } catch {
+    }
+  }, "onRunWon"),
+  forgedCard,
+  stampText,
+  stackPlatinum,
+  popTokens,
+  orbPop,
+  jackpot: jackpot2,
+  wished,
+  crumbleWall,
+  onSwept: /* @__PURE__ */ __name((now, kills) => {
+    swept.at = now;
+    swept.kills = kills;
+  }, "onSwept"),
+  chestReveal,
+  camp,
+  resetAcc: /* @__PURE__ */ __name(() => {
+    acc = 0;
+  }, "resetAcc"),
+  isWatching: /* @__PURE__ */ __name(() => !!watch, "isWatching"),
+  isDriving: /* @__PURE__ */ __name(() => !!drive, "isDriving"),
+  isDashHintShown: /* @__PURE__ */ __name(() => dashHintEl.style.display === "block", "isDashHintShown"),
+  toScreen
+});
 function frameBody(now) {
   if (playtest && !watch && notes.pad([...navigator.getGamepads()].find(Boolean), now)) {
     last3 = now;
@@ -117492,144 +117855,7 @@ function frameBody(now) {
     stepMs = stepMs * 0.95 + (performance.now() - t0) * 0.05;
     pendJump = pendDash = pendAttack = false;
     acc -= DT2;
-    const events = world.events;
-    let firstPlatinum;
-    if (events.toArray().some((ev) => ev instanceof Died)) world = startDeath(prior, world, now);
-    for (const ev of events) {
-      if (ev instanceof Hit) {
-        const armor2 = (ev.armor < 100 ? " guard" : ev.armor > 100 ? " open" : "") + (ev.plated > 0 ? " plated" : "");
-        const struck = world.enemies.toArray().find((e2) => e2.id === ev.id);
-        damageText(ev.x, ev.y, ev.crit ? `${ev.damage}!` : ev.damage, (ev.crit ? "dmg crit" : "dmg") + armor2, struck);
-        const w2 = world.players.head.weapon;
-        play(ev.armor < 100 || ev.plated > 0 ? "clank" : ev.crit ? "crit" : `hit.${family(w2)}`, ev.x);
-        if (ev.step === big_moment) play("last", ev.x);
-        if (struck) {
-          fx.hit(ev, struck, w2.shot instanceof Some, now);
-          post.hit(ev.step, now);
-        }
-      }
-      if (ev instanceof ArrowStopped && ev.on instanceof OffEnemy) {
-        const e2 = world.enemies.toArray().find((e3) => e3.id === ev.on.id && overlap2(ev.box, body(e3))), b2 = e2 ? body(e2) : ev.box;
-        damageText(b2.x + b2.w / 2, b2.y + b2.h, 0, "dmg guard");
-        play("clank", b2.x + b2.w / 2);
-      }
-      if (ev instanceof Poisoned) damageText(ev.x, ev.y, ev.damage, "dmg poison");
-      if (ev instanceof Sickened) {
-        damageText(ev.x, ev.y, ev.damage, "dmg poison");
-        youBitten = now;
-      }
-      if (ev instanceof Poisoned) {
-        const e2 = world.enemies.toArray().find((e3) => e3.x === ev.x);
-        if (e2) bitten.set(e2.id, now);
-      }
-      if (ev instanceof Detonated) {
-        damageText(ev.x, ev.y, `${ev.damage}!`, "dmg crit catalyst");
-        play("crit", ev.x);
-      }
-      if (ev instanceof Blocked) play("block");
-      if (ev instanceof Popped) orbPop(ev, now);
-      if (ev instanceof Parried) {
-        pops.push({ x: ev.x, y: ev.y, born: now, k: 1.6 });
-        floatText(ev.x, ev.y + 0.6, "PARRY", "lvl");
-        play("parry", ev.x);
-        fx.parry(now);
-      }
-      if (ev instanceof Flourish) {
-        const along2 = ev.what === "Splat" || ev.what === "Juggle";
-        pops.push({ x: ev.x, y: ev.y, born: now, k: along2 ? 1.2 : 1.8 });
-        payoffWord?.remove();
-        payoffWord = floatText(ev.x, ev.y + 1, `${ev.what.toUpperCase()}!`, along2 ? "payoff splat" : "payoff", 900);
-        if (ev.what === "Splat") play("parry", ev.x);
-        else if (ev.what === "Juggle") play("crit", ev.x);
-        else {
-          play(FLOURISH_SOUND[ev.what] ?? "crit", ev.x);
-          play("last", ev.x);
-        }
-      }
-      if (ev instanceof LevelUp) play("level");
-      if (ev instanceof Hurt) {
-        play("hurt");
-        fx.hurt();
-      }
-      if (ev instanceof Died) play("die");
-      if (ev instanceof EnteredRoom) {
-        play("door");
-        doorInto = ev.depth;
-      }
-      if (ev instanceof RunComplete) play("win");
-      if (ev instanceof Blocked) floatText(ev.x, ev.y, "BLOCK", "lvl");
-      if (ev instanceof LevelUp) {
-        onLevelUp(now);
-        pointsFrom = "level";
-      }
-      if (ev instanceof Rewarded && PAYING.has(ev.label)) pointsFrom ??= ev.label;
-      if (ev instanceof Rewarded && ev.label === "Rested") play("rested");
-      if (ev instanceof LevelUp) floatText(world.players.head.x, world.players.head.y + 3, `LEVEL ${ev.level}`, "lvl levelup", LEVEL_UP.banner);
-      if (ev instanceof Hurt) {
-        let y2 = death ? ev.y + 0.6 : ev.y;
-        if (!death && world.enemies.toArray().some((e2) => e2.kind.constructor.name === "Thornmother" && e2.mode.constructor.name === "Charging" && e2.vx !== 0 && overlap2({ x: ev.x - width2 / 2, y: ev.y - height2, w: width2, h: height2 }, body(e2)))) {
-          const lift3 = dashHintEl.style.display === "block" ? 2.5 : 1.25;
-          if (toScreen(ev.x, y2 + lift3)[1] > 200) y2 += lift3;
-        }
-        const el2 = floatText(ev.x, y2, `-${ev.damage}`, death ? "hurt fatal" : "hurt");
-        if (death) death.number = { el: el2, x: ev.x, y: y2 };
-        onHurt();
-      }
-      if (ev instanceof Healed) onHeal(ev, now);
-      if (ev instanceof Flared) flares.push({ x: ev.x, y: ev.y, reach: ev.reach, born: now });
-      if (ev instanceof Haloed) haloes.push({ x: ev.x, y: ev.y, w: ev.w, h: ev.h, born: now });
-      if (ev instanceof EnteredRoom) {
-        drawHudLabels(world.players.head);
-        summary.style.display = "none";
-        const gold2 = gilded(world);
-        if (ev.depth > 0 || world.trail instanceof Some) arrive(room_label(world), gold2 ? "Gilded: gold enemies drop extra shards" : arrival_note(world), is_boss2(ev.depth), gold2);
-      }
-      if (ev instanceof RunComplete) {
-        showSummary(ev);
-        if (!watch) try {
-          localStorage.setItem(WON_KEY, "1");
-          if (world.hard_open) {
-            localStorage.setItem(HARD_KEY, "1");
-            localStorage.setItem(PEAKS_KEY, String(world.peaks_open));
-          }
-        } catch {
-        }
-      }
-      if (ev instanceof Rewarded) floatText(world.players.head.x, world.players.head.y + 2.5, ev.label, "lvl");
-      if (ev instanceof Forged) forgedCard(ev);
-      if (ev instanceof WaveComing) {
-        play("wave");
-        arrive(ev.left === 1 ? "Final wave" : "Next wave", ev.left === 1 ? "" : `${ev.left} waves to go`);
-      }
-      if (ev instanceof Said) floatText(world.players.head.x, world.players.head.y + 2.5, ev.text, "lvl");
-      if (ev instanceof Stamped) firstPlatinum = stampText(ev, now);
-      if (ev instanceof Rewarded && ev.label.includes("tree point")) popTokens(now);
-      if (ev instanceof GotToken) {
-        play("token");
-        floatText(world.players.head.x, world.players.head.y + 2.5, "+1 skill point", "lvl token");
-        pointsFrom ??= "Skill point";
-      }
-      if (ev instanceof Clutched) {
-        const clutch2 = floatText(world.players.head.x, world.players.head.y + 4.2, "Clutch! \xB7 a shard", "lvl clutch", 1600);
-        if (firstPlatinum) stackPlatinum(firstPlatinum, clutch2);
-      }
-      if (ev instanceof Jackpot) {
-        if (chestReveal.isOpen()) pops.push({ x: ev.x, y: ev.y + 0.7, born: now, k: 3 });
-        else jackpot2(ev, now);
-      }
-      if (ev instanceof ChestOpened && !watch && !drive) {
-        chestReveal.open(ev, now);
-        acc = 0;
-      }
-      if (ev instanceof Wished) wished(ev, now);
-      if (ev instanceof Rang) {
-        play("gong", ev.x);
-        floatText(ev.x, ev.y + 4, "Gong!", "lvl", 1200);
-      }
-      if (ev instanceof WallBroken) crumbleWall(ev, now);
-      if (ev instanceof Swept) swept = { at: now, kills: ev.kills };
-      if (ev instanceof Camped && !watch) camp.open();
-    }
+    world = worldEvents.dispatch(prior, world, now);
     planNote(prior, world);
   }
   score();
