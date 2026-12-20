@@ -101888,7 +101888,7 @@ function createEventRouter(deps) {
     forgedCard: forgedCard2,
     stampText,
     stackPlatinum,
-    popTokens: popTokens2,
+    popTokens,
     orbPop,
     jackpot: jackpot2,
     wished: wished2,
@@ -101998,7 +101998,7 @@ ${fc2.sub}` : fc2.text;
       if (PAYING_REWARDS.has(ev.label)) onPointsFrom(ev.label, false);
       if (ev.label === "Rested") play2("rested");
       floatText2(world2.players.head.x, world2.players.head.y + 2.5, ev.label, "lvl", 1600);
-      if (ev.label.includes("tree point")) popTokens2(now);
+      if (ev.label.includes("tree point")) popTokens(now);
     } else if (ev instanceof Healed) {
       onHeal2(ev, now);
     } else if (ev instanceof Flared) {
@@ -102029,7 +102029,7 @@ ${fc2.sub}` : fc2.text;
         chestReveal2.open(ev, now);
         resetAcc();
       } else {
-        popTokens2(now);
+        popTokens(now);
       }
     } else if (ev instanceof Wished) {
       wished2(ev, now);
@@ -102445,7 +102445,7 @@ function createHudController(deps) {
     isDead,
     play: play2,
     floatText: floatText2,
-    popTokens: popTokens2,
+    popTokens,
     drawIcon: drawIcon2,
     drawGlyph: drawGlyph2,
     meHeight = 1.6,
@@ -102726,7 +102726,7 @@ function createHudController(deps) {
     let firstPlatinum = false;
     const preview2 = stamp_banner(ev.stamp, ev.took, false, levelBannerMs);
     if (preview2.is_platinum) {
-      popTokens2(now);
+      popTokens(now);
       let seen = true;
       try {
         if (storage) {
@@ -116726,7 +116726,7 @@ function createEnemyRenderer(deps) {
     }
   }
   __name(waveMarks, "waveMarks");
-  function popTokens2(now, world2 = getWorld()) {
+  function popTokens(now, world2 = getWorld()) {
     let any2 = false;
     for (let cur = world2.drops; cur instanceof NonEmpty; cur = cur.tail) {
       const d2 = cur.head;
@@ -116737,7 +116737,7 @@ function createEnemyRenderer(deps) {
     }
     if (any2) play2("pop");
   }
-  __name(popTokens2, "popTokens");
+  __name(popTokens, "popTokens");
   function jackpot2(ev, now) {
     pops.push({ x: ev.x, y: ev.y + 0.7, born: now, k: 3 });
     play2("jackpot");
@@ -117486,7 +117486,7 @@ function createEnemyRenderer(deps) {
     updateShardLighting,
     drawNumbers,
     damageText,
-    popTokens: popTokens2,
+    popTokens,
     jackpot: jackpot2,
     orbPop,
     markHealed: /* @__PURE__ */ __name((who, at3) => healed.set(who, at3), "markHealed"),
@@ -126375,7 +126375,7 @@ var mentor = createMentorScreen({
     treeScreen.syncPad(gp2);
   }, "onOpenTree")
 });
-var chestReveal = createChestReveal({ play, padIn, isCalm: /* @__PURE__ */ __name(() => calm, "isCalm"), isDim: /* @__PURE__ */ __name(() => dim, "isDim"), onClose: /* @__PURE__ */ __name(() => popTokens(performance.now()), "onClose") });
+var chestReveal = createChestReveal({ play, padIn, isCalm: /* @__PURE__ */ __name(() => calm, "isCalm"), isDim: /* @__PURE__ */ __name(() => dim, "isDim"), onClose: /* @__PURE__ */ __name(() => enemyRender.popTokens(performance.now()), "onClose") });
 window.game.view.number = (x2, y2, text2, cls = "dmg") => enemyRender.damageText(x2, y2, text2, cls);
 window.game.view.numbersInAir = () => enemyRender.numbersInAir();
 window.game.view.campCards = () => camp.open();
@@ -126396,7 +126396,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"a001ca6"} \xB7 built ${true ? "2026-12-19" : "?"} \xB7 sim ${true ? "98629631dae4" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"60fcdcd"} \xB7 built ${true ? "2026-12-20" : "?"} \xB7 sim ${true ? "98629631dae4" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
