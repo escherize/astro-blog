@@ -393,7 +393,7 @@
       /* run summary */
       /* the Camp's choice (TRIP-169, TRIP-659): a sticker card of two (or three) cards + live Train overlay */
       #camp { position: fixed; top: 20%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; max-width: 96cqw; }
-      #camp.train-view { top: 8%; width: min(780px, 96cqw); }
+      #camp.train-view { top: 4%; width: min(820px, 96cqw); max-height: calc(96cqh - 12px); overflow-y: auto; }
       #camp h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--red); border-bottom: 3px solid var(--ink); }
       #camp .dim { margin: 8px 18px; color: var(--section); font-size: 1rem; }
       #camp .cards { display: flex; gap: 12px; padding: 4px 18px; justify-content: center; }
@@ -433,20 +433,27 @@
       #camp .prox-hint { display: block; font: 700 0.84rem/1.2 Nunito, system-ui; color: var(--body); }
       #camp .prox-hint.unlock { color: #8a5a00; font-weight: 800; background: #fdf0cf; border: 1.5px solid var(--gold); border-radius: 8px; padding: 2px 7px; }
       #camp .explain { display: block; font: 600 0.84rem/1.25 Nunito, system-ui; color: var(--section); margin-top: auto; padding-top: 2px; }
-      #camp .goals-panel { margin: 8px 18px 2px; padding: 7px 10px; background: #f4ece2; border: 2px solid rgba(59, 43, 37, 0.25); border-radius: 10px; display: flex; flex-direction: column; gap: 5px; }
-      #camp .goal-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-      #camp .row-tag { font: 800 0.78rem/1 Nunito, system-ui; color: var(--section); text-transform: uppercase; letter-spacing: 0.03em; min-width: 78px; text-align: left; }
-      #camp .goal-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: #f9f4ed; border: 1.5px solid rgba(59, 43, 37, 0.25); font: 700 0.82rem/1.2 Nunito, system-ui; color: var(--section); }
-      #camp .goal-chip .dots { display: inline-flex; gap: 2px; }
+      #camp .goals-panel { margin: 8px 18px 2px; padding: 7px 10px; background: #f4ece2; border: 2px solid rgba(59, 43, 37, 0.25); border-radius: 10px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+      #camp .goal-row { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+      #camp .edge-list { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; flex: 1 1 0; min-width: 0; }
+      #camp .cap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 8px; flex: 1 1 0; min-width: 0; }
+      #camp .row-tag { font: 800 0.78rem/1.3 Nunito, system-ui; color: var(--section); text-transform: uppercase; letter-spacing: 0.04em; min-width: 82px; padding-top: 3px; text-align: left; }
+      #camp .row-tag.cap-tag { color: var(--strong); }
+      #camp .goal-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: #f9f4ed; border: 1.5px solid rgba(59, 43, 37, 0.25); font: 700 0.8rem/1.2 Nunito, system-ui; color: var(--section); cursor: default; min-width: 0; }
+      #camp .goal-chip.cap-chip { border-radius: 9px; justify-content: space-between; padding: 4px 9px; }
+      #camp .goal-chip .dots { display: inline-flex; gap: 2px; flex: none; }
       #camp .goal-chip .dot { width: 7px; height: 7px; border-width: 1px; }
-      #camp .goal-chip b { font: 800 0.84rem/1.1 Nunito, system-ui; color: var(--body); }
-      #camp .goal-chip small { font: 700 0.78rem/1.1 Nunito, system-ui; color: var(--section); font-variant-numeric: tabular-nums; }
+      #camp .goal-chip b { font: 800 0.82rem/1.15 Nunito, system-ui; color: var(--strong); }
+      #camp .goal-chip .goal-fx { font: 600 0.76rem/1.15 Nunito, system-ui; color: var(--body); }
+      #camp .goal-chip small { font: 700 0.76rem/1.1 Nunito, system-ui; color: var(--section); font-variant-numeric: tabular-nums; margin-left: auto; white-space: nowrap; }
       #camp .goal-chip.lit { background: #fdf0cf; border-color: var(--ink); color: var(--strong); }
       #camp .goal-chip.lit b, #camp .goal-chip.lit small { color: #8a5a00; }
       #camp .goal-chip.will-unlock { background: #fff3cf; border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); color: var(--strong); }
       #camp .goal-chip.will-unlock b { color: #8a5a00; }
       #camp .goal-chip.will-advance { background: #fff; border-color: var(--ink); color: var(--strong); }
       #camp .goal-chip.will-advance b { color: var(--strong); }
+      #camp .goal-chip.inspected, #camp .goal-chip:focus-visible { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); background: #fffaf0; }
+      #camp .goal-detail { padding: 4px 8px; border-radius: 7px; background: #fffaf0; border: 1.5px solid rgba(59, 43, 37, 0.18); font: 700 0.8rem/1.25 Nunito, system-ui; color: var(--body); }
       /* rest-stop Mayor/Mentor dialog (TRIP-659, mentorscreen.js) */
       #mentor { position: fixed; top: 16%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; width: min(720px, 94cqw); }
       #mentor h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--teal); border-bottom: 3px solid var(--ink); }
@@ -553,11 +560,14 @@
       @container (max-height: 640px) {
         #shop, #feats, #camp.train-view, #mentor { top: 8px; }
         #shop h2, #feats h2, #summary h2, #camp h2, #mentor h2 { padding: 6px 18px; }
-        #camp.train-view .dim, #mentor .dim { margin: 4px 14px; }
+        #camp.train-view { top: 6px; max-height: calc(100cqh - 12px); }
+        #camp.train-view .dim, #mentor .dim { margin: 3px 14px; }
         #camp.train-view .stats-bar { margin: 0 14px 4px; gap: 6px; }
         #camp.train-view .cards, #mentor .cards { gap: 8px; padding: 2px 14px; }
-        #camp.train-view .card.axis { padding: 6px 9px; gap: 2px; }
-        #camp.train-view .goals-panel { margin: 5px 14px 2px; padding: 5px 8px; gap: 3px; }
+        #camp.train-view .card.axis { padding: 5px 8px; gap: 2px; }
+        #camp.train-view .goals-panel { margin: 4px 14px 2px; padding: 5px 8px; gap: 4px; }
+        #camp.train-view .goal-chip.cap-chip { padding: 3px 7px; }
+        #camp.train-view .goal-detail { padding: 3px 7px; font-size: 0.76rem; }
         #shop .bank { margin-top: 6px; }
         #shop .wall { padding: 8px 18px 4px; }
         #shop .dim { margin-bottom: 8px; }

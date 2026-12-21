@@ -16047,6 +16047,25 @@ function insertIntoNode(transient, node3, key4, value, hash3, shift) {
   return new Node(generation, node3.datamap ^ bit, node3.nodemap | bit, newData);
 }
 __name(insertIntoNode, "insertIntoNode");
+function map(dict, fun) {
+  const generation = nextGeneration(dict);
+  const root2 = copyNode(dict.root, generation);
+  const queue = [root2];
+  while (queue.length) {
+    const node3 = queue.pop();
+    const data = node3.data;
+    const edgesStart = data.length - popcount(node3.nodemap);
+    for (let i2 = 0; i2 < edgesStart; i2 += 2) {
+      data[i2 + 1] = fun(data[i2], data[i2 + 1]);
+    }
+    for (let i2 = edgesStart; i2 < data.length; ++i2) {
+      data[i2] = copyNode(data[i2], generation);
+      queue.push(data[i2]);
+    }
+  }
+  return new Dict(dict.size, root2);
+}
+__name(map, "map");
 function fold(dict, state2, fun) {
   const queue = [dict.root];
   while (queue.length) {
@@ -16148,7 +16167,7 @@ function unwrap(option, default$) {
   }
 }
 __name(unwrap, "unwrap");
-function map(option, fun) {
+function map2(option, fun) {
   if (option instanceof Some) {
     let x2 = option[0];
     return new Some(fun(x2));
@@ -16156,7 +16175,7 @@ function map(option, fun) {
     return option;
   }
 }
-__name(map, "map");
+__name(map2, "map");
 function then$(option, fun) {
   if (option instanceof Some) {
     let x2 = option[0];
@@ -34486,7 +34505,7 @@ function ball_box(e2) {
     );
   } else {
     let _pipe = ball(e2);
-    return map(
+    return map2(
       _pipe,
       (b2) => {
         return box(
@@ -39033,10 +39052,10 @@ function split4() {
             prepend(
               plat(30, 8.8, 3.5),
               prepend(
-                plat(40, 2.2, 6),
+                plat(39, 2.2, 5.5),
                 prepend(
-                  plat(47, 4.4, 6),
-                  prepend(plat(54, 2.2, 6), walls(64, 18))
+                  plat(45.5, 4.4, 5.5),
+                  prepend(plat(51.5, 2.2, 3.5), walls(64, 18))
                 )
               )
             )
@@ -39045,15 +39064,15 @@ function split4() {
       )
     ),
     prepend(
-      [50, 4.4, Kind$Hexer$const],
+      [48.5, 4.4, Kind$Hexer$const],
       prepend(
         [42, 0, Kind$Charger$const],
         prepend(
           [25, 4.4, Kind$Shooter$const],
           prepend(
-            [57, 2.2, Kind$Shooter$const],
+            [53.25, 2.2, Kind$Shooter$const],
             prepend(
-              [43, 2.2, Kind$Bouncer$const],
+              [42, 2.2, Kind$Bouncer$const],
               prepend(
                 [52, 0, Kind$Charger$const],
                 prepend([31, 6.6, Kind$Shooter$const], List$Empty$const)
@@ -39072,11 +39091,11 @@ __name(split4, "split");
 function gallery() {
   return room(
     prepend(
-      plat(13, 2.2, 16),
+      plat(20, 2.2, 9),
       prepend(
         plat(32, 2.2, 16),
         prepend(
-          plat(51, 2.2, 14),
+          plat(51, 2.2, 9),
           prepend(
             new Rect(30, 2.6, 1.5, 4, false),
             prepend(new Rect(49, 2.6, 1.5, 4, false), walls(70, 18))
@@ -39093,7 +39112,7 @@ function gallery() {
           prepend(
             [44, 0, Kind$Charger$const],
             prepend(
-              [20, 2.2, Kind$Hexer$const],
+              [23, 2.2, Kind$Hexer$const],
               prepend(
                 [60, 0, Kind$Charger$const],
                 prepend([55, 2.2, Kind$Shooter$const], List$Empty$const)
@@ -39244,18 +39263,18 @@ __name(hill_fort, "hill_fort");
 function hedgerows() {
   return room(
     prepend(
-      block(20, 3, 4.4),
+      block(22.5, 3, 4.4),
       prepend(
-        block(38, 3, 4.4),
+        block(38.5, 3, 4.4),
         prepend(
-          plat(16.5, 2.2, 3),
+          plat(19, 2.2, 3),
           prepend(
-            plat(23.5, 2.2, 3),
+            plat(26, 2.2, 3),
             prepend(
-              plat(34.5, 2.2, 3),
+              plat(35, 2.2, 3),
               prepend(
-                plat(41.5, 2.2, 3),
-                prepend(plat(25, 6.6, 6), walls(58, 20))
+                plat(42, 2.2, 3),
+                prepend(plat(27, 6.6, 6), walls(58, 20))
               )
             )
           )
@@ -39263,14 +39282,14 @@ function hedgerows() {
       )
     ),
     prepend(
-      [30, 0, Kind$Charger$const],
+      [32, 0, Kind$Charger$const],
       prepend(
-        [21.5, 4.4, Kind$Shooter$const],
+        [24, 4.4, Kind$Shooter$const],
         prepend(
-          [47, 0, Kind$Shooter$const],
+          [48, 0, Kind$Shooter$const],
           prepend(
-            [28, 6.6, Kind$Shooter$const],
-            prepend([39.5, 4.4, Kind$Shooter$const], List$Empty$const)
+            [30, 6.6, Kind$Shooter$const],
+            prepend([40, 4.4, Kind$Shooter$const], List$Empty$const)
           )
         )
       )
@@ -39337,6 +39356,20 @@ function run_rooms() {
   ]);
 }
 __name(run_rooms, "run_rooms");
+function door_clearance(x2, y2) {
+  return new Rect(x2 - 0.9, y2, 1.8, 3, false);
+}
+__name(door_clearance, "door_clearance");
+function door_clear(level, x2, y2) {
+  let box3 = door_clearance(x2, y2);
+  return !any(
+    level,
+    (r2) => {
+      return r2.y + r2.h > y2 + 0.01 && overlaps(r2, box3);
+    }
+  );
+}
+__name(door_clear, "door_clear");
 function door_fits(level, x2, y2) {
   let on_ground = any(
     level,
@@ -39344,16 +39377,7 @@ function door_fits(level, x2, y2) {
       return loosely_equals(r2.y + r2.h, y2, 0.01) && r2.x <= x2 - 0.6 && r2.x + r2.w >= x2 + 0.6;
     }
   );
-  let clear3 = !any(
-    level,
-    (r2) => {
-      return !r2.one_way && overlaps(
-        r2,
-        new Rect(x2 - 0.6, y2, 1.2, 2, false)
-      );
-    }
-  );
-  return on_ground && clear3 && (x2 - 0.6 >= tunnel_end + 1 || y2 > 4.2);
+  return on_ground && door_clear(level, x2, y2) && (x2 - 0.6 >= tunnel_end + 1 || y2 > 4.2);
 }
 __name(door_fits, "door_fits");
 function doors_on_right(level, right, n2) {
@@ -40525,7 +40549,7 @@ function beats_of(move3) {
         return new Piece(
           prepend(block(x2 + 13, 2, plinth), List$Empty$const),
           piece.beat,
-          map(g2, (g3) => {
+          map2(g2, (g3) => {
             return new Gong(g3.move, g3.x, plinth);
           }),
           piece.sign,
@@ -40743,7 +40767,7 @@ function beats_of(move3) {
         return new Piece(
           prepend(block(x2 + 11, 2, plinth), List$Empty$const),
           piece.beat,
-          map(g2, (g3) => {
+          map2(g2, (g3) => {
             return new Gong(g3.move, g3.x, plinth);
           }),
           piece.sign,
@@ -41573,11 +41597,11 @@ function hedgelands() {
             prepend(
               "..........",
               prepend(
-                ".s........",
+                "....d..d..",
                 prepend(
-                  "===.......",
+                  "==========",
                   prepend(
-                    "....d..d..",
+                    "..s.......",
                     prepend("##########", List$Empty$const)
                   )
                 )
@@ -41646,11 +41670,11 @@ function hedgelands() {
           prepend(
             "..........",
             prepend(
-              ".===......",
+              ".====.....",
               prepend(
                 "..........",
                 prepend(
-                  "===.......",
+                  "=.........",
                   prepend(
                     ".....d..d.",
                     prepend("##########", List$Empty$const)
@@ -49939,12 +49963,13 @@ var StatGoal = class extends CustomType {
   static {
     __name(this, "StatGoal");
   }
-  constructor(id3, kind2, name4, req, summary2, detail, axes, active) {
+  constructor(id3, kind2, name4, req, pill_text, summary2, detail, axes, active) {
     super();
     this.id = id3;
     this.kind = kind2;
     this.name = name4;
     this.req = req;
+    this.pill_text = pill_text;
     this.summary = summary2;
     this.detail = detail;
     this.axes = axes;
@@ -50129,6 +50154,7 @@ function goals(s2) {
       GoalKind$EdgeGoal$const,
       "Counter",
       "F6+ \xB7 R6+",
+      "Counter",
       "Counter-hit on block",
       "Fighter 6+ & Rogue 6+: when a block absorbs a hit, counter-strike the attacker and nearby foes.",
       prepend(
@@ -50143,6 +50169,7 @@ function goals(s2) {
         GoalKind$EdgeGoal$const,
         "Crit \u22121s",
         "R6+ \xB7 M6+",
+        "Crit \u22121s",
         "Crits shave 1s off skills",
         "Rogue 6+ & Mage 6+: landing a crit shaves 1.0 s off active timed skill waits.",
         prepend(
@@ -50157,6 +50184,7 @@ function goals(s2) {
           GoalKind$EdgeGoal$const,
           "Cast Ward",
           "F6+ \xB7 M6+",
+          "Cast Ward",
           "Skill cast grants ward",
           "Fighter 6+ & Mage 6+: casting a skill grants a brief ward that eats 1 hit (2.5 s; off with Retribution).",
           prepend(
@@ -50171,6 +50199,7 @@ function goals(s2) {
             GoalKind$CapstoneGoal$const,
             "Regen",
             "Fighter 15",
+            "F15: Blocks regen",
             "Blocks regen in combat",
             "Fighter 15: spent blocks regenerate every 6.0 s during combat up to your block cap (off with Retribution).",
             prepend(Axis$Fighter$const, List$Empty$const),
@@ -50182,6 +50211,7 @@ function goals(s2) {
               GoalKind$CapstoneGoal$const,
               "5th Crit",
               "Rogue 15",
+              "R15: 5th hit crits",
               "Every 5th hit crits",
               "Rogue 15: every 5th hit you land is a guaranteed crit.",
               prepend(Axis$Rogue$const, List$Empty$const),
@@ -50193,6 +50223,7 @@ function goals(s2) {
                 GoalKind$CapstoneGoal$const,
                 "Twin Cast",
                 "Mage 15",
+                "M15: Twin skills",
                 "Skills fire twice",
                 "Mage 15: your skills fire a second time on each cast without changing cooldowns.",
                 prepend(Axis$Mage$const, List$Empty$const),
@@ -50204,6 +50235,7 @@ function goals(s2) {
                   GoalKind$CapstoneGoal$const,
                   "Triangle",
                   "6 / 6 / 6",
+                  "6/6/6: +1 all steps",
                   "+1 step to all axes",
                   "Centre 6/6/6: +1 bonus step to every axis (+1 block, +5% crit, +1 skill level).",
                   prepend(
@@ -50418,8 +50450,8 @@ function of(class$) {
       0.03,
       0.06,
       0.18,
+      1.8,
       1.2,
-      0.8,
       0.7,
       0.5,
       Option$None$const
@@ -50581,9 +50613,20 @@ function stabs(w2) {
   }
 }
 __name(stabs, "stabs");
+function up_box(w2) {
+  let $3 = w2.name;
+  if ($3 === "dagger") {
+    return [1.8, 1.95];
+  } else {
+    return [1.2, 1.3];
+  }
+}
+__name(up_box, "up_box");
 function down_box(w2) {
   let $3 = w2.name;
   if ($3 === "razor cards") {
+    return [1.5, 1.65];
+  } else if ($3 === "dagger") {
     return [1.5, 1.65];
   } else {
     return [1, 1.1];
@@ -51529,6 +51572,8 @@ var regions = /* @__PURE__ */ prepend(
 var node_r = 1.2;
 var run_node = /* @__PURE__ */ new RunPct(5);
 var icon_gap = 0.2;
+var cross_cell_gap = 1.7;
+var non_adj_gap = 1;
 var spacing = 3;
 var spur_room = 3;
 var loop_width = 2.5;
@@ -53838,15 +53883,15 @@ function make_room(nodes2, n2) {
         "let_assert",
         FILEPATH3,
         "tree",
-        2277,
+        2492,
         "make_room",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 81490,
-          end: 81560,
-          pattern_start: 81501,
-          pattern_end: 81512
+          start: 88820,
+          end: 88890,
+          pattern_start: 88831,
+          pattern_end: 88842
         }
       );
     }
@@ -53864,6 +53909,176 @@ function make_room(nodes2, n2) {
   }
 }
 __name(make_room, "make_room");
+function repel_loop(loop$nodes, loop$is_pinned, loop$neighbours, loop$statues, loop$clear_of_ring, loop$bounds, loop$left) {
+  while (true) {
+    let nodes2 = loop$nodes;
+    let is_pinned = loop$is_pinned;
+    let neighbours = loop$neighbours;
+    let statues2 = loop$statues;
+    let clear_of_ring = loop$clear_of_ring;
+    let bounds = loop$bounds;
+    let left = loop$left;
+    let $3 = left <= 0;
+    if ($3) {
+      return nodes2;
+    } else {
+      let min_x = bounds[0];
+      let max_x = bounds[1];
+      let min_y = bounds[2];
+      let max_y = bounds[3];
+      let $1 = fold2(
+        nodes2,
+        [List$Empty$const, false],
+        (acc2, n2) => {
+          let out = acc2[0];
+          let moved2 = acc2[1];
+          let $22 = is_pinned(n2);
+          if ($22) {
+            return [prepend(n2, out), moved2];
+          } else {
+            let _block;
+            let _pipe = get(neighbours, n2.id);
+            _block = unwrap2(_pipe, List$Empty$const);
+            let nbrs = _block;
+            let rn2 = footprint(n2.kind);
+            let $32 = fold2(
+              nodes2,
+              [0, 0],
+              (f2, m2) => {
+                let $42 = m2.id === n2.id;
+                let $5 = m2.kind;
+                if ($42) {
+                  return f2;
+                } else if ($5 instanceof Keystone) {
+                  return f2;
+                } else {
+                  let dx = n2.x - m2.x;
+                  let dy = n2.y - m2.y;
+                  let $6 = absolute_value2(dx) < 6 && absolute_value2(
+                    dy
+                  ) < 6;
+                  if ($6) {
+                    let _block$1;
+                    let $7 = contains(nbrs, m2.id);
+                    let $8 = n2.cell === m2.cell;
+                    if ($7) {
+                      _block$1 = icon_gap;
+                    } else if ($8) {
+                      _block$1 = non_adj_gap;
+                    } else {
+                      _block$1 = cross_cell_gap;
+                    }
+                    let gap = _block$1;
+                    let want2 = rn2 + footprint(m2.kind) + gap;
+                    let d2 = dx * dx + dy * dy;
+                    let $9 = d2 < want2 * want2;
+                    if ($9) {
+                      let d3 = unwrap2(square_root(d2), 0);
+                      let _block$2;
+                      let $11 = d3 > 1e-4;
+                      if ($11) {
+                        _block$2 = [divideFloat(dx, d3), divideFloat(dy, d3)];
+                      } else {
+                        _block$2 = [1, 0];
+                      }
+                      let $10 = _block$2;
+                      let ux = $10[0];
+                      let uy = $10[1];
+                      let _block$3;
+                      let $12 = is_pinned(m2);
+                      if ($12) {
+                        _block$3 = 0.55;
+                      } else {
+                        _block$3 = 0.35;
+                      }
+                      let k2 = _block$3;
+                      let push2 = (want2 - d3) * k2;
+                      return [f2[0] + ux * push2, f2[1] + uy * push2];
+                    } else {
+                      return f2;
+                    }
+                  } else {
+                    return f2;
+                  }
+                }
+              }
+            );
+            let fx2 = $32[0];
+            let fy = $32[1];
+            let mag = unwrap2(
+              square_root(fx2 * fx2 + fy * fy),
+              0
+            );
+            let $4 = mag > 4e-3;
+            if ($4) {
+              let cap2 = divideFloat(min2(mag, 0.65), mag);
+              let cx = clamp2(n2.x + fx2 * cap2, min_x, max_x);
+              let cy = clamp2(n2.y + fy * cap2, min_y, max_y);
+              let $5 = fold2(
+                statues2,
+                [cx, cy],
+                (at3, st2) => {
+                  return off_statue(st2, at3[0], at3[1], picked_r);
+                }
+              );
+              let cx$1 = $5[0];
+              let cy$1 = $5[1];
+              let cx$2 = clamp2(cx$1, min_x, max_x);
+              let cy$2 = clamp2(cy$1, min_y, max_y);
+              let $6 = clear_of_ring(n2, cx$2, cy$2);
+              if ($6) {
+                return [
+                  prepend(new Node2(n2.id, n2.kind, n2.cell, cx$2, cy$2), out),
+                  true
+                ];
+              } else {
+                return [prepend(n2, out), moved2];
+              }
+            } else {
+              return [prepend(n2, out), moved2];
+            }
+          }
+        }
+      );
+      let next3 = $1[0];
+      let moved = $1[1];
+      let next$1 = reverse2(next3);
+      if (moved) {
+        loop$nodes = next$1;
+        loop$is_pinned = is_pinned;
+        loop$neighbours = neighbours;
+        loop$statues = statues2;
+        loop$clear_of_ring = clear_of_ring;
+        loop$bounds = bounds;
+        loop$left = left - 1;
+      } else {
+        return next$1;
+      }
+    }
+  }
+}
+__name(repel_loop, "repel_loop");
+function off_seg(a2, b2, x2, y2) {
+  let dx = b2.x - a2.x;
+  let dy = b2.y - a2.y;
+  let len2 = dx * dx + dy * dy;
+  let _block;
+  let $3 = len2 > 0;
+  if ($3) {
+    _block = clamp2(
+      divideFloat((x2 - a2.x) * dx + (y2 - a2.y) * dy, len2),
+      0,
+      1
+    );
+  } else {
+    _block = 0;
+  }
+  let t2 = _block;
+  let px = a2.x + t2 * dx - x2;
+  let py = a2.y + t2 * dy - y2;
+  return unwrap2(square_root(px * px + py * py), 0);
+}
+__name(off_seg, "off_seg");
 function inside2(outline2, x2, y2) {
   let first3;
   let rest;
@@ -53872,15 +54087,15 @@ function inside2(outline2, x2, y2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      2319,
+      2534,
       "inside",
       "Pattern match failed, no pattern matched the value.",
       {
         value: outline2,
-        start: 82749,
-        end: 82785,
-        pattern_start: 82760,
-        pattern_end: 82775
+        start: 90079,
+        end: 90115,
+        pattern_start: 90090,
+        pattern_end: 90105
       }
     );
   } else {
@@ -53905,6 +54120,121 @@ function inside2(outline2, x2, y2) {
   return is_odd(_pipe$1);
 }
 __name(inside2, "inside");
+function separate_nodes(nodes2, rings2, neighbours) {
+  let statues2 = filter_map(
+    nodes2,
+    (n2) => {
+      let $4 = n2.kind;
+      if ($4 instanceof Keystone) {
+        return new Ok([n2.x, n2.y]);
+      } else {
+        return new Error2(void 0);
+      }
+    }
+  );
+  let pinned_ids = fold2(
+    values2(rings2),
+    make(),
+    (d2, ids) => {
+      return fold2(
+        ids,
+        d2,
+        (d3, id3) => {
+          return insert(d3, id3, true);
+        }
+      );
+    }
+  );
+  let is_pinned = /* @__PURE__ */ __name((n2) => {
+    let $4 = n2.kind;
+    if ($4 instanceof Keystone) {
+      return true;
+    } else {
+      return has(pinned_ids, n2.id);
+    }
+  }, "is_pinned");
+  let by_id = from_list(map3(nodes2, (n2) => {
+    return [n2.id, n2];
+  }));
+  let ring_shapes = map(
+    rings2,
+    (_2, ids) => {
+      let ring2 = filter_map(ids, (id3) => {
+        return get(by_id, id3);
+      });
+      let _block;
+      if (ring2 instanceof Empty) {
+        _block = ring2;
+      } else {
+        let first3 = ring2.head;
+        let $4 = last(ring2);
+        let $1 = get(neighbours, first3.id);
+        if ($4 instanceof Ok && $1 instanceof Ok) {
+          let last4 = $4[0];
+          let nbrs = $1[0];
+          let $22 = contains(nbrs, last4.id);
+          if ($22) {
+            _block = window_by_2(
+              append(ring2, prepend(first3, List$Empty$const))
+            );
+          } else {
+            _block = window_by_2(ring2);
+          }
+        } else {
+          _block = window_by_2(ring2);
+        }
+      }
+      let edges3 = _block;
+      return [ring2, edges3];
+    }
+  );
+  let $3 = fold2(
+    nodes2,
+    [1e9, -1e9, 1e9, -1e9],
+    (b2, n2) => {
+      return [
+        min2(b2[0], n2.x),
+        max3(b2[1], n2.x),
+        min2(b2[2], n2.y),
+        max3(b2[3], n2.y)
+      ];
+    }
+  );
+  let min_x = $3[0];
+  let max_x = $3[1];
+  let min_y = $3[2];
+  let max_y = $3[3];
+  let clear_of_ring = /* @__PURE__ */ __name((n2, x2, y2) => {
+    let $1 = n2.kind;
+    if ($1 instanceof Notable && n2.cell >= 0) {
+      let $22 = get(ring_shapes, n2.cell);
+      if ($22 instanceof Ok) {
+        let ring2 = $22[0][0];
+        let edges3 = $22[0][1];
+        return !inside2(ring2, x2, y2) && all(
+          edges3,
+          (e2) => {
+            return off_seg(e2[0], e2[1], x2, y2) >= 2.05;
+          }
+        );
+      } else {
+        return true;
+      }
+    } else {
+      return true;
+    }
+  }, "clear_of_ring");
+  return repel_loop(
+    nodes2,
+    is_pinned,
+    neighbours,
+    statues2,
+    clear_of_ring,
+    [min_x, max_x, min_y, max_y],
+    18
+  );
+}
+__name(separate_nodes, "separate_nodes");
 function clearance(nodes2, start2, rx, ry, far3) {
   return fold2(
     upto2(2, far3),
@@ -54083,7 +54413,7 @@ function build3() {
             if (k2 === second_slot) {
               _block$6 = new Some(sp2.second);
             } else if (k2 === divideInt(n2, 2) + 1) {
-              let _pipe$12 = map(
+              let _pipe$12 = map2(
                 ring_charge(c2.name),
                 (var0) => {
                   return new GrantRule(var0);
@@ -54091,7 +54421,7 @@ function build3() {
               );
               _block$6 = or2(_pipe$12, ring_dash(c2.name));
             } else if (k2 === 2) {
-              _block$6 = map(
+              _block$6 = map2(
                 ring_bend(c2.name),
                 (var0) => {
                   return new GrantRule(var0);
@@ -54104,7 +54434,7 @@ function build3() {
             }
           }
           let _pipe$1 = _block$6;
-          _block$5 = map(
+          _block$5 = map2(
             _pipe$1,
             (g2) => {
               return new Notable(grant_name(g2), g2);
@@ -54847,9 +55177,11 @@ function build3() {
     }
   );
   let nodes$1 = fold2(acc$4.nodes, acc$4.nodes, make_room);
+  let nodes$2 = separate_nodes(nodes$1, rings$1, neighbours);
+  let nodes$3 = fold2(nodes$2, nodes$2, make_room);
   return new Tree(
     cs2,
-    from_list(map3(nodes$1, (n2) => {
+    from_list(map3(nodes$3, (n2) => {
       return [n2.id, n2];
     })),
     neighbours,
@@ -55256,7 +55588,7 @@ function details(t2, n2) {
                               prepend(
                                 values(
                                   prepend(
-                                    map(ring_dash(name4), ring_word),
+                                    map2(ring_dash(name4), ring_word),
                                     List$Empty$const
                                   )
                                 ),
@@ -58738,15 +59070,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
         "let_assert",
         FILEPATH4,
         "game",
-        5272,
+        5273,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 172196,
-          end: 172252,
-          pattern_start: 172207,
-          pattern_end: 172212
+          start: 172249,
+          end: 172305,
+          pattern_start: 172260,
+          pattern_end: 172265
         }
       );
     }
@@ -60596,8 +60928,11 @@ function hitbox(p2, dir) {
       return ahead2;
     }
   } else if (dir instanceof Up2) {
-    let w2 = 1.2 * s2;
-    return new Rect(p2.x - w2 / 2, p2.y + height2 - 0.2, w2, 1.3 * s2, false);
+    let $3 = up_box(p2.weapon);
+    let wide = $3[0];
+    let high = $3[1];
+    let w2 = wide * s2;
+    return new Rect(p2.x - w2 / 2, p2.y + height2 - 0.2, w2, high * s2, false);
   } else {
     let $3 = down_box(p2.weapon);
     let wide = $3[0];
@@ -72293,15 +72628,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      13055,
+      13056,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 435492,
-        end: 435542,
-        pattern_start: 435503,
-        pattern_end: 435510
+        start: 435545,
+        end: 435595,
+        pattern_start: 435556,
+        pattern_end: 435563
       }
     );
   } else {
@@ -79115,7 +79450,7 @@ function go_in(world2, h2) {
     List$Empty$const,
     world2.climb,
     world2.ahead,
-    map(
+    map2(
       h2.nested,
       (_capture) => {
         return inner_hollow(hw, _capture);
@@ -79610,7 +79945,7 @@ function come_back(world2, a2) {
           _record.seal,
           _record.layout,
           a2.guest,
-          map(world2.hollow, save_nested)
+          map2(world2.hollow, save_nested)
         );
       })()
     ];
@@ -80411,15 +80746,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      12463,
+      12464,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 415548,
-        end: 415599,
-        pattern_start: 415559,
-        pattern_end: 415569
+        start: 415601,
+        end: 415652,
+        pattern_start: 415612,
+        pattern_end: 415622
       }
     );
   }
@@ -80464,15 +80799,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        12520,
+        12521,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 417254,
-          end: 417385,
-          pattern_start: 417265,
-          pattern_end: 417278
+          start: 417307,
+          end: 417438,
+          pattern_start: 417318,
+          pattern_end: 417331
         }
       );
     }
@@ -80485,15 +80820,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        12524,
+        12525,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 417392,
-          end: 417442,
-          pattern_start: 417403,
-          pattern_end: 417419
+          start: 417445,
+          end: 417495,
+          pattern_start: 417456,
+          pattern_end: 417472
         }
       );
     }
@@ -81460,15 +81795,15 @@ function fall2(d2, level, home3, dt2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5646,
+            5647,
             "fall",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $12,
-              start: 184111,
-              end: 184351,
-              pattern_start: 184122,
-              pattern_end: 184135
+              start: 184164,
+              end: 184404,
+              pattern_start: 184175,
+              pattern_end: 184188
             }
           );
         } else {
@@ -83952,15 +84287,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            7323,
+            7324,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung,
-              start: 242400,
-              end: 242424,
-              pattern_start: 242411,
-              pattern_end: 242416
+              start: 242453,
+              end: 242477,
+              pattern_start: 242464,
+              pattern_end: 242469
             }
           );
         }
@@ -83981,15 +84316,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            7328,
+            7329,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 242613,
-              end: 242637,
-              pattern_start: 242624,
-              pattern_end: 242629
+              start: 242666,
+              end: 242690,
+              pattern_start: 242677,
+              pattern_end: 242682
             }
           );
         }
@@ -84473,15 +84808,15 @@ function bowl(world2, dt2) {
               "let_assert",
               FILEPATH4,
               "game",
-              4861,
+              4862,
               "bowl",
               "Pattern match failed, no pattern matched the value.",
               {
                 value: $3,
-                start: 158614,
-                end: 158675,
-                pattern_start: 158625,
-                pattern_end: 158630
+                start: 158667,
+                end: 158728,
+                pattern_start: 158678,
+                pattern_end: 158683
               }
             );
           }
@@ -86085,15 +86420,15 @@ function strikes_act(world2, me2, dt2) {
                   "let_assert",
                   FILEPATH4,
                   "game",
-                  6408,
+                  6409,
                   "strikes_act",
                   "Pattern match failed, no pattern matched the value.",
                   {
                     value: $92,
-                    start: 210572,
-                    end: 210655,
-                    pattern_start: 210583,
-                    pattern_end: 210594
+                    start: 210625,
+                    end: 210708,
+                    pattern_start: 210636,
+                    pattern_end: 210647
                   }
                 );
               }
@@ -93457,7 +93792,7 @@ function heave(p2, input2, dt2) {
           p$2.swings,
           p$2.hit_count,
           p$2.risen,
-          map(
+          map2(
             p$2.attack,
             (a2) => {
               return new Attack(
@@ -97755,7 +98090,7 @@ function tick2(p2, input2, dt2) {
     p2.swings,
     p2.hit_count,
     p2.risen,
-    map(
+    map2(
       p2.attack,
       (a2) => {
         return new Attack(
@@ -99661,7 +99996,7 @@ function take_foothold(world2, id3) {
 }
 __name(take_foothold, "take_foothold");
 function trailhead2(world2) {
-  return map(world2.trail, (t2) => {
+  return map2(world2.trail, (t2) => {
     return trail_room(t2.moves);
   });
 }
@@ -102356,15 +102691,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        12725,
+        12726,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 424541,
-          end: 424592,
-          pattern_start: 424552,
-          pattern_end: 424560
+          start: 424594,
+          end: 424645,
+          pattern_start: 424605,
+          pattern_end: 424613
         }
       );
     }
@@ -102376,15 +102711,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        12727,
+        12728,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 424657,
-          end: 424719,
-          pattern_start: 424668,
-          pattern_end: 424686
+          start: 424710,
+          end: 424772,
+          pattern_start: 424721,
+          pattern_end: 424739
         }
       );
     } else {
@@ -102394,15 +102729,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          12727,
+          12728,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 424657,
-            end: 424719,
-            pattern_start: 424668,
-            pattern_end: 424686
+            start: 424710,
+            end: 424772,
+            pattern_start: 424721,
+            pattern_end: 424739
           }
         );
       } else {
@@ -103096,7 +103431,7 @@ function boss_in_view(world2, py, half_h) {
     }
   );
   let _pipe$1 = from_result(_pipe);
-  return map(
+  return map2(
     _pipe$1,
     (e2) => {
       let $3 = size2(e2.kind);
@@ -103820,8 +104155,8 @@ function rewardLines(payload = {}) {
     items2.push({
       kind: "tokens",
       glyph: "\u25C6",
-      label: `+${totalTokens} skill-point token${totalTokens === 1 ? "" : "s"}`,
-      note: "Drops beside the chest after reveal"
+      label: `+${totalTokens} Skill Tree Point${totalTokens === 1 ? "" : "s"}`,
+      note: `Drops as ${totalTokens === 1 ? "a Tree Point token (+1 tree pt)" : "Tree Point tokens"} beside the chest after reveal`
     });
   }
   if (shards > 0) {
@@ -104634,13 +104969,15 @@ var TrainGoalChip = class extends CustomType {
   static {
     __name(this, "TrainGoalChip");
   }
-  constructor(id3, is_edge, name4, req, summary2, active, progress_text, missing, axes) {
+  constructor(id3, is_edge, name4, req, pill_text, summary2, detail, active, progress_text, missing, axes) {
     super();
     this.id = id3;
     this.is_edge = is_edge;
     this.name = name4;
     this.req = req;
+    this.pill_text = pill_text;
     this.summary = summary2;
+    this.detail = detail;
     this.active = active;
     this.progress_text = progress_text;
     this.missing = missing;
@@ -104839,7 +105176,7 @@ function hud_labels(world2, tree_key) {
       new PointPill(
         PillKind$SpendPill$const,
         p2.points > 1,
-        "Press " + tree_key + " to spend " + to_string(p2.points) + " point" + plural
+        "Press " + tree_key + " to spend " + to_string(p2.points) + " tree point" + plural
       ),
       List$Empty$const
     );
@@ -104967,7 +105304,7 @@ function stamp_banner(stamp3, took, first_platinum, level_banner_ms) {
       );
     } else {
       return new StampBanner(
-        "PLATINUM " + t2 + " \xB7 a skill point",
+        "PLATINUM " + t2 + " \xB7 +1 Tree Point",
         "lvl platinum",
         3,
         1600,
@@ -105643,7 +105980,9 @@ function camp_train_view(world2) {
         g2.kind instanceof EdgeGoal,
         g2.name,
         g2.req,
+        g2.pill_text,
         g2.summary,
+        g2.detail,
         g2.active,
         goal_progress_text(s2, g2),
         goal_missing(s2, g2),
@@ -106414,8 +106753,8 @@ ${fc2.sub}` : fc2.text;
       return stampText(ev, now);
     } else if (ev instanceof GotToken) {
       play2("token");
-      floatText2(world2.players.head.x, world2.players.head.y + 2.5, "+1 skill point", "lvl token", 1500);
-      onPointsFrom("Skill point", false);
+      floatText2(world2.players.head.x, world2.players.head.y + 2.5, "+1 Tree Point", "lvl token", 1500);
+      onPointsFrom("Tree Point", false);
     } else if (ev instanceof Clutched) {
       const clutch2 = floatText2(world2.players.head.x, world2.players.head.y + 4.2, "Clutch! \xB7 a shard", "lvl clutch", 1600);
       if (firstPlatinum) stackPlatinum(firstPlatinum, clutch2);
@@ -114633,9 +114972,9 @@ function hideawaySignKey({ prize = false, spent = false, deep = false, tokenCoun
 __name(hideawaySignKey, "hideawaySignKey");
 function hideawaySignLines({ prize = false, spent = false, deep = false, tokenCount = 0, baseTokens = 2 } = {}) {
   if (prize) {
-    return deep ? ["A deeper secret!", "Double treasure inside!"] : ["A hidden room!", `The chest holds ${baseTokens} skill-point token${baseTokens === 1 ? "" : "s"}`];
+    return deep ? ["A deeper secret!", "Double Skill Tree Points inside!"] : ["A hidden room!", `The chest holds ${baseTokens} Skill Tree Point${baseTokens === 1 ? "" : "s"}`];
   }
-  const hint = tokenCount > 1 ? `Pick up ${tokenCount} tokens` : tokenCount === 1 ? "Pick up the token for +1" : "Walk into the crack to leave";
+  const hint = tokenCount > 1 ? `Pick up ${tokenCount} Tree Point tokens` : tokenCount === 1 ? "Pick up the Tree Point token (+1 tree pt)" : "Walk into the crack to leave";
   return [spent ? "The chest is open" : "Chest opened", hint];
 }
 __name(hideawaySignLines, "hideawaySignLines");
@@ -115234,10 +115573,10 @@ var SECRET_WALL_STYLES = [
   }
 ];
 function secretEntranceSize(vertical2, opened) {
-  const shortW = opened ? 1.12 : 0.98;
-  const longH = opened ? 1.88 : 1.62;
-  const shortPx = opened ? 180 : 156;
-  const longPx = opened ? 300 : 260;
+  const shortW = opened ? 1.12 : 0.84;
+  const longH = opened ? 1.88 : 1.36;
+  const shortPx = opened ? 180 : 136;
+  const longPx = opened ? 300 : 220;
   return vertical2 ? { w: shortW, h: longH, cw: shortPx, ch: longPx } : { w: longH, h: shortW, cw: longPx, ch: shortPx };
 }
 __name(secretEntranceSize, "secretEntranceSize");
@@ -115451,97 +115790,63 @@ function paintSecretEntrance(g2, opts = {}) {
   } else {
     const isEarth = style.kind === "earth";
     if (vertical2) {
-      const upperSeam = isEarth ? [[-6, -62], [3, -51], [-9, -37], [-2, -23]] : [[-15, -62], [-15, -49], [11, -49], [11, -27], [-8, -27]];
-      const midSeam = isEarth ? [[-2, -23], [8, -11], [-3, 3], [5, 17], [-6, 27]] : [[-8, -27], [-8, -4], [14, -4], [14, 13], [-12, 13], [-12, 27]];
-      const lowerSeam = isEarth ? [[-6, 27], [4, 39], [-8, 52], [2, 62]] : [[-12, 27], [-12, 41], [7, 41], [7, 56], [-5, 56], [-5, 64]];
+      const upperSeam = isEarth ? [[-5, -52], [2, -42], [-7, -30], [-2, -19]] : [[-11, -52], [-11, -40], [8, -40], [8, -22], [-6, -22]];
+      const midSeam = isEarth ? [[-2, -19], [6, -8], [-3, 4], [4, 15], [-5, 24]] : [[-6, -22], [-6, -3], [10, -3], [10, 11], [-9, 11], [-9, 23]];
+      const lowerSeam = isEarth ? [[-5, 24], [3, 35], [-6, 46], [2, 54]] : [[-9, 23], [-9, 36], [5, 36], [5, 48], [-4, 48], [-4, 54]];
       const branches = isEarth ? [
-        [[3, -51], [15, -46], [21, -50]],
-        [[8, -11], [20, -6]],
-        [[-3, 3], [-18, 8], [-24, 15]],
-        [[4, 39], [17, 44]],
-        [[-8, 52], [-20, 55]]
+        [[2, -42], [11, -38], [16, -41]],
+        [[6, -8], [15, -4]],
+        [[-3, 4], [-14, 8], [-18, 13]],
+        [[3, 35], [13, 39]],
+        [[-6, 46], [-15, 49]]
       ] : [
-        [[11, -49], [24, -49], [28, -42]],
-        [[-15, -49], [-25, -49]],
-        [[-8, -4], [-22, -4], [-26, 2]],
-        [[14, 13], [26, 13], [29, 19]],
-        [[7, 41], [22, 41]],
-        [[-12, 41], [-24, 41], [-27, 46]]
+        [[8, -40], [18, -40], [21, -35]],
+        [[-11, -40], [-19, -40]],
+        [[-6, -3], [-16, -3], [-19, 2]],
+        [[10, 11], [19, 11], [21, 16]],
+        [[5, 36], [16, 36]],
+        [[-9, 36], [-18, 36], [-20, 40]]
       ];
       if (!bevel) {
-        g2.fillStyle = style.seamSoft;
-        if (isEarth) {
-          for (const [sx, sy, rx, ry, rot] of [[-3, -44, 13, 8, -0.2], [5, 4, 14, 9, 0.25], [-3, 42, 12, 8, -0.15]]) {
-            if (locked2 && sy - ry < 20 && sy + ry > -20) continue;
-            g2.beginPath();
-            g2.ellipse(sx, sy, rx, ry, rot, 0, Math.PI * 2);
-            g2.fill();
-          }
-          g2.globalAlpha = 0.44;
-          for (const [sx, sy, rx, ry, rot, c2] of [
-            [-9, -48, 9, 5.5, -0.18, style.stoneLight],
-            [9, -14, 8, 5.2, 0.2, style.stoneMid],
-            [-9, 44, 9.5, 5.6, -0.1, style.stoneMid]
-          ]) {
-            if (locked2 && sy - ry < 20 && sy + ry > -20) continue;
-            g2.fillStyle = c2;
-            g2.beginPath();
-            g2.ellipse(sx, sy, rx, ry, rot, 0, Math.PI * 2);
-            g2.fill();
-          }
-          g2.globalAlpha = 1;
-        } else {
-          const stones2 = [
-            [-14, -48, 24, 20, style.stoneMid],
-            [-7, -26, 20, 21, style.stoneLight],
-            [-11, 14, 24, 26, style.stoneMid],
-            [-4, 42, 14, 13, style.stoneDark]
-          ];
-          for (const [sx, sy, sw, sh2, col] of stones2) {
-            if (locked2 && sy < 20 && sy + sh2 > -20) continue;
-            g2.fillStyle = style.seamSoft;
-            g2.beginPath();
-            g2.roundRect(sx - 2, sy - 1.5, sw + 4, sh2 + 3, 3);
-            g2.fill();
-            g2.globalAlpha = 0.36;
-            g2.fillStyle = col;
-            g2.beginPath();
-            g2.roundRect(sx, sy, sw, sh2, 2.5);
-            g2.fill();
-            g2.globalAlpha = 1;
-          }
-        }
-        g2.strokeStyle = style.seamDark;
-        g2.lineWidth = locked2 ? 2.4 : 3.2;
+        g2.strokeStyle = style.seamSoft;
+        g2.lineWidth = 2.6;
+        g2.globalAlpha = 0.3;
         traceStroke(upperSeam);
         if (!locked2) traceStroke(midSeam);
         traceStroke(lowerSeam);
-        g2.lineWidth = 1.5;
-        g2.globalAlpha = 0.78;
+        g2.strokeStyle = style.seamDark;
+        g2.lineWidth = locked2 ? 1.5 : 1.9;
+        g2.globalAlpha = 0.56;
+        traceStroke(upperSeam);
+        if (!locked2) traceStroke(midSeam);
+        traceStroke(lowerSeam);
+        g2.lineWidth = 1;
+        g2.globalAlpha = 0.38;
         for (const pts of branches) {
           if (locked2 && Math.abs(pts[0][1]) < 20) continue;
           traceStroke(pts);
         }
-        g2.globalAlpha = 1;
-        const pinholes = isEarth ? [[3, -51, 2.2], [-9, -37, 2], [8, -11, 2.1], [-3, 3, 2.2], [4, 39, 2.1], [-8, 52, 2]] : [[-15, -49, 2.3], [11, -27, 2.1], [14, 13, 2.3], [-12, 41, 2.1]];
+        const chips2 = isEarth ? [[2, -42, 1.1], [6, -8, 1.1], [-3, 4, 1.2], [3, 35, 1.1]] : [[-11, -40, 1.1], [8, -22, 1.1], [10, 11, 1.1], [-9, 36, 1.1]];
         g2.fillStyle = style.seamDark;
-        for (const [px, py, pr2] of pinholes) {
+        g2.globalAlpha = 0.42;
+        for (const [px, py, pr2] of chips2) {
           if (locked2 && Math.abs(py) < 22) continue;
           g2.beginPath();
           g2.arc(px, py, pr2, 0, Math.PI * 2);
           g2.fill();
         }
+        g2.globalAlpha = 1;
       } else {
         g2.strokeStyle = style.bevel;
-        g2.lineWidth = 1.9;
-        g2.globalAlpha = 0.72;
+        g2.lineWidth = 1;
+        g2.globalAlpha = 0.24;
         g2.save();
-        g2.translate(1.5, 1.5);
+        g2.translate(0.9, 0.9);
         traceStroke(upperSeam);
         if (!locked2) traceStroke(midSeam);
         traceStroke(lowerSeam);
-        g2.lineWidth = 1.2;
-        g2.globalAlpha = 0.5;
+        g2.lineWidth = 0.75;
+        g2.globalAlpha = 0.16;
         for (const pts of branches) {
           if (locked2 && Math.abs(pts[0][1]) < 20) continue;
           traceStroke(pts);
@@ -115550,90 +115855,62 @@ function paintSecretEntrance(g2, opts = {}) {
         g2.globalAlpha = 1;
       }
     } else {
-      const leftSeam = isEarth ? [[-62, -6], [-48, 2], [-34, -7], [-22, 1]] : [[-62, -8], [-44, -8], [-44, 8], [-24, 8]];
-      const midSeam = isEarth ? [[-22, 1], [-8, -6], [6, 5], [22, -4]] : [[-24, 8], [-6, 8], [-6, -9], [14, -9], [14, 7], [24, 7]];
-      const rightSeam = isEarth ? [[22, -4], [38, 5], [50, -3], [62, 4]] : [[24, 7], [40, 7], [40, -7], [60, -7]];
+      const leftSeam = isEarth ? [[-52, -5], [-40, 2], [-28, -6], [-18, 1]] : [[-52, -6], [-36, -6], [-36, 6], [-20, 6]];
+      const midSeam = isEarth ? [[-18, 1], [-6, -5], [5, 4], [18, -3]] : [[-20, 6], [-5, 6], [-5, -7], [11, -7], [11, 6], [20, 6]];
+      const rightSeam = isEarth ? [[18, -3], [32, 4], [42, -2], [52, 3]] : [[20, 6], [34, 6], [34, -6], [50, -6]];
       const branches = isEarth ? [
-        [[-48, 2], [-53, 13], [-58, 18]],
-        [[-34, -7], [-39, -18]],
-        [[-8, -6], [-13, -18], [-8, -24]],
-        [[6, 5], [11, 17]],
-        [[38, 5], [43, 16]],
-        [[50, -3], [55, -15]]
+        [[-40, 2], [-44, 11], [-48, 15]],
+        [[-28, -6], [-32, -15]],
+        [[-6, -5], [-10, -14], [-6, -19]],
+        [[5, 4], [9, 14]],
+        [[32, 4], [36, 13]],
+        [[42, -2], [46, -12]]
       ] : [
-        [[-44, -8], [-44, -21]],
-        [[-6, -9], [-6, -21]],
-        [[14, 7], [14, 21]],
-        [[40, -7], [40, -19]]
+        [[-36, -6], [-36, -17]],
+        [[-5, -7], [-5, -17]],
+        [[11, 6], [11, 17]],
+        [[34, -6], [34, -15]]
       ];
       if (!bevel) {
-        g2.fillStyle = style.seamSoft;
-        if (isEarth) {
-          for (const [sx, sy, rx, ry, rot] of [[-41, -3, 11, 7, -0.2], [-1, 0, 12, 8, 0.15], [43, 1, 11, 7, -0.18]]) {
-            if (locked2 && sx - rx < 20 && sx + rx > -20) continue;
-            g2.beginPath();
-            g2.ellipse(sx, sy, rx, ry, rot, 0, Math.PI * 2);
-            g2.fill();
-          }
-          g2.globalAlpha = 0.44;
-          for (const [sx, sy, rx, ry, rot, c2] of [
-            [-46, -4, 7.5, 4.8, -0.15, style.stoneLight],
-            [4, -2, 7.2, 4.6, 0.2, style.stoneMid],
-            [45, 2, 7.8, 5, -0.1, style.stoneMid]
-          ]) {
-            if (locked2 && sx - rx < 20 && sx + rx > -20) continue;
-            g2.fillStyle = c2;
-            g2.beginPath();
-            g2.ellipse(sx, sy, rx, ry, rot, 0, Math.PI * 2);
-            g2.fill();
-          }
-          g2.globalAlpha = 1;
-        } else {
-          for (const [sx, sy, sw, sh2] of [[-44, -8, 19, 15], [-5, -9, 18, 16], [24, -7, 16, 14]]) {
-            if (locked2 && sx < 20 && sx + sw > -20) continue;
-            g2.beginPath();
-            g2.roundRect(sx - 1.5, sy - 1.5, sw + 3, sh2 + 3, 3);
-            g2.fill();
-            g2.globalAlpha = 0.36;
-            g2.fillStyle = style.stoneMid;
-            g2.beginPath();
-            g2.roundRect(sx, sy, sw, sh2, 2.5);
-            g2.fill();
-            g2.globalAlpha = 1;
-            g2.fillStyle = style.seamSoft;
-          }
-        }
-        g2.strokeStyle = style.seamDark;
-        g2.lineWidth = locked2 ? 2.4 : 3.2;
+        g2.strokeStyle = style.seamSoft;
+        g2.lineWidth = 2.6;
+        g2.globalAlpha = 0.3;
         traceStroke(leftSeam);
         if (!locked2) traceStroke(midSeam);
         traceStroke(rightSeam);
-        g2.lineWidth = 1.5;
-        g2.globalAlpha = 0.78;
+        g2.strokeStyle = style.seamDark;
+        g2.lineWidth = locked2 ? 1.5 : 1.9;
+        g2.globalAlpha = 0.56;
+        traceStroke(leftSeam);
+        if (!locked2) traceStroke(midSeam);
+        traceStroke(rightSeam);
+        g2.lineWidth = 1;
+        g2.globalAlpha = 0.38;
         for (const pts of branches) {
           if (locked2 && Math.abs(pts[0][0]) < 22) continue;
           traceStroke(pts);
         }
-        g2.globalAlpha = 1;
-        const pinholes = isEarth ? [[-48, 2, 2.2], [-34, -7, 2], [6, 5, 2.1], [38, 5, 2.1]] : [[-44, -8, 2.2], [-6, -9, 2.1], [14, 7, 2.2], [40, -7, 2]];
+        const chips2 = isEarth ? [[-40, 2, 1.1], [-28, -6, 1.1], [5, 4, 1.1], [32, 4, 1.1]] : [[-36, -6, 1.1], [-5, -7, 1.1], [11, 6, 1.1], [34, -6, 1.1]];
         g2.fillStyle = style.seamDark;
-        for (const [px, py, pr2] of pinholes) {
+        g2.globalAlpha = 0.42;
+        for (const [px, py, pr2] of chips2) {
           if (locked2 && Math.abs(px) < 22) continue;
           g2.beginPath();
           g2.arc(px, py, pr2, 0, Math.PI * 2);
           g2.fill();
         }
+        g2.globalAlpha = 1;
       } else {
         g2.strokeStyle = style.bevel;
-        g2.lineWidth = 1.9;
-        g2.globalAlpha = 0.72;
+        g2.lineWidth = 1;
+        g2.globalAlpha = 0.24;
         g2.save();
-        g2.translate(1.2, 1.6);
+        g2.translate(0.8, 1);
         traceStroke(leftSeam);
         if (!locked2) traceStroke(midSeam);
         traceStroke(rightSeam);
-        g2.lineWidth = 1.2;
-        g2.globalAlpha = 0.5;
+        g2.lineWidth = 0.75;
+        g2.globalAlpha = 0.16;
         for (const pts of branches) {
           if (locked2 && Math.abs(pts[0][0]) < 22) continue;
           traceStroke(pts);
@@ -115647,7 +115924,7 @@ function paintSecretEntrance(g2, opts = {}) {
   if (glyph) {
     const gx = visited ? vertical2 ? -dx * 2 : 0 : 0;
     const gy = visited ? vertical2 ? -76 : -38 : 0;
-    const size3 = visited ? 11 : 17;
+    const size3 = visited ? 11 : 16;
     if (opened) {
       if (!bevel) {
         g2.save();
@@ -115659,12 +115936,15 @@ function paintSecretEntrance(g2, opts = {}) {
       }
     } else if (bevel) {
       g2.save();
-      g2.translate(0, 1.5);
-      g2.globalAlpha = 0.75;
+      g2.translate(0, 1.2);
+      g2.globalAlpha = 0.35;
       drawGlyph(g2, glyph, gx, gy, size3, style.bevel);
       g2.restore();
     } else {
+      g2.save();
+      g2.globalAlpha = 0.68;
       drawGlyph(g2, glyph, gx, gy, size3, style.seamDark);
+      g2.restore();
     }
   }
   g2.restore();
@@ -123750,8 +124030,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     } else say(name4 ? name4[0] : "?", x2 + 52, y2 + 84, '800 60px "Baloo 2"', "#fff", "center");
   }
   __name(portrait, "portrait");
-  const sheetHead = /* @__PURE__ */ __name(() => Math.max(156, 32 + 122 * T2), "sheetHead");
-  const SECTION_H = { build: /* @__PURE__ */ __name(() => 40 + 189 * T2, "build"), vitals: /* @__PURE__ */ __name(() => 6 + 68 * T2, "vitals"), kit: /* @__PURE__ */ __name(() => 22 + 132 * T2, "kit"), stats: /* @__PURE__ */ __name(() => 114 * T2, "stats") };
+  const sheetHead = /* @__PURE__ */ __name(() => Math.max(152, 32 + 114 * T2), "sheetHead");
+  const SECTION_H = { build: /* @__PURE__ */ __name(() => 40 + 225 * T2, "build"), vitals: /* @__PURE__ */ __name(() => 6 + 60 * T2, "vitals"), kit: /* @__PURE__ */ __name(() => 18 + 124 * T2, "kit"), stats: /* @__PURE__ */ __name(() => 106 * T2, "stats") };
   const paged = /* @__PURE__ */ __name(() => sheetHead() + Object.values(SECTION_H).reduce((s2, h2) => s2 + h2(), 0) > 16 + PANE_AREA.h, "paged");
   const sheetTabs = /* @__PURE__ */ __name(() => [...paged() ? ["Build", "Kit"] : [], "Offense", "Defense", "Movement", ...foundCombos().length ? ["Combos"] : []], "sheetTabs");
   function drawSheet(d2) {
@@ -123762,9 +124042,9 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const st2 = p2.stats;
     const name4 = d2.picking ? "Choose a class" : class_name(w2);
     portrait(d2.picking ? null : name4, x2 + 16, 32, d2.picking ? "#c9bdb3" : mix3(st2.fighter, st2.rogue, st2.mage));
-    say(fit(name4, F2.name, sw - 156), x2 + 136, 32 + 32 * T2, F2.name, STRONG);
-    say(`Level ${p2.lvl}`, x2 + 138, 32 + 60 * T2, F2.level, "#6b5a52");
-    const need = xp_needed(p2.lvl), bx = x2 + 138, by = 32 + 70 * T2, bw = 160;
+    say(fit(name4, F2.name, sw - 156), x2 + 136, 32 + 30 * T2, F2.name, STRONG);
+    say(`Level ${p2.lvl}`, x2 + 138, 32 + 56 * T2, F2.level, "#6b5a52");
+    const need = xp_needed(p2.lvl), bx = x2 + 138, by = 32 + 66 * T2, bw = 160;
     ctx3.fillStyle = "#efe5d8";
     ctx3.beginPath();
     ctx3.roundRect(bx, by, bw, 10, 5);
@@ -123779,7 +124059,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx3.roundRect(bx, by, bw, 10, 5);
     ctx3.stroke();
     say(`${p2.xp} / ${need} XP`, bx + bw + 8, by + 10, F2.small, SECTION);
-    if (!p2.points) say(d2.picking ? "Choose a statue in the hub" : d2.target != null ? fit(`Next point: ${label_brief(byId.get(d2.route[0]))}`, F2.hint, sw - 156) : "Level up for a point", x2 + 138, 32 + 113 * T2, F2.hint, SECTION);
+    if (!p2.points) say(d2.picking ? "Choose a statue in the hub" : d2.target != null ? fit(`Next point: ${label_brief(byId.get(d2.route[0]))}`, F2.hint, sw - 156) : "Level up for a point", x2 + 138, 32 + 104 * T2, F2.hint, SECTION);
     const [dlo, dhi] = damage_range(p2);
     const axes = [["Fighter", st2.fighter, RED, new Fighter()], ["Rogue", st2.rogue, GREEN, new Rogue()], ["Mage", st2.mage, BLUE, new Mage()]];
     if (more() && (!paged() || sheetTabs()[tab] === "Build")) {
@@ -123879,17 +124159,20 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         ctx3.arc(dot[0], dot[1], 11, 0, Math.PI * 2);
         ctx3.stroke();
       }
-      const wt2 = weights2(p2), earned = step_stats(p2), leanY = y0 + 34 + 16 * T2;
+      const wt2 = weights2(p2), earned = step_stats(p2);
+      const isPaged = paged();
+      const leanY = y0 + (isPaged ? 22 : 34) + 16 * T2;
+      const rowStep = (isPaged ? 36 : 38) * T2;
       const axDotX = x2 + 162, axNameX = x2 + 174, rightEdge = x2 + sw - 16;
       axes.forEach(([n2, v3, c2, ax], i2) => {
-        const yy = leanY + 22 * T2 + i2 * 38 * T2;
+        const yy = leanY + (isPaged ? 20 : 22) * T2 + i2 * rowStep;
         ctx3.fillStyle = c2;
         ctx3.beginPath();
         ctx3.arc(axDotX, yy - 5 * T2, 6, 0, Math.PI * 2);
         ctx3.fill();
         say(n2, axNameX, yy, F2.body, BODY);
         say(String(v3), axNameX + 66 * T2, yy, F2.strong, STRONG);
-        axisRows.push({ name: n2, ax, col: c2, x: x2 + 154, y: yy - 22 * T2, w: sw - 154, h: 38 * T2 });
+        axisRows.push({ name: n2, ax, col: c2, x: x2 + 154, y: yy - 22 * T2, w: sw - 154, h: rowStep });
         if (d2.picking) return;
         const b2 = band(wt2, ax), cost2 = next_step_cost(earned, wt2, ax), left = to_next_step(earned, wt2, ax), filled = cost2 - left;
         const tag = `${band_name(b2)} \xB7 ${cost2} pts`, gx = axNameX + 92 * T2;
@@ -123955,20 +124238,21 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       say(lean, x2 + 154, leanY, F2.section, SECTION);
       const edgeGoals = allGoals.filter((g2) => g2.kind instanceof EdgeGoal);
       const capGoals = allGoals.filter((g2) => !(g2.kind instanceof EdgeGoal));
-      const rowY1 = leanY + 22 * T2 + 2 * 38 * T2 + 27 * T2;
-      const pillH = Math.round(22 * T2), rowGap = Math.round(4 * T2), pillGap = 6;
-      const drawGoalRow = /* @__PURE__ */ __name((items2, ry) => {
-        const rw = sw - 32;
+      const axis2Base = leanY + (isPaged ? 20 : 22) * T2 + 2 * rowStep + 19 * T2;
+      const rowY1 = axis2Base + Math.round(6 * T2);
+      const pillH = Math.round(21 * T2), rowGap = Math.round(4 * T2), pillGap = 6;
+      const drawGoalRow = /* @__PURE__ */ __name((items2, ry, startX, availW, usePillText) => {
         const specs = items2.map((g2) => {
           const axList = g2.axes.toArray();
-          const iconW = axList.length === 1 ? 14 : axList.length === 2 ? 18 : 16;
-          const natW = iconW + width3(g2.name, F2.small) + 10;
-          return { g: g2, axList, iconW, natW };
+          const label3 = usePillText ? g2.pill_text : g2.name;
+          const iconW = axList.length === 1 ? 12 : axList.length === 2 ? 16 : 14;
+          const natW = iconW + width3(label3, F2.small) + 10;
+          return { g: g2, axList, label: label3, iconW, natW };
         });
         const totalNat = specs.reduce((s2, sp2) => s2 + sp2.natW, 0) + pillGap * (specs.length - 1);
-        const extra = totalNat < rw ? (rw - totalNat) / specs.length : 0;
-        const scale = totalNat > rw ? (rw - pillGap * (specs.length - 1)) / (totalNat - pillGap * (specs.length - 1)) : 1;
-        let gx = x2 + 16;
+        const extra = totalNat < availW ? (availW - totalNat) / specs.length : 0;
+        const scale = totalNat > availW ? (availW - pillGap * (specs.length - 1)) / (totalNat - pillGap * (specs.length - 1)) : 1;
+        let gx = startX;
         for (const sp2 of specs) {
           const pw = sp2.natW * scale + extra, lit = sp2.g.active, hovered = goalHover === sp2.g.id;
           ctx3.fillStyle = lit ? "#fdf0cf" : "#f2eae1";
@@ -123978,15 +124262,23 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
           ctx3.roundRect(gx, ry, pw, pillH, pillH / 2);
           ctx3.fill();
           ctx3.stroke();
-          drawGoalAxes(sp2.axList, gx + 4, ry + pillH / 2, lit);
+          drawGoalAxes(sp2.axList, gx + 3, ry + pillH / 2, lit);
           const tx2 = gx + sp2.iconW + 4;
-          say(fit(sp2.g.name, F2.small, Math.max(16, gx + pw - tx2 - 5)), tx2, ry + pillH * 0.72, F2.small, lit ? STRONG : SECTION);
+          say(fit(sp2.label, F2.small, Math.max(16, gx + pw - tx2 - 4)), tx2, ry + pillH * 0.72, F2.small, lit ? STRONG : BODY);
           goalRows.push({ ...sp2.g, axes: sp2.axList, x: gx, y: ry, w: pw, h: pillH });
           gx += pw + pillGap;
         }
       }, "drawGoalRow");
-      drawGoalRow(edgeGoals, rowY1);
-      drawGoalRow(capGoals, rowY1 + pillH + rowGap);
+      const edgeTag = "EDGE 6+";
+      const edgeTagW = width3(edgeTag, F2.section) + 8;
+      say(edgeTag, x2 + 16, rowY1 + pillH * 0.72, F2.section, SECTION);
+      drawGoalRow(edgeGoals, rowY1, x2 + 16 + edgeTagW, sw - 32 - edgeTagW, false);
+      const capHeadY = rowY1 + pillH + Math.round(15 * T2);
+      say("CAPSTONES", x2 + 16, capHeadY, F2.section, STRONG);
+      say("Hover for details", x2 + sw - 16, capHeadY, F2.small, SECTION, "right");
+      const capY1 = capHeadY + Math.round(4 * T2);
+      drawGoalRow(capGoals.slice(0, 2), capY1, x2 + 16, sw - 32, true);
+      drawGoalRow(capGoals.slice(2, 4), capY1 + pillH + rowGap, x2 + 16, sw - 32, true);
     }
     __name(build4, "build");
     function vitals(vy) {
@@ -124008,25 +124300,25 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         ctx3.strokeStyle = "rgba(59,43,37,0.25)";
         ctx3.lineWidth = 1.5;
         ctx3.beginPath();
-        ctx3.roundRect(vx, vy, tileW, 68 * T2, 12);
+        ctx3.roundRect(vx, vy, tileW, 60 * T2, 12);
         ctx3.fill();
         ctx3.stroke();
-        glyph(g2, vx + 18, vy + 23 * T2, col2);
-        say(v3, vx + 32, vy + 31 * T2, F2.number, STRONG);
-        say(fit(label3, F2.small, tileW - 14), vx + 10, vy + 57 * T2, F2.small, SECTION);
+        glyph(g2, vx + 18, vy + 20 * T2, col2);
+        say(v3, vx + 32, vy + 28 * T2, F2.number, STRONG);
+        say(fit(label3, F2.small, tileW - 14), vx + 10, vy + 50 * T2, F2.small, SECTION);
       });
     }
     __name(vitals, "vitals");
     function kit(y0, named = true) {
-      const tiles2 = kitTiles(p2), ly = y0 + 14 * T2;
+      const tiles2 = kitTiles(p2), ly = y0 + 13 * T2;
       if (named) say("Kit", x2 + 18, ly, F2.section, SECTION);
-      const KIT_N = 3, KW = (sw - 46) / 3, KH = 66 * T2;
+      const KIT_N = 3, KW = (sw - 46) / 3, KH = 60 * T2;
       if (tiles2.length > KIT_N && !onBadge) say(`${tiles2.length} total \xB7 ${padIn2() ? padName("X", padIn2()) : "X"} to browse`, x2 + sw - 18, ly, F2.small, SECTION, "right");
-      if (!tiles2.length) say("Choose a class to get your kit.", x2 + 18, ly + 40 * T2, F2.body, SECTION);
+      if (!tiles2.length) say("Choose a class to get your kit.", x2 + 18, ly + 36 * T2, F2.body, SECTION);
       const ki2 = tiles2.length ? kitIndex % tiles2.length : 0;
       const start2 = Math.max(0, Math.min(ki2 - 1, tiles2.length - KIT_N));
       tiles2.slice(start2, start2 + KIT_N).forEach((t2, j2) => {
-        const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 8, on2 = i2 === ki2;
+        const i2 = start2 + j2, kx = x2 + 16 + j2 * (KW + 7), ky = ly + 6, on2 = i2 === ki2;
         ctx3.fillStyle = "#fff";
         ctx3.strokeStyle = on2 ? INK5 : "rgba(59,43,37,0.35)";
         ctx3.lineWidth = on2 ? 3 : 1.5;
@@ -124034,13 +124326,13 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         ctx3.roundRect(kx, ky, KW, KH, 12);
         ctx3.fill();
         ctx3.stroke();
-        shapePath(t2.k, kx + KW / 2, ky + 18 * T2, 9.5 * T2);
+        shapePath(t2.k, kx + KW / 2, ky + 16 * T2, 9 * T2);
         ctx3.fillStyle = KIND[t2.k];
         ctx3.fill();
-        say(fit(t2.name, F2.strong, KW - 8), kx + KW / 2, ky + 43 * T2, F2.strong, STRONG, "center");
-        say(fit(t2.sub, F2.sub, KW - 8), kx + KW / 2, ky + 60 * T2, F2.sub, SECTION, "center");
+        say(fit(t2.name, F2.strong, KW - 8), kx + KW / 2, ky + 39 * T2, F2.strong, STRONG, "center");
+        say(fit(t2.sub, F2.sub, KW - 8), kx + KW / 2, ky + 54 * T2, F2.sub, SECTION, "center");
       });
-      if (tiles2.length) clamp7(wrap(tiles2[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 8 + KH + (20 + i2 * 19) * T2, F2.kit, BODY));
+      if (tiles2.length) clamp7(wrap(tiles2[ki2].detail, F2.kit, sw - 36), 3, F2.kit, sw - 36).forEach((l2, i2) => say(l2, x2 + 18, ly + 6 + KH + (18 + i2 * 18) * T2, F2.kit, BODY));
     }
     __name(kit, "kit");
     const m2 = p2.mods, found2 = foundCombos(), tabs = sheetTabs();
@@ -124105,7 +124397,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     __name(tabRow, "tabRow");
     function stats2(ty2, list, bottom2) {
       list.forEach(([label3, v3, raised], i2) => {
-        const cx = x2 + 18 + i2 % 2 * col, cy = ty2 + 28 * T2 + Math.floor(i2 / 2) * 21 * T2;
+        const cx = x2 + 18 + i2 % 2 * col, cy = ty2 + 26 * T2 + Math.floor(i2 / 2) * 20 * T2;
         if (cy > bottom2) return;
         ctx3.globalAlpha = raised ? 1 : 0.45;
         say(fit(label3, F2.body, col - 6 - (v3 ? 20 + width3(v3, F2.strong) : 0)), cx, cy, F2.body, BODY);
@@ -124122,8 +124414,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       kit(head + H3("build") + H3("vitals"));
       stats2(tabRow(head + H3("build") + H3("vitals") + H3("kit")), rows2[tabs[tab]], bottom);
     } else {
-      vitals(head + 10);
-      const ty2 = tabRow(head + 10 + SECTION_H.vitals() + 8), page = tabs[tab];
+      vitals(head + 6);
+      const ty2 = tabRow(head + 6 + SECTION_H.vitals() + 6), page = tabs[tab];
       if (page === "Build") build4(ty2 + 4);
       else if (page === "Kit") kit(ty2 + 12 * T2 + 4, false);
       else stats2(ty2, rows2[page], bottom);
@@ -124159,11 +124451,11 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       const bottom = 16 + PANE_AREA.h - 10, lineH = 21 * T2;
       const allGoals = goals(d2.p.stats).toArray();
       if (y2 + lineH * 2 <= bottom) {
-        say("Edge perks & capstones", tx + 18, y2, F2.section, SECTION);
+        say("EDGE PERKS & CAPSTONES", tx + 18, y2, F2.section, STRONG);
         y2 += 22 * T2;
         for (const g2 of allGoals) {
           if (y2 + 5 * T2 > bottom) break;
-          const line3 = `${g2.name} (${g2.req}): ${g2.summary}`;
+          const line3 = g2.kind instanceof EdgeGoal ? `${g2.name} (${g2.req}): ${g2.summary}` : `${g2.pill_text} (${g2.name})`;
           say(fit(line3, F2.small, tw - 36), tx + 18, y2, F2.small, g2.active ? STRONG : BODY);
           y2 += lineH;
         }
@@ -126157,7 +126449,7 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
   el2.className = "sticker";
   document.getElementById("ui").appendChild(el2);
   let open = false, stage = "root", at3 = 0;
-  let trainAxes = null, trainGoals = null;
+  let trainAxes = null, trainGoals = null, inspectedGoal = null;
   const padPrev = [];
   function cards(tv) {
     const w2 = getWorld();
@@ -126170,6 +126462,7 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
         { title: "Train", line: "+2 to Fighter, Rogue or Mage.", sub: trainSub, act: /* @__PURE__ */ __name(() => {
           stage = "train";
           at3 = 0;
+          inspectedGoal = null;
           render();
         }, "act") }
       ];
@@ -126186,6 +126479,20 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
   }
   __name(cards, "cards");
   const blocked = /* @__PURE__ */ __name((p2) => p2.mods.rules.toArray().some((r2) => ["Bloodlust", "Fasting"].includes(r2.constructor.name)), "blocked");
+  function detailCopyFor(goalId) {
+    const g2 = goalId && trainGoals ? trainGoals.get(goalId) : null;
+    if (g2) return `${g2.name} (${g2.req}): ${g2.detail || g2.summary}`;
+    return "Hover or focus any Edge Perk or Capstone for full details.";
+  }
+  __name(detailCopyFor, "detailCopyFor");
+  function syncGoalDetail(goalId = inspectedGoal) {
+    const detailEl = el2.querySelector?.(".goal-detail");
+    if (detailEl) detailEl.textContent = detailCopyFor(goalId);
+    el2.querySelectorAll?.("[data-goal]").forEach((chip) => {
+      chip.classList?.toggle("inspected", !!goalId && chip.dataset.goal === goalId);
+    });
+  }
+  __name(syncGoalDetail, "syncGoalDetail");
   function syncTrainFocus() {
     if (!trainAxes || !trainGoals) return;
     const focused = trainAxes[at3] ?? null;
@@ -126222,16 +126529,19 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
       const proxHtml = ax.proximity_hint ? `<span class="prox-hint${hitUnlock ? " unlock" : ""}">${hitUnlock ? "\u2605 " : ""}${esc2(ax.proximity_hint)}</span>` : "";
       return `<button type="button" data-i="${i2}" class="card axis ${ax.axis_key}${i2 === at3 ? " on" : ""}${hitUnlock ? " has-unlock" : hitStep ? " has-step" : ""}"><div class="card-head"><b>${esc2(c2.title)}</b><em class="shift">${ax.current} \u2192 ${ax.after}</em></div><div class="step-meta"><span class="band ${ax.band_name}">${esc2(ax.band_name)} \xB7 ${ax.step_cost} pts</span>${renderPips(ax.step_cost, ax.step_filled, ax.gain)}</div><span class="step-hint${hitStep ? " hit" : ""}">${esc2(ax.step_hint)}</span>` + proxHtml + `<span class="explain">${esc2(ax.explain)}</span></button>`;
     }).join("");
-    const goalChip = /* @__PURE__ */ __name((g2) => {
+    const goalChip = /* @__PURE__ */ __name((g2, isCap) => {
       const axes = toArr(g2.axes);
       const dots = axes.map((a2) => `<i class="dot ${a2}"></i>`).join("");
       const unlockTag = `${g2.name} (${g2.req})`;
       const willUnlock = !g2.active && focusedUnlocks.has(unlockTag);
       const willAdvance = !g2.active && !willUnlock && focusedAdvances.has(g2.id);
-      const cls = `goal-chip${g2.active ? " lit" : ""}${willUnlock ? " will-unlock" : willAdvance ? " will-advance" : ""}`;
-      return `<span class="${cls}" data-goal="${esc2(g2.id)}" title="${esc2(g2.req + ": " + g2.summary)}"><span class="dots">${dots}</span><b>${esc2(g2.name)}</b><small>${esc2(g2.progress_text)}</small></span>`;
+      const cls = `goal-chip${isCap ? " cap-chip" : ""}${g2.active ? " lit" : ""}${willUnlock ? " will-unlock" : willAdvance ? " will-advance" : ""}`;
+      const fullTip = g2.detail || `${g2.req}: ${g2.summary}`;
+      const label3 = isCap ? g2.pill_text || `${g2.name}: ${g2.summary}` : g2.name;
+      const fx2 = !isCap ? `<span class="goal-fx">${esc2(g2.summary)}</span>` : "";
+      return `<span class="${cls}" data-goal="${esc2(g2.id)}" tabindex="0" title="${esc2(fullTip)}"><span class="dots">${dots}</span><b>${esc2(label3)}</b>` + fx2 + `<small>${esc2(g2.progress_text)}</small></span>`;
     }, "goalChip");
-    const goalsHtml = `<div class="goals-panel"><div class="goal-row"><span class="row-tag">Edge 6+/6+</span>${edgeGoals.map(goalChip).join("")}</div><div class="goal-row"><span class="row-tag">Capstones</span>${capGoals.map(goalChip).join("")}</div></div>`;
+    const goalsHtml = `<div class="goals-panel"><div class="goal-row edge-row"><span class="row-tag">Edge 6+/6+</span><div class="edge-list">${edgeGoals.map((g2) => goalChip(g2, false)).join("")}</div></div><div class="goal-row cap-row"><span class="row-tag cap-tag">CAPSTONES</span><div class="cap-grid">${capGoals.map((g2) => goalChip(g2, true)).join("")}</div></div><div class="goal-detail">${esc2(detailCopyFor(inspectedGoal))}</div></div>`;
     el2.innerHTML = `<h2>Camp fire</h2><p class="dim">Train which?</p>` + statsBar + `<div class="cards">${cardsHtml}</div>` + goalsHtml + `<p class="dim">${buttonOr("B", "Esc", padIn2())}: back</p>`;
   }
   __name(renderTrainOverlay, "renderTrainOverlay");
@@ -126247,6 +126557,7 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
     } else {
       trainAxes = null;
       trainGoals = null;
+      inspectedGoal = null;
       el2.innerHTML = `<h2>Camp fire</h2><p class="dim">${stage === "root" ? "Choose one. The doors open after." : "Train which?"}</p><div class="cards">` + cs2.map(
         (c2, i2) => `<button type="button" data-i="${i2}" class="card${i2 === at3 ? " on" : ""}${c2.off ? " off" : ""}"${c2.off ? " disabled" : ""}><b>${esc2(c2.title)}</b><span>${esc2(c2.line)}</span>` + (c2.sub ? `<small class="root-stats">${esc2(c2.sub)}</small>` : "") + `</button>`
       ).join("") + `</div><p class="dim">${buttonOr("B", "Esc", padIn2())}: ${stage === "root" ? "not yet" : "back"}</p>`;
@@ -126263,6 +126574,25 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
         });
       }
     });
+    if (isTrainOverlay) {
+      el2.querySelectorAll?.("[data-goal]").forEach((chip) => {
+        const id3 = chip.dataset.goal;
+        const show = /* @__PURE__ */ __name(() => {
+          inspectedGoal = id3;
+          syncGoalDetail(id3);
+        }, "show");
+        const clear3 = /* @__PURE__ */ __name(() => {
+          if (inspectedGoal === id3) {
+            inspectedGoal = null;
+            syncGoalDetail(null);
+          }
+        }, "clear");
+        chip.addEventListener?.("mouseenter", show);
+        chip.addEventListener?.("mouseleave", clear3);
+        chip.addEventListener?.("focus", show);
+        chip.addEventListener?.("blur", clear3);
+      });
+    }
   }
   __name(render, "render");
   function pick6(i2) {
@@ -131386,7 +131716,7 @@ __name(createSnow, "createSnow");
 var DT2 = 1 / 60;
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "0d07ac19d309" : "dev";
+var BUILD = true ? "eff70dec6cb9" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 try {
@@ -131451,7 +131781,7 @@ window.__reportCrash = (why, title) => {
       install: installId(),
       tester: tester(),
       build: BUILD,
-      commit: true ? "b2ae09b" : void 0,
+      commit: true ? "1a8819e" : void 0,
       state: state2,
       replay: rep,
       difficulty,
@@ -131975,7 +132305,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "0d07ac19d309" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, ...world.assist && { assist: true }, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "eff70dec6cb9" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, ...world.assist && { assist: true }, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input2) {
   const s2 = input2.join();
@@ -132067,7 +132397,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"b2ae09b"} \xB7 built ${true ? "2026-12-20" : "?"} \xB7 sim ${true ? "0d07ac19d309" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"1a8819e"} \xB7 built ${true ? "2026-12-21" : "?"} \xB7 sim ${true ? "eff70dec6cb9" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -133346,7 +133676,7 @@ function frame(now) {
   } catch (err) {
     console.error(err);
     hud.setCursorHidden(false);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "0d07ac19d309" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "eff70dec6cb9" : "dev"}]`);
   }
   schedulePerch(world.time !== before, performance.now() - t0);
   meter.frame(now, performance.now() - t0);
