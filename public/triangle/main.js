@@ -20109,7 +20109,7 @@ var TwinToll = class extends CustomType {
 var KeeperMove$TwinToll$const = new TwinToll();
 var KeeperMove$TwinToll = /* @__PURE__ */ __name(() => KeeperMove$TwinToll$const, "KeeperMove$TwinToll");
 var KeeperMove$isTwinToll = /* @__PURE__ */ __name((value) => value instanceof TwinToll, "KeeperMove$isTwinToll");
-var catalyst_burst = 1.5;
+var catalyst_burst = 2.5;
 var thorn_prick = 6;
 var no_pin = /* @__PURE__ */ new Pin(
   false,
@@ -49998,7 +49998,7 @@ function explain(axis) {
   } else if (axis instanceof Rogue) {
     return "Faster attacks. A step adds 5% crit.";
   } else {
-    return "Skills recharge faster. A step levels up a skill.";
+    return "Skills recharge faster. A step adds +1 skill level (extra shots/orbs, stronger damage/heals).";
   }
 }
 __name(explain, "explain");
@@ -51514,6 +51514,7 @@ var acid_bottle = /* @__PURE__ */ new Skill(
   Effect$Acid$const,
   3
 );
+var ricochet_max_bounces = 2;
 var long_hover = 0.5;
 var regions = /* @__PURE__ */ prepend(
   Region$FighterCorner$const,
@@ -51975,6 +51976,16 @@ function levels(rule2) {
   return rule2 instanceof RicochetFlask || rule2 instanceof AcidPools;
 }
 __name(levels, "levels");
+function max_rule_level(rule2) {
+  if (rule2 instanceof RicochetFlask) {
+    return ricochet_max_bounces;
+  } else if (rule2 instanceof AcidPools) {
+    return max_level;
+  } else {
+    return 1;
+  }
+}
+__name(max_rule_level, "max_rule_level");
 function signature_node(t2, keystone) {
   let $3 = get(t2.rings, keystone);
   let first3;
@@ -51985,15 +51996,15 @@ function signature_node(t2, keystone) {
         "let_assert",
         FILEPATH3,
         "tree",
-        740,
+        753,
         "signature_node",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $3,
-          start: 28262,
-          end: 28318,
-          pattern_start: 28273,
-          pattern_end: 28288
+          start: 28667,
+          end: 28723,
+          pattern_start: 28678,
+          pattern_end: 28693
         }
       );
     } else {
@@ -52004,15 +52015,15 @@ function signature_node(t2, keystone) {
       "let_assert",
       FILEPATH3,
       "tree",
-      740,
+      753,
       "signature_node",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 28262,
-        end: 28318,
-        pattern_start: 28273,
-        pattern_end: 28288
+        start: 28667,
+        end: 28723,
+        pattern_start: 28678,
+        pattern_end: 28693
       }
     );
   }
@@ -52183,11 +52194,11 @@ function grant_name(g2) {
     } else if ($3 instanceof Flask) {
       return "Acid flask: Lob poison acid. Move to aim. Your acid never hurts you. Drop one at your feet (down + attack) to rocket jump.";
     } else if ($3 instanceof RicochetFlask) {
-      return "Ricochet flask: Bottles bounce once before breaking. Each bounce splashes acid.";
+      return "Ricochet flask: Bottles bounce once before breaking (2 bounces max). Each bounce splashes acid.";
     } else if ($3 instanceof AcidPools) {
       return "Acid pools: Bottles leave pools for 3s. Pools poison every 0.25s.";
     } else if ($3 instanceof Catalyst) {
-      return "Catalyst: Splash a poisoned enemy to deal 1.5\xD7 its poison at once and clear it. Pools cannot do this.";
+      return "Catalyst: Splash a poisoned enemy to deal 2.5\xD7 its poison at once and clear it. Pools cannot do this.";
     } else {
       return "Scout: Doors also show the room layer after next.";
     }
@@ -52490,15 +52501,15 @@ function nth2(items2, i2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      963,
+      976,
       "nth",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 37205,
-        end: 37257,
-        pattern_start: 37216,
-        pattern_end: 37221
+        start: 37610,
+        end: 37662,
+        pattern_start: 37621,
+        pattern_end: 37626
       }
     );
   }
@@ -53003,15 +53014,15 @@ function facing_among(x2, y2, cx, cy, allowed) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1369,
+      1382,
       "facing_among",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 49195,
-        end: 49338,
-        pattern_start: 49206,
-        pattern_end: 49214
+        start: 49600,
+        end: 49743,
+        pattern_start: 49611,
+        pattern_end: 49619
       }
     );
   }
@@ -53353,15 +53364,15 @@ function along(o2, n2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1581,
+      1594,
       "along",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 56156,
-        end: 56193,
-        pattern_start: 56167,
-        pattern_end: 56182
+        start: 56561,
+        end: 56598,
+        pattern_start: 56572,
+        pattern_end: 56587
       }
     );
   } else {
@@ -53411,15 +53422,15 @@ function along(o2, n2) {
             "let_assert",
             FILEPATH3,
             "tree",
-            1592,
+            1605,
             "along",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $32,
-              start: 56605,
-              end: 56855,
-              pattern_start: 56616,
-              pattern_end: 56632
+              start: 57010,
+              end: 57260,
+              pattern_start: 57021,
+              pattern_end: 57037
             }
           );
         }
@@ -53598,15 +53609,15 @@ function stand_in(c2, slot) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1694,
+      1707,
       "stand_in",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $1,
-        start: 59849,
-        end: 59998,
-        pattern_start: 59860,
-        pattern_end: 59865
+        start: 60254,
+        end: 60403,
+        pattern_start: 60265,
+        pattern_end: 60270
       }
     );
   }
@@ -53667,15 +53678,15 @@ function small_for(acc2, axis, for$) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1732,
+      1745,
       "small_for",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 61199,
-        end: 61363,
-        pattern_start: 61210,
-        pattern_end: 61219
+        start: 61604,
+        end: 61768,
+        pattern_start: 61615,
+        pattern_end: 61624
       }
     );
   }
@@ -53736,15 +53747,15 @@ function find3(acc2, id3) {
       "let_assert",
       FILEPATH3,
       "tree",
-      1774,
+      1787,
       "find",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 62585,
-        end: 62646,
-        pattern_start: 62596,
-        pattern_end: 62601
+        start: 62990,
+        end: 63051,
+        pattern_start: 63001,
+        pattern_end: 63006
       }
     );
   }
@@ -53827,15 +53838,15 @@ function make_room(nodes2, n2) {
         "let_assert",
         FILEPATH3,
         "tree",
-        2264,
+        2277,
         "make_room",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 81085,
-          end: 81155,
-          pattern_start: 81096,
-          pattern_end: 81107
+          start: 81490,
+          end: 81560,
+          pattern_start: 81501,
+          pattern_end: 81512
         }
       );
     }
@@ -53861,15 +53872,15 @@ function inside2(outline2, x2, y2) {
       "let_assert",
       FILEPATH3,
       "tree",
-      2306,
+      2319,
       "inside",
       "Pattern match failed, no pattern matched the value.",
       {
         value: outline2,
-        start: 82344,
-        end: 82380,
-        pattern_start: 82355,
-        pattern_end: 82370
+        start: 82749,
+        end: 82785,
+        pattern_start: 82760,
+        pattern_end: 82775
       }
     );
   } else {
@@ -54170,15 +54181,15 @@ function build3() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1873,
+        1886,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $12,
-          start: 66468,
-          end: 66514,
-          pattern_start: 66479,
-          pattern_end: 66487
+          start: 66873,
+          end: 66919,
+          pattern_start: 66884,
+          pattern_end: 66892
         }
       );
     }
@@ -54203,15 +54214,15 @@ function build3() {
         "let_assert",
         FILEPATH3,
         "tree",
-        1874,
+        1887,
         "build",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 66519,
-          end: 66693,
-          pattern_start: 66530,
-          pattern_end: 66537
+          start: 66924,
+          end: 67098,
+          pattern_start: 66935,
+          pattern_end: 66942
         }
       );
     } else {
@@ -54300,15 +54311,15 @@ function build3() {
                 "let_assert",
                 FILEPATH3,
                 "tree",
-                1936,
+                1949,
                 "build",
                 "Pattern match failed, no pattern matched the value.",
                 {
                   value: ids2,
-                  start: 69189,
-                  end: 69216,
-                  pattern_start: 69200,
-                  pattern_end: 69210
+                  start: 69594,
+                  end: 69621,
+                  pattern_start: 69605,
+                  pattern_end: 69615
                 }
               );
             } else {
@@ -54325,15 +54336,15 @@ function build3() {
             "let_assert",
             FILEPATH3,
             "tree",
-            1939,
+            1952,
             "build",
             "Pattern match failed, no pattern matched the value.",
             {
               value: ids,
-              start: 69296,
-              end: 69323,
-              pattern_start: 69307,
-              pattern_end: 69317
+              start: 69701,
+              end: 69728,
+              pattern_start: 69712,
+              pattern_end: 69722
             }
           );
         } else {
@@ -54511,15 +54522,15 @@ function build3() {
           "let_assert",
           FILEPATH3,
           "tree",
-          2021,
+          2034,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 72732,
-            end: 72952,
-            pattern_start: 72743,
-            pattern_end: 72763
+            start: 73137,
+            end: 73357,
+            pattern_start: 73148,
+            pattern_end: 73168
           }
         );
       }
@@ -54657,15 +54668,15 @@ function build3() {
           "let_assert",
           FILEPATH3,
           "tree",
-          2114,
+          2127,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $32,
-            start: 76476,
-            end: 76519,
-            pattern_start: 76487,
-            pattern_end: 76495
+            start: 76881,
+            end: 76924,
+            pattern_start: 76892,
+            pattern_end: 76900
           }
         );
       }
@@ -54734,15 +54745,15 @@ function build3() {
           "let_assert",
           FILEPATH3,
           "tree",
-          2145,
+          2158,
           "build",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $4,
-            start: 77447,
-            end: 77658,
-            pattern_start: 77458,
-            pattern_end: 77471
+            start: 77852,
+            end: 78063,
+            pattern_start: 77863,
+            pattern_end: 77876
           }
         );
       }
@@ -55350,9 +55361,9 @@ function details(t2, n2) {
                 let rule2 = g2[0];
                 let $1 = levels(rule2);
                 if ($1) {
-                  return "Up to level " + to_string(max_level) + ". Each level: " + rule_level_note(
-                    rule2
-                  ) + ".";
+                  return "Up to level " + to_string(
+                    max_rule_level(rule2)
+                  ) + ". Each level: " + rule_level_note(rule2) + ".";
                 } else {
                   return "";
                 }
@@ -58727,15 +58738,15 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
         "let_assert",
         FILEPATH4,
         "game",
-        5266,
+        5272,
         "hit_enemies",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 172032,
-          end: 172088,
-          pattern_start: 172043,
-          pattern_end: 172048
+          start: 172196,
+          end: 172252,
+          pattern_start: 172207,
+          pattern_end: 172212
         }
       );
     }
@@ -68206,7 +68217,7 @@ function can_level(world2, id3) {
         return levels(r2) && contains(p2.allocated, id3) && rule_level(
           p2,
           r2
-        ) < max_level;
+        ) < max_rule_level(r2);
       } else {
         return false;
       }
@@ -72282,15 +72293,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      13049,
+      13055,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 435322,
-        end: 435372,
-        pattern_start: 435333,
-        pattern_end: 435340
+        start: 435492,
+        end: 435542,
+        pattern_start: 435503,
+        pattern_end: 435510
       }
     );
   } else {
@@ -80400,15 +80411,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      12457,
+      12463,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 415378,
-        end: 415429,
-        pattern_start: 415389,
-        pattern_end: 415399
+        start: 415548,
+        end: 415599,
+        pattern_start: 415559,
+        pattern_end: 415569
       }
     );
   }
@@ -80453,15 +80464,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        12514,
+        12520,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 417084,
-          end: 417215,
-          pattern_start: 417095,
-          pattern_end: 417108
+          start: 417254,
+          end: 417385,
+          pattern_start: 417265,
+          pattern_end: 417278
         }
       );
     }
@@ -80474,15 +80485,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        12518,
+        12524,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 417222,
-          end: 417272,
-          pattern_start: 417233,
-          pattern_end: 417249
+          start: 417392,
+          end: 417442,
+          pattern_start: 417403,
+          pattern_end: 417419
         }
       );
     }
@@ -81449,15 +81460,15 @@ function fall2(d2, level, home3, dt2) {
             "let_assert",
             FILEPATH4,
             "game",
-            5640,
+            5646,
             "fall",
             "Pattern match failed, no pattern matched the value.",
             {
               value: $12,
-              start: 183947,
-              end: 184187,
-              pattern_start: 183958,
-              pattern_end: 183971
+              start: 184111,
+              end: 184351,
+              pattern_start: 184122,
+              pattern_end: 184135
             }
           );
         } else {
@@ -83941,15 +83952,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            7317,
+            7323,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung,
-              start: 242236,
-              end: 242260,
-              pattern_start: 242247,
-              pattern_end: 242252
+              start: 242400,
+              end: 242424,
+              pattern_start: 242411,
+              pattern_end: 242416
             }
           );
         }
@@ -83970,15 +83981,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            7322,
+            7328,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 242449,
-              end: 242473,
-              pattern_start: 242460,
-              pattern_end: 242465
+              start: 242613,
+              end: 242637,
+              pattern_start: 242624,
+              pattern_end: 242629
             }
           );
         }
@@ -84462,15 +84473,15 @@ function bowl(world2, dt2) {
               "let_assert",
               FILEPATH4,
               "game",
-              4855,
+              4861,
               "bowl",
               "Pattern match failed, no pattern matched the value.",
               {
                 value: $3,
-                start: 158450,
-                end: 158511,
-                pattern_start: 158461,
-                pattern_end: 158466
+                start: 158614,
+                end: 158675,
+                pattern_start: 158625,
+                pattern_end: 158630
               }
             );
           }
@@ -86074,15 +86085,15 @@ function strikes_act(world2, me2, dt2) {
                   "let_assert",
                   FILEPATH4,
                   "game",
-                  6402,
+                  6408,
                   "strikes_act",
                   "Pattern match failed, no pattern matched the value.",
                   {
                     value: $92,
-                    start: 210408,
-                    end: 210491,
-                    pattern_start: 210419,
-                    pattern_end: 210430
+                    start: 210572,
+                    end: 210655,
+                    pattern_start: 210583,
+                    pattern_end: 210594
                   }
                 );
               }
@@ -88761,7 +88772,10 @@ function loose(world2, a2, effect, me2) {
               s2.damage,
               s2.hit,
               s2.wait,
-              rule_level(p2, Rule$RicochetFlask$const),
+              min(
+                rule_level(p2, Rule$RicochetFlask$const),
+                ricochet_max_bounces
+              ),
               s2.owner,
               s2.weapon,
               s2.form
@@ -102342,15 +102356,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        12719,
+        12725,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 424371,
-          end: 424422,
-          pattern_start: 424382,
-          pattern_end: 424390
+          start: 424541,
+          end: 424592,
+          pattern_start: 424552,
+          pattern_end: 424560
         }
       );
     }
@@ -102362,15 +102376,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        12721,
+        12727,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 424487,
-          end: 424549,
-          pattern_start: 424498,
-          pattern_end: 424516
+          start: 424657,
+          end: 424719,
+          pattern_start: 424668,
+          pattern_end: 424686
         }
       );
     } else {
@@ -102380,15 +102394,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          12721,
+          12727,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 424487,
-            end: 424549,
-            pattern_start: 424498,
-            pattern_end: 424516
+            start: 424657,
+            end: 424719,
+            pattern_start: 424668,
+            pattern_end: 424686
           }
         );
       } else {
@@ -105650,6 +105664,33 @@ function camp_train_view(world2) {
   );
 }
 __name(camp_train_view, "camp_train_view");
+function next_mage_skill_hint(p2) {
+  let _block;
+  let _pipe = reverse2(p2.loadout);
+  let _pipe$1 = map3(_pipe, (s2) => {
+    return s2.effect;
+  });
+  _block = unique(_pipe$1);
+  let held3 = _block;
+  let $3 = find(
+    held3,
+    (e2) => {
+      return skill_level(p2, e2) < max_level;
+    }
+  );
+  if ($3 instanceof Ok) {
+    let e2 = $3[0];
+    let n2 = name(e2);
+    let title = uppercase(slice(n2, 0, 1)) + drop_start(
+      n2,
+      1
+    );
+    return "Next +1 level (" + title + "): " + level_note(e2) + ".";
+  } else {
+    return "";
+  }
+}
+__name(next_mage_skill_hint, "next_mage_skill_hint");
 function trial_drill_prompt(drill, jump_key, attack_key) {
   if (drill instanceof TrialLandingCancel) {
     return "Jump, press " + attack_key + " before touching down, then press " + attack_key + " as you land";
@@ -108340,7 +108381,9 @@ __name(feelCameraY, "feelCameraY");
 var INK = "#3b2b25";
 var WHITE = "#ffffff";
 var RIM = "rgba(59, 43, 37, 0.36)";
-var WAND_FLASH = 0.18;
+var WAND_FLASH = 0.14;
+var WAND_STYLES = { Wizard: "arcane", Sorcerer: "cosmic", Witch: "eldritch" };
+var wandStyle = /* @__PURE__ */ __name((className) => WAND_STYLES[className] ?? "arcane", "wandStyle");
 var PALETTES = {
   Cavalier: { primary: "#e04338", secondary: "#ffd166", ink: INK },
   Knight: { primary: "#d9413b", secondary: "#eef3f8", ink: INK },
@@ -108404,7 +108447,7 @@ var CANVAS_SIZE = {
   greatsword: { w: 288, h: 240 },
   dagger: { w: 256, h: 192 },
   mace: { w: 256, h: 256 },
-  staff: { w: 256, h: 160 }
+  staff: { w: 192, h: 192 }
 };
 function weaponFamily(input2, formName = "Plain") {
   if (formName === "Stab") return "lance";
@@ -108595,36 +108638,254 @@ function maceShapes(pal) {
   ];
 }
 __name(maceShapes, "maceShapes");
-function staffShapes(pal) {
-  const ribbon = /* @__PURE__ */ __name((g2) => {
-    g2.beginPath();
-    g2.moveTo(22, 98);
-    g2.bezierCurveTo(86, 56, 152, 54, 206, 74);
-    g2.bezierCurveTo(150, 76, 88, 80, 22, 98);
-    g2.closePath();
-  }, "ribbon");
-  const glint = /* @__PURE__ */ __name((x2, y2, r2, fill) => ({
-    path: /* @__PURE__ */ __name((g2) => poly(g2, starPts(4, x2, y2, r2, r2 * 0.3, 0)), "path"),
-    fill,
-    detail: /* @__PURE__ */ __name((g2) => {
-      poly(g2, starPts(4, x2, y2, r2 * 0.45, r2 * 0.16, 0));
-      g2.fillStyle = WHITE;
-      g2.fill();
-    }, "detail")
-  }), "glint");
+function bezierOrb(g2, cx, cy, rx, ry = rx) {
+  const kx = rx * 0.55228475, ky = ry * 0.55228475;
+  g2.beginPath();
+  g2.moveTo(cx + rx, cy);
+  g2.bezierCurveTo(cx + rx, cy + ky, cx + kx, cy + ry, cx, cy + ry);
+  g2.bezierCurveTo(cx - kx, cy + ry, cx - rx, cy + ky, cx - rx, cy);
+  g2.bezierCurveTo(cx - rx, cy - ky, cx - kx, cy - ry, cx, cy - ry);
+  g2.bezierCurveTo(cx + kx, cy - ry, cx + rx, cy - ky, cx + rx, cy);
+  g2.closePath();
+}
+__name(bezierOrb, "bezierOrb");
+function droplet(g2, tx, ty, hx, hy, r2) {
+  const dx = hx - tx, dy = hy - ty, len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+  const ax = hx + nx * r2, ay = hy + ny * r2;
+  const bx = hx - nx * r2, by = hy - ny * r2;
+  const tipX = hx + ux * r2, tipY = hy + uy * r2;
+  g2.beginPath();
+  g2.moveTo(tx, ty);
+  g2.quadraticCurveTo(hx - ux * r2 * 0.6 + nx * r2 * 0.95, hy - uy * r2 * 0.6 + ny * r2 * 0.95, ax, ay);
+  g2.bezierCurveTo(ax + ux * r2 * 0.58, ay + uy * r2 * 0.58, tipX + nx * r2 * 0.58, tipY + ny * r2 * 0.58, tipX, tipY);
+  g2.bezierCurveTo(tipX - nx * r2 * 0.58, tipY - ny * r2 * 0.58, bx + ux * r2 * 0.58, by + uy * r2 * 0.58, bx, by);
+  g2.quadraticCurveTo(hx - ux * r2 * 0.6 - nx * r2 * 0.95, hy - uy * r2 * 0.6 - ny * r2 * 0.95, tx, ty);
+  g2.closePath();
+}
+__name(droplet, "droplet");
+function wizardStaffShapes(pal) {
+  const diamond = /* @__PURE__ */ __name((cx, cy, rx, ry = rx) => (g2) => poly(g2, [[cx - rx, cy], [cx, cy - ry], [cx + rx, cy], [cx, cy + ry]]), "diamond");
   return [
-    { path: ribbon, fill: pal.primary },
-    glint(54, 58, 15, pal.primary),
-    glint(132, 38, 21, pal.secondary),
-    glint(142, 118, 18, pal.primary),
-    glint(214, 74, 28, pal.secondary)
+    {
+      path: diamond(88, 96, 52, 54),
+      fill: pal.primary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        diamond(88, 96, 35, 36)(g2);
+        g2.fillStyle = pal.secondary;
+        g2.fill();
+        diamond(88, 96, 20, 21)(g2);
+        g2.fillStyle = pal.primary;
+        g2.fill();
+      }, "detail")
+    },
+    {
+      path: /* @__PURE__ */ __name((g2) => poly(g2, starPts(4, 94, 96, 58, 17, 0, 1.18)), "path"),
+      fill: pal.secondary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        poly(g2, starPts(4, 96, 96, 29, 8.5, 0, 1.15));
+        g2.fillStyle = WHITE;
+        g2.fill();
+      }, "detail")
+    },
+    {
+      path: diamond(146, 50, 12, 12),
+      fill: pal.secondary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        diamond(146, 50, 5.5, 5.5)(g2);
+        g2.fillStyle = WHITE;
+        g2.fill();
+      }, "detail")
+    },
+    {
+      path: diamond(144, 142, 11, 11),
+      fill: pal.primary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        diamond(144, 142, 5, 5)(g2);
+        g2.fillStyle = pal.secondary;
+        g2.fill();
+      }, "detail")
+    }
   ];
 }
+__name(wizardStaffShapes, "wizardStaffShapes");
+function sorcererStaffShapes(pal) {
+  const crescent = /* @__PURE__ */ __name((g2) => {
+    g2.beginPath();
+    g2.moveTo(68, 30);
+    g2.bezierCurveTo(164, 38, 164, 154, 68, 162);
+    g2.bezierCurveTo(122, 134, 122, 58, 68, 30);
+    g2.closePath();
+  }, "crescent");
+  return [
+    {
+      path: crescent,
+      fill: pal.primary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        g2.beginPath();
+        g2.moveTo(82, 42);
+        g2.bezierCurveTo(154, 52, 154, 140, 82, 150);
+        g2.bezierCurveTo(130, 128, 130, 64, 82, 42);
+        g2.closePath();
+        g2.fillStyle = pal.secondary;
+        g2.fill();
+        g2.beginPath();
+        g2.moveTo(100, 56);
+        g2.bezierCurveTo(144, 68, 144, 124, 100, 136);
+        g2.bezierCurveTo(134, 118, 134, 74, 100, 56);
+        g2.closePath();
+        g2.fillStyle = WHITE;
+        g2.fill();
+      }, "detail")
+    },
+    {
+      path: /* @__PURE__ */ __name((g2) => bezierOrb(g2, 72, 96, 24), "path"),
+      fill: pal.secondary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        bezierOrb(g2, 66, 102, 17);
+        g2.fillStyle = pal.primary;
+        g2.fill();
+        bezierOrb(g2, 78, 88, 9);
+        g2.fillStyle = WHITE;
+        g2.fill();
+      }, "detail")
+    },
+    {
+      path: /* @__PURE__ */ __name((g2) => bezierOrb(g2, 146, 46, 11), "path"),
+      fill: pal.secondary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        bezierOrb(g2, 149, 43, 4.5);
+        g2.fillStyle = WHITE;
+        g2.fill();
+      }, "detail")
+    },
+    {
+      path: /* @__PURE__ */ __name((g2) => bezierOrb(g2, 142, 148, 10), "path"),
+      fill: pal.primary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        bezierOrb(g2, 145, 145, 4.5);
+        g2.fillStyle = pal.secondary;
+        g2.fill();
+      }, "detail")
+    },
+    {
+      path: /* @__PURE__ */ __name((g2) => bezierOrb(g2, 38, 72, 8), "path"),
+      fill: pal.primary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        bezierOrb(g2, 40, 70, 3.5);
+        g2.fillStyle = pal.secondary;
+        g2.fill();
+      }, "detail")
+    }
+  ];
+}
+__name(sorcererStaffShapes, "sorcererStaffShapes");
+function witchStaffShapes(pal) {
+  const upperWisp = /* @__PURE__ */ __name((g2) => {
+    g2.beginPath();
+    g2.moveTo(32, 92);
+    g2.bezierCurveTo(64, 46, 118, 30, 152, 56);
+    g2.quadraticCurveTo(130, 62, 122, 76);
+    g2.bezierCurveTo(98, 62, 66, 74, 32, 92);
+    g2.closePath();
+  }, "upperWisp");
+  const lowerWisp = /* @__PURE__ */ __name((g2) => {
+    g2.beginPath();
+    g2.moveTo(36, 102);
+    g2.bezierCurveTo(68, 148, 116, 160, 148, 134);
+    g2.quadraticCurveTo(126, 128, 118, 114);
+    g2.bezierCurveTo(96, 126, 66, 116, 36, 102);
+    g2.closePath();
+  }, "lowerWisp");
+  const hexKnot = /* @__PURE__ */ __name((g2) => {
+    g2.beginPath();
+    g2.moveTo(40, 96);
+    g2.quadraticCurveTo(66, 72, 104, 96);
+    g2.quadraticCurveTo(66, 120, 40, 96);
+    g2.closePath();
+  }, "hexKnot");
+  return [
+    {
+      path: upperWisp,
+      fill: pal.primary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        g2.beginPath();
+        g2.moveTo(48, 84);
+        g2.bezierCurveTo(78, 52, 116, 44, 140, 56);
+        g2.quadraticCurveTo(114, 56, 48, 84);
+        g2.closePath();
+        g2.fillStyle = pal.secondary;
+        g2.fill();
+      }, "detail")
+    },
+    {
+      path: lowerWisp,
+      fill: pal.secondary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        g2.beginPath();
+        g2.moveTo(52, 108);
+        g2.bezierCurveTo(80, 138, 114, 146, 138, 134);
+        g2.quadraticCurveTo(112, 134, 52, 108);
+        g2.closePath();
+        g2.fillStyle = pal.primary;
+        g2.fill();
+      }, "detail")
+    },
+    {
+      path: hexKnot,
+      fill: pal.primary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        g2.beginPath();
+        g2.moveTo(54, 96);
+        g2.quadraticCurveTo(70, 84, 90, 96);
+        g2.quadraticCurveTo(70, 108, 54, 96);
+        g2.closePath();
+        g2.fillStyle = WHITE;
+        g2.fill();
+      }, "detail")
+    },
+    {
+      path: /* @__PURE__ */ __name((g2) => droplet(g2, 126, 96, 152, 96, 10), "path"),
+      fill: pal.primary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        bezierOrb(g2, 154, 93, 4);
+        g2.fillStyle = WHITE;
+        g2.fill();
+      }, "detail")
+    },
+    {
+      path: /* @__PURE__ */ __name((g2) => droplet(g2, 104, 34, 124, 38, 8), "path"),
+      fill: pal.secondary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        bezierOrb(g2, 126, 36, 3);
+        g2.fillStyle = WHITE;
+        g2.fill();
+      }, "detail")
+    },
+    {
+      path: /* @__PURE__ */ __name((g2) => droplet(g2, 104, 158, 124, 154, 8), "path"),
+      fill: pal.primary,
+      detail: /* @__PURE__ */ __name((g2) => {
+        bezierOrb(g2, 126, 152, 3);
+        g2.fillStyle = WHITE;
+        g2.fill();
+      }, "detail")
+    }
+  ];
+}
+__name(witchStaffShapes, "witchStaffShapes");
+function staffShapes(pal, className = "") {
+  const style = wandStyle(className);
+  if (style === "cosmic") return sorcererStaffShapes(pal);
+  if (style === "eldritch") return witchStaffShapes(pal);
+  return wizardStaffShapes(pal);
+}
 __name(staffShapes, "staffShapes");
-function paintSwing(g2, family2, palette = PALETTES.default) {
+function paintSwing(g2, family2, palette = PALETTES.default, className = "") {
   if (!hasSwingEffect(family2)) return false;
-  const shapes2 = family2 === "lance" ? lanceShapes(palette) : family2 === "greatsword" ? greatswordShapes(palette) : family2 === "dagger" ? daggerShapes(palette) : family2 === "mace" ? maceShapes(palette) : family2 === "staff" ? staffShapes(palette) : swordShapes(palette);
-  paintSticker(g2, shapes2, palette, family2 === "lance" ? { ink: 2.8, sticker: 6.2, rim: 1.5 } : void 0);
+  const shapes2 = family2 === "lance" ? lanceShapes(palette) : family2 === "greatsword" ? greatswordShapes(palette) : family2 === "dagger" ? daggerShapes(palette) : family2 === "mace" ? maceShapes(palette) : family2 === "staff" ? staffShapes(palette, className) : swordShapes(palette);
+  const opts = family2 === "lance" ? { ink: 2.8, sticker: 6.2, rim: 1.5 } : family2 === "staff" ? { ink: 2.8, sticker: 5.6, rim: 1.4 } : void 0;
+  paintSticker(g2, shapes2, palette, opts);
   return true;
 }
 __name(paintSwing, "paintSwing");
@@ -108642,13 +108903,13 @@ function swingLayout(rect, { family: family2, dir = "Forward", side: side2 = 1, 
   } else if (family2 === "dagger") {
     w2 *= 1.14;
     h2 = Math.max(h2 * 1.2, 0.8);
-  } else {
+  } else if (family2 !== "staff") {
     w2 *= 1.14;
     h2 *= 1.14;
   }
-  const pop = calm2 ? 1 : family2 === "mace" ? 0.8 + 0.28 * Math.sin(Math.min(1, t2 * 1.35) * Math.PI * 0.65) : 0.92 + 0.1 * Math.sin(t2 * Math.PI);
-  const drift2 = calm2 ? 0 : family2 === "lance" ? (t2 - 0.35) * 0.18 * w2 : family2 === "staff" ? t2 * 0.22 * w2 : 0;
-  const alpha = calm2 ? 1 : t2 > 0.72 ? Math.max(0.35, 1 - (t2 - 0.72) / 0.28 * 0.6) : 1;
+  const pop = calm2 ? 1 : family2 === "mace" ? 0.8 + 0.28 * Math.sin(Math.min(1, t2 * 1.35) * Math.PI * 0.65) : family2 === "staff" ? t2 < 0.28 ? 0.68 + 0.38 * Math.sin(t2 / 0.28 * Math.PI * 0.5) : 1.06 - 0.18 * ((t2 - 0.28) / 0.72) : 0.92 + 0.1 * Math.sin(t2 * Math.PI);
+  const drift2 = calm2 ? 0 : family2 === "lance" ? (t2 - 0.35) * 0.18 * w2 : family2 === "staff" ? t2 * 0.12 * w2 : 0;
+  const alpha = calm2 ? 1 : family2 === "staff" ? t2 < 0.35 ? 1 : Math.max(0, 1 - ((t2 - 0.35) / 0.65) ** 1.4) : t2 > 0.72 ? Math.max(0.35, 1 - (t2 - 0.72) / 0.28 * 0.6) : 1;
   const x2 = rect.x + rect.w / 2 + offsetX + ax * drift2;
   const y2 = rect.y + rect.h / 2 + offsetY + ay * drift2;
   const sx = (diag ? w2 : dir === "Forward" ? w2 * side2 : w2) * pop;
@@ -108658,14 +108919,14 @@ function swingLayout(rect, { family: family2, dir = "Forward", side: side2 = 1, 
 __name(swingLayout, "swingLayout");
 function wandCastRect(p2, dir, elapsed, angled = false) {
   if (elapsed < 0 || elapsed > WAND_FLASH) return null;
-  const w2 = 1.65, h2 = 0.95, cx = p2.x, cy = p2.y + 0.85, dist = 0.35 + w2 / 2;
+  const w2 = 0.86, h2 = 0.84, cx = p2.x, cy = p2.y + 0.86, reach5 = 0.25, dist = reach5 + w2 / 2;
   if (angled && (dir === "Up" || dir === "Down")) {
     const ax = p2.facing * Math.SQRT1_2, ay = (dir === "Up" ? 1 : -1) * Math.SQRT1_2;
     return { x: cx + ax * dist - w2 / 2, y: cy + ay * dist - h2 / 2, w: w2, h: h2 };
   }
-  if (dir === "Up") return { x: cx - h2 / 2, y: p2.y + 1.45, w: h2, h: w2 };
-  if (dir === "Down") return { x: cx - h2 / 2, y: p2.y - w2 + 0.3, w: h2, h: w2 };
-  return { x: p2.facing > 0 ? cx + 0.35 : cx - 0.35 - w2, y: cy - h2 / 2, w: w2, h: h2 };
+  if (dir === "Up") return { x: cx - h2 / 2, y: p2.y + 1.42, w: h2, h: w2 };
+  if (dir === "Down") return { x: cx - h2 / 2, y: p2.y - w2 + 0.32, w: h2, h: w2 };
+  return { x: p2.facing > 0 ? cx + reach5 : cx - reach5 - w2, y: cy - h2 / 2, w: w2, h: h2 };
 }
 __name(wandCastRect, "wandCastRect");
 function createSwingFx(THREE, scene2, ice2) {
@@ -108686,7 +108947,7 @@ function createSwingFx(THREE, scene2, ice2) {
     const { w: w2, h: h2 } = familyCanvasSize(family2), c2 = document.createElement("canvas");
     c2.width = w2;
     c2.height = h2;
-    paintSwing(c2.getContext("2d"), family2, classPalette(className));
+    paintSwing(c2.getContext("2d"), family2, classPalette(className), className);
     tex = new THREE.CanvasTexture(c2);
     tex.colorSpace = THREE.SRGBColorSpace;
     textures2.set(key4, tex);
@@ -108908,6 +109169,24 @@ function pushSparkFan(out, m2, part, tier, calm2) {
   }
 }
 __name(pushSparkFan, "pushSparkFan");
+function createSpeedLineTexture(THREE, createCanvas) {
+  const c2 = createCanvas(32, 128);
+  const g2 = c2.getContext("2d");
+  const poly2 = /* @__PURE__ */ __name((pts, fill) => {
+    g2.beginPath();
+    for (let i2 = 0; i2 < pts.length; i2++) g2[i2 ? "lineTo" : "moveTo"](pts[i2][0], pts[i2][1]);
+    g2.closePath();
+    g2.fillStyle = fill;
+    g2.fill();
+  }, "poly");
+  poly2([[16, 4], [25, 62], [28, 102], [23, 120], [16, 125], [9, 120], [4, 102], [7, 62]], "#3b2b25");
+  poly2([[16, 16], [22, 66], [23, 102], [20, 115], [16, 119], [12, 115], [9, 102], [10, 66]], "#fff7e6");
+  poly2([[16, 36], [19, 76], [19, 105], [16, 113], [13, 105], [13, 76]], "#ffffff");
+  const tex = new THREE.CanvasTexture(c2);
+  if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+__name(createSpeedLineTexture, "createSpeedLineTexture");
 function createGlintSprite(THREE, createCanvas) {
   const c2 = createCanvas(64, 64);
   const g2 = c2.getContext("2d");
@@ -108993,10 +109272,11 @@ function createHeroRenderer(deps) {
   installLookShader(me2.material, look);
   dressStickerFn(me2, true);
   const speedLines = new THREE.Group();
+  const speedLineTex = createSpeedLineTexture(THREE, createCanvas);
   for (const [x2, len] of [[-0.28, 0.8], [0, 1.2], [0.28, 0.8]]) {
     const line3 = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.07, len),
-      new THREE.MeshBasicMaterial({ color: 3877669, transparent: true, opacity: 0.5 })
+      new THREE.PlaneGeometry(0.16, len),
+      new THREE.MeshBasicMaterial({ map: speedLineTex, transparent: true, opacity: 0.82, depthWrite: false })
     );
     line3.position.set(x2, playerHeight + 0.25 + len / 2, 0.8);
     speedLines.add(line3);
@@ -118834,6 +119114,223 @@ function trainRing(g2, color) {
   g2.stroke();
 }
 __name(trainRing, "trainRing");
+function paintOrb(g2) {
+  const ring2 = /* @__PURE__ */ __name(() => {
+    g2.beginPath();
+    g2.arc(48, 48, 34, 0, Math.PI * 2);
+  }, "ring");
+  ring2();
+  g2.strokeStyle = "rgba(255,255,255,0.85)";
+  g2.lineWidth = 11;
+  g2.stroke();
+  ring2();
+  g2.fillStyle = "#6f63e8";
+  g2.fill();
+  g2.save();
+  ring2();
+  g2.clip();
+  blob(g2, 54, 56, 30, "#5547c8");
+  blob(g2, 45, 45, 22, "#9a93ff");
+  g2.beginPath();
+  g2.moveTo(26, 48);
+  g2.bezierCurveTo(30, 26, 54, 20, 68, 32);
+  g2.bezierCurveTo(54, 30, 36, 36, 26, 48);
+  g2.closePath();
+  g2.fillStyle = "#8ef0ff";
+  g2.fill();
+  blob(g2, 37, 35, 8, "#ffffff");
+  blob(g2, 58, 60, 4, "#d8fbff");
+  g2.restore();
+  ring2();
+  g2.strokeStyle = "#3b2b25";
+  g2.lineWidth = 5.5;
+  g2.stroke();
+}
+__name(paintOrb, "paintOrb");
+function paintFire(g2) {
+  const flame3 = /* @__PURE__ */ __name(() => {
+    g2.beginPath();
+    g2.moveTo(4, 48);
+    g2.bezierCurveTo(22, 22, 56, 13, 81, 28);
+    g2.quadraticCurveTo(93, 38, 92, 48);
+    g2.quadraticCurveTo(93, 58, 81, 68);
+    g2.bezierCurveTo(56, 83, 22, 74, 4, 48);
+    g2.closePath();
+  }, "flame");
+  flame3();
+  g2.strokeStyle = "rgba(255,255,255,0.82)";
+  g2.lineWidth = 10;
+  g2.stroke();
+  flame3();
+  g2.fillStyle = "#ff6b35";
+  g2.fill();
+  g2.save();
+  flame3();
+  g2.clip();
+  g2.beginPath();
+  g2.moveTo(22, 48);
+  g2.bezierCurveTo(38, 30, 62, 26, 80, 38);
+  g2.quadraticCurveTo(88, 48, 80, 58);
+  g2.bezierCurveTo(62, 70, 38, 66, 22, 48);
+  g2.closePath();
+  g2.fillStyle = "#ffd166";
+  g2.fill();
+  g2.beginPath();
+  g2.ellipse(67, 48, 14, 10, 0, 0, Math.PI * 2);
+  g2.fillStyle = "#fff8d6";
+  g2.fill();
+  g2.restore();
+  flame3();
+  g2.strokeStyle = "#3b2b25";
+  g2.lineWidth = 5.5;
+  g2.stroke();
+}
+__name(paintFire, "paintFire");
+function paintDrip(g2) {
+  const drop2 = /* @__PURE__ */ __name(() => {
+    g2.beginPath();
+    g2.moveTo(5, 48);
+    g2.quadraticCurveTo(34, 18, 58, 17);
+    g2.arc(58, 48, 31, -Math.PI / 2, Math.PI / 2);
+    g2.quadraticCurveTo(34, 78, 5, 48);
+    g2.closePath();
+  }, "drop");
+  drop2();
+  g2.strokeStyle = "rgba(255,255,255,0.82)";
+  g2.lineWidth = 10;
+  g2.stroke();
+  drop2();
+  g2.fillStyle = "#9b4fe0";
+  g2.fill();
+  g2.save();
+  drop2();
+  g2.clip();
+  blob(g2, 62, 56, 26, "#7a33bf");
+  blob(g2, 60, 48, 18, "#5ee077");
+  blob(g2, 63, 44, 11, "#b8ffb0");
+  blob(g2, 69, 38, 5.5, "#f6ffef");
+  g2.restore();
+  drop2();
+  g2.strokeStyle = "#3b2b25";
+  g2.lineWidth = 5.5;
+  g2.stroke();
+}
+__name(paintDrip, "paintDrip");
+function paintPuff(g2) {
+  const cloud3 = /* @__PURE__ */ __name(() => {
+    g2.beginPath();
+    g2.moveTo(18, 74);
+    g2.bezierCurveTo(8, 72, 6, 56, 18, 49);
+    g2.bezierCurveTo(16, 33, 32, 22, 46, 27);
+    g2.bezierCurveTo(55, 16, 76, 22, 76, 40);
+    g2.bezierCurveTo(88, 44, 90, 62, 80, 71);
+    g2.bezierCurveTo(72, 76, 30, 77, 18, 74);
+    g2.closePath();
+  }, "cloud");
+  g2.lineJoin = g2.lineCap = "round";
+  cloud3();
+  g2.strokeStyle = "rgba(59, 43, 37, 0.24)";
+  g2.lineWidth = 16;
+  g2.stroke();
+  cloud3();
+  g2.strokeStyle = "#ffffff";
+  g2.lineWidth = 12;
+  g2.stroke();
+  cloud3();
+  g2.fillStyle = "#f6eedc";
+  g2.fill();
+  g2.save();
+  cloud3();
+  g2.clip();
+  g2.beginPath();
+  g2.moveTo(10, 62);
+  g2.quadraticCurveTo(48, 56, 88, 60);
+  g2.lineTo(88, 82);
+  g2.lineTo(10, 82);
+  g2.closePath();
+  g2.fillStyle = "#e3d5bc";
+  g2.fill();
+  g2.beginPath();
+  g2.moveTo(22, 44);
+  g2.bezierCurveTo(28, 28, 54, 24, 68, 36);
+  g2.bezierCurveTo(54, 34, 36, 38, 22, 44);
+  g2.closePath();
+  g2.fillStyle = "#fffdf7";
+  g2.fill();
+  g2.beginPath();
+  g2.moveTo(42, 45);
+  g2.quadraticCurveTo(52, 39, 59, 48);
+  g2.strokeStyle = "rgba(59, 43, 37, 0.34)";
+  g2.lineWidth = 3;
+  g2.stroke();
+  g2.restore();
+  cloud3();
+  g2.strokeStyle = "#3b2b25";
+  g2.lineWidth = 5;
+  g2.stroke();
+}
+__name(paintPuff, "paintPuff");
+function paintDashLine(g2) {
+  const streak2 = /* @__PURE__ */ __name(() => {
+    g2.beginPath();
+    g2.moveTo(4, 48);
+    g2.quadraticCurveTo(42, 34, 80, 20);
+    g2.quadraticCurveTo(92, 34, 92, 48);
+    g2.quadraticCurveTo(92, 62, 80, 76);
+    g2.quadraticCurveTo(42, 62, 4, 48);
+    g2.closePath();
+  }, "streak");
+  const fillGrad = g2.createLinearGradient(4, 0, 92, 0);
+  fillGrad.addColorStop(0, "rgba(255, 248, 234, 0)");
+  fillGrad.addColorStop(0.35, "rgba(255, 248, 234, 0.85)");
+  fillGrad.addColorStop(1, "rgba(255, 253, 248, 0.96)");
+  const inkGrad = g2.createLinearGradient(8, 0, 92, 0);
+  inkGrad.addColorStop(0, "rgba(59, 43, 37, 0)");
+  inkGrad.addColorStop(0.45, "rgba(59, 43, 37, 0.72)");
+  inkGrad.addColorStop(1, "rgba(59, 43, 37, 0.95)");
+  streak2();
+  g2.strokeStyle = inkGrad;
+  g2.lineWidth = 10;
+  g2.stroke();
+  streak2();
+  g2.fillStyle = fillGrad;
+  g2.fill();
+  g2.beginPath();
+  g2.moveTo(36, 48);
+  g2.quadraticCurveTo(64, 38, 84, 48);
+  g2.quadraticCurveTo(64, 58, 36, 48);
+  g2.closePath();
+  g2.fillStyle = "#ffffff";
+  g2.fill();
+}
+__name(paintDashLine, "paintDashLine");
+function paintAirRing(g2) {
+  const ring2 = /* @__PURE__ */ __name(() => {
+    g2.beginPath();
+    g2.ellipse(48, 48, 41, 13, 0, 0, Math.PI * 2);
+  }, "ring");
+  ring2();
+  g2.fillStyle = "rgba(226,242,255,0.34)";
+  g2.fill();
+  ring2();
+  g2.strokeStyle = "rgba(255,255,255,0.75)";
+  g2.lineWidth = 13;
+  g2.stroke();
+  ring2();
+  g2.strokeStyle = "#3b2b25";
+  g2.lineWidth = 8.5;
+  g2.stroke();
+  ring2();
+  g2.strokeStyle = "#eef7ff";
+  g2.lineWidth = 4.5;
+  g2.stroke();
+  g2.beginPath();
+  g2.ellipse(48, 46, 33, 8, 0, Math.PI * 1.15, Math.PI * 1.85);
+  g2.strokeStyle = "#ffffff";
+  g2.lineWidth = 2.5;
+  g2.stroke();
+}
+__name(paintAirRing, "paintAirRing");
 function createArtTextures(THREE, doc = globalThis.document) {
   const draw = /* @__PURE__ */ __name((paint, px = 96) => drawn(THREE, paint, px, doc), "draw");
   const ART = {
@@ -118892,12 +119389,7 @@ function createArtTextures(THREE, doc = globalThis.document) {
       shape2(g2, star3(4, 48, 48, 30, 11), "#ffffff");
     }),
     bolt: draw(paintManaBolt),
-    orb: draw((g2) => {
-      blob(g2, 48, 48, 36, "#6f63e8");
-      g2.stroke();
-      blob(g2, 48, 48, 24, "#a9a4ff");
-      blob(g2, 38, 36, 9, "#fff");
-    }),
+    orb: draw(paintOrb),
     knife: draw((g2) => {
       shape2(g2, [[6, 40], [28, 40], [28, 56], [6, 56]], "#7a5a3c");
       shape2(g2, [[28, 34], [70, 34], [92, 48], [70, 62], [28, 62]], "#e6edf2");
@@ -118907,15 +119399,8 @@ function createArtTextures(THREE, doc = globalThis.document) {
       shape2(g2, [[18, 43], [70, 43], [70, 53], [18, 53]], "#c9a06a");
       shape2(g2, [[66, 30], [94, 48], [66, 66]], "#e6edf2");
     }),
-    // a falling fire bolt: a flame with its point trailing behind
-    fire: draw((g2) => {
-      shape2(g2, [[4, 48], [40, 22], [70, 20], [90, 36], [92, 60], [70, 76], [40, 74]], "#ff7a3d");
-      g2.lineWidth = 0;
-      g2.beginPath();
-      g2.ellipse(64, 48, 20, 15, 0, 0, Math.PI * 2);
-      g2.fillStyle = "#ffd166";
-      g2.fill();
-    }),
+    // a falling fire bolt: a smooth painterly flame with its point trailing behind
+    fire: draw(paintFire),
     blast: draw((g2) => {
       shape2(g2, star3(11, 48, 48, 44, 27), "#ff8a3d");
       g2.lineWidth = 0;
@@ -119595,32 +120080,10 @@ function createArtTextures(THREE, doc = globalThis.document) {
       blob(g2, 48, 48, 9, "#3b2b25");
       blob(g2, 55, 41, 5, "#ffffff");
     }),
-    // landing dust (TRIP-29)
-    puff: draw((g2) => {
-      const lumps = [[30, 60, 22], [52, 46, 26], [70, 62, 18]];
-      g2.lineWidth = 10;
-      for (const [x2, y2, r2] of lumps) {
-        g2.beginPath();
-        g2.arc(x2, y2, r2, 0, Math.PI * 2);
-        g2.stroke();
-      }
-      for (const [x2, y2, r2] of lumps) blob(g2, x2, y2, r2, "#f6eedd");
-      blob(g2, 46, 40, 9, "#ffffff");
-    }),
-    // Hex drip (TRIP-177)
-    drip: draw((g2) => {
-      g2.beginPath();
-      g2.moveTo(4, 48);
-      g2.quadraticCurveTo(34, 18, 58, 16);
-      g2.arc(58, 48, 32, -Math.PI / 2, Math.PI / 2);
-      g2.quadraticCurveTo(34, 78, 4, 48);
-      g2.closePath();
-      g2.fillStyle = "#9b4fe0";
-      g2.fill();
-      g2.stroke();
-      blob(g2, 62, 48, 18, "#7ed957");
-      blob(g2, 70, 38, 6, "#f2ffe8");
-    }),
+    // landing & movement dust (TRIP-29, TRIP-672)
+    puff: draw(paintPuff),
+    // Hex drip (TRIP-177, TRIP-672)
+    drip: draw(paintDrip),
     bigdrip: draw((g2) => {
       const glow = g2.createRadialGradient(60, 48, 10, 60, 48, 46);
       glow.addColorStop(0, "rgba(214,170,255,0.95)");
@@ -119700,20 +120163,8 @@ function createArtTextures(THREE, doc = globalThis.document) {
       blob(g2, 48, 48, 40, c2.color);
       g2.stroke();
     })]])),
-    // a speed line behind a dash strike (TRIP-380)
-    dashline: draw((g2) => {
-      const e2 = g2.createLinearGradient(0, 0, 96, 0);
-      e2.addColorStop(0, "rgba(59,43,37,0)");
-      e2.addColorStop(1, "rgba(59,43,37,0.8)");
-      g2.beginPath();
-      g2.moveTo(0, 44);
-      g2.lineTo(82, 8);
-      g2.arc(82, 48, 40, -Math.PI / 2, Math.PI / 2);
-      g2.lineTo(0, 52);
-      g2.closePath();
-      g2.fillStyle = e2;
-      g2.fill();
-    }),
+    // a speed line behind a dash strike (TRIP-380, TRIP-672)
+    dashline: draw(paintDashLine),
     // a jump slash's trail (TRIP-430)
     swish: draw((g2) => {
       const fade2 = /* @__PURE__ */ __name((a2) => {
@@ -119753,18 +120204,8 @@ function createArtTextures(THREE, doc = globalThis.document) {
         shape2(g2, [[48, 6], [84, 48], [48, 90], [12, 48]], deep);
       })]
     ])),
-    // an air jump's ring (TRIP-504)
-    airRing: draw((g2) => {
-      g2.beginPath();
-      g2.ellipse(48, 48, 42, 13, 0, 0, Math.PI * 2);
-      g2.fillStyle = "rgba(214,236,255,0.35)";
-      g2.fill();
-      g2.lineWidth = 9;
-      g2.stroke();
-      g2.lineWidth = 5;
-      g2.strokeStyle = "#e8f4ff";
-      g2.stroke();
-    }, 192)
+    // an air jump's ring (TRIP-504, TRIP-672)
+    airRing: draw(paintAirRing, 192)
   };
   return ART;
 }
@@ -123691,17 +124132,28 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   __name(drawSheet, "drawSheet");
   function drawAxisTips(d2, rows2, tx, ty, tw) {
     const wt2 = weights2(d2.p);
-    const said = rows2.map((r2) => wrap(`${explain(r2.ax)}${d2.picking ? "" : ` ${band_note(wt2, r2.ax)}`}`, F2.body, tw - 36));
-    if (rows2.length === 1) card(tx, ty, tw, (46 + said[0].length * 23) * T2);
-    let y2 = ty + 32 * T2;
+    const single = rows2.length === 1;
+    const said = rows2.map((r2) => {
+      const extra = single && r2.ax instanceof Mage && !d2.picking ? next_mage_skill_hint(d2.p) : "";
+      const copy2 = `${explain(r2.ax)}${d2.picking ? "" : ` ${band_note(wt2, r2.ax)}`}${extra ? ` ${extra}` : ""}`;
+      return wrap(copy2, F2.body, tw - 36);
+    });
+    const lineStep = single ? 23 : 21, headGap = single ? 30 : 26, topPad = single ? 32 : 26;
+    let drawY = ty;
+    if (single) {
+      const h2 = (46 + said[0].length * lineStep) * T2;
+      drawY = Math.max(PANE_AREA.y + 8, Math.min(ty, PANE_AREA.y + PANE_AREA.h - h2 - 8));
+      card(tx, drawY, tw, h2);
+    }
+    let y2 = drawY + topPad * T2;
     rows2.forEach((r2, i2) => {
       ctx3.fillStyle = r2.col;
       ctx3.beginPath();
       ctx3.arc(tx + 24, y2 - 6 * T2, 6, 0, Math.PI * 2);
       ctx3.fill();
       say(r2.value == null ? r2.name : `${r2.name}  ${r2.value}`, tx + 38, y2, F2.strong, STRONG);
-      said[i2].forEach((l2, j2) => say(l2, tx + 18, y2 + (j2 + 1) * 23 * T2, F2.body, BODY));
-      y2 += (30 + said[i2].length * 23) * T2;
+      said[i2].forEach((l2, j2) => say(l2, tx + 18, y2 + (j2 + 1) * lineStep * T2, F2.body, BODY));
+      y2 += (headGap + said[i2].length * lineStep) * T2;
     });
     if (rows2.length === 3) {
       const bottom = 16 + PANE_AREA.h - 10, lineH = 21 * T2;
@@ -128069,7 +128521,7 @@ function createShopScreen({ save: save3, changed, padIn: padIn2 = /* @__PURE__ *
       const k2 = e2.code;
       if (k2 === "ArrowLeft" || k2 === "KeyA") move3(-1, 0);
       else if (k2 === "ArrowRight" || k2 === "KeyD") move3(1, 0);
-      else if (k2 === "ArrowUp") move3(0, -1);
+      else if (k2 === "ArrowUp" || k2 === "KeyW") move3(0, -1);
       else if (k2 === "ArrowDown" || k2 === "KeyS") move3(0, 1);
       else if (k2 === "Escape" || k2 === "Backspace") close();
       else if (k2 === "Enter" || ["jump", "attack"].some((id3) => boundKeys(id3).includes(k2))) pick6();
@@ -130037,18 +130489,18 @@ var STREAK = 6;
 var WIND = 7;
 var PRESETS = {
   spark: { shape: SPARK, colours: [16774864, 16766042], size: [0.42, 0.12], life: [0.16, 0.3], speed: [5, 10], grav: -4, drag: 5, align: 1 },
-  air: { shape: STREAK, colours: [14673388], size: [0.6, 0.3], life: [0.2, 0.3], speed: [5, 7], grav: 0, drag: 7, align: 1 },
-  // an air jump's wisps (TRIP-504: inked puffs read as wheels)
-  dust: { shape: PUFF2, colours: [16051414], size: [0.28, 0.5], life: [0.3, 0.45], speed: [0.8, 2], grav: 0.6, drag: 4 },
-  // a dash's puffs (TRIP-599: "make the bubbles don't just sit there, but kind of follow you a little
-  // bit ... They can be a little bit transparent too"): thrown a little back, carried along by a share
-  // of the dash (DASH_CARRY) that the drag eases out, and see-through
-  trail: { shape: PUFF2, colours: [16051414], size: [0.28, 0.5], life: [0.35, 0.5], speed: [0.4, 1.2], grav: 0.3, drag: 6, opacity: 0.6 },
-  kick: { shape: DOT, colours: [14470056, 13811609], size: [0.22, 0.46], life: [0.3, 0.5], speed: [1.5, 3.5], grav: 0.5, drag: 5 },
-  // a hard landing's, low along the ground: sand, no ink rim (inked, they stacked into beads)
+  air: { shape: STREAK, colours: [16775920, 15266811], size: [0.64, 0.3], life: [0.2, 0.3], speed: [5, 7], grav: 0, drag: 7, align: 1, opacity: 0.85 },
+  // an air jump's tapered painterly wisps (TRIP-504, TRIP-672)
+  dust: { shape: PUFF2, colours: [16248800, 15655628], size: [0.3, 0.54], life: [0.3, 0.45], speed: [0.8, 2], grav: 0.6, drag: 4, tilt: 0.42 },
+  // a dash's painterly puffs & tapered wind streaks (TRIP-599, TRIP-672): thrown a little back,
+  // carried along by a share of the dash (DASH_CARRY) that drag eases out, and see-through
+  trail: { shape: PUFF2, colours: [16446437, 15721422], size: [0.28, 0.5], life: [0.35, 0.5], speed: [0.4, 1.1], grav: 0.3, drag: 6, opacity: 0.58, tilt: 0.42 },
+  dashStreak: { shape: STREAK, colours: [16776178, 15920089], size: [0.56, 0.28], life: [0.34, 0.46], speed: [0.4, 1], grav: 0.2, drag: 6, align: 1, opacity: 0.56 },
+  kick: { shape: PUFF2, colours: [15589574, 14865076], size: [0.26, 0.5], life: [0.3, 0.5], speed: [1.5, 3.5], grav: 0.5, drag: 5, opacity: 0.78, tilt: 0.35 },
+  // a hard landing's soft-rimmed dust clouds along the ground
   powder: { shape: SNOW, colours: [16251903], size: [0.24, 0.1], life: [0.35, 0.55], speed: [1.2, 2.6], grav: -3, drag: 3 },
   // snow knocked off a ledge (lab-snow.js)
-  poof: { shape: PUFF2, colours: [16051414, 15260879], size: [0.45, 0.9], life: [0.4, 0.6], speed: [1, 2.6], grav: 0.8, drag: 3 },
+  poof: { shape: PUFF2, colours: [16248800, 15392975], size: [0.45, 0.9], life: [0.4, 0.6], speed: [1, 2.6], grav: 0.8, drag: 3, tilt: 0.48 },
   leaf: { sky: 1, fill: 1, shape: LEAF2, colours: [9418842, 13152368, 14916170], size: [0.26, 0.26], speed: [0.9, 1.2], grav: -1.6, drag: 1.5, sway: 1.1, spin: 0.6 },
   mote: { sky: 1, fill: 1, shape: DOT, colours: [16770984, 16176266], size: [0.09, 0.09], life: [3, 5], speed: [0.05, 0.25], grav: 0, drag: 0, sway: 0.25 },
   ash: { sky: 1, fill: 1, shape: CHIP, colours: [10129288, 12103077], size: [0.16, 0.12], speed: [1.2, 1.6], grav: -1.4, drag: 1, sway: 0.5, spin: 1.2 },
@@ -130088,7 +130540,7 @@ attribute vec4 iB; // r, g, b, shape + alpha (alpha in the fraction)
 varying vec2 vP; varying vec3 vCol; varying float vShape, vAlpha;
 void main() {
   float shape = floor(iB.a), w = 1.0;
-  if (shape == 1.0) w = 0.45; else if (shape == 2.0) w = 0.5; else if (shape == 3.0) w = 0.22; else if (shape >= 6.0) w = 0.06;
+  if (shape == 1.0) w = 0.45; else if (shape == 2.0) w = 0.5; else if (shape == 3.0) w = 0.22; else if (shape == 4.0) w = 0.82; else if (shape == 6.0) w = 0.24; else if (shape >= 7.0) w = 0.06;
   vec2 q = position.xy * vec2(1.0, w) * iA.z, cs = vec2(cos(iA.w), sin(iA.w));
   vec2 at = vec2(q.x * cs.x - q.y * cs.y, q.x * cs.y + q.y * cs.x) + iA.xy;
   vP = position.xy * 2.0; vCol = iB.rgb; vShape = shape; vAlpha = fract(iB.a) / 0.999;
@@ -130098,18 +130550,37 @@ var FRAG2 = `
 varying vec2 vP; varying vec3 vCol; varying float vShape, vAlpha;
 void main() {
   vec2 p = vP; float d;
-  if (vShape == 1.0 || vShape == 6.0) d = max(abs(p.x), abs(p.y));
+  if (vShape == 1.0) d = max(abs(p.x), abs(p.y));
   else if (vShape == 2.0) d = abs(p.x) < 1.0 ? max(abs(p.x), abs(p.y) / (1.0 - p.x * p.x)) : 2.0;
   else if (vShape == 3.0) d = abs(p.x) + abs(p.y);
-  else d = length(p);
+  else if (vShape == 4.0) {
+    float d1 = length((p - vec2(0.0, 0.16)) / vec2(0.58, 0.56));
+    float d2 = length((p - vec2(-0.40, -0.14)) / vec2(0.46, 0.44));
+    float d3 = length((p - vec2(0.40, -0.10)) / vec2(0.44, 0.42));
+    d = min(d1, min(d2, d3));
+  } else if (vShape == 6.0) {
+    float env = max(0.001, (1.0 - p.x * p.x) * (0.42 + 0.58 * smoothstep(-1.0, 0.45, p.x)));
+    d = abs(p.x) < 1.0 ? max(abs(p.x), abs(p.y) / env) : 2.0;
+  } else d = length(p);
   if (d > 1.0) discard;
-  vec3 c = vCol;
-  if ((vShape == 1.0 || vShape == 4.0) && d > 0.7) c = vec3(0.231, 0.169, 0.145);
+  vec3 c = vCol, ink = vec3(0.231, 0.169, 0.145);
+  float alpha = vAlpha;
+  if (vShape == 1.0 && d > 0.7) c = ink;
   else if (vShape == 2.0 && d > 0.7) c = vCol * 0.88;
   else if (vShape == 5.0 && d > 0.62) c = vec3(0.66, 0.73, 0.82);
-  else if (vShape == 4.0 && d < 0.4) c = min(vCol * 1.06 + 0.03, 1.0);
-  // Feather Spire gusts to both ends so they never draw a flat ice step.
-  float alpha = vShape == 7.0 ? vAlpha * 0.65 * (1.0 - d) : vAlpha;
+  else if (vShape == 4.0) {
+    if (p.y < -0.16) c = vCol * 0.90;
+    else if (p.y > 0.06 && d < 0.72) c = mix(vCol, vec3(1.0, 0.992, 0.965), 0.45);
+    c = mix(c, ink, smoothstep(0.76, 0.86, d));
+    alpha *= 1.0 - smoothstep(0.90, 1.0, d);
+  } else if (vShape == 6.0) {
+    if (p.x > 0.05 && d < 0.52) c = mix(vCol, vec3(1.0), 0.55);
+    c = mix(c, ink, 0.65 * smoothstep(0.68, 0.84, d));
+    alpha *= smoothstep(-1.0, -0.35, p.x) * (1.0 - smoothstep(0.88, 1.0, d));
+  } else if (vShape == 7.0) {
+    // Feather Spire gusts to both ends so they never draw a flat ice step.
+    alpha = vAlpha * 0.65 * (1.0 - d);
+  }
   gl_FragColor = vec4(c, alpha);
 }`;
 var rand = /* @__PURE__ */ __name((a2, b2) => a2 + Math.random() * (b2 - a2), "rand");
@@ -130143,7 +130614,7 @@ function pool2(scene2, z2, cap2, wrap) {
     p2[i2 + AGE] = aged ? rand(0.5, Math.min(p2[i2 + LIFE], AGED)) : 0;
     p2[i2 + S0] = d2.size[0] * grow3;
     p2[i2 + S1] = d2.size[1] * grow3;
-    p2[i2 + ROT] = d2.align ? turn : Math.random() * 6.28;
+    p2[i2 + ROT] = d2.align ? turn : d2.tilt ? rand(-d2.tilt, d2.tilt) : Math.random() * 6.28;
     p2[i2 + SPIN] = (d2.spin ?? 0) * 6.28 * (Math.random() - 0.5) * 2;
     p2[i2 + GRAV] = d2.grav;
     p2[i2 + DRAG] = d2.drag;
@@ -130253,9 +130724,16 @@ function createParticles(scene2) {
     }
     if (me2.dashed && !then.dashed) {
       const speed3 = Math.hypot(me2.vx, me2.vy), ux = speed3 ? me2.vx / speed3 : me2.facing, uy = speed3 ? me2.vy / speed3 : 0;
-      for (let k2 = Math.round(5 * more); k2 > 0; k2--) {
+      const px = -uy, py = ux;
+      for (let k2 = Math.round(3 * more); k2 > 0; k2--) {
         const share = calm ? 0 : rand(...DASH_CARRY);
-        spawn3("trail", me2.x - ux * 0.3, me2.y + 0.3 - uy * 0.3, Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 0.8, void 0, false, [me2.vx * share, me2.vy * share]);
+        const lat = (Math.random() - 0.5) * 0.34;
+        spawn3("trail", me2.x - ux * 0.3 + px * lat, me2.y + 0.3 - uy * 0.3 + py * lat, Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 0.8, void 0, false, [me2.vx * share, me2.vy * share]);
+      }
+      for (let k2 = Math.round(2 * more); k2 > 0; k2--) {
+        const share = calm ? 0 : rand(...DASH_CARRY);
+        const lat = (k2 % 2 ? 1 : -1) * rand(0.12, 0.28);
+        spawn3("dashStreak", me2.x - ux * 0.35 + px * lat, me2.y + 0.3 - uy * 0.35 + py * lat, Math.atan2(-uy, -ux) + (Math.random() - 0.5) * 0.24, void 0, false, [me2.vx * share, me2.vy * share]);
       }
     }
     if (me2.wall_jumped && !then.wall_jumped) burst4("dust", Math.round(5 * more), me2.x - Math.sign(me2.vx || 1) * 0.45, me2.y + 0.7, Math.PI / 2 + (me2.vx > 0 ? 0.6 : -0.6), 1.4);
@@ -130908,7 +131386,7 @@ __name(createSnow, "createSnow");
 var DT2 = 1 / 60;
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "0c69f4b058b9" : "dev";
+var BUILD = true ? "0d07ac19d309" : "dev";
 var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
 var sharing = true;
 try {
@@ -130973,7 +131451,7 @@ window.__reportCrash = (why, title) => {
       install: installId(),
       tester: tester(),
       build: BUILD,
-      commit: true ? "5afe4a1" : void 0,
+      commit: true ? "b2ae09b" : void 0,
       state: state2,
       replay: rep,
       difficulty,
@@ -131497,7 +131975,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "0c69f4b058b9" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, ...world.assist && { assist: true }, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "0d07ac19d309" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, ...world.assist && { assist: true }, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input2) {
   const s2 = input2.join();
@@ -131589,7 +132067,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"5afe4a1"} \xB7 built ${true ? "2026-12-20" : "?"} \xB7 sim ${true ? "0c69f4b058b9" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"b2ae09b"} \xB7 built ${true ? "2026-12-20" : "?"} \xB7 sim ${true ? "0d07ac19d309" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -132868,7 +133346,7 @@ function frame(now) {
   } catch (err) {
     console.error(err);
     hud.setCursorHidden(false);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "0c69f4b058b9" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "0d07ac19d309" : "dev"}]`);
   }
   schedulePerch(world.time !== before, performance.now() - t0);
   meter.frame(now, performance.now() - t0);
