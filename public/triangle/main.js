@@ -114073,7 +114073,10 @@ function createLight(THREE, renderer2, scene2) {
     lids.instanceMatrix.needsUpdate = lidQuad.attributes.cap.needsUpdate = true;
     lids.material.uniforms.wave.value = key4.wave;
     glowing = [];
-    for (const { stand: stand2 } of pictures) keyScene.remove(stand2);
+    for (const { stand: stand2 } of pictures) {
+      keyScene.remove(stand2);
+      stand2.material.dispose();
+    }
     pictures = [];
     scene2.traverse((o2) => {
       if (GLOWS[o2.userData.deco]) glowing.push(o2);
@@ -117226,6 +117229,11 @@ function createWorldRenderer(deps) {
     return m2;
   }
   __name(briefCard, "briefCard");
+  function dropPrizeMesh(mesh) {
+    mesh.removeFromParent();
+    mesh.geometry.dispose();
+  }
+  __name(dropPrizeMesh, "dropPrizeMesh");
   function syncCache(world2, now, calm2) {
     const a2 = world2.climb instanceof Some ? world2.climb[0] : null;
     if (cacheBuilt !== world2.level) {
@@ -117270,7 +117278,7 @@ function createWorldRenderer(deps) {
     if (cachePrize && cachePrize !== "taken") {
       if (prize) moveGem(cachePrize, prize, now, calm2);
       else {
-        cacheGroup.remove(cachePrize);
+        dropPrizeMesh(cachePrize);
         cachePrize = "taken";
       }
     }
@@ -117766,7 +117774,9 @@ function createWorldRenderer(deps) {
     if (!a2) return;
     const prize = a2.prize instanceof Some ? a2.prize[0] : null;
     if (prize && hiddenPrize?.openedAt != null) {
-      hiddenGroup.remove(hiddenPrize.glow, hiddenPrize.chest, ...hiddenPrize.rays);
+      dropPrizeMesh(hiddenPrize.glow);
+      dropPrizeMesh(hiddenPrize.chest);
+      for (const ray of hiddenPrize.rays) dropPrizeMesh(ray);
       hiddenPrize = null;
     }
     const spent = a2.left.hollow.spent;
@@ -118895,10 +118905,17 @@ function createIce(THREE, renderer2, scene2) {
     reflect(...meshes) {
       for (const m2 of meshes) reflected.add(m2);
     },
+    unreflect(mesh) {
+      reflected.delete(mesh);
+    },
+    get reflectionCount() {
+      return reflected.size;
+    },
     seen,
     // a new room: its ice (the Spire's) in `group`, and the frost on the Castle's windows on `near`,
     // its near backdrop layer (a plane of copies of a picture nearW wide)
     room({ zone, rects: rects2, group: group3, near, nearW }) {
+      for (const m2 of reflected) if (!m2.parent) reflected.delete(m2);
       strips = frost = null;
       edges3 = [];
       seen.tops = seen.near = 0;
@@ -120567,7 +120584,6 @@ function createEnemyRenderer(deps) {
     hero: hero3,
     getWorld,
     isCalm,
-    getDeath,
     simDt = 1 / 60,
     doc = globalThis.document,
     now: clockNow = /* @__PURE__ */ __name(() => performance.now(), "clockNow"),
@@ -120661,6 +120677,7 @@ function createEnemyRenderer(deps) {
   function dropEnemyMesh(id3) {
     const m2 = enemyMeshes.get(id3);
     if (m2) {
+      ice2.unreflect(m2.body);
       worldRender2.roomGroup.remove(m2.body, m2.bar, m2.frame, m2.alert);
       m2.frame.geometry.dispose();
       for (const o2 of [m2.body, m2.bar, m2.alert]) {
@@ -125504,7 +125521,7 @@ function cacheSnapshot(run2, pending, seconds, end) {
 __name(cacheSnapshot, "cacheSnapshot");
 
 // testers.js
-var TESTERS = typeof STORE_BUILD === "boolean" && STORE_BUILD ? {} : {
+var TESTERS = false ? {} : {
   ALES: "owner",
   CAKE: "t2",
   FILE: "t3",
@@ -125523,7 +125540,7 @@ var TESTERS = typeof STORE_BUILD === "boolean" && STORE_BUILD ? {} : {
 var CODE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ23456789";
 var CODE_SIZE = 4;
 var KEY4 = "trip.code";
-var validTesterName = typeof STORE_BUILD === "boolean" && STORE_BUILD ? () => false : (name4) => typeof name4 === "string" && /^(?:owner|anon|t(?:[2-9]|[1-9][0-9]{1,22}))$/.test(name4);
+var validTesterName = false ? () => false : (name4) => typeof name4 === "string" && /^(?:owner|anon|t(?:[2-9]|[1-9][0-9]{1,22}))$/.test(name4);
 var tidy = /* @__PURE__ */ __name((code) => String(code ?? "").trim().toUpperCase(), "tidy");
 var testerOf = /* @__PURE__ */ __name((code) => {
   const label3 = Object.hasOwn(TESTERS, tidy(code)) ? TESTERS[tidy(code)] : null;
@@ -126449,7 +126466,7 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
   el2.className = "sticker";
   document.getElementById("ui").appendChild(el2);
   let open = false, stage = "root", at3 = 0;
-  let trainAxes = null, trainGoals = null, inspectedGoal = null;
+  let trainAxes = null, trainGoals = null, trainGoalOrder = [], inspectedGoal = null;
   const padPrev = [];
   function cards(tv) {
     const w2 = getWorld();
@@ -126479,20 +126496,50 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
   }
   __name(cards, "cards");
   const blocked = /* @__PURE__ */ __name((p2) => p2.mods.rules.toArray().some((r2) => ["Bloodlust", "Fasting"].includes(r2.constructor.name)), "blocked");
+  function defaultGoalId() {
+    const focused = trainAxes?.[at3];
+    if (!focused || !trainGoals || !trainGoalOrder.length) return trainGoalOrder[0] ?? null;
+    const unlocks = new Set(toArr(focused.unlocks)), advances = new Set(toArr(focused.advances));
+    const pick7 = /* @__PURE__ */ __name((pred) => trainGoalOrder.find((id3) => pred(trainGoals.get(id3))), "pick");
+    return pick7((g2) => !g2.active && unlocks.has(`${g2.name} (${g2.req})`)) ?? pick7((g2) => !g2.active && advances.has(g2.id)) ?? pick7((g2) => toArr(g2.axes).includes(focused.axis_key)) ?? trainGoalOrder[0];
+  }
+  __name(defaultGoalId, "defaultGoalId");
   function detailCopyFor(goalId) {
-    const g2 = goalId && trainGoals ? trainGoals.get(goalId) : null;
+    const g2 = (goalId ?? defaultGoalId()) && trainGoals ? trainGoals.get(goalId ?? defaultGoalId()) : null;
     if (g2) return `${g2.name} (${g2.req}): ${g2.detail || g2.summary}`;
-    return "Hover or focus any Edge Perk or Capstone for full details.";
+    return padIn2() ? "Use Up / Down to inspect Edge Perks and Capstones." : "Use Up / Down, focus, or hover any Edge Perk or Capstone for full details.";
   }
   __name(detailCopyFor, "detailCopyFor");
   function syncGoalDetail(goalId = inspectedGoal) {
     const detailEl = el2.querySelector?.(".goal-detail");
     if (detailEl) detailEl.textContent = detailCopyFor(goalId);
-    el2.querySelectorAll?.("[data-goal]").forEach((chip) => {
-      chip.classList?.toggle("inspected", !!goalId && chip.dataset.goal === goalId);
-    });
+    el2.querySelectorAll?.("[data-goal]").forEach((chip) => chip.classList?.toggle("inspected", !!goalId && chip.dataset.goal === goalId));
   }
   __name(syncGoalDetail, "syncGoalDetail");
+  function scrollTrain(delta2) {
+    const max4 = Math.max(0, (el2.scrollHeight ?? 0) - (el2.clientHeight ?? 0));
+    if (max4 <= 0) return;
+    el2.scrollTop = Math.max(0, Math.min(max4, (el2.scrollTop ?? 0) + delta2));
+  }
+  __name(scrollTrain, "scrollTrain");
+  function inspectStep(d2) {
+    if (stage !== "train" || !trainGoalOrder.length) return;
+    const idx = inspectedGoal ? trainGoalOrder.indexOf(inspectedGoal) : -1;
+    const next3 = idx < 0 ? d2 > 0 ? 0 : trainGoalOrder.length - 1 : idx + d2;
+    inspectedGoal = next3 >= 0 && next3 < trainGoalOrder.length ? trainGoalOrder[next3] : null;
+    syncGoalDetail(inspectedGoal);
+    if (!inspectedGoal) {
+      el2.scrollTop = 0;
+      return;
+    }
+    const chip = [...el2.querySelectorAll?.("[data-goal]") ?? []].find((c2) => c2.dataset.goal === inspectedGoal);
+    chip?.scrollIntoView?.({ block: "nearest" });
+    el2.querySelector?.(".goal-detail")?.scrollIntoView?.({ block: "nearest" });
+    if ((el2.scrollHeight ?? 0) > (el2.clientHeight ?? 0) && !chip?.scrollIntoView) {
+      el2.scrollTop = Math.round((el2.scrollHeight - el2.clientHeight) * (trainGoalOrder.indexOf(inspectedGoal) + 1) / trainGoalOrder.length);
+    }
+  }
+  __name(inspectStep, "inspectStep");
   function syncTrainFocus() {
     if (!trainAxes || !trainGoals) return;
     const focused = trainAxes[at3] ?? null;
@@ -126509,6 +126556,7 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
       chip.classList?.toggle("will-unlock", willUnlock);
       chip.classList?.toggle("will-advance", willAdvance);
     });
+    syncGoalDetail(inspectedGoal);
   }
   __name(syncTrainFocus, "syncTrainFocus");
   function renderTrainOverlay(tv, cs2) {
@@ -126517,6 +126565,7 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
     trainGoals = new Map(goals2.map((g2) => [g2.id, g2]));
     const edgeGoals = goals2.filter((g2) => g2.is_edge);
     const capGoals = goals2.filter((g2) => !g2.is_edge);
+    trainGoalOrder = [...edgeGoals, ...capGoals].map((g2) => g2.id);
     const focused = cs2[at3]?.ax ?? null;
     const focusedAdvances = new Set(focused ? toArr(focused.advances) : []);
     const focusedUnlocks = new Set(focused ? toArr(focused.unlocks) : []);
@@ -126542,7 +126591,10 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
       return `<span class="${cls}" data-goal="${esc2(g2.id)}" tabindex="0" title="${esc2(fullTip)}"><span class="dots">${dots}</span><b>${esc2(label3)}</b>` + fx2 + `<small>${esc2(g2.progress_text)}</small></span>`;
     }, "goalChip");
     const goalsHtml = `<div class="goals-panel"><div class="goal-row edge-row"><span class="row-tag">Edge 6+/6+</span><div class="edge-list">${edgeGoals.map((g2) => goalChip(g2, false)).join("")}</div></div><div class="goal-row cap-row"><span class="row-tag cap-tag">CAPSTONES</span><div class="cap-grid">${capGoals.map((g2) => goalChip(g2, true)).join("")}</div></div><div class="goal-detail">${esc2(detailCopyFor(inspectedGoal))}</div></div>`;
-    el2.innerHTML = `<h2>Camp fire</h2><p class="dim">Train which?</p>` + statsBar + `<div class="cards">${cardsHtml}</div>` + goalsHtml + `<p class="dim">${buttonOr("B", "Esc", padIn2())}: back</p>`;
+    const gp2 = padIn2();
+    const footer = gp2 ? `\u2191/\u2193: goals & scroll \xB7 ${buttonOr("A", "Enter", gp2)}: train \xB7 ${buttonOr("B", "Esc", gp2)}: back` : `\u2191/\u2193: inspect goals \xB7 ${buttonOr("B", "Esc", gp2)}: back`;
+    el2.innerHTML = `<h2>Camp fire</h2><p class="dim">Train which?</p>` + statsBar + `<div class="cards">${cardsHtml}</div>` + goalsHtml + `<p class="dim">${footer}</p>`;
+    el2.scrollTop = 0;
   }
   __name(renderTrainOverlay, "renderTrainOverlay");
   function render() {
@@ -126557,6 +126609,7 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
     } else {
       trainAxes = null;
       trainGoals = null;
+      trainGoalOrder = [];
       inspectedGoal = null;
       el2.innerHTML = `<h2>Camp fire</h2><p class="dim">${stage === "root" ? "Choose one. The doors open after." : "Train which?"}</p><div class="cards">` + cs2.map(
         (c2, i2) => `<button type="button" data-i="${i2}" class="card${i2 === at3 ? " on" : ""}${c2.off ? " off" : ""}"${c2.off ? " disabled" : ""}><b>${esc2(c2.title)}</b><span>${esc2(c2.line)}</span>` + (c2.sub ? `<small class="root-stats">${esc2(c2.sub)}</small>` : "") + `</button>`
@@ -126613,14 +126666,19 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
         break;
       }
     }
-    if (stage === "train" && trainAxes) syncTrainFocus();
-    else render();
+    if (stage === "train" && trainAxes) {
+      inspectedGoal = null;
+      el2.scrollTop = 0;
+      syncTrainFocus();
+    } else render();
   }
   __name(move3, "move");
   function back3() {
     if (stage === "train") {
       stage = "root";
       at3 = 1;
+      inspectedGoal = null;
+      el2.scrollTop = 0;
       render();
     } else close();
   }
@@ -126629,6 +126687,9 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
     open = false;
     trainAxes = null;
     trainGoals = null;
+    trainGoalOrder = [];
+    inspectedGoal = null;
+    el2.scrollTop = 0;
     el2.style.display = "none";
     el2.classList?.remove("train-view");
   }
@@ -126653,6 +126714,9 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
       const k2 = e2.code;
       if (k2 === "ArrowLeft" || k2 === "KeyA") move3(-1);
       else if (k2 === "ArrowRight" || k2 === "KeyD") move3(1);
+      else if (stage === "train" && (k2 === "ArrowUp" || k2 === "KeyW")) inspectStep(-1);
+      else if (stage === "train" && (k2 === "ArrowDown" || k2 === "KeyS")) inspectStep(1);
+      else if (stage === "train" && (k2 === "PageUp" || k2 === "PageDown")) scrollTrain(k2 === "PageDown" ? 120 : -120);
       else if (k2 === "Escape" || k2 === "Backspace") back3();
       else if (k2 === "Enter" || ["jump", "attack", "up"].some((id3) => boundKeys(id3).includes(k2))) pick6(at3);
       return true;
@@ -126664,17 +126728,25 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
         padPrev[i2] = on2;
         return on2 && !was2;
       }, "edge");
+      const x2 = gp2?.axes?.[0] ?? 0, stick = x2 < -0.5 ? -1 : x2 > 0.5 ? 1 : 0;
+      const y2 = gp2?.axes?.[1] ?? 0, stickY = y2 < -0.5 ? -1 : y2 > 0.5 ? 1 : 0;
       if (!gp2 || !open) {
         if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
+        padPrev.stick = stick;
+        padPrev.stickY = stickY;
         return open;
       }
-      const x2 = gp2.axes[0] ?? 0, stick = x2 < -0.5 ? -1 : x2 > 0.5 ? 1 : 0;
-      const [a2, b2, l2, r2] = [0, 1, 14, 15].map(edge);
+      const [a2, b2, u2, d2, l2, r2] = [0, 1, 12, 13, 14, 15].map(edge);
       if (a2) pick6(at3);
       else if (b2) back3();
       else if (l2 || r2) move3(l2 ? -1 : 1);
       else if (stick && stick !== padPrev.stick) move3(stick);
+      else if (stage === "train" && (u2 || d2)) inspectStep(u2 ? -1 : 1);
+      else if (stage === "train" && stickY && stickY !== padPrev.stickY) inspectStep(stickY);
+      const ry = gp2.axes?.[3] ?? 0;
+      if (stage === "train" && Math.abs(ry) > 0.35) scrollTrain(Math.sign(ry) * 14);
       padPrev.stick = stick;
+      padPrev.stickY = stickY;
       return true;
     }
   };
@@ -131760,7 +131832,7 @@ window.__reportCrash = (why, title) => {
       shareSetting = localStorage.getItem("trip.share");
     } catch {
     }
-    if (!canReportCrash({ canShare, sharing, shareSetting, storeBuild: typeof STORE_BUILD === "boolean" && STORE_BUILD, protocol: location.protocol, hostname: location.hostname, build: BUILD })) return false;
+    if (!canReportCrash({ canShare, sharing, shareSetting, storeBuild: false, protocol: location.protocol, hostname: location.hostname, build: BUILD })) return false;
     let state2 = null, difficulty = "normal", peak = 0, assist2 = false, rep = null;
     try {
       if (world) {
@@ -131781,7 +131853,7 @@ window.__reportCrash = (why, title) => {
       install: installId(),
       tester: tester(),
       build: BUILD,
-      commit: true ? "1a8819e" : void 0,
+      commit: true ? "cbc8852" : void 0,
       state: state2,
       replay: rep,
       difficulty,
@@ -132397,7 +132469,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"1a8819e"} \xB7 built ${true ? "2026-12-21" : "?"} \xB7 sim ${true ? "eff70dec6cb9" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"cbc8852"} \xB7 built ${true ? "2026-12-22" : "?"} \xB7 sim ${true ? "eff70dec6cb9" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -132572,7 +132644,6 @@ var enemyRender = createEnemyRenderer({
   hero: hero2,
   getWorld: /* @__PURE__ */ __name(() => world, "getWorld"),
   isCalm: /* @__PURE__ */ __name(() => calm, "isCalm"),
-  getDeath: /* @__PURE__ */ __name(() => death, "getDeath"),
   simDt: DT2,
   flashableFn: flashable,
   dressStickerFn: dressSticker
@@ -133978,7 +134049,7 @@ var startEl = document.getElementById("start");
 var holdEl = document.getElementById("hold");
 var startBar = document.getElementById("start-fill");
 var startText = document.getElementById("start-text");
-if (typeof STORE_BUILD === "boolean" && STORE_BUILD) for (const el2 of startEl.querySelectorAll("[data-tester]")) el2.remove();
+if (false) for (const el2 of startEl.querySelectorAll("[data-tester]")) el2.remove();
 if (!playtest) for (const el2 of startEl.querySelectorAll("[data-playtest]")) el2.remove();
 init2(changelog_default, pick5, linkedCode);
 var nextFrame = /* @__PURE__ */ __name(() => new Promise((ok) => requestAnimationFrame(ok)), "nextFrame");
