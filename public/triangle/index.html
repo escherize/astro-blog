@@ -551,7 +551,10 @@
       #feats .ach-pack { padding: 6px 10px; background: #fbf6ee; border: 2px solid #e6d9ca; border-radius: 10px; }
       #feats .ach-pack h4 { margin: 0 0 4px; font: 800 0.88rem/1.2 Nunito, system-ui; color: var(--section); text-transform: uppercase; letter-spacing: 0.03em; }
       #feats .ach { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 10px; margin: 0; padding: 0 4px; list-style: none; color: var(--section); font-weight: 800; text-align: left; }
-      #feats .ach .got { color: var(--green); }
+      #feats .ach .got { color: var(--green); padding: 1px 6px; border: 2px solid transparent; border-radius: 7px; cursor: pointer; }
+      #feats .ach .got.on, #feats .ach .got:focus-visible { outline: none; background: #fff3cf; border-color: var(--gold); color: var(--strong); }
+      #feats .feat-detail { flex: none; margin: 0 18px 6px; padding: 6px 10px; background: #fffaf0; border: 2px solid rgba(59, 43, 37, 0.25); border-radius: 9px; text-align: left; font: 700 0.88rem/1.25 Nunito, system-ui; color: var(--body); display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
+      #feats .feat-detail b { font: 800 0.92rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
       #feats .dim { margin: 8px 18px 12px; color: var(--section); font-size: 1rem; }
       #feats .foot { flex: none; margin: 0; padding: 8px 18px 10px; border-top: 2px dashed #e6d9ca; background: #fff; }
       @media (max-width: 560px) { #feats .notes { grid-template-columns: 1fr; } #feats .ach { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -576,6 +579,7 @@
         #feats h3 { margin-top: 8px; }
         #feats .ach-packs { margin: 6px 14px 4px; gap: 6px; }
         #feats .ach { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; }
+        #feats .feat-detail { margin: 0 14px 4px; padding: 4px 8px; font-size: 0.82rem; }
         #feats .dim { margin-bottom: 8px; }
         #feats .foot { padding: 6px 14px 8px; margin-bottom: 0; }
         #summary { top: 8%; }
@@ -635,6 +639,7 @@
       :is(#options, #note) .face.x { background: var(--blue); } :is(#options, #note) .face.y { background: var(--gold); }
       #options .none { color: var(--section); font-style: italic; }
       #options .hot { font: 800 0.95rem/1 Nunito; color: #fff; background: var(--ink); border-radius: 999px; padding: 4px 8px; }
+      #options .hint { font: 600 0.85rem/1.15 Nunito, system-ui; color: var(--section); text-align: right; margin-left: auto; }
       #options .note { margin: auto 0 0; padding-top: 10px; min-height: 1.3em; color: var(--strong); font-weight: 800; }
       #options .version { margin: 6px 0 0; color: var(--section); font-size: 0.95rem; text-align: right; }
       #options .keys { margin: 4px 0 0; color: var(--section); font-size: 1rem; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }

@@ -47385,17 +47385,17 @@ function arenas2(map5, seed) {
   return [new Map2(rows$1), seed$1];
 }
 __name(arenas2, "arenas");
-function pick2(r2, zone, easy, tally2, seed) {
+function pick2(r2, zone, easy, tally3, seed) {
   let $3 = unit(seed);
   let seed$1 = $3[0];
   let u2 = $3[1];
-  let cache = tally2.cache === 0 && r2 >= cache_from(zone);
-  let dangerous = !easy && tally2.dangerous < 2 && r2 >= dangerous_from(
+  let cache = tally3.cache === 0 && r2 >= cache_from(zone);
+  let dangerous = !easy && tally3.dangerous < 2 && r2 >= dangerous_from(
     zone
   ) && r2 < rows;
-  let shrine = !easy && tally2.shrine === 0 && zone >= shrine_zone;
+  let shrine = !easy && tally3.shrine === 0 && zone >= shrine_zone;
   let _block;
-  let $1 = tally2.dangerous;
+  let $1 = tally3.dangerous;
   if ($1 === 0) {
     _block = 0.4;
   } else {
@@ -47431,13 +47431,13 @@ function pick2(r2, zone, easy, tally2, seed) {
   let kind2 = $22[0];
   let _block$2;
   if (kind2 instanceof Dangerous) {
-    _block$2 = new Tally(tally2.cache, tally2.dangerous + 1, tally2.shrine);
+    _block$2 = new Tally(tally3.cache, tally3.dangerous + 1, tally3.shrine);
   } else if (kind2 instanceof RedShrine) {
-    _block$2 = new Tally(tally2.cache, tally2.dangerous, tally2.shrine + 1);
+    _block$2 = new Tally(tally3.cache, tally3.dangerous, tally3.shrine + 1);
   } else if (kind2 instanceof Cache) {
-    _block$2 = new Tally(tally2.cache + 1, tally2.dangerous, tally2.shrine);
+    _block$2 = new Tally(tally3.cache + 1, tally3.dangerous, tally3.shrine);
   } else {
-    _block$2 = tally2;
+    _block$2 = tally3;
   }
   let tally$1 = _block$2;
   return [kind2, tally$1, seed$1];
@@ -47453,13 +47453,13 @@ function assign(shape4, zone, easy, seed) {
     [List$Empty$const, new Tally(0, 0, 0), seed],
     (acc2, numbered2) => {
       let prev = acc2[0];
-      let tally2 = acc2[1];
+      let tally3 = acc2[1];
       let seed$12 = acc2[2];
       let r2 = numbered2[0];
       let row = numbered2[1];
       let $1 = map_fold(
         row,
-        [tally2, seed$12],
+        [tally3, seed$12],
         (acc3, cell) => {
           let tally$12 = acc3[0];
           let seed$22 = acc3[1];
@@ -50471,8 +50471,8 @@ function of(class$) {
     );
   } else if (class$ === "Duelist") {
     return new Weapon(
-      "katars",
-      "two quick stabs, 2\xD7 crit chance",
+      "rapier",
+      "two quick thrusts, 2\xD7 crit chance",
       0.04,
       0.12,
       0.26,
@@ -50606,7 +50606,7 @@ function inflicts(w2) {
 __name(inflicts, "inflicts");
 function stabs(w2) {
   let $3 = w2.name;
-  if ($3 === "katars") {
+  if ($3 === "rapier") {
     return 2;
   } else {
     return 1;
@@ -50656,7 +50656,7 @@ function targets(w2) {
 __name(targets, "targets");
 function crit_times(w2) {
   let $3 = w2.name;
-  if ($3 === "katars") {
+  if ($3 === "rapier") {
     return 2;
   } else {
     return 1;
@@ -51475,10 +51475,10 @@ var Tree = class extends CustomType {
   static {
     __name(this, "Tree");
   }
-  constructor(cells3, nodes2, neighbours, rings2, edges3, exclusive, paths) {
+  constructor(cells3, nodes3, neighbours, rings2, edges3, exclusive, paths) {
     super();
     this.cells = cells3;
-    this.nodes = nodes2;
+    this.nodes = nodes3;
     this.neighbours = neighbours;
     this.rings = rings2;
     this.edges = edges3;
@@ -51535,11 +51535,11 @@ var Acc = class extends CustomType {
   static {
     __name(this, "Acc");
   }
-  constructor(seed, next_id2, nodes2, edges3, paths) {
+  constructor(seed, next_id2, nodes3, edges3, paths) {
     super();
     this.seed = seed;
     this.next_id = next_id2;
-    this.nodes = nodes2;
+    this.nodes = nodes3;
     this.edges = edges3;
     this.paths = paths;
   }
@@ -53821,9 +53821,9 @@ function footprint(k2) {
   }
 }
 __name(footprint, "footprint");
-function make_room(nodes2, n2) {
+function make_room(nodes3, n2) {
   let statues2 = filter(
-    nodes2,
+    nodes3,
     (k2) => {
       let $4 = k2.kind;
       if ($4 instanceof Keystone) {
@@ -53843,7 +53843,7 @@ function make_room(nodes2, n2) {
   }, "named");
   let free = /* @__PURE__ */ __name((x2, y2) => {
     return !named(x2, y2) && all(
-      nodes2,
+      nodes3,
       (m2) => {
         let room5 = footprint(m2.kind) + footprint(n2.kind) + icon_gap;
         return m2.id === n2.id || dist2(m2.x, m2.y, x2, y2) >= room5 * room5;
@@ -53853,9 +53853,9 @@ function make_room(nodes2, n2) {
   let $3 = n2.kind;
   let $1 = free(n2.x, n2.y);
   if ($3 instanceof Keystone) {
-    return nodes2;
+    return nodes3;
   } else if ($1) {
-    return nodes2;
+    return nodes3;
   } else {
     let spots4 = flat_map(
       upto2(1, 40),
@@ -53896,7 +53896,7 @@ function make_room(nodes2, n2) {
       );
     }
     return map3(
-      nodes2,
+      nodes3,
       (m2) => {
         let $32 = m2.id === n2.id;
         if ($32) {
@@ -53911,7 +53911,7 @@ function make_room(nodes2, n2) {
 __name(make_room, "make_room");
 function repel_loop(loop$nodes, loop$is_pinned, loop$neighbours, loop$statues, loop$clear_of_ring, loop$bounds, loop$left) {
   while (true) {
-    let nodes2 = loop$nodes;
+    let nodes3 = loop$nodes;
     let is_pinned = loop$is_pinned;
     let neighbours = loop$neighbours;
     let statues2 = loop$statues;
@@ -53920,14 +53920,14 @@ function repel_loop(loop$nodes, loop$is_pinned, loop$neighbours, loop$statues, l
     let left = loop$left;
     let $3 = left <= 0;
     if ($3) {
-      return nodes2;
+      return nodes3;
     } else {
       let min_x = bounds[0];
       let max_x = bounds[1];
       let min_y = bounds[2];
       let max_y = bounds[3];
       let $1 = fold2(
-        nodes2,
+        nodes3,
         [List$Empty$const, false],
         (acc2, n2) => {
           let out = acc2[0];
@@ -53942,7 +53942,7 @@ function repel_loop(loop$nodes, loop$is_pinned, loop$neighbours, loop$statues, l
             let nbrs = _block;
             let rn2 = footprint(n2.kind);
             let $32 = fold2(
-              nodes2,
+              nodes3,
               [0, 0],
               (f2, m2) => {
                 let $42 = m2.id === n2.id;
@@ -54120,9 +54120,9 @@ function inside2(outline2, x2, y2) {
   return is_odd(_pipe$1);
 }
 __name(inside2, "inside");
-function separate_nodes(nodes2, rings2, neighbours) {
+function separate_nodes(nodes3, rings2, neighbours) {
   let statues2 = filter_map(
-    nodes2,
+    nodes3,
     (n2) => {
       let $4 = n2.kind;
       if ($4 instanceof Keystone) {
@@ -54153,7 +54153,7 @@ function separate_nodes(nodes2, rings2, neighbours) {
       return has(pinned_ids, n2.id);
     }
   }, "is_pinned");
-  let by_id = from_list(map3(nodes2, (n2) => {
+  let by_id = from_list(map3(nodes3, (n2) => {
     return [n2.id, n2];
   }));
   let ring_shapes = map(
@@ -54189,7 +54189,7 @@ function separate_nodes(nodes2, rings2, neighbours) {
     }
   );
   let $3 = fold2(
-    nodes2,
+    nodes3,
     [1e9, -1e9, 1e9, -1e9],
     (b2, n2) => {
       return [
@@ -54225,7 +54225,7 @@ function separate_nodes(nodes2, rings2, neighbours) {
     }
   }, "clear_of_ring");
   return repel_loop(
-    nodes2,
+    nodes3,
     is_pinned,
     neighbours,
     statues2,
@@ -54235,14 +54235,14 @@ function separate_nodes(nodes2, rings2, neighbours) {
   );
 }
 __name(separate_nodes, "separate_nodes");
-function clearance(nodes2, start2, rx, ry, far3) {
+function clearance(nodes3, start2, rx, ry, far3) {
   return fold2(
     upto2(2, far3),
     1e3,
     (least, k2) => {
       let d2 = identity(k2) * 1.5;
       return fold2(
-        nodes2,
+        nodes3,
         least,
         (least2, n2) => {
           let $3 = n2.id === start2.id;
@@ -56493,7 +56493,7 @@ var Player = class extends CustomType {
   static {
     __name(this, "Player");
   }
-  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge, fling, attack_buffer, land_cancel, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks3, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, ward, block_regen, block_charge, crash_wait, swings, hit_count, risen2, attack2, stats2, lvl, xp3, points, hp2, invuln, hurt2, scalded, rockets, rocket_coyote, hexed, venom, doses, rush, hits2, lunge, stall, blessed, lit, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, heart_heals, footholds, rerolled, materials, offer2, route, banked, goal_due, recoil2, sig) {
+  constructor(x2, y2, vx, vy, grounded, on_platform, wall2, facing, coyote, jump_buffer, air_jumps, dash_time, carry2, dashes, aloft, can_cut, up_held, attack_held, attack_spent, charge, fling, attack_buffer, land_cancel, down_held, jumped, dashed, air_jumped, wall_jumped, float_grace_left, vaults, vaulting, struck, landed, plunged, encore, pogos, slam, conduit, quick, rebound, wall_coyote, wall_side, touchdown, poise, run2, run_left, marks3, crossed, ram, bashed, crouch, primed, sharp, crescendo, grey, rally2, weapon, loadout, trained, class$, allocated, mods, tree_stats, shield, ward, block_regen, block_charge, crash_wait, swings, hit_count, risen2, attack2, stats2, lvl, xp3, points, hp2, invuln, hurt2, scalded, rockets, rocket_coyote, hexed, venom, doses, rush, hits2, lunge, stall, blessed, lit2, shadow, ambush, hover, floating, floated, down_from_ground, orbs_away, curses, opened, heart_heals, footholds, rerolled, materials, offer2, route, banked, goal_due, recoil2, sig) {
     super();
     this.x = x2;
     this.y = y2;
@@ -56585,7 +56585,7 @@ var Player = class extends CustomType {
     this.lunge = lunge;
     this.stall = stall;
     this.blessed = blessed;
-    this.lit = lit;
+    this.lit = lit2;
     this.shadow = shadow;
     this.ambush = ambush;
     this.hover = hover;
@@ -56659,7 +56659,7 @@ var World = class extends CustomType {
   static {
     __name(this, "World");
   }
-  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare2, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, assist2, assist_used, hard_open, won, peak, peaks_open, danger, map5, lane2, run_seed, drops3, trail, trails_done, beacon2, thorns2, climb2, ahead2, hollow, hideaway, hollow_zone, sealed_zone, waves, wave_in, clock3, golds, fell, combo, reading, demo, combos2, trial) {
+  constructor(players, level, enemies, projectiles, strikes, events, depth, cleared, doors, exits, spare2, seed, tree, unlocked, npcs, time, kills, room_time, safe_x, sealed, plan, difficulty, assist2, assist_used, hard_open, won, peak, peaks_open, danger, map5, lane2, run_seed, drops3, trail, trails_done, beacon2, thorns2, climb2, ahead2, hollow, hideaway, hollow_zone, sealed_zone, waves, wave_in, clock3, golds, fell2, combo, reading, demo, combos2, trial) {
     super();
     this.players = players;
     this.level = level;
@@ -56708,7 +56708,7 @@ var World = class extends CustomType {
     this.wave_in = wave_in;
     this.clock = clock3;
     this.golds = golds;
-    this.fell = fell;
+    this.fell = fell2;
     this.combo = combo;
     this.reading = reading;
     this.demo = demo;
@@ -57190,8 +57190,8 @@ var bare = /* @__PURE__ */ new Mods(
 var red_shrine_points = 1;
 var dangerous_points = 1;
 var par_per_tile = 0.15;
-var par_per_enemy = 2;
 var par_base = 4;
+var par_per_enemy = 2;
 var perch_chance = 0.5;
 var nested_draws = 3;
 var nested_from = 1800;
@@ -57662,10 +57662,10 @@ function player(world2) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 88627,
-        end: 88661,
-        pattern_start: 88638,
-        pattern_end: 88645
+        start: 88628,
+        end: 88662,
+        pattern_start: 88639,
+        pattern_end: 88646
       }
     );
   } else {
@@ -58239,7 +58239,7 @@ function drop_loot(world2, killed) {
   } else {
     _block = world2.fell;
   }
-  let fell = _block;
+  let fell2 = _block;
   let killed$1 = filter(killed, (e2) => {
     return !e2.risen;
   });
@@ -58364,7 +58364,7 @@ function drop_loot(world2, killed) {
     world2.wave_in,
     world2.clock,
     world2.golds,
-    fell,
+    fell2,
     combo,
     world2.reading,
     world2.demo,
@@ -59075,10 +59075,10 @@ function hit_enemies(world2, targets2, element2, dmg, crits, push2) {
         "Pattern match failed, no pattern matched the value.",
         {
           value: $33,
-          start: 172249,
-          end: 172305,
-          pattern_start: 172260,
-          pattern_end: 172265
+          start: 172255,
+          end: 172311,
+          pattern_start: 172266,
+          pattern_end: 172271
         }
       );
     }
@@ -61643,10 +61643,10 @@ function arena_at(run_seed, depth) {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 53199,
-        end: 53242,
-        pattern_start: 53210,
-        pattern_end: 53222
+        start: 53200,
+        end: 53243,
+        pattern_start: 53211,
+        pattern_end: 53223
       }
     );
   } else {
@@ -72039,6 +72039,18 @@ function place_route(world2) {
 }
 __name(place_route, "place_route");
 function par_for(world2) {
+  let _block;
+  let $3 = zone_at(world2.depth);
+  if ($3 === 0) {
+    _block = par_per_enemy;
+  } else if ($3 === 1) {
+    _block = par_per_enemy;
+  } else if ($3 === 2) {
+    _block = 3.25;
+  } else {
+    _block = 4;
+  }
+  let seconds = _block;
   let foes2 = length(world2.enemies) + length(
     flatten(world2.waves)
   );
@@ -72051,7 +72063,7 @@ function par_for(world2) {
   );
   let cues = wave_cue * identity(length(world2.waves));
   return ceiling(
-    par_base + par_per_enemy * identity(foes2) + par_per_tile * wide + cues
+    par_base + seconds * identity(foes2) + par_per_tile * wide + cues
   );
 }
 __name(par_for, "par_for");
@@ -72628,15 +72640,15 @@ function nth_room(i2) {
       "let_assert",
       FILEPATH4,
       "game",
-      13056,
+      13086,
       "nth_room",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 435545,
-        end: 435595,
-        pattern_start: 435556,
-        pattern_end: 435563
+        start: 436664,
+        end: 436714,
+        pattern_start: 436675,
+        pattern_end: 436682
       }
     );
   } else {
@@ -80746,15 +80758,15 @@ function cache_payoff(hits2, over_par, floor2) {
       "let_assert",
       FILEPATH4,
       "game",
-      12464,
+      12494,
       "cache_payoff",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $3,
-        start: 415601,
-        end: 415652,
-        pattern_start: 415612,
-        pattern_end: 415622
+        start: 416720,
+        end: 416771,
+        pattern_start: 416731,
+        pattern_end: 416741
       }
     );
   }
@@ -80799,15 +80811,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        12521,
+        12551,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 417307,
-          end: 417438,
-          pattern_start: 417318,
-          pattern_end: 417331
+          start: 418426,
+          end: 418557,
+          pattern_start: 418437,
+          pattern_end: 418450
         }
       );
     }
@@ -80820,15 +80832,15 @@ function climb(world2) {
         "let_assert",
         FILEPATH4,
         "game",
-        12525,
+        12555,
         "climb",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $32,
-          start: 417445,
-          end: 417495,
-          pattern_start: 417456,
-          pattern_end: 417472
+          start: 418564,
+          end: 418614,
+          pattern_start: 418575,
+          pattern_end: 418591
         }
       );
     }
@@ -81800,10 +81812,10 @@ function fall2(d2, level, home3, dt2) {
             "Pattern match failed, no pattern matched the value.",
             {
               value: $12,
-              start: 184164,
-              end: 184404,
-              pattern_start: 184175,
-              pattern_end: 184188
+              start: 184170,
+              end: 184410,
+              pattern_start: 184181,
+              pattern_end: 184194
             }
           );
         } else {
@@ -84197,6 +84209,32 @@ function hurt(world2, damage3, from_x, by, how, attacker) {
   );
 }
 __name(hurt, "hurt");
+function class_name(world2) {
+  let id3 = unwrap(player(world2).class, -1);
+  let $3 = find(world2.tree.cells, (c2) => {
+    return c2.id === id3;
+  });
+  if ($3 instanceof Ok) {
+    let c2 = $3[0];
+    return c2.name;
+  } else {
+    return "No class";
+  }
+}
+__name(class_name, "class_name");
+function spire_ranged(w2) {
+  return zone_at(w2.depth) === 3 && (() => {
+    let $3 = class_name(w2);
+    if ($3 === "Hunter") {
+      return true;
+    } else if ($3 === "Sorcerer") {
+      return true;
+    } else {
+      return false;
+    }
+  })();
+}
+__name(spire_ranged, "spire_ranged");
 function asleep(world2, e2) {
   return !(world2.hideaway instanceof None) && !e2.awake && alive(e2);
 }
@@ -84258,8 +84296,8 @@ function take_damage(world2) {
             3 * swing_damage(p2),
             Crits$RollCrit$const,
             (_2) => {
-              let $22 = e2.x >= p2.x;
-              if ($22) {
+              let $23 = e2.x >= p2.x;
+              if ($23) {
                 return [6, 3];
               } else {
                 return [-6, 3];
@@ -84270,9 +84308,18 @@ function take_damage(world2) {
           _block = world2;
         }
         let world$1 = _block;
+        let damage$1 = contact_damage(e2);
+        let _block$1;
+        let $22 = e2.kind instanceof Flyer && spire_ranged(world$1);
+        if ($22) {
+          _block$1 = damage$1 - globalThis.Math.trunc(damage$1 / 5);
+        } else {
+          _block$1 = damage$1;
+        }
+        let damage$2 = _block$1;
         return hurt(
           world$1,
-          contact_damage(e2),
+          damage$2,
           e2.x,
           blame(e2),
           Blow$Touch$const,
@@ -84287,15 +84334,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            7324,
+            7348,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: swung,
-              start: 242453,
-              end: 242477,
-              pattern_start: 242464,
-              pattern_end: 242469
+              start: 243401,
+              end: 243425,
+              pattern_start: 243412,
+              pattern_end: 243417
             }
           );
         }
@@ -84316,15 +84363,15 @@ function take_damage(world2) {
             "let_assert",
             FILEPATH4,
             "game",
-            7329,
+            7353,
             "take_damage",
             "Pattern match failed, no pattern matched the value.",
             {
               value: thorn,
-              start: 242666,
-              end: 242690,
-              pattern_start: 242677,
-              pattern_end: 242682
+              start: 243614,
+              end: 243638,
+              pattern_start: 243625,
+              pattern_end: 243630
             }
           );
         }
@@ -84813,10 +84860,10 @@ function bowl(world2, dt2) {
               "Pattern match failed, no pattern matched the value.",
               {
                 value: $3,
-                start: 158667,
-                end: 158728,
-                pattern_start: 158678,
-                pattern_end: 158683
+                start: 158673,
+                end: 158734,
+                pattern_start: 158684,
+                pattern_end: 158689
               }
             );
           }
@@ -86339,6 +86386,9 @@ function strikes_act(world2, me2, dt2) {
             return false;
           }
         }, "is_trial_gong");
+        let anti_air = p2.materials > 0 && s$1.weapon && (s$1.effect instanceof Arrow || s$1.effect instanceof Bolt) && spire_ranged(
+          w$1
+        );
         let _block$3;
         let $4 = s$1.wait > 0 || rose;
         if ($4) {
@@ -86347,10 +86397,24 @@ function strikes_act(world2, me2, dt2) {
           _block$3 = filter(
             w$1.enemies,
             (e2) => {
+              let _block$42;
+              let $52 = anti_air && e2.kind instanceof Flyer;
+              if ($52) {
+                _block$42 = new Rect(
+                  box3.x,
+                  box3.y,
+                  box3.w,
+                  box3.h + 0.25 * identity(p2.materials),
+                  box3.one_way
+                );
+              } else {
+                _block$42 = box3;
+              }
+              let contact = _block$42;
               return alive(e2) && (s$1.weapon || !is_trial_gong(e2.id)) && overlaps(
-                box3,
+                contact,
                 body(e2)
-              ) && reaches2(w$1.level, from, box3, body(e2));
+              ) && reaches2(w$1.level, from, contact, body(e2));
             }
           );
         }
@@ -86420,15 +86484,15 @@ function strikes_act(world2, me2, dt2) {
                   "let_assert",
                   FILEPATH4,
                   "game",
-                  6409,
+                  6419,
                   "strikes_act",
                   "Pattern match failed, no pattern matched the value.",
                   {
                     value: $92,
-                    start: 210625,
-                    end: 210708,
-                    pattern_start: 210636,
-                    pattern_end: 210647
+                    start: 211126,
+                    end: 211209,
+                    pattern_start: 211137,
+                    pattern_end: 211148
                   }
                 );
               }
@@ -100766,7 +100830,7 @@ function build_points(world2) {
       own2,
       prepend(signature_node(world2.tree, own2), p2.footholds)
     );
-    let nodes2 = fold2(
+    let nodes3 = fold2(
       p2.allocated,
       0,
       (sum3, id3) => {
@@ -100785,7 +100849,7 @@ function build_points(world2) {
     let rule_levels = length(levelled) - length(
       unique(levelled)
     );
-    return nodes2 + (length(p2.trained) + rule_levels) * node_price;
+    return nodes3 + (length(p2.trained) + rule_levels) * node_price;
   } else {
     return 0;
   }
@@ -102474,19 +102538,6 @@ function set_unlocked(world2, unlocked) {
   );
 }
 __name(set_unlocked, "set_unlocked");
-function class_name(world2) {
-  let id3 = unwrap(player(world2).class, -1);
-  let $3 = find(world2.tree.cells, (c2) => {
-    return c2.id === id3;
-  });
-  if ($3 instanceof Ok) {
-    let c2 = $3[0];
-    return c2.name;
-  } else {
-    return "No class";
-  }
-}
-__name(class_name, "class_name");
 function node_level(world2, id3) {
   let p2 = player(world2);
   let $3 = contains(p2.allocated, id3);
@@ -102691,15 +102742,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        12726,
+        12756,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $1,
-          start: 424594,
-          end: 424645,
-          pattern_start: 424605,
-          pattern_end: 424613
+          start: 425713,
+          end: 425764,
+          pattern_start: 425724,
+          pattern_end: 425732
         }
       );
     }
@@ -102711,15 +102762,15 @@ function npc_lines(world2, n2) {
         "let_assert",
         FILEPATH4,
         "game",
-        12728,
+        12758,
         "npc_lines",
         "Pattern match failed, no pattern matched the value.",
         {
           value: $22,
-          start: 424710,
-          end: 424772,
-          pattern_start: 424721,
-          pattern_end: 424739
+          start: 425829,
+          end: 425891,
+          pattern_start: 425840,
+          pattern_end: 425858
         }
       );
     } else {
@@ -102729,15 +102780,15 @@ function npc_lines(world2, n2) {
           "let_assert",
           FILEPATH4,
           "game",
-          12728,
+          12758,
           "npc_lines",
           "Pattern match failed, no pattern matched the value.",
           {
             value: $22,
-            start: 424710,
-            end: 424772,
-            pattern_start: 424721,
-            pattern_end: 424739
+            start: 425829,
+            end: 425891,
+            pattern_start: 425840,
+            pattern_end: 425858
           }
         );
       } else {
@@ -103621,6 +103672,11 @@ var buttonOr = /* @__PURE__ */ __name((b2, key4, gp2) => gp2 ? padName(b2, gp2) 
 
 // build.js
 var playtest = true ? true : true;
+var store = true ? false : false;
+function shareAllowed({ build: build4, protocol, hostname, store: store2 }) {
+  return !store2 && build4 !== "dev" && ["http:", "https:"].includes(protocol) && !["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+}
+__name(shareAllowed, "shareAllowed");
 
 // options.js
 var ACTIONS = [
@@ -104036,7 +104092,8 @@ function createOptionsScreen({ rows: extra, version = "", guide, sound = /* @__P
   function setting(r2) {
     const level = r2.level ? `<span class="slider"><i style="width: ${r2.level() * 10}%"></i></span>` : "";
     const value = r2.step ? `<b data-step="-1">\u2039</b>${level}<span class="value">${r2.value()}</span><b data-step="1">\u203A</b>` : `<span class="value">${r2.value()}</span>`;
-    return `<span class="pick">${value}</span>${hot(r2)}`;
+    const hint = typeof r2.hint === "function" ? r2.hint() : r2.hint;
+    return `<span class="pick">${value}</span>${hint ? `<span class="hint">${hint}</span>` : ""}${hot(r2)}`;
   }
   __name(setting, "setting");
   function render() {
@@ -105002,13 +105059,13 @@ var TrialHudView = class extends CustomType {
   static {
     __name(this, "TrialHudView");
   }
-  constructor(show, title, prompt, feedback, lit, hits2) {
+  constructor(show, title, prompt, feedback, lit2, hits2) {
     super();
     this.show = show;
     this.title = title;
     this.prompt = prompt;
     this.feedback = feedback;
-    this.lit = lit;
+    this.lit = lit2;
     this.hits = hits2;
   }
 };
@@ -106069,19 +106126,19 @@ function trial_hud_view(world2, jump_key, attack_key) {
     let $1 = _block;
     let title = $1[0];
     let prompt = $1[1];
-    let lit = tr2.feedback !== "" && tr2.feedback_left > 0;
+    let lit2 = tr2.feedback !== "" && tr2.feedback_left > 0;
     return new TrialHudView(
       true,
       title,
       prompt,
       (() => {
-        if (lit) {
+        if (lit2) {
           return tr2.feedback;
         } else {
           return "";
         }
       })(),
-      lit,
+      lit2,
       tr2.hits
     );
   } else {
@@ -106125,13 +106182,13 @@ var GongView = class extends CustomType {
   static {
     __name(this, "GongView");
   }
-  constructor(id3, x2, y2, label3, lit, is_charge, is_trial) {
+  constructor(id3, x2, y2, label3, lit2, is_charge, is_trial) {
     super();
     this.id = id3;
     this.x = x2;
     this.y = y2;
     this.label = label3;
-    this.lit = lit;
+    this.lit = lit2;
     this.is_charge = is_charge;
     this.is_trial = is_trial;
   }
@@ -107707,6 +107764,40 @@ function createHudController(deps) {
 }
 __name(createHudController, "createHudController");
 
+// list-iter.js
+function fillFromList(list, out) {
+  let i2 = 0;
+  for (; list.tail; list = list.tail) out[i2++] = list.head;
+  out.length = i2;
+  return out;
+}
+__name(fillFromList, "fillFromList");
+function listLength(list) {
+  let n2 = 0;
+  for (; list.tail; list = list.tail) n2++;
+  return n2;
+}
+__name(listLength, "listLength");
+function listAt(list, index2) {
+  for (; list.tail; list = list.tail) if (index2-- === 0) return list.head;
+}
+__name(listAt, "listAt");
+function findList(list, matches) {
+  for (; list.tail; list = list.tail) if (matches(list.head)) return list.head;
+}
+__name(findList, "findList");
+function includesList(list, value) {
+  for (; list.tail; list = list.tail) if (list.head === value) return true;
+  return false;
+}
+__name(includesList, "includesList");
+function indexById(list, out) {
+  out.clear();
+  for (; list.tail; list = list.tail) out.set(list.head.id, list.head);
+  return out;
+}
+__name(indexById, "indexById");
+
 // build/dev/javascript/triangle_platformer/pose_view.mjs
 var NoMoment = class extends CustomType {
   static {
@@ -108624,12 +108715,12 @@ var bandFocus = /* @__PURE__ */ __name((base, py, grounded) => base === null || 
 var hero = { grounded: true, vy: 0, land: { x: 0, v: 0 }, pop: 1, lag: { x: 0, v: 0 } };
 function feelHero(pose, p2, dt2, calm2) {
   const landed = p2.grounded && !hero.grounded, left = !p2.grounded && hero.grounded && p2.vy > 0;
-  const fell = hero.vy;
+  const fell2 = hero.vy;
   hero.grounded = p2.grounded;
   hero.vy = p2.vy;
   if (calm2) return 0;
   if (landed) {
-    hero.land.x = -landSquash(fell) * BOOST;
+    hero.land.x = -landSquash(fell2) * BOOST;
     hero.land.v = 0;
   }
   if (left) hero.pop = 0;
@@ -108750,7 +108841,7 @@ var WEAPON_MAP = {
   flamberge: "greatsword",
   "twin axes": "greatsword",
   dagger: "dagger",
-  katars: "dagger",
+  rapier: "dagger",
   "razor cards": "dagger",
   "twin sabres": "dagger",
   mace: "mace",
@@ -112068,15 +112159,15 @@ function createSave(storage, { runs = /* @__PURE__ */ __name(() => [], "runs"), 
     get: /* @__PURE__ */ __name(() => s2, "get"),
     // a run ended: bank its pay, remember how high it climbed and how high its class won. Returns the tally.
     endRun(facts, cls) {
-      const tally2 = payLines(facts);
+      const tally3 = payLines(facts);
       const before = s2.delta;
-      s2.delta += tally2.total;
-      s2.earned += tally2.total;
+      s2.delta += tally3.total;
+      s2.earned += tally3.total;
       s2.runs += 1;
       s2.reached = Math.max(s2.reached, facts.zone ?? 0);
       if (facts.won && cls) s2.best[cls] = Math.max(s2.best[cls] ?? -1, winTier(facts.difficulty, facts.peak, !!facts.assist));
       write();
-      return { ...tally2, before, bank: s2.delta };
+      return { ...tally3, before, bank: s2.delta };
     },
     // the back pay from the run log, once: shown as a tally the first time, then forgotten
     takeBackPay() {
@@ -113456,9 +113547,19 @@ var toggle = /* @__PURE__ */ __name((...ids) => () => {
   for (const id3 of ids) setOwn(id3, next3);
   save2();
 }, "toggle");
+var postNote = /* @__PURE__ */ __name(() => {
+  const bloom = labOn("bloom"), post2 = labOn("post");
+  if (!bloom && !post2) return "Bloom & Colour grade both off \u2014 post-processing pass skipped.";
+  if (bloom !== post2) return `Post pass still runs while ${bloom ? "Bloom" : "Colour grade"} is On \u2014 turn both off for full GPU savings.`;
+  return "";
+}, "postNote");
+var togglePost = /* @__PURE__ */ __name((id3) => () => {
+  toggle(id3)();
+  return postNote();
+}, "togglePost");
 var displayLabRows = /* @__PURE__ */ __name(() => [
-  { name: "Bloom", value: /* @__PURE__ */ __name(() => labOn("bloom") ? "On" : "Off", "value"), flip: toggle("bloom") },
-  { name: "Colour grade", value: /* @__PURE__ */ __name(() => labOn("post") ? "On" : "Off", "value"), flip: toggle("post") },
+  { name: "Bloom", value: /* @__PURE__ */ __name(() => labOn("bloom") ? "On" : "Off", "value"), hint: "Shares post pass with Colour grade", flip: togglePost("bloom") },
+  { name: "Colour grade", value: /* @__PURE__ */ __name(() => labOn("post") ? "On" : "Off", "value"), hint: "Turn both off for full GPU savings", flip: togglePost("post") },
   { name: "Particles", value: /* @__PURE__ */ __name(() => labOn("particles") ? "On" : "Off", "value"), flip: toggle("particles") },
   { name: "Zone lighting & ice", value: /* @__PURE__ */ __name(() => labOn("lighting") || labOn("ice") ? "On" : "Off", "value"), flip: toggle("lighting", "ice") }
 ], "displayLabRows");
@@ -113849,16 +113950,30 @@ var SHOT = { dart: [0.35, 0.65, 0.25], hex: [0.5, 0.3, 0.65], stone: null };
 var SPELL = { Orb: [0.4, 0.4, 0.65], HexDrop: [0.45, 0.25, 0.65], Acid: [0.3, 0.65, 0.25], Hammer: [0.65, 0.6, 0.3] };
 var BELFRY = 0.55;
 var BELL_LANTERN = [0.6, 0.45, 0.2];
-var keeperLit = /* @__PURE__ */ __name((world2) => world2.enemies.toArray().find((e2) => e2.kind instanceof BellKeeper && e2.phase >= 2 && e2.hp > 0), "keeperLit");
+var nodes2 = /* @__PURE__ */ __name((xs2) => xs2 instanceof List ? xs2 : toList(xs2.toArray()), "nodes");
+var lit = /* @__PURE__ */ __name((e2) => e2.kind instanceof BellKeeper && e2.phase >= 2 && e2.hp > 0, "lit");
+var keeperLit = /* @__PURE__ */ __name((world2) => findList(nodes2(world2.enemies), lit), "keeperLit");
+var burning = /* @__PURE__ */ __name((n2) => n2.role instanceof Campfire && !n2.role.used, "burning");
 function lightsOf(world2, zone, back3 = 0) {
-  const key4 = KEY2[zone], out = [];
+  return KEY2[zone] ? collectLights(world2, zone, back3, [], keeperLit(world2)) : [];
+}
+__name(lightsOf, "lightsOf");
+function collectLights(world2, zone, back3, out, keeper2) {
+  out.length = 0;
+  const key4 = KEY2[zone];
   if (!key4) return out;
-  const players = world2.players.toArray(), keeper2 = keeperLit(world2);
+  const players = nodes2(world2.players);
   if (keeper2) out.push({ x: keeper2.x, y: keeper2.y + size2(keeper2.kind)[1] * 0.85, r: 7, c: BELL_LANTERN });
-  else if (key4.lantern) for (const p2 of players) out.push({ x: p2.x, y: p2.y + 1, r: 4, c: LANTERN });
-  for (const n2 of world2.npcs.toArray()) if (n2.role instanceof Campfire && !n2.role.used) out.push({ x: n2.x, y: n2.y + 0.8, r: 7, c: WARM });
-  for (const s2 of world2.strikes.toArray()) {
-    const name4 = s2.effect.constructor.name, o2 = players[s2.owner] ?? players[0];
+  else if (key4.lantern) for (let cur = players; cur.tail; cur = cur.tail) {
+    out.push({ x: cur.head.x, y: cur.head.y + 1, r: 4, c: LANTERN });
+  }
+  for (let cur = nodes2(world2.npcs); cur.tail; cur = cur.tail) {
+    const n2 = cur.head;
+    if (burning(n2)) out.push({ x: n2.x, y: n2.y + 0.8, r: 7, c: WARM });
+  }
+  for (let cur = nodes2(world2.strikes); cur.tail; cur = cur.tail) {
+    const s2 = cur.head;
+    const name4 = s2.effect.constructor.name, o2 = listAt(players, s2.owner) ?? players.head;
     if (s2.wait > 0 || !o2) continue;
     if (name4 === "Firebolt" || name4 === "Bolt") {
       out.push(boltLight(s2, world2.room_time, back3));
@@ -113869,16 +113984,16 @@ function lightsOf(world2, zone, back3 = 0) {
     const b2 = strike_box(s2, o2.x, o2.y);
     out.push({ x: b2.x + b2.w / 2, y: b2.y + b2.h / 2, r: 2.5, c: c2 });
   }
-  for (const s2 of world2.projectiles.toArray()) {
-    const c2 = SHOT[shotArt(s2)];
+  for (let cur = nodes2(world2.projectiles); cur.tail; cur = cur.tail) {
+    const s2 = cur.head, c2 = SHOT[shotArt(s2)];
     if (c2) out.push({ x: s2.x, y: s2.y, r: 2, c: c2 });
   }
   return out;
 }
-__name(lightsOf, "lightsOf");
+__name(collectLights, "collectLights");
 var GLOWS = { candles: { r: 2.2, c: [0.45, 0.3, 0.09] } };
 var decoLights = /* @__PURE__ */ __name((decos) => decos.filter((d2) => GLOWS[d2.name]).map((d2) => ({ x: d2.x, y: d2.y + d2.tall * 0.8, ...GLOWS[d2.name] })), "decoLights");
-var ownPicture = /* @__PURE__ */ __name((name4, lit) => !!GLOWS[name4] || name4 === "campfire" && lit, "ownPicture");
+var ownPicture = /* @__PURE__ */ __name((name4, lit2) => !!GLOWS[name4] || name4 === "campfire" && lit2, "ownPicture");
 var STORM = 8e3;
 var BOLT = [1.1, 1.13, 1.2];
 function lightning(now, calm2, noFlash, hideaway) {
@@ -114049,8 +114164,7 @@ function createLight(THREE, renderer2, scene2) {
   let room5 = null, blocks3 = [], glowing = [], pictures = [];
   function newRoom(level, key4) {
     room5 = level;
-    const rs2 = level.toArray(), floor2 = Math.min(...rs2.map((r2) => r2.y));
-    blocks3 = rs2;
+    const rs2 = fillFromList(nodes2(level), blocks3), floor2 = Math.min(...rs2.map((r2) => r2.y));
     mask2.count = soft2.count = Math.min(rs2.length, BLOCKS);
     rs2.slice(0, BLOCKS).forEach((r2, i2) => {
       const b2 = r2.one_way ? plankDrawn(r2) : r2, deep = r2.y === floor2 && !r2.one_way ? 50 : 0;
@@ -114109,6 +114223,7 @@ function createLight(THREE, renderer2, scene2) {
   const tells = /* @__PURE__ */ new Map();
   let darkness = 0, last4 = 0;
   const m2 = new THREE.Matrix4(), col = new THREE.Color(), clear3 = new THREE.Color(), screen = new THREE.Vector2();
+  const lights = [];
   function frame2(world2, zone, camera2, now, calm2, back3 = 0, shards = []) {
     const key4 = KEY2[zone], level = 1, st2 = BOOST2;
     layer.visible = !!key4 && labOn("lighting");
@@ -114143,11 +114258,13 @@ function createLight(THREE, renderer2, scene2) {
     u2.far.value = Math.max(0, 1 - (1 - FAR) * st2);
     u2.sky.value = key4.sky ?? 1;
     u2.flash.value = zone === "Spire" ? 0.8 * lightning(now, calm2, dim, world2.hideaway) : 0;
-    const lights = [...lightsOf(world2, zone, back3), ...decoLights(decos())];
+    collectLights(world2, zone, back3, lights, keeper2);
+    lights.push(...decoLights(decos()));
     tails(world2, lights);
-    placePictures(world2.npcs.toArray().some((n3) => n3.role instanceof Campfire && !n3.role.used));
+    placePictures(findList(nodes2(world2.npcs), burning) !== void 0);
     u2.tell.value.w = 0;
-    for (const e2 of world2.enemies.toArray()) {
+    for (let cur = nodes2(world2.enemies); cur.tail; cur = cur.tail) {
+      const e2 = cur.head;
       if (!(e2.kind instanceof Boss) || !(e2.mode instanceof Windup) || e2.hp <= 0) {
         tells.delete(e2.id);
         continue;
@@ -117016,7 +117133,7 @@ function createWorldRenderer(deps) {
   function doorRoom(w2, d2) {
     const kindOpt = door_room_kind(w2, d2);
     if (!(kindOpt instanceof Some)) return null;
-    const rows2 = door_has_preview(d2) ? door_preview(w2, d2).toArray().map((row) => row.toArray().map(preview_room_key)) : [];
+    const rows2 = door_has_preview(d2) ? Array.from(door_preview(w2, d2), (row) => Array.from(row, preview_room_key)) : [];
     return { kind: kindOpt[0], rows: rows2 };
   }
   __name(doorRoom, "doorRoom");
@@ -117070,9 +117187,10 @@ function createWorldRenderer(deps) {
     const pad = 12;
     const n2 = w2.peak;
     const open = w2.peaks_open;
-    const all3 = peak_rules.toArray().length;
+    const all3 = listLength(peak_rules);
     const rows2 = [{ text: n2 ? `Peak ${n2}` : "Hard \xB7 no Peak", font: big }];
-    peak_card(n2).toArray().forEach(([rule2, hot], i2) => rows2.push({ text: `${i2 + 1} \xB7 ${rule2}`, font, hot }));
+    let i2 = 0;
+    for (const [rule2, hot] of peak_card(n2)) rows2.push({ text: `${++i2} \xB7 ${rule2}`, font, hot });
     rows2.push({ text: `Press down to change Peak (Peak 1${open > 1 ? `-${open}` : ""} open)`, font, dim: true });
     rows2.push({ text: open < peak_top ? `Win Peak ${open} to unlock Peak ${open + 1}` : `Peak ${peak_top + 1}-${all3}: coming`, font, dim: true });
     const w0 = Math.ceil(Math.max(...rows2.map((r2) => {
@@ -117091,8 +117209,8 @@ function createWorldRenderer(deps) {
     g2.stroke();
     g2.textAlign = "center";
     g2.textBaseline = "middle";
-    rows2.forEach((r2, i2) => {
-      const y2 = pad + line3 * (i2 + 0.5);
+    rows2.forEach((r2, i3) => {
+      const y2 = pad + line3 * (i3 + 0.5);
       if (r2.hot) {
         g2.fillStyle = "#ffd35a";
         g2.beginPath();
@@ -117155,7 +117273,7 @@ function createWorldRenderer(deps) {
   }
   __name(signCard, "signCard");
   function briefCard(zone) {
-    const rows2 = briefing(zone).toArray();
+    const rows2 = fillFromList(briefing(zone), []);
     const c2 = document.createElement("canvas");
     const g2 = c2.getContext("2d");
     const big = '800 40px "Baloo 2", system-ui, sans-serif';
@@ -117245,8 +117363,8 @@ function createWorldRenderer(deps) {
       cacheHazards = [];
       if (!a2) return;
       cacheZone = zone_at(world2.depth);
-      const rs2 = world2.level.toArray();
-      for (const h2 of a2.hazards.toArray()) {
+      const rs2 = fillFromList(world2.level, []);
+      for (const h2 of a2.hazards) {
         const r2 = h2.rect;
         const kind2 = hazard_kind_key(h2);
         const x2 = r2.x + r2.w / 2;
@@ -117303,7 +117421,7 @@ function createWorldRenderer(deps) {
       }
       const lines = prize ? [`Prize: ${pays} tree point${pays === 1 ? "" : "s"}`, `Slips left ${slipPips(slips)}`, left > 0 ? `Par: ${left} s left` : "Over par"] : ["Prize taken"];
       cacheSign = signCard(lines);
-      const top = a2.ledges.toArray().length * section_rise;
+      const top = listLength(a2.ledges) * section_rise;
       const [sx] = prize ?? [cacheSignX];
       cacheSignX = sx;
       cacheSign.position.set(sx, top + 3.4 + cacheSign.userData.tall / 2, LABEL_Z);
@@ -117355,6 +117473,7 @@ function createWorldRenderer(deps) {
     quiet2(go2);
   }
   __name(buildAhead, "buildAhead");
+  const crackRects = [];
   function exitCrack() {
     const c2 = document.createElement("canvas");
     const g2 = c2.getContext("2d");
@@ -117403,7 +117522,7 @@ function createWorldRenderer(deps) {
     const opened = !!(h2.open || visited);
     const locked2 = glyph && !visited;
     const first3 = !visited && (entrancePreview ? entrancePreview === "first" : !save3.feats.done.includes("hidden") && !save3.achieved.includes("off-the-map"));
-    const { x: x2, y: y2 } = crackTile(h2.box, hollow_face(h2), world2.level.toArray(), locked2);
+    const { x: x2, y: y2 } = crackTile(h2.box, hollow_face(h2), fillFromList(world2.level, crackRects), locked2);
     const alpha = crackOpacity({ open: !!h2.open, visited });
     const dims = secretEntranceSize(at3.vertical, opened);
     const layer = /* @__PURE__ */ __name((bevel) => {
@@ -117450,7 +117569,7 @@ function createWorldRenderer(deps) {
   function crumbleWall(world2, ev, now, calm2) {
     const face = face_name(ev.face);
     const h2 = world2.hollow instanceof Some ? world2.hollow[0] : null;
-    const pos = h2 ? crackTile(h2.box, face, world2.level.toArray(), false) : { x: ev.x, y: ev.y };
+    const pos = h2 ? crackTile(h2.box, face, fillFromList(world2.level, crackRects), false) : { x: ev.x, y: ev.y };
     play(WALL_BREAK_SOUND, pos.x);
     const c2 = createCrumble(THREE, { x: pos.x, y: pos.y, face, zone: pal.name, born: now, calm: calm2 });
     crumbleGroup.add(c2.group);
@@ -117839,17 +117958,17 @@ function createWorldRenderer(deps) {
     }
     const th2 = trailhead2(world2);
     if (!(th2 instanceof Some)) return;
-    for (const s2 of th2[0].signs.toArray()) post2(s2.x, s2.y, signCard(s2.lines.toArray()));
+    for (const s2 of th2[0].signs) post2(s2.x, s2.y, signCard(fillFromList(s2.lines, [])));
   }
   __name(syncSigns, "syncSigns");
-  const gongDisc = /* @__PURE__ */ __name((lit) => drawn2((g2) => {
-    blob2(g2, 48, 48, 40, lit ? "#ffd23d" : "#c9953a");
+  const gongDisc = /* @__PURE__ */ __name((lit2) => drawn2((g2) => {
+    blob2(g2, 48, 48, 40, lit2 ? "#ffd23d" : "#c9953a");
     g2.stroke();
     g2.lineWidth = 4;
     g2.beginPath();
     g2.arc(48, 48, 18, 0, Math.PI * 2);
     g2.stroke();
-    blob2(g2, 40, 38, 7, lit ? "#fff6c8" : "#e8c27a");
+    blob2(g2, 40, 38, 7, lit2 ? "#fff6c8" : "#e8c27a");
   }), "gongDisc");
   const shieldBadge = /* @__PURE__ */ __name(() => shieldTex ??= drawn2((g2) => {
     shape4(g2, [[48, 8], [84, 20], [80, 56], [48, 88], [16, 56], [12, 20]], "#6ec6ff");
@@ -117864,8 +117983,8 @@ function createWorldRenderer(deps) {
       builtGongs = world2.level;
       emptyGroup(gongGroup);
       gongMeshes = [];
-      const gongs = room_gongs(world2).toArray();
-      if (!gongs.length) return;
+      const gongs = room_gongs(world2);
+      if (!gongs.tail) return;
       GONG_DISC ??= [gongDisc(false), gongDisc(true)];
       for (const g2 of gongs) {
         const frame2 = new THREE.Group();
@@ -117983,7 +118102,7 @@ function createWorldRenderer(deps) {
   }
   __name(campProp, "campProp");
   function campSpots(world2) {
-    const doors = world2.exits.toArray().map((d2) => d2[0]);
+    const doors = Array.from(world2.exits, (d2) => d2[0]);
     return {
       gate: [Math.min(...doors), Math.max(...doors)],
       fire: FIRE_X,
@@ -117994,9 +118113,9 @@ function createWorldRenderer(deps) {
   __name(campSpots, "campSpots");
   function ownedTents(world2) {
     if (tentsOf === world2.unlocked) return tentList;
-    const cells3 = world2.tree.cells.toArray();
+    const cells3 = fillFromList(world2.tree.cells, []);
     tentsOf = world2.unlocked;
-    return tentList = world2.unlocked.toArray().filter((k2) => !parked(cells3[k2].name)).map((k2) => ({ k: k2, color: tint(cells3[k2]) }));
+    return tentList = fillFromList(world2.unlocked, []).filter((k2) => !parked(cells3[k2].name)).map((k2) => ({ k: k2, color: tint(cells3[k2]) }));
   }
   __name(ownedTents, "ownedTents");
   function buildStall() {
@@ -118096,11 +118215,11 @@ function createWorldRenderer(deps) {
       pal = paletteFor(world2);
       scene2.background.set(pal.bg);
       emptyGroup(roomGroup);
-      const rs2 = world2.level.toArray();
+      const rs2 = fillFromList(world2.level, []);
       const floor2 = Math.min(...rs2.map((r2) => r2.y));
       const DEEP = VIEW_H / 2;
       const drawnRects = rs2.map((r2) => r2.y === floor2 && !r2.one_way ? { ...r2, y: r2.y - DEEP, h: r2.h + DEEP } : r2);
-      const doors = door_spots(world2).toArray();
+      const doors = fillFromList(door_spots(world2), []);
       fx2.newRoom();
       foliage2.newRoom();
       const hub2 = is_hub(world2);
@@ -118130,8 +118249,8 @@ function createWorldRenderer(deps) {
       snow2.room({ zone: pal.name, rects: drawnRects, group: roomGroup });
       if (is_red_shrine_room(world2)) roomGroup.add(redShrine(4.5, 0));
       onRoomRebuild(world2);
-      const cells3 = world2.tree.cells.toArray();
-      const npcs = world2.npcs.toArray();
+      const cells3 = fillFromList(world2.tree.cells, []);
+      const npcs = fillFromList(world2.npcs, []);
       const statueXs = npcs.filter((n2) => npc_role_key(n2) === "statue").map((n2) => n2.x);
       const statueCentre = statueXs.length ? (Math.min(...statueXs) + Math.max(...statueXs)) / 2 : 0;
       npcMeshes = npcs.map((n2) => {
@@ -118224,7 +118343,7 @@ function createWorldRenderer(deps) {
         label3.position.set(sx, sy + DOOR_H + 0.12 + label3.userData.tall / 2, DOOR_UI_Z);
         doorGroup.add(m2, label3);
       }
-      for (const d2 of world2.doors.toArray()) {
+      for (const d2 of world2.doors) {
         const b2 = door_box(d2);
         const m2 = new THREE.Mesh(
           new THREE.PlaneGeometry(DOOR_H * 299 / 420, DOOR_H),
@@ -121358,17 +121477,21 @@ function createEnemyRenderer(deps) {
         if (candidate && overlap(r2, body(candidate))) foe2 = candidate;
       }
       if (ev.on instanceof InWall || foe2) {
-        const solids2 = foe2 ? [body(foe2)] : b2.level.toArray();
+        const body3 = foe2 && body(foe2);
         const meet = /* @__PURE__ */ __name((x0, y0) => {
           for (let t2 = -len / 2; t2 <= len; t2 += 0.05) {
             const x3 = x0 + dx * t2, y3 = y0 + dy * t2;
-            if (solids2.some((q2) => into(q2, x3, y3))) return { x: x3, y: y3 };
+            if (body3) {
+              if (into(body3, x3, y3)) return { x: x3, y: y3 };
+            } else for (let cur2 = b2.level; cur2.tail; cur2 = cur2.tail) {
+              if (into(cur2.head, x3, y3)) return { x: x3, y: y3 };
+            }
           }
           return null;
         }, "meet");
-        const tip = meet(cx, cy) ?? (foe2 ? meet(solids2[0].x + solids2[0].w / 2, solids2[0].y + solids2[0].h / 2) : null);
+        const tip = meet(cx, cy) ?? (foe2 ? meet(body3.x + body3.w / 2, body3.y + body3.h / 2) : null);
         let deep = 0;
-        while (foe2 && tip && into(solids2[0], tip.x + dx * deep, tip.y + dy * deep)) deep += 0.05;
+        while (foe2 && tip && into(body3, tip.x + dx * deep, tip.y + dy * deep)) deep += 0.05;
         const back3 = foe2 ? deep / 2 - len / 2 : -len * 46 / 96;
         const x2 = tip ? tip.x + dx * back3 : cx, y2 = tip ? tip.y + dy * back3 : cy;
         stuck.push({ at: { x: x2, y: y2 }, dx: foe2 && x2 - foe2.x, dy: foe2 && y2 - foe2.y, w: len, h: h2, turn, on: foe2?.id, born: now });
@@ -122053,13 +122176,13 @@ function createEnemyRenderer(deps) {
         a2.at.x = (old ? between2(old.x, e2.x, part) : e2.x) + a2.dx;
         a2.at.y = (old ? between2(old.y, e2.y, part) : e2.y) + a2.dy;
       } else if (a2.on !== void 0 && !a2.drop) a2.drop = now;
-      const age = (now - a2.born) / 1e3, fell = a2.drop ? (now - a2.drop) / 1e3 / STUCK.fall : 0;
-      const alpha = Math.min(1 - Math.max(0, age - STUCK.hold) / STUCK.fade, 1 - fell);
+      const age = (now - a2.born) / 1e3, fell2 = a2.drop ? (now - a2.drop) / 1e3 / STUCK.fall : 0;
+      const alpha = Math.min(1 - Math.max(0, age - STUCK.hold) / STUCK.fade, 1 - fell2);
       if (alpha <= 0) {
         stuck.splice(i2, 1);
         continue;
       }
-      flying.arrow.push({ x: a2.at.x, y: a2.at.y - (calm2 ? 0 : 3 * fell * fell), w: a2.w, h: a2.h, turn: a2.turn, alpha, z: a2.on === void 0 ? IN_WALL_Z : behind2 });
+      flying.arrow.push({ x: a2.at.x, y: a2.at.y - (calm2 ? 0 : 3 * fell2 * fell2), w: a2.w, h: a2.h, turn: a2.turn, alpha, z: a2.on === void 0 ? IN_WALL_Z : behind2 });
     }
     const puffBand = ART_BAND.puff;
     for (let i2 = puffs.length - 1; i2 >= 0; i2--) {
@@ -122620,17 +122743,17 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
   let confirmRects = null, hoverConfirm = null;
   let restBarButtons = [], hoverRest = null, restFocus = null;
   const w0 = getWorld();
-  let nodes2 = nodes(w0.tree).toArray(), nodesOf = w0.tree;
-  const byId = new Map(nodes2.map((n2) => [n2.id, n2]));
+  let nodes3 = nodes(w0.tree).toArray(), nodesOf = w0.tree;
+  const byId = new Map(nodes3.map((n2) => [n2.id, n2]));
   function syncNodes(t2) {
     if (t2 === nodesOf) return;
     nodesOf = t2;
-    nodes2 = nodes(t2).toArray();
-    for (const n2 of nodes2) byId.set(n2.id, n2);
+    nodes3 = nodes(t2).toArray();
+    for (const n2 of nodes3) byId.set(n2.id, n2);
   }
   __name(syncNodes, "syncNodes");
   const edges3 = w0.tree.edges.toArray().map((e2) => [e2[0], e2[1]]);
-  const neighbours = new Map(nodes2.map((n2) => [n2.id, []]));
+  const neighbours = new Map(nodes3.map((n2) => [n2.id, []]));
   for (const [a2, b2] of edges3) {
     neighbours.get(a2).push(b2);
     neighbours.get(b2).push(a2);
@@ -122654,10 +122777,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     const ta2 = tan(A3, B3), tb = tan(B3, A3);
     return [A3.x + ta2[0] / 3, A3.y + ta2[1] / 3, B3.x + tb[0] / 3, B3.y + tb[1] / 3];
   });
-  const regionOf = new Map(nodes2.map((n2) => [n2.id, region_of(w0.tree, n2.id)]));
-  const cellOf = new Map(nodes2.map((n2) => [n2.id, cell_of(w0.tree, n2.id)]));
+  const regionOf = new Map(nodes3.map((n2) => [n2.id, region_of(w0.tree, n2.id)]));
+  const cellOf = new Map(nodes3.map((n2) => [n2.id, cell_of(w0.tree, n2.id)]));
   let burn = null;
-  const xs2 = nodes2.map((n2) => n2.x), ys2 = nodes2.map((n2) => n2.y);
+  const xs2 = nodes3.map((n2) => n2.x), ys2 = nodes3.map((n2) => n2.y);
   const bounds = { x0: Math.min(...xs2), x1: Math.max(...xs2), y0: Math.min(...ys2), y1: Math.max(...ys2) };
   const kindOf = /* @__PURE__ */ __name((n2) => {
     if (n2.kind instanceof Keystone) return "key";
@@ -123116,8 +123239,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     if (!open) toggle2();
     const { w: w2, p: p2, owned: owned2 } = derive();
     const home3 = byId.get(p2.class[0] ?? focusId) ?? byId.get(focusId);
-    const fresh3 = nodes2.filter((n2) => !(n2.kind instanceof Keystone) && !owned2.has(n2.id) && can_take(w2, n2.id));
-    const pool3 = fresh3.length ? fresh3 : nodes2.filter((n2) => !(n2.kind instanceof Keystone) && can_level(w2, n2.id));
+    const fresh3 = nodes3.filter((n2) => !(n2.kind instanceof Keystone) && !owned2.has(n2.id) && can_take(w2, n2.id));
+    const pool3 = fresh3.length ? fresh3 : nodes3.filter((n2) => !(n2.kind instanceof Keystone) && can_level(w2, n2.id));
     const near = /* @__PURE__ */ __name((n2) => Math.hypot(n2.x - home3.x, n2.y - home3.y), "near");
     const best = pool3.sort((a2, b2) => near(a2) - near(b2))[0];
     if (best) focusId = best.id;
@@ -123301,7 +123424,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     hoverRest = null;
     lens = paneLens();
     pointing = inPane(mx, my);
-    for (const n2 of nodes2) {
+    for (const n2 of nodes3) {
       const [x2, y2] = project(n2.x, n2.y);
       if (Math.hypot(mx - x2, my - y2) < radiusOf(kindOf(n2)) + 6 && pointing) {
         mouseNode = n2.id;
@@ -123488,7 +123611,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       say("OR", mx, my + h2 * 0.3, tag, "#fff", "center");
       ctx3.restore();
     }
-    for (const n2 of nodes2) {
+    for (const n2 of nodes3) {
       const [x2, y2] = project(n2.x, n2.y);
       if (x2 < L2.a.x - 30 || x2 > L2.a.x + L2.a.w + 30 || y2 < L2.a.y - 30 || y2 > L2.a.y + L2.a.h + 30) continue;
       const k2 = kindOf(n2), r2 = radiusOf(k2), has5 = d2.owned.has(n2.id), can = d2.available(n2);
@@ -123626,7 +123749,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       go2 = true;
       plan = `Planned: ${points(n2)} more to reach it. Each point you earn buys the next node on the gold path.`;
     } else if (plan_ways(d2.w, f2.id) === 1) {
-      const way = plan_path(d2.w, f2.id).toArray(), n2 = plan_points(set_plan(d2.w, f2.id)), buys = plan_spend(d2.w, f2.id).toArray().length, nodes3 = way.length;
+      const way = plan_path(d2.w, f2.id).toArray(), n2 = plan_points(set_plan(d2.w, f2.id)), buys = plan_spend(d2.w, f2.id).toArray().length, nodes4 = way.length;
       const cut = d2.route.includes(f2.id), more2 = !cut && extendsPlan(d2.route, way);
       if (more2 && !hovering && !fog && !d2.choosing) {
         const via = `Via ${nodeName(d2.target)}`, prices = `+${points(n2 - plan_points(d2.w))} \xB7 ${n2} total`;
@@ -123635,7 +123758,7 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       }
       status = extension ? "Extend plan" : `${cut ? "Cut plan" : "Plan"} \xB7 ${points(n2)}`;
       go2 = true;
-      plan = buys === 0 ? `${pressA()} to ${cut ? "end the gold path here" : more2 ? "extend the gold path from its end" : "plan the gold path"} (${points(n2)}). Each point you earn buys its next node.` : buys >= nodes3 ? `${pressA()} to buy all ${nodes3} node${nodes3 > 1 ? "s" : ""} on the gold path now.` : `${pressA()} to buy the first ${buys} node${buys > 1 ? "s" : ""} on the gold path now. Each point you earn after buys the next one.`;
+      plan = buys === 0 ? `${pressA()} to ${cut ? "end the gold path here" : more2 ? "extend the gold path from its end" : "plan the gold path"} (${points(n2)}). Each point you earn buys its next node.` : buys >= nodes4 ? `${pressA()} to buy all ${nodes4} node${nodes4 > 1 ? "s" : ""} on the gold path now.` : `${pressA()} to buy the first ${buys} node${buys > 1 ? "s" : ""} on the gold path now. Each point you earn after buys the next one.`;
     } else if (plan_ways(d2.w, f2.id) === 2) {
       status = "Two equal paths";
       plan = "Two paths here are equally short. Plan a node partway along one first.";
@@ -123871,10 +123994,10 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
     ctx3.filter = `blur(${Math.max(4, sc2 * 2.5)}px)`;
     ctx3.fillStyle = "rgba(214,205,197,0.82)";
     ctx3.beginPath();
-    for (const n2 of nodes2) {
-      const burning = burn && burn.cells.has(cellOf.get(n2.id));
-      if (!burning && (!d2.fogged(n2) || d2.offered(n2))) continue;
-      if (burning && Math.hypot(n2.x - burn.x, n2.y - burn.y) < t2 * 90) continue;
+    for (const n2 of nodes3) {
+      const burning2 = burn && burn.cells.has(cellOf.get(n2.id));
+      if (!burning2 && (!d2.fogged(n2) || d2.offered(n2))) continue;
+      if (burning2 && Math.hypot(n2.x - burn.x, n2.y - burn.y) < t2 * 90) continue;
       const [x2, y2] = project(n2.x, n2.y), r2 = sc2 * 6;
       ctx3.moveTo(x2 + r2, y2);
       ctx3.arc(x2, y2, r2, 0, Math.PI * 2);
@@ -124084,15 +124207,15 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       return drawAxisTips(d2, rows3, x2, sheetHead(), sw);
     }
     const tot = st2.fighter + st2.rogue + st2.mage;
-    function drawGoalAxes(axList, cx, cy, lit) {
+    function drawGoalAxes(axList, cx, cy, lit2) {
       ctx3.save();
-      ctx3.globalAlpha = lit ? 1 : 0.5;
+      ctx3.globalAlpha = lit2 ? 1 : 0.5;
       const dot = /* @__PURE__ */ __name((px, py, r2, col2) => {
         ctx3.fillStyle = col2;
         ctx3.beginPath();
         ctx3.arc(px, py, r2, 0, Math.PI * 2);
         ctx3.fill();
-        if (lit) {
+        if (lit2) {
           ctx3.strokeStyle = INK5;
           ctx3.lineWidth = 1.2;
           ctx3.stroke();
@@ -124125,8 +124248,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       ctx3.strokeStyle = INK5;
       ctx3.lineWidth = 2;
       ctx3.stroke();
-      const edgeHighlight = /* @__PURE__ */ __name((a2, b2, lit) => {
-        if (!lit) return;
+      const edgeHighlight = /* @__PURE__ */ __name((a2, b2, lit2) => {
+        if (!lit2) return;
         ctx3.save();
         ctx3.strokeStyle = GOLD3;
         ctx3.lineWidth = 4;
@@ -124140,8 +124263,8 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
       edgeHighlight(top, bl2, byGoal.counter?.active);
       edgeHighlight(bl2, br2, byGoal.shave?.active);
       edgeHighlight(top, br2, byGoal.ward?.active);
-      const corner3 = /* @__PURE__ */ __name((pt2, col2, lit) => {
-        if (lit) {
+      const corner3 = /* @__PURE__ */ __name((pt2, col2, lit2) => {
+        if (lit2) {
           ctx3.strokeStyle = GOLD3;
           ctx3.lineWidth = 3;
           ctx3.beginPath();
@@ -124271,17 +124394,17 @@ function createTreeScreen({ getWorld, setWorld, treeKeys = /* @__PURE__ */ __nam
         const scale = totalNat > availW ? (availW - pillGap * (specs.length - 1)) / (totalNat - pillGap * (specs.length - 1)) : 1;
         let gx = startX;
         for (const sp2 of specs) {
-          const pw = sp2.natW * scale + extra, lit = sp2.g.active, hovered = goalHover === sp2.g.id;
-          ctx3.fillStyle = lit ? "#fdf0cf" : "#f2eae1";
-          ctx3.strokeStyle = hovered ? GOLD3 : lit ? INK5 : "rgba(59,43,37,0.28)";
-          ctx3.lineWidth = hovered ? 2.5 : lit ? 2 : 1.2;
+          const pw = sp2.natW * scale + extra, lit2 = sp2.g.active, hovered = goalHover === sp2.g.id;
+          ctx3.fillStyle = lit2 ? "#fdf0cf" : "#f2eae1";
+          ctx3.strokeStyle = hovered ? GOLD3 : lit2 ? INK5 : "rgba(59,43,37,0.28)";
+          ctx3.lineWidth = hovered ? 2.5 : lit2 ? 2 : 1.2;
           ctx3.beginPath();
           ctx3.roundRect(gx, ry, pw, pillH, pillH / 2);
           ctx3.fill();
           ctx3.stroke();
-          drawGoalAxes(sp2.axList, gx + 3, ry + pillH / 2, lit);
+          drawGoalAxes(sp2.axList, gx + 3, ry + pillH / 2, lit2);
           const tx2 = gx + sp2.iconW + 4;
-          say(fit(sp2.label, F2.small, Math.max(16, gx + pw - tx2 - 4)), tx2, ry + pillH * 0.72, F2.small, lit ? STRONG : BODY);
+          say(fit(sp2.label, F2.small, Math.max(16, gx + pw - tx2 - 4)), tx2, ry + pillH * 0.72, F2.small, lit2 ? STRONG : BODY);
           goalRows.push({ ...sp2.g, axes: sp2.axList, x: gx, y: ry, w: pw, h: pillH });
           gx += pw + pillGap;
         }
@@ -126504,9 +126627,14 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
     return pick7((g2) => !g2.active && unlocks.has(`${g2.name} (${g2.req})`)) ?? pick7((g2) => !g2.active && advances.has(g2.id)) ?? pick7((g2) => toArr(g2.axes).includes(focused.axis_key)) ?? trainGoalOrder[0];
   }
   __name(defaultGoalId, "defaultGoalId");
+  const TRIANGLE_NOTE = " Completing 6/6/6 unlocks all 3 Edge Perks + Triangle together.";
+  const goalDetail = /* @__PURE__ */ __name((g2) => {
+    const base = g2.detail || g2.summary;
+    return g2.id === "triangle" ? `${base}${TRIANGLE_NOTE}` : base;
+  }, "goalDetail");
   function detailCopyFor(goalId) {
     const g2 = (goalId ?? defaultGoalId()) && trainGoals ? trainGoals.get(goalId ?? defaultGoalId()) : null;
-    if (g2) return `${g2.name} (${g2.req}): ${g2.detail || g2.summary}`;
+    if (g2) return `${g2.name} (${g2.req}): ${goalDetail(g2)}`;
     return padIn2() ? "Use Up / Down to inspect Edge Perks and Capstones." : "Use Up / Down, focus, or hover any Edge Perk or Capstone for full details.";
   }
   __name(detailCopyFor, "detailCopyFor");
@@ -126585,8 +126713,9 @@ function createCampScreen({ getWorld, choose, padIn: padIn2 = /* @__PURE__ */ __
       const willUnlock = !g2.active && focusedUnlocks.has(unlockTag);
       const willAdvance = !g2.active && !willUnlock && focusedAdvances.has(g2.id);
       const cls = `goal-chip${isCap ? " cap-chip" : ""}${g2.active ? " lit" : ""}${willUnlock ? " will-unlock" : willAdvance ? " will-advance" : ""}`;
-      const fullTip = g2.detail || `${g2.req}: ${g2.summary}`;
-      const label3 = isCap ? g2.pill_text || `${g2.name}: ${g2.summary}` : g2.name;
+      const fullTip = goalDetail(g2) || `${g2.req}: ${g2.summary}`;
+      const baseLabel = isCap ? g2.pill_text || `${g2.name}: ${g2.summary}` : g2.name;
+      const label3 = g2.id === "triangle" ? `${baseLabel} + 3 edges` : baseLabel;
       const fx2 = !isCap ? `<span class="goal-fx">${esc2(g2.summary)}</span>` : "";
       return `<span class="${cls}" data-goal="${esc2(g2.id)}" tabindex="0" title="${esc2(fullTip)}"><span class="dots">${dots}</span><b>${esc2(label3)}</b>` + fx2 + `<small>${esc2(g2.progress_text)}</small></span>`;
     }, "goalChip");
@@ -128964,9 +129093,10 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
   el2.id = "feats";
   el2.className = "sticker";
   document.getElementById("ui").appendChild(el2);
-  let open = false;
+  let open = false, items2 = [], sel = -1;
   const padPrev = [];
   const body3 = /* @__PURE__ */ __name(() => el2.querySelector?.(".feats-body") ?? null, "body");
+  const chips2 = /* @__PURE__ */ __name(() => [...el2.querySelectorAll?.("[data-ach]") ?? []], "chips");
   const maxScroll = /* @__PURE__ */ __name((b2) => Math.max(0, (b2?.scrollHeight ?? 0) - (b2?.clientHeight ?? 0)), "maxScroll");
   function scrollBy(delta2) {
     const b2 = body3();
@@ -128978,9 +129108,50 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
     return next3 !== prev;
   }
   __name(scrollBy, "scrollBy");
+  function detailHtml() {
+    const a2 = items2[sel];
+    if (a2) return `<b>\u2713 ${esc5(name3(a2))}</b><span>${esc5(rule(a2))}</span>`;
+    return `<b>Secret feat</b><span>Earn achievements in runs to reveal their rules here.</span>`;
+  }
+  __name(detailHtml, "detailHtml");
+  function select(idx, scroll = true) {
+    if (!items2.length) return;
+    sel = (idx % items2.length + items2.length) % items2.length;
+    const cs2 = chips2();
+    cs2.forEach((c2, i2) => c2.classList?.toggle("on", i2 === sel));
+    const detail = el2.querySelector?.(".feat-detail");
+    if (detail) detail.innerHTML = detailHtml();
+    if (scroll) {
+      const calm2 = document.documentElement?.classList?.contains("calm");
+      cs2[sel]?.scrollIntoView?.({ block: "nearest", behavior: calm2 ? "auto" : "smooth" });
+    }
+  }
+  __name(select, "select");
+  function stepRow(dir) {
+    if (!items2.length) return false;
+    const cs2 = chips2();
+    const cur = cs2[sel]?.getBoundingClientRect?.();
+    if (cur) {
+      const cx = (cur.left + cur.right) / 2;
+      const cands = cs2.map((c2, i2) => ({ i: i2, r: c2.getBoundingClientRect() })).filter(({ r: r2 }) => dir > 0 ? r2.top > cur.top + 4 : r2.top < cur.top - 4);
+      if (!cands.length) return false;
+      const rowY = cands.reduce((best, c2) => Math.abs(c2.r.top - cur.top) < Math.abs(best - cur.top) ? c2.r.top : best, cands[0].r.top);
+      const onRow = cands.filter(({ r: r2 }) => Math.abs(r2.top - rowY) <= 6);
+      onRow.sort((a2, b2) => Math.abs((a2.r.left + a2.r.right) / 2 - cx) - Math.abs((b2.r.left + b2.r.right) / 2 - cx));
+      select(onRow[0].i);
+      return true;
+    }
+    const next3 = Math.max(0, Math.min(items2.length - 1, sel + dir * 3));
+    if (next3 === sel) return false;
+    select(next3);
+    return true;
+  }
+  __name(stepRow, "stepRow");
   function renderAchievements(achieved) {
     const got = all2().toArray().filter((a2) => achieved.includes(id2(a2)));
+    items2 = [];
     if (!got.length) {
+      sel = -1;
       return `<h3>Achievements \xB7 0</h3><p class="dim">None yet. Each one is a secret until you earn it.</p>`;
     }
     const groups = packs().toArray().map((p2) => ({
@@ -128988,7 +129159,13 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
       label: pack_name(p2),
       items: got.filter((a2) => pack_id(pack(a2)) === pack_id(p2))
     })).filter((g2) => g2.items.length > 0);
-    const ach = /* @__PURE__ */ __name((a2) => `<li class="got" title="${esc5(rule(a2))}">\u2713 ${esc5(name3(a2))}</li>`, "ach");
+    items2 = groups.flatMap((g2) => g2.items);
+    sel = 0;
+    let idx = 0;
+    const ach = /* @__PURE__ */ __name((a2) => {
+      const i2 = idx++;
+      return `<li class="got${i2 === sel ? " on" : ""}" data-ach="${esc5(id2(a2))}" data-i="${i2}" tabindex="0">\u2713 ${esc5(name3(a2))}</li>`;
+    }, "ach");
     const sections2 = groups.map(
       (g2) => `<div class="ach-pack" data-pack="${esc5(g2.pid)}"><h4>${esc5(g2.label)} \xB7 ${g2.items.length}</h4><ul class="ach">${g2.items.map(ach).join("")}</ul></div>`
     ).join("");
@@ -128999,7 +129176,14 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
     const gp2 = padIn2(), s2 = save3.get(), notes2 = board(s2), done3 = s2.feats.done.length;
     const note = /* @__PURE__ */ __name((f2, i2) => `<div class="note" style="--r:${[-1.5, 1.2, -0.6][i2 % 3]}deg"><b>${esc5(f2.name)}</b><span>${esc5(f2.what)}</span>` + (progress2(s2, f2) ? `<i>${esc5(progress2(s2, f2))}</i>` : "") + `<em>${deltaIcon(12)}+${f2.pay}${f2.look ? ` and ${esc5(item(f2.look).name)}` : ""}</em></div>`, "note");
     const trick = /* @__PURE__ */ __name((t2) => s2.feats.tricks.includes(t2.id) ? `<li class="found"><b>${esc5(t2.cls)}</b><span>${esc5(t2.name)} \u2713</span></li>` : `<li><b>${esc5(t2.cls)}</b><span>${esc5(t2.hint)}</span><em>${deltaIcon(12)}+${t2.pay}</em></li>`, "trick");
-    el2.innerHTML = `<h2>Feats</h2><div class="feats-body" tabindex="0">` + (notes2.length ? `<div class="notes">${notes2.map(note).join("")}</div>` : "<p>Every feat on the board is done.</p>") + `<h3>Class tricks</h3><ul class="tricks">${CLASS_FEATS.map(trick).join("")}</ul>` + renderAchievements(s2.achieved ?? []) + `</div><p class="dim foot">${done3} done \xB7 finish one and the next goes up \xB7 ${gp2 ? `${padName("A", gp2)} or ${padName("B", gp2)} close` : "Esc: close"}</p>`;
+    const achHtml = renderAchievements(s2.achieved ?? []);
+    const footNav = items2.length ? gp2 ? "D-pad: browse \xB7 " : "Arrows: browse \xB7 " : "finish one and the next goes up \xB7 ";
+    el2.innerHTML = `<h2>Feats</h2><div class="feats-body" tabindex="0">` + (notes2.length ? `<div class="notes">${notes2.map(note).join("")}</div>` : "<p>Every feat on the board is done.</p>") + `<h3>Class tricks</h3><ul class="tricks">${CLASS_FEATS.map(trick).join("")}</ul>` + achHtml + `</div><div class="feat-detail" aria-live="polite">${detailHtml()}</div><p class="dim foot">${done3} done \xB7 ${footNav}${gp2 ? `${padName("A", gp2)} or ${padName("B", gp2)} close` : "Esc: close"}</p>`;
+    chips2().forEach((c2, i2) => {
+      c2.addEventListener?.("mouseenter", () => select(i2, false));
+      c2.addEventListener?.("focus", () => select(i2, false));
+      c2.addEventListener?.("click", () => select(i2, false));
+    });
     const b2 = body3();
     if (b2) b2.scrollTop = 0;
   }
@@ -129022,8 +129206,16 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
       e2.preventDefault();
       const b2 = body3();
       const page = Math.max(SCROLL_STEP * 3, Math.round((b2?.clientHeight ?? 240) * 0.8));
+      if (e2.code === "ArrowLeft" || e2.code === "KeyA") {
+        if (items2.length) select(sel - 1);
+        return true;
+      }
+      if (e2.code === "ArrowRight" || e2.code === "KeyD") {
+        if (items2.length) select(sel + 1);
+        return true;
+      }
       if (e2.code === "ArrowDown" || e2.code === "KeyS") {
-        scrollBy(SCROLL_STEP);
+        if (!stepRow(1)) scrollBy(SCROLL_STEP);
         return true;
       }
       if (e2.code === "PageDown") {
@@ -129036,13 +129228,16 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
       }
       if (e2.code === "Home") {
         if (b2) b2.scrollTop = 0;
+        if (items2.length) select(0, false);
         return true;
       }
       if (e2.code === "End") {
         if (b2) b2.scrollTop = maxScroll(b2);
+        if (items2.length) select(items2.length - 1, false);
         return true;
       }
       if (boundKeys("up").includes(e2.code)) {
+        if (stepRow(-1)) return true;
         if ((b2?.scrollTop ?? 0) > 0) {
           scrollBy(-SCROLL_STEP);
           return true;
@@ -129060,17 +129255,37 @@ function createFeatBoard({ save: save3, padIn: padIn2 = /* @__PURE__ */ __name((
         padPrev[i2] = on2;
         return on2 && !was2;
       }, "edge");
+      const sx = gp2?.axes?.[0] ?? 0, stickX = sx < -0.5 ? -1 : sx > 0.5 ? 1 : 0;
+      const sy = gp2?.axes?.[1] ?? 0, stickY = sy < -0.5 ? -1 : sy > 0.5 ? 1 : 0;
       if (!gp2 || !open) {
         if (gp2) gp2.buttons.forEach((_2, i2) => padPrev[i2] = pressed(i2));
+        padPrev.stickX = stickX;
+        padPrev.stickY = stickY;
         return open;
       }
-      if ([0, 1].map(edge).some(Boolean)) {
+      const [a2, b2, u2, d2, l2, r2] = [0, 1, 12, 13, 14, 15].map(edge);
+      if (a2 || b2) {
+        padPrev.stickX = stickX;
+        padPrev.stickY = stickY;
         close();
         return true;
       }
-      const y2 = Math.abs(gp2.axes?.[1] ?? 0) > 0.35 ? gp2.axes[1] : Math.abs(gp2.axes?.[3] ?? 0) > 0.35 ? gp2.axes[3] : 0;
-      if (pressed(12) || y2 < -0.35) scrollBy(-PAD_SCROLL_STEP);
-      else if (pressed(13) || y2 > 0.35) scrollBy(PAD_SCROLL_STEP);
+      const ry = gp2.axes?.[3] ?? 0;
+      if (Math.abs(ry) > 0.35) scrollBy(Math.sign(ry) * PAD_SCROLL_STEP);
+      if (items2.length) {
+        if (l2 || r2) select(sel + (l2 ? -1 : 1));
+        else if (stickX && stickX !== padPrev.stickX) select(sel + stickX);
+        else if (u2 || stickY < 0 && stickY !== padPrev.stickY) {
+          if (!stepRow(-1)) scrollBy(-SCROLL_STEP);
+        } else if (d2 || stickY > 0 && stickY !== padPrev.stickY) {
+          if (!stepRow(1)) scrollBy(SCROLL_STEP);
+        }
+      } else {
+        if (pressed(12) || sy < -0.35) scrollBy(-PAD_SCROLL_STEP);
+        else if (pressed(13) || sy > 0.35) scrollBy(PAD_SCROLL_STEP);
+      }
+      padPrev.stickX = stickX;
+      padPrev.stickY = stickY;
       return true;
     }
   };
@@ -131115,10 +131330,11 @@ function createParticles(scene2) {
     gustAt = clock3;
   }
   __name(clearWeather, "clearWeather");
+  const foes2 = /* @__PURE__ */ new Map(), before = /* @__PURE__ */ new Map();
   function step5(was2, now) {
     if (!labOn("particles")) return;
     const me2 = now.players.head, then = was2.players.head, back3 = calm ? 0.5 : 1;
-    const foes2 = new Map(now.enemies.toArray().map((e2) => [e2.id, e2]));
+    indexById(now.enemies, foes2);
     for (const ev of now.events) {
       if (!(ev instanceof Hit)) continue;
       const len = Math.hypot(ev.way_x, ev.way_y), turn = len ? Math.atan2(ev.way_y, ev.way_x) : Math.PI / 2, e2 = foes2.get(ev.id);
@@ -131145,7 +131361,7 @@ function createParticles(scene2) {
       const side2 = k2 % 2 ? 1 : -1;
       spawn3("air", then.x + side2 * 0.25, then.y - 0.15, (side2 > 0 ? 0 : Math.PI) - side2 * rand(0.2, 0.6));
     }
-    const before = new Map(was2.enemies.toArray().map((e2) => [e2.id, e2]));
+    indexById(was2.enemies, before);
     for (const e2 of foes2.values()) {
       if (e2.hp > 0 || !(before.get(e2.id)?.hp > 0)) continue;
       const r2 = body(e2), [, colour] = chips(e2.kind, false), n2 = Math.round((6 + r2.w * r2.h * 4) * more);
@@ -131252,9 +131468,9 @@ function marks2(was2, now) {
     const q2 = then.get(e2.id);
     if (q2 && is_boss(e2.kind) && e2.grounded && !q2.grounded && q2.vy < SLAM_VY) add4(CRACK, 3, e2.x, e2.y + 0.05, 0.8);
   }
-  const lit = new Set(was2.thorns.toArray().filter((t2) => t2.rise <= 0).map((t2) => `${t2.x},${t2.y}`));
+  const lit2 = new Set(was2.thorns.toArray().filter((t2) => t2.rise <= 0).map((t2) => `${t2.x},${t2.y}`));
   for (const t2 of now.thorns.toArray()) {
-    if (t2.rise > 0 || lit.has(`${t2.x},${t2.y}`)) continue;
+    if (t2.rise > 0 || lit2.has(`${t2.x},${t2.y}`)) continue;
     if (t2.what instanceof Blast) add4(SCORCH, 3, t2.x, t2.y + 0.1, 1);
     else if (t2.what instanceof Rock) add4(CRACK, 1.8, t2.x, t2.y + 0.1, 1);
     else if (t2.what instanceof Hedge) add4(SCRATCH, 1.6, t2.x, t2.y + 0.1, 1);
@@ -131788,8 +132004,8 @@ __name(createSnow, "createSnow");
 var DT2 = 1 / 60;
 var UPLOAD_KEY = "trip.upload";
 var UPLOAD_URL = "/api/triangle-runs";
-var BUILD = true ? "eff70dec6cb9" : "dev";
-var canShare = BUILD !== "dev" && location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
+var BUILD = true ? "748f785d7e9a" : "dev";
+var canShare = shareAllowed({ build: BUILD, protocol: location.protocol, hostname: location.hostname, store });
 var sharing = true;
 try {
   sharing = localStorage.getItem("trip.share") !== "off";
@@ -131853,7 +132069,7 @@ window.__reportCrash = (why, title) => {
       install: installId(),
       tester: tester(),
       build: BUILD,
-      commit: true ? "cbc8852" : void 0,
+      commit: true ? "c7838a5" : void 0,
       state: state2,
       replay: rep,
       difficulty,
@@ -132377,7 +132593,7 @@ var startClass = (() => {
 })();
 world = choose_class(world, startClass);
 var REPLAYS_KEY = "trip.replays";
-var replay = { v: 2, build: true ? "eff70dec6cb9" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, ...world.assist && { assist: true }, class: startClass, steps: 0, log: [] };
+var replay = { v: 2, build: true ? "748f785d7e9a" : "dev", id: Date.now().toString(36), at: (/* @__PURE__ */ new Date()).toISOString(), seed: SEED, ...DEMO && { demo: true }, unlocked: world.unlocked.toArray(), trails: trails_done_names(world).toArray(), hard: hardOpen, peaks: world.peaks_open, won: world.won, ...world.assist && { assist: true }, class: startClass, steps: 0, log: [] };
 var lastInput = "";
 function recordInput(input2) {
   const s2 = input2.join();
@@ -132469,7 +132685,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"cbc8852"} \xB7 built ${true ? "2026-12-22" : "?"} \xB7 sim ${true ? "eff70dec6cb9" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"c7838a5"} \xB7 built ${true ? "2026-12-22" : "?"} \xB7 sim ${true ? "748f785d7e9a" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -132731,7 +132947,8 @@ function syncMovement(moved = runMovement.check(board(delta.get()))) {
 __name(syncMovement, "syncMovement");
 function discover(before, after) {
   let wait = 0;
-  for (const t2 of done2(before, after).toArray()) {
+  for (let cur = done2(before, after); cur.tail; cur = cur.tail) {
+    const t2 = cur.head;
     const f2 = delta.trick(trick_id(t2));
     if (!f2) continue;
     earnKept();
@@ -132740,7 +132957,8 @@ function discover(before, after) {
     floatText(world.players.head.x, world.players.head.y + 3.4, `TRICK \xB7 ${f2.name} \xB7 +${f2.pay} Delta`, "lvl callout", 2200);
     wait = 900;
   }
-  for (const c2 of found(before, after).toArray()) {
+  for (let cur = found(before, after); cur.tail; cur = cur.tail) {
+    const c2 = cur.head;
     if (!delta.combo(combo_id(c2))) continue;
     earnKept();
     setTimeout(() => {
@@ -132764,13 +132982,13 @@ function stepAchieve(before, after) {
   if (watch) return;
   const [next3, got] = step4(achieveRun, moment(before, after));
   achieveRun = next3;
-  for (const a2 of got.toArray()) earn(a2);
+  for (let cur = got; cur.tail; cur = cur.tail) earn(cur.head);
 }
 __name(stepAchieve, "stepAchieve");
 function earnKept(quiet2 = false) {
   const s2 = delta.get();
   const tier = Math.max(-1, ...Object.values(s2.best));
-  for (const a2 of kept(toList(Object.keys(s2.best)), tier, toList(s2.combos), toList(s2.feats.tricks)).toArray()) earn(a2, quiet2);
+  for (const a2 of kept(toList(Object.keys(s2.best)), tier, toList(s2.combos), toList(s2.feats.tricks))) earn(a2, quiet2);
 }
 __name(earnKept, "earnKept");
 earnKept(true);
@@ -132798,14 +133016,14 @@ __name(statueCard, "statueCard");
 var buyArmed = null;
 function statueOffer(n2, fresh3) {
   if (!(n2.role instanceof Statue) || world.depth !== 0 || watch || delta.get().runs < 1) return null;
-  const k2 = n2.role.keystone, name4 = world.tree.cells.toArray()[k2].name;
-  if (world.unlocked.toArray().includes(k2) || parked(name4)) return null;
+  const k2 = n2.role.keystone, name4 = listAt(world.tree.cells, k2).name;
+  if (includesList(world.unlocked, k2) || parked(name4)) return null;
   const have = delta.get().delta, now = performance.now(), up3 = controlHint("up");
   const armed = buyArmed?.k === k2 && now < buyArmed.until;
   if (have < CLASS_PRICE) return `Buy it for ${CLASS_PRICE} Delta: ${CLASS_PRICE - have} more to go.`;
   if (fresh3 && armed && delta.buyClass(name4)) {
     buyArmed = null;
-    world = set_unlocked(world, toList([...world.unlocked.toArray(), k2]));
+    world = set_unlocked(world, toList([...world.unlocked, k2]));
     saveUnlocks();
     replay.log.push(["b", replay.steps, k2]);
     play("pick");
@@ -132864,10 +133082,14 @@ __name(onLevelUp, "onLevelUp");
 var LAST_KILL = { slowFor: 0.3, overkill: 2, overkillFor: 0.5 };
 function lastKill(prior, after) {
   if (calm || after.depth === 0 || after.room_time < prior.room_time || foes_down(prior) || !foes_down(after)) return;
-  const standing = new Set(after.enemies.toArray().filter((e2) => e2.hp > 0).map((e2) => e2.id));
-  const left = prior.enemies.toArray().filter((e2) => e2.hp > 0 && !standing.has(e2.id)).map((e2) => e2.hp);
-  const blow = Math.max(0, ...after.events.toArray().filter((ev) => ev instanceof Hit).map((ev) => ev.damage));
-  slowLeft = left.length && blow >= LAST_KILL.overkill * Math.max(...left) ? LAST_KILL.overkillFor : LAST_KILL.slowFor;
+  let left = 0, blow = 0;
+  for (let cur = prior.enemies; cur.tail; cur = cur.tail) {
+    if (fell(cur.head, after.enemies)) left = Math.max(left, cur.head.hp);
+  }
+  for (let cur = after.events; cur.tail; cur = cur.tail) {
+    if (cur.head instanceof Hit) blow = Math.max(blow, cur.head.damage);
+  }
+  slowLeft = left && blow >= LAST_KILL.overkill * left ? LAST_KILL.overkillFor : LAST_KILL.slowFor;
 }
 __name(lastKill, "lastKill");
 window.game.view.levelUp = () => ({ slow: slowLeft, ...hero2.levelRingState() });
@@ -132911,6 +133133,7 @@ function saveRun(r2) {
   shareRun(r2);
 }
 __name(saveRun, "saveRun");
+var firstRoom = /* @__PURE__ */ __name((ev) => ev instanceof EnteredRoom && ev.depth === 1, "firstRoom");
 function track2(before, after) {
   if (runPay && after.depth > 0 && after.depth === before.depth && room_cleared(after) && !room_cleared(before) && !is_rest(after.depth)) {
     runPay[is_boss2(after.depth) ? "bosses" : "rooms"]++;
@@ -132922,7 +133145,7 @@ function track2(before, after) {
   if (after.golds >= 5 && before.golds < 5) feat("golds:5");
   if (runPay) syncMovement(runMovement.step(before, after, board(delta.get())));
   discover(before, after);
-  if (after.events.toArray().some((ev) => ev instanceof EnteredRoom && ev.depth === 1)) {
+  if (findList(after.events, firstRoom)) {
     achieveRun = fresh2();
     runAchieved = [];
   }
@@ -132938,7 +133161,8 @@ function track2(before, after) {
     if (run) cacheCollected(run, after.climb[0], after.room_time);
   }
   if (after.depth === 0 && !(after.trail instanceof Some) && !(after.trial instanceof Some) && atop_hub_chimney(after.players.head.x, after.players.head.y)) feat("chimney");
-  for (const ev of after.events.toArray()) {
+  for (let cur = after.events; cur.tail; cur = cur.tail) {
+    const ev = cur.head;
     if (ev instanceof EnteredRoom && ev.depth === 1) run = { v: 1, at: (/* @__PURE__ */ new Date()).toISOString(), class: class_name(after), easy: !!after.assist, difficulty: difficulty_name(after), ...after.assist && { assist: true }, peak: after.peak, hits: 0, damage: 0, rooms: [], notes: [], replay: replay.id, from: replay.steps - 1 };
     if (ev instanceof EnteredRoom && ev.depth === 1) {
       runPay = { rooms: 0, bosses: 0, zone: 0 };
@@ -133092,6 +133316,7 @@ function beacon(up3) {
 }
 __name(beacon, "beacon");
 function beaconLast() {
+  if (!canShare) return;
   const q2 = uploads(), up3 = q2.at(-1);
   if (!up3 || up3.run.end !== "left") return;
   if (beacon(up3)) setUploads(q2.slice(0, -1));
@@ -133286,6 +133511,28 @@ window.game.foliage = foliage.seen;
 window.game.particles = particles;
 window.game.decals = decals;
 window.game.ice = ice.seen;
+var priorStrikes = /* @__PURE__ */ new Map();
+var currentStrikes = /* @__PURE__ */ new Map();
+function tally2(w2, counts) {
+  counts.clear();
+  for (let cur = w2.strikes; cur.tail; cur = cur.tail) {
+    const s2 = cur.head;
+    if (s2.wait > 0) continue;
+    const name4 = s2.effect.constructor.name;
+    const kind2 = s2.pierce && name4 === "Firebolt" ? "Firebolt!" : name4;
+    counts.set(kind2, (counts.get(kind2) || 0) + 1);
+  }
+}
+__name(tally2, "tally");
+var soundFoes = /* @__PURE__ */ new Map();
+function fell(enemy, survivors) {
+  if (enemy.hp <= 0) return false;
+  for (let cur = survivors; cur.tail; cur = cur.tail) {
+    if (cur.head.id === enemy.id && cur.head.hp > 0) return false;
+  }
+  return true;
+}
+__name(fell, "fell");
 function hear(a2, b2) {
   const p2 = b2.players.head, q2 = a2.players.head;
   if (stinger(a2, b2)) play(stinger(a2, b2));
@@ -133295,26 +133542,22 @@ function hear(a2, b2) {
   if (p2.grounded && !q2.grounded && landing2(q2.vy)) play(landing2(q2.vy));
   if (footfall(q2, p2)) play("step");
   if (p2.attack instanceof Some && q2.attack instanceof None && attack(p2.weapon)) play(attack(p2.weapon));
-  const tally2 = /* @__PURE__ */ __name((w2) => {
-    const n2 = {};
-    for (const s2 of w2.strikes.toArray()) {
-      if (s2.wait > 0) continue;
-      const kind2 = s2.effect.constructor.name + (s2.pierce && s2.effect.constructor.name === "Firebolt" ? "!" : "");
-      n2[kind2] = (n2[kind2] || 0) + 1;
-    }
-    return n2;
-  }, "tally");
-  const was2 = tally2(a2), is2 = tally2(b2);
-  for (const kind2 of Object.keys(is2)) {
-    if (is2[kind2] <= (was2[kind2] || 0) || kind2 === "Orb") continue;
+  tally2(a2, priorStrikes);
+  tally2(b2, currentStrikes);
+  for (const [kind2, count3] of currentStrikes) {
+    if (count3 <= (priorStrikes.get(kind2) || 0) || kind2 === "Orb") continue;
     if (kind2 === "Knife" && p2.dashed) continue;
     play(kind2 === "Firebolt!" ? "boom" : kind2 === "Shockwave" || kind2 === "Hammer" ? "wave.shock" : kind2 === "JumpSlash" || kind2 === "DashStrike" ? "swing.light" : kind2 === "Arrow" ? "shoot.bow" : kind2 === "HexDrop" ? "drip" : kind2 === "BigDrop" ? "bigdrip" : "cast");
   }
-  const tell = b2.enemies.toArray().find((e2) => telegraphing(e2));
-  if (tell && !a2.enemies.toArray().some((e2) => telegraphing(e2))) play("warn", tell.x);
-  if (b2.kills > a2.kills) play("kill", a2.enemies.toArray().find((e2) => e2.hp > 0 && !b2.enemies.toArray().some((f2) => f2.id === e2.id && f2.hp > 0))?.x);
-  const foes2 = new Map(a2.enemies.toArray().map((e2) => [e2.id, e2]));
-  for (const e2 of b2.enemies.toArray()) if (foes2.has(e2.id) && foe(foes2.get(e2.id), e2)) play(foe(foes2.get(e2.id), e2), e2.x);
+  const tell = findList(b2.enemies, telegraphing);
+  if (tell && !findList(a2.enemies, telegraphing)) play("warn", tell.x);
+  if (b2.kills > a2.kills) play("kill", findList(a2.enemies, (e2) => fell(e2, b2.enemies))?.x);
+  indexById(a2.enemies, soundFoes);
+  for (let cur = b2.enemies; cur.tail; cur = cur.tail) {
+    const e2 = cur.head, old = soundFoes.get(e2.id);
+    const sound = old && foe(old, e2);
+    if (sound) play(sound, e2.x);
+  }
   for (const s2 of hazards(a2.thorns, b2.thorns)) play(s2);
   if (room_cleared(b2) && !room_cleared(a2) && b2.depth > 0 && b2.depth < last_depth(b2)) play(is_boss2(b2.depth) ? "beaten" : "clear");
 }
@@ -133336,7 +133579,10 @@ __name(score, "score");
 var was = { level: null, x: 0, y: 0, enemies: /* @__PURE__ */ new Map() };
 function remember() {
   const p2 = world.players.head;
-  was = { level: world.level, x: p2.x, y: p2.y, enemies: new Map(world.enemies.toArray().map((e2) => [e2.id, e2])) };
+  was.level = world.level;
+  was.x = p2.x;
+  was.y = p2.y;
+  indexById(world.enemies, was.enemies);
 }
 __name(remember, "remember");
 var DEATH = { slow: 0.25, slowFor: 1.5, idleFor: 0.8, skipAfter: 0.5, zoom: 1.35, fall: 0.35 };
@@ -133462,7 +133708,7 @@ function watchEntries(instant) {
     if (kind2 === "i") watch.input = new Input(v3[0], v3[1], !!v3[2], !!v3[3], !!v3[4], !!v3[5]);
     else if (kind2 === "k") campPick(v3[0]);
     else if (kind2 === "b") {
-      world = set_unlocked(world, toList([...world.unlocked.toArray(), v3[0]]));
+      world = set_unlocked(world, toList([...world.unlocked, v3[0]]));
       watchNote(`Bought ${treeScreen.nodeName(v3[0])} with Delta`);
     } else if (kind2 === "r") world = climb_again(world, v3[0]);
     else if (kind2 === "l") world = set_combos(world, !!v3[0]);
@@ -133559,21 +133805,22 @@ function watchSkip(to2, room5, now) {
     const prior = world;
     world = step2(world, watch.input, DT2);
     watch.step++;
-    const evs = world.events.toArray();
+    const evs = world.events;
     if (!room5) continue;
     watchNotes(prior, world);
-    if (evs.some((ev) => ev instanceof Died)) {
+    if (findList(evs, (ev) => ev instanceof Died)) {
       world = startDeath(prior, world, now);
       break;
     }
-    if (evs.some((ev) => ev instanceof EnteredRoom)) break;
+    if (findList(evs, (ev) => ev instanceof EnteredRoom)) break;
   }
   remember();
 }
 __name(watchSkip, "watchSkip");
 function watchNotes(a2, b2) {
   const p2 = b2.players.head, q2 = a2.players.head;
-  for (const ev of b2.events.toArray()) {
+  for (let cur = b2.events; cur.tail; cur = cur.tail) {
+    const ev = cur.head;
     if (ev instanceof EnteredRoom && ev.depth > 0) watchNote(`Room ${run_room(ev.depth)}: ${room_label(b2)}`);
     if (ev instanceof Rewarded) watchNote(`Door: ${ev.label}`);
     if (ev instanceof Died) watchNote("Died");
@@ -133585,12 +133832,16 @@ function watchNotes(a2, b2) {
 __name(watchNotes, "watchNotes");
 var FLY = { ms: 700, size: 34, gap: 160 };
 function planNote(a2, b2) {
-  const was2 = a2.players.head.route.toArray(), now = b2.players.head.route.toArray(), owned2 = b2.players.head.allocated.toArray();
-  const took = was2.filter((id3) => owned2.includes(id3));
-  if (!took.length) return;
-  const p2 = b2.players.head, last4 = took.at(-1);
-  if (b2.events.toArray().some((ev) => ev instanceof LevelUp)) floatText(p2.x, p2.y + 2.6, now.length ? `Plan: took ${treeScreen.nodeName(last4)}` : `Plan complete: ${treeScreen.nodeName(last4)}`, "plan", 1800);
-  took.forEach((id3, i2) => setTimeout(() => flyIcon(id3), i2 * FLY.gap));
+  const p2 = b2.players.head;
+  let count3 = 0, last4;
+  for (let cur = a2.players.head.route; cur.tail; cur = cur.tail) {
+    const id3 = cur.head;
+    if (!includesList(p2.allocated, id3)) continue;
+    last4 = id3;
+    setTimeout(() => flyIcon(id3), count3++ * FLY.gap);
+  }
+  if (!count3) return;
+  if (findList(b2.events, (ev) => ev instanceof LevelUp)) floatText(p2.x, p2.y + 2.6, p2.route.tail ? `Plan: took ${treeScreen.nodeName(last4)}` : `Plan complete: ${treeScreen.nodeName(last4)}`, "plan", 1800);
 }
 __name(planNote, "planNote");
 function flyIcon(id3) {
@@ -133747,7 +133998,7 @@ function frame(now) {
   } catch (err) {
     console.error(err);
     hud.setCursorHidden(false);
-    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "eff70dec6cb9" : "dev"}]`);
+    window.fatal?.(`${err?.message ?? err} ${String(err?.stack ?? "").split("\n").slice(0, 3).join(" | ")} [${true ? "748f785d7e9a" : "dev"}]`);
   }
   schedulePerch(world.time !== before, performance.now() - t0);
   meter.frame(now, performance.now() - t0);
@@ -133815,6 +134066,8 @@ var worldEvents = createEventRouter({
   toScreen
 });
 var WATCH_INPUT = { mx: 0, my: 0, jump: false, attack: false, pad: null };
+var speechLines = [];
+var upHint = /* @__PURE__ */ __name(() => controlHint("up"), "upHint");
 function frameBody(now) {
   if (playtest && !watch && notes.pad(input.firstGamepad(), now)) {
     last3 = now;
@@ -134019,7 +134272,8 @@ function frameBody(now) {
   }
   hero2.updateLookTexel();
   if (near.isOk()) {
-    const lines = npc_lines(world, near[0]).toArray().map((l2) => l2.replace(/\{up\}/g, () => controlHint("up")));
+    const lines = fillFromList(npc_lines(world, near[0]), speechLines);
+    for (let i2 = 0; i2 < lines.length; i2++) lines[i2] = lines[i2].replace(/\{up\}/g, upHint);
     if (near[0].role instanceof Teacher && upFresh && lines.length > 2 && !treeScreen.isOpen() && !watch) treeScreen.hear(near[0].role.foothold, lines[0], lines[1]);
     if (near[0].role instanceof Mentor && world.depth === 0 && mentorSays()) lines[1] = `\u201C${mentorSays()}\u201D`;
     const k2 = near[0].role instanceof Statue ? near[0].role.keystone : -1, open = world.reading instanceof Some && world.reading[0] === k2;
@@ -134066,7 +134320,7 @@ function unready() {
     const t2 = o2.material?.map;
     if (t2?.userData.loaded && !t2.userData.ready) out.push(...t2.userData.files ?? [t2.userData.path]);
   });
-  const p2 = world.players.head, mine = p2.class instanceof Some ? world.tree.cells.toArray()[p2.class[0]].name : null;
+  const p2 = world.players.head, mine = p2.class instanceof Some ? listAt(world.tree.cells, p2.class[0]).name : null;
   if (mine && ANIMATED.has(mine)) {
     loadSprites(mine);
     if (tablesOut.has(heroTable(mine))) out.push(heroTable(mine));
