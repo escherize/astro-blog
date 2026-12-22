@@ -129555,6 +129555,7 @@ __export(landing_exports, {
   back: () => back2,
   confirmEndRun: () => confirmEndRun,
   cycle: () => cycle,
+  formatVersion: () => formatVersion,
   init: () => init2,
   inside: () => inside3,
   key: () => key3,
@@ -129583,7 +129584,10 @@ function ask2(answer) {
   $2("share-on").focus({ focusVisible: true });
 }
 __name(ask2, "ask");
-function init2(log2, pick6, code = "") {
+var formatVersion = /* @__PURE__ */ __name((commit) => typeof commit === "string" && commit.trim() || "dev", "formatVersion");
+function init2(log2, pick6, code = "", commit) {
+  const version = $2("start-version");
+  if (version) version.textContent = formatVersion(commit);
   initTester(code);
   for (const d2 of $2("start-info").querySelectorAll("details")) d2.addEventListener("toggle", () => {
     if (d2.open) d2.scrollIntoView({ block: "nearest" });
@@ -129842,6 +129846,29 @@ __name(createFrameMeter, "createFrameMeter");
 
 // changelog.json
 var changelog_default = [
+  { date: "2026-12-22", lines: [
+    "All Visual Lab effects, including attack combos, are now on by default. Options \u2192 Display lets you toggle Bloom, Colour grade, Particles, and Zone lighting & ice.",
+    "Stat Steps cost more as you raise a stat. Reach 6 in two stats to unlock their Edge Perk.",
+    "Four Capstones: reach 15 in a corner stat, or 6/6/6 in the centre for the Triangle and all three Edge Perks together.",
+    "Visit the Trial Room next to the hub's training dummies to practice Landing Cancel, Hover, Air Shot, Charge, Pogo, Wall-Jump and Wall Splat on live gongs.",
+    "The Feat Board now groups earned achievements by pack, with new packs for build milestones, boss mastery, combat style and run challenges. Browse earned achievements and their details with a gamepad or keyboard.",
+    "Rest stops: talk to the Mentor to respec or reroll your boss footholds. Camp \u2192 Train shows live stat totals and lets you inspect build goals with a gamepad.",
+    "Landing Cancel interrupts your swing, and melee downward air attack wind-ups cancel when you touch the floor.",
+    "The Thief's dagger hitbox is 50% larger. The Duelist's weapon is now called a rapier.",
+    "The Wizard, Sorcerer and Witch each have their own wand flash.",
+    "Heroes turn like paper pages, and defeated bosses fall over like paper cutouts. More headroom around room doors.",
+    "Heal is half strength without the Cleric's keystone. Heart nodes grant more max HP (20 on Fighter nodes) and heal you as soon as you take them.",
+    "Alchemist: Catalyst cashes in poison at 2.5\xD7, and Ricochet bounces at most twice.",
+    "Castle and Spire have more generous par times. The Hunter and Sorcerer have help against diving Spire foes.",
+    "Secret walls have subtle hairline cracks that break open into dark doorways. Secret rooms can hide another secret room, and zones have more varied tiles and half as much ground clutter.",
+    "Skill tree: clearer Capstone labels, more space between nodes, and clearer Skill Tree Point and +1 skill level labels.",
+    "The Shop works with WASD.",
+    "The Hunter's Scout node shows the room layer after next. Assist is now a toggle in Options.",
+    "Paladin: Aegis only reduces your outgoing damage by 10%, with a harder-hitting Hammer and smaller heals. The Warrior's Ram is a skill-tree node.",
+    "New movement feats track distance walked and airtime. Tester codes are four-letter words.",
+    "Smoother rendering with fewer memory-related pauses.",
+    "Steam Cloud merges offline progress, and achievements sync when you start the game."
+  ] },
   { date: "2026-12-19", lines: [
     "Opening a hidden-room chest fills the screen: most are normal, 1 in 5 pays double, 1 in 100 is epic.",
     "Secret rooms: hit the cracked wall to break it open. The crack is fainter.",
@@ -132069,7 +132096,7 @@ window.__reportCrash = (why, title) => {
       install: installId(),
       tester: tester(),
       build: BUILD,
-      commit: true ? "c7838a5" : void 0,
+      commit: true ? "4ef47e5" : void 0,
       state: state2,
       replay: rep,
       difficulty,
@@ -132685,7 +132712,7 @@ var treeScreen = createTreeScreen({
 });
 window.game.tree = treeScreen;
 var onOff = /* @__PURE__ */ __name((v3) => v3 ? "On" : "Off", "onOff");
-var VERSION2 = true ? `Version ${"c7838a5"} \xB7 built ${true ? "2026-12-22" : "?"} \xB7 sim ${true ? "748f785d7e9a" : "dev"}` : "Version: local dev build";
+var VERSION2 = true ? `Version ${"4ef47e5"} \xB7 built ${true ? "2026-12-22" : "?"} \xB7 sim ${true ? "748f785d7e9a" : "dev"}` : "Version: local dev build";
 function toggleFullscreen() {
   if (canFullscreen()) setFullscreen(!isFullscreen()).then(() => options2.refresh(), () => options2.say("The browser said no: press F11, or use its View menu."));
 }
@@ -134305,7 +134332,7 @@ var startBar = document.getElementById("start-fill");
 var startText = document.getElementById("start-text");
 if (false) for (const el2 of startEl.querySelectorAll("[data-tester]")) el2.remove();
 if (!playtest) for (const el2 of startEl.querySelectorAll("[data-playtest]")) el2.remove();
-init2(changelog_default, pick5, linkedCode);
+init2(changelog_default, pick5, linkedCode, true ? "4ef47e5" : "dev");
 var nextFrame = /* @__PURE__ */ __name(() => new Promise((ok) => requestAnimationFrame(ok)), "nextFrame");
 var mb = /* @__PURE__ */ __name((n2) => (n2 / 1048576).toFixed(1), "mb");
 function showLoad(share, text2) {
