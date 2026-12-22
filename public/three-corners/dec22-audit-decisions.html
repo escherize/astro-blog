@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overnight Audit &amp; Release Decisions — Dec 22</title>
+<style>
+:root { --bg:#f4f6f9; --surface:#fff; --surface-2:#eef1f6; --ink:#17202c; --muted:#5a6575; --line:#dbe0e8;
+  --accent:#2553c9; --accent-soft:#e6edfc; --good:#1b7f3b; --good-soft:#e4f4e8; --warn:#9a5b00; --warn-soft:#fdf1dc;
+  --sans: system-ui,-apple-system,"Segoe UI",sans-serif; --mono: ui-monospace,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1319; --surface:#161c25; --surface-2:#1c2330; --ink:#e4e9f0;
+  --muted:#98a3b3; --line:#2a3240; --accent:#8aa8ff; --accent-soft:#1f2b47; --good:#7fd69a; --good-soft:#1a3324;
+  --warn:#f0b35a; --warn-soft:#3a2c14; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { background:var(--bg); color:var(--ink); font:15px/1.6 var(--sans); margin:0; padding:28px 16px 120px; }
+.wrap { max-width:880px; margin:0 auto; display:grid; gap:14px; }
+.eyebrow { font:12px var(--mono); color:var(--muted); }
+h1 { font:600 28px/1.2 var(--sans); margin:4px 0 6px; }
+h3 { font:600 16px/1.35 var(--sans); margin:0; flex:1; }
+p { margin:0 0 8px; max-width:76ch; }
+ul { margin:0 0 8px; padding-left:20px; max-width:76ch; }
+code { font:.86em var(--mono); background:var(--surface-2); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+a { color:var(--accent); overflow-wrap:anywhere; }
+table { border-collapse:collapse; margin:4px 0 10px; font-size:14px; }
+th, td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+th { background:var(--surface-2); }
+.intro p { color:var(--muted); }
+nav.jump { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:6px; padding:8px 0; background:var(--bg); }
+nav.jump a { font:12px var(--mono); text-decoration:none; color:var(--muted); border:1px solid var(--line);
+  border-radius:999px; padding:2px 9px; background:var(--surface); }
+nav.jump a.done { color:var(--good); border-color:var(--good); background:var(--good-soft); }
+nav.jump a.deferred { color:var(--warn); border-color:var(--warn); background:var(--warn-soft); }
+/* Mini map: the questions down the side, on screens wide enough to hold it beside the cards. */
+aside.minimap { display:none; }
+@media (min-width: 1360px) {
+  aside.minimap { display:block; position:fixed; top:24px; bottom:90px; width:230px; overflow-y:auto;
+    left:max(12px, calc(50% - 440px - 254px)); font-size:12.5px; line-height:1.35; }
+  aside.minimap a { display:flex; gap:7px; align-items:baseline; padding:4px 8px; margin-bottom:2px; border-radius:6px;
+    color:var(--muted); text-decoration:none; border-left:3px solid transparent; }
+  aside.minimap a:hover { background:var(--surface-2); color:var(--ink); }
+  aside.minimap .n { font:11px var(--mono); min-width:18px; }
+  aside.minimap .t { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  aside.minimap .b { color:var(--warn); }
+  aside.minimap a.done { color:var(--good); background:var(--good-soft); }
+  aside.minimap a.deferred { color:var(--warn); background:var(--warn-soft); }
+  aside.minimap a.current { border-left-color:var(--accent); color:var(--ink); }
+}
+.card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; scroll-margin-top:48px; }
+.card.focus { outline:2px solid var(--accent); outline-offset:2px; }
+.card.done { background:var(--good-soft); border-color:var(--good); }
+.card.deferred { background:var(--warn-soft); border-color:var(--warn); }
+.head { display:flex; gap:10px; align-items:baseline; margin-bottom:8px; }
+.num { font:500 13px var(--mono); color:var(--accent); }
+.pill { font:11px var(--mono); color:var(--warn); border:1px solid var(--warn); border-radius:999px; padding:0 7px; }
+.why { margin:8px 0; padding:8px 10px; border-left:3px solid var(--line); }
+.why .lbl { display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+.why p:first-of-type { margin-top:0; } .why p:last-child { margin-bottom:0; }
+figure.diagram { margin:10px 0; padding:10px; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:auto; text-align:center; }
+figure.diagram svg { max-width:100%; height:auto; }
+details { margin:4px 0 8px; } summary { cursor:pointer; color:var(--muted); font-size:13px; }
+details .body { border-left:3px solid var(--line); padding-left:10px; margin-top:6px; }
+.opts { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.opt { display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:start; padding:8px 10px;
+  border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+.opt:hover { border-color:var(--accent); }
+.opt:has(input:checked) { border-color:var(--accent); background:var(--accent-soft); }
+.opt.defer { border-style:dashed; color:var(--muted); }
+.opt input { margin-top:4px; }
+kbd { font:500 12px var(--mono); color:var(--accent); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; margin-right:6px; }
+.sub { display:block; color:var(--muted); font-size:13px; margin-top:2px; }
+.loc { font:11px var(--mono); color:var(--muted); border:1px solid currentColor; border-radius:4px; padding:0 5px; margin-left:8px; }
+.tag { font:11px var(--mono); color:var(--good); background:var(--good-soft); border-radius:4px; padding:1px 6px; margin-left:8px; }
+textarea { width:100%; margin-top:8px; font:14px/1.5 var(--sans); padding:8px 10px; border:1px solid var(--line);
+  border-radius:8px; background:var(--surface); color:var(--ink); resize:vertical; }
+.row { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
+.qstate { font:12px var(--mono); color:var(--muted); }
+button { font:500 14px var(--sans); border-radius:8px; padding:8px 14px; cursor:pointer; border:1px solid var(--accent);
+  background:var(--accent); color:#fff; }
+button.ghost { background:transparent; color:var(--muted); border-color:var(--line); padding:4px 10px; font-size:13px; }
+.bar { position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--line); padding:10px 16px; }
+.bar .in { max-width:880px; margin:0 auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+#status { flex:1; font-size:13px; color:var(--muted); }
+#out { font:12px/1.4 var(--mono); min-height:160px; }
+dialog#keys { border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); max-width:560px; padding:18px 20px; }
+dialog#keys::backdrop { background:rgba(0,0,0,.35); }
+dialog#keys td:first-child { white-space:nowrap; }
+.keys { font:12px var(--mono); color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="intro"><div class="eyebrow">Three Corners · Dec 22 · from TRIP-682..685 automated audits + TRIP-679</div><h1>Overnight Audit &amp; Release Decisions — Dec 22</h1><p>Already fixed, XHigh-reviewed, merged, and deployed live tonight (PRs #547-#551): lab-ice 1,000-mesh retention leak, world-render cache gem/chest disposal, lab-light ShaderMaterial disposal, portable deploy.sh, widened 206-file no-undef guard, fixed bot Campfire/HeartShrine &amp; measure cadence/materials/death tracking, Steam startup achievement sync + 44-feat manifest exporter, soundcheck false-positive fix, 3 repaired Playwright gamepad harnesses, and gamepad-accessible Camp Train goal details. These six subjective design, balance, and Steam release calls need your taste before we act on them.</p>
+<p class="keys">Keyboard: press <kbd>⌘</kbd><kbd>K</kbd> (<kbd>Ctrl</kbd><kbd>K</kbd>) for the cheatsheet.</p></header>
+<nav class="jump"><a href="#q-duelist-identity" data-nav="duelist-identity">1</a><a href="#q-stat-steps-two-perks" data-nav="stat-steps-two-perks">2</a><a href="#q-late-zone-platinum-and-bosses" data-nav="late-zone-platinum-and-bosses">3</a><a href="#q-spire-bats-ranged" data-nav="spire-bats-ranged">4</a><a href="#q-steam-cloud-and-web-store" data-nav="steam-cloud-and-web-store">5</a><a href="#q-perf-gc-and-display-toggles" data-nav="perf-gc-and-display-toggles">6</a></nav>
+<aside class="minimap" aria-label="Questions"><a href="#q-duelist-identity" data-nav="duelist-identity"><span class="n">1</span><span class="t">TRIP-679: Duelist holds a rapier — update placard copy or redesign as an RO-style Assassin?</span></a><a href="#q-stat-steps-two-perks" data-nav="stat-steps-two-perks"><span class="n">2</span><span class="t">Stat-Steps (TRIP-641): Keep simultaneous 6/6/6 Triangle unlock or stagger Edge Perks so 2 perks is reachable?</span></a><a href="#q-late-zone-platinum-and-bosses" data-nav="late-zone-platinum-and-bosses"><span class="n">3</span><span class="t">Late-zone Platinum drop-off &amp; boss outliers (TRIP-85, TRIP-384)</span></a><a href="#q-spire-bats-ranged" data-nav="spire-bats-ranged"><span class="n">4</span><span class="t">Spire Bats &amp; ranged survivability (TRIP-333)</span></a><a href="#q-steam-cloud-and-web-store" data-nav="steam-cloud-and-web-store"><span class="n">5</span><span class="t">Steam Cloud save conflicts &amp; web-hosted Store/Demo sharing (TRIP-684)</span></a><a href="#q-perf-gc-and-display-toggles" data-nav="perf-gc-and-display-toggles"><span class="n">6</span><span class="t">Next perf &amp; Steam Deck polish pass: GC churn, Display toggles, Feat Board gamepad focus</span></a></aside>
+<section class="card" id="q-duelist-identity" data-qid="duelist-identity" data-type="single" data-title="TRIP-679: Duelist holds a rapier — update placard copy or redesign as an RO-style Assassin?" data-rec="update-placard-copy"><div class="head"><span class="num">1</span><h3>TRIP-679: Duelist holds a rapier — update placard copy or redesign as an RO-style Assassin?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>From your Dec 21 Hub playtest note (TRIP-679): 'this character holds a rapier, do we need to make it into an assassiney guy as in from RO? or do we change the text on the class placquard'.</p></div><div class="body"><p>Right now the Duelist sprite holds a crisp rapier and plays around spacing/dueling, while the class placard/archetype copy feels slightly misaligned with the rapier visual.</p></div><div class="why"><span class="lbl">Why the recommendation</span><p>Updating the placard text to celebrate a swift rapier fencer/duelist preserves the existing art and distinct silhouette from Thief/Bandit with ~10 LOC and zero art churn. What would change my mind: if you specifically want an RO-style katar/twin-blade Assassin fantasy in this slot instead of a rapier Duelist.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-duelist-identity" value="update-placard-copy" data-label="Keep the rapier; update the Duelist placard text to match a swift fencer/duelist" data-key="a"><span><kbd>a</kbd> Keep the rapier; update the Duelist placard text to match a swift fencer/duelist<span class="loc">~15 LOC</span><span class="tag">recommended</span><span class=sub>Aligns the class placard &amp; flavour text with the existing rapier art and dueling mechanics.</span><span class=sub><b>Then:</b> We rewrite Duelist placard/description copy in src/tree.gleam &amp; Hub UI; zero art or combat drift.</span></span></label><label class="opt"><input type="radio" name="q-duelist-identity" value="redesign-ro-assassin" data-label="Redesign Duelist into an RO-style Assassin (new weapon art + placard)" data-key="s"><span><kbd>s</kbd> Redesign Duelist into an RO-style Assassin (new weapon art + placard)<span class="loc">~140 LOC</span><span class=sub>Replaces the rapier silhouette and placard with a twin-blade/katar Assassin aesthetic.</span><span class=sub><b>Then:</b> We generate/paint new Assassin weapon/sprite art, rename or re-theme the placard, and verify Hub + combat renders.</span></span></label><label class="opt defer"><input type="radio" name="q-duelist-identity" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="duelist-identity" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="duelist-identity">Clear</button></div></section><section class="card" id="q-stat-steps-two-perks" data-qid="stat-steps-two-perks" data-type="single" data-title="Stat-Steps (TRIP-641): Keep simultaneous 6/6/6 Triangle unlock or stagger Edge Perks so 2 perks is reachable?" data-rec="keep-666-jackpot"><div class="head"><span class="num">2</span><h3>Stat-Steps (TRIP-641): Keep simultaneous 6/6/6 Triangle unlock or stagger Edge Perks so 2 perks is reachable?</h3></div><div class="why"><span class="lbl">Zoom out</span><p>TRIP-682 verified all 3 main milestones are very reachable in real 4-zone runs: 1 Edge Perk (100% of wins), Corner 15 (100% of wins, avg depth 14.9), and Triangle 6/6/6 (100% balanced training, avg depth 17.5). However, reaching exactly 2 Edge Perks is mathematically impossible.</p></div><div class="body"><p>Because Edge Perks require two axes &gt;= 6, satisfying any two Edge Perks (e.g. F&gt;=6 &amp; R&gt;=6 AND R&gt;=6 &amp; M&gt;=6) automatically requires F&gt;=6, R&gt;=6, M&gt;=6 — which unlocks the 3rd Edge Perk AND the Centre Triangle capstone simultaneously.</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="1336" height="326" viewBox="0 0 1336 326" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Stat-Steps: why exactly 2 Edge Perks is impossible today</title>
+  <defs>
+    <marker id="r3d8f9009-arrow-5c5c7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c5c7c"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1336" height="326" fill="#111111"/>
+  <path d="M48 40 H298 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="173" y="68.4" fill="#d9d9d9" text-anchor="middle">1 Edge Perk</text>
+  <text x="173" y="85.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">e.g. 6/6/0 — 100% of winning runs</text>
+  <path d="M482 40 H768 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H482 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#ffebee" stroke="#c62828"/>
+  <text x="625" y="68.4" fill="#d9d9d9" text-anchor="middle">2 Edge Perks</text>
+  <text x="625" y="85.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Requires 2 pairs &gt;= 6 -&gt; forces 6/6/6!</text>
+  <path d="M952 40 H1288 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H952 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="1120" y="68.4" fill="#d9d9d9" text-anchor="middle">All 3 Perks + Triangle</text>
+  <text x="1120" y="85.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">6/6/6 unlocks simultaneously (avg depth 17.5)</text>
+  <path d="M489 223 H761 a8 8 0 0 1 8 8 V278 a8 8 0 0 1 -8 8 H489 a8 8 0 0 1 -8 -8 V231 a8 8 0 0 1 8 -8 Z" fill="#fff3e0" stroke="#e65100"/>
+  <text x="625" y="251.4" fill="#d9d9d9" text-anchor="middle">Staggered alternative</text>
+  <text x="625" y="268.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Edge Perks at 5/5, Triangle at 7/7/7</text>
+  <line x1="306" y1="71.5" x2="474" y2="71.5" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r3d8f9009-arrow-5c5c7c)"/>
+  <rect x="326" y="46.5" width="128" height="19" fill="#111111"/>
+  <text x="390" y="60.9" fill="#d9d9d9" text-anchor="middle">raise 3rd stat</text>
+  <line x1="776" y1="71.5" x2="944" y2="71.5" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r3d8f9009-arrow-5c5c7c)"/>
+  <rect x="804.5" y="46.5" width="111" height="19" fill="#111111"/>
+  <text x="860" y="60.9" fill="#d9d9d9" text-anchor="middle">instant jump</text>
+  <path d="M 173 103 L 173 254.5 L 481 254.5" fill="none" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r3d8f9009-arrow-5c5c7c)"/>
+  <rect x="195.75" y="260.5" width="111" height="19" fill="#111111"/>
+  <text x="251.25" y="274.9" fill="#d9d9d9" text-anchor="middle">if staggered</text>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>Keeping 6/6/6 as a dramatic 'complete the triangle -&gt; all 3 Edge Perks + Centre Capstone pop together' payoff is cleaner to explain on a single card than two separate thresholds. What would change my mind: if you want hybrid builds to graduate cleanly from 1 -&gt; 2 -&gt; 3 Edge Perks over a run.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-stat-steps-two-perks" value="keep-666-jackpot" data-label="Keep 6+/6+ Edge Perks &amp; 6/6/6 Triangle as a simultaneous all-3 payoff" data-key="a"><span><kbd>a</kbd> Keep 6+/6+ Edge Perks &amp; 6/6/6 Triangle as a simultaneous all-3 payoff<span class="loc">~10 LOC</span><span class="tag">recommended</span><span class=sub>Clean mental model: specialize into 1 Corner (15), 1 Edge (6/6), or complete the whole Triangle (6/6/6).</span><span class=sub><b>Then:</b> Zero sim changes; optionally clarify the 6/6/6 payoff on the Camp Train card.</span></span></label><label class="opt"><input type="radio" name="q-stat-steps-two-perks" value="stagger-55-777" data-label="Stagger thresholds (Edge Perks at 5/5, Triangle at 7/7/7)" data-key="s"><span><kbd>s</kbd> Stagger thresholds (Edge Perks at 5/5, Triangle at 7/7/7)<span class="loc">~55 LOC</span><span class=sub>Lets hybrid builds reach 1 Edge Perk early, then 2, then earn Triangle at 7/7/7.</span><span class=sub><b>Then:</b> We update thresholds in src/stats.gleam + UI badges/tests and disclose replay drift.</span></span></label><label class="opt defer"><input type="radio" name="q-stat-steps-two-perks" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="stat-steps-two-perks" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="stat-steps-two-perks">Clear</button></div></section><section class="card" id="q-late-zone-platinum-and-bosses" data-qid="late-zone-platinum-and-bosses" data-type="single" data-title="Late-zone Platinum drop-off &amp; boss outliers (TRIP-85, TRIP-384)" data-rec="ease-late-pars-then-remeasure"><div class="head"><span class="num">3</span><h3>Late-zone Platinum drop-off &amp; boss outliers (TRIP-85, TRIP-384)</h3></div><div class="why"><span class="lbl">Zoom out</span><p>TRIP-682 found that Castle (21% &gt;=Gold, 1.8% Plat, 2.4 SP/zone) and Spire (6.7% &gt;=Gold, 1.7% Plat, 1.8 SP/zone) starve late SP compared to Forest (96% &gt;=Gold, 75% Plat, 9.5 SP). Meanwhile, corrected boss medians are close to the 60s target (44.6 / 46.5 / 59.6 s), with Wizard Foreman burst (10.7 s) and Alchemist Catalyst+2-bounce dummy DPS (5.66x) as speed outliers.</p></div><div class="body"><p>Now that TRIP-688 fixed the bot Campfire deadlock, attack tapping, and boss weapon materials, we can either re-run a clean 2nd-pass balance baseline on real entry builds first, ease Castle/Spire Platinum par timers right away, or hold all combat tuning until live human playtests.</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="1396" height="143" viewBox="0 0 1396 143" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Zone Platinum drop-off &amp; SP earned per zone (TRIP-682)</title>
+  <defs>
+    <marker id="r92ef1241-arrow-5c5c7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c5c7c"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1396" height="143" fill="#111111"/>
+  <path d="M48 40 H276 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="162" y="68.4" fill="#d9d9d9" text-anchor="middle">Forest</text>
+  <text x="162" y="85.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">96% &gt;=Gold · 75% Plat · 9.5 SP</text>
+  <path d="M412 40 H597 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H412 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="504.5" y="68.4" fill="#d9d9d9" text-anchor="middle">Mine</text>
+  <text x="504.5" y="85.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">7.5 SP/zone · boss 46.5s</text>
+  <path d="M733 40 H969 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H733 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#fff3e0" stroke="#e65100"/>
+  <text x="851" y="68.4" fill="#d9d9d9" text-anchor="middle">Castle</text>
+  <text x="851" y="85.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">21% &gt;=Gold · 1.8% Plat · 2.4 SP</text>
+  <path d="M1105 40 H1348 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H1105 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#ffebee" stroke="#c62828"/>
+  <text x="1226.5" y="68.4" fill="#d9d9d9" text-anchor="middle">Spire</text>
+  <text x="1226.5" y="85.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">6.7% &gt;=Gold · 1.7% Plat · 1.8 SP</text>
+  <line x1="284" y1="71.5" x2="404" y2="71.5" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r92ef1241-arrow-5c5c7c)"/>
+  <line x1="605" y1="71.5" x2="725" y2="71.5" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r92ef1241-arrow-5c5c7c)"/>
+  <line x1="977" y1="71.5" x2="1097" y2="71.5" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r92ef1241-arrow-5c5c7c)"/>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>Easing Castle/Spire Gold &amp; Platinum par timers directly fixes the late-run SP drought (which makes Zone 3-4 builds feel static) while keeping boss HP &amp; class damage stable until we re-measure real entry builds with the newly fixed bot. What would change my mind: if you want Spire Platinum to stay ultra-rare (~2%) or want to nerf Catalyst/Wizard immediately.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-late-zone-platinum-and-bosses" value="ease-late-pars-then-remeasure" data-label="Ease Castle &amp; Spire Gold/Platinum par timers; hold boss/Catalyst nerfs for a clean re-measure" data-key="a"><span><kbd>a</kbd> Ease Castle &amp; Spire Gold/Platinum par timers; hold boss/Catalyst nerfs for a clean re-measure<span class="loc">~45 LOC</span><span class="tag">recommended</span><span class=sub>Restores late-run SP flow in Zones 3-4 without premature boss HP or class damage nerfs.</span><span class=sub><b>Then:</b> We widen Castle/Spire par thresholds slightly, re-run the fixed bot/measure suite, and report updated SP &amp; TTK tables.</span></span></label><label class="opt"><input type="radio" name="q-late-zone-platinum-and-bosses" value="tune-pars-and-outliers" data-label="Ease Castle/Spire pars AND trim Wizard Foreman burst + Alchemist Catalyst stacking" data-key="s"><span><kbd>s</kbd> Ease Castle/Spire pars AND trim Wizard Foreman burst + Alchemist Catalyst stacking<span class="loc">~110 LOC</span><span class=sub>Addresses both late-zone SP starvation and the two biggest measured DPS outliers in one pass.</span><span class=sub><b>Then:</b> We adjust Castle/Spire pars plus Catalyst/Wizard burst math in src/ with full balance tests and replay-drift note.</span></span></label><label class="opt"><input type="radio" name="q-late-zone-platinum-and-bosses" value="hold-until-human-runs" data-label="Keep all balance numbers as-is until we collect live human runs" data-key="d"><span><kbd>d</kbd> Keep all balance numbers as-is until we collect live human runs<span class="loc">~0 LOC</span><span class=sub>Avoids tuning on bot proxies; uses the newly fixed measure tools strictly for observation.</span><span class=sub><b>Then:</b> Zero combat/par changes.</span></span></label><label class="opt defer"><input type="radio" name="q-late-zone-platinum-and-bosses" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="late-zone-platinum-and-bosses" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="late-zone-platinum-and-bosses">Clear</button></div></section><section class="card" id="q-spire-bats-ranged" data-qid="spire-bats-ranged" data-type="single" data-title="Spire Bats &amp; ranged survivability (TRIP-333)" data-rec="targeted-ranged-help"><div class="head"><span class="num">4</span><h3>Spire Bats &amp; ranged survivability (TRIP-333)</h3></div><div class="why"><span class="lbl">Zoom out</span><p>In equalized 400 HP Spire Flyer rooms (TRIP-682), Hunter cleared 2/8 and Sorcerer 4/8 vs Melee 19/32 and Paladin 8/8 (46.2 mean dmg). In mixed Spire rooms, low starting HP + angled dive pressure made ranged builds die far more often than melee.</p></div><div class="body"><p>Because Paladin already cruises through Spire Flyers (8/8, 46.2 dmg), a blanket bat nerf would make Spire trivial for melee/tanks. The gap is specifically ranged anti-air reach / survival.</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="698" height="461" viewBox="0 0 698 461" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Spire Flyers-only survival at equalized 400 HP (TRIP-682)</title>
+  <defs>
+    <marker id="rd6ac8850-arrow-5c5c7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c5c7c"/>
+    </marker>
+    <mask id="rd6ac8850-cut-1" maskUnits="userSpaceOnUse" x="0" y="0" width="698" height="461">
+      <rect x="0" y="0" width="698" height="461" fill="white"/>
+      <circle cx="178.67" cy="230.5" r="6.2" fill="black"/>
+    </mask>
+  </defs>
+  <rect x="0" y="0" width="698" height="461" fill="#111111"/>
+  <path d="M48 40 H240 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#fff3e0" stroke="#e65100"/>
+  <text x="144" y="68.4" fill="#d9d9d9" text-anchor="middle">Spire Flyer Room</text>
+  <text x="144" y="85.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">8 seeds, equalized 400 HP</text>
+  <path d="M424 40 H602 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H424 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#ffebee" stroke="#c62828"/>
+  <text x="513" y="68.4" fill="#d9d9d9" text-anchor="middle">Hunter: 2/8 cleared</text>
+  <text x="513" y="85.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Low anti-air angle &amp; HP</text>
+  <path d="M417 199 H609 a8 8 0 0 1 8 8 V254 a8 8 0 0 1 -8 8 H417 a8 8 0 0 1 -8 -8 V207 a8 8 0 0 1 8 -8 Z" fill="#fff3e0" stroke="#e65100"/>
+  <text x="513" y="227.4" fill="#d9d9d9" text-anchor="middle">Sorcerer: 4/8 cleared</text>
+  <text x="513" y="244.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Vulnerable to dive swarms</text>
+  <path d="M376.5 358 H649.5 a8 8 0 0 1 8 8 V413 a8 8 0 0 1 -8 8 H376.5 a8 8 0 0 1 -8 -8 V366 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="513" y="386.4" fill="#d9d9d9" text-anchor="middle">Melee avg: 19/32 · Paladin: 8/8</text>
+  <text x="513" y="403.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Paladin took 46.2 mean dmg</text>
+  <line x1="248" y1="71.5" x2="416" y2="71.5" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#rd6ac8850-arrow-5c5c7c)"/>
+  <rect x="297.5" y="46.5" width="69" height="19" fill="#111111"/>
+  <text x="332" y="60.9" fill="#d9d9d9" text-anchor="middle">hardest</text>
+  <path d="M 109.33 103 L 109.33 230.5 L 409 230.5" fill="none" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#rd6ac8850-arrow-5c5c7c)"/>
+  <path d="M 178.67 103 L 178.67 389.5 L 368.5 389.5" fill="none" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#rd6ac8850-arrow-5c5c7c)" mask="url(#rd6ac8850-cut-1)"/>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>Targeted anti-air/survivability help for Hunter &amp; Sorcerer closes the ranged gap without making Spire too easy for Paladin and melee classes. What would change my mind: if Spire bats also feel annoying to melee players in human playtests.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-spire-bats-ranged" value="targeted-ranged-help" data-label="Help ranged anti-air/survivability (Hunter &amp; Sorcerer) instead of globally nerfing bats" data-key="a"><span><kbd>a</kbd> Help ranged anti-air/survivability (Hunter &amp; Sorcerer) instead of globally nerfing bats<span class="loc">~65 LOC</span><span class="tag">recommended</span><span class=sub>Keeps Spire dangerous for melee while making Flyer rooms fair for Hunter/Sorcerer.</span><span class=sub><b>Then:</b> We tune Hunter/Sorcerer upward aim cone or base survivability and verify Spire Flyer clear rates.</span></span></label><label class="opt"><input type="radio" name="q-spire-bats-ranged" value="global-bat-nerf" data-label="Soften Spire bat dive speed / damage globally" data-key="s"><span><kbd>s</kbd> Soften Spire bat dive speed / damage globally<span class="loc">~35 LOC</span><span class=sub>Reduces Spire bat frustration across all 15 classes at once.</span><span class=sub><b>Then:</b> We tune Spire bat parameters in src/enemy.gleam and re-check melee + ranged clear rates.</span></span></label><label class="opt"><input type="radio" name="q-spire-bats-ranged" value="keep-spire-punishing" data-label="Keep Spire bats as-is (let Spire stay brutal)" data-key="d"><span><kbd>d</kbd> Keep Spire bats as-is (let Spire stay brutal)<span class="loc">~0 LOC</span><span class=sub>Preserves Zone 4's current lethality until more human playtests.</span><span class=sub><b>Then:</b> No Spire bat changes.</span></span></label><label class="opt defer"><input type="radio" name="q-spire-bats-ranged" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="spire-bats-ranged" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="spire-bats-ranged">Clear</button></div></section><section class="card" id="q-steam-cloud-and-web-store" data-qid="steam-cloud-and-web-store" data-type="single" data-title="Steam Cloud save conflicts &amp; web-hosted Store/Demo sharing (TRIP-684)" data-rec="semantic-merge-and-offline-store"><div class="head"><span class="num">5</span><h3>Steam Cloud save conflicts &amp; web-hosted Store/Demo sharing (TRIP-684)</h3></div><div class="why"><span class="lbl">Zoom out</span><p>TRIP-684 confirmed the desktop Electron Store build (app://) makes 0 network requests, and PR #550 added startup Steam achievement sync + 44-feat manifest export. Two Steam/Store policy calls remain.</p></div><div class="body"><p>1. desktop/saves.js currently resolves Steam Cloud conflicts via wall-clock timestamp (newest wins), so offline play on Steam Deck + desktop can overwrite newly unlocked classes, achievements, or Delta. 2. On desktop (app://), #start-share is already disabled; if you also host the Store/Demo build on https:// (e.g. itch.io), should STORE_BUILD=true hide #start-share / /api/triangle-runs there too?</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="382" viewBox="0 0 1000 382" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Steam Cloud conflict: LWW today vs semantic merge</title>
+  <defs>
+    <marker id="r39b58a74-arrow-5c5c7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c5c7c"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="382" fill="#111111"/>
+  <path d="M48 40 H458 a8 8 0 0 1 8 8 V207 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#f5f5f5" stroke="#616161"/>
+  <text x="148" y="68.4" fill="#d9d9d9" text-anchor="start">Two offline saves diverge</text>
+  <path d="M62 83 H444 a8 8 0 0 1 8 8 V122 a8 8 0 0 1 -8 8 H62 a8 8 0 0 1 -8 -8 V91 a8 8 0 0 1 8 -8 Z" fill="#191728" stroke="#4f5367"/>
+  <text x="253" y="111.4" fill="#d9d9d9" text-anchor="middle">Steam Deck: +2 achievements, +40 Delta</text>
+  <path d="M62 154 H444 a8 8 0 0 1 8 8 V193 a8 8 0 0 1 -8 8 H62 a8 8 0 0 1 -8 -8 V162 a8 8 0 0 1 8 -8 Z" fill="#191728" stroke="#4f5367"/>
+  <text x="253" y="182.4" fill="#d9d9d9" text-anchor="middle">Desktop PC: unlocks Alchemist, clears Peak 2</text>
+  <path d="M666 96 H952 a8 8 0 0 1 8 8 V151 a8 8 0 0 1 -8 8 H666 a8 8 0 0 1 -8 -8 V104 a8 8 0 0 1 8 -8 Z" fill="#ffebee" stroke="#c62828"/>
+  <text x="809" y="124.4" fill="#d9d9d9" text-anchor="middle">Today: newest(at) LWW</text>
+  <text x="809" y="141.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Newer timestamp overwrites entire save</text>
+  <path d="M673 279 H945 a8 8 0 0 1 8 8 V334 a8 8 0 0 1 -8 8 H673 a8 8 0 0 1 -8 -8 V287 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="809" y="307.4" fill="#d9d9d9" text-anchor="middle">Proposed: semantic merge</text>
+  <text x="809" y="324.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Union feats/unlocks + max best/Delta</text>
+  <line x1="466" y1="127.5" x2="658" y2="127.5" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r39b58a74-arrow-5c5c7c)"/>
+  <rect x="536" y="102.5" width="52" height="19" fill="#111111"/>
+  <text x="562" y="116.9" fill="#d9d9d9" text-anchor="middle">today</text>
+  <path d="M 253 215 L 253 310.5 L 665 310.5" fill="none" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r39b58a74-arrow-5c5c7c)"/>
+  <rect x="372.25" y="316.5" width="78" height="19" fill="#111111"/>
+  <text x="411.25" y="330.9" fill="#d9d9d9" text-anchor="middle">proposed</text>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>A small pure semantic merge (union achievements/unlocks/feats, max best/Delta) eliminates silent Steam Deck progress loss before launch, and disabling #start-share in STORE_BUILD=true makes web-hosted Store/Demo builds 100% offline-clean too. What would change my mind: if you want opt-in telemetry from an itch.io web demo.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-steam-cloud-and-web-store" value="semantic-merge-and-offline-store" data-label="Add semantic Steam Cloud merge AND make STORE_BUILD=true 100% offline on web too" data-key="a"><span><kbd>a</kbd> Add semantic Steam Cloud merge AND make STORE_BUILD=true 100% offline on web too<span class="loc">~95 LOC</span><span class="tag">recommended</span><span class=sub>Protects Steam Deck + PC offline saves from clobbering and strips #start-share from web Store/Demo builds.</span><span class=sub><b>Then:</b> We implement semantic merge in desktop/saves.js (+ tests) and gate canShare on !STORE_BUILD.</span></span></label><label class="opt"><input type="radio" name="q-steam-cloud-and-web-store" value="semantic-merge-keep-web-share" data-label="Add semantic Steam Cloud merge, but keep opt-in #start-share on web Store/Demo" data-key="s"><span><kbd>s</kbd> Add semantic Steam Cloud merge, but keep opt-in #start-share on web Store/Demo<span class="loc">~80 LOC</span><span class=sub>Protects Steam Cloud saves while still collecting opt-in run logs if you host a web demo.</span><span class=sub><b>Then:</b> We implement semantic merge in desktop/saves.js (+ tests); leave canShare unchanged on <a href="https://." target="_blank" rel="noopener">https://.</a></span></span></label><label class="opt"><input type="radio" name="q-steam-cloud-and-web-store" value="keep-lww-for-ea" data-label="Keep timestamp LWW for now; prioritize Steamworks App ID &amp; store page assets" data-key="d"><span><kbd>d</kbd> Keep timestamp LWW for now; prioritize Steamworks App ID &amp; store page assets<span class="loc">~0 LOC</span><span class=sub>Zero code changes until Steamworks Partner setup is active.</span><span class=sub><b>Then:</b> No desktop/saves.js or canShare changes.</span></span></label><label class="opt defer"><input type="radio" name="q-steam-cloud-and-web-store" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="steam-cloud-and-web-store" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="steam-cloud-and-web-store">Clear</button></div></section><section class="card" id="q-perf-gc-and-display-toggles" data-qid="perf-gc-and-display-toggles" data-type="single" data-title="Next perf &amp; Steam Deck polish pass: GC churn, Display toggles, Feat Board gamepad focus" data-rec="gc-pass-plus-deck-ux"><div class="head"><span class="num">6</span><h3>Next perf &amp; Steam Deck polish pass: GC churn, Display toggles, Feat Board gamepad focus</h3></div><div class="why"><span class="lbl">Zoom out</span><p>Real-GPU bench on RX 9060 XT measured only 0.43 ms GPU in Spire 50 with all effects on (~2.6 ms est. Steam Deck) and 35/35 deterministic replays. The main remaining runtime blemish is 34-45 MB/s JS heap churn (occasional 34 ms major-GC pauses in Castle/Spire) plus two minor UX rough edges.</p></div><div class="body"><p>1. Heavy rooms convert Gleam lists via 78 .toArray() call sites in renderers (~570 KB/frame alloc). 2. Turning off only Colour grade while Bloom stays on saves ~0 ms GPU because both share one full-screen FBO copy in lab-post.js. 3. Feat Board (featboard.js:49) still shows earned achievement descriptions via hover-only title tooltips (unreadable on gamepad).</p></div><figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="454" height="461" viewBox="0 0 454 461" font-family="'DejaVu Sans Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace" font-size="14px">
+  <title>Real-GPU Frame Budget on RX 9060 XT -&gt; Deck est. (TRIP-684)</title>
+  <defs>
+    <marker id="r37031e18-arrow-5c5c7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c5c7c"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="454" height="461" fill="#111111"/>
+  <path d="M98.5 40 H355.5 a8 8 0 0 1 8 8 V95 a8 8 0 0 1 -8 8 H98.5 a8 8 0 0 1 -8 -8 V48 a8 8 0 0 1 8 -8 Z" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="227" y="68.4" fill="#d9d9d9" text-anchor="middle">GPU Render (Spire 50, all on)</text>
+  <text x="227" y="85.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">0.43 ms RX 9060 XT -&gt; ~2.6 ms Deck</text>
+  <path d="M48 199 H406 a8 8 0 0 1 8 8 V254 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V207 a8 8 0 0 1 8 -8 Z" fill="#fff3e0" stroke="#e65100"/>
+  <text x="227" y="227.4" fill="#d9d9d9" text-anchor="middle">Bloom + Colour Grade FBO</text>
+  <text x="227" y="244.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">Shared pass: turning off Grade alone saves ~0 ms</text>
+  <path d="M48 358 H406 a8 8 0 0 1 8 8 V413 a8 8 0 0 1 -8 8 H48 a8 8 0 0 1 -8 -8 V366 a8 8 0 0 1 8 -8 Z" fill="#fff3e0" stroke="#e65100"/>
+  <text x="227" y="386.4" fill="#d9d9d9" text-anchor="middle">JS Heap Alloc (Castle/Spire)</text>
+  <text x="227" y="403.2" fill="#8b8b8b" font-size="12px" text-anchor="middle">34-45 MB/s -&gt; 60-107 MB GC pauses (34 ms spikes)</text>
+  <line x1="227" y1="103" x2="227" y2="199" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r37031e18-arrow-5c5c7c)"/>
+  <rect x="228" y="141.5" width="111" height="19" fill="#111111"/>
+  <text x="283.5" y="155.9" fill="#d9d9d9" text-anchor="middle">coupled pass</text>
+  <line x1="227" y1="262" x2="227" y2="358" stroke="#5c5c7c" stroke-width="1.6" marker-end="url(#r37031e18-arrow-5c5c7c)"/>
+  <rect x="228" y="300.5" width="136" height="19" fill="#111111"/>
+  <text x="296" y="314.9" fill="#d9d9d9" text-anchor="middle">main bottleneck</text>
+</svg>
+</figure><div class="why"><span class="lbl">Why the recommendation</span><p>Fixing Feat Board gamepad tooltips + annotating/grouping Bloom &amp; Colour grade takes ~60 LOC and directly improves Steam Deck Verified feel; doing a targeted zero-alloc renderer pass cuts the 34 ms GC spikes before Next Fest. What would change my mind: if you'd rather test on a physical Steam Deck first to see whether GC pauses are even noticeable there.</p></div><div class="opts"><label class="opt"><input type="radio" name="q-perf-gc-and-display-toggles" value="gc-pass-plus-deck-ux" data-label="Do a targeted zero-alloc renderer pass + Feat Board gamepad rules + note coupled Bloom/Grade" data-key="a"><span><kbd>a</kbd> Do a targeted zero-alloc renderer pass + Feat Board gamepad rules + note coupled Bloom/Grade<span class="loc">~180 LOC</span><span class="tag">recommended</span><span class=sub>Cuts the 34 ms GC spikes and finishes the last gamepad hover-only text gap before Next Fest.</span><span class=sub><b>Then:</b> We iterate Gleam lists directly in hot renderers, add gamepad selection on Feat Board, and clarify Display toggles.</span></span></label><label class="opt"><input type="radio" name="q-perf-gc-and-display-toggles" value="deck-ux-only-test-hw-first" data-label="Fix Feat Board gamepad rules + Display toggle note now; defer GC optimization until real Steam Deck testing" data-key="s"><span><kbd>s</kbd> Fix Feat Board gamepad rules + Display toggle note now; defer GC optimization until real Steam Deck testing<span class="loc">~60 LOC</span><span class=sub>Fixes the definite Steam Deck UX gap immediately without touching hot renderer loops prematurely.</span><span class=sub><b>Then:</b> We update featboard.js + Options Display note (~60 LOC) and save renderer GC work for physical Deck profiling.</span></span></label><label class="opt"><input type="radio" name="q-perf-gc-and-display-toggles" value="leave-as-is-ship-steamworks" data-label="Leave as-is; move straight to Steamworks Partner App ID &amp; store page assets" data-key="d"><span><kbd>d</kbd> Leave as-is; move straight to Steamworks Partner App ID &amp; store page assets<span class="loc">~0 LOC</span><span class=sub>Game already passes 60 fps budget and all 3 Playwright gamepad harnesses.</span><span class=sub><b>Then:</b> No further renderer or UI changes before Steamworks setup.</span></span></label><label class="opt defer"><input type="radio" name="q-perf-gc-and-display-toggles" value="defer" data-label="Defer: need more information" data-key="?"><span><kbd>?</kbd> Defer: I need more information (say what in the note)</span></label></div><textarea data-note="perf-gc-and-display-toggles" rows="2" placeholder="Note (optional). With nothing selected, the note is your answer."></textarea><div class="row"><span class="qstate"></span><button type="button" class="ghost" data-clear="perf-gc-and-display-toggles">Clear</button></div></section>
+<section class="card"><div class="head"><span class="num">+</span><h3>Anything else?</h3></div>
+<textarea data-note="_general" rows="3" placeholder="Optional."></textarea></section>
+<section class="card" id="outcard" hidden><div class="head"><h3>Your answers</h3></div>
+<p>If copying failed, select this text and copy it.</p><textarea id="out" readonly></textarea></section>
+</div>
+<div class="bar"><div class="in"><span id="status"></span>
+<button type="button" id="send">Send answers</button> <button type="button" id="copy" class="ghost">Copy answers as JSON (⌘C)</button></div></div>
+<dialog id="keys"><h3>Keyboard</h3><table>
+<tr><td><kbd>a</kbd> <kbd>s</kbd> <kbd>d</kbd> <kbd>f</kbd> <kbd>g</kbd> <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Pick the 1st-9th option of the highlighted question. Single choice moves on to the next unanswered question; multi choice toggles and stays.</td></tr>
+<tr><td><kbd>?</kbd></td><td>Defer the highlighted question</td></tr>
+<tr><td><kbd>n</kbd></td><td>Open the highlighted question's note</td></tr>
+<tr><td><kbd>N</kbd></td><td>Open the note of the question you just answered</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Leave a note (the highlight returns to the first unanswered question)</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous question, from a note too</td></tr>
+<tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Next / previous question</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>K</kbd></td><td>Open or close this sheet</td></tr>
+<tr><td><kbd>⌘</kbd><kbd>C</kbd></td><td>Copy the answers as JSON (when no text is selected and you are not in a note)</td></tr>
+</table><p class="keys">The highlighted question is the first unanswered one, until you move.</p>
+<div class="row"><span></span><button type="button" class="ghost" id="keys-close">Close</button></div></dialog>
+<script id="meta" type="application/json">{"form": "dec22-audit-decisions", "spec": "4045a624cf", "ids": ["duelist-identity", "stat-steps-two-perks", "late-zone-platinum-and-bosses", "spire-bats-ranged", "steam-cloud-and-web-store", "perf-gc-and-display-toggles"]}</script>
+<script>
+(function () {
+  var META = JSON.parse(document.getElementById("meta").textContent);
+  var KEY = "decision-form:" + META.form + ":" + META.spec, store = null;
+  try { store = window.localStorage; store.getItem("x"); } catch (e) { store = null; }
+  var cards = Array.prototype.slice.call(document.querySelectorAll("section[data-qid]"));
+  function inputs(id) { return document.querySelectorAll('input[name="q-' + CSS.escape(id) + '"]'); }
+  function checked(id) { return Array.prototype.filter.call(inputs(id), function (x) { return x.checked; }); }
+  function note(id) { var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]');
+    return t ? t.value.replace(/^(\s*\n)+/, "").replace(/\s+$/, "") : ""; }
+  function card(id) { return document.getElementById("q-" + id); }
+  function state(id) { var c = checked(id), n = note(id);
+    if (c.some(function (x) { return x.value === "defer"; })) return "deferred";
+    return (c.length || n) ? "done" : "open"; }
+  function answer(id) {
+    var el = card(id), c = checked(id), n = note(id), rec = el.dataset.rec ? el.dataset.rec.split(",") : [];
+    var a = { title: el.dataset.title };
+    if (el.dataset.type === "multi") {
+      a.keys = c.map(function (x) { return x.dataset.key; });
+      a.choices = c.map(function (x) { return x.value; });
+      a.labels = c.map(function (x) { return x.dataset.label; });
+    } else if (el.dataset.type === "single") {
+      if (c.length) a.key = c[0].dataset.key;
+      a.choice = c.length ? c[0].value : (n ? "other" : null);
+      if (c.length) a.label = c[0].dataset.label;
+    }
+    if (rec.length) { a.recommended = el.dataset.type === "multi" ? rec : rec[0];
+      a.followed_recommendation = el.dataset.type === "multi"
+        ? JSON.stringify((a.choices || []).slice().sort()) === JSON.stringify(rec.slice().sort())
+        : a.choice === rec[0]; }
+    if (n) a.note = n;
+    return a; }
+  function json() { var answers = {}; META.ids.forEach(function (id) { answers[id] = answer(id); });
+    var out = { form: META.form, spec: META.spec, answered_at: new Date().toISOString(), answers: answers };
+    var g = note("_general"); if (g) out.note = g;
+    out.summary = { answered: META.ids.filter(function (id) { return state(id) === "done"; }).length,
+      deferred: META.ids.filter(function (id) { return state(id) === "deferred"; }),
+      unanswered: META.ids.filter(function (id) { return state(id) === "open"; }) };
+    return JSON.stringify(out, null, 2); }
+  // What the copy button gives: one line per question, `*` where the pick is not the recommendation, unanswered ones left out;
+  // a note's further lines follow indented by two spaces.
+  function compact() {
+    var lines = ["form " + META.form + " spec " + META.spec];
+    META.ids.forEach(function (id) { var a = answer(id), pick;
+      if (a.choices) pick = a.choices.length ? a.choices.join(",") : (a.note ? "other" : "-");
+      else if (a.choice === undefined) pick = a.note ? "text" : "-";
+      else pick = a.choice == null ? "-" : a.choice;
+      var off = a.recommended !== undefined && pick !== "-" && pick !== "defer" && pick !== "other" && !a.followed_recommendation;
+      if (pick === "-") return;
+      lines.push(id + ": " + pick + (off ? " *" : "") + (a.note ? " - " + a.note.replace(/\n/g, "\n  ") : "")); });
+    var g = note("_general"); if (g) lines.push("note: " + g.replace(/\n/g, "\n  "));
+    return lines.join("\n"); }
+  function snapshot() { var s = {};
+    META.ids.forEach(function (id) { s[id] = { c: checked(id).map(function (x) { return x.value; }), n: note(id) }; });
+    s._general = note("_general"); return JSON.stringify(s); }
+  // ?answers= mirrors the page, so the URL can be shared as a partly filled form.
+  // It is deflated and base64url-encoded: URL-escaped JSON is ~3x longer.
+  function pack(s) { return new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("deflate-raw")))
+    .arrayBuffer().then(function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }); }
+  function unpack(v) { var b = atob(v.replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
+  // Debounced: Safari throws once replaceState runs ~100 times in 10s, which typing a note would hit.
+  // seq keeps a slow, older pack from overwriting a newer one.
+  var timer = null, seq = 0;
+  function setParam() { clearTimeout(timer); timer = null; var mine = ++seq;
+    pack(snapshot()).then(function (v) { if (mine !== seq) return;
+      var u = new URL(location.href); u.searchParams.set("answers", v); history.replaceState(null, "", u); }); }
+  function save() { clearTimeout(timer); timer = setTimeout(setParam, 300);
+    if (!store) return; try { store.setItem(KEY, snapshot()); } catch (e) {} }
+  function load(raw) { try { var s = JSON.parse(raw);
+    META.ids.forEach(function (id) { if (!s[id]) return;
+      inputs(id).forEach(function (x) { x.checked = s[id].c.indexOf(x.value) >= 0; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = s[id].n || ""; });
+    var g = document.querySelector('textarea[data-note="_general"]'); if (g && s._general) g.value = s._general;
+  } catch (e) {} }
+  function refresh() { var done = 0, def = 0;
+    META.ids.forEach(function (id) { var st = state(id);
+      if (st === "done") done++; if (st === "deferred") def++;
+      document.querySelectorAll('[data-nav="' + CSS.escape(id) + '"]').forEach(function (a) {
+        a.classList.toggle("done", st === "done"); a.classList.toggle("deferred", st === "deferred"); });
+      card(id).classList.toggle("done", st === "done"); card(id).classList.toggle("deferred", st === "deferred");
+      var q = card(id).querySelector(".qstate"); q.textContent = st === "open" ? "" : st; });
+    document.getElementById("status").textContent = done + " answered, " + def + " deferred, "
+      + (META.ids.length - done - def) + " open of " + META.ids.length;
+    save(); }
+  function here(id) { document.querySelectorAll("aside.minimap a").forEach(function (a) {
+      a.classList.toggle("current", a.dataset.nav === id); }); }
+  // While scrolling, the current question is the first card whose bottom is still below the sticky bar.
+  var ticking = false;
+  function follow() { ticking = false;
+    var top = cards.filter(function (c) { return c.getBoundingClientRect().bottom > 80; })[0];
+    if (top) here(top.dataset.qid); }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(follow); } },
+    { passive: true });
+  follow();
+  // A radio cannot be unchecked by a click, so remember whether it was checked before the click.
+  var was = null;
+  document.addEventListener("pointerdown", function (e) { var l = e.target.closest && e.target.closest("label.opt");
+    var r = l && l.querySelector("input[type=radio]"); was = r && r.checked ? r : null; });
+  document.addEventListener("click", function (e) {
+    var clear = e.target.closest && e.target.closest("[data-clear]");
+    if (clear) { var id = clear.dataset.clear; inputs(id).forEach(function (x) { x.checked = false; });
+      var t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]'); if (t) t.value = ""; refresh(); return; }
+    var l = e.target.closest && e.target.closest("label.opt"), r = l && l.querySelector("input[type=radio]");
+    if (r && was === r) { setTimeout(function () { r.checked = false; refresh(); }, 0); } was = null; });
+  document.addEventListener("change", refresh);
+  document.addEventListener("input", refresh);
+  document.getElementById("copy").addEventListener("click", function () {
+    var t = compact(), out = document.getElementById("out"), status = document.getElementById("status");
+    out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    function fallback() { out.focus(); out.select(); status.textContent = "Copy failed: select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { status.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else fallback(); });
+  document.getElementById("send").addEventListener("click", function () {
+    var t = compact(), btn = this, st = document.getElementById("status");
+    if (t.split("\n").length < 2) { st.textContent = "Pick at least one answer first."; return; }
+    btn.disabled = true; st.textContent = "Sending…"; setParam();
+    fetch("/api/three-corners-answers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ form: META.form, answers: { text: t } }) })
+      .then(function (r) { if (!r.ok) throw new Error("the server said " + r.status); st.textContent = "Sent. Thanks! You can change answers and send again; the newest counts."; })
+      .catch(function (e) { st.textContent = "Send failed (" + e.message + "). Use Copy and paste it to hq."; })
+      .then(function () { btn.disabled = false; }); });
+  // Keyboard. The target is the question you moved to with j/k; otherwise the first unanswered one.
+  // a s d f g h j k l pick that question's nth option (multi: toggle, and stay until an arrow key), ? defers it, n opens its note.
+  // After answering a single-choice question, the target moves on to the next unanswered one.
+  var cur = -1;
+  function firstOpen() { for (var i = 0; i < cards.length; i++) if (state(cards[i].dataset.qid) === "open") return i; return -1; }
+  function target() { return cur >= 0 ? cur : firstOpen(); }
+  function mark(scroll) { var t = target();
+    cards.forEach(function (c, j) { c.classList.toggle("focus", j === t); });
+    if (t >= 0) here(cards[t].dataset.qid);
+    if (scroll && t >= 0) cards[t].scrollIntoView({ block: "center", behavior: "smooth" }); }
+  var last = -1;
+  function pick(input) { var c = input.closest("section[data-qid]"); last = cards.indexOf(c);
+    if (input.type === "checkbox") { input.checked = !input.checked; cur = cards.indexOf(c); refresh(); mark(false); return; }
+    input.checked = true; refresh(); cur = -1; mark(true); }
+  // Cmd/Ctrl+C with nothing selected (and not in a note) copies the answers, the same as the button.
+  document.addEventListener("copy", function (e) {
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "TEXTAREA" || tag === "INPUT" || String(window.getSelection()) !== "") return;
+    var t = compact(); e.clipboardData.setData("text/plain", t); e.preventDefault();
+    var out = document.getElementById("out"); out.value = t; document.getElementById("outcard").hidden = false; setParam();
+    var open = META.ids.filter(function (id) { return state(id) === "open"; }).length;
+    document.getElementById("status").textContent = "Copied" + (open ? " (" + open + " still open)" : "") + ". Paste it into the chat."; });
+  var sheet = document.getElementById("keys");
+  document.getElementById("keys-close").addEventListener("click", function () { sheet.close(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+      if (sheet.open) sheet.close(); else sheet.showModal(); e.preventDefault(); return; }
+    if (sheet.open) return;
+    // Tab / Shift+Tab move the highlight one question, from a note too (leaving it).
+    if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.target.tagName === "TEXTAREA") e.target.blur();
+      var from = target() < 0 ? (e.shiftKey ? cards.length : -1) : target();
+      cur = Math.max(0, Math.min(cards.length - 1, from + (e.shiftKey ? -1 : 1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "Escape" && e.target.tagName === "TEXTAREA") { e.target.blur(); cur = -1; mark(true); return; }
+    if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = target();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { var base = t < 0 ? 0 : t;
+      cur = Math.max(0, Math.min(cards.length - 1, base + (e.key === "ArrowDown" ? 1 : -1))); mark(true); e.preventDefault(); return; }
+    if (e.key === "N" && last >= 0) { var lt = cards[last].querySelector("textarea"); if (lt) { cur = last; mark(true); lt.focus(); e.preventDefault(); } return; }
+    if (t < 0) return;
+    var el = cards[t];
+    if (e.key === "n") { var ta = el.querySelector("textarea"); if (ta) { ta.focus(); e.preventDefault(); } return; }
+    if (e.key === "?") { var d = el.querySelector('input[value="defer"]'); if (d) { pick(d); e.preventDefault(); } return; }
+    var i = "asdfghjkl".indexOf(e.key);
+    if (i >= 0) { var opts = el.querySelectorAll(".opt:not(.defer) input"); if (opts[i]) { pick(opts[i]); e.preventDefault(); } } });
+  // Clicking anywhere in a question makes it the target. A radio click then hands it on (below).
+  document.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest("section[data-qid]");
+    if (c) { cur = cards.indexOf(c); mark(false); } });
+  // Clicking an option hands the target back to "first unanswered".
+  // Any option change (mouse included) also records the question N reopens.
+  document.addEventListener("change", function (e) { if (!e.target.matches || !e.target.matches(".opt input")) return;
+    last = cards.indexOf(e.target.closest("section[data-qid]"));
+    if (e.target.type === "radio") { cur = -1; mark(false); } });
+  var param = new URLSearchParams(location.search).get("answers"), bad = false;
+  Promise.resolve(param).then(function (v) { return v && unpack(v); }).catch(function () { bad = true; return null; }).then(function (fromUrl) {
+    load(fromUrl || (store && store.getItem(KEY)) || "{}"); refresh(); mark(false);
+    if (bad) document.getElementById("status").textContent = "This link's answers could not be read; showing your saved answers."; });
+})();
+</script>
+</body>
+</html>
