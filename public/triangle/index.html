@@ -489,7 +489,7 @@
       #arrive.gilded b { color: #a86f00; }
       :root.calm #arrive { transform: translateX(-50%); } /* it fades, without the swell */
       /* feat progress and achievement toasts (TRIP-302, TRIP-633): queued top right, one card at a time, held then faded smoothly */
-      #toasts { position: fixed; top: 34px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+      #toasts { transition: opacity 0.15s; position: fixed; top: 34px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
       #par-tip .short { display: none; }
       /* At 150% leave room for the combo pop on the left and the room/par header above toasts on the right. */
       @container (max-height: 540px) {
@@ -812,7 +812,7 @@
     <div id="ui">
     <div id="xp"><div id="xp-fill"></div><span id="xp-text"></span></div>
     <div id="status" class="sticker">
-      <div class="row"><span id="who"></span><span id="lvl"></span></div>
+      <div class="row"><span id="who"></span><span id="lvl"></span><span id="assist-pill" class="pill teal" hidden>ASSIST</span></div>
       <div id="life"><div id="hp"><div id="hp-ghost"></div><div id="hp-grey"></div><div id="hp-fill"></div><div id="hp-shrine"></div><span id="hp-text"></span></div><span id="shields"></span></div>
       <div id="points"></div>
       <div id="combo"><b></b><span>combo</span><i></i></div>
