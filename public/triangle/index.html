@@ -172,7 +172,7 @@
       /* The HUD across the top (TRIP-357, "health on the left, the box in the middle, the room clock
          closer to what it is, not a big tall stack"): the hero card at the left, the room and its clock
          in the middle, the boss bar under them. Nothing overlaps at any text size (TRIP-346). */
-      /* the hero card: two rows (TRIP-296), class and level; then the bar and blocks. Points to spend
+      /* the hero card: two rows (TRIP-296), class and level; then the health bar. Points to spend
          hang under the card (TRIP-268). Something under it fades it (main.js drawCard) */
       #status { position: fixed; top: 34px; left: 12px; width: max-content; min-width: 220px; max-width: 330px; padding: 6px 9px 8px; transition: opacity 0.15s; }
       #status .row { display: flex; align-items: baseline; gap: 8px; }
@@ -244,8 +244,6 @@
       #status .pill.urgent { font-size: 15px; padding: 4px 9px; }
       #status #assist-pill { background: transparent; color: #14778a; border: 0; border-radius: 0; padding: 0; margin-left: auto;
         font: 800 12px/1 Nunito, system-ui; letter-spacing: 0.05em; }
-      #status #shields .pill.teal { background: transparent; color: #14778a; border: 0; border-radius: 0; padding: 0 2px;
-        font: 800 16px/1 "Baloo 2", system-ui; }
       /* points to spend (TRIP-268): crisp parchment bookmark under the hero card */
       #points { position: absolute; left: -3px; top: calc(100% + 6px); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: max-content; max-width: 320px; }
       #points .pill { transform-origin: 0 50%; } /* (its pulse grows rightward, not off the card's edge) */
@@ -436,25 +434,6 @@
       #camp .step-hint { font: 700 0.88rem/1.2 Nunito, system-ui; color: var(--section); }
       #camp .step-hint.hit { color: #1d5b2a; font-weight: 800; }
       #camp .explain { display: block; font: 600 0.86rem/1.25 Nunito, system-ui; color: var(--section); margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(59, 43, 37, 0.16); }
-      /* rest-stop Mayor/Mentor dialog (TRIP-659, mentorscreen.js) */
-      #mentor { position: fixed; top: 16%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; width: min(720px, 94cqw); }
-      #mentor h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--teal); border-bottom: 3px solid var(--ink); }
-      #mentor h2 + .cards { padding-top: 12px; }
-      #mentor h2 + .notice { margin-top: 10px; }
-      #mentor .dim { margin: 8px 18px; color: var(--section); font-size: 1rem; }
-      #mentor .notice { margin: 6px 18px; padding: 6px 12px; background: #edf7e2; border: 0; border-left: 4px solid var(--green); border-radius: 4px; text-align: left; font: 800 0.95rem/1.25 Nunito, system-ui; color: #1d5b2a; }
-      #mentor .cards { display: flex; gap: 12px; padding: 4px 18px; justify-content: center; }
-      #mentor .card { flex: 1 1 0; min-width: 0; padding: 10px 12px; background: var(--page); border: 2px solid rgba(59, 43, 37, 0.30); border-radius: 12px; font: var(--text); color: var(--body); cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px; }
-      #mentor .card b { display: block; font: var(--title); color: var(--strong); font-size: 1.1rem; }
-      #mentor .card.on { border-color: var(--ink); background: #fff6d9; box-shadow: inset 0 0 0 1px var(--ink), 0 4px 0 var(--ink); }
-      #mentor .card.off { opacity: 0.5; cursor: default; }
-      #mentor .confirm-copy { margin: 8px 22px 0; color: var(--strong); font: 700 1rem/1.35 Nunito, system-ui; }
-      #mentor .confirm-copy.dim { color: var(--section); font-weight: 600; }
-      #mentor .confirm-row { display: flex; justify-content: center; gap: 12px; margin: 14px 18px 6px; }
-      #mentor .btn { padding: 8px 18px; background: var(--page); border: 2px solid rgba(59, 43, 37, 0.40); border-radius: 10px; font: 800 1.05rem/1.1 "Baloo 2", system-ui; color: var(--strong); cursor: pointer; }
-      #mentor .btn.go { background: #e7f7d6; border-color: var(--ink); color: #1d5b2a; box-shadow: 0 2px 0 rgba(59, 43, 37, 0.35); }
-      #mentor .btn.on { border-color: var(--ink); background: #fff6d9; box-shadow: inset 0 0 0 1px var(--ink), 0 4px 0 var(--ink); }
-      #mentor .btn.go.on { background: #d7f2be; }
       /* the room you walked into, and the gate shutting behind you (TRIP-204): a card at the top that
          holds long enough to read, not a quick float over the player (main.js arrive) */
       #arrive { position: fixed; top: 150px; left: 50%; transform: translateX(-50%) scale(0.95); padding: 8px 26px 10px; text-align: center;
@@ -495,7 +474,7 @@
       #summary p, #help p { margin: 10px 18px; }
       #summary .dim, #help .dim { color: var(--section); font-size: 1rem; }
       /* soft warm-ink backdrop scrim behind modal overlays (z-index 5 stays above HUD/world elements) */
-      #shop, #feats, #summary, #camp, #mentor { box-shadow: 0 4px 0 rgba(59, 43, 37, 0.22), 0 0 0 100vmax rgba(36, 26, 20, 0.28); }
+      #shop, #feats, #summary, #camp { box-shadow: 0 4px 0 rgba(59, 43, 37, 0.22), 0 0 0 100vmax rgba(36, 26, 20, 0.28); }
       /* the hub shop (TRIP-201, shopscreen.js): Palettes and Trims in two labeled rows */
       #shop { position: fixed; top: 12%; left: 50%; transform: translateX(-50%); display: none; overflow: hidden; text-align: center; z-index: 5; width: min(720px, 94cqw); }
       #shop h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: #fff; background: var(--red); border-bottom: 3px solid var(--ink); }
@@ -546,12 +525,12 @@
       /* a big text size (TRIP-346) leaves #ui 608 px high at 125% and 507 at 150%: the hub's cards move
          up and close their gaps to fit, the feat board widens, and the tally starts higher (main.js shrinks one still too tall) */
       @container (max-height: 640px) {
-        #shop, #feats, #camp.train-view, #mentor { top: 8px; }
-        #shop h2, #feats h2, #summary h2, #camp h2, #mentor h2 { padding: 6px 18px; }
+        #shop, #feats, #camp.train-view { top: 8px; }
+        #shop h2, #feats h2, #summary h2, #camp h2 { padding: 6px 18px; }
         #camp.train-view { top: 6px; max-height: calc(100cqh - 12px); }
-        #camp.train-view .dim, #mentor .dim { margin: 3px 14px; }
+        #camp.train-view .dim { margin: 3px 14px; }
         #camp.train-view .stats-bar { margin: 0 14px 4px; padding-bottom: 4px; gap: 6px; }
-        #camp.train-view .cards, #mentor .cards { gap: 8px; padding: 2px 14px; }
+        #camp.train-view .cards { gap: 8px; padding: 2px 14px; }
         #camp.train-view .card.axis { padding: 6px 9px; gap: 3px; }
         #shop .bank { margin-top: 6px; }
         #shop .shop-sections { padding: 4px 18px 4px; gap: 6px; }
@@ -725,7 +704,7 @@
     <div id="xp"><div id="xp-fill"></div><span id="xp-text"></span></div>
     <div id="status" class="sticker">
       <div class="row"><span id="who"></span><span id="lvl"></span><span id="assist-pill" class="pill teal" hidden>ASSIST</span></div>
-      <div id="life"><div id="hp"><div id="hp-ghost"></div><div id="hp-grey"></div><div id="hp-fill"></div><div id="hp-shrine"></div><span id="hp-text"></span></div><span id="shields"></span></div>
+      <div id="life"><div id="hp"><div id="hp-ghost"></div><div id="hp-grey"></div><div id="hp-fill"></div><div id="hp-shrine"></div><span id="hp-text"></span></div></div>
       <div id="points"></div>
       <div id="combo"><b></b><span>combo</span><i></i></div>
     </div>
