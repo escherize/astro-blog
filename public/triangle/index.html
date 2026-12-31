@@ -235,6 +235,36 @@
       #trial-feedback { display: none; font: 800 15px/1.2 "Baloo 2", system-ui; color: #1f7a68; background: transparent; border: 0; border-left: 2px solid rgba(31, 122, 104, 0.35); border-radius: 0; padding: 0 0 0 8px; white-space: nowrap; }
       #trial-feedback.pop { animation: combopop 0.2s ease-out; }
       #trial-prompt { margin-top: 2px; font: 700 14px/1.25 Nunito, system-ui; color: var(--section); }
+      /* Prologue 5/5 Skill Tree callout (TRIP-32): oversized, unmissable gold-framed CTA right beneath 5/5 · Skill Tree */
+      #trial.prologue-tree-cta {
+        --w: min(640px, 86cqw);
+        top: 76px;
+        left: 50%;
+        width: var(--w);
+        padding: 12px 22px 16px;
+        background: #fff9e6;
+        border: 3.5px solid var(--ink);
+        border-radius: 18px;
+        box-shadow: 0 5px 0 var(--ink), 0 0 28px rgba(224, 162, 27, 0.42);
+        z-index: 4;
+      }
+      #trial.prologue-tree-cta #trial-title { font-size: 20px; letter-spacing: 0.02em; }
+      #trial-prompt.prologue-tree-cta {
+        margin-top: 10px;
+        padding: 12px 24px;
+        font: 800 26px/1.2 "Baloo 2", system-ui;
+        color: var(--strong);
+        background: linear-gradient(180deg, #ffe794 0%, #f5be3d 100%);
+        border: 3px solid var(--ink);
+        border-radius: 14px;
+        box-shadow: 0 4px 0 var(--ink), 0 0 22px rgba(224, 162, 27, 0.55);
+        animation: treeCtaPulse 1.4s ease-in-out infinite;
+      }
+      @keyframes treeCtaPulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 4px 0 var(--ink), 0 0 18px rgba(224, 162, 27, 0.45); }
+        50% { transform: scale(1.03); box-shadow: 0 6px 0 var(--ink), 0 0 32px rgba(224, 162, 27, 0.78); }
+      }
+      :root.calm #trial-prompt.prologue-tree-cta { animation: none; }
       /* a heal (TRIP-119): a bright green flash over the bar that fades at once (main.js onHeal) */
       #hp::after { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none;
                    background: rgba(200, 255, 204, 0.55); box-shadow: inset 0 0 0 3px #c8ffcc, inset 0 0 14px #5fd36e; }
@@ -449,17 +479,26 @@
       #arrive.gilded { background: #fff1c2; }
       #arrive.gilded b { color: #a86f00; }
       :root.calm #arrive { transform: translateX(-50%); } /* it fades, without the swell */
-      /* feat progress and achievement toasts (TRIP-302, TRIP-633): queued top right, one card at a time, held then faded smoothly */
+      /* feat progress and achievement toasts (TRIP-302, TRIP-633, TRIP-32): progress queued top right; achievements pop prominently top-center */
       #toasts { transition: opacity 0.15s; position: fixed; top: 34px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+      #toasts.showing-achievement, #toasts:has(.toast-achievement) { top: 74px; left: 50%; right: auto; transform: translateX(-50%); align-items: center; z-index: 6; }
       #par-tip .short { display: none; }
       /* At 150% leave room for the combo pop on the left and the room/par header above toasts on the right. */
       @container (max-height: 540px) {
         #par-tip .long { display: none; }
         #par-tip .short { display: inline; }
+        #trial.prologue-tree-cta { top: 64px; padding: 9px 16px 12px; }
+        #trial-prompt.prologue-tree-cta { margin-top: 7px; padding: 8px 16px; font-size: 21px; }
         #toasts { top: 64px; }
         #toasts.below-tip { top: 98px; }
         /* Leave a right-side clear and its door labels visible. */
         #toasts.below-par.stamp-right { top: 158px; right: auto; left: 12px; align-items: flex-start; }
+        #toasts.showing-achievement, #toasts:has(.toast-achievement) { top: 64px; left: 50%; right: auto; transform: translateX(-50%); align-items: center; }
+        #toasts .toast-achievement { padding: 9px 16px 10px 12px; gap: 11px; min-width: min(300px, 88cqw); }
+        #toasts .toast-achievement .ach-badge { width: 40px; height: 40px; }
+        #toasts .toast-achievement .ach-star { font-size: 23px; }
+        #toasts .toast-achievement b { font-size: 22px; }
+        #toasts .toast-achievement span { font-size: 14px; }
       }
       #toasts .toast { padding: 6px 14px 8px; max-width: min(320px, 100cqw - 24px); box-sizing: border-box;
         border-width: 2px; border-radius: 10px; border-left: 5px solid var(--green); box-shadow: 0 2px 0 rgba(59, 43, 37, 0.16);
@@ -468,6 +507,84 @@
       #toasts small { display: block; font: 800 0.8rem/1.2 Nunito, system-ui; color: var(--green); }
       #toasts b { display: block; font: var(--title); color: var(--strong); }
       #toasts span { display: block; font: 600 0.85rem/1.3 Nunito, system-ui; color: var(--body); }
+      /* Achievement reveal banner (TRIP-32): golden-rimmed celebratory BANG card with sunburst emblem and shine sweep */
+      #toasts .toast-achievement {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: min(360px, 88cqw);
+        max-width: min(560px, 92cqw);
+        padding: 12px 22px 13px 16px;
+        overflow: hidden;
+        background: linear-gradient(180deg, #fffdf4 0%, #fff4cf 100%);
+        border: 3.5px solid var(--ink);
+        border-left: 3.5px solid var(--ink);
+        border-radius: 16px;
+        box-shadow: inset 0 0 0 3px var(--gold), 0 6px 0 var(--ink), 0 12px 28px rgba(59, 43, 37, 0.28), 0 0 26px rgba(224, 162, 27, 0.45);
+        transform-origin: 50% 40%;
+        animation: achBang 0.48s cubic-bezier(0.2, 1.35, 0.4, 1);
+      }
+      #toasts .toast-achievement::after {
+        content: "";
+        position: absolute;
+        inset: -10px;
+        background: linear-gradient(112deg, transparent 32%, rgba(255, 255, 255, 0.78) 49%, rgba(255, 232, 150, 0.45) 54%, transparent 66%);
+        transform: translateX(-125%);
+        pointer-events: none;
+        animation: achShine 0.9s ease-out 0.24s 1 forwards;
+      }
+      #toasts .toast-achievement .ach-badge {
+        position: relative;
+        flex: none;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 35% 30%, #fff7cc 0%, #f5be3d 62%, #c9860d 100%);
+        border: 3px solid var(--ink);
+        box-shadow: 0 3px 0 var(--ink), 0 0 16px rgba(224, 162, 27, 0.65);
+        overflow: hidden;
+      }
+      #toasts .toast-achievement .ach-badge::before {
+        content: "";
+        position: absolute;
+        inset: -10px;
+        background: repeating-conic-gradient(from 0deg, rgba(255, 253, 240, 0.45) 0deg 18deg, transparent 18deg 36deg);
+        animation: achSunSpin 8s linear infinite;
+      }
+      #toasts .toast-achievement .ach-star {
+        position: relative;
+        z-index: 1;
+        font: 800 28px/1 "Baloo 2", system-ui;
+        color: #fffdf5;
+        paint-order: stroke;
+        -webkit-text-stroke: 3.5px var(--ink);
+        text-shadow: 0 2px 0 var(--ink);
+      }
+      #toasts .toast-achievement .ach-body { position: relative; z-index: 1; text-align: left; min-width: 0; }
+      #toasts .toast-achievement small { font: 800 12px/1.15 Nunito, system-ui; letter-spacing: 0.1em; text-transform: uppercase; color: #9b6500; }
+      #toasts .toast-achievement b { font: 800 26px/1.1 "Baloo 2", system-ui; color: var(--strong); margin-top: 1px; }
+      #toasts .toast-achievement span { font: 700 15px/1.3 Nunito, system-ui; color: var(--body); margin-top: 2px; }
+      @keyframes achBang {
+        0% { opacity: 0; transform: scale(0.55) translateY(-18px); }
+        55% { opacity: 1; transform: scale(1.07) translateY(2px); }
+        78% { transform: scale(0.98) translateY(0); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      @keyframes achShine {
+        from { transform: translateX(-125%); }
+        to { transform: translateX(135%); }
+      }
+      @keyframes achSunSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      :root.calm #toasts .toast-achievement { animation: none; }
+      :root.calm #toasts .toast-achievement::after { display: none; }
+      :root.calm #toasts .toast-achievement .ach-badge::before { animation: none; }
       /* z-index 5 like the camp, shop and feat cards: above the HUD drawn over the world (the dash pill, the dash hint), which has none (TRIP-368) */
       #summary, #help { position: fixed; top: 15%; left: 50%; transform: translateX(-50%); display: none; min-width: 340px; overflow: hidden; text-align: center; font-size: 1rem; z-index: 5; }
       #summary h2, #help h2 { margin: 0; padding: 10px 18px; font: 800 1.4rem/1.2 "Baloo 2", system-ui; color: var(--strong); background: var(--gold); border-bottom: 3px solid var(--ink); }
@@ -647,7 +764,13 @@
       #note .aim.drawing { left: -17px; top: -17px; width: 28px; height: 28px; }
       #note .card { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(40rem, calc(100vw - 32px)); box-sizing: border-box; padding: 12px 16px; cursor: default; }
       #note .card.top { bottom: auto; top: 16px; } /* (its left is set beside the HUD card, notes.js) */
-      #note .step { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; font: 800 1.15rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
+      #note .step { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; padding-right: 36px; font: 800 1.15rem/1.2 "Baloo 2", system-ui; color: var(--strong); }
+      #note .close-x { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center;
+        border-radius: 50%; background: #f4ece2; border: 2px solid var(--ink); color: var(--strong); font: 800 1.15rem/1 Nunito, system-ui;
+        cursor: pointer; transition: background-color 0.12s ease-out, color 0.12s ease-out, transform 0.12s ease-out; }
+      #note .close-x:hover, #note .close-x:focus-visible { background: var(--red); color: #fff; border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); outline: none; transform: translateY(-1px); }
+      :root.calm #note .close-x { transition: none; }
+      :root.calm #note .close-x:hover, :root.calm #note .close-x:focus-visible { transform: none; }
       #note .tags { display: flex; flex-wrap: wrap; gap: 6px; }
       #note button { white-space: nowrap; font: 800 1rem/1.2 Nunito, system-ui; color: var(--strong); background: #f4ece2; border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
       #note .tag.on { background: var(--gold); }
